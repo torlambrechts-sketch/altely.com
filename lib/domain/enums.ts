@@ -53,3 +53,11 @@ export const PACK_SECTIONS = ["exec", "foundation", "strategy", "vcp", "kpi", "f
 export type PackSection = (typeof PACK_SECTIONS)[number];
 export const PACK_STATUSES = ["draft", "sent"] as const;
 export const UPDATE_STATUSES = ["draft", "published"] as const;
+// Portfolio and settings (wave 8)
+export const WORKSPACE_STAGES = ["proposed", "approved", "in_delivery", "closed"] as const;
+export type WorkspaceStage = (typeof WORKSPACE_STAGES)[number];
+export const WORKSPACE_TYPES = ["programme", "project"] as const;
+export const DATA_SOURCE_TYPES = ["sql", "snowflake", "powerbi", "salesforce", "hubspot", "servicenow", "workday", "sheets", "excel", "api"] as const;
+export const DATA_SOURCE_STATUSES = ["connected", "attention"] as const;
+export const NOTIFY_CHANNELS = ["email", "slack", "teams"] as const;
+export type NotifyChannel = (typeof NOTIFY_CHANNELS)[number];

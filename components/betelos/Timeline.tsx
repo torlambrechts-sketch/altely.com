@@ -33,7 +33,9 @@ export function Timeline({ rows, label }: { rows: TimelineRow[]; label: string }
                   {r.progress !== undefined && <span className="h-full rounded" style={{ width: `${r.progress}%`, background: r.status ? `var(--st-${DOT[r.status]}-dot)` : "var(--navy)" }} />}
                 </span>
               )}
-              {r.note && e !== null && <span className="absolute top-1/2 -translate-y-1/2 whitespace-nowrap pl-2 text-[12.5px] text-t2" style={{ left: `${e}%` }}>{r.note}</span>}
+              {r.note && e !== null && s !== null && (e > 75 && s > 25
+                ? <span className="absolute top-1/2 -translate-y-1/2 whitespace-nowrap pr-2 text-[12.5px] text-t2" style={{ right: `${100 - s}%` }}>{r.note}</span>
+                : <span className="absolute top-1/2 -translate-y-1/2 whitespace-nowrap pl-2 text-[12.5px] text-t2" style={{ left: `${e}%` }}>{r.note}</span>)}
             </span>
           </div>
         );

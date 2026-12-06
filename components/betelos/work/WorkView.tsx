@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { ContentBox } from "../ContentBox";
 import { FilterBar, type FilterValues } from "../FilterBar";
 import { ViewSwitch } from "../ViewSwitch";
@@ -83,6 +84,7 @@ export function TasksView({ d }: { d: WorkVM }) {
 /** Work › Workspaces and Sprints: the shared list. */
 export function WorkspacesView({ d, kind }: { d: WorkVM; kind: "workspaces" | "sprints" }) {
   const t = useT();
+  const { slug } = useApp();
   const [q, setQ] = useState("");
   const bar = (n: number, s: Status) => <span className="flex items-center gap-2"><ProgressBar value={n} status={s} width={90} /><b className="text-navy">{n} %</b></span>;
   if (kind === "workspaces") {
@@ -90,7 +92,7 @@ export function WorkspacesView({ d, kind }: { d: WorkVM; kind: "workspaces" | "s
     return (
       <ContentBox boxKey="work-workspaces" title={t("work.workspaces")} bar={<FilterBar filterSetId="workspaces" placeholder={t("work.searchWs")} q={q} onQ={setQ} count={t("plan.items", { n: rows.length })} />}>
         <DataTable label={t("work.workspaces")} rows={rows} rowKey={(w) => w.id} columns={[
-          { key: "n", header: t("work.workspace"), sort: (w) => w.name, cell: (w) => <span className="flex flex-col"><b className="font-semibold">{w.name}</b><span className="line-clamp-1 text-[13px] text-mut">{w.purpose}</span></span> },
+          { key: "n", header: t("work.workspace"), sort: (w) => w.name, cell: (w) => <span className="flex flex-col"><Link href={`/${slug}/work/workspaces/${w.id}`} className="font-semibold text-ink hover:text-navy">{w.name}</Link><span className="line-clamp-1 text-[13px] text-mut">{w.purpose}</span></span> },
           { key: "o", header: t("plan.f.owner"), cell: (w) => who(d.people, w.ownerId) },
           { key: "d", header: t("work.dates"), cell: (w) => `${w.start ?? ""} – ${w.end ?? ""}` },
           { key: "t", header: t("work.tasks"), align: "right", cell: (w) => w.tasks },

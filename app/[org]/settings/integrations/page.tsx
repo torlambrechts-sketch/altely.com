@@ -1,4 +1,6 @@
-import { PageHeader, ContentBox, StrategyChip } from "@/components/betelos";
+import { PageHeader, ContentBox, StrategyChip, DataSourcesView } from "@/components/betelos";
+import { dataSourcesVM } from "@/lib/db/notifications";
+import { canManageOrg } from "@/lib/domain/permissions";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { fill } from "@/lib/domain/format";
@@ -10,6 +12,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
   const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
   const info = await pageInfo(ctx, "settings/integrations", {});
   const s = integrationStatus();
+  const ds = await dataSourcesVM(ctx);
   return (
     <>
       <PageHeader kicker={`${info.module?.label ?? ""} · ${info.page?.label ?? ""}`} title={info.page?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")} />
@@ -23,6 +26,7 @@ export default async function Integrations({ params }: { params: Promise<{ org: 
           <StrategyChip kind={s.microsoft365.configured ? "approved" : "none"} label={t(s.microsoft365.configured ? "int.ready" : "int.notConnected")} />
         </article>
       </ContentBox>
+      <DataSourcesView sources={ds.sources} kpis={ds.kpis} canManage={canManageOrg(ctx.actor)} />
     </>
   );
 }

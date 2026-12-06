@@ -1,6 +1,6 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { db, client } from "../client";
-import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, planVersions, checkIns, kpis, goals, comments, shoutouts, templates, workspaces, sprints, tasks, decisions, dependencies, frameworkPacks, meetingTemplates, meetings, actions, issues, risks, committees, boardPacks, investorUpdates } from "../schema";
+import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, planVersions, checkIns, kpis, goals, comments, shoutouts, templates, workspaces, sprints, tasks, decisions, dependencies, frameworkPacks, meetingTemplates, meetings, actions, issues, risks, committees, boardPacks, investorUpdates, allocations, dataSources } from "../schema";
 import packs from "./frameworks.json" with { type: "json" };
 import { takePlanSnapshot } from "../snapshot";
 import strategy from "./demo-strategy.json" with { type: "json" };
@@ -138,8 +138,11 @@ async function seedStrategy(orgId: string, person: Record<string, string>, unit:
     }
   }
 
+  const dsIds: Record<string, string> = {};
+  for (const x of strategy.dataSources) dsIds[x.key] = (await db.insert(dataSources).values({ orgId, name: x.name, type: x.type as never, detail: x.detail, status: x.status as never, sync: x.sync, lastSync: x.lastSync, error: ("error" in x ? x.error : "") ?? "" }).returning())[0]!.id;
   for (const k of strategy.kpis) {
-    await db.insert(kpis).values({ orgId, name: k.name, unitLabel: k.unitLabel, baseline: k.baseline, value: k.value, target: k.target, direction: k.direction as never, band: k.band, objectiveId: k.objective ? obj[k.objective] ?? null : null, ownerId: P(k.owner), frequency: k.frequency, history: k.history });
+    const src = "source" in k && k.source ? { ...k.source, dataSource: dsIds[k.source.dataSource]! } : {};
+    await db.insert(kpis).values({ source: src, orgId, name: k.name, unitLabel: k.unitLabel, baseline: k.baseline, value: k.value, target: k.target, direction: k.direction as never, band: k.band, objectiveId: k.objective ? obj[k.objective] ?? null : null, ownerId: P(k.owner), frequency: k.frequency, history: k.history });
   }
   const iniIds = Object.fromEntries((await db.select({ id: initiatives.id, sort: initiatives.sort }).from(initiatives)).map((r) => [strategy.initiatives[r.sort]?.key, r.id]));
   for (const c of strategy.checkIns) {
@@ -156,7 +159,11 @@ async function seedStrategy(orgId: string, person: Record<string, string>, unit:
   }
   const st = (s: string) => s.toLowerCase().replace(/ /g, "_");
   const ws: Record<string, string> = {};
-  for (const w of strategy.workspaces) ws[w.key] = (await db.insert(workspaces).values({ orgId, name: w.name, ownerId: P(w.owner), status: st(w.status) as never, start: w.start, end: w.end, purpose: w.purpose }).returning())[0]!.id;
+  for (const w of strategy.workspaces) ws[w.key] = (await db.insert(workspaces).values({ orgId, name: w.name, ownerId: P(w.owner), status: st(w.status) as never, start: w.start, end: w.end, purpose: w.purpose,
+    type: w.type as never, stage: w.stage as never, rank: w.rank, initiativeId: "initiative" in w && w.initiative ? iniIds[w.initiative] ?? null : null }).returning())[0]!.id;
+  for (const w of strategy.workspaces) if ("parent" in w && w.parent) await db.update(workspaces).set({ parentId: ws[w.parent]! }).where(eq(workspaces.id, ws[w.key]!));
+  for (const a of strategy.allocations) await db.insert(allocations).values({ orgId, workspaceId: ws[a.workspace]!, personId: a.who.startsWith("@") ? null : P(a.who), role: a.who.startsWith("@") ? a.who.slice(1) : "", pct: a.pct, from: a.from, to: a.to });
+  for (const [k, v] of Object.entries(strategy.projectCapacity)) await db.update(people).set({ projectCapacity: v }).where(eq(people.id, P(k)!));
   const sp: Record<string, string> = {};
   const unitByName = Object.fromEntries((await db.select({ id: units.id, name: units.name }).from(units).where(eq(units.orgId, orgId))).map((u) => [u.name, u.id]));
   for (const x of strategy.sprints) sp[x.key] = (await db.insert(sprints).values({ orgId, name: x.name, unitId: x.team ? unitByName[x.team] ?? null : null, workspaceId: x.workspace ? ws[x.workspace] ?? null : null, status: st(x.status) as never, start: x.start, end: x.end, goal: x.goal }).returning())[0]!.id;

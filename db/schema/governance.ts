@@ -2,7 +2,7 @@ import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 import { orgs, people } from "./app";
 import { meetings, templates } from "./work";
-import { RISK_STATUSES, RISK_CATEGORIES, PACK_STATUSES, UPDATE_STATUSES, type PackSection } from "../../lib/domain/enums";
+import { DATA_SOURCE_TYPES, DATA_SOURCE_STATUSES, RISK_STATUSES, RISK_CATEGORIES, PACK_STATUSES, UPDATE_STATUSES, type PackSection } from "../../lib/domain/enums";
 
 const now = () => sql`(unixepoch('subsec') * 1000)`;
 const base = () => ({
@@ -70,4 +70,16 @@ export const investorUpdates = sqliteTable("investor_updates", {
   kpiIds: text("kpi_ids", { mode: "json" }).$type<string[]>().notNull().default([]),
   recipients: integer("recipients").notNull().default(0),
   opened: integer("opened").notNull().default(0),
+});
+
+/** KPI data sources (Settings › Integrations). Credentials are never stored here. */
+export const dataSources = sqliteTable("data_sources", {
+  ...base(),
+  name: text("name").notNull(),
+  type: text("type", { enum: DATA_SOURCE_TYPES }).notNull(),
+  detail: text("detail").notNull().default(""),
+  status: text("status", { enum: DATA_SOURCE_STATUSES }).notNull().default("connected"),
+  sync: text("sync").notNull().default(""),
+  lastSync: text("last_sync").notNull().default(""),
+  error: text("error").notNull().default(""),
 });

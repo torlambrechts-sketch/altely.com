@@ -2,7 +2,7 @@ import { sqliteTable, text, integer, real, index } from "drizzle-orm/sqlite-core
 import { sql } from "drizzle-orm";
 import { orgs, people, units } from "./app";
 import { initiatives, keyResults, foundationItems } from "./strategy";
-import { STATUSES, TASK_STATUSES, PRIORITIES, SPRINT_STATUSES, GOAL_KINDS, TEMPLATE_TYPES } from "../../lib/domain/enums";
+import { STATUSES, TASK_STATUSES, PRIORITIES, SPRINT_STATUSES, GOAL_KINDS, TEMPLATE_TYPES, WORKSPACE_STAGES, WORKSPACE_TYPES } from "../../lib/domain/enums";
 
 const now = () => sql`(unixepoch('subsec') * 1000)`;
 const base = () => ({
@@ -64,6 +64,23 @@ export const workspaces = sqliteTable("workspaces", {
   start: text("start"),
   end: text("end"),
   purpose: text("purpose").notNull().default(""),
+  /** Portfolio: programme or project, stage, priority rank (1 = first) and parent programme. */
+  type: text("type", { enum: WORKSPACE_TYPES }).notNull().default("project"),
+  stage: text("stage", { enum: WORKSPACE_STAGES }).notNull().default("in_delivery"),
+  rank: integer("rank").notNull().default(99),
+  parentId: text("parent_id"),
+  initiativeId: text("initiative_id"),
+});
+
+/** Portfolio allocations: share of a person's time (or an unfilled role) on a workspace, month from–to (YYYY-MM). */
+export const allocations = sqliteTable("allocations", {
+  ...base(),
+  workspaceId: text("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
+  personId: text("person_id").references(() => people.id, { onDelete: "cascade" }),
+  role: text("role").notNull().default(""),
+  pct: integer("pct").notNull(),
+  from: text("from").notNull(),
+  to: text("to").notNull(),
 });
 
 export const sprints = sqliteTable("sprints", {

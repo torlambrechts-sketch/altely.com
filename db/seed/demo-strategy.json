@@ -1076,7 +1076,13 @@
     6,
     6,
     6.1
-   ]
+   ],
+   "source": {
+    "dataSource": "ds1",
+    "object": "fact_revenue",
+    "field": "mrr_eur",
+    "aggregate": "Sum"
+   }
   },
   {
    "key": "m2",
@@ -1103,7 +1109,13 @@
     10.6,
     11.1,
     11.4
-   ]
+   ],
+   "source": {
+    "dataSource": "ds2",
+    "object": "Opportunity",
+    "field": "Amount",
+    "aggregate": "Sum"
+   }
   },
   {
    "key": "m3",
@@ -1130,7 +1142,13 @@
     20,
     20,
     21
-   ]
+   ],
+   "source": {
+    "dataSource": "ds2",
+    "object": "Opportunity",
+    "field": "IsWon",
+    "aggregate": "Average"
+   }
   },
   {
    "key": "m4",
@@ -1157,7 +1175,13 @@
     10,
     10,
     9
-   ]
+   ],
+   "source": {
+    "dataSource": "ds3",
+    "object": "/v1/metrics/mttd",
+    "field": "$.data.minutes",
+    "aggregate": "Average"
+   }
   },
   {
    "key": "m5",
@@ -1184,7 +1208,13 @@
     4,
     4,
     3
-   ]
+   ],
+   "source": {
+    "dataSource": "ds3",
+    "object": "/v1/incidents",
+    "field": "id",
+    "aggregate": "Count"
+   }
   },
   {
    "key": "m6",
@@ -1211,7 +1241,13 @@
     40,
     40,
     41
-   ]
+   ],
+   "source": {
+    "dataSource": "ds4",
+    "object": "NPS responses",
+    "field": "score",
+    "aggregate": "NPS"
+   }
   },
   {
    "key": "m7",
@@ -1238,7 +1274,13 @@
     70,
     71,
     72
-   ]
+   ],
+   "source": {
+    "dataSource": "ds5",
+    "object": "incident",
+    "field": "u_first_contact",
+    "aggregate": "Average"
+   }
   },
   {
    "key": "m8",
@@ -1265,7 +1307,13 @@
     29,
     29.3,
     29.4
-   ]
+   ],
+   "source": {
+    "dataSource": "ds1",
+    "object": "fact_pnl",
+    "field": "gross_margin_pct",
+    "aggregate": "Latest"
+   }
   },
   {
    "key": "m9",
@@ -1292,7 +1340,13 @@
     17,
     17,
     18
-   ]
+   ],
+   "source": {
+    "dataSource": "ds4",
+    "object": "eNPS Q4",
+    "field": "score",
+    "aggregate": "NPS"
+   }
   },
   {
    "key": "m10",
@@ -1319,7 +1373,13 @@
     11.8,
     11.3,
     11
-   ]
+   ],
+   "source": {
+    "dataSource": "ds6",
+    "object": "Leavers report",
+    "field": "is_voluntary",
+    "aggregate": "Rate"
+   }
   },
   {
    "key": "m11",
@@ -1346,7 +1406,13 @@
     99.91,
     99.92,
     99.93
-   ]
+   ],
+   "source": {
+    "dataSource": "ds3",
+    "object": "/v1/sla/uptime",
+    "field": "$.uptime_pct",
+    "aggregate": "Average"
+   }
   },
   {
    "key": "m12",
@@ -1576,7 +1642,10 @@
    "status": "At risk",
    "start": "2026-10-15",
    "end": "2027-03-31",
-   "purpose": "Build a partner-led entry into the German mid-market so that DACH reaches € 4.2 m revenue in 2027."
+   "purpose": "Build a partner-led entry into the German mid-market so that DACH reaches € 4.2 m revenue in 2027.",
+   "type": "programme",
+   "stage": "in_delivery",
+   "rank": 1
   },
   {
    "key": "ws2",
@@ -1585,7 +1654,10 @@
    "status": "On track",
    "start": "2026-10-01",
    "end": "2027-02-28",
-   "purpose": "Automate triage of the most common alerts so analysts spend time on real incidents and median response drops to 30 minutes."
+   "purpose": "Automate triage of the most common alerts so analysts spend time on real incidents and median response drops to 30 minutes.",
+   "type": "project",
+   "stage": "in_delivery",
+   "rank": 2
   },
   {
    "key": "ws3",
@@ -1594,7 +1666,63 @@
    "status": "On track",
    "start": "2026-10-20",
    "end": "2026-12-18",
-   "purpose": "Give every role a visible career path so regretted attrition falls to 8 %."
+   "purpose": "Give every role a visible career path so regretted attrition falls to 8 %.",
+   "type": "project",
+   "stage": "in_delivery",
+   "rank": 4
+  },
+  {
+   "key": "wsc1",
+   "name": "Hamburg office setup",
+   "owner": "PW",
+   "status": "On track",
+   "start": "2027-01-04",
+   "end": "2027-04-30",
+   "purpose": "A working Hamburg office for the partner and sales team by go-live.",
+   "type": "project",
+   "stage": "approved",
+   "rank": 3,
+   "parent": "ws1",
+   "initiative": "i1"
+  },
+  {
+   "key": "wsp1",
+   "name": "NIS2 compliance service",
+   "owner": "SO",
+   "status": "On track",
+   "start": "2027-03-01",
+   "end": "2027-09-30",
+   "purpose": "Package a NIS2 readiness and monitoring service for mid-market customers.",
+   "type": "project",
+   "stage": "proposed",
+   "rank": 6,
+   "initiative": "i4"
+  },
+  {
+   "key": "wsp2",
+   "name": "Nordic SOC expansion · Sweden",
+   "owner": "SO",
+   "status": "On track",
+   "start": "2027-05-01",
+   "end": "2027-11-30",
+   "purpose": "Open a second SOC shift in Sweden so we can serve Swedish customers locally.",
+   "type": "project",
+   "stage": "proposed",
+   "rank": 7,
+   "initiative": "i8"
+  },
+  {
+   "key": "wsp3",
+   "name": "ERP consolidation",
+   "owner": "JH",
+   "status": "On track",
+   "start": "2027-02-01",
+   "end": "2027-09-30",
+   "purpose": "Move the group to one ERP so month-end close takes 5 days instead of 9.",
+   "type": "project",
+   "stage": "approved",
+   "rank": 5,
+   "initiative": "i6"
   }
  ],
  "sprints": [
@@ -4909,6 +5037,233 @@
    ],
    "recipients": 14,
    "opened": 0
+  }
+ ],
+ "allocations": [
+  {
+   "workspace": "ws1",
+   "who": "PW",
+   "pct": 50,
+   "from": "2026-12",
+   "to": "2027-03"
+  },
+  {
+   "workspace": "ws1",
+   "who": "EB",
+   "pct": 60,
+   "from": "2026-12",
+   "to": "2027-03"
+  },
+  {
+   "workspace": "ws1",
+   "who": "HS",
+   "pct": 10,
+   "from": "2026-12",
+   "to": "2027-03"
+  },
+  {
+   "workspace": "ws1",
+   "who": "@Sales lead (DACH)",
+   "pct": 100,
+   "from": "2027-01",
+   "to": "2027-03"
+  },
+  {
+   "workspace": "ws2",
+   "who": "SO",
+   "pct": 40,
+   "from": "2026-12",
+   "to": "2027-02"
+  },
+  {
+   "workspace": "ws2",
+   "who": "ES",
+   "pct": 80,
+   "from": "2026-12",
+   "to": "2027-03"
+  },
+  {
+   "workspace": "ws2",
+   "who": "RA",
+   "pct": 50,
+   "from": "2026-12",
+   "to": "2027-02"
+  },
+  {
+   "workspace": "ws2",
+   "who": "KN",
+   "pct": 20,
+   "from": "2026-12",
+   "to": "2027-02"
+  },
+  {
+   "workspace": "ws3",
+   "who": "IL",
+   "pct": 40,
+   "from": "2026-12",
+   "to": "2027-01"
+  },
+  {
+   "workspace": "ws3",
+   "who": "LV",
+   "pct": 10,
+   "from": "2026-12",
+   "to": "2027-01"
+  },
+  {
+   "workspace": "wsc1",
+   "who": "PW",
+   "pct": 30,
+   "from": "2027-01",
+   "to": "2027-04"
+  },
+  {
+   "workspace": "wsc1",
+   "who": "LV",
+   "pct": 20,
+   "from": "2027-01",
+   "to": "2027-03"
+  },
+  {
+   "workspace": "wsp1",
+   "who": "SO",
+   "pct": 30,
+   "from": "2027-03",
+   "to": "2027-08"
+  },
+  {
+   "workspace": "wsp1",
+   "who": "ES",
+   "pct": 50,
+   "from": "2027-03",
+   "to": "2027-08"
+  },
+  {
+   "workspace": "wsp1",
+   "who": "MO",
+   "pct": 20,
+   "from": "2027-03",
+   "to": "2027-05"
+  },
+  {
+   "workspace": "wsp1",
+   "who": "@Compliance consultant",
+   "pct": 100,
+   "from": "2027-04",
+   "to": "2027-09"
+  },
+  {
+   "workspace": "wsp2",
+   "who": "SO",
+   "pct": 20,
+   "from": "2027-05",
+   "to": "2027-10"
+  },
+  {
+   "workspace": "wsp2",
+   "who": "RA",
+   "pct": 60,
+   "from": "2027-05",
+   "to": "2027-10"
+  },
+  {
+   "workspace": "wsp2",
+   "who": "@SOC analyst (Sweden)",
+   "pct": 200,
+   "from": "2027-06",
+   "to": "2027-11"
+  },
+  {
+   "workspace": "wsp3",
+   "who": "JH",
+   "pct": 30,
+   "from": "2027-02",
+   "to": "2027-09"
+  },
+  {
+   "workspace": "wsp3",
+   "who": "HS",
+   "pct": 50,
+   "from": "2027-02",
+   "to": "2027-09"
+  },
+  {
+   "workspace": "wsp3",
+   "who": "LV",
+   "pct": 20,
+   "from": "2027-02",
+   "to": "2027-06"
+  }
+ ],
+ "projectCapacity": {
+  "TL": 30,
+  "MO": 40,
+  "PW": 60,
+  "SO": 50,
+  "LV": 40,
+  "JH": 40,
+  "IL": 50,
+  "HS": 60,
+  "EB": 80,
+  "KN": 60,
+  "RA": 80,
+  "ES": 90
+ },
+ "dataSources": [
+  {
+   "key": "ds1",
+   "type": "sql",
+   "name": "Finance warehouse",
+   "detail": "PostgreSQL · finance-dw.northwind.internal",
+   "status": "connected",
+   "sync": "Daily 06:00",
+   "lastSync": "Today 06:02"
+  },
+  {
+   "key": "ds2",
+   "type": "salesforce",
+   "name": "Salesforce CRM",
+   "detail": "northwind.my.salesforce.com",
+   "status": "connected",
+   "sync": "Hourly",
+   "lastSync": "12 min ago"
+  },
+  {
+   "key": "ds3",
+   "type": "api",
+   "name": "SOC platform API",
+   "detail": "soc.northwind.example/api",
+   "status": "connected",
+   "sync": "Every 15 min",
+   "lastSync": "4 min ago"
+  },
+  {
+   "key": "ds4",
+   "type": "sheets",
+   "name": "Survey results sheet",
+   "detail": "Customer & employee surveys",
+   "status": "attention",
+   "error": "Sign-in expired on 28 Nov — reconnect to resume refreshes.",
+   "sync": "Weekly",
+   "lastSync": "28 Nov"
+  },
+  {
+   "key": "ds5",
+   "type": "servicenow",
+   "name": "ServiceNow ITSM",
+   "detail": "northwind.service-now.com",
+   "status": "connected",
+   "sync": "Hourly",
+   "lastSync": "31 min ago"
+  },
+  {
+   "key": "ds6",
+   "type": "workday",
+   "name": "Workday HR",
+   "detail": "Tenant northwind · Leavers report",
+   "status": "connected",
+   "sync": "Daily 06:00",
+   "lastSync": "Today 05:40"
   }
  ]
 }

@@ -3,7 +3,8 @@ import { cookies } from "next/headers";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
-import { units, people, members, userPrefs } from "@/db/schema";
+import { units, people, members, userPrefs, roles } from "@/db/schema";
+import { parseCsv, validateImport } from "@/lib/domain/csvImport";
 import { getCtx, PERSON_COOKIE } from "./context";
 import { getUnits } from "./queries";
 import { writeWithEvents } from "./writeWithEvents";
@@ -79,14 +80,42 @@ export async function invitePerson(slug: string, input: z.input<typeof InviteInp
   const ctx = await admin(slug);
   const v = InviteInput.safeParse(input);
   if (!v.success) return { ok: false, message: ctx.t[v.error.issues[0]?.path[0] === "email" ? "org.err.emailInvalid" : "org.err.nameRequired"] ?? "" };
-  const initials = v.data.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+  const id = await createInvited(ctx, v.data);
+  return { ok: true, message: fill(ctx.t["org.toast.invited"] ?? "", { name: v.data.name }), undo: JSON.stringify({ kind: "person-delete", id }) };
+}
+
+/** Create an invited person (with home unit) and send the invitation. */
+async function createInvited(ctx: Awaited<ReturnType<typeof admin>>, p: { name: string; email: string; title: string; roleId: string | null; unitId: string | null }) {
+  const initials = p.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   // Avatar colour comes from the org's existing palette of people (data), cycling.
   const existing = await db.select({ color: people.color }).from(people).where(eq(people.orgId, ctx.org.id));
   const color = existing[existing.length % Math.max(existing.length, 1)]?.color ?? existing[0]?.color ?? "";
-  const [row] = await db.insert(people).values({ orgId: ctx.org.id, name: v.data.name, email: v.data.email, title: v.data.title, roleId: v.data.roleId, initials, color, status: "invited", createdBy: ctx.me.id }).returning();
-  if (v.data.unitId) await db.insert(members).values({ orgId: ctx.org.id, personId: row!.id, unitId: v.data.unitId, isPrimary: true, status: "invited" });
+  const [row] = await db.insert(people).values({ orgId: ctx.org.id, name: p.name, email: p.email, title: p.title, roleId: p.roleId, initials, color, status: "invited", createdBy: ctx.me.id }).returning();
+  if (p.unitId) await db.insert(members).values({ orgId: ctx.org.id, personId: row!.id, unitId: p.unitId, isPrimary: true, status: "invited" });
   await sendInvite(row!.id, ctx.me.name);
-  return { ok: true, message: fill(ctx.t["org.toast.invited"] ?? "", { name: v.data.name }), undo: JSON.stringify({ kind: "person-delete", id: row!.id }) };
+  return row!.id;
+}
+
+export type ImportResult = Result & { created?: { line: number; name: string }[]; errors?: { line: number; text: string }[] };
+
+/** Settings › Users: invite everyone in a CSV (name, email, title, role, unit). Bad rows are listed, good rows are created. */
+export async function importPeopleCsv(slug: string, csv: string): Promise<ImportResult> {
+  const ctx = await admin(slug);
+  if (csv.length > 200_000) return { ok: false, message: ctx.t["csv.err.tooBig"] ?? "" };
+  const [rs, us, ps] = await Promise.all([
+    db.select({ id: roles.id, name: roles.name }).from(roles).where(eq(roles.orgId, ctx.org.id)),
+    getUnits(ctx.org.id),
+    db.select({ email: people.email }).from(people).where(eq(people.orgId, ctx.org.id)),
+  ]);
+  const { ok, errors } = validateImport(parseCsv(csv), { roles: rs, units: us.map((u) => ({ id: u.id, name: u.name })), emails: ps.map((p) => p.email ?? "").filter(Boolean) });
+  const ids: string[] = [];
+  for (const r of ok) ids.push(await createInvited(ctx, r));
+  return {
+    ok: true, message: fill(ctx.t["csv.toast"] ?? "", { n: ok.length, e: errors.length }),
+    undo: ids.length ? JSON.stringify({ kind: "people-delete", ids }) : undefined,
+    created: ok.map((r) => ({ line: r.line, name: r.name })),
+    errors: errors.map((e) => ({ line: e.line, text: fill(ctx.t[`csv.err.${e.code}`] ?? e.code, { name: e.name, value: e.value ?? "" }) })),
+  };
 }
 
 export async function deletePerson(slug: string, id: string): Promise<Result> {
@@ -105,6 +134,12 @@ export async function undo(slug: string, token: string): Promise<void> {
   if (u.kind === "framework") {
     const ctx = await getCtx(slug);
     if (ctx.actor.isAdmin) await setFramework(ctx, u.key);
+    return;
+  }
+  if (u.kind === "pref") {
+    const ctx = await getCtx(slug);
+    await db.insert(userPrefs).values({ orgId: ctx.org.id, personId: ctx.me.id, key: u.key, value: u.value })
+      .onConflictDoUpdate({ target: [userPrefs.orgId, userPrefs.personId, userPrefs.key], set: { value: u.value, updatedAt: new Date() } });
     return;
   }
   if (u.kind === "ops" || u.kind === "unpublish" || u.kind === "restore-draft") {
@@ -132,6 +167,7 @@ export async function undo(slug: string, token: string): Promise<void> {
       if (u.unitId) await db.update(members).set({ isPrimary: true }).where(and(eq(members.personId, u.id), eq(members.unitId, u.unitId)));
       break;
     case "person-delete": await db.delete(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, u.id))); break;
+    case "people-delete": for (const id of u.ids as string[]) await db.delete(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, id))); break;
     case "person-restore":
       await db.insert(people).values(revive(u.person));
       if (u.members.length) await db.insert(members).values(u.members.map(revive));

@@ -61,6 +61,8 @@ export const people = sqliteTable("people", {
   lastActiveAt: integer("last_active_at", { mode: "timestamp_ms" }),
   /** Hours available per working day (My week). */
   capacityHours: real("capacity_hours").notNull().default(6),
+  /** Portfolio: share of time (%) available for projects. */
+  projectCapacity: integer("project_capacity").notNull().default(60),
 }, (t) => [uniqueIndex("people_org_email").on(t.orgId, t.email)]);
 
 export const units = sqliteTable("units", {

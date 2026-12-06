@@ -1,4 +1,4 @@
-import { PageHeader, PageTabs, UnitsList, PeopleList, AddUnitButton, InvitePersonButton } from "@/components/betelos";
+import { PageHeader, PageTabs, UnitsList, PeopleList, AddUnitButton, InvitePersonButton, ImportPeopleButton } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { orgLists, pageInfo } from "@/lib/db/views";
 import { getBadges } from "@/lib/db/queries";
@@ -17,7 +17,7 @@ export default async function Organization({ params, searchParams }: { params: P
   const info = await pageInfo(ctx, "settings/organization", { tab });
   const edit = canManageOrg(ctx.actor);
   const addUnit = edit ? <AddUnitButton units={d.unitOptions} people={d.personOptions} /> : null;
-  const invite = edit ? <InvitePersonButton units={d.unitOptions} roles={d.roleOptions} /> : null;
+  const invite = edit ? <span className="flex gap-2"><ImportPeopleButton /><InvitePersonButton units={d.unitOptions} roles={d.roleOptions} /></span> : null;
   const badges = await getBadges(ctx);
   const tabs = (info.page?.children ?? []).filter((c) => c.kind === "tab").map((c) => ({ id: c.id, label: c.label, route: c.route, count: c.badge ? badges[c.badge] : undefined }));
   const tabLabel = info.item?.kind === "tab" ? info.item.label : "";
