@@ -1,0 +1,11 @@
+// Permission rules (replace RLS; see docs/decisions.md). Pure functions, called by server actions before writes.
+export type Actor = { personId: string; isAdmin: boolean; leadOf: string[] };
+
+export const canManageOrg = (a: Actor) => a.isAdmin;
+export const canEditUnit = (a: Actor, unitId: string) => a.isAdmin || a.leadOf.includes(unitId);
+
+/** Objectives, key results and initiatives: owner, unit lead or admin. */
+export const canEditPlanItem = (a: Actor, item: { ownerId: string | null; unitId?: string | null }) =>
+  a.isAdmin || item.ownerId === a.personId || (!!item.unitId && a.leadOf.includes(item.unitId));
+/** Company plan structure (pillars, publish, discard) and the company foundation: admins. */
+export const canEditStrategy = (a: Actor) => a.isAdmin;

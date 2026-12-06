@@ -4,6 +4,38 @@ One line per decision made during the build. Newest first.
 
 | Date | Decision | Why | Decided by |
 | --- | --- | --- | --- |
+| 2026-12-06 | The database client connects on first use, not at import | Vercel builds load route modules; an import-time check for the URL failed every build | Claude |
+| 2026-12-06 | Microsoft 365 calendar is not connected: Settings › Integrations shows its status, read from AZURE_CLIENT_ID/SECRET. Sign-in and calendar sync need an Azure app registration first | No Azure credentials yet (handover: wave 4, values left empty) | Claude (needs Tor) |
+| 2026-12-06 | Inbox is derived, not stored: approvals waiting for me, check-ins due, @mentions and open tasks — for me, or for people in units I lead | Single source of truth; nothing to keep in sync | Claude |
+| 2026-12-06 | Five answers are computed in lib/domain/fiveAnswers from the scoped plan, KPIs and initiatives (My = items I own; Team/Department = the department's plan; Organization = whole plan) | Prototype orgOv; open decision on reading the department charter is not decided | Claude |
+| 2026-12-06 | "Team" (Team goals, Inbox assignee) = people in units the person leads; admins see everyone | Handover: Team goals by direct report; there is no manager field yet | Claude |
+| 2026-12-06 | Comments with @mentions are a new `comments` table; replies point at the thread's first comment. Demo seed adds two mentions of Tor L. so My work has threads | Needed for My work and Inbox | Claude |
+| 2026-12-06 | Values and shout-outs live on the company Foundation › Values and guardrails tab (value cards with behaviours, how often each is recognised, shout-outs) | Handover §9 company Foundation | Claude |
+| 2026-12-06 | Templates: Betelos library (from the prototype's strategy, initiative, goal and report templates) plus company templates — anyone drafts, admins publish | Handover §9 Templates | Claude |
+| 2026-12-06 | "Approved" chip text #12733A instead of #15803D | #15803D on #E6F4EC is 4.42:1, under WCAG AA 4.5:1 | Claude |
+| 2026-12-06 | Department strategy: the working rows are the draft; each approval stores a snapshot (foundation, items, the department's objectives) in `foundation_versions`. Any edit to an approved strategy starts v+1 as a draft | Handover §6 versioning | Claude |
+| 2026-12-06 | Approver = the foundation's `approver_id` (seed: the CEO) or an org admin; who approves by default is still an open decision | Open decision in handover §12 | Claude (pending Tor) |
+| 2026-12-06 | Plan, Check-ins and Health under a unit show the department's own objectives plus the company objectives they support; teams and companies use their department | Handover §4/§6 unit switch | Claude |
+| 2026-12-06 | Strategy tree and Health have 4 views, so their view switch is a dropdown (rule: more than 3 options = dropdown) | UI rule 3 | Claude |
+| 2026-12-06 | Strategy tree Matrix: departments show their part per pillar ("No part yet" in red when missing); teams and companies show "Inherits". Chart is a simple nested org chart | MVP scope | Claude |
+| 2026-12-06 | Health has Overview, Initiatives, KPIs and Early warnings (Focus, Key result quality and Decisions come later); Check-ins are on key results | MVP scope | Claude |
+| 2026-12-06 | Seed: S&M has an approved v1 (older charter, 28 % margin, no playbook objective) under its draft v2, so Compare has history | Demo data for the acceptance tests | Claude |
+| 2026-12-06 | MVP sign-in = pick a demo person (cookie); no auth library yet | Demo site; speed over completeness | Tor (MVP scope) |
+| 2026-12-06 | Navigation and all UI text live in the database (`nav_items`, `ui_strings`); org rows override product defaults | Nothing hard-coded on screen; also covers the possible product rename | Tor |
+| 2026-12-06 | Server components + server actions; after each write the client refreshes once, and writes run one at a time (`WriteProvider`). React Query not used yet | Simplest reliable data flow for the MVP | Claude |
+| 2026-12-06 | No `<Suspense>` around the app shell in the org layout | It held back router refreshes after writes, so pages sometimes showed stale data (all pages are dynamic, so it is not needed) | Claude |
+| 2026-12-06 | Plan versions: the working tables are the draft; `plan_versions` keeps one `live` snapshot (older ones `archived`). The badge counts rows changed vs live; Discard restores the live snapshot | Handover: one live + at most one draft, publish | Claude |
+| 2026-12-06 | Undo tokens travel to the browser and back (demo MVP); rows are always forced into the caller's org | Speed; harden with server-stored undo before launch | Claude |
+| 2026-12-06 | Company Foundation journey shows past, each horizon and summit as cards (no curved path drawing); History tab lists events in a table until wave 3's Timeline/Compare | MVP scope | Claude |
+| 2026-12-06 | Tailwind v4: tokens mapped with `@theme` in app/globals.css instead of tailwind.config.ts; Radix primitives used directly inside components/betelos (no shadcn copy) | Tailwind v4 has no JS config by default; fewer files for the MVP | Claude |
+| 2026-12-06 | Home: wave 1 dashboards show unit stats, units and people; Five answers come in wave 4. Pages of later waves render an empty box on the shared layout | Waves | Claude |
+| 2026-12-06 | Database is Turso (libSQL, EU) instead of Supabase; Drizzle ORM | Tor's choice; database already provisioned | Tor |
+| 2026-12-06 | Without RLS, tenant scoping lives in lib/db (every query takes Ctx and filters org_id) and permissions in lib/domain/permissions | SQLite has no row-level security | Claude (follows from Turso) |
+| 2026-12-06 | All data database driven; any hard-coded value logged in docs/hardcoded.md | Tor | Tor |
+| 2026-12-06 | Every page built from components/betelos on one wireframe (AppShell, PageHeader, OverviewBox, ContentBox, FilterBar, ViewSwitch, DataTable) | Tor | Tor |
+| 2026-12-06 | Seed is a demo organisation (Northwind Group); open questions about its membership are not resolved in code | It is demo data | Tor |
+| 2026-12-06 | Unit types: prototype Function → `department`, Entity → `company`, Group → `group`, Team → `team`; unit gets a `headcount` column | Handover uses the DB names; prototype stores headcount per unit | Claude |
+| 2026-12-06 | Added a `people` table (name, initials, title, colour) linked to auth users | Handover references owner_id/lead_id/person_id but defines no people table; demo people have no logins | Claude |
 | 2026-12-06 | Department objectives are ordinary objectives with unit_id and supports_id | Initiatives, goals, check-ins and Health work for departments without new components | Tor |
 | 2026-12-06 | The top unit picker switches the whole app (not a filter) | Leaders of a unit work in their own strategy | Tor |
 | 2026-12-06 | Department strategy = inherit + extend, draft → approved, guardrails only stricter | Departments own their part without strategy sprawl | Tor |

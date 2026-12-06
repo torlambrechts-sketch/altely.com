@@ -1,0 +1,16 @@
+# Hard-coded values
+
+All data in Betelos is database driven: people, units, navigation (`nav_items`) and all UI text (`ui_strings`). Anything that is still hard-coded is listed here with where it lives and how to remove it. Add a row in the same commit that introduces it; delete the row when it is gone.
+
+| What | Where | Why | How to remove |
+| --- | --- | --- | --- |
+| Design tokens (colours, type, radius) | `app/tokens.css` | Allowed: the design system | Per-org theming later (`orgs.settings`) |
+| Fixed enums: unit types, member roles/statuses, nav kinds, statuses | `lib/domain/enums.ts` | Vocabulary the code branches on; labels come from `ui_strings` | — |
+| Icon name → icon component map | `components/betelos/Icon.tsx` | Icon names are stored in `nav_items.icon`; the drawing is code | — |
+| Home view keys (`my`, `team`, `department`, `organization`) and Settings tab keys (`structure`, `departments`, `teams`, `users`) | `app/[org]/home/page.tsx`, `app/[org]/settings/organization/page.tsx` | URL values the pages switch on; labels come from `nav_items` | — |
+| Plan view keys (`outline`, `list`, `kanban`) and Foundation tab keys (`overview`, `pillars`, `wtp`, `htw`, `horizons`, `values`, `history`) with the sections each tab edits | `components/betelos/plan/PlanView.tsx`, `components/betelos/foundation/FoundationView.tsx` | URL values and layout; labels come from `ui_strings` | Move tab definitions to `nav_items` (kind `tab`) if orgs need to change them |
+| View and tab keys for Strategy tree (`tree`, `chart`, `matrix`, `cascade`), department Foundation tabs, Check-ins (`attention`, `all`) and Health views | `components/betelos/tree`, `foundation/DeptFoundationView.tsx`, `execution/*` | URL/state values; labels from `ui_strings` | As above |
+| View keys for Inbox (`list`, `board`), Goals, Templates (`cards`, `list`, `kanban`), Tasks (`board`, `list`) | `components/betelos/home`, `components/betelos/work` | Component state; labels from `ui_strings` | — |
+| Product name "Betelos" (rail logo letter, page title) | `NEXT_PUBLIC_APP_NAME` env | Open decision: name may change | — (single config value by design) |
+| Product defaults for navigation and UI text | `db/seed/product.ts` | Seed source for the `nav_items` / `ui_strings` rows (not read by the app) | Edit rows in the database; orgs can override |
+| Demo organisation (Northwind Group) | `db/seed/demo.ts`, `db/seed/demo-strategy.json` (incl. department strategies, KPIs, check-ins, goals, work, comments, templates, shout-outs) | Seed source only (not read by the app) | — |

@@ -1,0 +1,30 @@
+@import "tailwindcss";
+@import "./tokens.css";
+@import "@fontsource-variable/source-sans-3";
+
+@theme inline {
+  --color-navy: var(--navy);
+  --color-navy-2: var(--navy-2);
+  --color-ink: var(--ink);
+  --color-t2: var(--t2);
+  --color-mut: var(--mut);
+  --color-bd: var(--bd);
+  --color-bd-2: var(--bd-2);
+  --color-ibd: var(--ibd);
+  --color-bg: var(--bg);
+  --color-sel: var(--sel);
+  --color-soft: var(--soft);
+  --color-white: var(--white);
+  --color-on-navy: var(--on-navy);
+  --color-on-navy-2: var(--on-navy-2);
+  --color-badge: var(--badge);
+  --font-sans: "Source Sans 3 Variable", system-ui, sans-serif;
+  --shadow-box: var(--shadow-box);
+  --shadow-pop: var(--shadow-pop);
+  --radius-btn: 8px;
+  --radius-box: 12px;
+}
+
+html, body { background: var(--bg); color: var(--ink); }
+body { font-family: var(--font-sans); font-size: 15px; min-width: 1280px; }
+.kicker { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--navy); }

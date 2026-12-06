@@ -1,0 +1,128 @@
+"use client";
+import Link from "next/link";
+import { usePathname, useSearchParams } from "next/navigation";
+import { useState } from "react";
+import { Icon } from "./Icon";
+import { useT } from "./Strings";
+import { cn } from "./cn";
+import { href, locate, modulePages, type NavItem } from "./nav";
+import { UnitSwitch, type SwitchUnit } from "./UnitSwitch";
+import { PersonMenu, type MenuPerson } from "./PersonMenu";
+
+export type ShellProps = {
+  slug: string; orgName: string; nav: NavItem[]; badges: Record<string, number>;
+  units: SwitchUnit[]; me: MenuPerson; people: MenuPerson[]; children: React.ReactNode;
+};
+
+/** Icon rail (modules) + section sidebar (pages) + top bar + top tabs. Everything comes from nav_items. */
+export function AppShell({ slug, orgName, nav, badges, units, me, people, children }: ShellProps) {
+  const t = useT();
+  const path = usePathname().replace(`/${slug}/`, "").replace(`/${slug}`, "");
+  const query = useSearchParams();
+  const unit = query.get("unit");
+  const unitId = units.some((u) => u.id === unit) ? unit! : (units.find((u) => !u.parentId)?.id ?? "");
+  const here = locate(nav, path, query);
+  const [collapsed, setCollapsed] = useState(false);
+  const mod = here?.module;
+  const pages = mod ? modulePages(mod) : [];
+  const main = nav.filter((m) => m.key !== "settings");
+  const bottom = nav.filter((m) => m.key === "settings");
+  const badge = (b: string | null) => (b ? badges[b] : undefined);
+  const isOn = (i: NavItem) => here?.item.id === i.id || here?.page?.id === i.id;
+
+  const railBtn = (m: NavItem) => (
+    <Link prefetch={false} key={m.id} href={href(slug, m.route, unit)} title={m.label} aria-label={m.label} aria-current={mod?.id === m.id ? "page" : undefined}
+      className={cn("grid h-11 w-11 place-items-center rounded-xl text-white hover:bg-navy-2", mod?.id === m.id && "bg-white text-navy hover:bg-white")}>
+      <Icon name={m.icon} size={21} />
+    </Link>
+  );
+
+  return (
+    <div className="flex min-h-screen">
+      <nav className="sticky top-0 flex h-screen shrink-0" aria-label={orgName}>
+        <div className="flex w-[72px] flex-col items-center gap-1.5 bg-navy py-4">
+          <Link prefetch={false} href={`/${slug}/home`} className="mb-3 grid h-10 w-10 place-items-center rounded-xl bg-white text-[17px] font-extrabold text-navy" aria-label={orgName}>
+            {(process.env.NEXT_PUBLIC_APP_NAME ?? "B").slice(0, 1)}
+          </Link>
+          {main.map(railBtn)}
+          <div className="mt-auto">{bottom.map(railBtn)}</div>
+        </div>
+        {!collapsed && mod && (
+          <div className="w-[224px] overflow-y-auto border-r border-bd bg-white px-3.5 py-5">
+            <div className="flex items-start justify-between px-2.5">
+              <div>
+                <div className="text-[12px] font-semibold uppercase tracking-[.1em] text-mut">{orgName}</div>
+                <div className="mt-1 text-[20px] font-bold text-navy">{mod.label}</div>
+              </div>
+              <button onClick={() => setCollapsed(true)} aria-label={t("app.collapseMenu")} className="mt-1 text-mut hover:text-navy"><Icon name="chevron-left" size={18} /></button>
+            </div>
+            <ul className="mt-5 flex list-none flex-col gap-1 p-0">
+              {mod.children.map((c) =>
+                c.kind === "section" ? (
+                  <li key={c.id} className="mt-3">
+                    <div className="kicker px-3 pb-1.5">{c.label}</div>
+                    <ul className="flex list-none flex-col gap-1 p-0">{c.children.map((p) => <SideLink key={p.id} item={p} />)}</ul>
+                  </li>
+                ) : (
+                  <SideLink key={c.id} item={c} />
+                ),
+              )}
+            </ul>
+          </div>
+        )}
+      </nav>
+
+      <div className="min-w-0 flex-1">
+        <header className="flex h-[72px] items-center gap-4 border-b border-bd bg-white px-6">
+          <button onClick={() => setCollapsed((c) => !c)} aria-label={t("app.collapseMenu")} className="grid h-10 w-10 place-items-center rounded-btn border border-ibd text-ink hover:bg-soft">
+            <Icon name="panel-left-close" size={18} />
+          </button>
+          <div className="flex-1 text-[15px] text-t2">
+            {mod?.label}{here?.page && <> / <b className="font-semibold text-ink">{here.page.label}</b></>}
+          </div>
+          <input aria-label={t("common.search")} placeholder={t("app.search")} className="h-10 w-[200px] rounded-btn border border-ibd px-3 text-[15px] outline-none focus:border-navy" />
+          <UnitSwitch units={units} selectedId={unitId} />
+          <PersonMenu me={me} people={people} />
+        </header>
+
+        <div className="px-8 pb-16">
+          {pages.length > 1 && (
+            <div role="tablist" className="flex gap-9 border-b border-bd pt-6" aria-label={mod?.label}>
+              {pages.map((p) => (
+                <Link prefetch={false} key={p.id} role="tab" aria-selected={isOn(p)} href={href(slug, p.route, unit)}
+                  className={cn("-mb-px border-b-[3px] border-transparent pb-3 text-[14.5px] font-bold uppercase tracking-[.03em] text-ink hover:text-navy", isOn(p) && "border-navy text-navy")}>
+                  {p.label}
+                </Link>
+              ))}
+            </div>
+          )}
+          <main className="pt-8">{children}</main>
+        </div>
+      </div>
+    </div>
+  );
+
+  function SideLink({ item }: { item: NavItem }) {
+    const n = badge(item.badge);
+    const tabs = item.children.filter((c) => c.kind === "tab");
+    const open = isOn(item) || tabs.some(isOn);
+    return (
+      <li>
+        <Link prefetch={false} href={href(slug, item.route, unit)} aria-current={here?.item.id === item.id ? "page" : undefined}
+          className={cn("flex items-center justify-between rounded-btn px-3 py-2 text-[15px] text-ink hover:bg-soft", open && "bg-sel font-semibold text-navy")}>
+          {item.label}
+          {n !== undefined && <span className="text-[13px] font-normal text-mut">{n}</span>}
+        </Link>
+        {open && tabs.length > 0 && (
+          <ul className="mt-1 flex list-none flex-col gap-0.5 p-0 pl-4">
+            {tabs.slice(1).map((tb) => (
+              <li key={tb.id}>
+                <Link prefetch={false} href={href(slug, tb.route, unit)} className={cn("block rounded-btn px-3 py-1.5 text-[14.5px] text-t2 hover:bg-soft", here?.item.id === tb.id && "bg-sel font-semibold text-navy")}>{tb.label}</Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </li>
+    );
+  }
+}

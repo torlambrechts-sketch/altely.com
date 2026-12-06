@@ -1,0 +1,45 @@
+// Fixed domain vocabulary the code branches on. Labels shown to people come from the database (ui_strings, orgs.terms).
+export const UNIT_TYPES = ["group", "department", "company", "team"] as const;
+export type UnitType = (typeof UNIT_TYPES)[number];
+
+export const MEMBER_ROLES = ["admin", "leader", "member"] as const;
+export type MemberRole = (typeof MEMBER_ROLES)[number];
+
+export const MEMBER_STATUSES = ["active", "invited", "inactive"] as const;
+export type MemberStatus = (typeof MEMBER_STATUSES)[number];
+
+export const NAV_KINDS = ["module", "section", "page", "tab"] as const;
+export type NavKind = (typeof NAV_KINDS)[number];
+
+export const FRAMEWORKS = ["okr", "ogsm", "bsc", "custom", "betelos"] as const;
+export type Framework = (typeof FRAMEWORKS)[number];
+
+export const STATUSES = ["on_track", "at_risk", "off_track", "completed", "not_started"] as const;
+export type Status = (typeof STATUSES)[number];
+
+export const INITIATIVE_STATUSES = ["not_started", "in_progress", "under_review", "delayed", "completed"] as const;
+export type InitiativeStatus = (typeof INITIATIVE_STATUSES)[number];
+
+export const FOUNDATION_STATUSES = ["none", "draft", "sent", "approved"] as const;
+export type FoundationStatus = (typeof FOUNDATION_STATUSES)[number];
+
+export const FOUNDATION_SECTIONS = ["ambition", "wtp", "htw", "horizon", "value", "guardrail", "our_part"] as const;
+export type FoundationSection = (typeof FOUNDATION_SECTIONS)[number];
+
+export const PLAN_VERSION_STATUSES = ["live", "archived"] as const;
+
+export const EVENT_KINDS = ["edited", "added", "removed", "started", "sent", "returned", "approved", "withdrawn", "published", "discarded"] as const;
+export type EventKind = (typeof EVENT_KINDS)[number];
+
+export const PLAN_ENTITIES = ["pillar", "objective", "key_result", "initiative"] as const;
+export type PlanEntity = (typeof PLAN_ENTITIES)[number];
+
+export const TASK_STATUSES = ["to_do", "in_progress", "in_review", "done"] as const;
+export type TaskStatus = (typeof TASK_STATUSES)[number];
+export const PRIORITIES = ["low", "medium", "high", "urgent"] as const;
+export const SPRINT_STATUSES = ["planned", "active", "completed"] as const;
+export const GOAL_KINDS = ["performance", "development", "behaviour"] as const;
+export type GoalKind = (typeof GOAL_KINDS)[number];
+export const TEMPLATE_TYPES = ["strategy", "initiative", "goal", "report"] as const;
+export const INBOX_TYPES = ["approval", "check_in", "mention", "task"] as const;
+export type InboxType = (typeof INBOX_TYPES)[number];
