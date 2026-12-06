@@ -1,4 +1,5 @@
 "use client";
+import { APP_NAME } from "@/lib/config";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -11,11 +12,11 @@ import { PersonMenu, type MenuPerson } from "./PersonMenu";
 
 export type ShellProps = {
   slug: string; orgName: string; nav: NavItem[]; badges: Record<string, number>;
-  units: SwitchUnit[]; me: MenuPerson; people: MenuPerson[]; children: React.ReactNode;
+  units: SwitchUnit[]; me: MenuPerson; people: MenuPerson[]; isDemo: boolean; children: React.ReactNode;
 };
 
 /** Icon rail (modules) + section sidebar (pages) + top bar + top tabs. Everything comes from nav_items. */
-export function AppShell({ slug, orgName, nav, badges, units, me, people, children }: ShellProps) {
+export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo, children }: ShellProps) {
   const t = useT();
   const path = usePathname().replace(`/${slug}/`, "").replace(`/${slug}`, "");
   const query = useSearchParams();
@@ -42,7 +43,7 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, childr
       <nav className="sticky top-0 flex h-screen shrink-0" aria-label={orgName}>
         <div className="flex w-[72px] flex-col items-center gap-1.5 bg-navy py-4">
           <Link prefetch={false} href={`/${slug}/home`} className="mb-3 grid h-10 w-10 place-items-center rounded-xl bg-white text-[17px] font-extrabold text-navy" aria-label={orgName}>
-            {(process.env.NEXT_PUBLIC_APP_NAME ?? "B").slice(0, 1)}
+            {APP_NAME.slice(0, 1)}
           </Link>
           {main.map(railBtn)}
           <div className="mt-auto">{bottom.map(railBtn)}</div>
@@ -82,7 +83,7 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, childr
           </div>
           <input aria-label={t("common.search")} placeholder={t("app.search")} className="h-10 w-[200px] rounded-btn border border-ibd px-3 text-[15px] outline-none focus:border-navy" />
           <UnitSwitch units={units} selectedId={unitId} />
-          <PersonMenu me={me} people={people} />
+          <PersonMenu me={me} people={people} isDemo={isDemo} />
         </header>
 
         <div className="px-8 pb-16">

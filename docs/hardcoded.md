@@ -12,5 +12,7 @@ All data in Betelos is database driven: people, units, navigation (`nav_items`) 
 | View and tab keys for Strategy tree (`tree`, `chart`, `matrix`, `cascade`), department Foundation tabs, Check-ins (`attention`, `all`) and Health views | `components/betelos/tree`, `foundation/DeptFoundationView.tsx`, `execution/*` | URL/state values; labels from `ui_strings` | As above |
 | View keys for Inbox (`list`, `board`), Goals, Templates (`cards`, `list`, `kanban`), Tasks (`board`, `list`) | `components/betelos/home`, `components/betelos/work` | Component state; labels from `ui_strings` | — |
 | Product name "Betelos" (rail logo letter, page title) | `NEXT_PUBLIC_APP_NAME` env | Open decision: name may change | — (single config value by design) |
-| Product defaults for navigation and UI text | `db/seed/product.ts` | Seed source for the `nav_items` / `ui_strings` rows (not read by the app) | Edit rows in the database; orgs can override |
+| Product defaults for navigation and UI text | `db/seed/product.ts` | Seed source for the `nav_items` / `ui_strings` rows (not read by the app) |
+| Default roles for a new organisation | `db/seed/product.ts` (`DEFAULT_ROLES`), read by sign-up | New orgs need roles before any data exists | Move to product-level rows (org null) like `nav_items` |
+| Landing page preview numbers (Northwind example) | `ui_strings` `landing.preview.*` | Marketing copy, editable in the database | — | Edit rows in the database; orgs can override |
 | Demo organisation (Northwind Group) | `db/seed/demo.ts`, `db/seed/demo-strategy.json` (incl. department strategies, KPIs, check-ins, goals, work, comments, templates, shout-outs) | Seed source only (not read by the app) | — |

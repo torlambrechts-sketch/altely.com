@@ -47,3 +47,6 @@ export { MyWorkView } from "./home/MyWorkView";
 export { TemplatesView } from "./work/TemplatesView";
 export { TasksView, WorkspacesView } from "./work/WorkView";
 export { ValuesPanel } from "./foundation/ValuesPanel";
+export { SiteHeader, Hero, FeatureGrid, Steps, CtaBand, SiteFooter } from "./marketing/Site";
+export { SignInForm, SignUpForm } from "./marketing/AuthForms";
+export { DemoButton } from "./marketing/DemoButton";

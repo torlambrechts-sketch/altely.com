@@ -11,7 +11,7 @@ export default async function OrgLayout({ children, params }: { children: React.
     <AppProvider t={d.ctx.t} slug={org} prefs={d.prefs}>
       <ToastProvider>
         <WriteProvider>
-          <AppShell slug={org} orgName={d.ctx.org.name} nav={d.nav as unknown as NavItem[]} badges={d.badges} units={d.units} me={d.me} people={d.people}>
+          <AppShell slug={org} orgName={d.ctx.org.name} nav={d.nav as unknown as NavItem[]} badges={d.badges} units={d.units} me={d.me} people={d.people} isDemo={d.ctx.org.isDemo}>
             {children}
           </AppShell>
         </WriteProvider>
