@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { PageHeader, ContentBox, StatTiles, UnitsList, PeopleList, UnitPicker, FiveAnswers } from "@/components/betelos";
+import { PageHeader, ContentBox, StatTiles, UnitsList, PeopleList, UnitPicker, FiveAnswers, DashboardTabs } from "@/components/betelos";
+import { dashboardData } from "@/lib/db/people";
 import { fiveAnswersVM } from "@/lib/db/people";
 import { strategyUnit } from "@/lib/domain/department";
 import { getCtx } from "@/lib/db/context";
@@ -22,7 +23,7 @@ export default async function Home({ params, searchParams }: { params: Promise<{
   const title = view === "my" ? ctx.me.name : d.unit?.name ?? "";
   const lead = d.unit ? d.people.find((p) => p.id === d.unit!.leadId) : null;
   const dept = d.unit ? strategyUnit(d.units, d.unit.id) : null;
-  const five = await fiveAnswersVM(ctx, view, dept?.id ?? null);
+  const [five, dash] = await Promise.all([fiveAnswersVM(ctx, view, dept?.id ?? null), dashboardData(ctx, view, dept?.id ?? null, d.branchPeople.map((p) => p.id))]);
 
   return (
     <div data-view={view}>
@@ -44,8 +45,9 @@ export default async function Home({ params, searchParams }: { params: Promise<{
           ]} />
         </ContentBox>
       )}
-      <UnitsList boxKey={`home-${view}-units`} title={t("home.subUnits")} units={d.branch} parents={d.parents} />
-      <PeopleList boxKey={`home-${view}-people`} title={t("home.people")} people={d.branchPeople} units={d.unitOptions} roles={d.roleOptions} now={Date.now()} />
+      <DashboardTabs data={dash}
+        overview={<UnitsList boxKey={`home-${view}-units`} title={t("home.subUnits")} units={d.branch} parents={d.parents} />}
+        peopleList={<PeopleList boxKey={`home-${view}-people`} title={t("home.people")} people={d.branchPeople} units={d.unitOptions} roles={d.roleOptions} now={Date.now()} />} />
     </div>
   );
 }

@@ -2,13 +2,14 @@
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
-import { planVersions, keyResults, initiatives, objectives, events, checkIns } from "@/db/schema";
+import { planVersions, keyResults, initiatives, objectives, events, checkIns, decisions } from "@/db/schema";
 import { takePlanSnapshot, restorePlanSnapshot } from "@/db/snapshot";
 import { getCtx, type Ctx } from "./context";
 import { getCompanyFoundation, getLivePlan } from "./strategy";
 import { writeWithEvents, TABLES as writeTables, type TableName, type UndoOp } from "./writeWithEvents";
 import { canEditPlanItem, canEditStrategy } from "@/lib/domain/permissions";
 import { fill } from "@/lib/domain/format";
+import { calculatedInitiativeStatus } from "@/lib/domain/progress";
 import { STATUSES, INITIATIVE_STATUSES, FOUNDATION_SECTIONS } from "@/lib/domain/enums";
 import type { Result } from "./actions";
 
@@ -19,7 +20,7 @@ const SCHEMAS = {
   pillars: z.object({ name: text.min(1), description: text, ownerId: id }).partial(),
   objectives: z.object({ name: text.min(1), ownerId: id, pillarId: id, supportsId: id, runTheBusiness: z.boolean(), due: id }).partial(),
   keyResults: z.object({ name: text.min(1), ownerId: id, baseline: num, current: num, target: num, unitLabel: text, status: z.enum(STATUSES), objectiveId: z.string() }).partial(),
-  initiatives: z.object({ name: text.min(1), ownerId: id, status: z.enum(INITIATIVE_STATUSES), progress: z.coerce.number().int().min(0).max(100), objectiveId: z.string(), due: id }).partial(),
+  initiatives: z.object({ name: text.min(1), ownerId: id, status: z.enum(INITIATIVE_STATUSES), progress: z.coerce.number().int().min(0).max(100), objectiveId: z.string(), start: id, due: id, overrideReason: z.string().trim().nullable() }).partial(),
 } as const;
 export type PlanTable = keyof typeof SCHEMAS;
 
@@ -47,9 +48,27 @@ export async function updatePlanItem(slug: string, table: PlanTable, itemId: str
   if (!(await mayEdit(ctx, table, itemId))) return fail(ctx, "err.notAllowed");
   const v = SCHEMAS[table].safeParse(patch);
   if (!v.success) return fail(ctx, "err.invalid");
+  if (table === "initiatives") {
+    const bad = await checkOverride(itemId, v.data as InitiativePatch);
+    if (bad) return fail(ctx, bad);
+  }
   const undo = await writeWithEvents.update(ctx, table, itemId, v.data);
   const name = (v.data as { name?: string }).name ?? (await itemOwner(ctx, table, itemId))?.name ?? "";
   return ok(ctx, slug, "plan.toast.saved", { name }, undo);
+}
+
+type InitiativePatch = { status?: (typeof INITIATIVE_STATUSES)[number]; progress?: number; start?: string | null; due?: string | null; overrideReason?: string | null };
+
+/** Initiative status is calculated; setting a different one is an override that needs a reason (cleared when it matches again). */
+async function checkOverride(itemId: string | null, p: InitiativePatch): Promise<string | null> {
+  const [cur] = itemId ? await db.select().from(initiatives).where(eq(initiatives.id, itemId)) : [];
+  const merged = { progress: p.progress ?? cur?.progress ?? 0, start: p.start !== undefined ? p.start : cur?.start ?? null, due: p.due !== undefined ? p.due : cur?.due ?? null };
+  const status = p.status ?? cur?.status;
+  if (!status) return null;
+  if (cur && (p.status === undefined || p.status === cur.status)) { if (p.overrideReason === null || p.overrideReason === "") delete p.overrideReason; return null; }
+  if (status === calculatedInitiativeStatus(merged)) { p.overrideReason = null; return null; }
+  if (!p.overrideReason?.trim()) return "plan.err.overrideReason";
+  return null;
 }
 
 export async function addPlanItem(slug: string, table: PlanTable, values: Record<string, unknown>): Promise<Result> {
@@ -58,6 +77,10 @@ export async function addPlanItem(slug: string, table: PlanTable, values: Record
   if (!canEditStrategy(ctx.actor) && !(parent && (await mayEdit(ctx, "objectives", parent)))) return fail(ctx, "err.notAllowed");
   const v = SCHEMAS[table].safeParse(values);
   if (!v.success || !(v.data as { name?: string }).name) return fail(ctx, "err.nameRequired");
+  if (table === "initiatives") {
+    const bad = await checkOverride(null, v.data as InitiativePatch);
+    if (bad) return fail(ctx, bad);
+  }
   const { undo } = await writeWithEvents.insert(ctx, table, { ...v.data, sort: 999 });
   return ok(ctx, slug, "plan.toast.added", { name: (v.data as { name: string }).name }, undo);
 }
@@ -156,4 +179,14 @@ export async function checkInKeyResult(slug: string, krId: string, input: z.inpu
   const undo = await writeWithEvents.update(ctx, "keyResults", krId, { current: v.data.current, status: v.data.status, checkedIn: true, history: [...kr.history, v.data.current] }, { section: "check-in", unitId: obj?.unitId ?? null });
   await db.insert(checkIns).values({ orgId: ctx.org.id, targetType: "key_result", targetId: krId, authorId: ctx.me.id, status: v.data.status, value: v.data.current, note: v.data.note, next: v.data.next, week: new Date().toISOString().slice(0, 10), createdBy: ctx.me.id });
   return ok(ctx, slug, "ck.toast.done", { name: kr.name }, undo);
+}
+
+/** Approve or reject a proposed decision (admins). */
+export async function decide(slug: string, decisionId: string, status: "approved" | "rejected"): Promise<Result> {
+  const ctx = await getCtx(slug);
+  if (!canEditStrategy(ctx.actor)) return fail(ctx, "err.notAllowed");
+  const [d] = await db.select().from(decisions).where(and(eq(decisions.orgId, ctx.org.id), eq(decisions.id, decisionId)));
+  if (!d) return fail(ctx, "err.invalid");
+  const undo = await writeWithEvents.update(ctx, "decisions", decisionId, { status, ownerId: d.ownerId ?? ctx.me.id, decidedAt: new Date().toISOString().slice(0, 10) }, { section: "decisions" });
+  return ok(ctx, slug, `health.toast.${status}`, { name: d.title }, undo);
 }

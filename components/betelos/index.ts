@@ -50,3 +50,4 @@ export { ValuesPanel } from "./foundation/ValuesPanel";
 export { SiteHeader, Hero, FeatureGrid, Steps, CtaBand, SiteFooter } from "./marketing/Site";
 export { SignInForm, SignUpForm, ForgotForm, ResetForm, InviteForm, AuthCard } from "./marketing/AuthForms";
 export { DemoButton } from "./marketing/DemoButton";
+export { DashboardTabs } from "./home/DashboardTabs";

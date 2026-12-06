@@ -80,7 +80,7 @@ export function PlanView({ plan, canEdit, canPublish }: { plan: PlanVM; canEdit:
     if (table === "pillars") { const p = plan.pillars.find((x) => x.id === id)!; return { table, id, values: { name: p.name, description: p.description, ownerId: s(p.ownerId) } }; }
     if (table === "objectives") { const o = plan.objectives.find((x) => x.id === id)!; return { table, id, values: { name: o.name, ownerId: s(o.ownerId), pillarId: s(o.pillarId), due: s(o.due) } }; }
     if (table === "keyResults") { const k = plan.keyResults.find((x) => x.id === id)!; return { table, id, values: { name: k.name, ownerId: s(k.ownerId), baseline: s(k.baseline), current: s(k.current), target: s(k.target), unitLabel: k.unitLabel, status: k.status } }; }
-    const i = plan.initiatives.find((x) => x.id === id)!; return { table, id, values: { name: i.name, ownerId: s(i.ownerId), status: i.status, progress: s(i.progress) } };
+    const i = plan.initiatives.find((x) => x.id === id)!; return { table, id, values: { name: i.name, ownerId: s(i.ownerId), status: i.status, progress: s(i.progress), start: s(i.start), due: s(i.due), overrideReason: s(i.overrideReason) } };
   }
 
   // ---- Outline nodes: pillar → company objective (+ department objectives nested) → key results → initiatives
@@ -111,6 +111,7 @@ export function PlanView({ plan, canEdit, canPublish }: { plan: PlanVM; canEdit:
         <TypeChip type="initiative" label={t("plan.type.initiative")} />
         <span className="text-ink">{i.name}</span>
         <StatusPill status={tone} dot label={t(`iniStatus.${i.status}`)} />
+        {i.overrideReason && <span className="rounded bg-soft px-1.5 py-0.5 text-[12px] text-t2" title={i.overrideReason}>{t("plan.override")}</span>}
       </>, cells: [owner(i.ownerId), pct(i.progress, tone)], actions: actions("initiatives", i.id, i.name) });
     }
     for (const d of depts) objNode(d, o.id, depth + 1);

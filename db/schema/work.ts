@@ -89,3 +89,16 @@ export const tasks = sqliteTable("tasks", {
   estimate: real("estimate"),
   due: text("due"),
 }, (t) => [index("tasks_owner").on(t.ownerId)]);
+
+/** Decisions (Health › Decisions): proposed, then approved or rejected, with votes. */
+export const decisions = sqliteTable("decisions", {
+  ...base(),
+  title: text("title").notNull(),
+  status: text("status", { enum: ["proposed", "approved", "rejected"] }).notNull().default("proposed"),
+  proposedBy: text("proposed_by").references(() => people.id, { onDelete: "set null" }),
+  ownerId: text("owner_id").references(() => people.id, { onDelete: "set null" }),
+  decidedAt: text("decided_at"),
+  linkType: text("link_type"),
+  linkId: text("link_id"),
+  votes: text("votes", { mode: "json" }).$type<Record<string, "for" | "against" | "abstain">>().notNull().default({}),
+});

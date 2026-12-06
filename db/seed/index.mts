@@ -1,6 +1,6 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { db, client } from "../client";
-import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, planVersions, checkIns, kpis, goals, comments, shoutouts, templates, workspaces, sprints, tasks } from "../schema";
+import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, planVersions, checkIns, kpis, goals, comments, shoutouts, templates, workspaces, sprints, tasks, decisions } from "../schema";
 import { takePlanSnapshot } from "../snapshot";
 import strategy from "./demo-strategy.json" with { type: "json" };
 import { NAV, UI, type NavSeed } from "./product";
@@ -171,6 +171,13 @@ async function seedStrategy(orgId: string, person: Record<string, string>, unit:
   for (const x of strategy.templates) await db.insert(templates).values({ orgId, type: x.type as never, name: x.name, category: x.category, description: x.description, source: x.source, published: x.published, body: ("body" in x ? x.body : {}) as never });
   const values = await db.select().from(foundationItems).where(and(eq(foundationItems.foundationId, fnd!.id), eq(foundationItems.section, "value")));
   for (const x of strategy.shoutouts) await db.insert(shoutouts).values({ orgId, fromId: P(x.from), toId: P(x.to)!, valueId: values.find((v) => v.key === x.value)?.id ?? null, text: x.text });
+
+  for (const d of strategy.decisions) {
+    const [type, key] = (d.link ?? ":").split(":");
+    await db.insert(decisions).values({ orgId, title: d.title, status: d.status as never, proposedBy: P(d.by), ownerId: P(d.owner), decidedAt: d.decided ?? null,
+      linkType: type === "kr" ? "key_result" : type === "ini" ? "initiative" : null, linkId: type === "kr" ? krIds[key!] ?? null : type === "ini" ? iniIds[key!] ?? null : null,
+      votes: Object.fromEntries(Object.entries(d.votes).map(([k, v]) => [P(k)!, v])) as never });
+  }
 
   async function deptSnapshot(foundationId: string, unitId: string) {
     const f = (await db.select().from(foundations).where(eq(foundations.id, foundationId)))[0];

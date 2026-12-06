@@ -14,7 +14,7 @@ export async function planVM(ctx: Ctx, deptId: string | null = null): Promise<Pl
     pillars: plan.pillars.map(({ id, name, description, ownerId, sort }) => ({ id, name, description, ownerId, sort })),
     objectives: plan.objectives.map(({ id, name, ownerId, pillarId, unitId, supportsId, runTheBusiness, due }) => ({ id, name, ownerId, pillarId, unitId, supportsId, runTheBusiness, due })),
     keyResults: plan.keyResults.map(({ id, objectiveId, name, ownerId, baseline, current, target, unitLabel, status }) => ({ id, objectiveId, name, ownerId, baseline, current, target, unitLabel, status })),
-    initiatives: plan.initiatives.map(({ id, objectiveId, name, ownerId, status, progress, due }) => ({ id, objectiveId, name, ownerId, status, progress, due })),
+    initiatives: plan.initiatives.map(({ id, objectiveId, name, ownerId, status, progress, start, due, overrideReason }) => ({ id, objectiveId, name, ownerId, status, progress, start, due, overrideReason })),
     progress: { kr: rec(plan.roll.kr), obj: rec(plan.roll.obj), pillar: rec(plan.roll.pillar), plan: plan.roll.plan, ini: Object.fromEntries(plan.initiatives.map((i) => [i.id, initiativeTone(i.status)])) },
     version: plan.version,
     people: Object.fromEntries(people.map((p) => [p.id, { name: p.name, initials: p.initials, color: p.color }])),

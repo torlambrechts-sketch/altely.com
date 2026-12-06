@@ -60,3 +60,26 @@ export function kpiStatus(k: { value: number; target: number; direction: "up" | 
   if (gap <= 0) return "on_track";
   return gap <= Math.abs(k.target) * (k.band / 100) ? "at_risk" : "off_track";
 }
+
+/** Calculated initiative status from progress against time; an owner may override it with a reason (handover §6). */
+export function calculatedInitiativeStatus(i: { progress: number; start: string | null; due: string | null }, now = new Date()): InitiativeStatus {
+  if (i.progress >= 100) return "completed";
+  const start = i.start ? new Date(i.start).getTime() : null, due = i.due ? new Date(i.due).getTime() : null;
+  if (start && now.getTime() < start && i.progress === 0) return "not_started";
+  if (due && now.getTime() > due) return "delayed";
+  if (start && due && due > start) {
+    const expected = ((now.getTime() - start) / (due - start)) * 100;
+    if (i.progress < expected - 20) return "delayed";
+  }
+  return i.progress > 0 || (start && now.getTime() >= start) ? "in_progress" : "not_started";
+}
+
+export type KrIssue = "no_owner" | "no_target" | "stale";
+/** Key result quality: missing owner, target equal to baseline, or no check-in for 14 days. */
+export function krQuality(k: { ownerId: string | null; baseline: number; target: number; lastCheckIn: number | null }, now = Date.now()): KrIssue[] {
+  const out: KrIssue[] = [];
+  if (!k.ownerId) out.push("no_owner");
+  if (k.target === k.baseline) out.push("no_target");
+  if (!k.lastCheckIn || now - k.lastCheckIn > 14 * 86_400_000) out.push("stale");
+  return out;
+}

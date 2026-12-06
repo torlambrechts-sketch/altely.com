@@ -3230,5 +3230,94 @@
    "value": "One team",
    "text": "Kari moved two Dutch customers onto the shared service desk without a single escalation."
   }
+ ],
+ "decisions": [
+  {
+   "title": "Fund two German-speaking analysts from Q1",
+   "status": "approved",
+   "by": "TL",
+   "owner": "TL",
+   "decided": "2026-11-17",
+   "link": null,
+   "votes": {
+    "TL": "for",
+    "MO": "for",
+    "LV": "for",
+    "JH": "for",
+    "SO": "for"
+   }
+  },
+  {
+   "title": "Pause customer portal v2 until margin work starts",
+   "status": "approved",
+   "by": "MO",
+   "owner": "MO",
+   "decided": "2026-11-17",
+   "link": null,
+   "votes": {
+    "TL": "for",
+    "MO": "for",
+    "LV": "for",
+    "JH": "abstain",
+    "SO": "for"
+   }
+  },
+  {
+   "title": "Offer a relocation package (up to € 10 k) for the Hamburg sales lead",
+   "status": "proposed",
+   "by": "IL",
+   "owner": null,
+   "decided": null,
+   "link": "ini:i1",
+   "votes": {
+    "IL": "for",
+    "PW": "for",
+    "JH": "against"
+   }
+  },
+  {
+   "title": "Approve 2027 budget frame of € 9.6 m",
+   "status": "proposed",
+   "by": "JH",
+   "owner": null,
+   "decided": null,
+   "link": "kr:k11",
+   "votes": {
+    "JH": "for",
+    "TL": "for"
+   }
+  },
+  {
+   "title": "Approve the 2027 budget frame of € 9.6 m",
+   "status": "proposed",
+   "by": "TL",
+   "owner": null,
+   "decided": null,
+   "link": null,
+   "votes": {
+    "BR": "for"
+   }
+  },
+  {
+   "title": "Appoint an interim CFO from 1 March 2027",
+   "status": "proposed",
+   "by": "BR",
+   "owner": null,
+   "decided": null,
+   "link": null,
+   "votes": {}
+  },
+  {
+   "title": "Approve the Q3 accounts",
+   "status": "approved",
+   "by": "TL",
+   "owner": "TL",
+   "decided": "2026-10-22",
+   "link": null,
+   "votes": {
+    "BR": "for",
+    "TL": "for"
+   }
+  }
  ]
 }

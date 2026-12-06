@@ -3,7 +3,7 @@ import type { Status, InitiativeStatus } from "@/lib/domain/enums";
 export type PlanPillar = { id: string; name: string; description: string; ownerId: string | null; sort: number };
 export type PlanObjective = { id: string; name: string; ownerId: string | null; pillarId: string | null; unitId: string | null; supportsId: string | null; runTheBusiness: boolean; due: string | null };
 export type PlanKr = { id: string; objectiveId: string; name: string; ownerId: string | null; baseline: number; current: number; target: number; unitLabel: string; status: Status };
-export type PlanInitiative = { id: string; objectiveId: string; name: string; ownerId: string | null; status: InitiativeStatus; progress: number; due: string | null };
+export type PlanInitiative = { id: string; objectiveId: string; name: string; ownerId: string | null; status: InitiativeStatus; progress: number; start: string | null; due: string | null; overrideReason: string | null };
 
 /** Plan data for the client, with progress/status already computed by lib/domain. */
 export type PlanVM = {

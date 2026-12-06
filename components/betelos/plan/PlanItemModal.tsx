@@ -6,7 +6,8 @@ import { Field, Select, TextInput, type Option } from "../Field";
 import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
 import { addPlanItem, updatePlanItem } from "@/lib/db/strategyActions";
-import { STATUSES, INITIATIVE_STATUSES } from "@/lib/domain/enums";
+import { STATUSES, INITIATIVE_STATUSES, type InitiativeStatus } from "@/lib/domain/enums";
+import { calculatedInitiativeStatus } from "@/lib/domain/progress";
 import type { PlanTable } from "./types";
 
 type Values = Record<string, string>;
@@ -21,11 +22,14 @@ export function PlanItemModal({ target, onClose, people, pillars }: { target: It
   const [err, setErr] = useState("");
   const set = (k: string) => (x: string) => setV((p) => ({ ...p, [k]: x }));
   const input = (k: string, type = "text") => <TextInput type={type} value={v[k] ?? ""} onChange={(e) => set(k)(e.target.value)} />;
+  const calc: InitiativeStatus | null = target.table === "initiatives" ? calculatedInitiativeStatus({ progress: Number(v.progress ?? 0), start: v.start || null, due: v.due || null }) : null;
+  const overridden = !!calc && (v.status ?? "not_started") !== calc;
   const type = { pillars: "pillar", objectives: "objective", keyResults: "key_result", initiatives: "initiative" }[target.table];
 
   const save = async () => {
     const values: Record<string, unknown> = { ...target.parent, ...v };
-    for (const k of ["ownerId", "pillarId", "due"]) if (values[k] === "") values[k] = null;
+    for (const k of ["ownerId", "pillarId", "due", "start"]) if (values[k] === "") values[k] = null;
+    if (target.table === "initiatives") values.overrideReason = overridden ? (v.overrideReason ?? "") : null;
     const r = await run(() => target.id ? updatePlanItem(slug, target.table, target.id, values) : addPlanItem(slug, target.table, values));
     if (!r.ok) return setErr(r.message);
     onClose();
@@ -47,10 +51,16 @@ export function PlanItemModal({ target, onClose, people, pillars }: { target: It
           <Field label={t("plan.f.target")}>{input("target", "number")}</Field>
           <Field label={t("plan.f.unit")}>{input("unitLabel")}</Field>
         </>}
-        {target.table === "initiatives" && <Field label={t("plan.f.progress")}>{input("progress", "number")}</Field>}
+        {target.table === "initiatives" && <>
+          <Field label={t("plan.f.progress")}>{input("progress", "number")}</Field>
+          <Field label={t("plan.f.start")}>{input("start", "date")}</Field>
+          <Field label={t("plan.f.due")}>{input("due", "date")}</Field>
+        </>}
         {target.table === "objectives" && <Field label={t("plan.f.due")}>{input("due", "date")}</Field>}
       </div>
       {target.table === "pillars" && <Field label={t("plan.f.description")}>{input("description")}</Field>}
+      {calc && <p className="m-0 text-[14px] text-t2">{t("plan.calculated", { status: t(`iniStatus.${calc}`) })}</p>}
+      {overridden && <Field label={t("plan.f.overrideReason")}>{input("overrideReason")}</Field>}
       {err && <p role="alert" className="m-0 text-[14px] text-[var(--st-off-tx)]">{err}</p>}
     </Modal>
   );
