@@ -3,16 +3,18 @@ import { unitScope, contextBar } from "@/lib/db/scope";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { planVM } from "@/lib/db/planView";
+import { heatmapVM } from "@/lib/db/heatmap";
 import { canEditStrategy } from "@/lib/domain/permissions";
 import { fill } from "@/lib/domain/format";
 
-export default async function Plan({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ unit?: string }> }) {
+export default async function Plan({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ unit?: string; view?: string }> }) {
   const { org } = await params;
   const ctx = await getCtx(org);
-  const scope = await unitScope(ctx, (await searchParams).unit);
+  const sp = await searchParams;
+  const scope = await unitScope(ctx, sp.unit);
   const bar = await contextBar(ctx, org, scope, "strategy/plan");
   const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
-  const [plan, info] = await Promise.all([planVM(ctx, scope.isCompany ? null : scope.dept?.id ?? null), pageInfo(ctx, "strategy/plan", {})]);
+  const [plan, info, heat] = await Promise.all([planVM(ctx, scope.isCompany ? null : scope.dept?.id ?? null), pageInfo(ctx, "strategy/plan", {}), sp.view === "heatmap" ? heatmapVM(ctx, sp.unit) : undefined]);
   const p = plan.progress;
   const krs = plan.keyResults;
   const tiles = [
@@ -45,7 +47,7 @@ export default async function Plan({ params, searchParams }: { params: Promise<{
           </div>
         </div>
       </ContentBox>
-      <PlanView plan={plan} canEdit={canEditStrategy(ctx.actor) || ctx.actor.leadOf.length > 0} canPublish={canEditStrategy(ctx.actor)} />
+      <PlanView plan={plan} canEdit={canEditStrategy(ctx.actor) || ctx.actor.leadOf.length > 0} canPublish={canEditStrategy(ctx.actor)} heat={heat} />
     </>
   );
 }

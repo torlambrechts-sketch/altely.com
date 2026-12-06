@@ -19,15 +19,17 @@ import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
 import { PlanBadge } from "./PlanBadge";
 import { PlanItemModal, type ItemTarget } from "./PlanItemModal";
+import { HeatmapView, type HeatRows } from "../heat/HeatMap";
+import type { HeatmapVM } from "@/lib/db/heatmap";
 import { DeletePillarModal } from "./DeletePillarModal";
 import { deletePlanItem, updatePlanItem } from "@/lib/db/strategyActions";
 import { STATUSES, type Status } from "@/lib/domain/enums";
 import type { PlanVM, PlanTable, PlanObjective, PlanKr } from "./types";
 
-const VIEWS = ["outline", "list", "kanban", "timeline", "columns"] as const;
+const VIEWS = ["outline", "list", "kanban", "timeline", "columns", "heatmap"] as const;
 type View = (typeof VIEWS)[number];
 
-export function PlanView({ plan, canEdit, canPublish }: { plan: PlanVM; canEdit: boolean; canPublish: boolean }) {
+export function PlanView({ plan, canEdit, canPublish, heat }: { plan: PlanVM; canEdit: boolean; canPublish: boolean; heat?: HeatmapVM }) {
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
@@ -40,6 +42,9 @@ export function PlanView({ plan, canEdit, canPublish }: { plan: PlanVM; canEdit:
   const [f, setF] = useState<FilterValues>({});
   const [edit, setEdit] = useState<ItemTarget | null>(null);
   const [del, setDel] = useState<{ table: PlanTable; id: string; name: string } | null>(null);
+  const [hq, setHq] = useState("");
+  const [hf, setHf] = useState<FilterValues>({ rows: "both" });
+  const openUnit = (id: string) => { const q2 = new URLSearchParams(params); q2.set("unit", id); router.replace(`${path}?${q2}`); };
 
   const P = plan.progress;
   const person = (id: string | null) => (id ? plan.people[id] : undefined);
@@ -154,7 +159,12 @@ export function PlanView({ plan, canEdit, canPublish }: { plan: PlanVM; canEdit:
     <>
       <ContentBox boxKey="plan" title={t("plan.box")} sub={t(`plan.view.${view}`)}
         actions={<><PlanBadge version={plan.version} canPublish={canPublish} /><Select aria-label={t("plan.views")} className="w-[150px]" options={VIEWS.map((v) => ({ value: v, label: t(`plan.view.${v}`) }))} value={view} onChange={setView} /></>}
-        bar={<FilterBar filterSetId="plan" placeholder={t("plan.search")} q={q} onQ={setQ}
+        bar={view === "heatmap" ? <FilterBar filterSetId="plan-heatmap" placeholder={t("heat.search")} q={hq} onQ={setHq} values={hf} onValues={setHf}
+          inline={[
+            { key: "rows", label: t("heat.rows"), options: (["both", "ini", "tasks"] as const).map((r) => ({ value: r, label: t(`heat.rows.${r}`) })) },
+            { key: "objective", label: t("heat.objective"), all: t("heat.allObjectives"), options: (heat?.objectives ?? []).map((o) => ({ value: o.id, label: o.name })) },
+            { key: "pillar", label: t("plan.f.pillar"), all: t("heat.allPillars"), options: pillarOpts },
+          ]} /> : <FilterBar filterSetId="plan" placeholder={t("plan.search")} q={q} onQ={setQ}
           filters={[
             { key: "pillar", label: t("plan.f.pillar"), options: pillarOpts },
             { key: "owner", label: t("plan.f.owner"), options: peopleOpts },
@@ -162,6 +172,8 @@ export function PlanView({ plan, canEdit, canPublish }: { plan: PlanVM; canEdit:
           ]}
           values={f} onValues={setF} count={t("plan.items", { n: count })}
           action={canEdit ? <Button variant="primary" onClick={() => setEdit({ table: "objectives", values: { name: "", ownerId: "", pillarId: plan.pillars[0]?.id ?? "", due: "" } })}>{t("plan.newObjective")}</Button> : undefined} />}>
+        {view === "heatmap" && heat && <HeatmapView vm={heat} rows={(hf.rows || "both") as HeatRows} objective={hf.objective ?? ""} pillar={hf.pillar ?? ""} q={hq} onUnit={openUnit}
+          onOpen={(kind, id) => { if (kind === "initiative") setEdit(target("initiatives", id)); }} />}
         {view === "outline" && <OutlineTree label={t("plan.box")} nodes={nodes} headers={[t("plan.col.item"), t("plan.col.owner"), t("plan.col.progress")]} />}
         {view === "list" && (
           <DataTable label={t("plan.box")} rows={objRows} rowKey={(o) => o.id}

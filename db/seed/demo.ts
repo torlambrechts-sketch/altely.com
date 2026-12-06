@@ -6,7 +6,7 @@ export const DEMO_ORG = {
   settings: {
     legalName: "Northwind Group AS", orgNumber: "912 345 678", country: "Norway", currency: "EUR",
     fiscalYearStart: "January", timeZone: "Europe/Oslo", language: "English", weekStart: "Monday",
-    cycle: "Quarter", period: "2026–2029", domain: "northwind.example", seats: 40, plan: "business", onboarded: true, asOf: "2026-12-01",
+    cycle: "Quarter", period: "2026–2029", domain: "northwind.example", seats: 40, plan: "business", onboarded: true, asOf: "2026-12-06",
   },
 };
 
