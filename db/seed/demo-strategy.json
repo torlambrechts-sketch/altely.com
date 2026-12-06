@@ -3245,7 +3245,8 @@
     "LV": "for",
     "JH": "for",
     "SO": "for"
-   }
+   },
+   "meeting": "e40"
   },
   {
    "title": "Pause customer portal v2 until margin work starts",
@@ -3260,7 +3261,8 @@
     "LV": "for",
     "JH": "abstain",
     "SO": "for"
-   }
+   },
+   "meeting": "e40"
   },
   {
    "title": "Offer a relocation package (up to € 10 k) for the Hamburg sales lead",
@@ -3273,7 +3275,8 @@
     "IL": "for",
     "PW": "for",
     "JH": "against"
-   }
+   },
+   "meeting": null
   },
   {
    "title": "Approve 2027 budget frame of € 9.6 m",
@@ -3285,7 +3288,8 @@
    "votes": {
     "JH": "for",
     "TL": "for"
-   }
+   },
+   "meeting": null
   },
   {
    "title": "Approve the 2027 budget frame of € 9.6 m",
@@ -3296,7 +3300,8 @@
    "link": null,
    "votes": {
     "BR": "for"
-   }
+   },
+   "meeting": "e50"
   },
   {
    "title": "Appoint an interim CFO from 1 March 2027",
@@ -3305,7 +3310,8 @@
    "owner": null,
    "decided": null,
    "link": null,
-   "votes": {}
+   "votes": {},
+   "meeting": "e50"
   },
   {
    "title": "Approve the Q3 accounts",
@@ -3317,7 +3323,8 @@
    "votes": {
     "BR": "for",
     "TL": "for"
-   }
+   },
+   "meeting": "e47"
   }
  ],
  "dependencies": [
@@ -3341,6 +3348,1194 @@
    "kind": "depends_on",
    "status": "broken",
    "note": "Automation needs the new analysts in place."
+  }
+ ],
+ "meetingTemplates": [
+  {
+   "key": "t1",
+   "name": "1-1 check-in",
+   "cadence": "Bi-weekly",
+   "minutes": 30,
+   "chair": "Line manager",
+   "participants": "Manager and key-result owner",
+   "purpose": "Coach the owner, unblock work and agree next steps on their key results.",
+   "agenda": [
+    {
+     "title": "How are you doing?",
+     "minutes": 5,
+     "kind": "info",
+     "source": ""
+    },
+    {
+     "title": "Key results: confidence and blockers",
+     "minutes": 10,
+     "kind": "review",
+     "source": "krs"
+    },
+    {
+     "title": "Work due before next 1-1",
+     "minutes": 10,
+     "kind": "review",
+     "source": "tasks"
+    },
+    {
+     "title": "Support needed",
+     "minutes": 5,
+     "kind": "plan",
+     "source": ""
+    }
+   ]
+  },
+  {
+   "key": "t2",
+   "name": "Weekly team check-in",
+   "cadence": "Weekly",
+   "minutes": 30,
+   "chair": "Team lead",
+   "participants": "Team lead and owners",
+   "purpose": "Every owner updates progress and confidence; surface blockers early.",
+   "agenda": [
+    {
+     "title": "Check-in round",
+     "minutes": 5,
+     "kind": "info",
+     "source": ""
+    },
+    {
+     "title": "Key results without a check-in",
+     "minutes": 5,
+     "kind": "review",
+     "source": "krs"
+    },
+    {
+     "title": "Blockers and help needed",
+     "minutes": 10,
+     "kind": "info",
+     "source": ""
+    },
+    {
+     "title": "Commitments for next week",
+     "minutes": 10,
+     "kind": "plan",
+     "source": ""
+    }
+   ]
+  },
+  {
+   "key": "t3",
+   "name": "Management review",
+   "cadence": "Monthly",
+   "minutes": 90,
+   "chair": "CEO",
+   "participants": "Executive team and pillar owners",
+   "purpose": "Review progress against the plan, decide on corrective action and resource shifts.",
+   "agenda": [
+    {
+     "title": "Check-in round",
+     "minutes": 5,
+     "kind": "info",
+     "source": ""
+    },
+    {
+     "title": "KPI and key-result status",
+     "minutes": 15,
+     "kind": "review",
+     "source": "krs"
+    },
+    {
+     "title": "KPIs off track",
+     "minutes": 10,
+     "kind": "review",
+     "source": "kpis"
+    },
+    {
+     "title": "Delayed initiatives and recovery plans",
+     "minutes": 20,
+     "kind": "info",
+     "source": ""
+    },
+    {
+     "title": "Sprints and workspaces",
+     "minutes": 10,
+     "kind": "review",
+     "source": ""
+    },
+    {
+     "title": "Decisions requested",
+     "minutes": 15,
+     "kind": "decide",
+     "source": ""
+    },
+    {
+     "title": "Open actions from last meeting",
+     "minutes": 10,
+     "kind": "review",
+     "source": ""
+    },
+    {
+     "title": "Wrap-up: actions and owners",
+     "minutes": 5,
+     "kind": "plan",
+     "source": ""
+    }
+   ]
+  },
+  {
+   "key": "t4",
+   "name": "Quarterly business review",
+   "cadence": "Quarterly",
+   "minutes": 180,
+   "chair": "CEO",
+   "participants": "Leadership team, finance, pillar owners",
+   "purpose": "Score the quarter, review financials and confirm priorities for the next cycle.",
+   "agenda": [
+    {
+     "title": "Quarter scorecard",
+     "minutes": 30,
+     "kind": "review",
+     "source": "krs"
+    },
+    {
+     "title": "KPIs and financials",
+     "minutes": 40,
+     "kind": "review",
+     "source": "kpis"
+    },
+    {
+     "title": "Wins, misses and learnings",
+     "minutes": 40,
+     "kind": "info",
+     "source": ""
+    },
+    {
+     "title": "Priorities for next cycle",
+     "minutes": 50,
+     "kind": "decide",
+     "source": ""
+    },
+    {
+     "title": "Actions and owners",
+     "minutes": 20,
+     "kind": "plan",
+     "source": ""
+    }
+   ]
+  },
+  {
+   "key": "t5",
+   "name": "Board review",
+   "cadence": "Quarterly",
+   "minutes": 120,
+   "chair": "Chair of the board",
+   "participants": "Board, CEO, CFO",
+   "purpose": "Oversee strategy execution, approve budget and major changes to the plan.",
+   "agenda": [
+    {
+     "title": "CEO report",
+     "minutes": 20,
+     "kind": "info",
+     "source": ""
+    },
+    {
+     "title": "Strategy status and KPIs",
+     "minutes": 30,
+     "kind": "review",
+     "source": "kpis"
+    },
+    {
+     "title": "Financial report and forecast",
+     "minutes": 30,
+     "kind": "review",
+     "source": ""
+    },
+    {
+     "title": "Decisions requested by management",
+     "minutes": 30,
+     "kind": "decide",
+     "source": ""
+    },
+    {
+     "title": "Any other business",
+     "minutes": 10,
+     "kind": "info",
+     "source": ""
+    }
+   ]
+  },
+  {
+   "key": "t6",
+   "name": "Replanning",
+   "cadence": "Quarterly",
+   "minutes": 240,
+   "chair": "CEO",
+   "participants": "Leadership team and owners",
+   "purpose": "Set or reset objectives, key results and initiatives for the next cycle.",
+   "agenda": [
+    {
+     "title": "Lessons from the evaluation",
+     "minutes": 30,
+     "kind": "review",
+     "source": ""
+    },
+    {
+     "title": "Draft objectives and key results",
+     "minutes": 60,
+     "kind": "plan",
+     "source": "krs"
+    },
+    {
+     "title": "Initiatives and capacity",
+     "minutes": 60,
+     "kind": "plan",
+     "source": ""
+    },
+    {
+     "title": "Budget fit",
+     "minutes": 40,
+     "kind": "info",
+     "source": ""
+    },
+    {
+     "title": "Owners and commitments",
+     "minutes": 50,
+     "kind": "decide",
+     "source": ""
+    }
+   ]
+  },
+  {
+   "key": "t7",
+   "name": "Evaluation & retro",
+   "cadence": "End of cycle",
+   "minutes": 120,
+   "chair": "COO",
+   "participants": "Leadership team and owners",
+   "purpose": "Grade the closed cycle, capture learnings and carry over unfinished work.",
+   "agenda": [
+    {
+     "title": "Final scores per key result",
+     "minutes": 40,
+     "kind": "review",
+     "source": "krs"
+    },
+    {
+     "title": "What worked, what did not",
+     "minutes": 40,
+     "kind": "info",
+     "source": ""
+    },
+    {
+     "title": "Carry-over decisions",
+     "minutes": 30,
+     "kind": "decide",
+     "source": ""
+    },
+    {
+     "title": "Input to replanning",
+     "minutes": 10,
+     "kind": "plan",
+     "source": ""
+    }
+   ]
+  },
+  {
+   "key": "t8",
+   "name": "Strategy offsite",
+   "cadence": "Yearly",
+   "minutes": 960,
+   "chair": "CEO",
+   "participants": "Leadership team, selected board members",
+   "purpose": "Refresh the strategy: ambition, pillars and the annual plan.",
+   "agenda": [
+    {
+     "title": "Market and performance review",
+     "minutes": 120,
+     "kind": "review",
+     "source": "kpis"
+    },
+    {
+     "title": "Ambition and pillars",
+     "minutes": 180,
+     "kind": "info",
+     "source": ""
+    },
+    {
+     "title": "Annual priorities",
+     "minutes": 240,
+     "kind": "decide",
+     "source": ""
+    },
+    {
+     "title": "Draft annual plan",
+     "minutes": 300,
+     "kind": "plan",
+     "source": ""
+    }
+   ]
+  }
+ ],
+ "meetings": [
+  {
+   "key": "e45",
+   "template": "t7",
+   "name": "Q3 2026 evaluation & retro",
+   "date": "2026-10-06",
+   "time": "13:00",
+   "minutes": 120,
+   "chair": "LV",
+   "status": "held",
+   "notes": "",
+   "ratings": {
+    "LV": 7,
+    "TL": 9,
+    "JH": 7,
+    "MO": 9,
+    "IL": 9
+   }
+  },
+  {
+   "key": "e46",
+   "template": "t4",
+   "name": "Q3 business review",
+   "date": "2026-10-08",
+   "time": "09:00",
+   "minutes": 180,
+   "chair": "TL",
+   "status": "held",
+   "notes": "",
+   "ratings": {
+    "TL": 10,
+    "PW": 9,
+    "JH": 8,
+    "SO": 8,
+    "LV": 7
+   }
+  },
+  {
+   "key": "e1",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2026-10-09",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "held",
+   "notes": "",
+   "ratings": {
+    "TL": 9,
+    "PW": 8,
+    "JH": 7,
+    "SO": 7,
+    "LV": 6
+   }
+  },
+  {
+   "key": "e26",
+   "template": "t1",
+   "name": "1-1s with owners",
+   "date": "2026-10-13",
+   "time": "",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "held",
+   "notes": "",
+   "ratings": {
+    "TL": 8,
+    "PW": 7,
+    "MO": 8,
+    "SO": 10,
+    "IL": 8
+   }
+  },
+  {
+   "key": "e2",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2026-10-16",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "held",
+   "notes": "",
+   "ratings": {
+    "TL": 10,
+    "PW": 9,
+    "MO": 10,
+    "SO": 8,
+    "IL": 6
+   }
+  },
+  {
+   "key": "e39",
+   "template": "t3",
+   "name": "Management review — October",
+   "date": "2026-10-20",
+   "time": "09:00",
+   "minutes": 90,
+   "chair": "TL",
+   "status": "held",
+   "notes": "",
+   "ratings": {
+    "TL": 8,
+    "JH": 10,
+    "MO": 8,
+    "LV": 10,
+    "IL": 8
+   }
+  },
+  {
+   "key": "e47",
+   "template": "t5",
+   "name": "Board review — Q3 results",
+   "date": "2026-10-22",
+   "time": "10:00",
+   "minutes": 120,
+   "chair": "TL",
+   "status": "held",
+   "notes": "",
+   "ratings": {
+    "TL": 7,
+    "PW": 10,
+    "MO": 7,
+    "SO": 9,
+    "IL": 7
+   }
+  },
+  {
+   "key": "e3",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2026-10-23",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "held",
+   "notes": "",
+   "ratings": {
+    "TL": 7,
+    "JH": 9,
+    "MO": 7,
+    "LV": 9,
+    "IL": 7
+   }
+  },
+  {
+   "key": "e27",
+   "template": "t1",
+   "name": "1-1s with owners",
+   "date": "2026-10-27",
+   "time": "",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "held",
+   "notes": "",
+   "ratings": {
+    "TL": 9,
+    "JH": 7,
+    "MO": 9,
+    "LV": 7,
+    "IL": 9
+   }
+  },
+  {
+   "key": "e4",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2026-10-30",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "held",
+   "notes": "",
+   "ratings": {
+    "TL": 8,
+    "PW": 7,
+    "JH": 10,
+    "SO": 10,
+    "LV": 9
+   }
+  },
+  {
+   "key": "e5",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2026-11-06",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "held",
+   "notes": "",
+   "ratings": {
+    "TL": 9,
+    "PW": 8,
+    "MO": 9,
+    "SO": 7,
+    "IL": 9
+   }
+  },
+  {
+   "key": "e28",
+   "template": "t1",
+   "name": "1-1s with owners",
+   "date": "2026-11-10",
+   "time": "",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "held",
+   "notes": "",
+   "ratings": {
+    "TL": 10,
+    "PW": 9,
+    "JH": 8,
+    "SO": 8,
+    "LV": 7
+   }
+  },
+  {
+   "key": "e6",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2026-11-13",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "held",
+   "notes": "",
+   "ratings": {
+    "TL": 10,
+    "JH": 8,
+    "MO": 10,
+    "LV": 8,
+    "IL": 6
+   }
+  },
+  {
+   "key": "e40",
+   "template": "t3",
+   "name": "Management review — November",
+   "date": "2026-11-17",
+   "time": "09:00",
+   "minutes": 90,
+   "chair": "TL",
+   "status": "held",
+   "notes": "German pipeline thin; agreed to bring the 90-day plan to the December review.",
+   "ratings": {
+    "TL": 8,
+    "PW": 7,
+    "JH": 10,
+    "SO": 10,
+    "LV": 9
+   }
+  },
+  {
+   "key": "e7",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2026-11-20",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "held",
+   "notes": "",
+   "ratings": {
+    "TL": 7,
+    "PW": 10,
+    "JH": 9,
+    "SO": 9,
+    "LV": 8
+   }
+  },
+  {
+   "key": "e29",
+   "template": "t1",
+   "name": "1-1s with owners",
+   "date": "2026-11-24",
+   "time": "",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "held",
+   "notes": "",
+   "ratings": {
+    "TL": 7,
+    "PW": 10,
+    "MO": 7,
+    "SO": 9,
+    "IL": 7
+   }
+  },
+  {
+   "key": "e48",
+   "template": "t8",
+   "name": "Strategy offsite — 2027 refresh",
+   "date": "2026-11-26",
+   "time": "09:00",
+   "minutes": 960,
+   "chair": "TL",
+   "status": "held",
+   "notes": "",
+   "ratings": {
+    "TL": 8,
+    "JH": 10,
+    "MO": 8,
+    "LV": 10,
+    "IL": 8
+   }
+  },
+  {
+   "key": "e8",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2026-11-27",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "held",
+   "notes": "",
+   "ratings": {
+    "TL": 8,
+    "PW": 7,
+    "MO": 8,
+    "SO": 10,
+    "IL": 8
+   }
+  },
+  {
+   "key": "e9",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2026-12-04",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "held",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e30",
+   "template": "t1",
+   "name": "1-1s with owners",
+   "date": "2026-12-08",
+   "time": "",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e49",
+   "template": "t6",
+   "name": "Replanning — Q1 2027 OKRs and budget",
+   "date": "2026-12-08",
+   "time": "09:00",
+   "minutes": 240,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e50",
+   "template": "t5",
+   "name": "Board review — 2027 budget approval",
+   "date": "2026-12-10",
+   "time": "10:00",
+   "minutes": 120,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e10",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2026-12-11",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e41",
+   "template": "t3",
+   "name": "Management review — December",
+   "date": "2026-12-15",
+   "time": "09:00",
+   "minutes": 90,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e11",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2026-12-18",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e31",
+   "template": "t1",
+   "name": "1-1s with owners",
+   "date": "2026-12-22",
+   "time": "",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e12",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2026-12-25",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e13",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2027-01-01",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e32",
+   "template": "t1",
+   "name": "1-1s with owners",
+   "date": "2027-01-05",
+   "time": "",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e51",
+   "template": "t7",
+   "name": "Q4 2026 evaluation & retro",
+   "date": "2027-01-06",
+   "time": "13:00",
+   "minutes": 120,
+   "chair": "LV",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e14",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2027-01-08",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e52",
+   "template": "t4",
+   "name": "Q4 business review",
+   "date": "2027-01-12",
+   "time": "09:00",
+   "minutes": 180,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e15",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2027-01-15",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e33",
+   "template": "t1",
+   "name": "1-1s with owners",
+   "date": "2027-01-19",
+   "time": "",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e42",
+   "template": "t3",
+   "name": "Management review — January",
+   "date": "2027-01-19",
+   "time": "09:00",
+   "minutes": 90,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e16",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2027-01-22",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e53",
+   "template": "t5",
+   "name": "Board review — Q4 results",
+   "date": "2027-01-28",
+   "time": "10:00",
+   "minutes": 120,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e17",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2027-01-29",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e34",
+   "template": "t1",
+   "name": "1-1s with owners",
+   "date": "2027-02-02",
+   "time": "",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e18",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2027-02-05",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e19",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2027-02-12",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e35",
+   "template": "t1",
+   "name": "1-1s with owners",
+   "date": "2027-02-16",
+   "time": "",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e43",
+   "template": "t3",
+   "name": "Management review — February",
+   "date": "2027-02-16",
+   "time": "09:00",
+   "minutes": 90,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e20",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2027-02-19",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e21",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2027-02-26",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e36",
+   "template": "t1",
+   "name": "1-1s with owners",
+   "date": "2027-03-02",
+   "time": "",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e22",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2027-03-05",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e54",
+   "template": "t5",
+   "name": "Board review — Q1 status",
+   "date": "2027-03-11",
+   "time": "10:00",
+   "minutes": 120,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e23",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2027-03-12",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e37",
+   "template": "t1",
+   "name": "1-1s with owners",
+   "date": "2027-03-16",
+   "time": "",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e44",
+   "template": "t3",
+   "name": "Management review — March",
+   "date": "2027-03-16",
+   "time": "09:00",
+   "minutes": 90,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e24",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2027-03-19",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e55",
+   "template": "t6",
+   "name": "Replanning — Q2 2027",
+   "date": "2027-03-23",
+   "time": "09:00",
+   "minutes": 240,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e25",
+   "template": "t2",
+   "name": "Weekly check-in",
+   "date": "2027-03-26",
+   "time": "09:00",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  },
+  {
+   "key": "e38",
+   "template": "t1",
+   "name": "1-1s with owners",
+   "date": "2027-03-30",
+   "time": "",
+   "minutes": 30,
+   "chair": "TL",
+   "status": "planned",
+   "notes": "",
+   "ratings": {}
+  }
+ ],
+ "actions": [
+  {
+   "meeting": "e40",
+   "title": "Bring a 90-day Germany recovery plan to the December review",
+   "owner": "PW",
+   "due": "2026-12-15",
+   "status": "open"
+  },
+  {
+   "meeting": "e40",
+   "title": "Approve LinkedIn Recruiter seat for the hiring team",
+   "owner": "JH",
+   "due": "2026-11-27",
+   "status": "open"
+  },
+  {
+   "meeting": "e40",
+   "title": "Share SOC automation numbers with the leadership team",
+   "owner": "SO",
+   "due": "2026-11-30",
+   "status": "done"
+  },
+  {
+   "meeting": "e46",
+   "title": "Decide on partner margin guardrails for DACH",
+   "owner": "HS",
+   "due": "2026-12-08",
+   "status": "open"
+  }
+ ],
+ "issues": [
+  {
+   "title": "Hiring lead time for German-speaking analysts is 10+ weeks",
+   "by": "IL",
+   "rank": 1,
+   "votes": [
+    "TL",
+    "PW",
+    "SO"
+   ],
+   "status": "open",
+   "at": "2026-11-25"
+  },
+  {
+   "title": "Partner-sourced deals stall at legal review",
+   "by": "PW",
+   "rank": 2,
+   "votes": [
+    "MO",
+    "PW"
+   ],
+   "status": "open",
+   "at": "2026-11-27"
+  },
+  {
+   "title": "Licence renewals push cost per seat above target",
+   "by": "JH",
+   "rank": 3,
+   "votes": [
+    "JH"
+   ],
+   "status": "open",
+   "at": "2026-11-28"
+  },
+  {
+   "title": "Two different CRMs make pipeline numbers disagree",
+   "by": "MO",
+   "rank": 0,
+   "votes": [
+    "SO"
+   ],
+   "status": "open",
+   "at": "2026-11-22"
+  },
+  {
+   "title": "Night-shift handovers in the SOC lose context",
+   "by": "SO",
+   "rank": 0,
+   "votes": [],
+   "status": "open",
+   "at": "2026-11-29"
+  },
+  {
+   "title": "Customer onboarding checklist is out of date",
+   "by": "LV",
+   "rank": 0,
+   "votes": [
+    "LV",
+    "TL"
+   ],
+   "status": "solved",
+   "at": "2026-11-11"
   }
  ]
 }

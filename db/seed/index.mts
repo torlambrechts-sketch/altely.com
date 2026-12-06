@@ -1,11 +1,11 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { db, client } from "../client";
-import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, planVersions, checkIns, kpis, goals, comments, shoutouts, templates, workspaces, sprints, tasks, decisions, dependencies, frameworkPacks } from "../schema";
+import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, planVersions, checkIns, kpis, goals, comments, shoutouts, templates, workspaces, sprints, tasks, decisions, dependencies, frameworkPacks, meetingTemplates, meetings, actions, issues } from "../schema";
 import packs from "./frameworks.json" with { type: "json" };
 import { takePlanSnapshot } from "../snapshot";
 import strategy from "./demo-strategy.json" with { type: "json" };
 import { NAV, UI, type NavSeed } from "./product";
-import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT } from "./demo";
+import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT, DEMO_CAPACITY } from "./demo";
 
 const DAY = 86_400_000;
 
@@ -48,7 +48,7 @@ async function seedDemo() {
     const [row] = await db.insert(people).values({
       orgId, name, initials: key, title, color, status, roleId: roleIds[role] ?? null,
       email: `${first}@${DEMO_ORG.settings.domain}`,
-      lastActiveAt: days === null ? null : new Date(Date.now() - days * DAY),
+      lastActiveAt: days === null ? null : new Date(Date.now() - days * DAY), capacityHours: DEMO_CAPACITY[key] ?? 6,
     }).returning();
     personIds[key] = row!.id;
   }
@@ -178,11 +178,18 @@ async function seedStrategy(orgId: string, person: Record<string, string>, unit:
   const values = await db.select().from(foundationItems).where(and(eq(foundationItems.foundationId, fnd!.id), eq(foundationItems.section, "value")));
   for (const x of strategy.shoutouts) await db.insert(shoutouts).values({ orgId, fromId: P(x.from), toId: P(x.to)!, valueId: values.find((v) => v.key === x.value)?.id ?? null, text: x.text });
 
+  const tpl: Record<string, string> = {};
+  for (const [n, x] of strategy.meetingTemplates.entries()) tpl[x.key] = (await db.insert(meetingTemplates).values({ orgId, name: x.name, cadence: x.cadence, minutes: x.minutes, chair: x.chair, participants: x.participants, purpose: x.purpose, agenda: x.agenda as never, sort: n }).returning())[0]!.id;
+  const mtg: Record<string, string> = {};
+  for (const x of strategy.meetings) mtg[x.key] = (await db.insert(meetings).values({ orgId, templateId: tpl[x.template] ?? null, name: x.name, date: x.date, time: x.time, minutes: x.minutes, chairId: P(x.chair), status: x.status as never, notes: x.notes, ratings: Object.fromEntries(Object.entries(x.ratings).map(([k, v]) => [P(k)!, v])) }).returning())[0]!.id;
+  for (const x of strategy.actions) await db.insert(actions).values({ orgId, meetingId: x.meeting ? mtg[x.meeting] ?? null : null, title: x.title, ownerId: P(x.owner), due: x.due ?? null, status: x.status as never });
+  for (const x of strategy.issues) await db.insert(issues).values({ orgId, title: x.title, raisedBy: P(x.by), rank: x.rank, votes: x.votes.map((v) => P(v)!).filter(Boolean), status: x.status as never, createdAt: x.at ? new Date(x.at) : undefined });
+
   for (const d of strategy.decisions) {
     const [type, key] = (d.link ?? ":").split(":");
     await db.insert(decisions).values({ orgId, title: d.title, status: d.status as never, proposedBy: P(d.by), ownerId: P(d.owner), decidedAt: d.decided ?? null,
       linkType: type === "kr" ? "key_result" : type === "ini" ? "initiative" : null, linkId: type === "kr" ? krIds[key!] ?? null : type === "ini" ? iniIds[key!] ?? null : null,
-      votes: Object.fromEntries(Object.entries(d.votes).map(([k, v]) => [P(k)!, v])) as never });
+      votes: Object.fromEntries(Object.entries(d.votes).map(([k, v]) => [P(k)!, v])) as never, meetingId: d.meeting ? mtg[d.meeting] ?? null : null });
   }
 
   const ref = (r: string) => { const [type, key] = r.split(":"); return type === "task" ? { type: "task", id: taskIds[key!] } : { type: "initiative", id: iniIds[key!] }; };

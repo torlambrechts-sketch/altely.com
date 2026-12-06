@@ -88,6 +88,8 @@ export const tasks = sqliteTable("tasks", {
   priority: text("priority", { enum: PRIORITIES }),
   estimate: real("estimate"),
   due: text("due"),
+  /** Day the owner plans to do it (My week). */
+  plannedOn: text("planned_on"),
 }, (t) => [index("tasks_owner").on(t.ownerId)]);
 
 /** Decisions (Health › Decisions): proposed, then approved or rejected, with votes. */
@@ -101,6 +103,7 @@ export const decisions = sqliteTable("decisions", {
   linkType: text("link_type"),
   linkId: text("link_id"),
   votes: text("votes", { mode: "json" }).$type<Record<string, "for" | "against" | "abstain">>().notNull().default({}),
+  meetingId: text("meeting_id"),
 });
 
 /** Dependencies between plan items: `from` blocks / depends on `to`. Broken = the dependency is late or failing. */
@@ -127,4 +130,55 @@ export const frameworkPacks = sqliteTable("framework_packs", {
   meetings: text("meetings", { mode: "json" }).$type<string[]>().notNull().default([]),
   scorecard: text("scorecard").notNull().default(""),
   sort: integer("sort").notNull().default(0),
+});
+
+export type AgendaItem = { title: string; minutes: number; kind: "info" | "review" | "plan" | "decide"; source: "" | "krs" | "kpis" | "tasks" | "risks" | "issues" | "actions" | "scorecard" };
+
+/** Meeting templates (operating rhythm): cadence, chair, purpose and agenda. */
+export const meetingTemplates = sqliteTable("meeting_templates", {
+  ...base(),
+  name: text("name").notNull(),
+  cadence: text("cadence").notNull().default("Weekly"),
+  minutes: integer("minutes").notNull().default(30),
+  chair: text("chair").notNull().default(""),
+  participants: text("participants").notNull().default(""),
+  purpose: text("purpose").notNull().default(""),
+  agenda: text("agenda", { mode: "json" }).$type<AgendaItem[]>().notNull().default([]),
+  sort: integer("sort").notNull().default(0),
+});
+
+export const meetings = sqliteTable("meetings", {
+  ...base(),
+  templateId: text("template_id").references(() => meetingTemplates.id, { onDelete: "set null" }),
+  name: text("name").notNull(),
+  date: text("date").notNull(),
+  time: text("time").notNull().default(""),
+  minutes: integer("minutes").notNull().default(30),
+  chairId: text("chair_id").references(() => people.id, { onDelete: "set null" }),
+  status: text("status", { enum: ["planned", "held", "cancelled"] }).notNull().default("planned"),
+  notes: text("notes").notNull().default(""),
+  ratings: text("ratings", { mode: "json" }).$type<Record<string, number>>().notNull().default({}),
+}, (t) => [index("meetings_date").on(t.date)]);
+
+export const actions = sqliteTable("actions", {
+  ...base(),
+  meetingId: text("meeting_id").references(() => meetings.id, { onDelete: "set null" }),
+  title: text("title").notNull(),
+  ownerId: text("owner_id").references(() => people.id, { onDelete: "set null" }),
+  due: text("due"),
+  status: text("status", { enum: ["open", "done"] }).notNull().default("open"),
+});
+
+/** Issues list: raised, ranked, then solved (who and when). */
+export const issues = sqliteTable("issues", {
+  ...base(),
+  title: text("title").notNull(),
+  raisedBy: text("raised_by").references(() => people.id, { onDelete: "set null" }),
+  rank: integer("rank").notNull().default(0),
+  votes: text("votes", { mode: "json" }).$type<string[]>().notNull().default([]),
+  status: text("status", { enum: ["open", "solved"] }).notNull().default("open"),
+  solvedBy: text("solved_by").references(() => people.id, { onDelete: "set null" }),
+  solvedAt: integer("solved_at", { mode: "timestamp_ms" }),
+  solution: text("solution").notNull().default(""),
+  templateId: text("template_id"),
 });

@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, uniqueIndex, index, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, real, uniqueIndex, index, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 import { users } from "./auth";
 import { UNIT_TYPES, MEMBER_ROLES, MEMBER_STATUSES, NAV_KINDS, FRAMEWORKS } from "../../lib/domain/enums";
@@ -59,6 +59,8 @@ export const people = sqliteTable("people", {
   roleId: text("role_id").references(() => roles.id, { onDelete: "set null" }),
   status: text("status", { enum: MEMBER_STATUSES }).notNull().default("active"),
   lastActiveAt: integer("last_active_at", { mode: "timestamp_ms" }),
+  /** Hours available per working day (My week). */
+  capacityHours: real("capacity_hours").notNull().default(6),
 }, (t) => [uniqueIndex("people_org_email").on(t.orgId, t.email)]);
 
 export const units = sqliteTable("units", {

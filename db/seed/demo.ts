@@ -51,6 +51,9 @@ export const DEMO_UNITS: [string, string, "group" | "department" | "company" | "
   ["u10", "FP&A", "team", "u5", "HS", 14, "", ["HS"]],
 ];
 
+/** Hours per working day for My week (others use the default, 6). */
+export const DEMO_CAPACITY: Record<string, number> = { TL: 4 };
+
 /** Each person's home unit (Users list). */
 export const DEMO_HOME_UNIT: Record<string, string> = {
   TL: "u1", BR: "u1", MO: "u2", SO: "u3", LV: "u4", JH: "u5", IL: "u6", PW: "u7", EB: "u11", ES: "u8", RA: "u12", KN: "u9", HS: "u10",

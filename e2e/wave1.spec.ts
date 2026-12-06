@@ -84,7 +84,7 @@ test.describe("wave 1", () => {
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto("/northwind/home");
     for (const mod of ["Strategy", "Map", "Work", "Meetings", "Templates", "Settings", "Home"]) {
-      await page.locator("nav").getByRole("link", { name: mod, exact: true }).click();
+      await page.locator(`nav a[title="${mod}"]`).click();
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await shot(page, `module-${mod.toLowerCase()}`);
     }
