@@ -102,3 +102,29 @@ export const decisions = sqliteTable("decisions", {
   linkId: text("link_id"),
   votes: text("votes", { mode: "json" }).$type<Record<string, "for" | "against" | "abstain">>().notNull().default({}),
 });
+
+/** Dependencies between plan items: `from` blocks / depends on `to`. Broken = the dependency is late or failing. */
+export const dependencies = sqliteTable("dependencies", {
+  ...base(),
+  fromType: text("from_type").notNull(),
+  fromId: text("from_id").notNull(),
+  toType: text("to_type").notNull(),
+  toId: text("to_id").notNull(),
+  kind: text("kind", { enum: ["blocks", "depends_on"] }).notNull(),
+  status: text("status", { enum: ["active", "broken", "resolved"] }).notNull().default("active"),
+  note: text("note").notNull().default(""),
+});
+
+/** Strategy framework packs (product-level): level names, meetings and scorecard per framework. */
+export const frameworkPacks = sqliteTable("framework_packs", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  key: text("key").notNull().unique(),
+  name: text("name").notNull(),
+  tag: text("tag").notNull().default(""),
+  description: text("description").notNull().default(""),
+  /** level → [singular, plural]: ambition, pillar, obj, kr, ini, task, kpi */
+  levels: text("levels", { mode: "json" }).$type<Record<string, [string, string]>>().notNull(),
+  meetings: text("meetings", { mode: "json" }).$type<string[]>().notNull().default([]),
+  scorecard: text("scorecard").notNull().default(""),
+  sort: integer("sort").notNull().default(0),
+});

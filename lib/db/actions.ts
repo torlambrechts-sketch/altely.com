@@ -9,6 +9,7 @@ import { getUnits } from "./queries";
 import { writeWithEvents } from "./writeWithEvents";
 import { undoPlan } from "./planUndo";
 import { sendInvite } from "./mail";
+import { setFramework } from "./framework";
 import { canManageOrg } from "@/lib/domain/permissions";
 import { descendantIds } from "@/lib/domain/units";
 import { fill } from "@/lib/domain/format";
@@ -101,6 +102,11 @@ export async function deletePerson(slug: string, id: string): Promise<Result> {
 /** Reverts the write described by an undo token returned above. */
 export async function undo(slug: string, token: string): Promise<void> {
   const u = JSON.parse(token);
+  if (u.kind === "framework") {
+    const ctx = await getCtx(slug);
+    if (ctx.actor.isAdmin) await setFramework(ctx, u.key);
+    return;
+  }
   if (u.kind === "ops" || u.kind === "unpublish" || u.kind === "restore-draft") {
     const ctx = await getCtx(slug);
     if (u.kind === "ops") await writeWithEvents.undo(ctx, u.ops);

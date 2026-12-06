@@ -1,0 +1,167 @@
+[
+ {
+  "key": "betelos",
+  "name": "Betelos (custom)",
+  "tag": "Default",
+  "description": "Ambition, strategic pillars, objectives, key results, initiatives and tasks, with KPIs alongside. The most complete cascade.",
+  "levels": {
+   "ambition": [
+    "Ambition",
+    "Ambition"
+   ],
+   "pillar": [
+    "Pillar",
+    "Pillars"
+   ],
+   "obj": [
+    "Objective",
+    "Objectives"
+   ],
+   "kr": [
+    "Key result",
+    "Key results"
+   ],
+   "ini": [
+    "Initiative",
+    "Initiatives"
+   ],
+   "task": [
+    "Task",
+    "Tasks"
+   ],
+   "kpi": [
+    "KPI",
+    "KPIs"
+   ]
+  },
+  "meetings": [
+   "Weekly check-in",
+   "Monthly business review",
+   "Quarterly strategy review"
+  ],
+  "scorecard": "KPIs and key results"
+ },
+ {
+  "key": "okr",
+  "name": "OKR",
+  "tag": "Objectives & key results",
+  "description": "A mission, a short list of ambitious objectives and the key results that prove them. Pillars become optional themes and are hidden from the cascade.",
+  "levels": {
+   "ambition": [
+    "Mission",
+    "Mission"
+   ],
+   "pillar": [
+    "Theme",
+    "Themes"
+   ],
+   "obj": [
+    "Objective",
+    "Objectives"
+   ],
+   "kr": [
+    "Key result",
+    "Key results"
+   ],
+   "ini": [
+    "Initiative",
+    "Initiatives"
+   ],
+   "task": [
+    "Task",
+    "Tasks"
+   ],
+   "kpi": [
+    "Health metric",
+    "Health metrics"
+   ]
+  },
+  "meetings": [
+   "Weekly OKR check-in",
+   "Quarterly OKR planning"
+  ],
+  "scorecard": "Health metrics"
+ },
+ {
+  "key": "bsc",
+  "name": "Balanced Scorecard",
+  "tag": "Kaplan & Norton",
+  "description": "Strategic objectives sit in four perspectives — Financial, Customer, Internal process, Learning & growth — each with measures, targets and initiatives. Pillars become strategic themes.",
+  "levels": {
+   "ambition": [
+    "Vision",
+    "Vision"
+   ],
+   "pillar": [
+    "Perspective",
+    "Perspectives"
+   ],
+   "obj": [
+    "Strategic objective",
+    "Strategic objectives"
+   ],
+   "kr": [
+    "Measure",
+    "Measures"
+   ],
+   "ini": [
+    "Initiative",
+    "Initiatives"
+   ],
+   "task": [
+    "Task",
+    "Tasks"
+   ],
+   "kpi": [
+    "KPI",
+    "KPIs"
+   ]
+  },
+  "meetings": [
+   "Monthly scorecard review",
+   "Quarterly strategy review"
+  ],
+  "scorecard": "Measures per perspective"
+ },
+ {
+  "key": "ogsm",
+  "name": "OGSM",
+  "tag": "Objective · Goals · Strategies · Measures",
+  "description": "One qualitative Objective, measurable Goals, a few Strategies and the Measures and Actions behind each strategy. Objectives are folded into their strategy.",
+  "levels": {
+   "ambition": [
+    "Objective",
+    "Objective"
+   ],
+   "pillar": [
+    "Strategy",
+    "Strategies"
+   ],
+   "obj": [
+    "Focus area",
+    "Focus areas"
+   ],
+   "kr": [
+    "Measure",
+    "Measures"
+   ],
+   "ini": [
+    "Action",
+    "Actions"
+   ],
+   "task": [
+    "Task",
+    "Tasks"
+   ],
+   "kpi": [
+    "Dashboard measure",
+    "Dashboard measures"
+   ]
+  },
+  "meetings": [
+   "Monthly OGSM review",
+   "Annual planning"
+  ],
+  "scorecard": "Dashboard measures"
+ }
+]

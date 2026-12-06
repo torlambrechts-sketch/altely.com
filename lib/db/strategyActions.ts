@@ -12,6 +12,7 @@ import { fill } from "@/lib/domain/format";
 import { calculatedInitiativeStatus } from "@/lib/domain/progress";
 import { STATUSES, INITIATIVE_STATUSES, FOUNDATION_SECTIONS } from "@/lib/domain/enums";
 import type { Result } from "./actions";
+import { setFramework } from "./framework";
 
 const num = z.coerce.number();
 const text = z.string().trim();
@@ -189,4 +190,14 @@ export async function decide(slug: string, decisionId: string, status: "approved
   if (!d) return fail(ctx, "err.invalid");
   const undo = await writeWithEvents.update(ctx, "decisions", decisionId, { status, ownerId: d.ownerId ?? ctx.me.id, decidedAt: new Date().toISOString().slice(0, 10) }, { section: "decisions" });
   return ok(ctx, slug, `health.toast.${status}`, { name: d.title }, undo);
+}
+
+/** Switch the framework pack: level names change everywhere (org-level UI text); no data is touched. */
+export async function applyFramework(slug: string, key: string): Promise<Result> {
+  const ctx = await getCtx(slug);
+  if (!canEditStrategy(ctx.actor)) return fail(ctx, "err.notAllowed");
+  const previous = ctx.org.framework;
+  const r = await setFramework(ctx, key);
+  if (!r) return fail(ctx, "err.invalid");
+  return { ok: true, message: fill(ctx.t["fw.toast.applied"] ?? "", { name: r }), undo: JSON.stringify({ kind: "framework", key: previous }) };
 }

@@ -1,0 +1,43 @@
+"use client";
+import { monthsBetween, datePct } from "@/lib/domain/map";
+import { useT } from "./Strings";
+import type { Status } from "@/lib/domain/enums";
+
+const DOT: Record<Status, string> = { on_track: "on", at_risk: "risk", off_track: "off", completed: "done", not_started: "ns" };
+export type TimelineRow = { id: string; depth: number; label: React.ReactNode; start?: string | null; due?: string | null; progress?: number; status?: Status; note?: string; group?: boolean };
+
+/** The one timeline: rows with a label and a bar from start to due, months across the top, today marked. */
+export function Timeline({ rows, label }: { rows: TimelineRow[]; label: string }) {
+  const t = useT();
+  const months = monthsBetween(rows.filter((r) => r.start || r.due).map((r) => ({ start: r.start ?? null, due: r.due ?? null })));
+  const today = datePct(new Date(), months);
+  return (
+    <div role="table" aria-label={label} className="text-[14px]">
+      <div role="row" className="grid grid-cols-[340px_1fr] border-b border-bd">
+        <span role="columnheader" className="px-2.5 py-3 text-[13.5px] font-semibold text-mut">{t("plan.col.item")}</span>
+        <span role="columnheader" className="relative flex">
+          {months.map((m) => <span key={m.toISOString()} className="flex-1 border-l border-bd-2 px-2 py-3 text-[12px] font-bold uppercase tracking-[.06em] text-mut">{m.toLocaleDateString("en-GB", { month: "short", year: m.getMonth() === 0 || m === months[0] ? "numeric" : undefined })}</span>)}
+        </span>
+      </div>
+      {rows.map((r) => {
+        const s = r.start ? datePct(r.start, months) : r.due ? Math.max(0, datePct(r.due, months) - 3) : null;
+        const e = r.due ? datePct(r.due, months) : null;
+        return (
+          <div role="row" key={r.id} data-row={r.id} className={`grid grid-cols-[340px_1fr] border-b border-bd-2 ${r.group ? "bg-[var(--bg)]" : ""}`}>
+            <span role="cell" className="flex items-center gap-2 px-2.5 py-2" style={{ paddingLeft: 10 + r.depth * 18 }}>{r.label}</span>
+            <span role="cell" className="relative">
+              {months.map((m, i) => <i key={i} className="absolute top-0 h-full border-l border-bd-2" style={{ left: `${(i / months.length) * 100}%` }} />)}
+              <i className="absolute top-0 z-10 h-full w-0.5" style={{ left: `${today}%`, background: "var(--st-off-dot)" }} aria-hidden />
+              {s !== null && e !== null && (
+                <span className="absolute top-1/2 flex h-4 -translate-y-1/2 items-center rounded" title={r.note} style={{ left: `${s}%`, width: `${Math.max(1.5, e - s)}%`, background: r.status ? `var(--st-${DOT[r.status]}-bg)` : "var(--track)", outline: r.status ? `1px solid var(--st-${DOT[r.status]}-dot)` : undefined }}>
+                  {r.progress !== undefined && <span className="h-full rounded" style={{ width: `${r.progress}%`, background: r.status ? `var(--st-${DOT[r.status]}-dot)` : "var(--navy)" }} />}
+                </span>
+              )}
+              {r.note && e !== null && <span className="absolute top-1/2 -translate-y-1/2 whitespace-nowrap pl-2 text-[12.5px] text-t2" style={{ left: `${e}%` }}>{r.note}</span>}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

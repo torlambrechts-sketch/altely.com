@@ -3319,5 +3319,28 @@
     "TL": "for"
    }
   }
+ ],
+ "dependencies": [
+  {
+   "from": "task:t3",
+   "to": "ini:i1",
+   "kind": "blocks",
+   "status": "active",
+   "note": "Pricing must be signed off before the plan can be presented."
+  },
+  {
+   "from": "ini:i1",
+   "to": "ini:i2",
+   "kind": "depends_on",
+   "status": "broken",
+   "note": "The 90-day plan relies on partner-sourced pipeline."
+  },
+  {
+   "from": "ini:i5",
+   "to": "task:t9",
+   "kind": "depends_on",
+   "status": "broken",
+   "note": "Automation needs the new analysts in place."
+  }
  ]
 }

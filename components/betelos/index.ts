@@ -51,3 +51,7 @@ export { SiteHeader, Hero, FeatureGrid, Steps, CtaBand, SiteFooter } from "./mar
 export { SignInForm, SignUpForm, ForgotForm, ResetForm, InviteForm, AuthCard } from "./marketing/AuthForms";
 export { DemoButton } from "./marketing/DemoButton";
 export { DashboardTabs } from "./home/DashboardTabs";
+export { Timeline } from "./Timeline";
+export { MapPlans, MapObjectives, MapViewer, MapCascade, MapContributions, MapRisks } from "./map/MapViews";
+export { BuilderView } from "./map/BuilderView";
+export { FrameworksView } from "./map/FrameworksView";

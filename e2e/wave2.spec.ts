@@ -18,10 +18,10 @@ test.describe.serial("wave 2", () => {
     await expect(page.locator("tr", { hasText: "Train every seller on MDR" })).toBeVisible();
     await shot(page, "plan-outline");
     await noSeriousA11y(page);
-    await page.getByRole("tab", { name: "List" }).click();
+    await page.getByRole("combobox", { name: "Plan view" }).selectOption({ label: "List" });
     await expect(page).toHaveURL(/view=list/);
     await shot(page, "plan-list");
-    await page.getByRole("tab", { name: "Kanban" }).click();
+    await page.getByRole("combobox", { name: "Plan view" }).selectOption({ label: "Kanban" });
     await expect(page.locator('[data-column="off_track"]')).toContainText("German revenue");
     await shot(page, "plan-kanban");
   });

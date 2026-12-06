@@ -1,6 +1,7 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { db, client } from "../client";
-import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, planVersions, checkIns, kpis, goals, comments, shoutouts, templates, workspaces, sprints, tasks, decisions } from "../schema";
+import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, planVersions, checkIns, kpis, goals, comments, shoutouts, templates, workspaces, sprints, tasks, decisions, dependencies, frameworkPacks } from "../schema";
+import packs from "./frameworks.json" with { type: "json" };
 import { takePlanSnapshot } from "../snapshot";
 import strategy from "./demo-strategy.json" with { type: "json" };
 import { NAV, UI, type NavSeed } from "./product";
@@ -22,6 +23,11 @@ async function seedProduct() {
   };
   await insert(NAV, null);
   await db.insert(uiStrings).values(Object.entries(UI).map(([key, text]) => ({ key, text })));
+}
+
+async function seedPacks() {
+  await db.delete(frameworkPacks);
+  await db.insert(frameworkPacks).values(packs.map((p, sort) => ({ ...p, levels: p.levels as Record<string, [string, string]>, sort })));
 }
 
 async function seedDemo() {
@@ -179,6 +185,12 @@ async function seedStrategy(orgId: string, person: Record<string, string>, unit:
       votes: Object.fromEntries(Object.entries(d.votes).map(([k, v]) => [P(k)!, v])) as never });
   }
 
+  const ref = (r: string) => { const [type, key] = r.split(":"); return type === "task" ? { type: "task", id: taskIds[key!] } : { type: "initiative", id: iniIds[key!] }; };
+  for (const d of strategy.dependencies) {
+    const f = ref(d.from), to = ref(d.to);
+    if (f.id && to.id) await db.insert(dependencies).values({ orgId, fromType: f.type, fromId: f.id, toType: to.type, toId: to.id, kind: d.kind as never, status: d.status as never, note: d.note });
+  }
+
   async function deptSnapshot(foundationId: string, unitId: string) {
     const f = (await db.select().from(foundations).where(eq(foundations.id, foundationId)))[0];
     const items = await db.select().from(foundationItems).where(eq(foundationItems.foundationId, foundationId));
@@ -196,5 +208,6 @@ async function seedStrategy(orgId: string, person: Record<string, string>, unit:
 }
 
 await seedProduct();
+await seedPacks();
 await seedDemo();
 client.close();

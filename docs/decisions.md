@@ -4,6 +4,10 @@ One line per decision made during the build. Newest first.
 
 | Date | Decision | Why | Decided by |
 | --- | --- | --- | --- |
+| 2026-12-06 | Plan has 5 views (Outline, List, Kanban, Timeline, Columns), so its view switch is a dropdown; Columns reuses the shared board (one column per pillar); Timeline is one shared component | UI rule 3; reuse | Claude |
+| 2026-12-06 | Framework packs are product-level rows (`framework_packs`, from the prototype's FWS: Betelos, OKR, Balanced Scorecard, OGSM). Switching writes org-level `ui_strings` for level names; no data changes | Wave 5: level names change everywhere, nothing is deleted | Claude |
+| 2026-12-06 | Dependencies (`dependencies`: blocks / depends on, active / broken) seeded from the prototype's Risks map; an objective is blocked when one of its initiatives is | Prototype has no dependency table; drill-down needs one | Claude |
+| 2026-12-06 | Strategy builder = eight checks with suggestions and Fix links (lib/domain/map.ts) | Prototype vBuilder | Claude |
 | 2026-12-06 | Email through Brevo's transactional API (BREVO_API_KEY, EMAIL_FROM); sender for now tor.lambrechts@gmail.com | Tor's Brevo account; a Betelos domain sender can replace it later | Tor |
 | 2026-12-06 | One-time links (invite 7 days, reset 1 hour, verify 7 days) stored only as hashes in `auth_tokens`; a new link retires older ones | Same pattern as sessions | Claude |
 | 2026-12-06 | Email verification is sent at sign-up but does not block use yet | MVP; block unverified accounts later if needed | Claude |
