@@ -16,18 +16,23 @@ Read order for Claude Code: section 10 (instructions), then 5 (data model), 6 (r
 
 Betelos is a strategy planning and execution platform for growing multi-team companies (100–1,000 people): one versioned strategy, cascaded to departments and teams, run through objectives, key results, initiatives, check-ins and tasks. Launch is web only, English, EU-hosted, self-serve with import.
 
-| Area | Launch (wave 1–3) | Later |
+| Area | Launch (waves 1–9) | Later |
 | --- | --- | --- |
 | Strategy foundation | Purpose, vision, mission, pillars, where to play, how we win, horizons and budget, values and guardrails; tabs with edit per tab; History tab | Business plan builder (Q2 2027) |
 | Department strategy | Inherit + extend, charter, our part per pillar, stricter guardrails, draft → approved | Separate strategies for legal entities |
 | Plan | Pillar → objective → key result → initiative → task; Outline, List, Kanban, Timeline, Columns, Map; live plan + draft, publish | Cycle management, stage gates, simulation mode |
 | Strategy tree | Tree, Chart, Matrix, Cascade | — |
 | Check-ins and Health | Weekly Friday check-ins, health overview, KPIs, early warnings | AI summaries |
-| Home | My dashboard, Team, Department, Organization (tabbed); Inbox; Goals; My work | Board portal |
+| Home | My dashboard, Team, Department, Organization (tabbed); Inbox; Goals; My work | — |
 | Values | Value cards with behaviours, living values, shout-outs | — |
 | Templates | Central library: cards, list, kanban | Marketplace |
 | Work | Workspaces, sprints, tasks (unified UI) | Jira/Linear/ClickUp sync |
 | Integrations | Microsoft 365 calendar | Teams/Slack chat, data sources |
+| Strategy map and builder | Plan Timeline and Columns; Strategy map; Map viewer, Contributions, Plan alignment, Dependencies and risks, drill-down; Strategy builder; Framework packs | Simulation mode |
+| Meetings and rhythm | Operating rhythm, This week, My week, meetings list and calendar, run a meeting, meeting templates, notes, actions and decisions, issues, weekly scorecard | Live co-editing of notes |
+| Governance | Risk register, board and committees, board packs, report templates, investor updates | Guests (external board members) |
+| Portfolio and settings | Portfolio (roadmap, capacity fit), Planner, initiative project view, workspace and sprint detail, company templates draft → publish, Overview; Settings: users (invite, CSV import), notifications and weekly digest, KPI data sources | More data source connectors |
+| Public site and go-live | Landing page, sign up, sign in, password reset, onboarding, spreadsheet import, Microsoft sign-in, plans and billing, transactional email, permissions audit, monitoring and backups | Mobile layouts |
 
 Out of launch: mobile views, cycles and the strategy loop bar, guests, AI drafting, live co-editing of notes.
 
@@ -288,7 +293,7 @@ Central library with Cards, List and Kanban on the shared list components; filte
 
 ## Instructions for Claude Code
 
-Copy the block below into `CLAUDE.md` at the repo root. Build in four waves; do not start a wave until the previous one's acceptance tests pass.
+Copy the block below into `CLAUDE.md` at the repo root. Build in nine waves; do not start a wave until the previous one's acceptance tests pass.
 
 ```markdown
 # Betelos — instructions for Claude Code
@@ -322,6 +327,11 @@ Next.js App Router, TypeScript strict, Tailwind with tokens from app/tokens.css,
 2. **Strategy core:** pillars, objectives (company and department), key results, initiatives, `lib/domain` progress and status, Plan (Outline, List, Kanban), plan versions (live + draft, publish), company Foundation with tabs and edit, events table and `writeWithEvents`.
 3. **Cascade:** department foundations (inherit + extend, checks, approval flow, versions), History tab (Timeline, Compare), Strategy tree (Tree, Chart, Matrix, Cascade), unit switch behaviour on every strategy page, Check-ins, Health, KPIs.
 4. **Home and people:** dashboards (My, Team, Department, Organization) with Five answers, Inbox, Goals with Team goals, My work, Values and shout-outs, Templates library, Work (workspaces, sprints, tasks), Microsoft 365 calendar.
+5. Plan views and strategy map: Plan Timeline and Columns views; Strategy map (Columns, Cascade); Map viewer, Contributions, Plan alignment, Dependencies and risks, drill-down; Strategy builder with checks and suggestions; Framework packs (level names, meetings and scorecard per framework). Prototype: vOutTl, vMapCols, vMapCascade, vMView, vMContrib, vMPlans, vMRisk, vMDrill, vBuilder, vSettings, vFw.
+6. Meetings and operating rhythm: Operating rhythm (13-week grid), This week, My week (tasks per day against capacity), meetings list and calendar, run a meeting (agenda, scorecard, KPIs, history), meeting templates editor, Notes, Actions and decisions, Issues (rank and solve), weekly Scorecard. Prototype: vMeetings, vLRhythm, vLWeek, vMyWeek, vCal, vMHist, vTplEdit, vMNotes, vMActions, vIssues, vScorecard.
+7. Governance: Risk register (list and matrix, score), Board and committees, Board packs (edit and read mode, who has read), Report templates, Investor updates. Prototype: vRisks, vCommittees, vBoard, vPack, vRtpl, vInvUpd.
+8. Portfolio and settings: Portfolio (roadmap and capacity fit), Planner, initiative project view, workspace and sprint detail tabs, company templates draft → publish, Overview dashboard; Settings › Users (invite, CSV import), Notifications (weekly digest and reminders by email, Slack, Teams), Integrations (KPI data sources). Prototype: vPortfolio, vPlanner, vLProj, vWs, vSprints, vHub, vLibrary, vOverview, vAdmin, vDs.
+9. Public site and go-live: landing page, sign up, sign in and password reset from the website design canvas (chosen version), onboarding (create organisation, write the foundation, invite leaders), Excel/CSV import, Microsoft sign-in, plans and billing, transactional email, a permissions and RLS audit, monitoring, backups and the go-live checklist.
 
 Working method: one pull request per feature; start each with a short plan in the PR description naming the prototype functions read; attach before/after screenshots. When the prototype and this doc disagree, follow this doc and add the case to `docs/decisions.md`.
 
@@ -351,6 +361,25 @@ Each line is one Playwright test against the Northwind seed unless marked unit. 
 
 Also on every PR: axe accessibility scan with no serious issues; Playwright screenshots at 1440 × 1000 of every changed page.
 
+### Waves 5–9 acceptance
+
+| Wave | Test | Expected |
+| --- | --- | --- |
+| 5 | Switch Plan to Timeline, then Columns | Same items and filters as Outline; dates and pillars match the seed |
+| 5 | Open Map › Dependencies and risks, click a blocked objective | Drill-down shows what blocks it and its owner |
+| 5 | Change the framework pack in Settings | Level names change everywhere; nothing is deleted |
+| 6 | Open a weekly meeting from the rhythm grid and run it | Agenda, scorecard and KPIs load; an action added appears in Actions and decisions |
+| 6 | Raise an issue, rank it, mark it solved | Moves from Open to Solved with who and when |
+| 6 | Plan two tasks in My week over capacity | Load shows above capacity in red |
+| 7 | Add a risk with likelihood and impact | Score and matrix position update; sorted by score |
+| 7 | Build a board pack from a report template and open read mode | Sections from the template; reads are tracked per member |
+| 7 | Publish an investor update | Status Published; shows in the list for that month |
+| 8 | Move an initiative in Portfolio beyond team capacity | Capacity fit flags the overloaded month |
+| 8 | Invite users from a CSV file | Users created with roles; errors listed per row |
+| 8 | Turn on the weekly digest | A preview digest lists priorities, check-ins due and scorecard misses |
+| 9 | Sign up, create an organisation, import a spreadsheet | Lands on the foundation with imported objectives and key results |
+| 9 | Sign in with Microsoft, reset a password | Both work end to end on the production domain |
+
 ## Open decisions and roadmap
 
 These are not settled; Claude Code should build around them and ask before deciding.
@@ -362,4 +391,4 @@ These are not settled; Claude Code should build around them and ask before decid
 - [ ] Who approves a department strategy by default (CEO, strategy owner, or a chosen approver per department).
 - [ ] Seed membership: Sales & Marketing currently includes Ida L. and Jonas H., so their key results appear in that department's check-ins. Confirm or fix in the seed.
 
-Later (not in launch): cycle management and stage gates, simulation mode, business plan builder (Q2 2027), board portal, guests, AI drafting and summaries, Jira/Linear/ClickUp sync, Teams/Slack chat, mobile layouts, separate strategies for legal entities.
+Later (not in launch): cycle management and stage gates, simulation mode, business plan builder (Q2 2027), guests, AI drafting and summaries, Jira/Linear/ClickUp sync, Teams/Slack chat, mobile layouts, separate strategies for legal entities.

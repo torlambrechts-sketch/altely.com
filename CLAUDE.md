@@ -35,7 +35,7 @@ This is an MVP / demo site: keep implementation and tests lean; get things runni
 - **Everything is component based, on one wireframe.** Every page is AppShell → PageHeader → optional OverviewBox → ContentBox(es) with FilterBar + ViewSwitch + DataTable/KanbanBoard. Never hand-build page layout or a one-off list; extend components/betelos instead.
 
 ## Working method
-- Build in the four waves in docs/handover.md section "Instructions for Claude Code". Do not start a wave until the previous wave's acceptance tests pass.
+- Build in the nine waves in docs/handover.md section "Instructions for Claude Code". Do not start a wave until the previous wave's acceptance tests pass.
 - One branch and pull request per feature. Start each PR description with a short plan naming the prototype functions you read.
 - Attach Playwright screenshots at 1440 x 1000 of every changed page.
 
