@@ -14,7 +14,7 @@ Database: **Turso (libSQL, EU region aws-eu-north-1)**, not Supabase (see docs/d
 - Permission checks are pure functions in `lib/domain/permissions.ts`, called by server actions before every write.
 - Where the handover says "RLS", read "lib/db scoping + lib/domain/permissions".
 
-Env: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` (see .env.example). Local dev and e2e use a SQLite file (`file:./local.db`, `file:./e2e.db`). In cloud sessions the proxy injects the Turso token: use the https:// URL, `TURSO_AUTH_TOKEN=proxy-injected` and `NODE_USE_ENV_PROXY=1`.
+Env: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `UNDO_SECRET` (signs undo tokens) (see .env.example). Local dev and e2e use a SQLite file (`file:./local.db`, `file:./e2e.db`). In cloud sessions the proxy injects the Turso token: use the https:// URL, `TURSO_AUTH_TOKEN=proxy-injected` and `NODE_USE_ENV_PROXY=1`.
 
 This is an MVP / demo site: keep implementation and tests lean; get things running first.
 

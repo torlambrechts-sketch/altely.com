@@ -1,9 +1,10 @@
 "use server";
+import { signUndo, readUndo } from "./undoToken";
 import { cookies } from "next/headers";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
-import { units, people, members, userPrefs, roles } from "@/db/schema";
+import { units, people, members, userPrefs, roles, orgs } from "@/db/schema";
 import { parseCsv, validateImport } from "@/lib/domain/csvImport";
 import { getCtx, PERSON_COOKIE } from "./context";
 import { getUnits } from "./queries";
@@ -37,7 +38,7 @@ export async function addUnit(slug: string, input: z.input<typeof UnitInput>): P
   const v = UnitInput.safeParse(input);
   if (!v.success) return { ok: false, message: ctx.t["org.err.nameRequired"] ?? "" };
   const [row] = await db.insert(units).values({ ...v.data, orgId: ctx.org.id, createdBy: ctx.me.id, sort: 999 }).returning();
-  return { ok: true, message: fill(ctx.t["org.toast.unitAdded"] ?? "", { name: v.data.name }), undo: JSON.stringify({ kind: "unit-add", id: row!.id }) };
+  return { ok: true, message: fill(ctx.t["org.toast.unitAdded"] ?? "", { name: v.data.name }), undo: signUndo({ kind: "unit-add", id: row!.id }) };
 }
 
 export async function deleteUnit(slug: string, id: string): Promise<Result> {
@@ -50,7 +51,7 @@ export async function deleteUnit(slug: string, id: string): Promise<Result> {
   const keepMembers = snapMembers.filter((m) => ids.includes(m.unitId));
   await db.delete(units).where(and(eq(units.orgId, ctx.org.id), eq(units.id, id)));
   const name = keepUnits.find((u) => u.id === id)?.name ?? "";
-  return { ok: true, message: fill(ctx.t["org.toast.unitDeleted"] ?? "", { name }), undo: JSON.stringify({ kind: "unit-restore", units: keepUnits, members: keepMembers }) };
+  return { ok: true, message: fill(ctx.t["org.toast.unitDeleted"] ?? "", { name }), undo: signUndo({ kind: "unit-restore", units: keepUnits, members: keepMembers }) };
 }
 
 export async function setPersonRole(slug: string, personId: string, roleId: string): Promise<Result> {
@@ -59,7 +60,7 @@ export async function setPersonRole(slug: string, personId: string, roleId: stri
   if (!before) return { ok: false, message: "" };
   await db.update(people).set({ roleId, updatedAt: new Date() }).where(and(eq(people.orgId, ctx.org.id), eq(people.id, personId)));
   const role = (await db.query.roles.findFirst({ where: (r, { eq }) => eq(r.id, roleId) }))?.name ?? "";
-  return { ok: true, message: fill(ctx.t["org.toast.roleChanged"] ?? "", { name: before.name, role }), undo: JSON.stringify({ kind: "person-role", id: personId, roleId: before.roleId }) };
+  return { ok: true, message: fill(ctx.t["org.toast.roleChanged"] ?? "", { name: before.name, role }), undo: signUndo({ kind: "person-role", id: personId, roleId: before.roleId }) };
 }
 
 export async function setPersonHomeUnit(slug: string, personId: string, unitId: string): Promise<Result> {
@@ -71,7 +72,7 @@ export async function setPersonHomeUnit(slug: string, personId: string, unitId: 
   await db.insert(members).values({ orgId: ctx.org.id, personId, unitId, isPrimary: true })
     .onConflictDoUpdate({ target: [members.personId, members.unitId], set: { isPrimary: true } });
   const unit = (await db.query.units.findFirst({ where: (u, { eq }) => eq(u.id, unitId) }))?.name ?? "";
-  return { ok: true, message: fill(ctx.t["org.toast.unitChanged"] ?? "", { name: p.name, unit }), undo: JSON.stringify({ kind: "person-unit", id: personId, unitId: prev[0]?.unitId ?? null }) };
+  return { ok: true, message: fill(ctx.t["org.toast.unitChanged"] ?? "", { name: p.name, unit }), undo: signUndo({ kind: "person-unit", id: personId, unitId: prev[0]?.unitId ?? null }) };
 }
 
 const InviteInput = z.object({ name: z.string().trim().min(1), email: z.string().trim().email(), title: z.string().trim().default(""), roleId: z.string().nullable(), unitId: z.string().nullable() });
@@ -81,7 +82,7 @@ export async function invitePerson(slug: string, input: z.input<typeof InviteInp
   const v = InviteInput.safeParse(input);
   if (!v.success) return { ok: false, message: ctx.t[v.error.issues[0]?.path[0] === "email" ? "org.err.emailInvalid" : "org.err.nameRequired"] ?? "" };
   const id = await createInvited(ctx, v.data);
-  return { ok: true, message: fill(ctx.t["org.toast.invited"] ?? "", { name: v.data.name }), undo: JSON.stringify({ kind: "person-delete", id }) };
+  return { ok: true, message: fill(ctx.t["org.toast.invited"] ?? "", { name: v.data.name }), undo: signUndo({ kind: "person-delete", id }) };
 }
 
 /** Create an invited person (with home unit) and send the invitation. */
@@ -112,7 +113,7 @@ export async function importPeopleCsv(slug: string, csv: string): Promise<Import
   for (const r of ok) ids.push(await createInvited(ctx, r));
   return {
     ok: true, message: fill(ctx.t["csv.toast"] ?? "", { n: ok.length, e: errors.length }),
-    undo: ids.length ? JSON.stringify({ kind: "people-delete", ids }) : undefined,
+    undo: ids.length ? signUndo({ kind: "people-delete", ids }) : undefined,
     created: ok.map((r) => ({ line: r.line, name: r.name })),
     errors: errors.map((e) => ({ line: e.line, text: fill(ctx.t[`csv.err.${e.code}`] ?? e.code, { name: e.name, value: e.value ?? "" }) })),
   };
@@ -125,12 +126,14 @@ export async function deletePerson(slug: string, id: string): Promise<Result> {
   const mem = await db.select().from(members).where(eq(members.personId, id));
   const led = await db.select({ id: units.id }).from(units).where(eq(units.leadId, id));
   await db.delete(people).where(eq(people.id, id));
-  return { ok: true, message: fill(ctx.t["org.toast.personDeleted"] ?? "", { name: p.name }), undo: JSON.stringify({ kind: "person-restore", person: p, members: mem, led: led.map((l) => l.id) }) };
+  return { ok: true, message: fill(ctx.t["org.toast.personDeleted"] ?? "", { name: p.name }), undo: signUndo({ kind: "person-restore", person: p, members: mem, led: led.map((l) => l.id) }) };
 }
 
 /** Reverts the write described by an undo token returned above. */
 export async function undo(slug: string, token: string): Promise<void> {
-  const u = JSON.parse(token);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const u = readUndo(token) as any;
+  if (!u) return;
   if (u.kind === "framework") {
     const ctx = await getCtx(slug);
     if (ctx.actor.isAdmin) await setFramework(ctx, u.key);
@@ -167,6 +170,8 @@ export async function undo(slug: string, token: string): Promise<void> {
       if (u.unitId) await db.update(members).set({ isPrimary: true }).where(and(eq(members.personId, u.id), eq(members.unitId, u.unitId)));
       break;
     case "person-delete": await db.delete(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, u.id))); break;
+    case "org-name": await db.update(orgs).set({ name: u.name }).where(eq(orgs.id, ctx.org.id)); break;
+    case "org-plan": await db.update(orgs).set({ settings: { ...ctx.org.settings, plan: u.plan ?? undefined } }).where(eq(orgs.id, ctx.org.id)); break;
     case "people-delete": for (const id of u.ids as string[]) await db.delete(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, id))); break;
     case "person-restore":
       await db.insert(people).values(revive(u.person));

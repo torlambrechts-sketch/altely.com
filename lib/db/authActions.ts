@@ -43,7 +43,7 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   await db.insert(foundations).values({ orgId: o!.id, title: `${org} ${t["auth.strategyWord"] ?? ""}`.trim(), status: "draft", version: 1, approverId: me!.id });
   await sendVerifyEmail(user!);
   await startSession(user!.id);
-  redirect(`/${slug}/home`);
+  redirect(`/${slug}/onboarding`);
 }
 
 const SignIn = z.object({ email: z.string().trim().toLowerCase().email(), password: z.string().min(1) });

@@ -1,4 +1,5 @@
 "use server";
+import { signUndo } from "./undoToken";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
@@ -26,7 +27,7 @@ const SCHEMAS = {
 export type PlanTable = keyof typeof SCHEMAS;
 
 const ok = (ctx: Ctx, slug: string, key: string, vars: Record<string, string | number>, undo: UndoOp[]): Result => {
-  return { ok: true, message: fill(ctx.t[key] ?? key, vars), undo: undo.length ? JSON.stringify({ kind: "ops", ops: undo }) : undefined };
+  return { ok: true, message: fill(ctx.t[key] ?? key, vars), undo: undo.length ? signUndo({ kind: "ops", ops: undo }) : undefined };
 };
 const fail = (ctx: Ctx, key: string): Result => ({ ok: false, message: ctx.t[key] ?? key });
 
@@ -120,7 +121,7 @@ export async function publishPlan(slug: string): Promise<Result> {
   if (live) await db.update(planVersions).set({ status: "archived" }).where(eq(planVersions.id, live.id));
   await db.insert(planVersions).values({ orgId: ctx.org.id, version, status: "live", snapshot: snap, publishedBy: ctx.me.id, createdBy: ctx.me.id });
   await db.insert(events).values({ orgId: ctx.org.id, entityType: "plan", entityId: ctx.org.id, actorId: ctx.me.id, kind: "published", version });
-  return { ok: true, message: fill(ctx.t["plan.toast.published"] ?? "", { v: version }), undo: JSON.stringify({ kind: "unpublish", version }) };
+  return { ok: true, message: fill(ctx.t["plan.toast.published"] ?? "", { v: version }), undo: signUndo({ kind: "unpublish", version }) };
 }
 
 export async function discardDraft(slug: string): Promise<Result> {
@@ -131,7 +132,7 @@ export async function discardDraft(slug: string): Promise<Result> {
   const draft = await takePlanSnapshot(db, ctx.org.id);
   await restorePlanSnapshot(db, ctx.org.id, live.snapshot as never);
   await db.insert(events).values({ orgId: ctx.org.id, entityType: "plan", entityId: ctx.org.id, actorId: ctx.me.id, kind: "discarded", version: live.version + 1 });
-  return { ok: true, message: ctx.t["plan.toast.discarded"] ?? "", undo: JSON.stringify({ kind: "restore-draft", snapshot: draft }) };
+  return { ok: true, message: ctx.t["plan.toast.discarded"] ?? "", undo: signUndo({ kind: "restore-draft", snapshot: draft }) };
 }
 
 const FoundationPatch = z.object({ title: text.min(1), purpose: text, vision: text, mission: text }).partial();
@@ -199,5 +200,5 @@ export async function applyFramework(slug: string, key: string): Promise<Result>
   const previous = ctx.org.framework;
   const r = await setFramework(ctx, key);
   if (!r) return fail(ctx, "err.invalid");
-  return { ok: true, message: fill(ctx.t["fw.toast.applied"] ?? "", { name: r }), undo: JSON.stringify({ kind: "framework", key: previous }) };
+  return { ok: true, message: fill(ctx.t["fw.toast.applied"] ?? "", { name: r }), undo: signUndo({ kind: "framework", key: previous }) };
 }

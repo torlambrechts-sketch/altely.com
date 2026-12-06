@@ -23,7 +23,7 @@ test.describe.serial("email: verify, reset, invite, rate limit", () => {
     await page.getByLabel("Password").fill("fjord-pass-1");
     await page.getByLabel("Organisation name").fill("Fjord Logistics");
     await page.getByRole("button", { name: "Create account" }).click();
-    await expect(page).toHaveURL(/\/home/);
+    await expect(page).toHaveURL(/\/onboarding/);
     slug = new URL(page.url()).pathname.split("/")[1]!;
     const m = await lastMailTo(owner, /Confirm your email/);
     expect(m.html).toContain("Confirm email");

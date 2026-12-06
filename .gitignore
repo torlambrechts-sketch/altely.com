@@ -11,3 +11,4 @@ local.db*
 e2e.db*
 e2e/screenshots/
 e2e-outbox.jsonl
+backups/

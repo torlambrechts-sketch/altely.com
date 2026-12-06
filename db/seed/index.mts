@@ -1,10 +1,10 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { db, client } from "../client";
-import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, planVersions, checkIns, kpis, goals, comments, shoutouts, templates, workspaces, sprints, tasks, decisions, dependencies, frameworkPacks, meetingTemplates, meetings, actions, issues, risks, committees, boardPacks, investorUpdates, allocations, dataSources } from "../schema";
+import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, planVersions, checkIns, kpis, goals, comments, shoutouts, templates, workspaces, sprints, tasks, decisions, dependencies, frameworkPacks, meetingTemplates, meetings, actions, issues, risks, committees, boardPacks, investorUpdates, allocations, dataSources, plans } from "../schema";
 import packs from "./frameworks.json" with { type: "json" };
 import { takePlanSnapshot } from "../snapshot";
 import strategy from "./demo-strategy.json" with { type: "json" };
-import { NAV, UI, type NavSeed } from "./product";
+import { NAV, UI, PLANS, type NavSeed } from "./product";
 import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT, DEMO_CAPACITY } from "./demo";
 
 const DAY = 86_400_000;
@@ -26,6 +26,8 @@ async function seedProduct() {
 }
 
 async function seedPacks() {
+  await db.delete(plans);
+  await db.insert(plans).values(PLANS.map((p, sort) => ({ ...p, sort })));
   await db.delete(frameworkPacks);
   await db.insert(frameworkPacks).values(packs.map((p, sort) => ({ ...p, levels: p.levels as Record<string, [string, string]>, sort })));
 }

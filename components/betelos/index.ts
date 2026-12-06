@@ -65,3 +65,4 @@ export { WorkspaceDetail } from "./work/WorkspaceDetail";
 export { InitiativeProject } from "./work/InitiativeProject";
 export { NotificationsView } from "./settings/NotificationsView";
 export { DataSourcesView } from "./settings/DataSourcesView";
+export { OnboardingView, PlansView } from "./settings/OnboardingView";

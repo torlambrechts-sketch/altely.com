@@ -83,7 +83,7 @@ export default async function Foundation({ params, searchParams }: { params: Pro
       <FoundationView canEdit={canEditStrategy(ctx.actor)} f={{
         title: f.title, purpose: f.purpose, vision: f.vision, mission: f.mission,
         items: f.items.map((i) => ({ id: i.id, section: i.section, key: i.key, text: i.text, value: i.value, extra: i.extra as Record<string, unknown> })),
-        pillars: plan.pillars.map((p) => ({ id: p.id, name: p.name, description: p.description, ownerId: p.ownerId, progress: plan.roll.pillar.get(p.id)!.progress, status: plan.roll.pillar.get(p.id)!.status, objectives: plan.objectives.filter((o) => o.pillarId === p.id).length })),
+        pillars: plan.pillars.map((p) => ({ id: p.id, name: p.name, description: p.description, ownerId: p.ownerId, progress: plan.roll.pillar.get(p.id)!.progress, status: plan.roll.pillar.get(p.id)!.status, objectives: plan.objectives.filter((o) => o.pillarId === p.id).length, keyResults: plan.keyResults.filter((k) => plan.objectives.some((o) => o.pillarId === p.id && o.id === k.objectiveId)).length })),
         people: Object.fromEntries(people.map((p) => [p.id, { name: p.name, initials: p.initials, color: p.color }])),
         history, versions, names, values: await valuesVM(ctx),
       }} />

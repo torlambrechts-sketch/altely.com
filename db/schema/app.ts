@@ -18,7 +18,22 @@ export type OrgSettings = {
   legalName?: string; orgNumber?: string; country?: string; currency?: string;
   fiscalYearStart?: string; timeZone?: string; language?: string; weekStart?: string;
   cycle?: string; period?: string; domain?: string; seats?: number;
+  /** Plans and billing: current plan key (plans.key). Onboarding finished. */
+  plan?: string; onboarded?: boolean;
 };
+
+/** Product plans (no payment provider yet): price per seat per month, seat limit, what is included. */
+export const plans = sqliteTable("plans", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  key: text("key").notNull().unique(),
+  name: text("name").notNull(),
+  pricePerSeat: integer("price_per_seat").notNull().default(0),
+  currency: text("currency").notNull().default("EUR"),
+  maxSeats: integer("max_seats"),
+  description: text("description").notNull().default(""),
+  features: text("features", { mode: "json" }).$type<string[]>().notNull().default([]),
+  sort: integer("sort").notNull().default(0),
+});
 
 export const orgs = sqliteTable("orgs", {
   id: id(),

@@ -35,8 +35,8 @@ test.describe.serial("landing, sign up, sign in", () => {
     await expect(page.locator("p[role=alert]")).toHaveText("Use at least 8 characters for the password.");
     await page.getByLabel("Password").fill("nordlys-2026");
     await page.getByRole("button", { name: "Create account" }).click();
-    await expect(page).toHaveURL(/\/nordlys-energi(-\d+)?\/home\?view=organization/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nordlys Energi");
+    await expect(page).toHaveURL(/\/nordlys-energi(-\d+)?\/onboarding/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome to Betelos, Nordlys Energi");
     const slug = new URL(page.url()).pathname.split("/")[1];
     await page.goto(`/${slug}/settings/organization?tab=users`);
     await expect(page.locator("tr", { hasText: "Kari Nordmann" })).toContainText("Admin");

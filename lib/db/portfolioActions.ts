@@ -1,4 +1,5 @@
 "use server";
+import { signUndo } from "./undoToken";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { workspaces, allocations } from "@/db/schema";
@@ -18,5 +19,5 @@ export async function shiftWorkspace(slug: string, id: string, by: number): Prom
   undo.push(...(await writeWithEvents.update(ctx, "workspaces", id, { start: w.start && shiftMonth(w.start, by), end: w.end && shiftMonth(w.end, by) }, { section: "portfolio" })));
   for (const a of await db.select().from(allocations).where(eq(allocations.workspaceId, id)))
     undo.push(...(await writeWithEvents.update(ctx, "allocations", a.id, { from: shiftMonth(a.from, by), to: shiftMonth(a.to, by) }, { section: "portfolio" })));
-  return { ok: true, message: fill(ctx.t[by < 0 ? "pf.toast.earlier" : "pf.toast.later"] ?? "", { name: w.name }), undo: JSON.stringify({ kind: "ops", ops: undo }) };
+  return { ok: true, message: fill(ctx.t[by < 0 ? "pf.toast.earlier" : "pf.toast.later"] ?? "", { name: w.name }), undo: signUndo({ kind: "ops", ops: undo }) };
 }

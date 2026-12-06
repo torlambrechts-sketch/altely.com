@@ -1,6 +1,7 @@
-/** Minimal CSV parser: commas or semicolons, quoted fields with "" escapes, CRLF or LF. */
+/** Minimal CSV parser: commas, semicolons or tabs (pasted from Excel), quoted fields with "" escapes, CRLF or LF. */
 export function parseCsv(text: string): string[][] {
-  const sep = (text.split(/\r?\n/)[0] ?? "").includes(";") && !(text.split(/\r?\n/)[0] ?? "").includes(",") ? ";" : ",";
+  const first = text.split(/\r?\n/)[0] ?? "";
+  const sep = first.includes("\t") ? "\t" : first.includes(";") && !first.includes(",") ? ";" : ",";
   const rows: string[][] = [];
   let row: string[] = [], cell = "", q = false;
   for (let i = 0; i < text.length; i++) {

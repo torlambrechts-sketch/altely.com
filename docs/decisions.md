@@ -74,3 +74,12 @@ One line per decision made during the build. Newest first.
 - **Notifications** are per person (`user_prefs` key `notifications`): weekly digest, check-in and action reminders, and channels (email, Slack, Teams). The page shows a preview of this week's digest (`lib/domain/digest.ts`): priorities, check-ins due, scorecard misses. Admins see the whole organisation; others see their own items. Sending on a schedule and the Slack/Teams apps are not connected yet (needs the go-live work in wave 9).
 - **KPI data sources** (Settings › Integrations): `data_sources` rows (type, connection details, sync, status, error; never credentials) and `kpis.source.dataSource`. Reconnect clears the error; each KPI can be pointed at a source or back to manual entry. Live syncing is not built.
 - Shared component change: Timeline notes on late bars are placed before the bar so they stay inside the box.
+
+## Wave 9: public site and go-live
+- **Onboarding** (`/[org]/onboarding`, also under Settings › Get started): sign-up now lands here instead of Home. Steps: organisation name and framework; purpose and up to three ambitions; import the plan from a spreadsheet; invite leaders (role Strategy owner). Finish → Foundation › Pillars, which now also shows the key-result count per pillar.
+- **Spreadsheet import:** .xlsx files are read in the browser (`read-excel-file`); CSV files and cells pasted from Excel (tab-separated) are parsed by `lib/domain/csvImport.ts`. Columns by header name: Pillar, Objective, Key result, Baseline, (Current), Target, Unit; one row per key result. Existing pillars and objectives are matched by name; rows without a pillar go under "Imported". Bad rows are listed by row number. Everything goes through `writeWithEvents`, with one Undo.
+- **Plans and billing** (Tor: "Plans page only, no provider"): `plans` table (product data, seeded), the org's plan in `orgs.settings.plan`, seats in use = people who are not inactive. Choosing a plan takes effect at once, refused if the plan has fewer seats than people in use. No payments.
+- **Microsoft sign-in** skipped for now (Tor).
+- **Permissions audit:** `docs/permissions-audit.md`. Added `canEditTask`, and undo tokens are now signed (`UNDO_SECRET`).
+- **Monitoring:** `instrumentation.ts` logs server errors as JSON; `/api/health` checks the database. **Backups:** Turso point-in-time restore plus `npm run db:backup`. **Go-live:** `docs/go-live.md`.
+- Landing, sign-up, sign-in and password reset were built from the website designs earlier (PR #2) and are unchanged.

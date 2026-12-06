@@ -1,4 +1,5 @@
 "use server";
+import { signUndo } from "./undoToken";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
@@ -12,7 +13,7 @@ import type { Result } from "./actions";
 import { canEditGovernance } from "@/lib/domain/permissions";
 
 const done = (ctx: Ctx, key: string, vars: Record<string, string | number>, undo: UndoOp[] = []): Result =>
-  ({ ok: true, message: fill(ctx.t[key] ?? key, vars), undo: undo.length ? JSON.stringify({ kind: "ops", ops: undo }) : undefined });
+  ({ ok: true, message: fill(ctx.t[key] ?? key, vars), undo: undo.length ? signUndo({ kind: "ops", ops: undo }) : undefined });
 const fail = (ctx: Ctx, key: string): Result => ({ ok: false, message: ctx.t[key] ?? key });
 const today = () => new Date().toISOString().slice(0, 10);
 const level = z.coerce.number().int().min(1).max(5);
