@@ -601,6 +601,7 @@ export const UI: Record<string, string> = {
   "taskStatus.to_do": "To do",
   "taskStatus.in_progress": "In progress",
   "taskStatus.in_review": "In review",
+  "taskStatus.blocked": "Blocked",
   "taskStatus.done": "Done",
   "priority.low": "Low",
   "priority.medium": "Medium",

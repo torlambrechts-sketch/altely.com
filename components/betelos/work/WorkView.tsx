@@ -25,7 +25,7 @@ export type WorkVM = {
   tasks: { id: string; name: string; ownerId: string | null; status: TaskStatus; priority: string | null; due: string | null; workspaceId: string | null; sprintId: string | null }[];
   people: People;
 };
-const TONE: Record<TaskStatus, string> = { to_do: "ns", in_progress: "on", in_review: "risk", done: "done" };
+const TONE: Record<TaskStatus, string> = { to_do: "ns", in_progress: "on", in_review: "risk", blocked: "off", done: "done" };
 const who = (people: People, id: string | null) => { const p = id ? people[id] : null; return p ? <span className="flex items-center gap-2"><PersonAvatar initials={p.initials} color={p.color} size={22} />{p.name}</span> : "—"; };
 
 /** Work › Tasks: Board or List, one task UI for workspaces and sprints. */
