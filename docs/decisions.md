@@ -4,7 +4,12 @@ One line per decision made during the build. Newest first.
 
 | Date | Decision | Why | Decided by |
 | --- | --- | --- | --- |
-| 2026-12-06 | Database is Turso (libSQL, EU) instead of Supabase; Drizzle ORM, Better Auth | Tor's choice; database already provisioned | Tor |
+| 2026-12-06 | MVP sign-in = pick a demo person (cookie); no auth library yet | Demo site; speed over completeness | Tor (MVP scope) |
+| 2026-12-06 | Navigation and all UI text live in the database (`nav_items`, `ui_strings`); org rows override product defaults | Nothing hard-coded on screen; also covers the possible product rename | Tor |
+| 2026-12-06 | Server components + server actions with `revalidatePath`; React Query not used yet | Simplest reliable data flow for the MVP; a client refresh on top raced and dropped updates | Claude |
+| 2026-12-06 | Tailwind v4: tokens mapped with `@theme` in app/globals.css instead of tailwind.config.ts; Radix primitives used directly inside components/betelos (no shadcn copy) | Tailwind v4 has no JS config by default; fewer files for the MVP | Claude |
+| 2026-12-06 | Home: wave 1 dashboards show unit stats, units and people; Five answers come in wave 4. Pages of later waves render an empty box on the shared layout | Waves | Claude |
+| 2026-12-06 | Database is Turso (libSQL, EU) instead of Supabase; Drizzle ORM | Tor's choice; database already provisioned | Tor |
 | 2026-12-06 | Without RLS, tenant scoping lives in lib/db (every query takes Ctx and filters org_id) and permissions in lib/domain/permissions | SQLite has no row-level security | Claude (follows from Turso) |
 | 2026-12-06 | All data database driven; any hard-coded value logged in docs/hardcoded.md | Tor | Tor |
 | 2026-12-06 | Every page built from components/betelos on one wireframe (AppShell, PageHeader, OverviewBox, ContentBox, FilterBar, ViewSwitch, DataTable) | Tor | Tor |

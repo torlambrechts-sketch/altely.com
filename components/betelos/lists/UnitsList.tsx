@@ -46,7 +46,7 @@ export function UnitsList({ boxKey, title, units, parents, editable = false, act
   ) : null });
 
   return (
-    <ContentBox boxKey={boxKey} title={title} sub={t("org.unitsSub", { n: units.length, h: units.reduce((s, u) => s + (u.parentId ? 0 : u.headcount), 0).toLocaleString("en") })}
+    <ContentBox boxKey={boxKey} title={title} sub={t("org.unitsSub", { n: units.length, h: units.reduce((s, u) => s + (u.depth === 0 ? u.headcount : 0), 0).toLocaleString("en") })}
       bar={<FilterBar filterSetId={boxKey} placeholder={t("org.searchUnits")} q={q} onQ={setQ}
         filters={[{ key: "type", label: t("org.filter.type"), options: types.map((x) => ({ value: x, label: t(`unitType.${x}`) })) }]}
         values={f} onValues={setF} count={t("common.showing", { n: rows.length })} action={action} />}>
