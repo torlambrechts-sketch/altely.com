@@ -83,3 +83,15 @@ One line per decision made during the build. Newest first.
 - **Permissions audit:** `docs/permissions-audit.md`. Added `canEditTask`, and undo tokens are now signed (`UNDO_SECRET`).
 - **Monitoring:** `instrumentation.ts` logs server errors as JSON; `/api/health` checks the database. **Backups:** Turso point-in-time restore plus `npm run db:backup`. **Go-live:** `docs/go-live.md`.
 - Landing, sign-up, sign-in and password reset were built from the website designs earlier (PR #2) and are unchanged.
+
+## Flaky accessibility scans (fixed)
+- The e2e accessibility scans sometimes reported `document-title` (a page with no title). Next.js 15 streams page metadata to browsers, so on pages that wait on the database the `<title>` could arrive after the page was interactive. `next.config.ts` now sets `htmlLimitedBots: /.*/`, which puts metadata in the initial `<head>` for every visitor; screen readers also get the title straight away.
+
+## Plan › Heat map (docs/heatmap.md)
+- **TODAY:** date rules read `asOfDate(org.settings)`: the org's `settings.asOf` when set, otherwise today. The demo org pins `2026-12-01`, as the heat-map acceptance tests require.
+- **Blocked tasks:** tasks get a `blocked` status (the heat map's "Task status is Blocked → Off track"). It also shows as a column in Work's Kanban.
+- **In review** counts as under way (On track), like In progress.
+- **KPI change "since last week":** KPI history in the seed is monthly; the change is latest value minus the previous history point (the scorecard's convention), not invented weekly values like the prototype's `wkSeries`.
+- **Open by default:** every initiative except On track and Completed (prototype `hmRows`; the spec names at risk, off track and late; Not started also opens in the prototype).
+- **Detail "drawer":** items open in the app's one Modal (no right-hand sidebars).
+- **Open questions answered with the recommended defaults (Tor: "Ok"):** a person counts in every unit their memberships give them; tasks owned by someone in no department show a striped row; more than five columns scroll sideways with a fixed name column; no export to the board pack yet.

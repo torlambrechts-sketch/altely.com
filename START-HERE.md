@@ -145,6 +145,21 @@ billing (ask me which billing provider before building it), transactional email,
 permissions and RLS audit, monitoring and backups. All wave 9 acceptance tests must pass.
 ```
 
+
+**Next — Plan › Heat map**
+
+The spec is in `docs/heatmap.md` and the working view is in `reference/prototype.html` (Strategy › Plan › Heat map). Paste:
+
+```
+Read docs/heatmap.md in full and open reference/prototype.html at Strategy › Plan › Heat map.
+Plan and build the Plan › Heat map view: the four row modes (Initiatives and tasks, Initiatives
+only, Tasks only, KPIs), department columns that follow the unit switch, the health column, and
+the Objective and Pillar filters on the same line as search. Match the prototype functions vHeat,
+hmRows, hmIniCell, hmTaskCell, hmKpiRows, hmHealthIni and hmBar. Put the status rules in
+lib/domain with unit tests. Show me the plan first, then build it in small PRs. All acceptance
+tests in docs/heatmap.md must pass.
+```
+
 ## Step 6 — Review every pull request
 
 - Open the Vercel preview link on the PR and compare with `reference/prototype.html` side by side at the same width.

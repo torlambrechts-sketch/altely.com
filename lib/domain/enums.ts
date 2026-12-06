@@ -34,7 +34,7 @@ export type EventKind = (typeof EVENT_KINDS)[number];
 export const PLAN_ENTITIES = ["pillar", "objective", "key_result", "initiative"] as const;
 export type PlanEntity = (typeof PLAN_ENTITIES)[number];
 
-export const TASK_STATUSES = ["to_do", "in_progress", "in_review", "done"] as const;
+export const TASK_STATUSES = ["to_do", "in_progress", "in_review", "blocked", "done"] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 export const PRIORITIES = ["low", "medium", "high", "urgent"] as const;
 export const SPRINT_STATUSES = ["planned", "active", "completed"] as const;

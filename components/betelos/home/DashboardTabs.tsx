@@ -18,7 +18,7 @@ export type DashData = {
   checkIns: { id: string; at: number; authorId: string | null; status: Status; target: string; note: string }[];
   people: People;
 };
-const TASK_TONE: Record<TaskStatus, Status> = { to_do: "not_started", in_progress: "on_track", in_review: "at_risk", done: "completed" };
+const TASK_TONE: Record<TaskStatus, Status> = { to_do: "not_started", in_progress: "on_track", in_review: "at_risk", blocked: "off_track", done: "completed" };
 
 /** Home dashboard tabs (prototype dashTabs). The tab lives in the URL (?dtab=); Overview and People reuse the shared Units and People lists. */
 export function DashboardTabs({ data, overview, peopleList }: { data: DashData; overview: React.ReactNode; peopleList: React.ReactNode }) {

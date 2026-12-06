@@ -20,6 +20,8 @@ export type OrgSettings = {
   cycle?: string; period?: string; domain?: string; seats?: number;
   /** Plans and billing: current plan key (plans.key). Onboarding finished. */
   plan?: string; onboarded?: boolean;
+  /** The org's current date for date rules (YYYY-MM-DD); the demo pins it, real orgs leave it empty (= today). */
+  asOf?: string;
 };
 
 /** Product plans (no payment provider yet): price per seat per month, seat limit, what is included. */
