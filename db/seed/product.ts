@@ -1338,6 +1338,15 @@ export const UI: Record<string, string> = {
   "heat.cellLabel": "{item} · {unit} · {status}",
   "heat.openUnit": "Open {name}",
   "heat.empty": "No initiatives match these filters.",
+  "heat.kpi": "KPI",
+  "heat.notLinked": "Not linked to a pillar",
+  "heat.target": "target {v}",
+  "heat.ofTarget": "{n} % of target",
+  "heat.sinceLast": "since last update",
+  "heat.noChange": "No change since last update",
+  "heat.updated": "updated {date}",
+  "heat.drives": "Drives: {name}",
+  "heat.emptyKpi": "No KPIs match these filters.",
 };
 
 /** Plans offered (product data; no payment provider yet). */

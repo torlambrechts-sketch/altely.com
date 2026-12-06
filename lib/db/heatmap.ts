@@ -47,6 +47,7 @@ export async function heatmapVM(ctx: Ctx, unitParam: string | undefined) {
       id: k.id, name: k.name, ownerId: k.ownerId, frequency: k.frequency, unitLabel: k.unitLabel, value: k.value, target: k.target,
       status: kpiStatus(k), attainment: kpiAttainment(k), change: kpiChange({ ...k, previous }),
       objectiveId: k.objectiveId, pillarId: pillarOf(k.objectiveId), drives: companyObjectives.find((o) => o.id === k.objectiveId)?.name ?? "",
+      updated: k.updatedAt.toISOString().slice(0, 10),
       cells: colPeople.map((P) => kpiCell(k, P)),
     };
   }));

@@ -53,11 +53,11 @@ export function HeatCell({ status, top, sub, label, onClick, task = false, noPar
 }
 
 /** Health column: status pill, progress, latest note (2 lines) and next step; or a line of text for tasks. */
-export function HealthCell({ status, label, progress, progressLabel, note, next, children }: { status?: HeatStatus; label?: string; progress?: number; progressLabel?: string; note?: React.ReactNode; next?: React.ReactNode; children?: React.ReactNode }) {
+export function HealthCell({ status, label, progress, progressLabel, progressText, note, next, children }: { status?: HeatStatus; label?: string; progress?: number; progressLabel?: string; progressText?: React.ReactNode; note?: React.ReactNode; next?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <div role="cell" className="flex min-w-0 flex-col justify-center gap-[5px]">
       {status && <span className="self-start"><StatusPill status={pill(status)} dot label={label ?? ""} /></span>}
-      {progress !== undefined && status && <span className="flex items-center gap-2 text-[12.5px]"><ProgressBar value={progress} status={pill(status)} width={90} label={progressLabel} /><b className="text-ink">{progress} %</b></span>}
+      {progress !== undefined && status && <span className="flex items-center gap-2 text-[12.5px]"><ProgressBar value={progress} status={pill(status)} width={90} label={progressLabel} />{progressText ?? <b className="text-ink">{progress} %</b>}</span>}
       {note && <span className="line-clamp-2 text-[12.5px] text-t2">{note}</span>}
       {next && <span className="truncate text-[12.5px] text-mut">{next}</span>}
       {children}
@@ -79,7 +79,7 @@ export function HeatmapView({ vm, rows, objective, pillar, q, onOpen, onUnit }: 
   const pillars = vm.pillars.filter((p) => !pillar || p.id === pillar);
   let count = 0;
 
-  const body = pillars.map((p) => {
+  const body = rows === "kpi" ? null : pillars.map((p) => {
     const inis = vm.initiatives.filter((i) => i.pillarId === p.id && (!objective || i.objectiveId === objective))
       .filter((i) => hit(i.name, name(i.ownerId)) || i.tasks.some((x) => hit(x.name, name(x.ownerId))));
     if (!inis.length) return null;
@@ -145,14 +145,46 @@ export function HeatmapView({ vm, rows, objective, pillar, q, onOpen, onUnit }: 
     );
   });
 
+  const fmt = (v: number, u: string) => `${v.toLocaleString("en-GB")}${u === "%" ? " %" : u ? ` ${u}` : ""}`;
+  const kpiBody = (() => {
+    if (rows !== "kpi") return null;
+    const ks = vm.kpis.filter((k) => (!objective || k.objectiveId === objective) && hit(k.name, name(k.ownerId)));
+    const groups: { id: string; title: React.ReactNode; items: typeof ks }[] = pillars.map((p) => ({ id: p.id, title: <><TypeChip type="pillar" label={t("plan.type.pillar")} /><b className="text-ink">{p.name}</b><span className="text-[13px] text-mut">{p.progress} %</span></>, items: ks.filter((k) => k.pillarId === p.id) }));
+    if (!pillar) groups.push({ id: "none", title: <><TypeChip type="kpi" label={t("heat.kpi")} /><b className="text-ink">{t("heat.notLinked")}</b></>, items: ks.filter((k) => !k.pillarId) });
+    count = ks.filter((k) => !pillar || k.pillarId === pillar).length;
+    return groups.filter((g) => g.items.length).map((g) => (
+      <div key={g.id} role="rowgroup" data-pillar={g.id === "none" ? "none" : vm.pillars.find((p) => p.id === g.id)?.name}>
+        <div role="row" className="flex items-center gap-2.5 border-t border-bd-2 bg-[var(--bg)] px-1.5 py-2"><span role="rowheader" className="flex items-center gap-2.5">{g.title}</span></div>
+        {g.items.map((k) => (
+          <Row key={k.id} kind="item" name={k.name}>
+            <NameCell indent={8}>
+              <span className="flex min-w-0 flex-col gap-[3px]">
+                <span className="flex min-w-0 items-center gap-2"><TypeChip type="kpi" label={t("heat.kpi")} /><button type="button" onClick={() => onOpen("kpi", k.id)} className={cn("truncate text-left text-[14.5px] font-bold text-ink hover:underline", ring)}>{k.name}</button></span>
+                <span className="flex items-center gap-1.5 truncate text-[12.5px] text-mut">{who(k.ownerId, 20)}{k.frequency ? ` · ${k.frequency}` : ""} · {t("heat.target", { v: fmt(k.target, k.unitLabel) })}</span>
+              </span>
+            </NameCell>
+            {vm.columns.map((u, n) => {
+              const c = k.cells[n]!;
+              return <HeatCell key={u.id} status={c?.status ?? null} top={c ? fmt(c.value, k.unitLabel) : undefined} sub={c ? t("heat.ofTarget", { n: c.attainment }) : undefined} label={c ? cellLabel(k.name, u.name, c.status) : ""} onClick={() => onOpen("kpi", k.id)} noPart={noPart} />;
+            })}
+            <HealthCell status={k.status} label={statusLabel(k.status)} progress={k.attainment} progressLabel={k.name}
+              note={<span data-change={k.name}>{k.change.delta ? <b style={{ color: k.change.good ? "var(--st-on-tx)" : "var(--st-off-tx)" }}>{k.change.delta > 0 ? "▲" : "▼"} {fmt(Math.abs(k.change.delta), k.unitLabel)}</b> : null}{k.change.delta ? ` ${t("heat.sinceLast")}` : t("heat.noChange")} · {t("heat.updated", { date: date(k.updated) })}</span>}
+              next={k.drives ? t("heat.drives", { name: k.drives }) : undefined}
+              progressText={<span className="text-t2" data-value={k.name}><b className="text-ink">{fmt(k.value, k.unitLabel)}</b> / {fmt(k.target, k.unitLabel)}</span>} />
+          </Row>
+        ))}
+      </div>
+    ));
+  })();
+
   const scope = t(`heat.scope.${vm.scopeKind}`);
   return (
     <div className="pt-2">
       <HeatGrid units={vm.columns.length} label={t("plan.view.heatmap")}>
         <Row kind="head">
           <div role="columnheader" className="sticky left-0 z-[1] flex flex-col justify-end gap-1 bg-white text-[13px]">
-            <span className="self-start"><TypeChip type="initiative" label={t("plan.type.initiative")} /></span>
-            <span className="text-mut" data-testid="heat-count">{t("heat.count", { n: count })}</span>
+            <span className="self-start">{rows === "kpi" ? <TypeChip type="kpi" label={t("heat.kpi")} /> : <TypeChip type="initiative" label={t("plan.type.initiative")} />}</span>
+            <span className="text-mut" data-testid="heat-count">{t(rows === "kpi" ? "heat.countKpi" : "heat.count", { n: count })}</span>
           </div>
           {vm.columns.map((u) => (
             <div key={u.id} role="columnheader" data-unit={u.name} className="flex min-w-0 flex-col justify-end gap-1">
@@ -162,7 +194,7 @@ export function HeatmapView({ vm, rows, objective, pillar, q, onOpen, onUnit }: 
           ))}
           <div role="columnheader" className="flex items-end text-[13px] font-bold text-t2">{t("heat.health")}</div>
         </Row>
-        {count ? body : <div role="row"><p role="cell" className="m-0 py-3.5 text-mut">{t("heat.empty")}</p></div>}
+        {count ? (kpiBody ?? body) : <div role="row"><p role="cell" className="m-0 py-3.5 text-mut">{t(rows === "kpi" ? "heat.emptyKpi" : "heat.empty")}</p></div>}
       </HeatGrid>
       <ul aria-label={t("heat.legend")} className="m-0 mt-3.5 flex list-none flex-wrap items-center gap-3.5 p-0 text-[13px] text-mut">
         {(["on_track", "at_risk", "off_track", "completed", "not_started"] as const).map((x) => (
