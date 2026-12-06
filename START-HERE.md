@@ -1,0 +1,106 @@
+# Betelos handover — start here
+
+This folder is the starting repo for building Betelos with Claude Code. Follow the steps in order.
+
+## What is in the folder
+
+| Path | What it is |
+| --- | --- |
+| `CLAUDE.md` | Instructions Claude Code reads automatically in every session |
+| `docs/handover.md` | The full handover doc. **You add this in step 2** |
+| `docs/decisions.md` | Decision log, three entries to start |
+| `reference/prototype.html` | The working prototype (open in a browser; read-only reference) |
+| `reference/mockups/` | Screenshots of the chosen designs and the prototype |
+| `.env.example` | Environment variables the app needs |
+| `.gitignore` | Keeps secrets and build output out of git |
+
+## Step 1 — Create the repo
+
+1. Create a private GitHub repo, for example `betelos-app`.
+2. Unzip this folder, then in a terminal:
+
+```bash
+cd betelos
+git init
+git add .
+git commit -m "Handover: prototype, instructions, docs"
+git branch -M main
+git remote add origin git@github.com:<you>/betelos-app.git
+git push -u origin main
+```
+
+## Step 2 — Add the handover doc
+
+Open the doc "Betelos — Claude Code handover" (https://claude.ai/artifact/9arK9rQsTE3X5vW47Ev29t), use Export under the doc's name → Markdown, save the file as `docs/handover.md`, then commit and push it.
+
+Do this again whenever you change the doc, so Claude Code always reads the latest version.
+
+## Step 3 — Create Supabase and Vercel
+
+1. **Supabase:** new project, region **EU (Frankfurt)**. Copy the project URL, anon key and service role key.
+2. **Vercel:** import the GitHub repo. Region for functions: Frankfurt (fra1). Add the three Supabase values as environment variables (Production and Preview).
+3. Locally: copy `.env.example` to `.env.local` and fill in the same values.
+4. Microsoft sign-in can wait until wave 4; leave the Azure values empty for now.
+
+## Step 4 — Start Claude Code
+
+1. Install Claude Code (follow the Quickstart on docs.claude.com) and sign in.
+2. Install the GitHub CLI and run `gh auth login`, so Claude Code can push branches and open pull requests.
+3. In the repo folder run `claude`. It reads `CLAUDE.md` by itself.
+4. Model: use Opus for waves 1 and 2 (schema, RLS, domain rules). Sonnet is fine for page work in waves 3 and 4.
+
+## Step 5 — Run the waves
+
+Paste one prompt per wave. Wait for the pull request, review it (step 6), merge, then go on.
+
+**Wave 1 — app foundation**
+
+```
+Read CLAUDE.md and docs/handover.md in full, and open reference/prototype.html.
+Then propose a plan for wave 1 only (sections 3, 4, 5, 7, 8 and the wave 1 list in section 10):
+Next.js scaffold, tokens, AppShell, Supabase schema for orgs/units/members with RLS,
+seed.sql built from the prototype's Northwind data, UnitSwitch, PageHeader, ContentBox,
+FilterBar, ViewSwitch, DataTable, StatusPill, Toast, Modal, and Settings › Organization.
+Show me the plan and the list of migrations before writing code. Then build it in small PRs.
+```
+
+**Wave 2 — strategy core**
+
+```
+Wave 1 is merged. Plan and build wave 2 from docs/handover.md: pillars, objectives
+(company and department, one table), key results, initiatives, lib/domain progress and
+status with unit tests, Plan (Outline, List, Kanban), plan versions (live + draft, publish),
+company Foundation with tabs and edit per tab, the events table and writeWithEvents.
+Match the prototype functions vOutline, ftTabs, pvInit. Plan first, then PRs.
+```
+
+**Wave 3 — cascade**
+
+```
+Plan and build wave 3 from docs/handover.md: department foundations (inherit + extend,
+checks, approval flow, versions), History tab (Timeline, Compare), Strategy tree
+(Tree, Chart, Matrix, Cascade), unit switch behaviour on every strategy page,
+Check-ins, Health, KPIs. Read vDeptFnd, dfOverview, fhTimeline, fhCompare, vStree and
+scStratAfter in the prototype. All wave 3 acceptance tests in section 11 must pass.
+```
+
+**Wave 4 — home and people**
+
+```
+Plan and build wave 4 from docs/handover.md: Home dashboards (My, Team, Department,
+Organization) with Five answers, Inbox, Goals with Team goals, My work, Values and
+shout-outs, Templates library, Work (workspaces, sprints, tasks), Microsoft 365 calendar.
+```
+
+## Step 6 — Review every pull request
+
+- Open the Vercel preview link on the PR and compare with `reference/prototype.html` side by side at the same width.
+- Check the PR's screenshots and that tests are green.
+- If something differs on purpose, make sure it is in `docs/decisions.md`.
+- Ask for changes in the PR or in the Claude Code session; merge when it matches.
+
+## Step 7 — Go live
+
+1. Point the domain at Vercel and set it as the production domain.
+2. In Supabase: turn on daily backups, add the production URL to Auth redirect URLs, check that RLS is on for every table (Security Advisor).
+3. Create your real organisation, invite users, and keep the Northwind seed only in a separate demo project.
