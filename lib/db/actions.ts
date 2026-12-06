@@ -8,6 +8,7 @@ import { getCtx, PERSON_COOKIE } from "./context";
 import { getUnits } from "./queries";
 import { writeWithEvents } from "./writeWithEvents";
 import { undoPlan } from "./planUndo";
+import { sendInvite } from "./mail";
 import { canManageOrg } from "@/lib/domain/permissions";
 import { descendantIds } from "@/lib/domain/units";
 import { fill } from "@/lib/domain/format";
@@ -83,6 +84,7 @@ export async function invitePerson(slug: string, input: z.input<typeof InviteInp
   const color = existing[existing.length % Math.max(existing.length, 1)]?.color ?? existing[0]?.color ?? "";
   const [row] = await db.insert(people).values({ orgId: ctx.org.id, name: v.data.name, email: v.data.email, title: v.data.title, roleId: v.data.roleId, initials, color, status: "invited", createdBy: ctx.me.id }).returning();
   if (v.data.unitId) await db.insert(members).values({ orgId: ctx.org.id, personId: row!.id, unitId: v.data.unitId, isPrimary: true, status: "invited" });
+  await sendInvite(row!.id, ctx.me.name);
   return { ok: true, message: fill(ctx.t["org.toast.invited"] ?? "", { name: v.data.name }), undo: JSON.stringify({ kind: "person-delete", id: row!.id }) };
 }
 
@@ -143,4 +145,13 @@ export async function setPref(slug: string, key: string, value: unknown) {
   const ctx = await getCtx(slug);
   await db.insert(userPrefs).values({ orgId: ctx.org.id, personId: ctx.me.id, key, value })
     .onConflictDoUpdate({ target: [userPrefs.orgId, userPrefs.personId, userPrefs.key], set: { value, updatedAt: new Date() } });
+}
+
+/** Send the invitation email again (invited people only). */
+export async function resendInvite(slug: string, personId: string): Promise<Result> {
+  const ctx = await admin(slug);
+  const [p] = await db.select().from(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, personId)));
+  if (!p || p.status !== "invited") return { ok: false, message: ctx.t["err.invalid"] ?? "" };
+  const r = await sendInvite(personId, ctx.me.name);
+  return { ok: true, message: fill(ctx.t["demo" in r ? "org.toast.inviteDemo" : "org.toast.inviteSent"] ?? "", { name: p.name }) };
 }

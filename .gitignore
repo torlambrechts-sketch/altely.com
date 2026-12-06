@@ -10,3 +10,4 @@ local.db*
 *.db-journal
 e2e.db*
 e2e/screenshots/
+e2e-outbox.jsonl

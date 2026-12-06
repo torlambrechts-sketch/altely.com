@@ -4,10 +4,14 @@ One line per decision made during the build. Newest first.
 
 | Date | Decision | Why | Decided by |
 | --- | --- | --- | --- |
+| 2026-12-06 | Email through Brevo's transactional API (BREVO_API_KEY, EMAIL_FROM); sender for now tor.lambrechts@gmail.com | Tor's Brevo account; a Betelos domain sender can replace it later | Tor |
+| 2026-12-06 | One-time links (invite 7 days, reset 1 hour, verify 7 days) stored only as hashes in `auth_tokens`; a new link retires older ones | Same pattern as sessions | Claude |
+| 2026-12-06 | Email verification is sent at sign-up but does not block use yet | MVP; block unverified accounts later if needed | Claude |
+| 2026-12-06 | Rate limits: 10 failed sign-ins per email (50 per IP) per 15 min; 5 reset requests per email per hour. Forgot password always answers the same | Basic brute-force and enumeration protection | Claude |
+| 2026-12-06 | The demo organisation never sends emails (its people have example.com-style addresses) | Avoid bounces | Claude |
 | 2026-12-06 | Own email + password auth (scrypt, hashed session tokens in the database, httpOnly cookie) instead of an auth library | Small, no extra service, works on Turso; Microsoft SSO can be added later | Claude |
 | 2026-12-06 | Sign-up creates the account and a new organisation (admin role, a top unit, an empty company foundation, default roles) | Self-serve launch (handover §2) | Claude |
 | 2026-12-06 | The Northwind demo stays open without an account ("Try the demo"); private orgs redirect to sign-in and back | Demo site and real use side by side | Claude |
-| 2026-12-06 | Not yet: password reset, email verification, invites with login, rate limiting on sign-in | MVP scope; needed before real customers | Claude |
 | 2026-12-06 | The database client connects on first use, not at import | Vercel builds load route modules; an import-time check for the URL failed every build | Claude |
 | 2026-12-06 | Microsoft 365 calendar is not connected: Settings › Integrations shows its status, read from AZURE_CLIENT_ID/SECRET. Sign-in and calendar sync need an Azure app registration first | No Azure credentials yet (handover: wave 4, values left empty) | Claude (needs Tor) |
 | 2026-12-06 | Inbox is derived, not stored: approvals waiting for me, check-ins due, @mentions and open tasks — for me, or for people in units I lead | Single source of truth; nothing to keep in sync | Claude |

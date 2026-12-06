@@ -14,7 +14,8 @@
     "db:migrate": "tsx db/migrate.mts",
     "db:seed": "tsx db/seed/index.mts",
     "db:reset": "tsx db/reset.mts && npm run db:migrate && npm run db:seed",
-    "check": "npm run typecheck && npm run lint && npm run test"
+    "check": "npm run typecheck && npm run lint && npm run test",
+    "email:test": "tsx scripts/send-test-email.mts"
   },
   "dependencies": {
     "@fontsource-variable/source-sans-3": "^5.3.1",
