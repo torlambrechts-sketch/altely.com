@@ -1,0 +1,26 @@
+import { describe, it, expect } from "vitest";
+import { locate, matchScore, href, type NavItem } from "./nav";
+
+const n = (key: string, kind: string, route: string | null, children: NavItem[] = []): NavItem => ({ id: key, key, kind, label: key, route, icon: null, help: null, badge: null, children });
+const NAV = [
+  n("home", "module", "home", [n("inbox", "page", "inbox"), n("dash", "section", null, [n("my", "page", "home?view=my"), n("dept", "page", "home?view=department")])]),
+  n("settings", "module", "settings/organization", [n("org", "page", "settings/organization", [n("users", "tab", "settings/organization?tab=users")])]),
+];
+
+describe("nav", () => {
+  it("prefers the route whose query matches", () => {
+    expect(matchScore("home?view=my", "home", new URLSearchParams("view=department"))).toBe(0);
+    expect(locate(NAV, "home", new URLSearchParams("view=department&unit=x"))?.item.key).toBe("dept");
+  });
+  it("finds the page for a tab", () => {
+    const l = locate(NAV, "settings/organization", new URLSearchParams("tab=users"));
+    expect(l?.item.key).toBe("users");
+    expect(l?.page?.key).toBe("org");
+  });
+  it("prefers the page over its module on equal routes", () => {
+    expect(locate(NAV, "settings/organization", new URLSearchParams())?.page?.key).toBe("org");
+  });
+  it("keeps the unit in links", () => {
+    expect(href("nw", "home?view=my", "u2")).toBe("/nw/home?view=my&unit=u2");
+  });
+});

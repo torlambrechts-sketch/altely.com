@@ -1,0 +1,18 @@
+// Fixed domain vocabulary the code branches on. Labels shown to people come from the database (ui_strings, orgs.terms).
+export const UNIT_TYPES = ["group", "department", "company", "team"] as const;
+export type UnitType = (typeof UNIT_TYPES)[number];
+
+export const MEMBER_ROLES = ["admin", "leader", "member"] as const;
+export type MemberRole = (typeof MEMBER_ROLES)[number];
+
+export const MEMBER_STATUSES = ["active", "invited", "inactive"] as const;
+export type MemberStatus = (typeof MEMBER_STATUSES)[number];
+
+export const NAV_KINDS = ["module", "section", "page", "tab"] as const;
+export type NavKind = (typeof NAV_KINDS)[number];
+
+export const FRAMEWORKS = ["okr", "ogsm", "bsc", "custom", "betelos"] as const;
+export type Framework = (typeof FRAMEWORKS)[number];
+
+export const STATUSES = ["on_track", "at_risk", "off_track", "completed", "not_started"] as const;
+export type Status = (typeof STATUSES)[number];

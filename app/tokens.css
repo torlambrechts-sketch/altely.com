@@ -1,0 +1,27 @@
+/* Betelos design tokens (handover §7). The only place colours are written. */
+:root {
+  --navy: #0000a0;
+  --navy-2: #1a1ab8;
+  --ink: #14142b;
+  --t2: #2e2e45;
+  --mut: #46465a;
+  --bd: #e3e5ec;
+  --bd-2: #edeff4;
+  --ibd: #bfc3d1;
+  --bg: #f6f7fa;
+  --sel: #e5e8ff;
+  --soft: #edeff4;
+  --white: #ffffff;
+  --on-navy: #a9cbf2;
+  --on-navy-2: #d6dbff;
+  --scrim: rgb(11 16 53 / 0.45);
+  --shadow-box: 0 1px 2px rgb(20 20 43 / 0.04);
+  --shadow-pop: 0 12px 32px rgb(20 20 43 / 0.16);
+
+  --st-on-bg: #e3f5ec; --st-on-tx: #0e5e39; --st-on-dot: #15803d;
+  --st-risk-bg: #fff3dc; --st-risk-tx: #8a4b07; --st-risk-dot: #d97706;
+  --st-off-bg: #fde7ea; --st-off-tx: #9f1d33; --st-off-dot: #dc2645;
+  --st-done-bg: #e6eeff; --st-done-tx: #00005e; --st-done-dot: #1f3fd1;
+  --st-ns-bg: #eef1f7; --st-ns-tx: #4a5272; --st-ns-dot: #94a3b8;
+  --badge: #dc2645;
+}

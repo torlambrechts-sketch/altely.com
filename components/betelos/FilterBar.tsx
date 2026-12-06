@@ -1,0 +1,64 @@
+"use client";
+import * as Popover from "@radix-ui/react-popover";
+import { Icon } from "./Icon";
+import { useT } from "./Strings";
+import { cn } from "./cn";
+import type { Option } from "./Field";
+
+export type FilterDef = { key: string; label: string; options: Option[] };
+export type FilterValues = Record<string, string>;
+
+/** Search + Filter + count + action on one line. Each list owns its own FilterBar state (filterSetId). */
+export function FilterBar({ filterSetId, placeholder, q, onQ, filters = [], values = {}, onValues, count, action }: {
+  filterSetId: string; placeholder: string; q: string; onQ: (q: string) => void;
+  filters?: FilterDef[]; values?: FilterValues; onValues?: (v: FilterValues) => void; count?: React.ReactNode; action?: React.ReactNode;
+}) {
+  const t = useT();
+  const active = Object.values(values).filter(Boolean).length;
+  return (
+    <div className="flex h-12 items-center gap-3" data-filterset={filterSetId}>
+      <label className="flex flex-1 items-center gap-2 text-mut">
+        <Icon name="search" size={17} />
+        <span className="sr-only">{t("common.search")}</span>
+        <input value={q} onChange={(e) => onQ(e.target.value)} placeholder={placeholder} className="h-9 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-mut" />
+      </label>
+      {filters.length > 0 && onValues && <FilterMenu filters={filters} values={values} onValues={onValues} active={active} />}
+      {count && <span className="whitespace-nowrap text-[13px] text-mut">{count}</span>}
+      {action}
+    </div>
+  );
+}
+
+/** Dropdown with one select per filter, and Clear all. */
+export function FilterMenu({ filters, values, onValues, active }: { filters: FilterDef[]; values: FilterValues; onValues: (v: FilterValues) => void; active: number }) {
+  const t = useT();
+  return (
+    <Popover.Root>
+      <Popover.Trigger className={cn("flex h-9 items-center gap-2 border-l border-bd pl-4 pr-1 text-[15px] font-semibold text-ink hover:text-navy", active > 0 && "text-navy")}>
+        <Icon name="filter" size={16} />
+        {t("common.filter")}
+        {active > 0 && <span className="rounded-full bg-navy px-1.5 text-[12px] text-white">{active}</span>}
+        <Icon name="chevron-down" size={15} />
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content align="end" sideOffset={6} className="z-50 flex w-[280px] flex-col gap-3 rounded-box border border-bd bg-white p-4 shadow-pop">
+          {filters.map((f) => (
+            <label key={f.key} className="flex flex-col gap-1 text-[13px] font-semibold text-mut">
+              {f.label}
+              <select
+                aria-label={f.label}
+                value={values[f.key] ?? ""}
+                onChange={(e) => onValues({ ...values, [f.key]: e.target.value })}
+                className="h-9 rounded-btn border border-ibd bg-white px-2 text-[14.5px] font-normal text-ink"
+              >
+                <option value="">{t("common.all")}</option>
+                {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+            </label>
+          ))}
+          <button className="self-start text-[14px] font-semibold text-navy hover:underline" onClick={() => onValues({})}>{t("common.clearAll")}</button>
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
