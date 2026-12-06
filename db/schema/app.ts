@@ -1,5 +1,6 @@
 import { sqliteTable, text, integer, uniqueIndex, index, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
+import { users } from "./auth";
 import { UNIT_TYPES, MEMBER_ROLES, MEMBER_STATUSES, NAV_KINDS, FRAMEWORKS } from "../../lib/domain/enums";
 
 const id = () => text("id").primaryKey().$defaultFn(() => crypto.randomUUID());
@@ -48,6 +49,7 @@ export const roles = sqliteTable("roles", {
 /** A person in an org (demo MVP: signing in = choosing a person). */
 export const people = sqliteTable("people", {
   ...base(),
+  userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
   name: text("name").notNull(),
   initials: text("initials").notNull(),
   title: text("title").notNull().default(""),

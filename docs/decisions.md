@@ -4,6 +4,10 @@ One line per decision made during the build. Newest first.
 
 | Date | Decision | Why | Decided by |
 | --- | --- | --- | --- |
+| 2026-12-06 | Own email + password auth (scrypt, hashed session tokens in the database, httpOnly cookie) instead of an auth library | Small, no extra service, works on Turso; Microsoft SSO can be added later | Claude |
+| 2026-12-06 | Sign-up creates the account and a new organisation (admin role, a top unit, an empty company foundation, default roles) | Self-serve launch (handover §2) | Claude |
+| 2026-12-06 | The Northwind demo stays open without an account ("Try the demo"); private orgs redirect to sign-in and back | Demo site and real use side by side | Claude |
+| 2026-12-06 | Not yet: password reset, email verification, invites with login, rate limiting on sign-in | MVP scope; needed before real customers | Claude |
 | 2026-12-06 | The database client connects on first use, not at import | Vercel builds load route modules; an import-time check for the URL failed every build | Claude |
 | 2026-12-06 | Microsoft 365 calendar is not connected: Settings › Integrations shows its status, read from AZURE_CLIENT_ID/SECRET. Sign-in and calendar sync need an Azure app registration first | No Azure credentials yet (handover: wave 4, values left empty) | Claude (needs Tor) |
 | 2026-12-06 | Inbox is derived, not stored: approvals waiting for me, check-ins due, @mentions and open tasks — for me, or for people in units I lead | Single source of truth; nothing to keep in sync | Claude |

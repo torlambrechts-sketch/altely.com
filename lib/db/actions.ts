@@ -132,8 +132,10 @@ export async function undo(slug: string, token: string): Promise<void> {
   }
 }
 
+/** Demo only: switch which demo person you are. */
 export async function signInAs(slug: string, personId: string) {
-  await getCtx(slug);
+  const ctx = await getCtx(slug);
+  if (!ctx.org.isDemo) return;
   (await cookies()).set(PERSON_COOKIE, personId, { path: "/", httpOnly: true, sameSite: "lax" });
 }
 

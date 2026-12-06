@@ -9,7 +9,7 @@
 ## Stack
 Next.js App Router, TypeScript strict, Tailwind with tokens from app/tokens.css, shadcn/ui wrapped in components/betelos, Vercel. Zod for every input. React Query for server data. Vitest for unit tests, Playwright for e2e.
 
-Database: **Turso (libSQL, EU region aws-eu-north-1)**, not Supabase (see docs/decisions.md). Drizzle ORM; schema in `db/schema/`, migrations in `db/migrations/` (drizzle-kit), product defaults and demo seed in `db/seed/`. Sign-in (MVP demo): choose a person from the avatar menu (cookie `bt_person`); real auth comes later. SQLite has no row-level security, so tenant isolation and permissions live in code:
+Database: **Turso (libSQL, EU region aws-eu-north-1)**, not Supabase (see docs/decisions.md). Drizzle ORM; schema in `db/schema/`, migrations in `db/migrations/` (drizzle-kit), product defaults and demo seed in `db/seed/`. Auth: email + password (scrypt hashes in `users`), sessions in `sessions` (only a hash of the token is stored; cookie `bt_session`), helpers in `lib/auth` and `lib/db/auth.ts`. Private orgs require a signed-in user who is a person in that org (`people.user_id`). The demo org (`orgs.is_demo`) is open to everyone; there the avatar menu switches demo person (cookie `bt_person`). Public pages: `/` (landing), `/sign-in`, `/sign-up`. SQLite has no row-level security, so tenant isolation and permissions live in code:
 - Every query goes through `lib/db` helpers that take a `Ctx` (org id + user) and always filter by `org_id`. Never query a table from a page or component.
 - Permission checks are pure functions in `lib/domain/permissions.ts`, called by server actions before every write.
 - Where the handover says "RLS", read "lib/db scoping + lib/domain/permissions".

@@ -1,25 +1,22 @@
-import Link from "next/link";
-import { listOrgs } from "@/lib/db/queries";
+import { SiteHeader, Hero, FeatureGrid, Steps, CtaBand, SiteFooter, DemoButton } from "@/components/betelos";
 import { getStrings } from "@/lib/db/context";
+import { currentUser, userOrgs } from "@/lib/db/auth";
 
 export const dynamic = "force-dynamic";
 
-/** Organisation chooser (all orgs from the database). */
-export default async function Root() {
-  const [orgs, t] = await Promise.all([listOrgs(), getStrings("")]);
+/** Public landing page. All text comes from ui_strings. */
+export default async function Landing() {
+  const [t, user] = await Promise.all([getStrings(""), currentUser()]);
+  const first = user ? (await userOrgs(user.id))[0] : null;
+  const demo = <DemoButton label={t["landing.demo"] ?? ""} />;
   return (
-    <main className="mx-auto max-w-[520px] px-6 py-24">
-      <h1 className="mb-6 text-[28px] font-bold text-ink">{t["app.chooseOrg"]}</h1>
-      <ul className="flex list-none flex-col gap-2 p-0">
-        {orgs.map((o) => (
-          <li key={o.slug}>
-            <Link href={`/${o.slug}/home`} className="flex items-center justify-between rounded-box border border-bd bg-white px-5 py-4 text-[17px] font-semibold text-navy shadow-box hover:bg-sel">
-              {o.name}
-              {o.isDemo && <span className="text-[13px] font-normal text-mut">{t["app.demo"]}</span>}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </main>
+    <>
+      <SiteHeader t={t} appHref={first ? `/${first.slug}/home` : null} />
+      <Hero t={t} demo={demo} />
+      <FeatureGrid t={t} />
+      <Steps t={t} />
+      <CtaBand t={t} demo={demo} />
+      <SiteFooter t={t} />
+    </>
   );
 }
