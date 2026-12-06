@@ -17,6 +17,7 @@ import { PlanItemModal, type ItemTarget } from "../plan/PlanItemModal";
 import { DeletePillarModal } from "../plan/DeletePillarModal";
 import { saveFoundation, saveFoundationItems } from "@/lib/db/strategyActions";
 import { HistoryView, type HistoryItem, type VersionSnap } from "./HistoryView";
+import { ValuesPanel, type ValuesVM } from "./ValuesPanel";
 import type { Status, FoundationSection } from "@/lib/domain/enums";
 
 type Item = { id: string; section: FoundationSection; key: string; text: string; value: string; extra: Record<string, unknown> };
@@ -24,7 +25,7 @@ export type FoundationVM = {
   title: string; purpose: string; vision: string; mission: string; items: Item[];
   pillars: { id: string; name: string; description: string; ownerId: string | null; progress: number; status: Status; objectives: number }[];
   people: Record<string, { name: string; initials: string; color: string }>;
-  history: HistoryItem[]; versions: VersionSnap[]; names: Record<string, string>;
+  history: HistoryItem[]; versions: VersionSnap[]; names: Record<string, string>; values: ValuesVM;
 };
 
 const TABS = ["overview", "pillars", "wtp", "htw", "horizons", "values", "history"] as const;
@@ -111,6 +112,7 @@ export function FoundationView({ f, canEdit }: { f: FoundationVM; canEdit: boole
           ]} />
         )}
 
+        {tab === "values" && !editing && <ValuesPanel d={f.values} people={f.people} />}
         {SECTIONS[tab]?.map(sectionTable)}
 
         {tab === "history" && <HistoryView events={f.history} versions={f.versions} names={f.names} />}

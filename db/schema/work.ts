@@ -1,0 +1,91 @@
+import { sqliteTable, text, integer, real, index } from "drizzle-orm/sqlite-core";
+import { sql } from "drizzle-orm";
+import { orgs, people, units } from "./app";
+import { initiatives, keyResults, foundationItems } from "./strategy";
+import { STATUSES, TASK_STATUSES, PRIORITIES, SPRINT_STATUSES, GOAL_KINDS, TEMPLATE_TYPES } from "../../lib/domain/enums";
+
+const now = () => sql`(unixepoch('subsec') * 1000)`;
+const base = () => ({
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  orgId: text("org_id").notNull().references(() => orgs.id, { onDelete: "cascade" }),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(now()),
+  createdBy: text("created_by"),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().default(now()),
+});
+
+export type GoalMetric = { label: string; unit: string; base: number; current: number; target: number };
+
+export const goals = sqliteTable("goals", {
+  ...base(),
+  personId: text("person_id").notNull().references(() => people.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  kind: text("kind", { enum: GOAL_KINDS }).notNull().default("performance"),
+  keyResultId: text("key_result_id").references(() => keyResults.id, { onDelete: "set null" }),
+  due: text("due"),
+  metric: text("metric", { mode: "json" }).$type<GoalMetric>().notNull(),
+  milestones: text("milestones", { mode: "json" }).$type<{ name: string; done: boolean }[]>().notNull().default([]),
+}, (t) => [index("goals_person").on(t.personId)]);
+
+/** Comments on any item; @mentions are stored as person ids. Replies point at the thread's first comment. */
+export const comments = sqliteTable("comments", {
+  ...base(),
+  targetType: text("target_type").notNull(),
+  targetId: text("target_id").notNull(),
+  parentId: text("parent_id"),
+  authorId: text("author_id").references(() => people.id, { onDelete: "set null" }),
+  body: text("body").notNull(),
+  mentions: text("mentions", { mode: "json" }).$type<string[]>().notNull().default([]),
+}, (t) => [index("comments_target").on(t.targetType, t.targetId)]);
+
+export const shoutouts = sqliteTable("shoutouts", {
+  ...base(),
+  fromId: text("from_id").references(() => people.id, { onDelete: "set null" }),
+  toId: text("to_id").notNull().references(() => people.id, { onDelete: "cascade" }),
+  valueId: text("value_id").references(() => foundationItems.id, { onDelete: "set null" }),
+  text: text("text").notNull(),
+});
+
+export const templates = sqliteTable("templates", {
+  ...base(),
+  type: text("type", { enum: TEMPLATE_TYPES }).notNull(),
+  name: text("name").notNull(),
+  category: text("category").notNull().default(""),
+  description: text("description").notNull().default(""),
+  source: text("source").notNull().default("company"),
+  published: integer("published", { mode: "boolean" }).notNull().default(false),
+  body: text("body", { mode: "json" }).$type<unknown>().notNull().default({}),
+});
+
+export const workspaces = sqliteTable("workspaces", {
+  ...base(),
+  name: text("name").notNull(),
+  ownerId: text("owner_id").references(() => people.id, { onDelete: "set null" }),
+  status: text("status", { enum: STATUSES }).notNull().default("on_track"),
+  start: text("start"),
+  end: text("end"),
+  purpose: text("purpose").notNull().default(""),
+});
+
+export const sprints = sqliteTable("sprints", {
+  ...base(),
+  name: text("name").notNull(),
+  unitId: text("unit_id").references(() => units.id, { onDelete: "set null" }),
+  workspaceId: text("workspace_id").references(() => workspaces.id, { onDelete: "set null" }),
+  status: text("status", { enum: SPRINT_STATUSES }).notNull().default("planned"),
+  start: text("start"),
+  end: text("end"),
+  goal: text("goal").notNull().default(""),
+});
+
+export const tasks = sqliteTable("tasks", {
+  ...base(),
+  name: text("name").notNull(),
+  ownerId: text("owner_id").references(() => people.id, { onDelete: "set null" }),
+  initiativeId: text("initiative_id").references(() => initiatives.id, { onDelete: "set null" }),
+  workspaceId: text("workspace_id").references(() => workspaces.id, { onDelete: "set null" }),
+  sprintId: text("sprint_id").references(() => sprints.id, { onDelete: "set null" }),
+  status: text("status", { enum: TASK_STATUSES }).notNull().default("to_do"),
+  priority: text("priority", { enum: PRIORITIES }),
+  estimate: real("estimate"),
+  due: text("due"),
+}, (t) => [index("tasks_owner").on(t.ownerId)]);

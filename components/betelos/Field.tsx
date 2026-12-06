@@ -1,14 +1,18 @@
 "use client";
+import { cloneElement, isValidElement, useId } from "react";
 import { cn } from "./cn";
 
 const box = "h-9 w-full rounded-btn border border-ibd bg-white px-3 text-[15px] text-ink outline-none focus:border-navy focus:ring-2 focus:ring-sel";
 
+/** Label + control, linked by id so the control's accessible name is exactly the label. */
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
+  const id = useId();
+  const control = isValidElement<{ id?: string }>(children) ? cloneElement(children, { id: children.props.id ?? id }) : children;
   return (
-    <label className="flex flex-col gap-1.5">
-      <span className="text-[13px] font-semibold text-mut">{label}</span>
-      {children}
-    </label>
+    <div className="flex flex-col gap-1.5">
+      <label htmlFor={isValidElement<{ id?: string }>(children) ? children.props.id ?? id : undefined} className="text-[13px] font-semibold text-mut">{label}</label>
+      {control}
+    </div>
   );
 }
 

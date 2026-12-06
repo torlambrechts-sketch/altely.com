@@ -1,16 +1,16 @@
 import "server-only";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { events, pillars, objectives, keyResults, initiatives, foundations, foundationItems, units, people, members } from "@/db/schema";
+import { events, pillars, objectives, keyResults, initiatives, foundations, foundationItems, units, people, members, goals, comments, shoutouts, templates, tasks } from "@/db/schema";
 import { diffFields } from "@/lib/domain/planVersion";
 import type { Ctx } from "./context";
 
 /** Tables that writes (and undo) may touch, by name. */
-export const TABLES = { pillars, objectives, keyResults, initiatives, foundations, foundationItems, units, people, members } as const;
+export const TABLES = { pillars, objectives, keyResults, initiatives, foundations, foundationItems, units, people, members, goals, comments, shoutouts, templates, tasks } as const;
 export type TableName = keyof typeof TABLES;
 const ENTITY: Record<TableName, string> = {
   pillars: "pillar", objectives: "objective", keyResults: "key_result", initiatives: "initiative",
-  foundations: "foundation", foundationItems: "foundation_item", units: "unit", people: "person", members: "member",
+  foundations: "foundation", foundationItems: "foundation_item", units: "unit", people: "person", members: "member", goals: "goal", comments: "comment", shoutouts: "shoutout", templates: "template", tasks: "task",
 };
 
 export type Meta = { section?: string; unitId?: string | null };

@@ -9,6 +9,7 @@ async function noSeriousA11y(page: Page) {
 let sm = "";
 async function switchToSales(page: Page) {
   await page.goto("/northwind/strategy/foundation");
+  await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: /Switch to/ }).click();
   await page.getByRole("option", { name: /Sales & Marketing/ }).click();
   await expect(page).toHaveURL(/unit=/);

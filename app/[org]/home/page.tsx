@@ -1,5 +1,7 @@
 import { redirect } from "next/navigation";
-import { PageHeader, ContentBox, StatTiles, UnitsList, PeopleList, UnitPicker } from "@/components/betelos";
+import { PageHeader, ContentBox, StatTiles, UnitsList, PeopleList, UnitPicker, FiveAnswers } from "@/components/betelos";
+import { fiveAnswersVM } from "@/lib/db/people";
+import { strategyUnit } from "@/lib/domain/department";
 import { getCtx } from "@/lib/db/context";
 import { homeData, pageInfo } from "@/lib/db/views";
 import type { HomeView } from "@/lib/domain/units";
@@ -19,6 +21,8 @@ export default async function Home({ params, searchParams }: { params: Promise<{
   const info = await pageInfo(ctx, "home", { view });
   const title = view === "my" ? ctx.me.name : d.unit?.name ?? "";
   const lead = d.unit ? d.people.find((p) => p.id === d.unit!.leadId) : null;
+  const dept = d.unit ? strategyUnit(d.units, d.unit.id) : null;
+  const five = await fiveAnswersVM(ctx, view, dept?.id ?? null);
 
   return (
     <div data-view={view}>
@@ -29,6 +33,7 @@ export default async function Home({ params, searchParams }: { params: Promise<{
         helpLabel={t("app.help")}
         actions={d.choices.length > 1 ? <UnitPicker label={info.page?.label ?? ""} options={d.choices} value={d.unit?.id ?? ""} /> : null}
       />
+      <FiveAnswers d={five} boxKey={`home-${view}-five`} title={t("five.title", { unit: title })} />
       {d.unit && (
         <ContentBox navy boxKey={`home-${view}-overview`} title={d.unit.name} sub={t(`unitType.${d.unit.type}`)}>
           <StatTiles items={[

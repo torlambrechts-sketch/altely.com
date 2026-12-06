@@ -1467,5 +1467,1768 @@
    "note": "Calibration sessions moved to January.",
    "next": ""
   }
+ ],
+ "goals": [
+  {
+   "person": "TL",
+   "name": "Deliver the area’s strategic objectives",
+   "kind": "Performance",
+   "kr": "k1",
+   "due": "2026-12-31",
+   "metric": {
+    "label": "Area key results on track",
+    "unit": "%",
+    "base": 50,
+    "current": 64,
+    "target": 85
+   }
+  },
+  {
+   "person": "TL",
+   "name": "Build the leadership bench",
+   "kind": "Development",
+   "kr": null,
+   "due": "2027-03-31",
+   "metric": {
+    "label": "Successors identified for key roles",
+    "unit": "",
+    "base": 0,
+    "current": 1,
+    "target": 3
+   }
+  },
+  {
+   "person": "TL",
+   "name": "Model the company values",
+   "kind": "Behaviour",
+   "kr": null,
+   "due": "2027-03-31",
+   "metric": {
+    "label": "Leadership score in the pulse survey",
+    "unit": "",
+    "base": 6.5,
+    "current": 7.2,
+    "target": 8
+   }
+  },
+  {
+   "person": "PW",
+   "name": "Deliver the team’s key results",
+   "kind": "Performance",
+   "kr": "k1",
+   "due": "2026-12-31",
+   "metric": {
+    "label": "Team key results on track",
+    "unit": "%",
+    "base": 50,
+    "current": 55,
+    "target": 80
+   }
+  },
+  {
+   "person": "PW",
+   "name": "Hold regular one-to-ones",
+   "kind": "Behaviour",
+   "kr": null,
+   "due": "2026-12-31",
+   "metric": {
+    "label": "One-to-ones held as planned",
+    "unit": "%",
+    "base": 60,
+    "current": 88,
+    "target": 95
+   }
+  },
+  {
+   "person": "MO",
+   "name": "Build next quarter’s pipeline",
+   "kind": "Performance",
+   "kr": "k2",
+   "due": "2026-12-31",
+   "metric": {
+    "label": "Qualified pipeline created",
+    "unit": "€k",
+    "base": 0,
+    "current": 520,
+    "target": 900
+   }
+  },
+  {
+   "person": "SO",
+   "name": "Improve quality",
+   "kind": "Performance",
+   "kr": null,
+   "due": "2027-01-30",
+   "metric": {
+    "label": "Escaped defects per release",
+    "unit": "",
+    "base": 4,
+    "current": 2,
+    "target": 1
+   }
+  }
+ ],
+ "workspaces": [
+  {
+   "key": "ws1",
+   "name": "Germany market entry",
+   "owner": "PW",
+   "status": "At risk",
+   "start": "2026-10-15",
+   "end": "2027-03-31",
+   "purpose": "Build a partner-led entry into the German mid-market so that DACH reaches € 4.2 m revenue in 2027."
+  },
+  {
+   "key": "ws2",
+   "name": "SOC automation programme",
+   "owner": "SO",
+   "status": "On track",
+   "start": "2026-10-01",
+   "end": "2027-02-28",
+   "purpose": "Automate triage of the most common alerts so analysts spend time on real incidents and median response drops to 30 minutes."
+  },
+  {
+   "key": "ws3",
+   "name": "Career framework v1",
+   "owner": "IL",
+   "status": "On track",
+   "start": "2026-10-20",
+   "end": "2026-12-18",
+   "purpose": "Give every role a visible career path so regretted attrition falls to 8 %."
+  }
+ ],
+ "sprints": [
+  {
+   "key": "sp0",
+   "name": "Growth DACH · Sprint 21",
+   "team": "Growth DACH",
+   "workspace": "ws1",
+   "start": "2026-10-26",
+   "end": "2026-11-06",
+   "status": "Completed",
+   "goal": "Partner criteria agreed and first outreach done"
+  },
+  {
+   "key": "sp1",
+   "name": "Growth DACH · Sprint 22",
+   "team": "Growth DACH",
+   "workspace": "ws1",
+   "start": "2026-11-09",
+   "end": "2026-11-20",
+   "status": "Completed",
+   "goal": "Partner shortlist signed off and pricing model drafted"
+  },
+  {
+   "key": "sp2",
+   "name": "Growth DACH · Sprint 23",
+   "team": "Growth DACH",
+   "workspace": "ws1",
+   "start": "2026-11-23",
+   "end": "2026-12-04",
+   "status": "Active",
+   "goal": "Close the first two Hamburg partner agreements and open the sales-lead hiring loop"
+  },
+  {
+   "key": "sp3",
+   "name": "Growth DACH · Sprint 24",
+   "team": "Growth DACH",
+   "workspace": "ws1",
+   "start": "2026-12-07",
+   "end": "2026-12-18",
+   "status": "Planned",
+   "goal": "Third partner signed and partner #1 engineers onboarded"
+  },
+  {
+   "key": "sp7",
+   "name": "SOC Engineering · Sprint 7",
+   "team": "SOC Engineering",
+   "workspace": "ws2",
+   "start": "2026-11-02",
+   "end": "2026-11-13",
+   "status": "Completed",
+   "goal": "Alert data available for automation"
+  },
+  {
+   "key": "sp4",
+   "name": "SOC Engineering · Sprint 8",
+   "team": "SOC Engineering",
+   "workspace": "ws2",
+   "start": "2026-11-16",
+   "end": "2026-11-27",
+   "status": "Completed",
+   "goal": "First automated triage rules live in production"
+  },
+  {
+   "key": "sp5",
+   "name": "SOC Engineering · Sprint 9",
+   "team": "SOC Engineering",
+   "workspace": "ws2",
+   "start": "2026-11-30",
+   "end": "2026-12-11",
+   "status": "Active",
+   "goal": "Auto-triage the top 20 alert types and publish the night-shift runbook"
+  },
+  {
+   "key": "sp6",
+   "name": "Tor · Focus week 49",
+   "team": "Tor L.",
+   "workspace": "",
+   "start": "2026-11-30",
+   "end": "2026-12-04",
+   "status": "Active",
+   "goal": "Board pack and 2027 budget frame ready for the 10 Dec board meeting"
+  },
+  {
+   "key": "sp101",
+   "name": "Growth DACH · Sprint 25",
+   "team": "Growth DACH",
+   "workspace": "ws1",
+   "start": "2026-12-21",
+   "end": "2027-01-01",
+   "status": "Planned",
+   "goal": ""
+  },
+  {
+   "key": "sp102",
+   "name": "SOC Engineering · Sprint 10",
+   "team": "SOC Engineering",
+   "workspace": "ws2",
+   "start": "2026-12-14",
+   "end": "2026-12-25",
+   "status": "Planned",
+   "goal": ""
+  },
+  {
+   "key": "sp103",
+   "name": "SOC Engineering · Sprint 11",
+   "team": "SOC Engineering",
+   "workspace": "ws2",
+   "start": "2026-12-28",
+   "end": "2027-01-08",
+   "status": "Planned",
+   "goal": ""
+  }
+ ],
+ "tasks": [
+  {
+   "key": "t1",
+   "name": "Shortlist Hamburg partners",
+   "owner": "PW",
+   "initiative": "i1",
+   "workspace": "ws1",
+   "sprint": "sp1",
+   "status": "Done",
+   "due": "2026-10-31",
+   "priority": "High",
+   "estimate": 2
+  },
+  {
+   "key": "t2",
+   "name": "Hire a German sales lead",
+   "owner": "IL",
+   "initiative": "i1",
+   "workspace": "ws1",
+   "sprint": "sp2",
+   "status": "In progress",
+   "due": "2026-12-12",
+   "priority": "Urgent",
+   "estimate": 5
+  },
+  {
+   "key": "t3",
+   "name": "Pricing review with finance",
+   "owner": "JH",
+   "initiative": "i1",
+   "workspace": "ws1",
+   "sprint": "sp2",
+   "status": "In progress",
+   "due": "2026-12-08",
+   "priority": "High",
+   "estimate": 3
+  },
+  {
+   "key": "t4",
+   "name": "Proposal template with MDR",
+   "owner": "SO",
+   "initiative": "i4",
+   "workspace": null,
+   "sprint": null,
+   "status": "Done",
+   "due": "2026-11-10",
+   "priority": null,
+   "estimate": null
+  },
+  {
+   "key": "t5",
+   "name": "Train 40 sellers on MDR",
+   "owner": "MO",
+   "initiative": "i4",
+   "workspace": null,
+   "sprint": null,
+   "status": "To do",
+   "due": "2026-12-18",
+   "priority": null,
+   "estimate": null
+  },
+  {
+   "key": "t6",
+   "name": "Automate alert triage rules",
+   "owner": "ES",
+   "initiative": "i5",
+   "workspace": "ws2",
+   "sprint": "sp4",
+   "status": "Done",
+   "due": "2026-11-20",
+   "priority": "High",
+   "estimate": 5
+  },
+  {
+   "key": "t7",
+   "name": "Night-shift runbook",
+   "owner": "SO",
+   "initiative": "i5",
+   "workspace": "ws2",
+   "sprint": "sp5",
+   "status": "In progress",
+   "due": "2026-12-15",
+   "priority": "High",
+   "estimate": 3
+  },
+  {
+   "key": "t8",
+   "name": "Post 6 analyst roles",
+   "owner": "IL",
+   "initiative": "i8",
+   "workspace": null,
+   "sprint": null,
+   "status": "Done",
+   "due": "2026-11-15",
+   "priority": null,
+   "estimate": null
+  },
+  {
+   "key": "t9",
+   "name": "First interview round",
+   "owner": "IL",
+   "initiative": "i8",
+   "workspace": null,
+   "sprint": null,
+   "status": "To do",
+   "due": "2026-12-05",
+   "priority": null,
+   "estimate": null
+  },
+  {
+   "key": "w1",
+   "name": "Draft partner agreement template",
+   "owner": "EB",
+   "initiative": "i2",
+   "workspace": "ws1",
+   "sprint": "sp2",
+   "status": "Done",
+   "due": "2026-11-26",
+   "priority": "High",
+   "estimate": 3
+  },
+  {
+   "key": "w2",
+   "name": "Legal review of partner terms",
+   "owner": "JH",
+   "initiative": "i2",
+   "workspace": "ws1",
+   "sprint": "sp2",
+   "status": "Done",
+   "due": null,
+   "priority": "Medium",
+   "estimate": 2
+  },
+  {
+   "key": "w3",
+   "name": "Partner call: Nordwerk IT",
+   "owner": "EB",
+   "initiative": "i2",
+   "workspace": "ws1",
+   "sprint": "sp2",
+   "status": "Done",
+   "due": null,
+   "priority": "Medium",
+   "estimate": 2
+  },
+  {
+   "key": "w4",
+   "name": "Partner call: HanseNet Solutions",
+   "owner": "EB",
+   "initiative": "i2",
+   "workspace": "ws1",
+   "sprint": "sp2",
+   "status": "In review",
+   "due": "2026-12-02",
+   "priority": "Medium",
+   "estimate": 2
+  },
+  {
+   "key": "w5",
+   "name": "Sign Hamburg partner #1",
+   "owner": "PW",
+   "initiative": "i2",
+   "workspace": "ws1",
+   "sprint": "sp2",
+   "status": "In progress",
+   "due": "2026-12-03",
+   "priority": "Urgent",
+   "estimate": 5
+  },
+  {
+   "key": "w6",
+   "name": "Sign Hamburg partner #2",
+   "owner": "PW",
+   "initiative": "i2",
+   "workspace": "ws1",
+   "sprint": "sp2",
+   "status": "To do",
+   "due": "2026-12-04",
+   "priority": "High",
+   "estimate": 5
+  },
+  {
+   "key": "w7",
+   "name": "Sales lead job ad (DE/EN)",
+   "owner": "IL",
+   "initiative": "i1",
+   "workspace": "ws1",
+   "sprint": "sp2",
+   "status": "Done",
+   "due": null,
+   "priority": "High",
+   "estimate": 2
+  },
+  {
+   "key": "w8",
+   "name": "Shortlist 5 sales-lead candidates",
+   "owner": "IL",
+   "initiative": "i1",
+   "workspace": "ws1",
+   "sprint": "sp2",
+   "status": "In progress",
+   "due": "2026-12-04",
+   "priority": "Urgent",
+   "estimate": 3
+  },
+  {
+   "key": "w9",
+   "name": "Managed-bundle price sheet in EUR",
+   "owner": "HS",
+   "initiative": "i1",
+   "workspace": "ws1",
+   "sprint": "sp2",
+   "status": "In review",
+   "due": "2026-12-02",
+   "priority": "High",
+   "estimate": 3
+  },
+  {
+   "key": "w10",
+   "name": "DACH pipeline review deck",
+   "owner": "MO",
+   "initiative": "i1",
+   "workspace": "ws1",
+   "sprint": "sp2",
+   "status": "To do",
+   "due": "2026-12-04",
+   "priority": "Medium",
+   "estimate": 2
+  },
+  {
+   "key": "w11",
+   "name": "Translate service catalogue to German",
+   "owner": "MO",
+   "initiative": "i2",
+   "workspace": "ws1",
+   "sprint": "sp2",
+   "status": "To do",
+   "due": null,
+   "priority": "Medium",
+   "estimate": 3
+  },
+  {
+   "key": "w12",
+   "name": "Update DACH CRM stages",
+   "owner": "HS",
+   "initiative": "i1",
+   "workspace": "ws1",
+   "sprint": "sp2",
+   "status": "Done",
+   "due": null,
+   "priority": "Low",
+   "estimate": 1
+  },
+  {
+   "key": "w13",
+   "name": "Sign Hamburg partner #3",
+   "owner": "PW",
+   "initiative": "i2",
+   "workspace": "ws1",
+   "sprint": "sp3",
+   "status": "To do",
+   "due": null,
+   "priority": "High",
+   "estimate": 5
+  },
+  {
+   "key": "w14",
+   "name": "Onboard partner #1 engineers",
+   "owner": "EB",
+   "initiative": "i2",
+   "workspace": "ws1",
+   "sprint": "sp3",
+   "status": "To do",
+   "due": null,
+   "priority": "High",
+   "estimate": 3
+  },
+  {
+   "key": "w15",
+   "name": "German website landing page",
+   "owner": "MO",
+   "initiative": "i2",
+   "workspace": "ws1",
+   "sprint": "sp3",
+   "status": "To do",
+   "due": null,
+   "priority": "Medium",
+   "estimate": 3
+  },
+  {
+   "key": "w16",
+   "name": "Partner co-marketing plan",
+   "owner": "EB",
+   "initiative": "i2",
+   "workspace": "ws1",
+   "sprint": null,
+   "status": "To do",
+   "due": null,
+   "priority": "Medium",
+   "estimate": 3
+  },
+  {
+   "key": "w17",
+   "name": "Berlin partner long-list",
+   "owner": "EB",
+   "initiative": "i2",
+   "workspace": "ws1",
+   "sprint": null,
+   "status": "To do",
+   "due": null,
+   "priority": "Low",
+   "estimate": 2
+  },
+  {
+   "key": "w18",
+   "name": "Price test with three customers",
+   "owner": "HS",
+   "initiative": "i1",
+   "workspace": "ws1",
+   "sprint": null,
+   "status": "To do",
+   "due": null,
+   "priority": "Medium",
+   "estimate": 5
+  },
+  {
+   "key": "w19",
+   "name": "Relocation package for the sales lead",
+   "owner": "IL",
+   "initiative": "i1",
+   "workspace": "ws1",
+   "sprint": null,
+   "status": "To do",
+   "due": null,
+   "priority": "Medium",
+   "estimate": 2
+  },
+  {
+   "key": "w20",
+   "name": "Partner long-list (20 firms)",
+   "owner": "EB",
+   "initiative": "i2",
+   "workspace": "ws1",
+   "sprint": "sp1",
+   "status": "Done",
+   "due": null,
+   "priority": "High",
+   "estimate": 3
+  },
+  {
+   "key": "w21",
+   "name": "Pricing model v0",
+   "owner": "HS",
+   "initiative": "i1",
+   "workspace": "ws1",
+   "sprint": "sp1",
+   "status": "Done",
+   "due": null,
+   "priority": "High",
+   "estimate": 5
+  },
+  {
+   "key": "s1",
+   "name": "Auto-triage: phishing alerts",
+   "owner": "ES",
+   "initiative": "i5",
+   "workspace": "ws2",
+   "sprint": "sp5",
+   "status": "In progress",
+   "due": "2026-12-04",
+   "priority": "Urgent",
+   "estimate": 5
+  },
+  {
+   "key": "s2",
+   "name": "Auto-triage: impossible-travel logins",
+   "owner": "ES",
+   "initiative": "i5",
+   "workspace": "ws2",
+   "sprint": "sp5",
+   "status": "To do",
+   "due": null,
+   "priority": "High",
+   "estimate": 3
+  },
+  {
+   "key": "s3",
+   "name": "Auto-triage: malware on endpoint",
+   "owner": "RA",
+   "initiative": "i5",
+   "workspace": "ws2",
+   "sprint": "sp5",
+   "status": "To do",
+   "due": null,
+   "priority": "High",
+   "estimate": 5
+  },
+  {
+   "key": "s4",
+   "name": "Tune false-positive thresholds",
+   "owner": "RA",
+   "initiative": "i5",
+   "workspace": "ws2",
+   "sprint": "sp5",
+   "status": "Done",
+   "due": null,
+   "priority": "Medium",
+   "estimate": 3
+  },
+  {
+   "key": "s5",
+   "name": "Runbook review with the night shift",
+   "owner": "KN",
+   "initiative": "i5",
+   "workspace": "ws2",
+   "sprint": "sp5",
+   "status": "To do",
+   "due": "2026-12-09",
+   "priority": "Medium",
+   "estimate": 2
+  },
+  {
+   "key": "s6",
+   "name": "Measure median response before/after",
+   "owner": "SO",
+   "initiative": "i5",
+   "workspace": "ws2",
+   "sprint": "sp5",
+   "status": "To do",
+   "due": "2026-12-11",
+   "priority": "Medium",
+   "estimate": 2
+  },
+  {
+   "key": "s7",
+   "name": "SOAR connector for ticketing",
+   "owner": "ES",
+   "initiative": "i5",
+   "workspace": "ws2",
+   "sprint": "sp5",
+   "status": "In review",
+   "due": null,
+   "priority": "High",
+   "estimate": 5
+  },
+  {
+   "key": "s8",
+   "name": "Alert taxonomy (top 50)",
+   "owner": "RA",
+   "initiative": "i5",
+   "workspace": "ws2",
+   "sprint": "sp4",
+   "status": "Done",
+   "due": null,
+   "priority": "High",
+   "estimate": 5
+  },
+  {
+   "key": "s9",
+   "name": "Triage playbook template",
+   "owner": "SO",
+   "initiative": "i5",
+   "workspace": "ws2",
+   "sprint": "sp4",
+   "status": "Done",
+   "due": null,
+   "priority": "Medium",
+   "estimate": 3
+  },
+  {
+   "key": "s10",
+   "name": "Dashboard: automation coverage",
+   "owner": "KN",
+   "initiative": "i5",
+   "workspace": "ws2",
+   "sprint": null,
+   "status": "To do",
+   "due": null,
+   "priority": "Medium",
+   "estimate": 3
+  },
+  {
+   "key": "s11",
+   "name": "Auto-triage: suspicious PowerShell",
+   "owner": "RA",
+   "initiative": "i5",
+   "workspace": "ws2",
+   "sprint": null,
+   "status": "To do",
+   "due": null,
+   "priority": "Medium",
+   "estimate": 5
+  },
+  {
+   "key": "f1",
+   "name": "Board pack: Q4 strategy status",
+   "owner": "TL",
+   "initiative": null,
+   "workspace": null,
+   "sprint": "sp6",
+   "status": "In progress",
+   "due": "2026-12-08",
+   "priority": "Urgent",
+   "estimate": 3
+  },
+  {
+   "key": "f2",
+   "name": "2027 budget frame sign-off with CFO",
+   "owner": "TL",
+   "initiative": null,
+   "workspace": null,
+   "sprint": "sp6",
+   "status": "To do",
+   "due": "2026-12-04",
+   "priority": "High",
+   "estimate": 2
+  },
+  {
+   "key": "f3",
+   "name": "Offsite follow-up memo",
+   "owner": "TL",
+   "initiative": null,
+   "workspace": null,
+   "sprint": "sp6",
+   "status": "Done",
+   "due": null,
+   "priority": "Medium",
+   "estimate": 2
+  },
+  {
+   "key": "f4",
+   "name": "Review Germany recovery plan with Paul",
+   "owner": "TL",
+   "initiative": "i1",
+   "workspace": "ws1",
+   "sprint": "sp6",
+   "status": "To do",
+   "due": "2026-12-03",
+   "priority": "High",
+   "estimate": 1
+  },
+  {
+   "key": "c1",
+   "name": "Role family definitions",
+   "owner": "IL",
+   "initiative": "i9",
+   "workspace": "ws3",
+   "sprint": null,
+   "status": "Done",
+   "due": null,
+   "priority": null,
+   "estimate": 3
+  },
+  {
+   "key": "c2",
+   "name": "Levels and expectations draft",
+   "owner": "IL",
+   "initiative": "i9",
+   "workspace": "ws3",
+   "sprint": null,
+   "status": "In progress",
+   "due": "2026-12-08",
+   "priority": "High",
+   "estimate": 5
+  },
+  {
+   "key": "c3",
+   "name": "Manager calibration session",
+   "owner": "LV",
+   "initiative": "i9",
+   "workspace": "ws3",
+   "sprint": null,
+   "status": "To do",
+   "due": "2026-12-10",
+   "priority": "High",
+   "estimate": 2
+  },
+  {
+   "key": "c4",
+   "name": "Publish v1 on the intranet",
+   "owner": "IL",
+   "initiative": "i9",
+   "workspace": "ws3",
+   "sprint": null,
+   "status": "To do",
+   "due": "2026-12-15",
+   "priority": "Medium",
+   "estimate": 1
+  },
+  {
+   "key": "wcv1",
+   "name": "Approve licence renegotiation mandate",
+   "owner": "TL",
+   "initiative": null,
+   "workspace": null,
+   "sprint": null,
+   "status": "To do",
+   "due": "2026-12-06",
+   "priority": "High",
+   "estimate": 1
+  }
+ ],
+ "comments": [
+  {
+   "target": "k1",
+   "by": "TL",
+   "text": "Paul, can we see the 90-day plan on Friday? We need a decision on pricing."
+  },
+  {
+   "target": "k1",
+   "by": "PW",
+   "text": "Yes, draft ready Thursday. Hamburg pipeline is the gap."
+  },
+  {
+   "target": "task:w8",
+   "by": "PW",
+   "text": "@Ida L. can HR get the Recruiter seat approved today? This blocks the whole hiring loop."
+  },
+  {
+   "target": "task:w8",
+   "by": "IL",
+   "text": "Requested again — procurement says Thursday. @Jonas H. could you fast-track it?"
+  },
+  {
+   "target": "task:w5",
+   "by": "EB",
+   "text": "Partner #1 asked for 30-day payment terms instead of 14. OK with finance?"
+  },
+  {
+   "target": "task:s7",
+   "by": "SO",
+   "text": "Carried over from sprint 8 — let us split it if it is not in review by Thursday."
+  },
+  {
+   "target": "task:t2",
+   "by": "IL",
+   "text": "@Tor L. can you sign off the relocation budget for the Hamburg sales lead?"
+  },
+  {
+   "target": "k1",
+   "by": "PW",
+   "text": "@Tor L. the 90-day Germany plan is in the workspace — feedback before Friday?"
+  }
+ ],
+ "templates": [
+  {
+   "type": "strategy",
+   "name": "Profitable growth in the core market",
+   "category": "Growth",
+   "description": "Win more of the customers you already serve best, raise share of wallet and protect margin. Three pillars: focus segments, a sharper offer and a scalable sales engine.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "strategy",
+   "name": "International expansion",
+   "category": "International",
+   "description": "Prove the model in one new country before scaling to the next. Sequence: choose markets, land lighthouse customers, build a local team and partners, then scale.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "strategy",
+   "name": "PE value creation plan",
+   "category": "Value creation",
+   "description": "A value creation plan the board and the investor sign off: a 100-day plan, then organic growth, margin expansion, buy-and-build and exit readiness — each with a value bridge to the exit EBITDA.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "strategy",
+   "name": "Turnaround and cash",
+   "category": "Turnaround",
+   "description": "Stabilise cash first, then fix the core and return to growth. Weekly cash discipline, fast decisions and a short list of priorities everyone can repeat.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "strategy",
+   "name": "From projects to recurring revenue",
+   "category": "Growth",
+   "description": "Shift the mix from one-off projects to subscriptions and managed services. Productise, change sales incentives and build a customer success function.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "strategy",
+   "name": "Product-led growth (SaaS)",
+   "category": "Product",
+   "description": "Self-serve sign-up, a fast time to value and in-product expansion, with sales focused on product-qualified accounts.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "strategy",
+   "name": "Buy-and-build platform",
+   "category": "M&A",
+   "description": "A repeatable M&A machine: pipeline, disciplined valuation, a standard 100-day integration and shared platforms that make every add-on more valuable.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "strategy",
+   "name": "Digital and AI transformation",
+   "category": "Transformation",
+   "description": "Modernise the core systems, put data to work and adopt AI where it removes real work — with adoption, not technology, as the measure of success.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "strategy",
+   "name": "Customer-centric company",
+   "category": "Customer",
+   "description": "Build the company around the customer journey: listen systematically, fix the moments that matter and give every team a customer measure.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "strategy",
+   "name": "Operational excellence and margin",
+   "category": "Operations",
+   "description": "Standardise and simplify how work gets done, remove waste and build continuous improvement into the weekly rhythm.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "strategy",
+   "name": "From start-up to scale-up",
+   "category": "Start-up",
+   "description": "Move from founder-driven to team-driven: a clear strategy on one page, a leadership team that owns results, a weekly rhythm and the first scalable processes.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "strategy",
+   "name": "Sustainability and ESG",
+   "category": "Sustainability",
+   "description": "Measure the footprint, set science-based targets, cut emissions in the largest categories and report credibly to customers and investors.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "strategy",
+   "name": "Talent and culture",
+   "category": "People",
+   "description": "Become a place where good people join, grow and stay: a strong employer brand, great leaders and a performance culture that people believe in.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "initiative",
+   "name": "New market entry",
+   "category": "International",
+   "description": "From market validation to the first lighthouse customers in six months, with clear go and no-go gates.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "initiative",
+   "name": "Product or service launch",
+   "category": "Product",
+   "description": "Define, build, beta-test and launch with sales and support ready on day one.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "initiative",
+   "name": "Price increase and pricing model",
+   "category": "Commercial",
+   "description": "Analyse price realisation, design the new price model, prepare the sales team and roll out customer by customer.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "initiative",
+   "name": "CRM implementation",
+   "category": "Technology",
+   "description": "One pipeline, one customer record and a forecast people trust — adoption measured from week one.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "initiative",
+   "name": "ERP implementation",
+   "category": "Technology",
+   "description": "A phased ERP programme with fit-gap, build, test cycles and a controlled cut-over.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "initiative",
+   "name": "Acquisition integration (100 days)",
+   "category": "M&A",
+   "description": "Day 1 readiness, retention of key people, quick wins and synergy tracking against the deal model.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "initiative",
+   "name": "Cost reduction programme",
+   "category": "Operations",
+   "description": "Baseline, ideas by cost category, decisions in a weekly cost board and savings tracked to the P&L.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "initiative",
+   "name": "Organisation redesign",
+   "category": "People",
+   "description": "Design principles, the new structure, role mapping, consultation where required and a careful transition.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "initiative",
+   "name": "Hiring ramp-up",
+   "category": "People",
+   "description": "A hiring plan, sourcing channels, structured interviews and onboarding that makes people productive quickly.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "initiative",
+   "name": "Customer success programme",
+   "category": "Customer",
+   "description": "Segment customers, define the success journey, health scores and renewal playbooks.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "initiative",
+   "name": "Partner channel launch",
+   "category": "Commercial",
+   "description": "Partner profile, programme design, recruitment, enablement and joint pipeline reviews.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "initiative",
+   "name": "ISO 27001 certification",
+   "category": "Governance",
+   "description": "Scope, risk assessment, controls, internal audit and the two-stage certification audit.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "initiative",
+   "name": "AI adoption: pilot to scale",
+   "category": "Technology",
+   "description": "Pick use cases with a business case, run controlled pilots, set guardrails and scale what works.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "initiative",
+   "name": "KPI and data platform",
+   "category": "Technology",
+   "description": "KPI definitions, data sources, a governed model and dashboards used in the meeting rhythm.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "initiative",
+   "name": "Sales methodology rollout",
+   "category": "Commercial",
+   "description": "Choose the method, train, coach in deal reviews and build it into the CRM.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "initiative",
+   "name": "Carve-out and stand-alone set-up",
+   "category": "M&A",
+   "description": "Transitional service agreements, stand-alone functions and systems, and a clean exit from every TSA.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "initiative",
+   "name": "Brand and website refresh",
+   "category": "Commercial",
+   "description": "Positioning, identity, messaging and a new website that converts.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "initiative",
+   "name": "OKR rollout",
+   "category": "Governance",
+   "description": "Train leaders, set company OKRs, cascade to teams and run weekly check-ins through the first quarter.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "initiative",
+   "name": "Board and governance upgrade",
+   "category": "Governance",
+   "description": "Board calendar, committees, a standard board pack and investor reporting.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "initiative",
+   "name": "100-day plan for a new leader",
+   "category": "People",
+   "description": "Listen, diagnose, decide the priorities and build the team.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "initiative",
+   "name": "Annual budget and planning",
+   "category": "Governance",
+   "description": "Targets top-down, plans bottom-up, one challenge round and board approval.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "initiative",
+   "name": "Employee engagement programme",
+   "category": "People",
+   "description": "Survey, share results, team action plans and a pulse check to see what changed.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "initiative",
+   "name": "Cloud migration",
+   "category": "Technology",
+   "description": "Assess, plan waves, migrate, optimise cost and decommission the old estate.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "goal",
+   "name": "Sales representative",
+   "category": "Sales",
+   "description": "Quarterly goals for an account executive: bookings, pipeline discipline and one development goal.",
+   "source": "betelos",
+   "published": true,
+   "body": {
+    "goals": [
+     [
+      "Hit the quarterly bookings target",
+      "Performance",
+      [
+       "Bookings",
+       "€k",
+       0,
+       300
+      ]
+     ],
+     [
+      "Build next quarter’s pipeline",
+      "Performance",
+      [
+       "Qualified pipeline created",
+       "€k",
+       0,
+       900
+      ]
+     ],
+     [
+      "Keep the CRM a single source of truth",
+      "Behaviour",
+      [
+       "Deals with complete next steps",
+       "%",
+       60,
+       95
+      ]
+     ],
+     [
+      "Master the sales methodology",
+      "Development",
+      [
+       "Deal reviews passed",
+       "",
+       0,
+       6
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "goal",
+   "name": "Account manager / customer success",
+   "category": "Customer success",
+   "description": "Retention, expansion and customer health for a book of accounts.",
+   "source": "betelos",
+   "published": true,
+   "body": {
+    "goals": [
+     [
+      "Retain the book of business",
+      "Performance",
+      [
+       "Gross revenue retention",
+       "%",
+       90,
+       96
+      ]
+     ],
+     [
+      "Grow existing accounts",
+      "Performance",
+      [
+       "Expansion revenue",
+       "€k",
+       0,
+       150
+      ]
+     ],
+     [
+      "Run business reviews with key accounts",
+      "Behaviour",
+      [
+       "Quarterly business reviews held",
+       "",
+       0,
+       8
+      ]
+     ],
+     [
+      "Become a certified advisor",
+      "Development",
+      [
+       "Certification modules completed",
+       "",
+       0,
+       4
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "goal",
+   "name": "Team lead",
+   "category": "Leadership",
+   "description": "Team results, people development and the team’s contribution to the plan.",
+   "source": "betelos",
+   "published": true,
+   "body": {
+    "goals": [
+     [
+      "Deliver the team’s key results",
+      "Performance",
+      [
+       "Team key results on track",
+       "%",
+       50,
+       80
+      ]
+     ],
+     [
+      "Develop the team",
+      "Development",
+      [
+       "Team members with a development plan",
+       "%",
+       30,
+       100
+      ]
+     ],
+     [
+      "Hold regular one-to-ones",
+      "Behaviour",
+      [
+       "One-to-ones held as planned",
+       "%",
+       60,
+       95
+      ]
+     ],
+     [
+      "Raise engagement in the team",
+      "Performance",
+      [
+       "Team engagement score",
+       "",
+       6.8,
+       7.8
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "goal",
+   "name": "Engineer",
+   "category": "Engineering",
+   "description": "Delivery, quality and growth for an individual engineer.",
+   "source": "betelos",
+   "published": true,
+   "body": {
+    "goals": [
+     [
+      "Ship the committed roadmap items",
+      "Performance",
+      [
+       "Committed items delivered",
+       "%",
+       70,
+       90
+      ]
+     ],
+     [
+      "Improve quality",
+      "Performance",
+      [
+       "Escaped defects per release",
+       "",
+       4,
+       1
+      ]
+     ],
+     [
+      "Share knowledge",
+      "Behaviour",
+      [
+       "Reviews, docs or talks",
+       "",
+       0,
+       10
+      ]
+     ],
+     [
+      "Grow a new skill",
+      "Development",
+      [
+       "Learning milestones completed",
+       "",
+       0,
+       3
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "goal",
+   "name": "Marketing manager",
+   "category": "Marketing",
+   "description": "Demand, pipeline contribution and brand for a marketing owner.",
+   "source": "betelos",
+   "published": true,
+   "body": {
+    "goals": [
+     [
+      "Generate qualified demand",
+      "Performance",
+      [
+       "Marketing-qualified leads",
+       "",
+       0,
+       300
+      ]
+     ],
+     [
+      "Contribute to pipeline",
+      "Performance",
+      [
+       "Marketing-sourced pipeline",
+       "€m",
+       0,
+       2
+      ]
+     ],
+     [
+      "Launch the campaign calendar on time",
+      "Behaviour",
+      [
+       "Campaigns launched on schedule",
+       "%",
+       60,
+       90
+      ]
+     ],
+     [
+      "Deepen analytics skills",
+      "Development",
+      [
+       "Courses completed",
+       "",
+       0,
+       2
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "goal",
+   "name": "Finance controller",
+   "category": "Finance",
+   "description": "Close speed, forecast quality and control for finance roles.",
+   "source": "betelos",
+   "published": true,
+   "body": {
+    "goals": [
+     [
+      "Close the month faster",
+      "Performance",
+      [
+       "Working days to close",
+       "days",
+       10,
+       5
+      ]
+     ],
+     [
+      "Improve forecast accuracy",
+      "Performance",
+      [
+       "Forecast accuracy",
+       "%",
+       80,
+       95
+      ]
+     ],
+     [
+      "Strengthen controls",
+      "Behaviour",
+      [
+       "Audit findings closed",
+       "%",
+       50,
+       100
+      ]
+     ],
+     [
+      "Automate a manual process",
+      "Development",
+      [
+       "Hours saved per month",
+       "h",
+       0,
+       20
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "goal",
+   "name": "HR business partner",
+   "category": "People",
+   "description": "Hiring, retention and leadership support for an HR partner.",
+   "source": "betelos",
+   "published": true,
+   "body": {
+    "goals": [
+     [
+      "Fill critical roles",
+      "Performance",
+      [
+       "Critical roles filled on plan",
+       "%",
+       60,
+       90
+      ]
+     ],
+     [
+      "Reduce regretted attrition",
+      "Performance",
+      [
+       "Regretted attrition",
+       "%",
+       12,
+       8
+      ]
+     ],
+     [
+      "Coach the managers",
+      "Behaviour",
+      [
+       "Managers coached this half year",
+       "",
+       0,
+       10
+      ]
+     ],
+     [
+      "Certify in a people discipline",
+      "Development",
+      [
+       "Certification progress",
+       "%",
+       0,
+       100
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "goal",
+   "name": "Leadership team member",
+   "category": "Leadership",
+   "description": "Company results, the area’s strategic contribution and leadership behaviour.",
+   "source": "betelos",
+   "published": true,
+   "body": {
+    "goals": [
+     [
+      "Deliver the area’s strategic objectives",
+      "Performance",
+      [
+       "Area key results on track",
+       "%",
+       50,
+       85
+      ]
+     ],
+     [
+      "Hit the area budget",
+      "Performance",
+      [
+       "Result vs budget",
+       "%",
+       95,
+       100
+      ]
+     ],
+     [
+      "Build the leadership bench",
+      "Development",
+      [
+       "Successors identified for key roles",
+       "",
+       0,
+       3
+      ]
+     ],
+     [
+      "Model the company values",
+      "Behaviour",
+      [
+       "Leadership score in the pulse survey",
+       "",
+       6.5,
+       8
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "goal",
+   "name": "Project manager",
+   "category": "Projects",
+   "description": "On-time, on-budget delivery and client satisfaction for project managers.",
+   "source": "betelos",
+   "published": true,
+   "body": {
+    "goals": [
+     [
+      "Deliver projects on time",
+      "Performance",
+      [
+       "Milestones met on time",
+       "%",
+       70,
+       90
+      ]
+     ],
+     [
+      "Stay within budget",
+      "Performance",
+      [
+       "Projects within budget",
+       "%",
+       75,
+       95
+      ]
+     ],
+     [
+      "Keep clients happy",
+      "Performance",
+      [
+       "Client satisfaction",
+       "",
+       7.5,
+       8.5
+      ]
+     ],
+     [
+      "Earn a project certification",
+      "Development",
+      [
+       "Certification progress",
+       "%",
+       0,
+       100
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "goal",
+   "name": "Support agent",
+   "category": "Support",
+   "description": "Quality, speed and knowledge sharing for service desk roles.",
+   "source": "betelos",
+   "published": true,
+   "body": {
+    "goals": [
+     [
+      "Resolve at first contact",
+      "Performance",
+      [
+       "First-contact resolution",
+       "%",
+       65,
+       80
+      ]
+     ],
+     [
+      "Delight customers",
+      "Performance",
+      [
+       "Customer satisfaction",
+       "",
+       8,
+       8.8
+      ]
+     ],
+     [
+      "Write knowledge articles",
+      "Behaviour",
+      [
+       "Articles published",
+       "",
+       0,
+       12
+      ]
+     ],
+     [
+      "Grow into second-line support",
+      "Development",
+      [
+       "Second-line skills signed off",
+       "",
+       0,
+       4
+      ]
+     ]
+    ]
+   }
+  },
+  {
+   "type": "report",
+   "name": "Board pack — growth company",
+   "category": "board",
+   "description": "Quarterly board for a founder-led or investor-backed company. Same metrics every quarter, pre-read 48 hours ahead.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "report",
+   "name": "Board pack — PE operating review",
+   "category": "board",
+   "description": "Investor directors want the value-creation plan, the numbers against budget and the top risks — nothing else.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "report",
+   "name": "Quarterly business review",
+   "category": "report",
+   "description": "Leadership look-back and look-ahead for the quarter.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "report",
+   "name": "Strategy on a page",
+   "category": "report",
+   "description": "Purpose, ambition, pillars and status on one page for all employees.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "report",
+   "name": "Department report",
+   "category": "report",
+   "description": "One department’s priorities, measures and initiatives.",
+   "source": "betelos",
+   "published": true
+  },
+  {
+   "type": "initiative",
+   "name": "Partner onboarding playbook",
+   "category": "Commercial",
+   "description": "How Northwind onboards a new reseller partner in 30 days.",
+   "source": "company",
+   "published": false
+  }
+ ],
+ "shoutouts": [
+  {
+   "from": "MO",
+   "to": "EB",
+   "value": "Customer first",
+   "text": "Emma stayed late to get HanseNet's agreement signed before the partner summit."
+  },
+  {
+   "from": "TL",
+   "to": "SO",
+   "value": "Secure by default",
+   "text": "Samuel's team turned the night-shift alerts into automated triage in two sprints."
+  },
+  {
+   "from": "LV",
+   "to": "KN",
+   "value": "One team",
+   "text": "Kari moved two Dutch customers onto the shared service desk without a single escalation."
+  }
  ]
 }

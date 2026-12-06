@@ -4,6 +4,13 @@ One line per decision made during the build. Newest first.
 
 | Date | Decision | Why | Decided by |
 | --- | --- | --- | --- |
+| 2026-12-06 | Microsoft 365 calendar is not connected: Settings › Integrations shows its status, read from AZURE_CLIENT_ID/SECRET. Sign-in and calendar sync need an Azure app registration first | No Azure credentials yet (handover: wave 4, values left empty) | Claude (needs Tor) |
+| 2026-12-06 | Inbox is derived, not stored: approvals waiting for me, check-ins due, @mentions and open tasks — for me, or for people in units I lead | Single source of truth; nothing to keep in sync | Claude |
+| 2026-12-06 | Five answers are computed in lib/domain/fiveAnswers from the scoped plan, KPIs and initiatives (My = items I own; Team/Department = the department's plan; Organization = whole plan) | Prototype orgOv; open decision on reading the department charter is not decided | Claude |
+| 2026-12-06 | "Team" (Team goals, Inbox assignee) = people in units the person leads; admins see everyone | Handover: Team goals by direct report; there is no manager field yet | Claude |
+| 2026-12-06 | Comments with @mentions are a new `comments` table; replies point at the thread's first comment. Demo seed adds two mentions of Tor L. so My work has threads | Needed for My work and Inbox | Claude |
+| 2026-12-06 | Values and shout-outs live on the company Foundation › Values and guardrails tab (value cards with behaviours, how often each is recognised, shout-outs) | Handover §9 company Foundation | Claude |
+| 2026-12-06 | Templates: Betelos library (from the prototype's strategy, initiative, goal and report templates) plus company templates — anyone drafts, admins publish | Handover §9 Templates | Claude |
 | 2026-12-06 | "Approved" chip text #12733A instead of #15803D | #15803D on #E6F4EC is 4.42:1, under WCAG AA 4.5:1 | Claude |
 | 2026-12-06 | Department strategy: the working rows are the draft; each approval stores a snapshot (foundation, items, the department's objectives) in `foundation_versions`. Any edit to an approved strategy starts v+1 as a draft | Handover §6 versioning | Claude |
 | 2026-12-06 | Approver = the foundation's `approver_id` (seed: the CEO) or an org admin; who approves by default is still an open decision | Open decision in handover §12 | Claude (pending Tor) |

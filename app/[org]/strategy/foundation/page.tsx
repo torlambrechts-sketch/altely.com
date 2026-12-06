@@ -5,6 +5,7 @@ import { pageInfo } from "@/lib/db/views";
 import { getCompanyFoundation, getPlan } from "@/lib/db/strategy";
 import { getHistory } from "@/lib/db/department";
 import { unitScope, deptVM } from "@/lib/db/scope";
+import { valuesVM } from "@/lib/db/people";
 import { canEditUnit } from "@/lib/domain/permissions";
 import type { FoundationSnapshot } from "@/lib/domain/department";
 import { getPeople } from "@/lib/db/queries";
@@ -84,7 +85,7 @@ export default async function Foundation({ params, searchParams }: { params: Pro
         items: f.items.map((i) => ({ id: i.id, section: i.section, key: i.key, text: i.text, value: i.value, extra: i.extra as Record<string, unknown> })),
         pillars: plan.pillars.map((p) => ({ id: p.id, name: p.name, description: p.description, ownerId: p.ownerId, progress: plan.roll.pillar.get(p.id)!.progress, status: plan.roll.pillar.get(p.id)!.status, objectives: plan.objectives.filter((o) => o.pillarId === p.id).length })),
         people: Object.fromEntries(people.map((p) => [p.id, { name: p.name, initials: p.initials, color: p.color }])),
-        history, versions, names,
+        history, versions, names, values: await valuesVM(ctx),
       }} />
     </>
   );

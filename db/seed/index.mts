@@ -1,6 +1,6 @@
-import { eq, isNull } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { db, client } from "../client";
-import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, planVersions, checkIns, kpis } from "../schema";
+import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, planVersions, checkIns, kpis, goals, comments, shoutouts, templates, workspaces, sprints, tasks } from "../schema";
 import { takePlanSnapshot } from "../snapshot";
 import strategy from "./demo-strategy.json" with { type: "json" };
 import { NAV, UI, type NavSeed } from "./product";
@@ -142,6 +142,35 @@ async function seedStrategy(orgId: string, person: Record<string, string>, unit:
     if (!targetId) continue;
     await db.insert(checkIns).values({ orgId, targetType: type === "obj" ? "objective" : "initiative", targetId, authorId: P(c.by), status: c.status as never, confidence: c.confidence ?? null, note: c.note, next: c.next, week: c.at, createdAt: new Date(c.at) });
   }
+
+  // Wave 4: goals, work, comments, templates, shout-outs
+  const krIds = Object.fromEntries((await db.select({ id: keyResults.id, sort: keyResults.sort }).from(keyResults).where(eq(keyResults.orgId, orgId))).map((r) => [strategy.keyResults[r.sort]?.key, r.id]));
+  for (const g of strategy.goals) {
+    await db.insert(goals).values({ orgId, personId: P(g.person)!, name: g.name, kind: g.kind.toLowerCase() as never, keyResultId: g.kr ? krIds[g.kr] ?? null : null, due: g.due ?? null, metric: g.metric });
+  }
+  const st = (s: string) => s.toLowerCase().replace(/ /g, "_");
+  const ws: Record<string, string> = {};
+  for (const w of strategy.workspaces) ws[w.key] = (await db.insert(workspaces).values({ orgId, name: w.name, ownerId: P(w.owner), status: st(w.status) as never, start: w.start, end: w.end, purpose: w.purpose }).returning())[0]!.id;
+  const sp: Record<string, string> = {};
+  const unitByName = Object.fromEntries((await db.select({ id: units.id, name: units.name }).from(units).where(eq(units.orgId, orgId))).map((u) => [u.name, u.id]));
+  for (const x of strategy.sprints) sp[x.key] = (await db.insert(sprints).values({ orgId, name: x.name, unitId: x.team ? unitByName[x.team] ?? null : null, workspaceId: x.workspace ? ws[x.workspace] ?? null : null, status: st(x.status) as never, start: x.start, end: x.end, goal: x.goal }).returning())[0]!.id;
+  const taskIds: Record<string, string> = {};
+  for (const x of strategy.tasks) {
+    taskIds[x.key] = (await db.insert(tasks).values({ orgId, name: x.name, ownerId: P(x.owner), initiativeId: x.initiative ? iniIds[x.initiative] ?? null : null, workspaceId: x.workspace ? ws[x.workspace] ?? null : null, sprintId: x.sprint ? sp[x.sprint] ?? null : null, status: st(x.status) as never, priority: x.priority ? (x.priority.toLowerCase() as never) : null, estimate: x.estimate ?? null, due: x.due ?? null }).returning())[0]!.id;
+  }
+  const peopleByName = Object.fromEntries(DEMO_PEOPLE.map(([k, n]) => [n, person[k]!]));
+  const roots: Record<string, string> = {};
+  for (const [n, c] of strategy.comments.entries()) {
+    const [type, key] = c.target.includes(":") ? c.target.split(":") : ["key_result", c.target];
+    const targetId = type === "key_result" ? krIds[key!] : taskIds[key!] ?? key!;
+    const mentions = [...c.text.matchAll(/@([A-Z][a-z]+ [A-Z]\.)/g)].map((m) => peopleByName[m[1]!]).filter(Boolean) as string[];
+    const parentId = roots[c.target] ?? null;
+    const [row] = await db.insert(comments).values({ orgId, targetType: type === "key_result" ? "key_result" : "task", targetId: targetId ?? c.target, parentId, authorId: P(c.by), body: c.text, mentions, createdAt: new Date(Date.now() - (strategy.comments.length - n) * 3_600_000) }).returning();
+    if (!parentId) roots[c.target] = row!.id;
+  }
+  for (const x of strategy.templates) await db.insert(templates).values({ orgId, type: x.type as never, name: x.name, category: x.category, description: x.description, source: x.source, published: x.published, body: ("body" in x ? x.body : {}) as never });
+  const values = await db.select().from(foundationItems).where(and(eq(foundationItems.foundationId, fnd!.id), eq(foundationItems.section, "value")));
+  for (const x of strategy.shoutouts) await db.insert(shoutouts).values({ orgId, fromId: P(x.from), toId: P(x.to)!, valueId: values.find((v) => v.key === x.value)?.id ?? null, text: x.text });
 
   async function deptSnapshot(foundationId: string, unitId: string) {
     const f = (await db.select().from(foundations).where(eq(foundations.id, foundationId)))[0];
