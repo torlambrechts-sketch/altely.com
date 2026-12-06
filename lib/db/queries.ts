@@ -3,7 +3,7 @@ import { cache } from "react";
 import { and, asc, eq, isNull, or, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { db } from "@/db/client";
-import { navItems, units, people, members, roles, orgs } from "@/db/schema";
+import { navItems, units, people, members, roles, orgs, risks, boardPacks, committees } from "@/db/schema";
 import type { Ctx } from "./context";
 
 export type NavNode = typeof navItems.$inferSelect & { children: NavNode[] };
@@ -56,8 +56,14 @@ export async function getMembers(orgId: string, unitIds: string[]) {
 
 /** Named counters for navigation badges. */
 export async function getBadges(ctx: Ctx): Promise<Record<string, number>> {
-  const [u, p] = await Promise.all([getUnits(ctx.org.id), getPeople(ctx.org.id)]);
+  const [u, p, rs, ps, cs] = await Promise.all([getUnits(ctx.org.id), getPeople(ctx.org.id),
+    db.select({ l: risks.likelihood, i: risks.impact, s: risks.status }).from(risks).where(eq(risks.orgId, ctx.org.id)),
+    db.select({ s: boardPacks.status }).from(boardPacks).where(eq(boardPacks.orgId, ctx.org.id)),
+    db.select({ id: committees.id }).from(committees).where(eq(committees.orgId, ctx.org.id))]);
   return {
+    highRisks: rs.filter((r) => r.s === "open" && r.l * r.i >= 15).length,
+    draftPacks: ps.filter((x) => x.s === "draft").length,
+    committees: cs.length,
     units: u.length,
     departments: u.filter((x) => x.type === "department").length,
     teams: u.filter((x) => x.type === "team" || x.type === "company").length,

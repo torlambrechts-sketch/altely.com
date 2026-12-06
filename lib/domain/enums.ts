@@ -43,3 +43,13 @@ export type GoalKind = (typeof GOAL_KINDS)[number];
 export const TEMPLATE_TYPES = ["strategy", "initiative", "goal", "report"] as const;
 export const INBOX_TYPES = ["approval", "check_in", "mention", "task"] as const;
 export type InboxType = (typeof INBOX_TYPES)[number];
+// Governance (wave 7)
+export const RISK_STATUSES = ["open", "mitigated"] as const;
+export type RiskStatus = (typeof RISK_STATUSES)[number];
+export const RISK_CATEGORIES = ["strategic", "commercial", "financial", "operational", "people", "governance", "regulatory", "initiative"] as const;
+export type RiskCategory = (typeof RISK_CATEGORIES)[number];
+/** Board pack / report sections; labels come from ui_strings `bsec.<key>`. */
+export const PACK_SECTIONS = ["exec", "foundation", "strategy", "vcp", "kpi", "fin", "ini", "risks", "res", "asks", "team", "next"] as const;
+export type PackSection = (typeof PACK_SECTIONS)[number];
+export const PACK_STATUSES = ["draft", "sent"] as const;
+export const UPDATE_STATUSES = ["draft", "published"] as const;

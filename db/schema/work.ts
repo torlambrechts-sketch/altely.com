@@ -145,6 +145,8 @@ export const meetingTemplates = sqliteTable("meeting_templates", {
   purpose: text("purpose").notNull().default(""),
   agenda: text("agenda", { mode: "json" }).$type<AgendaItem[]>().notNull().default([]),
   sort: integer("sort").notNull().default(0),
+  /** Governance: the board or committee this meeting series belongs to. */
+  committeeId: text("committee_id"),
 });
 
 export const meetings = sqliteTable("meetings", {

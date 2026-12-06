@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { CardGrid, CardKicker, CardTitle, CardText, CardFooter } from "../CardGrid";
 import { ContentBox } from "../ContentBox";
 import { FilterBar, type FilterValues } from "../FilterBar";
 import { ViewSwitch } from "../ViewSwitch";
@@ -40,16 +41,12 @@ export function TemplatesView({ rows, isAdmin }: { rows: TemplateRow[]; isAdmin:
         filters={[{ key: "type", label: t("inbox.type"), options: TEMPLATE_TYPES.map((x) => ({ value: x, label: t(`tpl.type.${x}`) })) }, { key: "source", label: t("tpl.source"), options: [{ value: "betelos", label: t("tpl.betelos") }, { value: "company", label: t("tpl.company") }] }]}
         action={<Button variant="primary" onClick={() => setAdd({ type: "initiative", name: "", category: "", description: "" })}>{t("tpl.add")}</Button>} />}>
       {view === "cards" && (
-        <div className="grid grid-cols-3 gap-3 pt-2">
-          {list.map((r) => (
-            <article key={r.id} data-template={r.name} className="flex flex-col gap-2 rounded-box border border-bd p-4">
-              <span className="flex items-center justify-between"><span className="kicker">{t(`tpl.type.${r.type}`)} · {r.category}</span>{state(r)}</span>
-              <b className="text-[16px] font-semibold text-ink">{r.name}</b>
-              <p className="m-0 line-clamp-3 text-[14px] text-t2">{r.description}</p>
-              <div className="mt-auto">{actions(r)}</div>
-            </article>
-          ))}
-        </div>
+        <CardGrid label={t("tpl.box")} cards={list} cardKey={(r) => r.id} dataAttr={(r) => r.name} renderCard={(r) => <>
+          <CardKicker right={state(r)}>{t(`tpl.type.${r.type}`)} · {r.category}</CardKicker>
+          <CardTitle>{r.name}</CardTitle>
+          <CardText>{r.description}</CardText>
+          <CardFooter>{actions(r)}</CardFooter>
+        </>} />
       )}
       {view === "list" && <DataTable label={t("tpl.box")} rows={list} rowKey={(r) => r.id} groupPill={(r) => <span className="rounded bg-soft px-1.5 py-0.5 text-[12px] font-bold uppercase tracking-[.06em] text-t2">{t(`tpl.type.${r.type}`)}</span>}
         columns={[

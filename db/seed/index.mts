@@ -1,6 +1,6 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { db, client } from "../client";
-import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, planVersions, checkIns, kpis, goals, comments, shoutouts, templates, workspaces, sprints, tasks, decisions, dependencies, frameworkPacks, meetingTemplates, meetings, actions, issues } from "../schema";
+import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, planVersions, checkIns, kpis, goals, comments, shoutouts, templates, workspaces, sprints, tasks, decisions, dependencies, frameworkPacks, meetingTemplates, meetings, actions, issues, risks, committees, boardPacks, investorUpdates } from "../schema";
 import packs from "./frameworks.json" with { type: "json" };
 import { takePlanSnapshot } from "../snapshot";
 import strategy from "./demo-strategy.json" with { type: "json" };
@@ -174,7 +174,8 @@ async function seedStrategy(orgId: string, person: Record<string, string>, unit:
     const [row] = await db.insert(comments).values({ orgId, targetType: type === "key_result" ? "key_result" : "task", targetId: targetId ?? c.target, parentId, authorId: P(c.by), body: c.text, mentions, createdAt: new Date(Date.now() - (strategy.comments.length - n) * 3_600_000) }).returning();
     if (!parentId) roots[c.target] = row!.id;
   }
-  for (const x of strategy.templates) await db.insert(templates).values({ orgId, type: x.type as never, name: x.name, category: x.category, description: x.description, source: x.source, published: x.published, body: ("body" in x ? x.body : {}) as never });
+  const tplIds: Record<string, string> = {};
+  for (const x of strategy.templates) tplIds[x.name] = (await db.insert(templates).values({ orgId, type: x.type as never, name: x.name, category: x.category, description: x.description, source: x.source, published: x.published, body: ("body" in x ? x.body : {}) as never }).returning())[0]!.id;
   const values = await db.select().from(foundationItems).where(and(eq(foundationItems.foundationId, fnd!.id), eq(foundationItems.section, "value")));
   for (const x of strategy.shoutouts) await db.insert(shoutouts).values({ orgId, fromId: P(x.from), toId: P(x.to)!, valueId: values.find((v) => v.key === x.value)?.id ?? null, text: x.text });
 
@@ -191,6 +192,20 @@ async function seedStrategy(orgId: string, person: Record<string, string>, unit:
       linkType: type === "kr" ? "key_result" : type === "ini" ? "initiative" : null, linkId: type === "kr" ? krIds[key!] ?? null : type === "ini" ? iniIds[key!] ?? null : null,
       votes: Object.fromEntries(Object.entries(d.votes).map(([k, v]) => [P(k)!, v])) as never, meetingId: d.meeting ? mtg[d.meeting] ?? null : null });
   }
+
+  // Wave 7: governance
+  const kpiIds = Object.fromEntries((await db.select({ id: kpis.id, name: kpis.name }).from(kpis).where(eq(kpis.orgId, orgId))).map((r) => [strategy.kpis.find((k) => k.name === r.name)!.key, r.id]));
+  for (const x of strategy.risks) {
+    const [type, key] = (x.link ?? ":").split(":");
+    await db.insert(risks).values({ orgId, name: x.name, category: x.category as never, ownerId: P(x.owner), likelihood: x.l, impact: x.i, prevLikelihood: x.pl, prevImpact: x.pi, mitigation: x.mitigation, status: x.status as never,
+      linkType: type === "ini" ? "initiative" : type === "kpi" ? "kpi" : null, linkId: type === "ini" ? iniIds[key!] ?? null : type === "kpi" ? kpiIds[key!] ?? null : null });
+  }
+  for (const [n, x] of strategy.committees.entries()) {
+    const [c] = await db.insert(committees).values({ orgId, name: x.name, isBoard: !!("board" in x && x.board), chairId: P(x.chair), memberIds: x.members.map((m) => P(m)!), cadence: x.cadence, charter: x.charter, sort: n }).returning();
+    if ("board" in x && x.board) await db.update(meetingTemplates).set({ committeeId: c!.id }).where(eq(meetingTemplates.id, tpl.t5!));
+  }
+  for (const x of strategy.boardPacks) await db.insert(boardPacks).values({ orgId, name: x.name, meetingId: mtg[x.meeting] ?? null, templateId: tplIds[x.template] ?? null, sections: x.sections as never, asks: x.asks, status: x.status as never, sentAt: x.sentAt, reads: Object.fromEntries(Object.entries(x.reads).map(([k, v]) => [P(k)!, v])), preparedBy: P(x.by) });
+  for (const x of strategy.investorUpdates) await db.insert(investorUpdates).values({ orgId, month: x.month, status: x.status as never, publishedAt: x.publishedAt, highlights: x.highlights, lowlights: x.lowlights, asks: x.asks, thanks: x.thanks, kpiIds: x.kpis.map((k) => kpiIds[k]!), recipients: x.recipients, opened: x.opened });
 
   const ref = (r: string) => { const [type, key] = r.split(":"); return type === "task" ? { type: "task", id: taskIds[key!] } : { type: "initiative", id: iniIds[key!] }; };
   for (const d of strategy.dependencies) {

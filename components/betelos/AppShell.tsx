@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Icon } from "./Icon";
 import { useT } from "./Strings";
 import { cn } from "./cn";
-import { href, locate, modulePages, type NavItem } from "./nav";
+import { href, locate, tabPages, type NavItem } from "./nav";
 import { UnitSwitch, type SwitchUnit } from "./UnitSwitch";
 import { PersonMenu, type MenuPerson } from "./PersonMenu";
 
@@ -25,7 +25,7 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo
   const here = locate(nav, path, query);
   const [collapsed, setCollapsed] = useState(false);
   const mod = here?.module;
-  const pages = mod ? modulePages(mod) : [];
+  const pages = mod ? tabPages(mod, here?.page ?? null) : [];
   const main = nav.filter((m) => m.key !== "settings");
   const bottom = nav.filter((m) => m.key === "settings");
   const badge = (b: string | null) => (b ? badges[b] : undefined);

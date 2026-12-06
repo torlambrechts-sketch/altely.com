@@ -51,3 +51,14 @@ One line per decision made during the build. Newest first.
 | 2026-12-06 | Department objectives are ordinary objectives with unit_id and supports_id | Initiatives, goals, check-ins and Health work for departments without new components | Tor |
 | 2026-12-06 | The top unit picker switches the whole app (not a filter) | Leaders of a unit work in their own strategy | Tor |
 | 2026-12-06 | Department strategy = inherit + extend, draft → approved, guardrails only stricter | Departments own their part without strategy sprawl | Tor |
+
+## Wave 7: governance
+- **Where it lives:** Governance pages sit under Meetings as a "Governance" sidebar section (Board packs, Investor updates, Risk register, Board and committees, Report templates), as in the prototype (`renderBoard`). A nav section with its own `route` is its own top-tab group (`tabPages` in components/betelos/nav.ts), so the Meetings tab row doesn't overflow.
+- **Board of directors** is a `committees` row with `is_board = true`; its members are the directors (prototype `DIRECTORS`). Meeting series link to a committee via `meeting_templates.committee_id`; board meetings are meetings of a series linked to the board.
+- **Report templates** reuse the `templates` table (type `report`, category `board`/`report`, `body.sections`), so they also show in the Templates library. Section labels are ui_strings `bsec.<key>`; section keys are the fixed enum `PACK_SECTIONS`.
+- **Read tracking:** a director's read is recorded when they open the Director view of a sent pack (`markPackRead`). The author is not counted (prototype `packReads`).
+- **Investor updates:** the handover's acceptance test says "Published", the prototype says "Sent". We use status `published` with the label "Published".
+- **Risk bands:** high ≥ 15, medium ≥ 9, low below (prototype `rCol`). Re-scoring stores the old likelihood/impact as "previous" for the trend.
+- **Demo data:** added directors Ingrid D. (investor director) and Elin D. (independent director). The prototype calls the independent director "Erik S.", which clashes with Erik S. in SOC engineering, so the demo uses a different name.
+- **Permissions:** risks, board packs and investor updates: admins and unit leaders (`canEditGovernance`); committees: admins only.
+- Shared components extended rather than duplicated: `CardGrid` (now also used by the Templates library), `TextArea` in Field, `align: "center"` in DataTable, `disabled` on IconButton.

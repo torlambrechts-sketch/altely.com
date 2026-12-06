@@ -1,16 +1,16 @@
 import "server-only";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { events, pillars, objectives, keyResults, initiatives, foundations, foundationItems, units, people, members, goals, comments, shoutouts, templates, tasks, decisions, meetings, meetingTemplates, actions, issues } from "@/db/schema";
+import { events, pillars, objectives, keyResults, initiatives, foundations, foundationItems, units, people, members, goals, comments, shoutouts, templates, tasks, decisions, meetings, meetingTemplates, actions, issues, risks, committees, boardPacks, investorUpdates } from "@/db/schema";
 import { diffFields } from "@/lib/domain/planVersion";
 import type { Ctx } from "./context";
 
 /** Tables that writes (and undo) may touch, by name. */
-export const TABLES = { pillars, objectives, keyResults, initiatives, foundations, foundationItems, units, people, members, goals, comments, shoutouts, templates, tasks, decisions, meetings, meetingTemplates, actions, issues } as const;
+export const TABLES = { pillars, objectives, keyResults, initiatives, foundations, foundationItems, units, people, members, goals, comments, shoutouts, templates, tasks, decisions, meetings, meetingTemplates, actions, issues, risks, committees, boardPacks, investorUpdates } as const;
 export type TableName = keyof typeof TABLES;
 const ENTITY: Record<TableName, string> = {
   pillars: "pillar", objectives: "objective", keyResults: "key_result", initiatives: "initiative",
-  foundations: "foundation", foundationItems: "foundation_item", units: "unit", people: "person", members: "member", goals: "goal", comments: "comment", shoutouts: "shoutout", templates: "template", tasks: "task", decisions: "decision", meetings: "meeting", meetingTemplates: "meeting_template", actions: "action", issues: "issue",
+  foundations: "foundation", foundationItems: "foundation_item", units: "unit", people: "person", members: "member", goals: "goal", comments: "comment", shoutouts: "shoutout", templates: "template", tasks: "task", decisions: "decision", meetings: "meeting", meetingTemplates: "meeting_template", actions: "action", issues: "issue", risks: "risk", committees: "committee", boardPacks: "board_pack", investorUpdates: "investor_update",
 };
 
 export type Meta = { section?: string; unitId?: string | null };

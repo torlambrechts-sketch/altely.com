@@ -16,6 +16,10 @@ export function Field({ label, children }: { label: string; children: React.Reac
   );
 }
 
+export function TextArea(p: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea rows={3} {...p} className={cn("w-full rounded-btn border border-ibd bg-white p-3 text-[15px] text-ink outline-none focus:border-navy focus:ring-2 focus:ring-sel disabled:bg-soft", p.className)} />;
+}
+
 export function TextInput(p: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input {...p} className={cn(box, p.className)} />;
 }

@@ -39,18 +39,18 @@ test.describe("wave 1", () => {
     const units = page.locator('[data-box="org-structure-units"]');
     const people = page.locator('[data-box="org-structure-people"]');
     await expect(units.getByText("13 shown")).toBeVisible();
-    await expect(people.getByText("13 shown")).toBeVisible();
+    await expect(people.getByText("15 shown")).toBeVisible();
     await shot(page, "settings-structure");
     await noSeriousA11y(page);
 
     await units.getByPlaceholder("Search units and leads").fill("Finance");
     await expect(units.getByText("1 shown")).toBeVisible();
-    await expect(people.getByText("13 shown")).toBeVisible();
+    await expect(people.getByText("15 shown")).toBeVisible();
 
     await people.getByRole("button", { name: /Filter/ }).click();
     await page.getByRole("combobox", { name: "Status" }).selectOption({ label: "Invited" });
     await page.keyboard.press("Escape");
-    await expect(people.getByText("1 shown")).toBeVisible();
+    await expect(people.getByText("3 shown")).toBeVisible();
     await expect(units.getByText("1 shown")).toBeVisible();
   });
 

@@ -3168,7 +3168,20 @@
    "category": "board",
    "description": "Quarterly board for a founder-led or investor-backed company. Same metrics every quarter, pre-read 48 hours ahead.",
    "source": "betelos",
-   "published": true
+   "published": true,
+   "body": {
+    "sections": [
+     "exec",
+     "kpi",
+     "strategy",
+     "fin",
+     "ini",
+     "risks",
+     "res",
+     "asks",
+     "team"
+    ]
+   }
   },
   {
    "type": "report",
@@ -3176,7 +3189,18 @@
    "category": "board",
    "description": "Investor directors want the value-creation plan, the numbers against budget and the top risks — nothing else.",
    "source": "betelos",
-   "published": true
+   "published": true,
+   "body": {
+    "sections": [
+     "exec",
+     "vcp",
+     "fin",
+     "kpi",
+     "risks",
+     "res",
+     "asks"
+    ]
+   }
   },
   {
    "type": "report",
@@ -3184,7 +3208,17 @@
    "category": "report",
    "description": "Leadership look-back and look-ahead for the quarter.",
    "source": "betelos",
-   "published": true
+   "published": true,
+   "body": {
+    "sections": [
+     "exec",
+     "strategy",
+     "kpi",
+     "ini",
+     "risks",
+     "next"
+    ]
+   }
   },
   {
    "type": "report",
@@ -3192,7 +3226,14 @@
    "category": "report",
    "description": "Purpose, ambition, pillars and status on one page for all employees.",
    "source": "betelos",
-   "published": true
+   "published": true,
+   "body": {
+    "sections": [
+     "foundation",
+     "strategy",
+     "kpi"
+    ]
+   }
   },
   {
    "type": "report",
@@ -3200,7 +3241,15 @@
    "category": "report",
    "description": "One department’s priorities, measures and initiatives.",
    "source": "betelos",
-   "published": true
+   "published": true,
+   "body": {
+    "sections": [
+     "strategy",
+     "kpi",
+     "ini",
+     "team"
+    ]
+   }
   },
   {
    "type": "initiative",
@@ -3295,11 +3344,12 @@
    "title": "Approve the 2027 budget frame of € 9.6 m",
    "status": "proposed",
    "by": "TL",
-   "owner": null,
+   "owner": "TL",
    "decided": null,
    "link": null,
    "votes": {
-    "BR": "for"
+    "BR": "for",
+    "ED": "for"
    },
    "meeting": "e50"
   },
@@ -3307,10 +3357,12 @@
    "title": "Appoint an interim CFO from 1 March 2027",
    "status": "proposed",
    "by": "BR",
-   "owner": null,
+   "owner": "BR",
    "decided": null,
    "link": null,
-   "votes": {},
+   "votes": {
+    "ID": "abstain"
+   },
    "meeting": "e50"
   },
   {
@@ -3322,6 +3374,23 @@
    "link": null,
    "votes": {
     "BR": "for",
+    "ID": "for",
+    "ED": "for",
+    "TL": "for"
+   },
+   "meeting": "e47"
+  },
+  {
+   "title": "Open a DACH sales office in Munich",
+   "status": "approved",
+   "by": "ED",
+   "owner": "ED",
+   "decided": "2026-10-22",
+   "link": null,
+   "votes": {
+    "BR": "for",
+    "ID": "against",
+    "ED": "for",
     "TL": "for"
    },
    "meeting": "e47"
@@ -4536,6 +4605,310 @@
    ],
    "status": "solved",
    "at": "2026-11-11"
+  }
+ ],
+ "risks": [
+  {
+   "name": "German market entry slips a further quarter",
+   "category": "strategic",
+   "owner": "PW",
+   "l": 4,
+   "i": 4,
+   "pl": 3,
+   "pi": 4,
+   "mitigation": "Recovery plan, two analysts hired from Q1, partner channel in parallel.",
+   "status": "open",
+   "link": "ini:i1"
+  },
+  {
+   "name": "Loss of a top-10 customer at renewal",
+   "category": "commercial",
+   "owner": "MO",
+   "l": 2,
+   "i": 5,
+   "pl": 2,
+   "pi": 5,
+   "mitigation": "Executive sponsor per account; QBRs booked through Q2.",
+   "status": "open"
+  },
+  {
+   "name": "Shortage of senior SOC analysts",
+   "category": "people",
+   "owner": "IL",
+   "l": 4,
+   "i": 3,
+   "pl": 4,
+   "pi": 3,
+   "mitigation": "Graduate academy and retention bonus for senior analysts.",
+   "status": "open"
+  },
+  {
+   "name": "Tool licence costs outgrow price increases",
+   "category": "financial",
+   "owner": "JH",
+   "l": 3,
+   "i": 3,
+   "pl": 2,
+   "pi": 3,
+   "mitigation": "Renegotiate before January; consolidate two tools.",
+   "status": "open",
+   "link": "kpi:m12"
+  },
+  {
+   "name": "Major security incident at a customer",
+   "category": "operational",
+   "owner": "SO",
+   "l": 2,
+   "i": 5,
+   "pl": 2,
+   "pi": 5,
+   "mitigation": "Incident playbooks tested quarterly; cyber insurance renewed.",
+   "status": "open"
+  },
+  {
+   "name": "Margin pressure from fixed-price contracts",
+   "category": "financial",
+   "owner": "JH",
+   "l": 3,
+   "i": 4,
+   "pl": 3,
+   "pi": 4,
+   "mitigation": "Pricing review; no new fixed-price deals without CFO sign-off.",
+   "status": "open"
+  },
+  {
+   "name": "Key-person dependency in the CEO office",
+   "category": "governance",
+   "owner": "TL",
+   "l": 2,
+   "i": 3,
+   "pl": 3,
+   "pi": 3,
+   "mitigation": "Deputy roles defined; succession plan with the board.",
+   "status": "mitigated"
+  }
+ ],
+ "committees": [
+  {
+   "name": "Board of directors",
+   "board": true,
+   "chair": "BR",
+   "members": [
+    "BR",
+    "ID",
+    "ED",
+    "TL"
+   ],
+   "cadence": "Quarterly",
+   "charter": "Sets strategy, approves the budget and holds management to account."
+  },
+  {
+   "name": "Audit & risk committee",
+   "chair": "ED",
+   "members": [
+    "ED",
+    "ID",
+    "JH"
+   ],
+   "cadence": "Quarterly",
+   "charter": "Oversees financial reporting, internal control, the risk register and the external auditor."
+  },
+  {
+   "name": "Remuneration committee",
+   "chair": "ID",
+   "members": [
+    "ID",
+    "BR",
+    "IL"
+   ],
+   "cadence": "Twice a year",
+   "charter": "Sets executive pay, incentive plans and the management share programme."
+  },
+  {
+   "name": "Nomination & governance committee",
+   "chair": "BR",
+   "members": [
+    "BR",
+    "ED"
+   ],
+   "cadence": "Yearly",
+   "charter": "Board composition, succession for the CEO and key roles, governance documents."
+  }
+ ],
+ "boardPacks": [
+  {
+   "meeting": "e47",
+   "template": "Board pack — growth company",
+   "name": "Board pack — Board review — Q3 results",
+   "sections": [
+    {
+     "key": "exec",
+     "on": true,
+     "note": ""
+    },
+    {
+     "key": "kpi",
+     "on": true,
+     "note": ""
+    },
+    {
+     "key": "strategy",
+     "on": true,
+     "note": ""
+    },
+    {
+     "key": "fin",
+     "on": true,
+     "note": ""
+    },
+    {
+     "key": "ini",
+     "on": true,
+     "note": ""
+    },
+    {
+     "key": "risks",
+     "on": true,
+     "note": ""
+    },
+    {
+     "key": "res",
+     "on": true,
+     "note": ""
+    },
+    {
+     "key": "asks",
+     "on": true,
+     "note": ""
+    },
+    {
+     "key": "team",
+     "on": true,
+     "note": ""
+    }
+   ],
+   "status": "sent",
+   "sentAt": "2026-10-20",
+   "reads": {
+    "BR": "2026-10-20",
+    "ID": "2026-10-21",
+    "ED": "2026-10-21"
+   },
+   "asks": [
+    "Introductions to two DACH partners"
+   ],
+   "by": "TL"
+  },
+  {
+   "meeting": "e50",
+   "template": "Board pack — growth company",
+   "name": "Board pack — Board review — 2027 budget approval",
+   "sections": [
+    {
+     "key": "exec",
+     "on": true,
+     "note": "Q4 is tracking slightly behind plan on Germany, ahead on MDR growth. The 2027 budget frame of € 9.6 m is for approval."
+    },
+    {
+     "key": "kpi",
+     "on": true,
+     "note": ""
+    },
+    {
+     "key": "strategy",
+     "on": true,
+     "note": ""
+    },
+    {
+     "key": "fin",
+     "on": true,
+     "note": ""
+    },
+    {
+     "key": "ini",
+     "on": true,
+     "note": ""
+    },
+    {
+     "key": "risks",
+     "on": true,
+     "note": ""
+    },
+    {
+     "key": "res",
+     "on": true,
+     "note": ""
+    },
+    {
+     "key": "asks",
+     "on": true,
+     "note": ""
+    },
+    {
+     "key": "team",
+     "on": true,
+     "note": ""
+    }
+   ],
+   "status": "draft",
+   "sentAt": null,
+   "reads": {},
+   "asks": [
+    "Approve the 2027 budget frame",
+    "Introductions to two DACH channel partners",
+    "Feedback on the CFO succession plan"
+   ],
+   "by": "TL"
+  }
+ ],
+ "investorUpdates": [
+  {
+   "month": "2026-10",
+   "status": "published",
+   "publishedAt": "2026-10-08",
+   "highlights": "Signed 3 new MDR customers.\nSOC Engineering team fully staffed.",
+   "lowlights": "German revenue behind plan.",
+   "asks": "Intros to MSPs in Bavaria.",
+   "thanks": "Thanks to Ingrid for the partner intro.",
+   "kpis": [
+    "m1",
+    "m2",
+    "m8"
+   ],
+   "recipients": 14,
+   "opened": 12
+  },
+  {
+   "month": "2026-11",
+   "status": "published",
+   "publishedAt": "2026-11-08",
+   "highlights": "Managed services uptime at 99.93 %.\nTwo enterprise renewals closed early.",
+   "lowlights": "Hiring lead time for German speakers is 10+ weeks.",
+   "asks": "Candidates for a DACH sales lead.",
+   "thanks": "",
+   "kpis": [
+    "m1",
+    "m2",
+    "m8"
+   ],
+   "recipients": 14,
+   "opened": 11
+  },
+  {
+   "month": "2026-12",
+   "status": "draft",
+   "publishedAt": null,
+   "highlights": "",
+   "lowlights": "",
+   "asks": "",
+   "thanks": "",
+   "kpis": [
+    "m1",
+    "m2",
+    "m8"
+   ],
+   "recipients": 14,
+   "opened": 0
   }
  ]
 }
