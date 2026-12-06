@@ -75,6 +75,32 @@ test.describe("Plan › Heat map", () => {
     await shot(page, "heatmap-tasks-only");
   });
 
+  test("8 · Rows = KPIs: 12 KPIs grouped by pillar, off track first; only the owner's unit is filled; value / target and change", async ({ page }) => {
+    await open(page);
+    await page.getByLabel("Rows").selectOption({ label: "KPIs" });
+    await expect(page.getByTestId("heat-count")).toHaveText("12 KPIs");
+    await expect(page.locator('[data-pillar="none"]')).toContainText("Not linked to a pillar");
+    for (const g of await page.locator("[data-pillar]").all()) {
+      const st = await g.locator('[data-kind="item"] [role="cell"]:last-child [data-status]').evaluateAll((els) => els.map((e) => e.getAttribute("data-status")));
+      const order = ["off_track", "at_risk", "on_track"];
+      expect(st.map((x) => order.indexOf(x!))).toEqual([...st.map((x) => order.indexOf(x!))].sort((a, b) => a - b));
+    }
+    const mttd = page.locator('[data-kind="item"][data-name="Mean time to detect"]');
+    await expect(mttd.locator("[data-status]").filter({ hasText: "% of target" })).toHaveCount(1);
+    await expect(mttd.locator('[role="cell"]').nth(1).getByRole("button")).toContainText("% of target");
+    await expect(page.locator('[data-value="Monthly recurring revenue"]')).toHaveText("6.1 €m / 6.5 €m");
+    await expect(page.locator('[data-change="Monthly recurring revenue"]')).toContainText("since last update");
+    await noSeriousA11y(page);
+    await shot(page, "heatmap-kpis");
+  });
+
+  test("9 · Rows = KPIs, Objective = o1: only KPIs linked to o1", async ({ page }) => {
+    await open(page);
+    await page.getByLabel("Rows").selectOption({ label: "KPIs" });
+    await page.getByLabel("Objective").selectOption({ label: "Grow managed-services revenue in DACH" });
+    expect(await page.locator('[data-kind="item"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-name")).sort())).toEqual(["DACH pipeline value", "Win rate DACH"]);
+  });
+
   test("10 · search for Hanna: only rows where Hanna S. owns the item or a task under it", async ({ page }) => {
     await open(page);
     await page.getByPlaceholder("Search initiatives, tasks, KPIs and people").fill("Hanna");

@@ -161,7 +161,7 @@ export function PlanView({ plan, canEdit, canPublish, heat }: { plan: PlanVM; ca
         actions={<><PlanBadge version={plan.version} canPublish={canPublish} /><Select aria-label={t("plan.views")} className="w-[150px]" options={VIEWS.map((v) => ({ value: v, label: t(`plan.view.${v}`) }))} value={view} onChange={setView} /></>}
         bar={view === "heatmap" ? <FilterBar filterSetId="plan-heatmap" placeholder={t("heat.search")} q={hq} onQ={setHq} values={hf} onValues={setHf}
           inline={[
-            { key: "rows", label: t("heat.rows"), options: (["both", "ini", "tasks"] as const).map((r) => ({ value: r, label: t(`heat.rows.${r}`) })) },
+            { key: "rows", label: t("heat.rows"), options: (["both", "ini", "tasks", "kpi"] as const).map((r) => ({ value: r, label: t(`heat.rows.${r}`) })) },
             { key: "objective", label: t("heat.objective"), all: t("heat.allObjectives"), options: (heat?.objectives ?? []).map((o) => ({ value: o.id, label: o.name })) },
             { key: "pillar", label: t("plan.f.pillar"), all: t("heat.allPillars"), options: pillarOpts },
           ]} /> : <FilterBar filterSetId="plan" placeholder={t("plan.search")} q={q} onQ={setQ}
