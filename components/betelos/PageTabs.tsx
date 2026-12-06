@@ -14,7 +14,7 @@ export function PageTabs({ items, activeId }: { items: TabItem[]; activeId: stri
   return (
     <div role="tablist" className="mb-6 flex gap-2 border-b border-bd">
       {items.map((x) => (
-        <Link key={x.id} role="tab" aria-selected={x.id === activeId} href={href(slug, x.route, unit)}
+        <Link prefetch={false} key={x.id} role="tab" aria-selected={x.id === activeId} href={href(slug, x.route, unit)}
           className={cn("-mb-px flex items-baseline gap-1.5 border-b-[3px] border-transparent px-3.5 pb-3 text-[16px] font-semibold text-t2 hover:text-navy", x.id === activeId && "border-navy text-navy")}>
           {x.label}{x.count !== undefined && <span className="text-[12.5px] font-normal text-mut">{x.count}</span>}
         </Link>

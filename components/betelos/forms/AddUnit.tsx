@@ -16,7 +16,7 @@ export function AddUnitButton({ units, people, variant = "primary" }: { units: O
   const [v, setV] = useState({ name: "", type: "team" as UnitType, parentId: units[0]?.value ?? "", leadId: "", headcount: "0" });
   const [err, setErr] = useState("");
   const save = async () => {
-    const r = await run(addUnit(slug, { ...v, parentId: v.parentId || null, leadId: v.leadId || null, headcount: Number(v.headcount) || 0 }));
+    const r = await run(() => addUnit(slug, { ...v, parentId: v.parentId || null, leadId: v.leadId || null, headcount: Number(v.headcount) || 0 }));
     if (!r.ok) return setErr(r.message);
     setOpen(false);
     setV({ ...v, name: "" });

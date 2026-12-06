@@ -16,7 +16,7 @@ export function InvitePersonButton({ units, roles, variant = "primary" }: { unit
   const [v, setV] = useState(blank);
   const [err, setErr] = useState("");
   const save = async () => {
-    const r = await run(invitePerson(slug, { ...v, roleId: v.roleId || null, unitId: v.unitId || null }));
+    const r = await run(() => invitePerson(slug, { ...v, roleId: v.roleId || null, unitId: v.unitId || null }));
     if (!r.ok) return setErr(r.message);
     setOpen(false);
     setV(blank);

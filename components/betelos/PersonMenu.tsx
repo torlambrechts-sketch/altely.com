@@ -1,6 +1,7 @@
 "use client";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
 import { useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { PersonAvatar } from "./PersonAvatar";
 import { useApp, useT } from "./Strings";
 import { signInAs } from "@/lib/db/actions";
@@ -12,6 +13,7 @@ export function PersonMenu({ me, people }: { me: MenuPerson; people: MenuPerson[
   const t = useT();
   const { slug } = useApp();
   const [, start] = useTransition();
+  const router = useRouter();
   return (
     <Dropdown.Root>
       <Dropdown.Trigger className="rounded-full outline-offset-2" aria-label={`${me.initials} · ${t("app.signedInAs")} ${me.name}`}>
@@ -22,7 +24,7 @@ export function PersonMenu({ me, people }: { me: MenuPerson; people: MenuPerson[
           <div className="px-3 py-2 text-[13px] text-mut">{t("app.signedInAs")} <b className="text-ink">{me.name}</b></div>
           <Dropdown.Label className="kicker px-3 pb-1 pt-2">{t("app.switchPerson")}</Dropdown.Label>
           {people.map((p) => (
-            <Dropdown.Item key={p.id} onSelect={() => start(async () => { await signInAs(slug, p.id); })} className="flex cursor-pointer items-center gap-2 rounded-btn px-3 py-1.5 outline-none data-[highlighted]:bg-soft">
+            <Dropdown.Item key={p.id} onSelect={() => start(async () => { await signInAs(slug, p.id); router.refresh(); })} className="flex cursor-pointer items-center gap-2 rounded-btn px-3 py-1.5 outline-none data-[highlighted]:bg-soft">
               <PersonAvatar initials={p.initials} color={p.color} size={24} />
               <span className="flex flex-col"><span className="text-[14.5px] text-ink">{p.name}</span><span className="text-[12px] text-mut">{p.title}</span></span>
             </Dropdown.Item>

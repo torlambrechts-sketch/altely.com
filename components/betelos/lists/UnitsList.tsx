@@ -53,7 +53,7 @@ export function UnitsList({ boxKey, title, units, parents, editable = false, act
       <DataTable label={title} columns={columns} rows={rows} rowKey={(u) => u.id} indent={filtered ? undefined : (u) => u.depth} />
       {del && (
         <ConfirmDelete open onOpenChange={(o) => !o && setDel(null)} title={t("org.deleteUnitTitle", { name: del.name })} body={t("org.deleteUnitBody", { name: del.name })}
-          onConfirm={() => run(deleteUnit(slug, del.id))} />
+          onConfirm={() => run(() => deleteUnit(slug, del.id))} />
       )}
     </ContentBox>
   );

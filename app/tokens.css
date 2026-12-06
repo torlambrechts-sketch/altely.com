@@ -24,4 +24,12 @@
   --st-done-bg: #e6eeff; --st-done-tx: #00005e; --st-done-dot: #1f3fd1;
   --st-ns-bg: #eef1f7; --st-ns-tx: #4a5272; --st-ns-dot: #94a3b8;
   --badge: #dc2645;
+  /* Plan item type chips */
+  --chip-ambition-bg: #edeff4; --chip-ambition-tx: #46465a;
+  --chip-pillar-bg: #e5e8ff; --chip-pillar-tx: #0000a0;
+  --chip-objective-bg: #fff3dc; --chip-objective-tx: #8a4b07;
+  --chip-key_result-bg: #fde7ea; --chip-key_result-tx: #9f1d33;
+  --chip-initiative-bg: #e3f5ec; --chip-initiative-tx: #0e5e39;
+  --track: #e3e5ec;
+  --track-on-navy: rgb(255 255 255 / 0.22);
 }

@@ -16,3 +16,20 @@ export type Framework = (typeof FRAMEWORKS)[number];
 
 export const STATUSES = ["on_track", "at_risk", "off_track", "completed", "not_started"] as const;
 export type Status = (typeof STATUSES)[number];
+
+export const INITIATIVE_STATUSES = ["not_started", "in_progress", "under_review", "delayed", "completed"] as const;
+export type InitiativeStatus = (typeof INITIATIVE_STATUSES)[number];
+
+export const FOUNDATION_STATUSES = ["none", "draft", "sent", "approved"] as const;
+export type FoundationStatus = (typeof FOUNDATION_STATUSES)[number];
+
+export const FOUNDATION_SECTIONS = ["ambition", "wtp", "htw", "horizon", "value", "guardrail", "our_part"] as const;
+export type FoundationSection = (typeof FOUNDATION_SECTIONS)[number];
+
+export const PLAN_VERSION_STATUSES = ["live", "archived"] as const;
+
+export const EVENT_KINDS = ["edited", "added", "removed", "started", "sent", "returned", "approved", "withdrawn", "published", "discarded"] as const;
+export type EventKind = (typeof EVENT_KINDS)[number];
+
+export const PLAN_ENTITIES = ["pillar", "objective", "key_result", "initiative"] as const;
+export type PlanEntity = (typeof PLAN_ENTITIES)[number];

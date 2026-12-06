@@ -45,10 +45,10 @@ export function PeopleList({ boxKey, title, people, units, roles, editable = fal
     ) },
     { key: "email", header: t("org.col.email"), sort: (p) => p.email, cell: (p) => <span className="text-t2">{p.email}</span> },
     { key: "role", header: t("org.col.role"), sort: (p) => p.roleName ?? "", cell: (p) => editable
-      ? <Select aria-label={`${t("org.col.role")}: ${p.name}`} className="w-[170px]" options={roles} value={p.roleId ?? ""} onChange={(v) => run(setPersonRole(slug, p.id, v))} />
+      ? <Select aria-label={`${t("org.col.role")}: ${p.name}`} className="w-[170px]" options={roles} value={p.roleId ?? ""} onChange={(v) => run(() => setPersonRole(slug, p.id, v))} />
       : <span>{p.roleName}</span> },
     { key: "unit", header: t("org.col.unit"), sort: (p) => unitName[p.homeUnitId ?? ""] ?? "", cell: (p) => editable
-      ? <Select aria-label={`${t("org.col.unit")}: ${p.name}`} className="w-[230px]" options={units} value={p.homeUnitId ?? ""} placeholder={t("common.none")} onChange={(v) => v && run(setPersonHomeUnit(slug, p.id, v))} />
+      ? <Select aria-label={`${t("org.col.unit")}: ${p.name}`} className="w-[230px]" options={units} value={p.homeUnitId ?? ""} placeholder={t("common.none")} onChange={(v) => v && run(() => setPersonHomeUnit(slug, p.id, v))} />
       : <span>{unitName[p.homeUnitId ?? ""] ?? "—"}</span> },
     { key: "status", header: t("org.col.status"), sort: (p) => p.status, cell: (p) => <StatusPill status={p.status} label={t(`memberStatus.${p.status}`)} /> },
     { key: "last", header: t("org.col.lastActive"), sort: (p) => -(p.lastActiveAt?.getTime() ?? 0), cell: (p) => <span className="text-t2">{ago(p.lastActiveAt)}</span> },
@@ -69,7 +69,7 @@ export function PeopleList({ boxKey, title, people, units, roles, editable = fal
       <DataTable label={title} columns={columns} rows={rows} rowKey={(p) => p.id} />
       {del && (
         <ConfirmDelete open onOpenChange={(o) => !o && setDel(null)} title={t("org.deletePersonTitle", { name: del.name })} body={t("org.deletePersonBody", { name: del.name })}
-          onConfirm={() => run(deletePerson(slug, del.id))} />
+          onConfirm={() => run(() => deletePerson(slug, del.id))} />
       )}
     </ContentBox>
   );

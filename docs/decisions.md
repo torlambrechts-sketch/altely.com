@@ -6,7 +6,11 @@ One line per decision made during the build. Newest first.
 | --- | --- | --- | --- |
 | 2026-12-06 | MVP sign-in = pick a demo person (cookie); no auth library yet | Demo site; speed over completeness | Tor (MVP scope) |
 | 2026-12-06 | Navigation and all UI text live in the database (`nav_items`, `ui_strings`); org rows override product defaults | Nothing hard-coded on screen; also covers the possible product rename | Tor |
-| 2026-12-06 | Server components + server actions with `revalidatePath`; React Query not used yet | Simplest reliable data flow for the MVP; a client refresh on top raced and dropped updates | Claude |
+| 2026-12-06 | Server components + server actions; after each write the client refreshes once, and writes run one at a time (`WriteProvider`). React Query not used yet | Simplest reliable data flow for the MVP | Claude |
+| 2026-12-06 | No `<Suspense>` around the app shell in the org layout | It held back router refreshes after writes, so pages sometimes showed stale data (all pages are dynamic, so it is not needed) | Claude |
+| 2026-12-06 | Plan versions: the working tables are the draft; `plan_versions` keeps one `live` snapshot (older ones `archived`). The badge counts rows changed vs live; Discard restores the live snapshot | Handover: one live + at most one draft, publish | Claude |
+| 2026-12-06 | Undo tokens travel to the browser and back (demo MVP); rows are always forced into the caller's org | Speed; harden with server-stored undo before launch | Claude |
+| 2026-12-06 | Company Foundation journey shows past, each horizon and summit as cards (no curved path drawing); History tab lists events in a table until wave 3's Timeline/Compare | MVP scope | Claude |
 | 2026-12-06 | Tailwind v4: tokens mapped with `@theme` in app/globals.css instead of tailwind.config.ts; Radix primitives used directly inside components/betelos (no shadcn copy) | Tailwind v4 has no JS config by default; fewer files for the MVP | Claude |
 | 2026-12-06 | Home: wave 1 dashboards show unit stats, units and people; Five answers come in wave 4. Pages of later waves render an empty box on the shared layout | Waves | Claude |
 | 2026-12-06 | Database is Turso (libSQL, EU) instead of Supabase; Drizzle ORM | Tor's choice; database already provisioned | Tor |

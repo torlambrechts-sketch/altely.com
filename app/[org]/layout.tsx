@@ -1,5 +1,4 @@
-import { Suspense } from "react";
-import { AppProvider, ToastProvider, AppShell } from "@/components/betelos";
+import { AppProvider, ToastProvider, WriteProvider, AppShell } from "@/components/betelos";
 import { shellData } from "@/lib/db/views";
 import type { NavItem } from "@/components/betelos/nav";
 
@@ -11,11 +10,11 @@ export default async function OrgLayout({ children, params }: { children: React.
   return (
     <AppProvider t={d.ctx.t} slug={org} prefs={d.prefs}>
       <ToastProvider>
-        <Suspense>
+        <WriteProvider>
           <AppShell slug={org} orgName={d.ctx.org.name} nav={d.nav as unknown as NavItem[]} badges={d.badges} units={d.units} me={d.me} people={d.people}>
             {children}
           </AppShell>
-        </Suspense>
+        </WriteProvider>
       </ToastProvider>
     </AppProvider>
   );

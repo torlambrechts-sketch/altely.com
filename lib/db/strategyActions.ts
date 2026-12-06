@@ -1,0 +1,143 @@
+"use server";
+import { and, eq } from "drizzle-orm";
+import { z } from "zod";
+import { db } from "@/db/client";
+import { planVersions, keyResults, initiatives, objectives, events } from "@/db/schema";
+import { takePlanSnapshot, restorePlanSnapshot } from "@/db/snapshot";
+import { getCtx, type Ctx } from "./context";
+import { getCompanyFoundation, getLivePlan } from "./strategy";
+import { writeWithEvents, TABLES as writeTables, type TableName, type UndoOp } from "./writeWithEvents";
+import { canEditPlanItem, canEditStrategy } from "@/lib/domain/permissions";
+import { fill } from "@/lib/domain/format";
+import { STATUSES, INITIATIVE_STATUSES, FOUNDATION_SECTIONS } from "@/lib/domain/enums";
+import type { Result } from "./actions";
+
+const num = z.coerce.number();
+const text = z.string().trim();
+const id = z.string().nullable();
+const SCHEMAS = {
+  pillars: z.object({ name: text.min(1), description: text, ownerId: id }).partial(),
+  objectives: z.object({ name: text.min(1), ownerId: id, pillarId: id, supportsId: id, runTheBusiness: z.boolean(), due: id }).partial(),
+  keyResults: z.object({ name: text.min(1), ownerId: id, baseline: num, current: num, target: num, unitLabel: text, status: z.enum(STATUSES), objectiveId: z.string() }).partial(),
+  initiatives: z.object({ name: text.min(1), ownerId: id, status: z.enum(INITIATIVE_STATUSES), progress: z.coerce.number().int().min(0).max(100), objectiveId: z.string(), due: id }).partial(),
+} as const;
+export type PlanTable = keyof typeof SCHEMAS;
+
+const ok = (ctx: Ctx, slug: string, key: string, vars: Record<string, string | number>, undo: UndoOp[]): Result => {
+  return { ok: true, message: fill(ctx.t[key] ?? key, vars), undo: undo.length ? JSON.stringify({ kind: "ops", ops: undo }) : undefined };
+};
+const fail = (ctx: Ctx, key: string): Result => ({ ok: false, message: ctx.t[key] ?? key });
+
+async function itemOwner(ctx: Ctx, table: PlanTable, itemId: string) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const t = { pillars: null, objectives, keyResults, initiatives }[table] as any;
+  if (!t) return null;
+  const [r] = await db.select().from(t).where(and(eq(t.orgId, ctx.org.id), eq(t.id, itemId)));
+  return r as { ownerId: string | null; unitId?: string | null; name: string } | undefined;
+}
+async function mayEdit(ctx: Ctx, table: PlanTable, itemId?: string) {
+  if (canEditStrategy(ctx.actor)) return true;
+  if (table === "pillars" || !itemId) return false;
+  const r = await itemOwner(ctx, table, itemId);
+  return !!r && canEditPlanItem(ctx.actor, r);
+}
+
+export async function updatePlanItem(slug: string, table: PlanTable, itemId: string, patch: Record<string, unknown>): Promise<Result> {
+  const ctx = await getCtx(slug);
+  if (!(await mayEdit(ctx, table, itemId))) return fail(ctx, "err.notAllowed");
+  const v = SCHEMAS[table].safeParse(patch);
+  if (!v.success) return fail(ctx, "err.invalid");
+  const undo = await writeWithEvents.update(ctx, table, itemId, v.data);
+  const name = (v.data as { name?: string }).name ?? (await itemOwner(ctx, table, itemId))?.name ?? "";
+  return ok(ctx, slug, "plan.toast.saved", { name }, undo);
+}
+
+export async function addPlanItem(slug: string, table: PlanTable, values: Record<string, unknown>): Promise<Result> {
+  const ctx = await getCtx(slug);
+  const parent = (values as { objectiveId?: string }).objectiveId;
+  if (!canEditStrategy(ctx.actor) && !(parent && (await mayEdit(ctx, "objectives", parent)))) return fail(ctx, "err.notAllowed");
+  const v = SCHEMAS[table].safeParse(values);
+  if (!v.success || !(v.data as { name?: string }).name) return fail(ctx, "err.nameRequired");
+  const { undo } = await writeWithEvents.insert(ctx, table, { ...v.data, sort: 999 });
+  return ok(ctx, slug, "plan.toast.added", { name: (v.data as { name: string }).name }, undo);
+}
+
+export async function deletePlanItem(slug: string, table: PlanTable, itemId: string): Promise<Result> {
+  const ctx = await getCtx(slug);
+  if (!(await mayEdit(ctx, table, itemId))) return fail(ctx, "err.notAllowed");
+  const name = (await itemOwner(ctx, table, itemId))?.name ?? "";
+  const cascade: { table: TableName; rows: (Record<string, unknown> & { id: string })[] }[] = [];
+  if (table === "objectives") {
+    cascade.push({ table: "keyResults", rows: await db.select().from(keyResults).where(eq(keyResults.objectiveId, itemId)) });
+    cascade.push({ table: "initiatives", rows: await db.select().from(initiatives).where(eq(initiatives.objectiveId, itemId)) });
+  }
+  const undo = await writeWithEvents.remove(ctx, table, itemId, cascade);
+  return ok(ctx, slug, "plan.toast.deleted", { name }, undo);
+}
+
+/** Delete a pillar after moving its objectives to another pillar. */
+export async function deletePillar(slug: string, pillarId: string, moveTo: string | null): Promise<Result> {
+  const ctx = await getCtx(slug);
+  if (!canEditStrategy(ctx.actor)) return fail(ctx, "err.notAllowed");
+  const objs = await db.select({ id: objectives.id }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.pillarId, pillarId)));
+  const undo: UndoOp[] = [];
+  for (const o of objs) undo.push(...(await writeWithEvents.update(ctx, "objectives", o.id, { pillarId: moveTo }, "pillars")));
+  const [p] = await db.select().from(writeTables.pillars).where(eq(writeTables.pillars.id, pillarId));
+  undo.unshift(...(await writeWithEvents.remove(ctx, "pillars", pillarId, [], "pillars")));
+  return ok(ctx, slug, "plan.toast.pillarDeleted", { name: p?.name ?? "", n: objs.length }, undo);
+}
+
+export async function publishPlan(slug: string): Promise<Result> {
+  const ctx = await getCtx(slug);
+  if (!canEditStrategy(ctx.actor)) return fail(ctx, "err.notAllowed");
+  const live = await getLivePlan(ctx);
+  const version = (live?.version ?? 0) + 1;
+  const snap = await takePlanSnapshot(db, ctx.org.id);
+  if (live) await db.update(planVersions).set({ status: "archived" }).where(eq(planVersions.id, live.id));
+  await db.insert(planVersions).values({ orgId: ctx.org.id, version, status: "live", snapshot: snap, publishedBy: ctx.me.id, createdBy: ctx.me.id });
+  await db.insert(events).values({ orgId: ctx.org.id, entityType: "plan", entityId: ctx.org.id, actorId: ctx.me.id, kind: "published", version });
+  return { ok: true, message: fill(ctx.t["plan.toast.published"] ?? "", { v: version }), undo: JSON.stringify({ kind: "unpublish", version }) };
+}
+
+export async function discardDraft(slug: string): Promise<Result> {
+  const ctx = await getCtx(slug);
+  if (!canEditStrategy(ctx.actor)) return fail(ctx, "err.notAllowed");
+  const live = await getLivePlan(ctx);
+  if (!live) return fail(ctx, "err.invalid");
+  const draft = await takePlanSnapshot(db, ctx.org.id);
+  await restorePlanSnapshot(db, ctx.org.id, live.snapshot as never);
+  await db.insert(events).values({ orgId: ctx.org.id, entityType: "plan", entityId: ctx.org.id, actorId: ctx.me.id, kind: "discarded", version: live.version + 1 });
+  return { ok: true, message: ctx.t["plan.toast.discarded"] ?? "", undo: JSON.stringify({ kind: "restore-draft", snapshot: draft }) };
+}
+
+const FoundationPatch = z.object({ title: text.min(1), purpose: text, vision: text, mission: text }).partial();
+
+export async function saveFoundation(slug: string, patch: Record<string, unknown>): Promise<Result> {
+  const ctx = await getCtx(slug);
+  if (!canEditStrategy(ctx.actor)) return fail(ctx, "err.notAllowed");
+  const f = await getCompanyFoundation(ctx);
+  const v = FoundationPatch.safeParse(patch);
+  if (!f || !v.success) return fail(ctx, "err.invalid");
+  const undo = await writeWithEvents.update(ctx, "foundations", f.id, v.data, "overview");
+  return ok(ctx, slug, "fnd.toast.saved", {}, undo);
+}
+
+const ItemInput = z.object({ id: z.string().optional(), key: text, text: text.default(""), value: text.default("") });
+
+/** Replace the rows of one foundation section: edits, additions and removals are each logged. */
+export async function saveFoundationItems(slug: string, section: (typeof FOUNDATION_SECTIONS)[number], items: z.input<typeof ItemInput>[]): Promise<Result> {
+  const ctx = await getCtx(slug);
+  if (!canEditStrategy(ctx.actor)) return fail(ctx, "err.notAllowed");
+  const f = await getCompanyFoundation(ctx);
+  const parsed = z.array(ItemInput).safeParse(items.filter((i) => i.key?.trim() || i.text?.trim()));
+  if (!f || !parsed.success) return fail(ctx, "err.invalid");
+  const current = f.items.filter((i) => i.section === section);
+  const undo: UndoOp[] = [];
+  for (const [n, it] of parsed.data.entries()) {
+    if (it.id && current.some((c) => c.id === it.id)) undo.push(...(await writeWithEvents.update(ctx, "foundationItems", it.id, { key: it.key, text: it.text, value: it.value, sort: n }, section)));
+    else undo.push(...(await writeWithEvents.insert(ctx, "foundationItems", { foundationId: f.id, section, key: it.key, text: it.text, value: it.value, sort: n }, section)).undo);
+  }
+  const keep = new Set(parsed.data.map((i) => i.id).filter(Boolean));
+  for (const c of current.filter((c) => !keep.has(c.id))) undo.push(...(await writeWithEvents.remove(ctx, "foundationItems", c.id, [], section)));
+  return ok(ctx, slug, "fnd.toast.saved", {}, undo);
+}

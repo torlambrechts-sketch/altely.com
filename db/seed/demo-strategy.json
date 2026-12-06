@@ -1,0 +1,943 @@
+{
+ "foundation": {
+  "title": "Northwind Strategy",
+  "purpose": "Make secure, reliable IT available to every mid-sized company, not only the largest.",
+  "vision": "The European partner mid-sized companies trust to run and secure their IT.",
+  "mission": "We run, protect and modernise IT for 200–2,000-employee companies, so their people can focus on their business.",
+  "version": 3,
+  "approvedAt": "2026-09-12",
+  "approver": "TL"
+ },
+ "items": [
+  {
+   "section": "ambition",
+   "key": "Recurring revenue share",
+   "value": "70 %",
+   "extra": {
+    "base": 55,
+    "current": 63,
+    "target": 70,
+    "baseLabel": "55 %",
+    "currentLabel": "63 %",
+    "targetLabel": "70 %"
+   }
+  },
+  {
+   "section": "ambition",
+   "key": "Managed-security customers",
+   "value": "600",
+   "extra": {
+    "base": 240,
+    "current": 412,
+    "target": 600,
+    "baseLabel": "240",
+    "currentLabel": "412",
+    "targetLabel": "600"
+   }
+  },
+  {
+   "section": "ambition",
+   "key": "EBITDA margin",
+   "value": "14 %",
+   "extra": {
+    "base": 7,
+    "current": 9.8,
+    "target": 14,
+    "baseLabel": "7 %",
+    "currentLabel": "9.8 %",
+    "targetLabel": "14 %"
+   }
+  },
+  {
+   "section": "wtp",
+   "key": "Customers",
+   "text": "Companies with 200–2,000 employees"
+  },
+  {
+   "section": "wtp",
+   "key": "Countries",
+   "text": "Germany, the Netherlands, Sweden, the UK and France"
+  },
+  {
+   "section": "wtp",
+   "key": "Offers",
+   "text": "Managed services with security built in; NIS2 compliance"
+  },
+  {
+   "section": "wtp",
+   "key": "Channels",
+   "text": "Direct sales plus 30 % through partners by 2027"
+  },
+  {
+   "section": "wtp",
+   "key": "Not for us",
+   "text": "Large enterprise outsourcing, one-off hardware resale"
+  },
+  {
+   "section": "htw",
+   "key": "Security in every contract",
+   "text": "Managed detection and response ships as standard, not as an add-on."
+  },
+  {
+   "section": "htw",
+   "key": "One way of delivering",
+   "text": "A shared platform and service desk across all five countries."
+  },
+  {
+   "section": "htw",
+   "key": "Local and close",
+   "text": "Native-language teams in every market with a named service lead."
+  },
+  {
+   "section": "htw",
+   "key": "Outcome pricing",
+   "text": "Fixed monthly price tied to service levels, not hours."
+  },
+  {
+   "section": "horizon",
+   "key": "Stabilise",
+   "text": "Fix Germany, standardise delivery, launch NIS2",
+   "value": "€ 4.2 m",
+   "extra": {
+    "time": "Jan 2026 – Dec 2026",
+    "budget": "€ 4.2 m",
+    "focus": "Fix Germany, standardise delivery, launch NIS2",
+    "now": true
+   }
+  },
+  {
+   "section": "horizon",
+   "key": "Scale",
+   "text": "Grow managed security, partners and the shared platform",
+   "value": "€ 9.6 m",
+   "extra": {
+    "time": "Jan 2027 – Jun 2028",
+    "budget": "€ 9.6 m",
+    "focus": "Grow managed security, partners and the shared platform",
+    "now": false
+   }
+  },
+  {
+   "section": "horizon",
+   "key": "Exit-ready",
+   "text": "Margin, recurring share and clean reporting for a sale",
+   "value": "€ 5.8 m",
+   "extra": {
+    "time": "Jul 2028 – Dec 2029",
+    "budget": "€ 5.8 m",
+    "focus": "Margin, recurring share and clean reporting for a sale",
+    "now": false
+   }
+  },
+  {
+   "section": "value",
+   "key": "Own it",
+   "text": "We finish what we start and say so when we cannot."
+  },
+  {
+   "section": "value",
+   "key": "Customer first",
+   "text": "Every decision starts with what it does for the customer."
+  },
+  {
+   "section": "value",
+   "key": "Secure by default",
+   "text": "Security is part of the work, never an extra."
+  },
+  {
+   "section": "value",
+   "key": "One team",
+   "text": "Five countries, one way of working."
+  },
+  {
+   "section": "guardrail",
+   "key": "Minimum gross margin on new deals",
+   "value": "28 %"
+  },
+  {
+   "section": "guardrail",
+   "key": "Maximum share of revenue from one customer",
+   "value": "5 %"
+  },
+  {
+   "section": "guardrail",
+   "key": "Capex per year",
+   "value": "≤ € 3 m"
+  },
+  {
+   "section": "guardrail",
+   "key": "Leverage (net debt / EBITDA)",
+   "value": "≤ 3.5×"
+  },
+  {
+   "section": "guardrail",
+   "key": "Regretted attrition",
+   "value": "< 10 %"
+  }
+ ],
+ "pillars": [
+  {
+   "key": "p1",
+   "name": "Win mid-market managed services",
+   "description": "Focus on 200–2,000 employee companies, not enterprise.",
+   "owner": "MO"
+  },
+  {
+   "key": "p2",
+   "name": "Security at the core",
+   "description": "Every contract ships with managed detection and response.",
+   "owner": "SO"
+  },
+  {
+   "key": "p3",
+   "name": "One European operating model",
+   "description": "Shared delivery platform across Germany, the Netherlands, Sweden, the UK and France.",
+   "owner": "LV"
+  },
+  {
+   "key": "p4",
+   "name": "People who stay",
+   "description": "Career paths and outcome-based MBOs for every role.",
+   "owner": "IL"
+  }
+ ],
+ "objectives": [
+  {
+   "key": "o1",
+   "name": "Grow managed-services revenue in DACH",
+   "pillar": "p1",
+   "owner": "PW",
+   "unit": null,
+   "supports": null,
+   "rtb": false,
+   "due": "2027-03-31"
+  },
+  {
+   "key": "o2",
+   "name": "Make managed bundles the default offer",
+   "pillar": "p1",
+   "owner": "MO",
+   "unit": null,
+   "supports": null,
+   "rtb": false,
+   "due": "2027-03-31"
+  },
+  {
+   "key": "o3",
+   "name": "Make MDR the default in every deal",
+   "pillar": "p2",
+   "owner": "SO",
+   "unit": null,
+   "supports": null,
+   "rtb": false,
+   "due": "2027-03-31"
+  },
+  {
+   "key": "o4",
+   "name": "Respond to incidents within 30 minutes",
+   "pillar": "p2",
+   "owner": "SO",
+   "unit": null,
+   "supports": null,
+   "rtb": false,
+   "due": "2027-03-31"
+  },
+  {
+   "key": "o5",
+   "name": "One delivery platform across five countries",
+   "pillar": "p3",
+   "owner": "LV",
+   "unit": null,
+   "supports": null,
+   "rtb": false,
+   "due": "2027-06-30"
+  },
+  {
+   "key": "o6",
+   "name": "Lift gross margin to 32 %",
+   "pillar": "p3",
+   "owner": "JH",
+   "unit": null,
+   "supports": null,
+   "rtb": false,
+   "due": "2027-03-31"
+  },
+  {
+   "key": "o7",
+   "name": "Cut regretted attrition",
+   "pillar": "p4",
+   "owner": "IL",
+   "unit": null,
+   "supports": null,
+   "rtb": false,
+   "due": "2027-03-31"
+  },
+  {
+   "key": "o8",
+   "name": "Career paths for every role",
+   "pillar": "p4",
+   "owner": "IL",
+   "unit": null,
+   "supports": null,
+   "rtb": false,
+   "due": "2027-06-30"
+  },
+  {
+   "key": "do1",
+   "name": "Bundle offer in every first meeting",
+   "pillar": "p1",
+   "owner": "MO",
+   "unit": "u2",
+   "supports": "o2",
+   "rtb": false,
+   "due": "2027-03-31"
+  },
+  {
+   "key": "do2",
+   "name": "Relaunch the website for mid-market buyers",
+   "pillar": "p1",
+   "owner": "MO",
+   "unit": "u2",
+   "supports": null,
+   "rtb": false,
+   "due": "2027-03-31"
+  },
+  {
+   "key": "do3",
+   "name": "Build a partner channel in DACH",
+   "pillar": "p1",
+   "owner": "PW",
+   "unit": "u2",
+   "supports": "o1",
+   "rtb": false,
+   "due": "2027-03-31"
+  },
+  {
+   "key": "do4",
+   "name": "Train every seller on MDR",
+   "pillar": "p2",
+   "owner": "MO",
+   "unit": "u2",
+   "supports": "o3",
+   "rtb": false,
+   "due": "2027-03-31"
+  },
+  {
+   "key": "do5",
+   "name": "One sales playbook across five countries",
+   "pillar": "p3",
+   "owner": "MO",
+   "unit": "u2",
+   "supports": "o5",
+   "rtb": false,
+   "due": "2027-03-31"
+  },
+  {
+   "key": "do6",
+   "name": "Keep our best sellers",
+   "pillar": "p4",
+   "owner": "MO",
+   "unit": "u2",
+   "supports": "o7",
+   "rtb": false,
+   "due": "2027-03-31"
+  },
+  {
+   "key": "do7",
+   "name": "Run the website and events",
+   "pillar": null,
+   "owner": "MO",
+   "unit": "u2",
+   "supports": null,
+   "rtb": true,
+   "due": "2027-03-31"
+  }
+ ],
+ "keyResults": [
+  {
+   "key": "k1",
+   "objective": "o1",
+   "name": "German revenue",
+   "owner": "PW",
+   "baseline": 2.1,
+   "current": 2.9,
+   "target": 4.2,
+   "unitLabel": "€m",
+   "status": "off_track",
+   "checkedIn": false,
+   "history": [
+    2.1,
+    2.2,
+    2.3,
+    2.4,
+    2.5,
+    2.6,
+    2.7,
+    2.8,
+    2.9
+   ]
+  },
+  {
+   "key": "k2",
+   "objective": "o1",
+   "name": "Partner-sourced pipeline",
+   "owner": "PW",
+   "baseline": 10,
+   "current": 18,
+   "target": 30,
+   "unitLabel": "%",
+   "status": "at_risk",
+   "checkedIn": false,
+   "history": [
+    10,
+    10.4,
+    12.2,
+    12.3,
+    14.1,
+    14.5,
+    16.1,
+    16.7,
+    18
+   ]
+  },
+  {
+   "key": "k3",
+   "objective": "o2",
+   "name": "Customers on managed bundles",
+   "owner": "MO",
+   "baseline": 140,
+   "current": 182,
+   "target": 240,
+   "unitLabel": "",
+   "status": "on_track",
+   "checkedIn": true,
+   "history": [
+    140,
+    142,
+    151.6,
+    151.8,
+    162.1,
+    162.5,
+    173,
+    174,
+    182
+   ]
+  },
+  {
+   "key": "k4",
+   "objective": "o2",
+   "name": "Recurring revenue share",
+   "owner": "MO",
+   "baseline": 58,
+   "current": 63,
+   "target": 70,
+   "unitLabel": "%",
+   "status": "on_track",
+   "checkedIn": true,
+   "history": [
+    58,
+    58.4,
+    59.2,
+    59.5,
+    60.6,
+    60.7,
+    61.9,
+    62,
+    63
+   ]
+  },
+  {
+   "key": "k5",
+   "objective": "o3",
+   "name": "MDR attach on new deals",
+   "owner": "SO",
+   "baseline": 45,
+   "current": 62,
+   "target": 80,
+   "unitLabel": "%",
+   "status": "on_track",
+   "checkedIn": true,
+   "history": [
+    45,
+    47,
+    48.5,
+    50.8,
+    53.1,
+    54.9,
+    57.8,
+    59.1,
+    62
+   ]
+  },
+  {
+   "key": "k6",
+   "objective": "o3",
+   "name": "SOC customers",
+   "owner": "SO",
+   "baseline": 96,
+   "current": 104,
+   "target": 120,
+   "unitLabel": "",
+   "status": "on_track",
+   "checkedIn": true,
+   "history": [
+    96,
+    97.2,
+    97.4,
+    99,
+    99.5,
+    101,
+    101.7,
+    103,
+    104
+   ]
+  },
+  {
+   "key": "k7",
+   "objective": "o4",
+   "name": "Median incident response",
+   "owner": "SO",
+   "baseline": 52,
+   "current": 38,
+   "target": 30,
+   "unitLabel": "min",
+   "status": "at_risk",
+   "checkedIn": true,
+   "history": [
+    52,
+    51.4,
+    48.1,
+    48.1,
+    44.7,
+    44.4,
+    41.1,
+    40.6,
+    38
+   ]
+  },
+  {
+   "key": "k8",
+   "objective": "o4",
+   "name": "Alerts handled automatically",
+   "owner": "ES",
+   "baseline": 20,
+   "current": 41,
+   "target": 60,
+   "unitLabel": "%",
+   "status": "on_track",
+   "checkedIn": true,
+   "history": [
+    20,
+    22.9,
+    23.6,
+    28.2,
+    28.7,
+    33.7,
+    34.1,
+    39.4,
+    41
+   ]
+  },
+  {
+   "key": "k9",
+   "objective": "o5",
+   "name": "Countries on the shared platform",
+   "owner": "LV",
+   "baseline": 1,
+   "current": 3,
+   "target": 5,
+   "unitLabel": "",
+   "status": "on_track",
+   "checkedIn": false,
+   "history": [
+    1,
+    1.2,
+    1.4,
+    1.7,
+    1.9,
+    2.3,
+    2.4,
+    2.8,
+    3
+   ]
+  },
+  {
+   "key": "k10",
+   "objective": "o5",
+   "name": "Tickets on shared tooling",
+   "owner": "LV",
+   "baseline": 30,
+   "current": 48,
+   "target": 90,
+   "unitLabel": "%",
+   "status": "at_risk",
+   "checkedIn": true,
+   "history": [
+    30,
+    31.1,
+    34.5,
+    35.6,
+    38.7,
+    40.5,
+    43.2,
+    45.7,
+    48
+   ]
+  },
+  {
+   "key": "k11",
+   "objective": "o6",
+   "name": "Gross margin",
+   "owner": "JH",
+   "baseline": 27,
+   "current": 29.4,
+   "target": 32,
+   "unitLabel": "%",
+   "status": "at_risk",
+   "checkedIn": true,
+   "history": [
+    27,
+    27.1,
+    27.7,
+    27.7,
+    28.2,
+    28.3,
+    28.8,
+    29,
+    29.4
+   ]
+  },
+  {
+   "key": "k12",
+   "objective": "o7",
+   "name": "Regretted attrition",
+   "owner": "IL",
+   "baseline": 14,
+   "current": 11,
+   "target": 8,
+   "unitLabel": "%",
+   "status": "on_track",
+   "checkedIn": true,
+   "history": [
+    14,
+    13.5,
+    13.5,
+    12.8,
+    12.8,
+    12,
+    12,
+    11.2,
+    11
+   ]
+  },
+  {
+   "key": "k13",
+   "objective": "o7",
+   "name": "German speakers hired",
+   "owner": "IL",
+   "baseline": 0,
+   "current": 3,
+   "target": 6,
+   "unitLabel": "",
+   "status": "at_risk",
+   "checkedIn": false,
+   "history": [
+    0,
+    0.3,
+    0.7,
+    0.9,
+    1.5,
+    1.7,
+    2.3,
+    2.4,
+    3
+   ]
+  },
+  {
+   "key": "k14",
+   "objective": "o8",
+   "name": "Roles with a career path",
+   "owner": "IL",
+   "baseline": 20,
+   "current": 55,
+   "target": 100,
+   "unitLabel": "%",
+   "status": "on_track",
+   "checkedIn": true,
+   "history": [
+    20,
+    24.5,
+    26.9,
+    32.3,
+    36.2,
+    40.7,
+    46,
+    49.4,
+    55
+   ]
+  },
+  {
+   "key": "kdo1",
+   "objective": "do1",
+   "name": "Customers on bundles",
+   "owner": "MO",
+   "baseline": 140,
+   "current": 182,
+   "target": 240,
+   "unitLabel": "",
+   "status": "on_track",
+   "checkedIn": false,
+   "history": [
+    182,
+    182,
+    182,
+    182,
+    182,
+    182,
+    182,
+    182,
+    182
+   ]
+  },
+  {
+   "key": "kdo2",
+   "objective": "do2",
+   "name": "Launch planned for 15 Jan",
+   "owner": "MO",
+   "baseline": 0,
+   "current": 0,
+   "target": 1,
+   "unitLabel": "",
+   "status": "on_track",
+   "checkedIn": false,
+   "history": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "key": "kdo3",
+   "objective": "do3",
+   "name": "Partner-sourced pipeline",
+   "owner": "PW",
+   "baseline": 10,
+   "current": 18,
+   "target": 30,
+   "unitLabel": "%",
+   "status": "at_risk",
+   "checkedIn": false,
+   "history": [
+    18,
+    18,
+    18,
+    18,
+    18,
+    18,
+    18,
+    18,
+    18
+   ]
+  },
+  {
+   "key": "kdo4",
+   "objective": "do4",
+   "name": "MDR attach on new deals",
+   "owner": "MO",
+   "baseline": 45,
+   "current": 62,
+   "target": 80,
+   "unitLabel": "%",
+   "status": "on_track",
+   "checkedIn": false,
+   "history": [
+    62,
+    62,
+    62,
+    62,
+    62,
+    62,
+    62,
+    62,
+    62
+   ]
+  },
+  {
+   "key": "kdo5",
+   "objective": "do5",
+   "name": "Countries on the shared CRM",
+   "owner": "MO",
+   "baseline": 1,
+   "current": 3,
+   "target": 5,
+   "unitLabel": "",
+   "status": "at_risk",
+   "checkedIn": false,
+   "history": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+   ]
+  },
+  {
+   "key": "kdo6",
+   "objective": "do6",
+   "name": "Seller attrition",
+   "owner": "MO",
+   "baseline": 12,
+   "current": 11,
+   "target": 8,
+   "unitLabel": "%",
+   "status": "on_track",
+   "checkedIn": false,
+   "history": [
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11,
+    11
+   ]
+  },
+  {
+   "key": "kdo7",
+   "objective": "do7",
+   "name": "Leads from events: 140 this quarter",
+   "owner": "MO",
+   "baseline": 0,
+   "current": 0,
+   "target": 1,
+   "unitLabel": "",
+   "status": "on_track",
+   "checkedIn": false,
+   "history": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "initiatives": [
+  {
+   "key": "i1",
+   "objective": "o1",
+   "name": "Germany 90-day plan",
+   "owner": "PW",
+   "status": "delayed",
+   "progress": 45,
+   "start": "2026-10-15",
+   "due": "2026-12-15"
+  },
+  {
+   "key": "i2",
+   "objective": "o1",
+   "name": "Partner program DACH",
+   "owner": "PW",
+   "status": "in_progress",
+   "progress": 30,
+   "start": "2026-11-01",
+   "due": "2027-01-31"
+  },
+  {
+   "key": "i3",
+   "objective": "o2",
+   "name": "Managed bundle pricing",
+   "owner": "MO",
+   "status": "completed",
+   "progress": 100,
+   "start": "2026-10-01",
+   "due": "2026-11-20"
+  },
+  {
+   "key": "i4",
+   "objective": "o3",
+   "name": "MDR in every proposal",
+   "owner": "SO",
+   "status": "in_progress",
+   "progress": 60,
+   "start": "2026-10-10",
+   "due": "2026-12-20"
+  },
+  {
+   "key": "i5",
+   "objective": "o4",
+   "name": "SOC automation",
+   "owner": "ES",
+   "status": "in_progress",
+   "progress": 72,
+   "start": "2026-10-01",
+   "due": "2026-12-20"
+  },
+  {
+   "key": "i6",
+   "objective": "o5",
+   "name": "Shared service desk rollout",
+   "owner": "LV",
+   "status": "in_progress",
+   "progress": 40,
+   "start": "2026-11-15",
+   "due": "2027-02-28"
+  },
+  {
+   "key": "i7",
+   "objective": "o6",
+   "name": "Vendor consolidation",
+   "owner": "JH",
+   "status": "not_started",
+   "progress": 0,
+   "start": "2026-12-15",
+   "due": "2027-01-15"
+  },
+  {
+   "key": "i8",
+   "objective": "o7",
+   "name": "Analyst hiring plan",
+   "owner": "IL",
+   "status": "in_progress",
+   "progress": 50,
+   "start": "2026-11-01",
+   "due": "2026-12-31"
+  },
+  {
+   "key": "i9",
+   "objective": "o8",
+   "name": "Career framework v1",
+   "owner": "IL",
+   "status": "under_review",
+   "progress": 85,
+   "start": "2026-10-20",
+   "due": "2026-12-10"
+  },
+  {
+   "key": "i10",
+   "objective": "o2",
+   "name": "Customer portal v2",
+   "owner": "ES",
+   "status": "not_started",
+   "progress": 15,
+   "start": "2026-12-01",
+   "due": "2027-03-15"
+  }
+ ]
+}

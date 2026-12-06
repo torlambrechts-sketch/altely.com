@@ -31,7 +31,7 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, childr
   const isOn = (i: NavItem) => here?.item.id === i.id || here?.page?.id === i.id;
 
   const railBtn = (m: NavItem) => (
-    <Link key={m.id} href={href(slug, m.route, unit)} title={m.label} aria-label={m.label} aria-current={mod?.id === m.id ? "page" : undefined}
+    <Link prefetch={false} key={m.id} href={href(slug, m.route, unit)} title={m.label} aria-label={m.label} aria-current={mod?.id === m.id ? "page" : undefined}
       className={cn("grid h-11 w-11 place-items-center rounded-xl text-white hover:bg-navy-2", mod?.id === m.id && "bg-white text-navy hover:bg-white")}>
       <Icon name={m.icon} size={21} />
     </Link>
@@ -41,7 +41,7 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, childr
     <div className="flex min-h-screen">
       <nav className="sticky top-0 flex h-screen shrink-0" aria-label={orgName}>
         <div className="flex w-[72px] flex-col items-center gap-1.5 bg-navy py-4">
-          <Link href={`/${slug}/home`} className="mb-3 grid h-10 w-10 place-items-center rounded-xl bg-white text-[17px] font-extrabold text-navy" aria-label={orgName}>
+          <Link prefetch={false} href={`/${slug}/home`} className="mb-3 grid h-10 w-10 place-items-center rounded-xl bg-white text-[17px] font-extrabold text-navy" aria-label={orgName}>
             {(process.env.NEXT_PUBLIC_APP_NAME ?? "B").slice(0, 1)}
           </Link>
           {main.map(railBtn)}
@@ -89,7 +89,7 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, childr
           {pages.length > 1 && (
             <div role="tablist" className="flex gap-9 border-b border-bd pt-6" aria-label={mod?.label}>
               {pages.map((p) => (
-                <Link key={p.id} role="tab" aria-selected={isOn(p)} href={href(slug, p.route, unit)}
+                <Link prefetch={false} key={p.id} role="tab" aria-selected={isOn(p)} href={href(slug, p.route, unit)}
                   className={cn("-mb-px border-b-[3px] border-transparent pb-3 text-[14.5px] font-bold uppercase tracking-[.03em] text-ink hover:text-navy", isOn(p) && "border-navy text-navy")}>
                   {p.label}
                 </Link>
@@ -108,7 +108,7 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, childr
     const open = isOn(item) || tabs.some(isOn);
     return (
       <li>
-        <Link href={href(slug, item.route, unit)} aria-current={here?.item.id === item.id ? "page" : undefined}
+        <Link prefetch={false} href={href(slug, item.route, unit)} aria-current={here?.item.id === item.id ? "page" : undefined}
           className={cn("flex items-center justify-between rounded-btn px-3 py-2 text-[15px] text-ink hover:bg-soft", open && "bg-sel font-semibold text-navy")}>
           {item.label}
           {n !== undefined && <span className="text-[13px] font-normal text-mut">{n}</span>}
@@ -117,7 +117,7 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, childr
           <ul className="mt-1 flex list-none flex-col gap-0.5 p-0 pl-4">
             {tabs.slice(1).map((tb) => (
               <li key={tb.id}>
-                <Link href={href(slug, tb.route, unit)} className={cn("block rounded-btn px-3 py-1.5 text-[14.5px] text-t2 hover:bg-soft", here?.item.id === tb.id && "bg-sel font-semibold text-navy")}>{tb.label}</Link>
+                <Link prefetch={false} href={href(slug, tb.route, unit)} className={cn("block rounded-btn px-3 py-1.5 text-[14.5px] text-t2 hover:bg-soft", here?.item.id === tb.id && "bg-sel font-semibold text-navy")}>{tb.label}</Link>
               </li>
             ))}
           </ul>

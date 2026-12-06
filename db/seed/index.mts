@@ -1,6 +1,8 @@
 import { eq, isNull } from "drizzle-orm";
 import { db, client } from "../client";
-import { orgs, roles, people, units, members, navItems, uiStrings } from "../schema";
+import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, planVersions } from "../schema";
+import { takePlanSnapshot } from "../snapshot";
+import strategy from "./demo-strategy.json" with { type: "json" };
 import { NAV, UI, type NavSeed } from "./product";
 import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT } from "./demo";
 
@@ -66,7 +68,49 @@ async function seedDemo() {
       });
     }
   }
+  await seedStrategy(orgId, personIds, unitIds);
   console.log("demo org", DEMO_ORG.slug, orgId);
+}
+
+async function seedStrategy(orgId: string, person: Record<string, string>, unit: Record<string, string>) {
+  const P = (k: string | null | undefined) => (k ? person[k] ?? null : null);
+  const f = strategy.foundation;
+  const [fnd] = await db.insert(foundations).values({
+    orgId, title: f.title, purpose: f.purpose, vision: f.vision, mission: f.mission, status: "approved",
+    version: f.version, approverId: P(f.approver), approvedAt: new Date(f.approvedAt),
+  }).returning();
+  const sorts: Record<string, number> = {};
+  await db.insert(foundationItems).values(strategy.items.map((i) => ({
+    orgId, foundationId: fnd!.id, section: i.section as never, key: i.key, text: ("text" in i ? i.text : "") ?? "", value: ("value" in i ? i.value : "") ?? "",
+    extra: ("extra" in i ? i.extra : {}) as never, sort: (sorts[i.section] = (sorts[i.section] ?? -1) + 1),
+  })));
+
+  const pil: Record<string, string> = {};
+  for (const [n, p] of strategy.pillars.entries()) {
+    const [row] = await db.insert(pillars).values({ orgId, name: p.name, description: p.description, ownerId: P(p.owner), sort: n }).returning();
+    pil[p.key] = row!.id;
+  }
+  const obj: Record<string, string> = {};
+  for (const [n, o] of strategy.objectives.entries()) {
+    const [row] = await db.insert(objectives).values({
+      orgId, name: o.name, ownerId: P(o.owner), pillarId: o.pillar ? pil[o.pillar]! : null, unitId: o.unit ? unit[o.unit]! : null,
+      supportsId: o.supports ? obj[o.supports]! : null, runTheBusiness: o.rtb, due: o.due ?? null, sort: n,
+    }).returning();
+    obj[o.key] = row!.id;
+  }
+  for (const [n, k] of strategy.keyResults.entries()) {
+    await db.insert(keyResults).values({ orgId, objectiveId: obj[k.objective]!, name: k.name, ownerId: P(k.owner), baseline: k.baseline, current: k.current, target: k.target, unitLabel: k.unitLabel, status: k.status as never, checkedIn: k.checkedIn, history: k.history, sort: n });
+  }
+  for (const [n, i] of strategy.initiatives.entries()) {
+    await db.insert(initiatives).values({ orgId, objectiveId: obj[i.objective]!, name: i.name, ownerId: P(i.owner), status: i.status as never, progress: i.progress, start: i.start ?? null, due: i.due ?? null, sort: n });
+  }
+  // Live plan is version 2 (v1 archived); the foundation's approved v3 has a snapshot.
+  const snap = await takePlanSnapshot(db, orgId);
+  await db.insert(planVersions).values([
+    { orgId, version: 1, status: "archived", snapshot: snap, publishedBy: P("TL") },
+    { orgId, version: 2, status: "live", snapshot: snap, publishedBy: P("TL") },
+  ]);
+  await db.insert(foundationVersions).values({ orgId, foundationId: fnd!.id, version: f.version, snapshot: { foundation: fnd, items: strategy.items }, approvedBy: P(f.approver), approvedAt: new Date(f.approvedAt) });
 }
 
 await seedProduct();

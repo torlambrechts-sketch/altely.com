@@ -1,5 +1,4 @@
 "use server";
-import { revalidatePath } from "next/cache";
 import { cookies } from "next/headers";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
@@ -7,6 +6,8 @@ import { db } from "@/db/client";
 import { units, people, members, userPrefs } from "@/db/schema";
 import { getCtx, PERSON_COOKIE } from "./context";
 import { getUnits } from "./queries";
+import { writeWithEvents } from "./writeWithEvents";
+import { undoPlan } from "./planUndo";
 import { canManageOrg } from "@/lib/domain/permissions";
 import { descendantIds } from "@/lib/domain/units";
 import { fill } from "@/lib/domain/format";
@@ -33,7 +34,6 @@ export async function addUnit(slug: string, input: z.input<typeof UnitInput>): P
   const v = UnitInput.safeParse(input);
   if (!v.success) return { ok: false, message: ctx.t["org.err.nameRequired"] ?? "" };
   const [row] = await db.insert(units).values({ ...v.data, orgId: ctx.org.id, createdBy: ctx.me.id, sort: 999 }).returning();
-  revalidatePath(`/${slug}`, "layout");
   return { ok: true, message: fill(ctx.t["org.toast.unitAdded"] ?? "", { name: v.data.name }), undo: JSON.stringify({ kind: "unit-add", id: row!.id }) };
 }
 
@@ -47,7 +47,6 @@ export async function deleteUnit(slug: string, id: string): Promise<Result> {
   const keepMembers = snapMembers.filter((m) => ids.includes(m.unitId));
   await db.delete(units).where(and(eq(units.orgId, ctx.org.id), eq(units.id, id)));
   const name = keepUnits.find((u) => u.id === id)?.name ?? "";
-  revalidatePath(`/${slug}`, "layout");
   return { ok: true, message: fill(ctx.t["org.toast.unitDeleted"] ?? "", { name }), undo: JSON.stringify({ kind: "unit-restore", units: keepUnits, members: keepMembers }) };
 }
 
@@ -57,7 +56,6 @@ export async function setPersonRole(slug: string, personId: string, roleId: stri
   if (!before) return { ok: false, message: "" };
   await db.update(people).set({ roleId, updatedAt: new Date() }).where(and(eq(people.orgId, ctx.org.id), eq(people.id, personId)));
   const role = (await db.query.roles.findFirst({ where: (r, { eq }) => eq(r.id, roleId) }))?.name ?? "";
-  revalidatePath(`/${slug}`, "layout");
   return { ok: true, message: fill(ctx.t["org.toast.roleChanged"] ?? "", { name: before.name, role }), undo: JSON.stringify({ kind: "person-role", id: personId, roleId: before.roleId }) };
 }
 
@@ -70,7 +68,6 @@ export async function setPersonHomeUnit(slug: string, personId: string, unitId: 
   await db.insert(members).values({ orgId: ctx.org.id, personId, unitId, isPrimary: true })
     .onConflictDoUpdate({ target: [members.personId, members.unitId], set: { isPrimary: true } });
   const unit = (await db.query.units.findFirst({ where: (u, { eq }) => eq(u.id, unitId) }))?.name ?? "";
-  revalidatePath(`/${slug}`, "layout");
   return { ok: true, message: fill(ctx.t["org.toast.unitChanged"] ?? "", { name: p.name, unit }), undo: JSON.stringify({ kind: "person-unit", id: personId, unitId: prev[0]?.unitId ?? null }) };
 }
 
@@ -86,7 +83,6 @@ export async function invitePerson(slug: string, input: z.input<typeof InviteInp
   const color = existing[existing.length % Math.max(existing.length, 1)]?.color ?? existing[0]?.color ?? "";
   const [row] = await db.insert(people).values({ orgId: ctx.org.id, name: v.data.name, email: v.data.email, title: v.data.title, roleId: v.data.roleId, initials, color, status: "invited", createdBy: ctx.me.id }).returning();
   if (v.data.unitId) await db.insert(members).values({ orgId: ctx.org.id, personId: row!.id, unitId: v.data.unitId, isPrimary: true, status: "invited" });
-  revalidatePath(`/${slug}`, "layout");
   return { ok: true, message: fill(ctx.t["org.toast.invited"] ?? "", { name: v.data.name }), undo: JSON.stringify({ kind: "person-delete", id: row!.id }) };
 }
 
@@ -97,14 +93,19 @@ export async function deletePerson(slug: string, id: string): Promise<Result> {
   const mem = await db.select().from(members).where(eq(members.personId, id));
   const led = await db.select({ id: units.id }).from(units).where(eq(units.leadId, id));
   await db.delete(people).where(eq(people.id, id));
-  revalidatePath(`/${slug}`, "layout");
   return { ok: true, message: fill(ctx.t["org.toast.personDeleted"] ?? "", { name: p.name }), undo: JSON.stringify({ kind: "person-restore", person: p, members: mem, led: led.map((l) => l.id) }) };
 }
 
 /** Reverts the write described by an undo token returned above. */
 export async function undo(slug: string, token: string): Promise<void> {
-  const ctx = await admin(slug);
   const u = JSON.parse(token);
+  if (u.kind === "ops" || u.kind === "unpublish" || u.kind === "restore-draft") {
+    const ctx = await getCtx(slug);
+    if (u.kind === "ops") await writeWithEvents.undo(ctx, u.ops);
+    else await undoPlan(ctx, u);
+    return;
+  }
+  const ctx = await admin(slug);
   const revive = <T extends Record<string, unknown>>(r: T) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, /At$/.test(k) && v ? new Date(v as string) : v])) as T;
   switch (u.kind) {
     case "unit-add": await db.delete(units).where(and(eq(units.orgId, ctx.org.id), eq(units.id, u.id))); break;
@@ -129,13 +130,11 @@ export async function undo(slug: string, token: string): Promise<void> {
       for (const id of u.led) await db.update(units).set({ leadId: u.person.id }).where(eq(units.id, id));
       break;
   }
-  revalidatePath(`/${slug}`, "layout");
 }
 
 export async function signInAs(slug: string, personId: string) {
   await getCtx(slug);
   (await cookies()).set(PERSON_COOKIE, personId, { path: "/", httpOnly: true, sameSite: "lax" });
-  revalidatePath(`/${slug}`, "layout");
 }
 
 export async function setPref(slug: string, key: string, value: unknown) {
