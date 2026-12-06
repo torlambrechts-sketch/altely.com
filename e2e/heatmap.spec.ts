@@ -1,0 +1,106 @@
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+// docs/heatmap.md acceptance tests, against the Northwind seed with TODAY = 1 Dec 2026 (orgs.settings.asOf).
+const shot = (page: Page, name: string) => page.locator('[data-box="plan"]').screenshot({ path: `e2e/screenshots/${name}.png` });
+async function noSeriousA11y(page: Page) {
+  const r = await new AxeBuilder({ page: page as never }).analyze();
+  expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
+}
+const open = (page: Page) => page.goto("/northwind/strategy/plan?view=heatmap");
+const ini = (page: Page, name: string) => page.locator(`[data-initiative="${name}"]`);
+const iniCells = (page: Page, name: string) => ini(page, name).locator('[data-kind="item"] > [role="cell"]');
+const task = (page: Page, name: string) => page.locator('[data-kind="task"]', { has: page.getByRole("button", { name, exact: true }) });
+
+test.describe("Plan › Heat map", () => {
+  test("1 · five department columns, 10 initiatives under 4 pillar headers, legend below", async ({ page }) => {
+    await open(page);
+    expect(await page.locator('[role="columnheader"][data-unit]').evaluateAll((els) => els.map((e) => e.getAttribute("data-unit")))).toEqual(["Sales & Marketing", "Security Operations", "Operations & Delivery", "Finance", "People & Culture"]);
+    await expect(page.getByTestId("heat-count")).toHaveText("10 initiatives");
+    await expect(page.locator("[data-pillar]")).toHaveCount(4);
+    await expect(page.getByRole("list", { name: "Legend" })).toContainText("No part for this department");
+    await noSeriousA11y(page);
+    await shot(page, "heatmap-initiatives-and-tasks");
+  });
+
+  test("2 · Germany 90-day plan: open, owner cell in Off track colours, two departments striped", async ({ page }) => {
+    await open(page);
+    await expect(ini(page, "Germany 90-day plan")).toHaveAttribute("data-open", "true");
+    const sales = iniCells(page, "Germany 90-day plan").nth(0).getByRole("button");
+    await expect(sales).toContainText("Owner");
+    expect(["late", "off_track"]).toContain(await sales.getAttribute("data-status"));
+    for (const n of [1, 2]) await expect(iniCells(page, "Germany 90-day plan").nth(n).getByRole("img", { name: "No part" })).toBeVisible();
+  });
+
+  test("3 · Managed bundle pricing: closed, health Completed and 100 %", async ({ page }) => {
+    await open(page);
+    await expect(ini(page, "Managed bundle pricing")).toHaveAttribute("data-open", "false");
+    const health = iniCells(page, "Managed bundle pricing").last();
+    await expect(health).toContainText("Completed");
+    await expect(health).toContainText("100 %");
+  });
+
+  test("4 · a late task says Late, days late, and is listed first under its initiative", async ({ page }) => {
+    await open(page);
+    const lateRow = page.locator('[data-kind="task"]', { has: page.locator('[data-status="late"]') }).first();
+    await expect(lateRow.locator('[data-status="late"]').first()).toContainText("Late");
+    await expect(lateRow.locator("[data-due]")).toHaveText(/\d+ days? late · was due/);
+    const parent = page.locator("[data-initiative]", { has: lateRow });
+    await expect(parent.locator('[data-kind="task"]').first()).toHaveAttribute("data-name", (await lateRow.getAttribute("data-name"))!);
+  });
+
+  test("5 · a task owned by someone in no department (Tor L.) is striped in every unit", async ({ page }) => {
+    await open(page);
+    const row = task(page, "Review Germany recovery plan with Paul");
+    await expect(row.getByRole("img", { name: "No part" })).toHaveCount(5);
+  });
+
+  test("6 · Rows = Initiatives only: no task rows, no open/close arrows", async ({ page }) => {
+    await open(page);
+    await page.getByLabel("Rows").selectOption({ label: "Initiatives only" });
+    await expect(page.locator('[data-kind="task"]')).toHaveCount(0);
+    await expect(page.getByRole("table", { name: "Heat map" }).getByRole("button", { name: /^(Expand|Collapse) / })).toHaveCount(0);
+    await shot(page, "heatmap-initiatives-only");
+  });
+
+  test("7 · Rows = Tasks only + Objective: only that objective's tasks, each naming its initiative", async ({ page }) => {
+    await open(page);
+    await page.getByLabel("Rows").selectOption({ label: "Tasks only" });
+    await page.getByLabel("Objective").selectOption({ label: "Grow managed-services revenue in DACH" });
+    await expect(page.locator('[data-kind="item"]')).toHaveCount(0);
+    const rows = page.locator('[data-kind="task"]');
+    expect(await rows.count()).toBeGreaterThan(0);
+    for (const r of await rows.all()) await expect(r.locator('[role="rowheader"]')).toContainText(/Germany 90-day plan|Partner program DACH/);
+    await noSeriousA11y(page);
+    await shot(page, "heatmap-tasks-only");
+  });
+
+  test("10 · search for Hanna: only rows where Hanna S. owns the item or a task under it", async ({ page }) => {
+    await open(page);
+    await page.getByPlaceholder("Search initiatives, tasks, KPIs and people").fill("Hanna");
+    const names = await page.locator("[data-initiative]").evaluateAll((els) => els.map((e) => e.getAttribute("data-initiative")));
+    expect(names.length).toBeGreaterThan(0);
+    expect(names).not.toContain("Managed bundle pricing");
+    for (const r of await page.locator('[data-kind="task"]').all()) await expect(r.locator('[role="rowheader"]')).toContainText("Hanna S.");
+  });
+
+  test("11 · clicking a department header switches the unit; the columns become its teams", async ({ page }) => {
+    await open(page);
+    await page.locator('[role="columnheader"][data-unit="Sales & Marketing"]').getByRole("button").click();
+    await expect(page).toHaveURL(/unit=/);
+    await expect(page.locator('[role="columnheader"][data-unit="Growth DACH"]')).toBeVisible();
+    await expect(page.locator('[role="columnheader"][data-unit="Finance"]')).toHaveCount(0);
+    await expect(page.getByRole("list", { name: "Legend" })).toContainText("No part for this team");
+  });
+
+  test("14 · keyboard: Tab reaches the arrows and cells; Enter opens", async ({ page }) => {
+    await open(page);
+    const arrow = page.getByRole("button", { name: "Collapse Germany 90-day plan" });
+    await arrow.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: /Germany 90-day plan · Sales & Marketing/ }).first()).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("dialog")).toBeVisible();
+  });
+});

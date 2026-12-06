@@ -6,12 +6,14 @@ import { cn } from "./cn";
 import type { Option } from "./Field";
 
 export type FilterDef = { key: string; label: string; options: Option[] };
+/** A filter shown as its own select on the search line; `all` adds an "All …" choice with the value "". */
+export type InlineFilter = FilterDef & { all?: string };
 export type FilterValues = Record<string, string>;
 
 /** Search + Filter + count + action on one line. Each list owns its own FilterBar state (filterSetId). */
-export function FilterBar({ filterSetId, placeholder, q, onQ, filters = [], values = {}, onValues, count, action }: {
+export function FilterBar({ filterSetId, placeholder, q, onQ, filters = [], inline = [], values = {}, onValues, count, action }: {
   filterSetId: string; placeholder: string; q: string; onQ: (q: string) => void;
-  filters?: FilterDef[]; values?: FilterValues; onValues?: (v: FilterValues) => void; count?: React.ReactNode; action?: React.ReactNode;
+  filters?: FilterDef[]; inline?: InlineFilter[]; values?: FilterValues; onValues?: (v: FilterValues) => void; count?: React.ReactNode; action?: React.ReactNode;
 }) {
   const t = useT();
   const active = Object.values(values).filter(Boolean).length;
@@ -22,6 +24,16 @@ export function FilterBar({ filterSetId, placeholder, q, onQ, filters = [], valu
         <span className="sr-only">{t("common.search")}</span>
         <input value={q} onChange={(e) => onQ(e.target.value)} placeholder={placeholder} className="h-9 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-mut" />
       </label>
+      {onValues && inline.map((f) => (
+        <label key={f.key} className="flex items-center gap-2 text-[13.5px] font-semibold text-mut">
+          {f.label}
+          <select value={values[f.key] ?? ""} onChange={(e) => onValues({ ...values, [f.key]: e.target.value })}
+            className="h-9 max-w-[240px] rounded-btn border border-ibd bg-white px-2.5 text-[14.5px] font-normal text-ink outline-none focus:border-navy focus:ring-2 focus:ring-sel">
+            {f.all !== undefined && <option value="">{f.all}</option>}
+            {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+          </select>
+        </label>
+      ))}
       {filters.length > 0 && onValues && <FilterMenu filters={filters} values={values} onValues={onValues} active={active} />}
       {count && <span className="whitespace-nowrap text-[13px] text-mut">{count}</span>}
       {action}

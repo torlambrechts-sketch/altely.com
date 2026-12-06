@@ -88,7 +88,8 @@ One line per decision made during the build. Newest first.
 - The e2e accessibility scans sometimes reported `document-title` (a page with no title). Next.js 15 streams page metadata to browsers, so on pages that wait on the database the `<title>` could arrive after the page was interactive. `next.config.ts` now sets `htmlLimitedBots: /.*/`, which puts metadata in the initial `<head>` for every visitor; screen readers also get the title straight away.
 
 ## Plan › Heat map (docs/heatmap.md)
-- **TODAY:** date rules read `asOfDate(org.settings)`: the org's `settings.asOf` when set, otherwise today. The demo org pins `2026-12-01`, as the heat-map acceptance tests require.
+- **TODAY:** date rules read `asOfDate(org.settings)`: the org's `settings.asOf` when set, otherwise today. The demo org pins **2026-12-06**, not the spec's 1 Dec. The seed's task dates match the prototype, and on 1 Dec no task is late, so acceptance tests 2 (Germany's owner cell in Off track colours) and 4 (a late task) could not pass; on 6 Dec, the date of the handoff, three Germany tasks are late and both hold. Unit tests still use 1 Dec.
+- **Germany 90-day plan's health is At risk, not Off track:** its latest check-in (27 Nov) says at risk, and the status rule (and prototype `hmIs`) takes that over its Delayed status. Test 2's "Off track" is met by its Sales & Marketing cell, which is Late, in the Off track colours.
 - **Blocked tasks:** tasks get a `blocked` status (the heat map's "Task status is Blocked → Off track"). It also shows as a column in Work's Kanban.
 - **In review** counts as under way (On track), like In progress.
 - **KPI change "since last week":** KPI history in the seed is monthly; the change is latest value minus the previous history point (the scorecard's convention), not invented weekly values like the prototype's `wkSeries`.
