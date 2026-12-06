@@ -10,7 +10,7 @@ import { STATUSES, INITIATIVE_STATUSES } from "@/lib/domain/enums";
 import type { PlanTable } from "./types";
 
 type Values = Record<string, string>;
-export type ItemTarget = { table: PlanTable; id?: string; values: Values; parent?: Values };
+export type ItemTarget = { table: PlanTable; id?: string; values: Values; parent?: Values; parentName?: string };
 
 /** Add or edit a pillar, objective, key result or initiative. Fields depend on the type. */
 export function PlanItemModal({ target, onClose, people, pillars }: { target: ItemTarget; onClose: () => void; people: Option[]; pillars: Option[] }) {

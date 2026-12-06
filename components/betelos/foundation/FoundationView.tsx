@@ -16,6 +16,7 @@ import { useWrite } from "../useWrite";
 import { PlanItemModal, type ItemTarget } from "../plan/PlanItemModal";
 import { DeletePillarModal } from "../plan/DeletePillarModal";
 import { saveFoundation, saveFoundationItems } from "@/lib/db/strategyActions";
+import { HistoryView, type HistoryItem, type VersionSnap } from "./HistoryView";
 import type { Status, FoundationSection } from "@/lib/domain/enums";
 
 type Item = { id: string; section: FoundationSection; key: string; text: string; value: string; extra: Record<string, unknown> };
@@ -23,7 +24,7 @@ export type FoundationVM = {
   title: string; purpose: string; vision: string; mission: string; items: Item[];
   pillars: { id: string; name: string; description: string; ownerId: string | null; progress: number; status: Status; objectives: number }[];
   people: Record<string, { name: string; initials: string; color: string }>;
-  events: { id: string; at: number; actor: string; kind: string; entityType: string; section: string | null; field: string | null; before: unknown; after: unknown }[];
+  history: HistoryItem[]; versions: VersionSnap[]; names: Record<string, string>;
 };
 
 const TABS = ["overview", "pillars", "wtp", "htw", "horizons", "values", "history"] as const;
@@ -112,16 +113,7 @@ export function FoundationView({ f, canEdit }: { f: FoundationVM; canEdit: boole
 
         {SECTIONS[tab]?.map(sectionTable)}
 
-        {tab === "history" && (
-          <DataTable label={t("fnd.tab.history")} rows={f.events} rowKey={(e) => e.id} columns={[
-            { key: "at", header: t("fnd.history.when"), sort: (e) => -e.at, cell: (e) => <span className="whitespace-nowrap text-t2">{new Date(e.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span> },
-            { key: "who", header: t("fnd.history.who"), cell: (e) => e.actor },
-            { key: "what", header: t("fnd.history.what"), cell: (e) => <span>{t(`event.${e.kind}`)} {t(`entity.${e.entityType}`)}{e.field ? ` · ${e.field}` : ""}</span> },
-            { key: "change", header: t("fnd.history.change"), cell: (e) => <span className="flex flex-wrap items-center gap-2">
-              {e.before != null && <s className="text-[var(--st-off-tx)]">{String(e.before)}</s>}{e.before != null && e.after != null && "→"}
-              {e.after != null && <span className="text-[var(--st-on-tx)]">{String(e.after)}</span>}</span> },
-          ]} />
-        )}
+        {tab === "history" && <HistoryView events={f.history} versions={f.versions} names={f.names} />}
       </div>
       {pillarEdit && <PlanItemModal target={pillarEdit} onClose={() => setPillarEdit(null)} people={peopleOpts} pillars={[]} />}
       {pillarDel && <DeletePillarModal pillar={pillarDel} onClose={() => setPillarDel(null)} objectiveCount={f.pillars.find((p) => p.id === pillarDel.id)?.objectives ?? 0}

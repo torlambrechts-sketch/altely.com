@@ -125,3 +125,33 @@ export const events = sqliteTable("events", {
   version: integer("version"),
   note: text("note"),
 }, (t) => [index("events_entity").on(t.entityType, t.entityId)]);
+
+/** Weekly check-ins on key results, objectives and initiatives. */
+export const checkIns = sqliteTable("check_ins", {
+  ...base(),
+  targetType: text("target_type").notNull(),
+  targetId: text("target_id").notNull(),
+  authorId: text("author_id").references(() => people.id, { onDelete: "set null" }),
+  status: text("status", { enum: STATUSES }).notNull(),
+  value: real("value"),
+  confidence: integer("confidence"),
+  note: text("note").notNull().default(""),
+  next: text("next").notNull().default(""),
+  week: text("week").notNull(),
+}, (t) => [index("ck_target").on(t.targetType, t.targetId)]);
+
+export const kpis = sqliteTable("kpis", {
+  ...base(),
+  name: text("name").notNull(),
+  unitLabel: text("unit_label").notNull().default(""),
+  baseline: real("baseline").notNull().default(0),
+  value: real("value").notNull().default(0),
+  target: real("target").notNull().default(0),
+  direction: text("direction", { enum: ["up", "down"] }).notNull().default("up"),
+  band: real("band").notNull().default(0),
+  objectiveId: text("objective_id").references(() => objectives.id, { onDelete: "set null" }),
+  ownerId: owner(),
+  frequency: text("frequency").notNull().default(""),
+  history: text("history", { mode: "json" }).$type<number[]>().notNull().default([]),
+  source: text("source", { mode: "json" }).$type<Record<string, string>>().notNull().default({}),
+});

@@ -13,6 +13,9 @@ const ENTITY: Record<TableName, string> = {
   foundations: "foundation", foundationItems: "foundation_item", units: "unit", people: "person", members: "member",
 };
 
+export type Meta = { section?: string; unitId?: string | null };
+const label = (r: Record<string, unknown>) => ((r.name ?? r.key ?? null) as string | null);
+
 /** How to reverse a write. */
 export type UndoOp =
   | { op: "insert"; table: TableName; rows: Record<string, unknown>[] }
@@ -37,30 +40,30 @@ async function getRow(ctx: Ctx, table: TableName, id: string): Promise<Row | und
 
 /** The single way to change strategy tables: write, diff before/after, append events rows, return the undo. */
 export const writeWithEvents = {
-  async update(ctx: Ctx, table: TableName, id: string, patch: Record<string, unknown>, section?: string): Promise<UndoOp[]> {
+  async update(ctx: Ctx, table: TableName, id: string, patch: Record<string, unknown>, meta: Meta = {}): Promise<UndoOp[]> {
     const before = await getRow(ctx, table, id);
     if (!before) throw new Error("Not found");
     const changes = diffFields(before, patch);
     if (!changes.length) return [];
     const t = T(table);
     await db.update(t).set({ ...patch, updatedAt: new Date() }).where(and(eq(t.orgId, ctx.org.id), eq(t.id, id)));
-    await log(ctx, changes.map((c) => ({ orgId: ctx.org.id, entityType: ENTITY[table], entityId: id, unitId: (before.unitId as string) ?? null, actorId: ctx.me.id, kind: "edited" as const, section: section ?? null, field: c.field, before: c.before, after: c.after })));
+    await log(ctx, changes.map((c) => ({ orgId: ctx.org.id, entityType: ENTITY[table], entityId: id, unitId: meta.unitId ?? (before.unitId as string) ?? null, actorId: ctx.me.id, kind: "edited" as const, section: meta.section ?? null, field: c.field, before: c.before, after: c.after, note: label(before) })));
     return [{ op: "update", table, id, values: Object.fromEntries(changes.map((c) => [c.field, c.before])) }];
   },
 
-  async insert(ctx: Ctx, table: TableName, values: Record<string, unknown>, section?: string): Promise<{ id: string; undo: UndoOp[] }> {
+  async insert(ctx: Ctx, table: TableName, values: Record<string, unknown>, meta: Meta = {}): Promise<{ id: string; undo: UndoOp[] }> {
     const [row] = (await db.insert(T(table)).values({ ...values, orgId: ctx.org.id, createdBy: ctx.me.id }).returning()) as Row[];
-    await log(ctx, [{ orgId: ctx.org.id, entityType: ENTITY[table], entityId: row!.id, unitId: (row!.unitId as string) ?? null, actorId: ctx.me.id, kind: "added", section: section ?? null, after: (row!.name ?? row!.key ?? null) as string | null }]);
+    await log(ctx, [{ orgId: ctx.org.id, entityType: ENTITY[table], entityId: row!.id, unitId: meta.unitId ?? (row!.unitId as string) ?? null, actorId: ctx.me.id, kind: "added", section: meta.section ?? null, after: label(row!), note: label(row!) }]);
     return { id: row!.id, undo: [{ op: "delete", table, id: row!.id }] };
   },
 
   /** Delete a row; `cascade` lists dependent rows (deleted by the database) so undo can bring them back. */
-  async remove(ctx: Ctx, table: TableName, id: string, cascade: { table: TableName; rows: Row[] }[] = [], section?: string): Promise<UndoOp[]> {
+  async remove(ctx: Ctx, table: TableName, id: string, cascade: { table: TableName; rows: Row[] }[] = [], meta: Meta = {}): Promise<UndoOp[]> {
     const before = await getRow(ctx, table, id);
     if (!before) return [];
     const t = T(table);
     await db.delete(t).where(and(eq(t.orgId, ctx.org.id), eq(t.id, id)));
-    await log(ctx, [{ orgId: ctx.org.id, entityType: ENTITY[table], entityId: id, unitId: (before.unitId as string) ?? null, actorId: ctx.me.id, kind: "removed", section: section ?? null, before: (before.name ?? before.key ?? null) as string | null }]);
+    await log(ctx, [{ orgId: ctx.org.id, entityType: ENTITY[table], entityId: id, unitId: meta.unitId ?? (before.unitId as string) ?? null, actorId: ctx.me.id, kind: "removed", section: meta.section ?? null, before: label(before), note: label(before) }]);
     return [{ op: "insert", table, rows: [before] }, ...cascade.filter((c) => c.rows.length).map((c) => ({ op: "insert" as const, table: c.table, rows: c.rows }))];
   },
 
@@ -70,7 +73,7 @@ export const writeWithEvents = {
       const t = T(o.table);
       if (o.op === "insert") await db.insert(t).values(o.rows.map((r) => ({ ...revive(r), orgId: ctx.org.id })));
       if (o.op === "delete") await db.delete(t).where(and(eq(t.orgId, ctx.org.id), eq(t.id, o.id)));
-      if (o.op === "update") await writeWithEvents.update(ctx, o.table, o.id, revive(o.values));
+      if (o.op === "update") await writeWithEvents.update(ctx, o.table, o.id, revive(o.values), { section: "undo" });
     }
   },
 };

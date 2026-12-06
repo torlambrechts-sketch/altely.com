@@ -1,10 +1,10 @@
-import { Home, Compass, Map, SquareCheck, Calendar, LayoutGrid, Settings, Search, ChevronDown, ChevronUp, ChevronLeft, PanelLeftClose, Building2, HelpCircle, X, SlidersHorizontal, Plus, Trash2, Users, Network, Pencil, ChevronRight, History, type LucideIcon } from "lucide-react";
+import { Home, Compass, Map, SquareCheck, Calendar, LayoutGrid, Settings, Search, ChevronDown, ChevronUp, ChevronLeft, PanelLeftClose, Building2, HelpCircle, X, SlidersHorizontal, Plus, Trash2, Users, Network, Pencil, ChevronRight, History, Lock, ListPlus, type LucideIcon } from "lucide-react";
 
 const ICONS: Record<string, LucideIcon> = {
   home: Home, compass: Compass, map: Map, "square-check": SquareCheck, calendar: Calendar, "layout-grid": LayoutGrid,
   settings: Settings, search: Search, "chevron-down": ChevronDown, "chevron-up": ChevronUp, "chevron-left": ChevronLeft,
   "panel-left-close": PanelLeftClose, building: Building2, help: HelpCircle, x: X, filter: SlidersHorizontal, plus: Plus,
-  trash: Trash2, users: Users, network: Network, pencil: Pencil, "chevron-right": ChevronRight, history: History,
+  trash: Trash2, users: Users, network: Network, pencil: Pencil, lock: Lock, "list-plus": ListPlus, "chevron-right": ChevronRight, history: History,
 };
 
 /** Icon by name (names are stored in the database, e.g. nav_items.icon). */

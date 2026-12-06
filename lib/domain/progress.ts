@@ -53,3 +53,10 @@ export function rollup(d: PlanData) {
   const ps = [...pillar.values()];
   return { kr, obj, pillar, plan: { progress: average(ps.map((p) => p.progress)), status: rollupStatus(ps.map((p) => p.status)) } };
 }
+
+/** KPI status: on target; within the band (% of target) → At risk; else Off track. */
+export function kpiStatus(k: { value: number; target: number; direction: "up" | "down"; band: number }): Status {
+  const gap = k.direction === "up" ? k.target - k.value : k.value - k.target;
+  if (gap <= 0) return "on_track";
+  return gap <= Math.abs(k.target) * (k.band / 100) ? "at_risk" : "off_track";
+}

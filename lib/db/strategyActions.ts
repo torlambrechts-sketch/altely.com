@@ -2,7 +2,7 @@
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
-import { planVersions, keyResults, initiatives, objectives, events } from "@/db/schema";
+import { planVersions, keyResults, initiatives, objectives, events, checkIns } from "@/db/schema";
 import { takePlanSnapshot, restorePlanSnapshot } from "@/db/snapshot";
 import { getCtx, type Ctx } from "./context";
 import { getCompanyFoundation, getLivePlan } from "./strategy";
@@ -81,9 +81,9 @@ export async function deletePillar(slug: string, pillarId: string, moveTo: strin
   if (!canEditStrategy(ctx.actor)) return fail(ctx, "err.notAllowed");
   const objs = await db.select({ id: objectives.id }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.pillarId, pillarId)));
   const undo: UndoOp[] = [];
-  for (const o of objs) undo.push(...(await writeWithEvents.update(ctx, "objectives", o.id, { pillarId: moveTo }, "pillars")));
+  for (const o of objs) undo.push(...(await writeWithEvents.update(ctx, "objectives", o.id, { pillarId: moveTo }, { section: "pillars" })));
   const [p] = await db.select().from(writeTables.pillars).where(eq(writeTables.pillars.id, pillarId));
-  undo.unshift(...(await writeWithEvents.remove(ctx, "pillars", pillarId, [], "pillars")));
+  undo.unshift(...(await writeWithEvents.remove(ctx, "pillars", pillarId, [], { section: "pillars" })));
   return ok(ctx, slug, "plan.toast.pillarDeleted", { name: p?.name ?? "", n: objs.length }, undo);
 }
 
@@ -118,7 +118,7 @@ export async function saveFoundation(slug: string, patch: Record<string, unknown
   const f = await getCompanyFoundation(ctx);
   const v = FoundationPatch.safeParse(patch);
   if (!f || !v.success) return fail(ctx, "err.invalid");
-  const undo = await writeWithEvents.update(ctx, "foundations", f.id, v.data, "overview");
+  const undo = await writeWithEvents.update(ctx, "foundations", f.id, v.data, { section: "overview" });
   return ok(ctx, slug, "fnd.toast.saved", {}, undo);
 }
 
@@ -134,10 +134,26 @@ export async function saveFoundationItems(slug: string, section: (typeof FOUNDAT
   const current = f.items.filter((i) => i.section === section);
   const undo: UndoOp[] = [];
   for (const [n, it] of parsed.data.entries()) {
-    if (it.id && current.some((c) => c.id === it.id)) undo.push(...(await writeWithEvents.update(ctx, "foundationItems", it.id, { key: it.key, text: it.text, value: it.value, sort: n }, section)));
-    else undo.push(...(await writeWithEvents.insert(ctx, "foundationItems", { foundationId: f.id, section, key: it.key, text: it.text, value: it.value, sort: n }, section)).undo);
+    if (it.id && current.some((c) => c.id === it.id)) undo.push(...(await writeWithEvents.update(ctx, "foundationItems", it.id, { key: it.key, text: it.text, value: it.value, sort: n }, { section })));
+    else undo.push(...(await writeWithEvents.insert(ctx, "foundationItems", { foundationId: f.id, section, key: it.key, text: it.text, value: it.value, sort: n }, { section })).undo);
   }
   const keep = new Set(parsed.data.map((i) => i.id).filter(Boolean));
-  for (const c of current.filter((c) => !keep.has(c.id))) undo.push(...(await writeWithEvents.remove(ctx, "foundationItems", c.id, [], section)));
+  for (const c of current.filter((c) => !keep.has(c.id))) undo.push(...(await writeWithEvents.remove(ctx, "foundationItems", c.id, [], { section })));
   return ok(ctx, slug, "fnd.toast.saved", {}, undo);
+}
+
+const CheckIn = z.object({ current: num, status: z.enum(STATUSES), note: text.default(""), next: text.default("") });
+
+/** Weekly check-in on a key result: logs a check_ins row and updates the key result through writeWithEvents. */
+export async function checkInKeyResult(slug: string, krId: string, input: z.input<typeof CheckIn>): Promise<Result> {
+  const ctx = await getCtx(slug);
+  if (!(await mayEdit(ctx, "keyResults", krId))) return fail(ctx, "err.notAllowed");
+  const v = CheckIn.safeParse(input);
+  if (!v.success) return fail(ctx, "err.invalid");
+  const [kr] = await db.select().from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
+  if (!kr) return fail(ctx, "err.invalid");
+  const [obj] = await db.select().from(objectives).where(eq(objectives.id, kr.objectiveId));
+  const undo = await writeWithEvents.update(ctx, "keyResults", krId, { current: v.data.current, status: v.data.status, checkedIn: true, history: [...kr.history, v.data.current] }, { section: "check-in", unitId: obj?.unitId ?? null });
+  await db.insert(checkIns).values({ orgId: ctx.org.id, targetType: "key_result", targetId: krId, authorId: ctx.me.id, status: v.data.status, value: v.data.current, note: v.data.note, next: v.data.next, week: new Date().toISOString().slice(0, 10), createdBy: ctx.me.id });
+  return ok(ctx, slug, "ck.toast.done", { name: kr.name }, undo);
 }

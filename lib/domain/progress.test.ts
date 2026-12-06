@@ -55,3 +55,13 @@ describe("foundation journey", () => {
     expect([j.baseYear, j.summitYear, j.period, j.wayToAmbition]).toEqual([2025, 2029, "2026–2029", 53]);
   });
 });
+
+import { kpiStatus } from "./progress";
+describe("kpi status", () => {
+  it("on target, within band, outside band", () => {
+    expect(kpiStatus({ value: 6.6, target: 6.5, direction: "up", band: 8 })).toBe("on_track");
+    expect(kpiStatus({ value: 6.1, target: 6.5, direction: "up", band: 8 })).toBe("at_risk");
+    expect(kpiStatus({ value: 11.4, target: 14, direction: "up", band: 10 })).toBe("off_track");
+    expect(kpiStatus({ value: 4, target: 5, direction: "down", band: 0 })).toBe("on_track");
+  });
+});

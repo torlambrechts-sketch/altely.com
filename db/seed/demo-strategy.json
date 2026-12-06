@@ -939,5 +939,533 @@
    "start": "2026-12-01",
    "due": "2027-03-15"
   }
+ ],
+ "deptFoundations": [
+  {
+   "unit": "u2",
+   "charter": "Bring in and grow the mid-sized customers Northwind is built for, with security in every deal.",
+   "status": "draft",
+   "version": 2,
+   "by": "MO",
+   "approver": "TL",
+   "parts": {
+    "p1": "Fill the pipeline with 200–2,000-employee companies and make bundles the default offer.",
+    "p2": "Put managed detection and response in every proposal we send.",
+    "p3": "One CRM and one sales playbook in all five countries.",
+    "p4": "Career paths for sellers and commission tied to customer outcomes."
+   },
+   "wtp": {
+    "Customers": "Priority: IT-led companies in Germany and the Netherlands",
+    "Countries": "Germany first: 40 % of new-logo effort",
+    "Channels": "12 named DACH partners by Q2 2027",
+    "Not for us": "Public tenders above 2,000 employees"
+   },
+   "htw": {
+    "Security in every contract": "Security-first proposal: MDR is in the first draft, not the last.",
+    "Outcome pricing": "Three bundle prices sellers can quote without approval.",
+    "Local and close": "A native-language seller and a named service lead from the first meeting."
+   },
+   "guardrails": [
+    [
+     "Minimum gross margin on new deals",
+     "30 %"
+    ],
+    [
+     "Maximum share of revenue from one customer",
+     "5 %"
+    ],
+    [
+     "Maximum discount without approval",
+     "15 %"
+    ]
+   ]
+  },
+  {
+   "unit": "u3",
+   "charter": "Detect and stop threats for every customer, around the clock, in their language.",
+   "status": "approved",
+   "version": 1,
+   "by": "SO",
+   "approver": "TL",
+   "parts": {
+    "p1": "Make the SOC the reason mid-sized customers choose us.",
+    "p2": "Run MDR as standard for every contract.",
+    "p3": "One SOC platform and one runbook for all countries.",
+    "p4": "A career ladder from analyst to engineer."
+   },
+   "wtp": {},
+   "htw": {},
+   "guardrails": []
+  },
+  {
+   "unit": "u4",
+   "charter": "Deliver one way, on one platform, so every customer gets the same service anywhere.",
+   "status": "approved",
+   "version": 1,
+   "by": "LV",
+   "approver": "TL",
+   "parts": {
+    "p1": "Onboard new managed customers in 30 days.",
+    "p2": "Security checks built into every service ticket.",
+    "p3": "Move all five countries to the shared service desk.",
+    "p4": "Fewer contractors in core delivery roles."
+   },
+   "wtp": {},
+   "htw": {},
+   "guardrails": []
+  },
+  {
+   "unit": "u6",
+   "charter": "Hire, grow and keep the people who make Northwind work.",
+   "status": "approved",
+   "version": 1,
+   "by": "IL",
+   "approver": "TL",
+   "parts": {
+    "p1": "Hire German-speaking sellers and engineers.",
+    "p2": "Security awareness for every employee.",
+    "p3": "One HR system and one career framework.",
+    "p4": "Career paths and outcome-based MBOs for every role."
+   },
+   "wtp": {},
+   "htw": {},
+   "guardrails": []
+  }
+ ],
+ "deptV1": {
+  "unit": "u2",
+  "charter": "Win more mid-sized customers in our five countries.",
+  "guardrails": [
+   [
+    "Minimum gross margin on new deals",
+    "28 %"
+   ],
+   [
+    "Maximum share of revenue from one customer",
+    "5 %"
+   ]
+  ],
+  "withoutObjectives": [
+   "do5"
+  ],
+  "approvedAt": "2026-10-02"
+ },
+ "kpis": [
+  {
+   "key": "m1",
+   "name": "Monthly recurring revenue",
+   "unitLabel": "€m",
+   "baseline": 5.2,
+   "value": 6.1,
+   "target": 6.5,
+   "direction": "up",
+   "band": 8,
+   "objective": "o2",
+   "owner": "MO",
+   "frequency": "Monthly",
+   "history": [
+    5.2,
+    5.3,
+    5.4,
+    5.4,
+    5.6,
+    5.6,
+    5.7,
+    5.8,
+    5.8,
+    6,
+    6,
+    6.1
+   ]
+  },
+  {
+   "key": "m2",
+   "name": "DACH pipeline value",
+   "unitLabel": "€m",
+   "baseline": 8,
+   "value": 11.4,
+   "target": 14,
+   "direction": "up",
+   "band": 10,
+   "objective": "o1",
+   "owner": "PW",
+   "frequency": "Weekly",
+   "history": [
+    8,
+    8.2,
+    8.8,
+    8.7,
+    9.3,
+    9.7,
+    9.6,
+    10.4,
+    10.4,
+    10.6,
+    11.1,
+    11.4
+   ]
+  },
+  {
+   "key": "m3",
+   "name": "Win rate DACH",
+   "unitLabel": "%",
+   "baseline": 18,
+   "value": 21,
+   "target": 25,
+   "direction": "up",
+   "band": 20,
+   "objective": "o1",
+   "owner": "PW",
+   "frequency": "Monthly",
+   "history": [
+    18,
+    18,
+    19,
+    19,
+    19,
+    20,
+    20,
+    20,
+    20,
+    20,
+    20,
+    21
+   ]
+  },
+  {
+   "key": "m4",
+   "name": "Mean time to detect",
+   "unitLabel": "min",
+   "baseline": 16,
+   "value": 9,
+   "target": 10,
+   "direction": "down",
+   "band": 20,
+   "objective": "o4",
+   "owner": "SO",
+   "frequency": "Weekly",
+   "history": [
+    16,
+    15,
+    14,
+    15,
+    13,
+    13,
+    13,
+    11,
+    11,
+    10,
+    10,
+    9
+   ]
+  },
+  {
+   "key": "m5",
+   "name": "Critical incidents",
+   "unitLabel": "",
+   "baseline": 6,
+   "value": 3,
+   "target": 2,
+   "direction": "down",
+   "band": 50,
+   "objective": "o4",
+   "owner": "SO",
+   "frequency": "Monthly",
+   "history": [
+    6,
+    6,
+    5,
+    5,
+    5,
+    4,
+    5,
+    4,
+    4,
+    4,
+    4,
+    3
+   ]
+  },
+  {
+   "key": "m6",
+   "name": "Customer NPS",
+   "unitLabel": "",
+   "baseline": 34,
+   "value": 41,
+   "target": 45,
+   "direction": "up",
+   "band": 10,
+   "objective": null,
+   "owner": "MO",
+   "frequency": "Quarterly",
+   "history": [
+    34,
+    35,
+    35,
+    36,
+    37,
+    37,
+    38,
+    39,
+    39,
+    40,
+    40,
+    41
+   ]
+  },
+  {
+   "key": "m7",
+   "name": "First-contact resolution",
+   "unitLabel": "%",
+   "baseline": 64,
+   "value": 72,
+   "target": 75,
+   "direction": "up",
+   "band": 5,
+   "objective": "o5",
+   "owner": "LV",
+   "frequency": "Monthly",
+   "history": [
+    64,
+    65,
+    66,
+    66,
+    67,
+    68,
+    68,
+    70,
+    70,
+    70,
+    71,
+    72
+   ]
+  },
+  {
+   "key": "m8",
+   "name": "Gross margin",
+   "unitLabel": "%",
+   "baseline": 27.8,
+   "value": 29.4,
+   "target": 32,
+   "direction": "up",
+   "band": 10,
+   "objective": "o6",
+   "owner": "JH",
+   "frequency": "Monthly",
+   "history": [
+    27.8,
+    27.8,
+    28.2,
+    28.3,
+    28.3,
+    28.6,
+    28.6,
+    28.8,
+    29.1,
+    29,
+    29.3,
+    29.4
+   ]
+  },
+  {
+   "key": "m9",
+   "name": "Employee NPS (eNPS)",
+   "unitLabel": "",
+   "baseline": 9,
+   "value": 18,
+   "target": 25,
+   "direction": "up",
+   "band": 30,
+   "objective": null,
+   "owner": "IL",
+   "frequency": "Quarterly",
+   "history": [
+    9,
+    10,
+    10,
+    12,
+    12,
+    13,
+    14,
+    14,
+    16,
+    17,
+    17,
+    18
+   ]
+  },
+  {
+   "key": "m10",
+   "name": "Voluntary attrition (12 months)",
+   "unitLabel": "%",
+   "baseline": 14,
+   "value": 11,
+   "target": 10,
+   "direction": "down",
+   "band": 10,
+   "objective": "o7",
+   "owner": "IL",
+   "frequency": "Monthly",
+   "history": [
+    14,
+    13.9,
+    13.3,
+    13.3,
+    13,
+    12.4,
+    12.5,
+    12.1,
+    11.7,
+    11.8,
+    11.3,
+    11
+   ]
+  },
+  {
+   "key": "m11",
+   "name": "Managed services uptime",
+   "unitLabel": "%",
+   "baseline": 99.81,
+   "value": 99.93,
+   "target": 99.9,
+   "direction": "up",
+   "band": 0.05,
+   "objective": null,
+   "owner": "SO",
+   "frequency": "Monthly",
+   "history": [
+    99.81,
+    99.83,
+    99.83,
+    99.84,
+    99.86,
+    99.86,
+    99.87,
+    99.89,
+    99.89,
+    99.91,
+    99.92,
+    99.93
+   ]
+  },
+  {
+   "key": "m12",
+   "name": "Licence cost per seat",
+   "unitLabel": "€",
+   "baseline": 15.1,
+   "value": 14.2,
+   "target": 13,
+   "direction": "down",
+   "band": 8,
+   "objective": "o6",
+   "owner": "JH",
+   "frequency": "Monthly",
+   "history": [
+    15.1,
+    15,
+    15,
+    14.8,
+    14.8,
+    14.7,
+    14.5,
+    14.6,
+    14.5,
+    14.3,
+    14.3,
+    14.2
+   ]
+  }
+ ],
+ "checkIns": [
+  {
+   "target": "ini:i1",
+   "at": "2026-11-27",
+   "by": "PW",
+   "status": "at_risk",
+   "confidence": 2,
+   "note": "Two partner calls slipped; hiring still on plan.",
+   "next": "Book the Hamburg calls this week."
+  },
+  {
+   "target": "ini:i1",
+   "at": "2026-11-20",
+   "by": "PW",
+   "status": "on_track",
+   "confidence": 3,
+   "note": "Shortlist done.",
+   "next": ""
+  },
+  {
+   "target": "obj:o1",
+   "at": "2026-11-27",
+   "by": "PW",
+   "status": "off_track",
+   "confidence": 1,
+   "note": "German revenue is tracking 30 points behind pace.",
+   "next": "Need a decision on the extra sales lead."
+  },
+  {
+   "target": "ini:i2",
+   "at": "2026-11-27",
+   "by": "PW",
+   "status": "on_track",
+   "confidence": 2,
+   "note": "Partner agreement signed with HanseNet.",
+   "next": ""
+  },
+  {
+   "target": "obj:o2",
+   "at": "2026-11-26",
+   "by": "MO",
+   "status": "on_track",
+   "confidence": 3,
+   "note": "Bundles now in 76 % of proposals.",
+   "next": ""
+  },
+  {
+   "target": "ini:i6",
+   "at": "2026-11-25",
+   "by": "JH",
+   "status": "off_track",
+   "confidence": 1,
+   "note": "Vendor consolidation still not started; licence costs above plan.",
+   "next": "Needs a sponsor decision."
+  },
+  {
+   "target": "obj:o3",
+   "at": "2026-11-12",
+   "by": "SO",
+   "status": "on_track",
+   "confidence": 3,
+   "note": "MDR attach climbing.",
+   "next": ""
+  },
+  {
+   "target": "ini:i4",
+   "at": "2026-11-26",
+   "by": "SO",
+   "status": "on_track",
+   "confidence": 3,
+   "note": "Two new MDR deals.",
+   "next": ""
+  },
+  {
+   "target": "ini:i5",
+   "at": "2026-11-10",
+   "by": "SO",
+   "status": "at_risk",
+   "confidence": 2,
+   "note": "Analyst hiring behind.",
+   "next": ""
+  },
+  {
+   "target": "ini:i8",
+   "at": "2026-11-27",
+   "by": "IL",
+   "status": "at_risk",
+   "confidence": 2,
+   "note": "Calibration sessions moved to January.",
+   "next": ""
+  }
  ]
 }

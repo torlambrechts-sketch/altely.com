@@ -80,7 +80,7 @@ test.describe.serial("wave 2", () => {
     await expect(page.getByRole("cell", { name: /and Denmark/ })).toBeVisible();
     await shot(page, "foundation-wtp");
     await page.getByRole("tab", { name: "History" }).click();
-    await expect(page.locator("tr", { hasText: "and Denmark" }).first()).toContainText("Changed Foundation");
+    await expect(page.locator("li[data-event=edited]", { hasText: "and Denmark" }).first()).toContainText("Changed Foundation");
     await shot(page, "foundation-history");
   });
 });

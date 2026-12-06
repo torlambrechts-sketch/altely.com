@@ -4,6 +4,14 @@ One line per decision made during the build. Newest first.
 
 | Date | Decision | Why | Decided by |
 | --- | --- | --- | --- |
+| 2026-12-06 | "Approved" chip text #12733A instead of #15803D | #15803D on #E6F4EC is 4.42:1, under WCAG AA 4.5:1 | Claude |
+| 2026-12-06 | Department strategy: the working rows are the draft; each approval stores a snapshot (foundation, items, the department's objectives) in `foundation_versions`. Any edit to an approved strategy starts v+1 as a draft | Handover §6 versioning | Claude |
+| 2026-12-06 | Approver = the foundation's `approver_id` (seed: the CEO) or an org admin; who approves by default is still an open decision | Open decision in handover §12 | Claude (pending Tor) |
+| 2026-12-06 | Plan, Check-ins and Health under a unit show the department's own objectives plus the company objectives they support; teams and companies use their department | Handover §4/§6 unit switch | Claude |
+| 2026-12-06 | Strategy tree and Health have 4 views, so their view switch is a dropdown (rule: more than 3 options = dropdown) | UI rule 3 | Claude |
+| 2026-12-06 | Strategy tree Matrix: departments show their part per pillar ("No part yet" in red when missing); teams and companies show "Inherits". Chart is a simple nested org chart | MVP scope | Claude |
+| 2026-12-06 | Health has Overview, Initiatives, KPIs and Early warnings (Focus, Key result quality and Decisions come later); Check-ins are on key results | MVP scope | Claude |
+| 2026-12-06 | Seed: S&M has an approved v1 (older charter, 28 % margin, no playbook objective) under its draft v2, so Compare has history | Demo data for the acceptance tests | Claude |
 | 2026-12-06 | MVP sign-in = pick a demo person (cookie); no auth library yet | Demo site; speed over completeness | Tor (MVP scope) |
 | 2026-12-06 | Navigation and all UI text live in the database (`nav_items`, `ui_strings`); org rows override product defaults | Nothing hard-coded on screen; also covers the possible product rename | Tor |
 | 2026-12-06 | Server components + server actions; after each write the client refreshes once, and writes run one at a time (`WriteProvider`). React Query not used yet | Simplest reliable data flow for the MVP | Claude |

@@ -67,8 +67,10 @@ export function PlanView({ plan, canEdit, canPublish }: { plan: PlanVM; canEdit:
   }, [plan, q, f, P]);
   const filtering = !!q || Object.values(f).some(Boolean);
 
-  const actions = (table: PlanTable, id: string, name: string, add?: ItemTarget) => canEdit ? <>
-    {add && <IconButton icon="plus" label={t(`plan.add.${add.table === "keyResults" ? "key_result" : add.table === "initiatives" ? "initiative" : "objective"}`)} onClick={() => setEdit(add)} />}
+  const addLabel = (a: ItemTarget) => `${t(`plan.add.${a.table === "keyResults" ? "key_result" : a.table === "initiatives" ? "initiative" : "objective"}`)} · ${a.parentName ?? ""}`;
+  const actions = (table: PlanTable, id: string, name: string, add?: ItemTarget, add2?: ItemTarget) => canEdit ? <>
+    {add && <IconButton icon="plus" label={addLabel(add)} onClick={() => setEdit(add)} />}
+    {add2 && <IconButton icon="list-plus" label={addLabel(add2)} onClick={() => setEdit(add2)} />}
     <IconButton icon="pencil" label={`${t("common.edit")} ${name}`} onClick={() => setEdit(target(table, id))} />
     <IconButton icon="trash" danger label={`${t("common.delete")} ${name}`} onClick={() => setDel({ table, id, name })} />
   </> : undefined;
@@ -94,7 +96,9 @@ export function PlanView({ plan, canEdit, canPublish }: { plan: PlanVM; canEdit:
       {o.unitId && !o.supportsId && !o.runTheBusiness && <StatusPill status="not_started" label={t("plan.notLinked")} />}
       <StatusPill status={st.status} dot label={t(`status.${st.status}`)} />
     </>, cells: [owner(o.ownerId), pct(st.progress, st.status)],
-    actions: actions("objectives", o.id, o.name, { table: "keyResults", values: { name: "", ownerId: o.ownerId ?? "", status: "not_started", baseline: "0", current: "0", target: "100", unitLabel: "" }, parent: { objectiveId: o.id } }) });
+    actions: actions("objectives", o.id, o.name,
+      { table: "keyResults", parentName: o.name, values: { name: "", ownerId: o.ownerId ?? "", status: "not_started", baseline: "0", current: "0", target: "100", unitLabel: "" }, parent: { objectiveId: o.id } },
+      { table: "initiatives", parentName: o.name, values: { name: "", ownerId: o.ownerId ?? "", status: "not_started", progress: "0" }, parent: { objectiveId: o.id } }) });
     for (const k of plan.keyResults.filter((k) => k.objectiveId === o.id)) {
       nodes.push({ id: k.id, parentId: o.id, depth: depth + 1, label: <>
         <TypeChip type="key_result" label={t("plan.type.key_result")} />
@@ -117,7 +121,7 @@ export function PlanView({ plan, canEdit, canPublish }: { plan: PlanVM; canEdit:
     if (filtering && !objs.length) continue;
     nodes.push({ id: p.id, parentId: null, depth: 0, label: <><TypeChip type="pillar" label={t("plan.type.pillar")} /><span className="font-semibold text-ink">{p.name}</span></>,
       cells: [owner(p.ownerId), pct(st.progress, st.status)],
-      actions: canPublish ? actions("pillars", p.id, p.name, { table: "objectives", values: { name: "", ownerId: "", pillarId: p.id, due: "" } }) : undefined });
+      actions: canPublish ? actions("pillars", p.id, p.name, { table: "objectives", parentName: p.name, values: { name: "", ownerId: "", pillarId: p.id, due: "" } }) : undefined });
     for (const o of objs) objNode(o, p.id, 1);
   }
   const rtb = plan.objectives.filter((o) => o.runTheBusiness && visible.has(o.id));

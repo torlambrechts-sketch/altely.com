@@ -1,19 +1,24 @@
 import { notFound } from "next/navigation";
-import { PageHeader, ContentBox, FoundationView, StatusPill } from "@/components/betelos";
+import { PageHeader, ContentBox, FoundationView, DeptFoundationView, StatusPill } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
-import { getCompanyFoundation, getEvents, getPlan } from "@/lib/db/strategy";
+import { getCompanyFoundation, getPlan } from "@/lib/db/strategy";
+import { getHistory } from "@/lib/db/department";
+import { unitScope, deptVM } from "@/lib/db/scope";
+import { canEditUnit } from "@/lib/domain/permissions";
+import type { FoundationSnapshot } from "@/lib/domain/department";
 import { getPeople } from "@/lib/db/queries";
 import { canEditStrategy } from "@/lib/domain/permissions";
 import { journey, type Horizon, type Ambition } from "@/lib/domain/foundation";
 import { fill } from "@/lib/domain/format";
 import type { ItemExtra } from "@/lib/db/strategy";
 
-export default async function Foundation({ params }: { params: Promise<{ org: string }> }) {
+export default async function Foundation({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ unit?: string }> }) {
   const { org } = await params;
   const ctx = await getCtx(org);
+  const scope = await unitScope(ctx, (await searchParams).unit);
   const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
-  const [f, plan, people, events, info] = await Promise.all([getCompanyFoundation(ctx), getPlan(ctx), getPeople(ctx.org.id), getEvents(ctx), pageInfo(ctx, "strategy/foundation", {})]);
+  const [f, plan, people, history, info] = await Promise.all([getCompanyFoundation(ctx), getPlan(ctx), getPeople(ctx.org.id), getHistory(ctx, null), pageInfo(ctx, "strategy/foundation", {})]);
   if (!f) notFound();
   const x = (i: { extra: unknown }) => i.extra as ItemExtra;
   const horizons: Horizon[] = f.items.filter((i) => i.section === "horizon").map((i) => ({ id: i.id, name: i.key, time: x(i).time ?? "", budget: i.value, focus: i.text, now: !!x(i).now }));
@@ -21,6 +26,21 @@ export default async function Foundation({ params }: { params: Promise<{ org: st
   const values = f.items.filter((i) => i.section === "value");
   const j = journey(horizons, ambition);
   const approved = f.approvedAt ? f.approvedAt.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
+  if (scope.dept) {
+    const d = await deptVM(ctx, scope.dept.id, scope.dept.name, scope.dept.leadId);
+    return (
+      <>
+        <PageHeader kicker={`${info.module?.label ?? ""} · ${info.page?.label ?? ""}`} title={t("dept.title", { unit: scope.dept.name, period: j.period })} help={info.page?.help} helpLabel={t("app.help")} />
+        <DeptFoundationView d={d} canEdit={canEditUnit(ctx.actor, scope.dept.id)} isApprover={ctx.actor.isAdmin || f.approverId === ctx.me.id} />
+      </>
+    );
+  }
+  const names = { ...Object.fromEntries(plan.objectives.map((o) => [o.id, o.name])), ...Object.fromEntries(plan.pillars.map((p) => [p.id, p.name])), ...Object.fromEntries(people.map((p) => [p.id, p.name])) };
+  const current: FoundationSnapshot = { foundation: { vision: f.vision, purpose: f.purpose, mission: f.mission }, items: f.items };
+  const versions = [
+    { value: "current", label: t("hist.current"), snapshot: current },
+    ...(f.approvedVersion ? [{ value: String(f.approvedVersion.version), label: t("hist.approvedVersion", { v: f.approvedVersion.version }), snapshot: f.approvedVersion.snapshot as FoundationSnapshot }] : []),
+  ];
   const card = "flex min-h-[150px] flex-col gap-1.5 rounded-box border p-4";
 
   return (
@@ -64,7 +84,7 @@ export default async function Foundation({ params }: { params: Promise<{ org: st
         items: f.items.map((i) => ({ id: i.id, section: i.section, key: i.key, text: i.text, value: i.value, extra: i.extra as Record<string, unknown> })),
         pillars: plan.pillars.map((p) => ({ id: p.id, name: p.name, description: p.description, ownerId: p.ownerId, progress: plan.roll.pillar.get(p.id)!.progress, status: plan.roll.pillar.get(p.id)!.status, objectives: plan.objectives.filter((o) => o.pillarId === p.id).length })),
         people: Object.fromEntries(people.map((p) => [p.id, { name: p.name, initials: p.initials, color: p.color }])),
-        events,
+        history, versions, names,
       }} />
     </>
   );

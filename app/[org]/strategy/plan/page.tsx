@@ -1,15 +1,18 @@
-import { PageHeader, ContentBox, PlanView, ProgressBar } from "@/components/betelos";
+import { PageHeader, ContentBox, PlanView, ProgressBar, ContextBar } from "@/components/betelos";
+import { unitScope, contextBar } from "@/lib/db/scope";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { planVM } from "@/lib/db/planView";
 import { canEditStrategy } from "@/lib/domain/permissions";
 import { fill } from "@/lib/domain/format";
 
-export default async function Plan({ params }: { params: Promise<{ org: string }> }) {
+export default async function Plan({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ unit?: string }> }) {
   const { org } = await params;
   const ctx = await getCtx(org);
+  const scope = await unitScope(ctx, (await searchParams).unit);
+  const bar = await contextBar(ctx, org, scope, "strategy/plan");
   const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
-  const [plan, info] = await Promise.all([planVM(ctx), pageInfo(ctx, "strategy/plan", {})]);
+  const [plan, info] = await Promise.all([planVM(ctx, scope.isCompany ? null : scope.dept?.id ?? null), pageInfo(ctx, "strategy/plan", {})]);
   const p = plan.progress;
   const krs = plan.keyResults;
   const tiles = [
@@ -20,8 +23,9 @@ export default async function Plan({ params }: { params: Promise<{ org: string }
   ];
   return (
     <>
-      <PageHeader kicker={`${info.module?.label ?? ""} · ${info.page?.label ?? ""}`} title={t("plan.title", { org: ctx.org.name, period: ctx.org.settings.period ?? "" })}
+      <PageHeader kicker={`${info.module?.label ?? ""} · ${info.page?.label ?? ""}`} title={scope.isCompany ? t("plan.title", { org: ctx.org.name, period: ctx.org.settings.period ?? "" }) : t("plan.unitTitle", { unit: scope.unit.name, period: ctx.org.settings.period ?? "" })}
         help={info.page?.help} helpLabel={t("app.help")} />
+      {bar && <ContextBar {...bar} />}
       <ContentBox navy boxKey="plan-overview" title={t("plan.ov.title")}>
         <div className="grid grid-cols-[1fr_1.1fr] gap-10">
           <div className="grid grid-cols-2 gap-x-6 gap-y-4">
