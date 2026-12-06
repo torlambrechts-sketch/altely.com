@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, uniqueIndex, index, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, real, uniqueIndex, index, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 import { users } from "./auth";
 import { UNIT_TYPES, MEMBER_ROLES, MEMBER_STATUSES, NAV_KINDS, FRAMEWORKS } from "../../lib/domain/enums";
@@ -18,7 +18,22 @@ export type OrgSettings = {
   legalName?: string; orgNumber?: string; country?: string; currency?: string;
   fiscalYearStart?: string; timeZone?: string; language?: string; weekStart?: string;
   cycle?: string; period?: string; domain?: string; seats?: number;
+  /** Plans and billing: current plan key (plans.key). Onboarding finished. */
+  plan?: string; onboarded?: boolean;
 };
+
+/** Product plans (no payment provider yet): price per seat per month, seat limit, what is included. */
+export const plans = sqliteTable("plans", {
+  id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+  key: text("key").notNull().unique(),
+  name: text("name").notNull(),
+  pricePerSeat: integer("price_per_seat").notNull().default(0),
+  currency: text("currency").notNull().default("EUR"),
+  maxSeats: integer("max_seats"),
+  description: text("description").notNull().default(""),
+  features: text("features", { mode: "json" }).$type<string[]>().notNull().default([]),
+  sort: integer("sort").notNull().default(0),
+});
 
 export const orgs = sqliteTable("orgs", {
   id: id(),
@@ -59,6 +74,10 @@ export const people = sqliteTable("people", {
   roleId: text("role_id").references(() => roles.id, { onDelete: "set null" }),
   status: text("status", { enum: MEMBER_STATUSES }).notNull().default("active"),
   lastActiveAt: integer("last_active_at", { mode: "timestamp_ms" }),
+  /** Hours available per working day (My week). */
+  capacityHours: real("capacity_hours").notNull().default(6),
+  /** Portfolio: share of time (%) available for projects. */
+  projectCapacity: integer("project_capacity").notNull().default(60),
 }, (t) => [uniqueIndex("people_org_email").on(t.orgId, t.email)]);
 
 export const units = sqliteTable("units", {

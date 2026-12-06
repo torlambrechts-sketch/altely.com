@@ -24,3 +24,13 @@ describe("nav", () => {
     expect(href("nw", "home?view=my", "u2")).toBe("/nw/home?view=my&unit=u2");
   });
 });
+
+describe("tabPages", () => {
+  const pg = (id: string) => ({ id, key: id, kind: "page", label: id, route: id, children: [] }) as never;
+  const mod = { id: "m", key: "m", kind: "module", label: "M", children: [pg("a"), pg("b"), { id: "s", key: "s", kind: "section", label: "S", route: "c", children: [pg("c"), pg("d")] }] } as never;
+  it("a section with a route is its own tab group", async () => {
+    const { tabPages } = await import("./nav");
+    expect(tabPages(mod, pg("c")).map((p) => p.id)).toEqual(["c", "d"]);
+    expect(tabPages(mod, pg("a")).map((p) => p.id)).toEqual(["a", "b"]);
+  });
+});

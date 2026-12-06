@@ -65,3 +65,19 @@ describe("kpi status", () => {
     expect(kpiStatus({ value: 4, target: 5, direction: "down", band: 0 })).toBe("on_track");
   });
 });
+
+import { calculatedInitiativeStatus, krQuality } from "./progress";
+describe("initiative status and key result quality", () => {
+  const now = new Date("2026-12-06");
+  it("calculates initiative status from progress and time", () => {
+    expect(calculatedInitiativeStatus({ progress: 100, start: null, due: null }, now)).toBe("completed");
+    expect(calculatedInitiativeStatus({ progress: 0, start: "2027-01-01", due: "2027-03-01" }, now)).toBe("not_started");
+    expect(calculatedInitiativeStatus({ progress: 10, start: "2026-10-15", due: "2026-12-15" }, now)).toBe("delayed");
+    expect(calculatedInitiativeStatus({ progress: 60, start: "2026-10-15", due: "2027-01-15" }, now)).toBe("in_progress");
+    expect(calculatedInitiativeStatus({ progress: 90, start: "2026-10-01", due: "2026-11-30" }, now)).toBe("delayed");
+  });
+  it("flags key result quality issues", () => {
+    expect(krQuality({ ownerId: null, baseline: 5, target: 5, lastCheckIn: null }, now.getTime())).toEqual(["no_owner", "no_target", "stale"]);
+    expect(krQuality({ ownerId: "p", baseline: 0, target: 5, lastCheckIn: now.getTime() - 86_400_000 }, now.getTime())).toEqual([]);
+  });
+});

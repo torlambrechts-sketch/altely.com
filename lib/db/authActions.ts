@@ -3,13 +3,15 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
-import { users, orgs, roles, people, units, members, foundations } from "@/db/schema";
+import { users, orgs, roles, people, units, members, foundations, sessions } from "@/db/schema";
 import { getStrings } from "./context";
 import { startSession, endSession, userOrgs } from "./auth";
 import { hashPassword, verifyPassword, safeNext, slugify } from "@/lib/auth/password";
+import { findToken, markTokenUsed, rateLimited, recordAttempt, clientIp } from "./tokens";
+import { sendVerifyEmail, sendResetEmail } from "./mail";
 import { DEFAULT_ROLES } from "@/db/seed/product";
 
-export type AuthState = { error?: string; values?: Record<string, string> };
+export type AuthState = { error?: string; values?: Record<string, string>; done?: boolean };
 
 const SignUp = z.object({
   name: z.string().trim().min(1, "auth.err.name"),
@@ -39,8 +41,9 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   const [root] = await db.insert(units).values({ orgId: o!.id, name: org, type: "group", leadId: me!.id, headcount: 1 }).returning();
   await db.insert(members).values({ orgId: o!.id, personId: me!.id, unitId: root!.id, role: "admin", isPrimary: true });
   await db.insert(foundations).values({ orgId: o!.id, title: `${org} ${t["auth.strategyWord"] ?? ""}`.trim(), status: "draft", version: 1, approverId: me!.id });
+  await sendVerifyEmail(user!);
   await startSession(user!.id);
-  redirect(`/${slug}/home`);
+  redirect(`/${slug}/onboarding`);
 }
 
 const SignIn = z.object({ email: z.string().trim().toLowerCase().email(), password: z.string().min(1) });
@@ -51,8 +54,12 @@ export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
   const v = SignIn.safeParse({ email, password: String(form.get("password") ?? "") });
   const wrong = { error: t["auth.err.wrong"] ?? "", values: { email } };
   if (!v.success) return wrong;
+  const ip = await clientIp();
+  if (await rateLimited("sign_in", v.data.email, ip)) return { error: t["auth.err.tooMany"] ?? "", values: { email } };
   const [user] = await db.select().from(users).where(eq(users.email, v.data.email));
-  if (!user || !(await verifyPassword(v.data.password, user.passwordHash))) return wrong;
+  const ok = !!user && (await verifyPassword(v.data.password, user.passwordHash));
+  await recordAttempt("sign_in", v.data.email, ip, ok);
+  if (!user || !ok) return wrong;
   await startSession(user.id);
   const next = safeNext(String(form.get("next") ?? ""));
   const first = (await userOrgs(user.id))[0];
@@ -68,4 +75,64 @@ export async function signOut() {
 export async function openDemo() {
   const [demo] = await db.select({ slug: orgs.slug }).from(orgs).where(eq(orgs.isDemo, true)).limit(1);
   redirect(demo ? `/${demo.slug}/home` : "/sign-up");
+}
+
+/** Forgot password: always answers the same, so it does not reveal which emails have accounts. */
+export async function requestReset(_: AuthState, form: FormData): Promise<AuthState> {
+  const t = await getStrings("");
+  const email = String(form.get("email") ?? "").trim().toLowerCase();
+  if (!z.string().email().safeParse(email).success) return { error: t["auth.err.email"] ?? "", values: { email } };
+  const ip = await clientIp();
+  if (await rateLimited("reset", email, ip)) return { error: t["auth.err.tooMany"] ?? "", values: { email } };
+  await recordAttempt("reset", email, ip, false);
+  const [user] = await db.select().from(users).where(eq(users.email, email));
+  if (user) await sendResetEmail(user);
+  return { done: true, values: { email } };
+}
+
+/** Set a new password from a reset link; signs out every other session. */
+export async function resetPassword(_: AuthState, form: FormData): Promise<AuthState> {
+  const t = await getStrings("");
+  const password = String(form.get("password") ?? "");
+  if (password.length < 8) return { error: t["auth.err.password"] ?? "" };
+  const tok = await findToken("reset", String(form.get("token") ?? ""));
+  if (!tok?.userId) return { error: t["auth.err.link"] ?? "" };
+  await db.update(users).set({ passwordHash: await hashPassword(password), emailVerifiedAt: new Date() }).where(eq(users.id, tok.userId));
+  await db.delete(sessions).where(eq(sessions.userId, tok.userId));
+  await markTokenUsed(tok.id);
+  await startSession(tok.userId);
+  const first = (await userOrgs(tok.userId))[0];
+  redirect(first ? `/${first.slug}/home` : "/");
+}
+
+/** Mark the email as verified (link from the sign-up email). Returns false for an invalid or used link. */
+export async function verifyEmail(token: string): Promise<boolean> {
+  const tok = await findToken("verify", token);
+  if (!tok?.userId) return false;
+  await db.update(users).set({ emailVerifiedAt: new Date() }).where(eq(users.id, tok.userId));
+  await markTokenUsed(tok.id);
+  return true;
+}
+
+/** Accept an invitation: create the login (or confirm an existing one) and join the organisation. */
+export async function acceptInvite(_: AuthState, form: FormData): Promise<AuthState> {
+  const t = await getStrings("");
+  const tok = await findToken("invite", String(form.get("token") ?? ""));
+  if (!tok?.personId) return { error: t["auth.err.link"] ?? "" };
+  const password = String(form.get("password") ?? "");
+  const name = String(form.get("name") ?? "").trim();
+  let [user] = await db.select().from(users).where(eq(users.email, tok.email));
+  if (user) {
+    if (!(await verifyPassword(password, user.passwordHash))) return { error: t["auth.err.wrong"] ?? "", values: { name } };
+  } else {
+    if (!name) return { error: t["auth.err.name"] ?? "", values: { name } };
+    if (password.length < 8) return { error: t["auth.err.password"] ?? "", values: { name } };
+    [user] = await db.insert(users).values({ email: tok.email, name, passwordHash: await hashPassword(password), emailVerifiedAt: new Date() }).returning();
+  }
+  await db.update(people).set({ userId: user!.id, status: "active", lastActiveAt: new Date(), ...(name ? { name } : {}) }).where(eq(people.id, tok.personId));
+  await db.update(members).set({ status: "active" }).where(eq(members.personId, tok.personId));
+  await markTokenUsed(tok.id);
+  await startSession(user!.id);
+  const [p] = await db.select({ slug: orgs.slug }).from(people).innerJoin(orgs, eq(orgs.id, people.orgId)).where(eq(people.id, tok.personId));
+  redirect(p ? `/${p.slug}/home` : "/");
 }

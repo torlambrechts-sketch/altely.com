@@ -1,4 +1,5 @@
 "use server";
+import { signUndo } from "./undoToken";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
@@ -13,7 +14,7 @@ import { fill } from "@/lib/domain/format";
 import type { Result } from "./actions";
 
 const done = (ctx: Ctx, key: string, vars: Record<string, string | number>, undo: UndoOp[] = []): Result =>
-  ({ ok: true, message: fill(ctx.t[key] ?? key, vars), undo: undo.length ? JSON.stringify({ kind: "ops", ops: undo }) : undefined });
+  ({ ok: true, message: fill(ctx.t[key] ?? key, vars), undo: undo.length ? signUndo({ kind: "ops", ops: undo }) : undefined });
 const fail = (ctx: Ctx, key: string, vars: Record<string, string | number> = {}): Result => ({ ok: false, message: fill(ctx.t[key] ?? key, vars) });
 
 async function dept(slug: string, unitId: string) {

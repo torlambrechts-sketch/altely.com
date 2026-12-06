@@ -9,7 +9,7 @@ export type Column<R> = {
   cell: (r: R) => React.ReactNode;
   sort?: (r: R) => string | number;
   width?: string;
-  align?: "left" | "right";
+  align?: "left" | "right" | "center";
 };
 
 /** The one table (Plan list look). Group labels are inline pills in the first cell, not group rows. */
@@ -31,7 +31,7 @@ export function DataTable<R>({ columns, rows, rowKey, groupPill, indent, label }
       <thead>
         <tr>
           {columns.map((c) => (
-            <th key={c.key} style={{ width: c.width }} className={cn("border-b border-bd px-2.5 py-3 text-left text-[13.5px] font-semibold text-mut", c.align === "right" && "text-right")}>
+            <th key={c.key} style={{ width: c.width }} className={cn("border-b border-bd px-2.5 py-3 text-left text-[13.5px] font-semibold text-mut", c.align === "right" && "text-right", c.align === "center" && "text-center")}>
               {c.sort ? (
                 <button className="hover:text-navy" onClick={() => setSort((s) => ({ key: c.key, dir: s?.key === c.key ? (s.dir === 1 ? -1 : 1) : 1 }))}>
                   {c.header}{sort?.key === c.key ? (sort.dir === 1 ? " ↑" : " ↓") : ""}
@@ -45,7 +45,7 @@ export function DataTable<R>({ columns, rows, rowKey, groupPill, indent, label }
         {sorted.map((r) => (
           <tr key={rowKey(r)} className="border-b border-bd-2 last:border-0 hover:bg-[var(--bg)]">
             {columns.map((c, i) => (
-              <td key={c.key} className={cn("px-2.5 py-2.5 align-middle text-ink", c.align === "right" && "text-right")} style={i === 0 && indent && !sort ? { paddingLeft: 10 + indent(r) * 22 } : undefined}>
+              <td key={c.key} className={cn("px-2.5 py-2.5 align-middle text-ink", c.align === "right" && "text-right", c.align === "center" && "text-center")} style={i === 0 && indent && !sort ? { paddingLeft: 10 + indent(r) * 22 } : undefined}>
                 {i === 0 && groupPill ? <span className="flex items-center gap-2">{groupPill(r)}{c.cell(r)}</span> : c.cell(r)}
               </td>
             ))}

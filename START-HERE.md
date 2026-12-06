@@ -10,6 +10,7 @@ This folder is the starting repo for building Betelos with Claude Code. Follow t
 | `docs/handover.md` | The full handover doc. **You add this in step 2** |
 | `docs/decisions.md` | Decision log, three entries to start |
 | `reference/prototype.html` | The working prototype (open in a browser; read-only reference) |
+| `reference/website/` | Landing page, sign up and sign in designs (chosen version) for wave 9 |
 | `reference/mockups/` | Screenshots of the chosen designs and the prototype |
 | `.env.example` | Environment variables the app needs |
 | `.gitignore` | Keeps secrets and build output out of git |
@@ -31,7 +32,7 @@ git push -u origin main
 
 ## Step 2 — Add the handover doc
 
-Open the doc "Betelos — Claude Code handover" (https://claude.ai/artifact/9arK9rQsTE3X5vW47Ev29t), use Export under the doc's name → Markdown, save the file as `docs/handover.md`, then commit and push it.
+If you already exported it before, export it again: waves 5–9 were added. Open the doc "Betelos — Claude Code handover" (https://claude.ai/artifact/9arK9rQsTE3X5vW47Ev29t), use Export under the doc's name → Markdown, save the file as `docs/handover.md`, then commit and push it.
 
 Do this again whenever you change the doc, so Claude Code always reads the latest version.
 
@@ -47,7 +48,7 @@ Do this again whenever you change the doc, so Claude Code always reads the lates
 1. Install Claude Code (follow the Quickstart on docs.claude.com) and sign in.
 2. Install the GitHub CLI and run `gh auth login`, so Claude Code can push branches and open pull requests.
 3. In the repo folder run `claude`. It reads `CLAUDE.md` by itself.
-4. Model: use Opus for waves 1 and 2 (schema, RLS, domain rules). Sonnet is fine for page work in waves 3 and 4.
+4. Model: use Opus for waves 1 and 2 (schema, RLS, domain rules). Sonnet is fine for page work in waves 3 to 9.
 
 ## Step 5 — Run the waves
 
@@ -90,6 +91,58 @@ scStratAfter in the prototype. All wave 3 acceptance tests in section 11 must pa
 Plan and build wave 4 from docs/handover.md: Home dashboards (My, Team, Department,
 Organization) with Five answers, Inbox, Goals with Team goals, My work, Values and
 shout-outs, Templates library, Work (workspaces, sprints, tasks), Microsoft 365 calendar.
+```
+
+**Wave 5 — plan views and strategy map**
+
+```
+Wave 4 is merged. Plan and build wave 5 from docs/handover.md: Plan Timeline and Columns
+views; Strategy map (Columns, Cascade); Map viewer, Contributions, Plan alignment,
+Dependencies and risks with drill-down; Strategy builder with checks and suggestions;
+Framework packs in Settings (level names, meetings, scorecard). Read vOutTl, vMapCols,
+vMapCascade, vMView, vMContrib, vMPlans, vMRisk, vMDrill, vBuilder, vSettings and vFw in
+the prototype. All wave 5 acceptance tests in section 11 must pass. Plan first, then PRs.
+```
+
+**Wave 6 — meetings and operating rhythm**
+
+```
+Plan and build wave 6 from docs/handover.md: Operating rhythm (13-week grid), This week,
+My week (tasks per day against capacity), meetings list and calendar, run a meeting
+(agenda, scorecard, KPIs, history), meeting templates editor, Notes, Actions and
+decisions, Issues (rank and solve), weekly Scorecard. Read vMeetings, vLRhythm, vLWeek,
+vMyWeek, vCal, vMHist, vTplEdit, vMNotes, vMActions, vIssues and vScorecard.
+All wave 6 acceptance tests must pass. Plan first, then PRs.
+```
+
+**Wave 7 — governance**
+
+```
+Plan and build wave 7 from docs/handover.md: Risk register (list and matrix, score),
+Board and committees, Board packs (edit and read mode, who has read), Report templates,
+Investor updates. Read vRisks, vCommittees, vBoard, vPack, vRtpl and vInvUpd.
+All wave 7 acceptance tests must pass. Plan first, then PRs.
+```
+
+**Wave 8 — portfolio and settings**
+
+```
+Plan and build wave 8 from docs/handover.md: Portfolio (roadmap and capacity fit),
+Planner, initiative project view, workspace and sprint detail tabs, company templates
+draft -> publish, Overview dashboard; Settings > Users (invite, CSV import),
+Notifications (weekly digest and reminders by email, Slack, Teams), Integrations
+(KPI data sources). Read vPortfolio, vPlanner, vLProj, vWs, vSprints, vHub, vLibrary,
+vOverview, vAdmin and vDs. All wave 8 acceptance tests must pass. Plan first, then PRs.
+```
+
+**Wave 9 — public site and go-live**
+
+```
+Plan and build wave 9 from docs/handover.md: landing page, sign up, sign in and password
+reset from reference/website (the chosen version), onboarding (create organisation,
+write the foundation, invite leaders), Excel/CSV import, Microsoft sign-in, plans and
+billing (ask me which billing provider before building it), transactional email, a
+permissions and RLS audit, monitoring and backups. All wave 9 acceptance tests must pass.
 ```
 
 ## Step 6 — Review every pull request

@@ -10,9 +10,11 @@ let sm = "";
 async function switchToSales(page: Page) {
   await page.goto("/northwind/strategy/foundation");
   await page.waitForLoadState("networkidle");
-  await page.getByRole("button", { name: /Switch to/ }).click();
-  await page.getByRole("option", { name: /Sales & Marketing/ }).click();
-  await expect(page).toHaveURL(/unit=/);
+  await expect(async () => {
+    await page.getByRole("button", { name: /Switch to/ }).click();
+    await page.getByRole("option", { name: /Sales & Marketing/ }).click({ timeout: 3000 });
+    await expect(page).toHaveURL(/unit=/, { timeout: 3000 });
+  }).toPass({ timeout: 15000 });
   sm = new URL(page.url()).searchParams.get("unit")!;
 }
 const strip = (page: Page) => page.getByTestId("approval-strip");

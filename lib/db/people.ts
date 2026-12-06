@@ -129,3 +129,17 @@ export async function valuesVM(ctx: Ctx) {
     shoutouts: so.map((s) => ({ id: s.id, fromId: s.fromId, toId: s.toId, valueId: s.valueId, text: s.text, at: s.createdAt.getTime() })),
   };
 }
+
+/** Home dashboard tabs: key results, tasks and check-ins for the view's scope (my items, a department's plan, or the people in a unit). */
+export async function dashboardData(ctx: Ctx, view: HomeView, deptId: string | null, unitPeople: string[]) {
+  const [exec, ts, people] = await Promise.all([executionVM(ctx, view === "department" || view === "team" ? deptId : null), db.select().from(tasks).where(eq(tasks.orgId, ctx.org.id)).orderBy(asc(tasks.due)), personMap(ctx)]);
+  const mine = view === "my";
+  const scopePeople = new Set(mine ? [ctx.me.id] : unitPeople);
+  const byPerson = (id: string | null) => (view === "organization" ? true : !!id && scopePeople.has(id));
+  return {
+    krs: exec.krs.filter((k) => (mine || view === "team" ? byPerson(k.ownerId) : true)).map((k) => ({ id: k.id, name: k.name, objective: k.objective, ownerId: k.ownerId, status: k.status, progress: k.progress })),
+    tasks: ts.filter((x) => x.status !== "done" && byPerson(x.ownerId)).map((x) => ({ id: x.id, name: x.name, ownerId: x.ownerId, status: x.status, due: x.due })),
+    checkIns: exec.checkIns.filter((c) => (mine ? c.authorId === ctx.me.id : true)).map((c) => ({ id: c.id, at: c.at, authorId: c.authorId, status: c.status, target: c.target, note: c.note })),
+    people,
+  };
+}

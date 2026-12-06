@@ -3,13 +3,13 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { Field, TextInput } from "../Field";
 import { Button } from "../Button";
-import { signIn, signUp, type AuthState } from "@/lib/db/authActions";
+import { signIn, signUp, requestReset, resetPassword, acceptInvite, type AuthState } from "@/lib/db/authActions";
 import { fill } from "@/lib/domain/format";
 
 type T = Record<string, string>;
 
-/** Centered card used by sign-in and sign-up. */
-function AuthCard({ t, title, sub, children, footer }: { t: T; title: string; sub: string; children: React.ReactNode; footer: React.ReactNode }) {
+/** Centered card used by every sign-in, sign-up, reset and invite screen. */
+export function AuthCard({ t, title, sub, children, footer }: { t: T; title: string; sub: string; children: React.ReactNode; footer: React.ReactNode }) {
   return (
     <main className="grid min-h-[calc(100vh-72px)] place-items-center bg-[var(--bg)] px-6 py-16">
       <div className="w-full max-w-[440px] rounded-[18px] border border-bd bg-white p-8 shadow-pop">
@@ -34,6 +34,7 @@ export function SignInForm({ t, next }: { t: T; next: string }) {
         <input type="hidden" name="next" value={next} />
         <Field label={t["auth.email"] ?? ""}><TextInput name="email" type="email" autoComplete="email" required defaultValue={s.values?.email} autoFocus /></Field>
         <Field label={t["auth.password"] ?? ""}><TextInput name="password" type="password" autoComplete="current-password" required /></Field>
+        <Link href="/forgot-password" className="-mt-2 self-end text-[14px] font-semibold text-navy hover:underline">{t["auth.forgot"]}</Link>
         <Err e={s.error} />
         <Button variant="primary" size="lg" type="submit" disabled={pending}>{t["auth.signIn"]}</Button>
       </form>
@@ -54,6 +55,57 @@ export function SignUpForm({ t }: { t: T }) {
         <Field label={t["auth.org"] ?? ""}><TextInput name="org" autoComplete="organization" required defaultValue={s.values?.org} /></Field>
         <Err e={s.error} />
         <Button variant="primary" size="lg" type="submit" disabled={pending}>{t["auth.createAccount"]}</Button>
+      </form>
+    </AuthCard>
+  );
+}
+
+const Ok = ({ m }: { m?: string }) => (m ? <p role="status" className="m-0 rounded-btn px-3 py-2 text-[14.5px]" style={{ background: "var(--st-on-bg)", color: "var(--st-on-tx)" }}>{m}</p> : null);
+
+export function ForgotForm({ t }: { t: T }) {
+  const [s, action, pending] = useActionState<AuthState, FormData>(requestReset, {});
+  return (
+    <AuthCard t={t} title={t["auth.forgotTitle"] ?? ""} sub={t["auth.forgotSub"] ?? ""} footer={<Link href="/sign-in" className="font-semibold text-navy hover:underline">{t["auth.backToSignIn"]}</Link>}>
+      {s.done ? <Ok m={fill(t["auth.resetSent"] ?? "", { email: s.values?.email ?? "" })} /> : (
+        <form action={action} className="flex flex-col gap-4">
+          <Field label={t["auth.email"] ?? ""}><TextInput name="email" type="email" autoComplete="email" required defaultValue={s.values?.email} autoFocus /></Field>
+          <Err e={s.error} />
+          <Button variant="primary" size="lg" type="submit" disabled={pending}>{t["auth.sendReset"]}</Button>
+        </form>
+      )}
+    </AuthCard>
+  );
+}
+
+export function ResetForm({ t, token, valid }: { t: T; token: string; valid: boolean }) {
+  const [s, action, pending] = useActionState<AuthState, FormData>(resetPassword, {});
+  return (
+    <AuthCard t={t} title={t["auth.resetTitle"] ?? ""} sub={t["auth.resetSub"] ?? ""} footer={<Link href="/forgot-password" className="font-semibold text-navy hover:underline">{t["auth.newLink"]}</Link>}>
+      {!valid ? <Err e={t["auth.err.link"]} /> : (
+        <form action={action} className="flex flex-col gap-4">
+          <input type="hidden" name="token" value={token} />
+          <Field label={t["auth.newPassword"] ?? ""}><TextInput name="password" type="password" autoComplete="new-password" required autoFocus /></Field>
+          <p className="-mt-2 m-0 text-[13px] text-mut">{fill(t["auth.passwordHint"] ?? "", { n: 8 })}</p>
+          <Err e={s.error} />
+          <Button variant="primary" size="lg" type="submit" disabled={pending}>{t["auth.savePassword"]}</Button>
+        </form>
+      )}
+    </AuthCard>
+  );
+}
+
+export function InviteForm({ t, token, invite }: { t: T; token: string; invite: { org: string; email: string; name: string; hasAccount: boolean } | null }) {
+  const [s, action, pending] = useActionState<AuthState, FormData>(acceptInvite, {});
+  if (!invite) return <AuthCard t={t} title={t["auth.inviteTitleBad"] ?? ""} sub="" footer={<Link href="/sign-in" className="font-semibold text-navy hover:underline">{t["auth.backToSignIn"]}</Link>}><Err e={t["auth.err.link"]} /></AuthCard>;
+  return (
+    <AuthCard t={t} title={fill(t["auth.inviteTitle"] ?? "", { org: invite.org })} sub={fill(t[invite.hasAccount ? "auth.inviteSubExisting" : "auth.inviteSub"] ?? "", { email: invite.email })} footer={null}>
+      <form action={action} className="flex flex-col gap-4">
+        <input type="hidden" name="token" value={token} />
+        {!invite.hasAccount && <Field label={t["auth.name"] ?? ""}><TextInput name="name" autoComplete="name" required defaultValue={s.values?.name ?? invite.name} /></Field>}
+        <Field label={t[invite.hasAccount ? "auth.password" : "auth.choosePassword"] ?? ""}><TextInput name="password" type="password" autoComplete={invite.hasAccount ? "current-password" : "new-password"} required autoFocus={invite.hasAccount} /></Field>
+        {!invite.hasAccount && <p className="-mt-2 m-0 text-[13px] text-mut">{fill(t["auth.passwordHint"] ?? "", { n: 8 })}</p>}
+        <Err e={s.error} />
+        <Button variant="primary" size="lg" type="submit" disabled={pending}>{fill(t["auth.join"] ?? "", { org: invite.org })}</Button>
       </form>
     </AuthCard>
   );

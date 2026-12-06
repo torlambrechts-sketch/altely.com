@@ -3,7 +3,8 @@ import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ContentBox } from "../ContentBox";
 import { FilterBar, type FilterValues } from "../FilterBar";
-import { ViewSwitch } from "../ViewSwitch";
+import { Select } from "../Field";
+import { Timeline, type TimelineRow } from "../Timeline";
 import { DataTable } from "../DataTable";
 import { KanbanBoard } from "../KanbanBoard";
 import { OutlineTree, type OutlineNode } from "../OutlineTree";
@@ -23,7 +24,7 @@ import { deletePlanItem, updatePlanItem } from "@/lib/db/strategyActions";
 import { STATUSES, type Status } from "@/lib/domain/enums";
 import type { PlanVM, PlanTable, PlanObjective, PlanKr } from "./types";
 
-const VIEWS = ["outline", "list", "kanban"] as const;
+const VIEWS = ["outline", "list", "kanban", "timeline", "columns"] as const;
 type View = (typeof VIEWS)[number];
 
 export function PlanView({ plan, canEdit, canPublish }: { plan: PlanVM; canEdit: boolean; canPublish: boolean }) {
@@ -80,7 +81,7 @@ export function PlanView({ plan, canEdit, canPublish }: { plan: PlanVM; canEdit:
     if (table === "pillars") { const p = plan.pillars.find((x) => x.id === id)!; return { table, id, values: { name: p.name, description: p.description, ownerId: s(p.ownerId) } }; }
     if (table === "objectives") { const o = plan.objectives.find((x) => x.id === id)!; return { table, id, values: { name: o.name, ownerId: s(o.ownerId), pillarId: s(o.pillarId), due: s(o.due) } }; }
     if (table === "keyResults") { const k = plan.keyResults.find((x) => x.id === id)!; return { table, id, values: { name: k.name, ownerId: s(k.ownerId), baseline: s(k.baseline), current: s(k.current), target: s(k.target), unitLabel: k.unitLabel, status: k.status } }; }
-    const i = plan.initiatives.find((x) => x.id === id)!; return { table, id, values: { name: i.name, ownerId: s(i.ownerId), status: i.status, progress: s(i.progress) } };
+    const i = plan.initiatives.find((x) => x.id === id)!; return { table, id, values: { name: i.name, ownerId: s(i.ownerId), status: i.status, progress: s(i.progress), start: s(i.start), due: s(i.due), overrideReason: s(i.overrideReason) } };
   }
 
   // ---- Outline nodes: pillar → company objective (+ department objectives nested) → key results → initiatives
@@ -111,6 +112,7 @@ export function PlanView({ plan, canEdit, canPublish }: { plan: PlanVM; canEdit:
         <TypeChip type="initiative" label={t("plan.type.initiative")} />
         <span className="text-ink">{i.name}</span>
         <StatusPill status={tone} dot label={t(`iniStatus.${i.status}`)} />
+        {i.overrideReason && <span className="rounded bg-soft px-1.5 py-0.5 text-[12px] text-t2" title={i.overrideReason}>{t("plan.override")}</span>}
       </>, cells: [owner(i.ownerId), pct(i.progress, tone)], actions: actions("initiatives", i.id, i.name) });
     }
     for (const d of depts) objNode(d, o.id, depth + 1);
@@ -131,12 +133,27 @@ export function PlanView({ plan, canEdit, canPublish }: { plan: PlanVM; canEdit:
   }
 
   const objRows = plan.objectives.filter((o) => visible.has(o.id));
-  const count = view === "kanban" ? plan.keyResults.filter((k) => visible.has(k.objectiveId)).length : view === "list" ? objRows.length : nodes.length;
+  // ---- Timeline rows: pillar → objective → initiatives (bars from start to due).
+  const tlRows: TimelineRow[] = [];
+  for (const p of plan.pillars) {
+    const objs = plan.objectives.filter((o) => o.pillarId === p.id && visible.has(o.id));
+    if (!objs.length) continue;
+    tlRows.push({ id: p.id, depth: 0, group: true, label: <><TypeChip type="pillar" label={t("plan.type.pillar")} /><b className="truncate font-semibold">{p.name}</b></> });
+    for (const o of objs) {
+      tlRows.push({ id: o.id, depth: 1, label: <><TypeChip type="objective" label={t("plan.type.objective")} /><span className="truncate">{o.name}</span></>, due: o.due, status: P.obj[o.id]!.status });
+      for (const i of plan.initiatives.filter((i) => i.objectiveId === o.id)) {
+        const p2 = person(i.ownerId);
+        tlRows.push({ id: i.id, depth: 2, label: <><TypeChip type="initiative" label={t("plan.type.initiative")} /><span className="truncate">{i.name}</span></>, start: i.start, due: i.due, progress: i.progress, status: P.ini[i.id], note: `${i.progress} %${p2 ? ` · ${p2.name}` : ""}` });
+      }
+    }
+  }
+
+  const count = view === "kanban" ? plan.keyResults.filter((k) => visible.has(k.objectiveId)).length : view === "list" || view === "columns" ? objRows.length : view === "timeline" ? tlRows.length : nodes.length;
 
   return (
     <>
       <ContentBox boxKey="plan" title={t("plan.box")} sub={t(`plan.view.${view}`)}
-        actions={<><PlanBadge version={plan.version} canPublish={canPublish} /><ViewSwitch label={t("plan.views")} options={VIEWS.map((v) => ({ value: v, label: t(`plan.view.${v}`) }))} value={view} onChange={setView} /></>}
+        actions={<><PlanBadge version={plan.version} canPublish={canPublish} /><Select aria-label={t("plan.views")} className="w-[150px]" options={VIEWS.map((v) => ({ value: v, label: t(`plan.view.${v}`) }))} value={view} onChange={setView} /></>}
         bar={<FilterBar filterSetId="plan" placeholder={t("plan.search")} q={q} onQ={setQ}
           filters={[
             { key: "pillar", label: t("plan.f.pillar"), options: pillarOpts },
@@ -157,6 +174,19 @@ export function PlanView({ plan, canEdit, canPublish }: { plan: PlanVM; canEdit:
               { key: "progress", header: t("plan.col.progress"), sort: (o) => P.obj[o.id]!.progress, cell: (o) => pct(P.obj[o.id]!.progress, P.obj[o.id]!.status) },
               ...(canEdit ? [{ key: "x", header: "", width: "80px", cell: (o: PlanObjective) => <span className="flex">{actions("objectives", o.id, o.name)}</span> }] : []),
             ]} />
+        )}
+        {view === "timeline" && <Timeline label={t("plan.view.timeline")} rows={tlRows} />}
+        {view === "columns" && (
+          <KanbanBoard label={t("plan.view.columns")} cards={objRows.filter((o) => o.pillarId)} cardKey={(o) => o.id} column={(o) => o.pillarId ?? ""}
+            columns={plan.pillars.map((p) => ({ value: p.id, label: p.name }))}
+            renderCard={(o) => (
+              <div data-card={o.name} className="flex flex-col gap-1.5">
+                <TypeChip type="objective" label={t("plan.type.objective")} />
+                <b className="text-[14.5px] font-semibold">{o.name}{o.unitId && <span className="font-normal text-mut"> · {plan.units[o.unitId]}</span>}</b>
+                <ul className="m-0 list-none p-0 text-[13px] text-t2">{plan.keyResults.filter((k) => k.objectiveId === o.id).map((k) => <li key={k.id}>· {k.name}</li>)}</ul>
+                <span className="flex items-center justify-between text-[13px]">{owner(o.ownerId)}<StatusPill status={P.obj[o.id]!.status} dot label={`${P.obj[o.id]!.progress} %`} /></span>
+              </div>
+            )} />
         )}
         {view === "kanban" && (
           <KanbanBoard label={t("plan.box")} cards={plan.keyResults.filter((k) => visible.has(k.objectiveId))} cardKey={(k) => k.id} column={(k) => k.status}

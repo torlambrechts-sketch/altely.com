@@ -9,12 +9,12 @@
 ## Stack
 Next.js App Router, TypeScript strict, Tailwind with tokens from app/tokens.css, shadcn/ui wrapped in components/betelos, Vercel. Zod for every input. React Query for server data. Vitest for unit tests, Playwright for e2e.
 
-Database: **Turso (libSQL, EU region aws-eu-north-1)**, not Supabase (see docs/decisions.md). Drizzle ORM; schema in `db/schema/`, migrations in `db/migrations/` (drizzle-kit), product defaults and demo seed in `db/seed/`. Auth: email + password (scrypt hashes in `users`), sessions in `sessions` (only a hash of the token is stored; cookie `bt_session`), helpers in `lib/auth` and `lib/db/auth.ts`. Private orgs require a signed-in user who is a person in that org (`people.user_id`). The demo org (`orgs.is_demo`) is open to everyone; there the avatar menu switches demo person (cookie `bt_person`). Public pages: `/` (landing), `/sign-in`, `/sign-up`. SQLite has no row-level security, so tenant isolation and permissions live in code:
+Database: **Turso (libSQL, EU region aws-eu-north-1)**, not Supabase (see docs/decisions.md). Drizzle ORM; schema in `db/schema/`, migrations in `db/migrations/` (drizzle-kit), product defaults and demo seed in `db/seed/`. Auth: email + password (scrypt hashes in `users`), sessions in `sessions` (only a hash of the token is stored; cookie `bt_session`), helpers in `lib/auth` and `lib/db/auth.ts`. Private orgs require a signed-in user who is a person in that org (`people.user_id`). The demo org (`orgs.is_demo`) is open to everyone; there the avatar menu switches demo person (cookie `bt_person`). Public pages: `/` (landing), `/sign-in`, `/sign-up`, `/forgot-password`, `/reset-password/[token]`, `/verify-email/[token]`, `/invite/[token]`. Email goes through Brevo (`lib/email`, env `BREVO_API_KEY`, `EMAIL_FROM`, `APP_URL`); without a key, e2e writes mails to `EMAIL_OUTBOX`. `npm run email:test -- you@example.com` sends a test. SQLite has no row-level security, so tenant isolation and permissions live in code:
 - Every query goes through `lib/db` helpers that take a `Ctx` (org id + user) and always filter by `org_id`. Never query a table from a page or component.
 - Permission checks are pure functions in `lib/domain/permissions.ts`, called by server actions before every write.
 - Where the handover says "RLS", read "lib/db scoping + lib/domain/permissions".
 
-Env: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` (see .env.example). Local dev and e2e use a SQLite file (`file:./local.db`, `file:./e2e.db`). In cloud sessions the proxy injects the Turso token: use the https:// URL, `TURSO_AUTH_TOKEN=proxy-injected` and `NODE_USE_ENV_PROXY=1`.
+Env: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `UNDO_SECRET` (signs undo tokens) (see .env.example). Local dev and e2e use a SQLite file (`file:./local.db`, `file:./e2e.db`). In cloud sessions the proxy injects the Turso token: use the https:// URL, `TURSO_AUTH_TOKEN=proxy-injected` and `NODE_USE_ENV_PROXY=1`.
 
 This is an MVP / demo site: keep implementation and tests lean; get things running first.
 
@@ -35,7 +35,7 @@ This is an MVP / demo site: keep implementation and tests lean; get things runni
 - **Everything is component based, on one wireframe.** Every page is AppShell → PageHeader → optional OverviewBox → ContentBox(es) with FilterBar + ViewSwitch + DataTable/KanbanBoard. Never hand-build page layout or a one-off list; extend components/betelos instead.
 
 ## Working method
-- Build in the four waves in docs/handover.md section "Instructions for Claude Code". Do not start a wave until the previous wave's acceptance tests pass.
+- Build in the nine waves in docs/handover.md section "Instructions for Claude Code". Do not start a wave until the previous wave's acceptance tests pass.
 - One branch and pull request per feature. Start each PR description with a short plan naming the prototype functions you read.
 - Attach Playwright screenshots at 1440 x 1000 of every changed page.
 

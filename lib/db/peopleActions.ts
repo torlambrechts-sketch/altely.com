@@ -1,4 +1,6 @@
 "use server";
+import { signUndo } from "./undoToken";
+import { canEditTask } from "@/lib/domain/permissions";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
@@ -13,7 +15,7 @@ import { fill } from "@/lib/domain/format";
 import type { Result } from "./actions";
 
 const done = (ctx: Ctx, key: string, vars: Record<string, string | number>, undo: UndoOp[] = []): Result =>
-  ({ ok: true, message: fill(ctx.t[key] ?? key, vars), undo: undo.length ? JSON.stringify({ kind: "ops", ops: undo }) : undefined });
+  ({ ok: true, message: fill(ctx.t[key] ?? key, vars), undo: undo.length ? signUndo({ kind: "ops", ops: undo }) : undefined });
 const fail = (ctx: Ctx, key: string): Result => ({ ok: false, message: ctx.t[key] ?? key });
 const num = z.coerce.number();
 
@@ -91,6 +93,7 @@ export async function saveTask(slug: string, id: string | null, input: Partial<z
   if (id) {
     const [t] = await db.select().from(tasks).where(and(eq(tasks.orgId, ctx.org.id), eq(tasks.id, id)));
     if (!t) return fail(ctx, "err.invalid");
+    if (!canEditTask(ctx.actor, t)) return fail(ctx, "err.notAllowed");
     return done(ctx, "plan.toast.saved", { name: t.name }, await writeWithEvents.update(ctx, "tasks", id, v.data, { section: "tasks" }));
   }
   return done(ctx, "plan.toast.added", { name: (v.data as { name: string }).name }, (await writeWithEvents.insert(ctx, "tasks", v.data, { section: "tasks" })).undo);
@@ -99,5 +102,6 @@ export async function deleteTask(slug: string, id: string): Promise<Result> {
   const ctx = await getCtx(slug);
   const [t] = await db.select().from(tasks).where(and(eq(tasks.orgId, ctx.org.id), eq(tasks.id, id)));
   if (!t) return fail(ctx, "err.invalid");
+  if (!canEditTask(ctx.actor, t)) return fail(ctx, "err.notAllowed");
   return done(ctx, "plan.toast.deleted", { name: t.name }, await writeWithEvents.remove(ctx, "tasks", id, [], { section: "tasks" }));
 }

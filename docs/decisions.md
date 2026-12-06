@@ -4,10 +4,18 @@ One line per decision made during the build. Newest first.
 
 | Date | Decision | Why | Decided by |
 | --- | --- | --- | --- |
+| 2026-12-06 | Plan has 5 views (Outline, List, Kanban, Timeline, Columns), so its view switch is a dropdown; Columns reuses the shared board (one column per pillar); Timeline is one shared component | UI rule 3; reuse | Claude |
+| 2026-12-06 | Framework packs are product-level rows (`framework_packs`, from the prototype's FWS: Betelos, OKR, Balanced Scorecard, OGSM). Switching writes org-level `ui_strings` for level names; no data changes | Wave 5: level names change everywhere, nothing is deleted | Claude |
+| 2026-12-06 | Dependencies (`dependencies`: blocks / depends on, active / broken) seeded from the prototype's Risks map; an objective is blocked when one of its initiatives is | Prototype has no dependency table; drill-down needs one | Claude |
+| 2026-12-06 | Strategy builder = eight checks with suggestions and Fix links (lib/domain/map.ts) | Prototype vBuilder | Claude |
+| 2026-12-06 | Email through Brevo's transactional API (BREVO_API_KEY, EMAIL_FROM); sender for now tor.lambrechts@gmail.com | Tor's Brevo account; a Betelos domain sender can replace it later | Tor |
+| 2026-12-06 | One-time links (invite 7 days, reset 1 hour, verify 7 days) stored only as hashes in `auth_tokens`; a new link retires older ones | Same pattern as sessions | Claude |
+| 2026-12-06 | Email verification is sent at sign-up but does not block use yet | MVP; block unverified accounts later if needed | Claude |
+| 2026-12-06 | Rate limits: 10 failed sign-ins per email (50 per IP) per 15 min; 5 reset requests per email per hour. Forgot password always answers the same | Basic brute-force and enumeration protection | Claude |
+| 2026-12-06 | The demo organisation never sends emails (its people have example.com-style addresses) | Avoid bounces | Claude |
 | 2026-12-06 | Own email + password auth (scrypt, hashed session tokens in the database, httpOnly cookie) instead of an auth library | Small, no extra service, works on Turso; Microsoft SSO can be added later | Claude |
 | 2026-12-06 | Sign-up creates the account and a new organisation (admin role, a top unit, an empty company foundation, default roles) | Self-serve launch (handover §2) | Claude |
 | 2026-12-06 | The Northwind demo stays open without an account ("Try the demo"); private orgs redirect to sign-in and back | Demo site and real use side by side | Claude |
-| 2026-12-06 | Not yet: password reset, email verification, invites with login, rate limiting on sign-in | MVP scope; needed before real customers | Claude |
 | 2026-12-06 | The database client connects on first use, not at import | Vercel builds load route modules; an import-time check for the URL failed every build | Claude |
 | 2026-12-06 | Microsoft 365 calendar is not connected: Settings › Integrations shows its status, read from AZURE_CLIENT_ID/SECRET. Sign-in and calendar sync need an Azure app registration first | No Azure credentials yet (handover: wave 4, values left empty) | Claude (needs Tor) |
 | 2026-12-06 | Inbox is derived, not stored: approvals waiting for me, check-ins due, @mentions and open tasks — for me, or for people in units I lead | Single source of truth; nothing to keep in sync | Claude |
@@ -43,3 +51,35 @@ One line per decision made during the build. Newest first.
 | 2026-12-06 | Department objectives are ordinary objectives with unit_id and supports_id | Initiatives, goals, check-ins and Health work for departments without new components | Tor |
 | 2026-12-06 | The top unit picker switches the whole app (not a filter) | Leaders of a unit work in their own strategy | Tor |
 | 2026-12-06 | Department strategy = inherit + extend, draft → approved, guardrails only stricter | Departments own their part without strategy sprawl | Tor |
+
+## Wave 7: governance
+- **Where it lives:** Governance pages sit under Meetings as a "Governance" sidebar section (Board packs, Investor updates, Risk register, Board and committees, Report templates), as in the prototype (`renderBoard`). A nav section with its own `route` is its own top-tab group (`tabPages` in components/betelos/nav.ts), so the Meetings tab row doesn't overflow.
+- **Board of directors** is a `committees` row with `is_board = true`; its members are the directors (prototype `DIRECTORS`). Meeting series link to a committee via `meeting_templates.committee_id`; board meetings are meetings of a series linked to the board.
+- **Report templates** reuse the `templates` table (type `report`, category `board`/`report`, `body.sections`), so they also show in the Templates library. Section labels are ui_strings `bsec.<key>`; section keys are the fixed enum `PACK_SECTIONS`.
+- **Read tracking:** a director's read is recorded when they open the Director view of a sent pack (`markPackRead`). The author is not counted (prototype `packReads`).
+- **Investor updates:** the handover's acceptance test says "Published", the prototype says "Sent". We use status `published` with the label "Published".
+- **Risk bands:** high ≥ 15, medium ≥ 9, low below (prototype `rCol`). Re-scoring stores the old likelihood/impact as "previous" for the trend.
+- **Demo data:** added directors Ingrid D. (investor director) and Elin D. (independent director). The prototype calls the independent director "Erik S.", which clashes with Erik S. in SOC engineering, so the demo uses a different name.
+- **Permissions:** risks, board packs and investor updates: admins and unit leaders (`canEditGovernance`); committees: admins only.
+- Shared components extended rather than duplicated: `CardGrid` (now also used by the Templates library), `TextArea` in Field, `align: "center"` in DataTable, `disabled` on IconButton.
+
+## Wave 8: portfolio and settings
+- **Portfolio items are workspaces.** Workspaces gain type (programme/project), stage (proposed, approved, in delivery, closed), priority rank, parent programme and a link to the initiative they deliver. People's time on them is in `allocations` (person or unfilled role, % per month range). Each person has `people.project_capacity` (% of time for projects; prototype `PF_CAP`).
+- **Capacity fit** (`lib/domain/portfolio.ts`, prototype `pfFit`): workspaces are filled in priority order; the first workspace that pushes a person over their capacity in a month is flagged "Overbooks <person> <month>". Unfilled roles show "Needs <role>". Closed or completed work uses no capacity; proposed work counts unless left out (filter). The window is 12 months from the current month.
+- **Moving** a workspace one month earlier or later moves its dates and allocations (`shiftWorkspace`, with Undo). The prototype's what-if scenario mode is not built (MVP).
+- **Planner** is the Plan Columns view built in wave 5 and **Overview** is the Organization dashboard built in wave 4. Neither is duplicated as a new page. **Company templates draft → publish** was built in wave 4 (Templates library).
+- **Initiative project view** at `/strategy/initiatives/[id]`: objective, key result, delivering workspaces, tasks, linked risks and dependencies. **Workspace detail** at `/work/workspaces/[id]` with Overview, Tasks, Sprints and People tabs.
+- `workspaces.initiative_id` is a plain id, not a foreign key: discarding a plan draft deletes and re-inserts initiatives with the same ids, and the link must survive that.
+- **CSV import** (Settings › Users): columns name, email, title, role, unit (role and unit by name). Every row is validated (`lib/domain/csvImport.ts`); good rows are invited (same path as a single invite, so they get the invitation email), bad rows are listed by row number with the reason. Undo removes everyone the import created.
+- **Notifications** are per person (`user_prefs` key `notifications`): weekly digest, check-in and action reminders, and channels (email, Slack, Teams). The page shows a preview of this week's digest (`lib/domain/digest.ts`): priorities, check-ins due, scorecard misses. Admins see the whole organisation; others see their own items. Sending on a schedule and the Slack/Teams apps are not connected yet (needs the go-live work in wave 9).
+- **KPI data sources** (Settings › Integrations): `data_sources` rows (type, connection details, sync, status, error; never credentials) and `kpis.source.dataSource`. Reconnect clears the error; each KPI can be pointed at a source or back to manual entry. Live syncing is not built.
+- Shared component change: Timeline notes on late bars are placed before the bar so they stay inside the box.
+
+## Wave 9: public site and go-live
+- **Onboarding** (`/[org]/onboarding`, also under Settings › Get started): sign-up now lands here instead of Home. Steps: organisation name and framework; purpose and up to three ambitions; import the plan from a spreadsheet; invite leaders (role Strategy owner). Finish → Foundation › Pillars, which now also shows the key-result count per pillar.
+- **Spreadsheet import:** .xlsx files are read in the browser (`read-excel-file`); CSV files and cells pasted from Excel (tab-separated) are parsed by `lib/domain/csvImport.ts`. Columns by header name: Pillar, Objective, Key result, Baseline, (Current), Target, Unit; one row per key result. Existing pillars and objectives are matched by name; rows without a pillar go under "Imported". Bad rows are listed by row number. Everything goes through `writeWithEvents`, with one Undo.
+- **Plans and billing** (Tor: "Plans page only, no provider"): `plans` table (product data, seeded), the org's plan in `orgs.settings.plan`, seats in use = people who are not inactive. Choosing a plan takes effect at once, refused if the plan has fewer seats than people in use. No payments.
+- **Microsoft sign-in** skipped for now (Tor).
+- **Permissions audit:** `docs/permissions-audit.md`. Added `canEditTask`, and undo tokens are now signed (`UNDO_SECRET`).
+- **Monitoring:** `instrumentation.ts` logs server errors as JSON; `/api/health` checks the database. **Backups:** Turso point-in-time restore plus `npm run db:backup`. **Go-live:** `docs/go-live.md`.
+- Landing, sign-up, sign-in and password reset were built from the website designs earlier (PR #2) and are unchanged.

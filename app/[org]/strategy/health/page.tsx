@@ -4,6 +4,8 @@ import { pageInfo } from "@/lib/db/views";
 import { unitScope, contextBar } from "@/lib/db/scope";
 import { executionVM } from "@/lib/db/execution";
 import { fill } from "@/lib/domain/format";
+import { getPeople } from "@/lib/db/queries";
+import { canEditStrategy } from "@/lib/domain/permissions";
 
 export default async function Health({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ unit?: string }> }) {
   const { org } = await params;
@@ -29,7 +31,8 @@ export default async function Health({ params, searchParams }: { params: Promise
       </ContentBox>
       <HealthView d={{
         objectives: d.plan.objectives.map((o) => ({ id: o.id, name: o.name, unit: o.unitId ? d.plan.units[o.unitId] ?? "" : "", progress: P.obj[o.id]!.progress, status: P.obj[o.id]!.status })),
-        kpis: d.kpis, initiatives: inis,
+        kpis: d.kpis, initiatives: inis, focus: d.focus, checkIns: d.checkIns, quality: d.quality, decisions: d.decisions, canDecide: canEditStrategy(ctx.actor),
+        people: Object.fromEntries((await getPeople(ctx.org.id)).map((p) => [p.id, { name: p.name, initials: p.initials, color: p.color }])),
         warnings: [
           ...d.krs.filter((k) => k.status === "off_track" || k.status === "at_risk").map((k) => ({ id: k.id, type: "key_result" as const, name: k.name, parent: k.objective, status: k.status, statusLabelKey: `status.${k.status}` })),
           ...inis.filter((i) => i.status === "delayed").map((i) => ({ id: i.id, type: "initiative" as const, name: i.name, parent: i.objective, status: i.tone, statusLabelKey: `iniStatus.${i.status}` })),

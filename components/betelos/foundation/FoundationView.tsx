@@ -23,7 +23,7 @@ import type { Status, FoundationSection } from "@/lib/domain/enums";
 type Item = { id: string; section: FoundationSection; key: string; text: string; value: string; extra: Record<string, unknown> };
 export type FoundationVM = {
   title: string; purpose: string; vision: string; mission: string; items: Item[];
-  pillars: { id: string; name: string; description: string; ownerId: string | null; progress: number; status: Status; objectives: number }[];
+  pillars: { id: string; name: string; description: string; ownerId: string | null; progress: number; status: Status; objectives: number; keyResults: number }[];
   people: Record<string, { name: string; initials: string; color: string }>;
   history: HistoryItem[]; versions: VersionSnap[]; names: Record<string, string>; values: ValuesVM;
 };
@@ -104,6 +104,7 @@ export function FoundationView({ f, canEdit }: { f: FoundationVM; canEdit: boole
             { key: "name", header: t("fnd.col.name"), sort: (p) => p.name, cell: (p) => <span className="flex flex-col"><b className="font-semibold">{p.name}</b><span className="text-[13px] text-mut">{p.description}</span></span> },
             { key: "owner", header: t("plan.col.owner"), cell: (p) => { const o = p.ownerId ? f.people[p.ownerId] : null; return o ? <span className="flex items-center gap-2"><PersonAvatar initials={o.initials} color={o.color} size={22} />{o.name}</span> : "—"; } },
             { key: "objs", header: t("fnd.col.objectives"), align: "right", sort: (p) => p.objectives, cell: (p) => p.objectives },
+            { key: "krs", header: t("plan.col.krs"), align: "right", sort: (p) => p.keyResults, cell: (p) => <span data-krs={p.name}>{p.keyResults}</span> },
             { key: "progress", header: t("plan.col.progress"), sort: (p) => p.progress, cell: (p) => <span className="flex items-center gap-3"><ProgressBar value={p.progress} status={p.status} width={120} /><b className="text-navy">{p.progress} %</b></span> },
             ...(canEdit ? [{ key: "x", header: "", width: "80px", cell: (p: FoundationVM["pillars"][number]) => <span className="flex">
               <IconButton icon="pencil" label={`${t("common.edit")} ${p.name}`} onClick={() => setPillarEdit({ table: "pillars", id: p.id, values: { name: p.name, description: p.description, ownerId: p.ownerId ?? "" } })} />

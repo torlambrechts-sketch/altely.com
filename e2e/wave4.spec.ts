@@ -69,7 +69,7 @@ test.describe.serial("wave 4", () => {
     await page.getByRole("button", { name: "+ New template" }).click();
     await page.getByRole("dialog").getByLabel("Name").fill("Quarterly partner review");
     await page.getByRole("button", { name: "Save" }).click();
-    const card = page.locator("[data-template='Quarterly partner review']");
+    const card = page.locator("[data-card='Quarterly partner review']");
     await expect(card).toContainText("Draft");
     await card.getByRole("button", { name: "Publish" }).click();
     await expect(card).toContainText("Published");

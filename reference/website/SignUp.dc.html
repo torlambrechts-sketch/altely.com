@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Betelos – create your account</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F6F7FA}
+a{color:#0000A0}a:hover{color:#00005E}
+input:focus,select:focus,textarea:focus{outline:2px solid #0000A0;outline-offset:1px}
+</style>
+</helmet>
+<div style="font-family: 'Source Sans 3', system-ui, sans-serif; color: #14142B; min-height: 960px; display: flex; flex-wrap: wrap; background: #fff">
+
+<aside style="flex: 1 1 420px; background: #0000A0; color: #fff; padding: 40px 48px; display: flex; flex-direction: column; gap: 28px; box-sizing: border-box">
+<a href="Main.dc.html" style="display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff"><span style="width: 36px; height: 36px; border-radius: 8px; background: #fff; color: #0000A0; display: inline-flex; align-items: center; justify-content: center; font-weight: 900; font-size: 20px">B</span><b style="font-size: 21px">Betelos</b></a>
+<div style="margin-top: 40px">
+<h2 style="margin: 0; font-size: 36px; line-height: 1.12; font-weight: 800">Your strategy, running by Friday.</h2>
+<p style="margin: 14px 0 0; font-size: 18px; color: #DCE4FF">Create your company space, write your foundation, and invite the people who own the work.</p>
+</div>
+<ul style="margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; font-size: 16.5px">
+<li style="display: flex; gap: 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A9CBF2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 22px"><path d="M5 12l4 4 10-10"></path></svg>Start from a template or import your spreadsheet</li>
+<li style="display: flex; gap: 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A9CBF2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 22px"><path d="M5 12l4 4 10-10"></path></svg>Departments and teams get their own part of the strategy</li>
+<li style="display: flex; gap: 12px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#A9CBF2" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: 0 0 22px"><path d="M5 12l4 4 10-10"></path></svg>Your data is hosted in the EU</li>
+</ul>
+<p style="margin-top: auto; font-size: 14px; color: #A9CBF2">Already have an account? <a href="SignIn.dc.html" style="color: #fff; font-weight: 700">Sign in</a></p>
+</aside>
+
+<main style="flex: 999 1 560px; min-width: 0; padding: 40px 24px; display: flex; justify-content: center; box-sizing: border-box">
+<div style="width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 22px">
+
+<ol aria-label="Sign-up steps" style="margin: 0; padding: 0; list-style: none; display: flex; gap: 8px">
+<sc-for list="{{steps}}" as="s" hint-placeholder-count="3">
+<li style="flex: 1; display: flex; flex-direction: column; gap: 6px"><span style="height: 4px; border-radius: 2px; background: {{s.bar}}"></span><span style="font-size: 13px; font-weight: 700; color: {{s.ink}}">{{s.label}}</span></li>
+</sc-for>
+</ol>
+
+<sc-if value="{{isAccount}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<div><h1 style="margin: 0; font-size: 30px; font-weight: 800">Create your account</h1><p style="margin: 6px 0 0; color: #46465A">Free to start. No card needed.</p></div>
+<button type="button" style="height: 46px; border-radius: 8px; border: 1px solid #BFC3D1; background: #fff; font: inherit; font-size: 16px; font-weight: 700; color: #14142B; display: flex; align-items: center; justify-content: center; gap: 10px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#F25022" d="M2 2h9.5v9.5H2z"></path><path fill="#7FBA00" d="M12.5 2H22v9.5h-9.5z"></path><path fill="#00A4EF" d="M2 12.5h9.5V22H2z"></path><path fill="#FFB900" d="M12.5 12.5H22V22h-9.5z"></path></svg>Continue with Microsoft</button>
+<div style="display: flex; align-items: center; gap: 12px; font-size: 14px; color: #46465A"><span style="flex: 1; height: 1px; background: #E3E5EC"></span>or with your work email<span style="flex: 1; height: 1px; background: #E3E5EC"></span></div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">Full name<input type="text" autocomplete="name" placeholder="Kari Nordmann" style="height: 44px; border: 1px solid #BFC3D1; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 16px; font-weight: 400"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">Work email<input type="email" autocomplete="email" placeholder="kari@company.com" style="height: 44px; border: 1px solid #BFC3D1; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 16px; font-weight: 400"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">Password<input type="password" autocomplete="new-password" style="height: 44px; border: 1px solid #BFC3D1; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 16px; font-weight: 400"><span style="font-weight: 400; font-size: 13px; color: #46465A">At least 12 characters.</span></label>
+<label style="display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; color: #2E2E45"><input type="checkbox" style="width: 18px; height: 18px; margin: 2px 0 0; accent-color: #0000A0">I agree to the <a href="#terms">Terms</a> and the <a href="#privacy">Privacy policy</a>.</label>
+<button type="button" onClick="{{goCompany}}" style="height: 46px; border-radius: 8px; border: 0; background: #0000A0; color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer">Continue</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isCompany}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<div><h1 style="margin: 0; font-size: 30px; font-weight: 800">Tell us about your company</h1><p style="margin: 6px 0 0; color: #46465A">We use this to set up your space and suggest templates.</p></div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">Company name<input type="text" autocomplete="organization" placeholder="Lumio AS" style="height: 44px; border: 1px solid #BFC3D1; border-radius: 8px; padding: 0 12px; font: inherit; font-size: 16px; font-weight: 400"></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">Company size<select style="height: 44px; border: 1px solid #BFC3D1; border-radius: 8px; padding: 0 10px; font: inherit; font-size: 16px; font-weight: 400; background: #fff"><option>1–49 people</option><option>50–99 people</option><option selected>100–249 people</option><option>250–1,000 people</option><option>More than 1,000 people</option></select></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">Your role<select style="height: 44px; border: 1px solid #BFC3D1; border-radius: 8px; padding: 0 10px; font: inherit; font-size: 16px; font-weight: 400; background: #fff"><option>CEO or managing director</option><option>Strategy or operations lead</option><option>Department lead</option><option>Team lead</option><option>Other</option></select></label>
+<fieldset style="border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px"><legend style="font-weight: 600; font-size: 15px; margin-bottom: 6px">How do you plan today?</legend>
+<label style="display: flex; gap: 10px; align-items: center; border: 1px solid #BFC3D1; border-radius: 8px; padding: 10px 12px; font-size: 15.5px"><input type="radio" name="plan" checked style="accent-color: #0000A0">Slides and spreadsheets</label>
+<label style="display: flex; gap: 10px; align-items: center; border: 1px solid #BFC3D1; border-radius: 8px; padding: 10px 12px; font-size: 15.5px"><input type="radio" name="plan" style="accent-color: #0000A0">OKRs in another tool</label>
+<label style="display: flex; gap: 10px; align-items: center; border: 1px solid #BFC3D1; border-radius: 8px; padding: 10px 12px; font-size: 15.5px"><input type="radio" name="plan" style="accent-color: #0000A0">We are starting from scratch</label>
+</fieldset>
+<div style="display: flex; gap: 10px"><button type="button" onClick="{{goAccount}}" style="height: 46px; padding: 0 18px; border-radius: 8px; border: 1px solid #BFC3D1; background: #fff; color: #0000A0; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer">Back</button><button type="button" onClick="{{goInvite}}" style="flex: 1; height: 46px; border-radius: 8px; border: 0; background: #0000A0; color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer">Continue</button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isInvite}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<div><h1 style="margin: 0; font-size: 30px; font-weight: 800">Invite your leaders</h1><p style="margin: 6px 0 0; color: #46465A">Add the people who own departments and objectives. You can do this later too.</p></div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">Email addresses<textarea rows="4" placeholder="ola@company.com, marta@company.com" style="border: 1px solid #BFC3D1; border-radius: 8px; padding: 10px 12px; font: inherit; font-size: 16px; font-weight: 400; resize: vertical"></textarea><span style="font-weight: 400; font-size: 13px; color: #46465A">Separate with commas. They get an email with a link to join.</span></label>
+<label style="display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 15px">Start from<select style="height: 44px; border: 1px solid #BFC3D1; border-radius: 8px; padding: 0 10px; font: inherit; font-size: 16px; font-weight: 400; background: #fff"><option>An empty strategy</option><option>A template</option><option>Import from a spreadsheet</option></select></label>
+<div style="display: flex; gap: 10px"><button type="button" onClick="{{goCompany}}" style="height: 46px; padding: 0 18px; border-radius: 8px; border: 1px solid #BFC3D1; background: #fff; color: #0000A0; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer">Back</button><button type="button" onClick="{{goDone}}" style="flex: 1; height: 46px; border-radius: 8px; border: 0; background: #0000A0; color: #fff; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer">Send invites and open Betelos</button></div>
+<button type="button" onClick="{{goDone}}" style="border: 0; background: none; color: #0000A0; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; align-self: center">Skip for now</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isDone}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px; align-items: flex-start">
+<span style="width: 52px; height: 52px; border-radius: 12px; background: #E6F4EC; color: #15803D; display: inline-flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l4 4 10-10"></path></svg></span>
+<h1 style="margin: 0; font-size: 30px; font-weight: 800">Your space is ready</h1>
+<p style="margin: 0; color: #46465A">Next, write your foundation: purpose, vision and your first pillars. It takes about 20 minutes.</p>
+<a href="Main.dc.html" style="height: 46px; padding: 0 20px; border-radius: 8px; background: #0000A0; color: #fff; display: inline-flex; align-items: center; font-weight: 700; text-decoration: none">Write the foundation</a>
+</div>
+</sc-if>
+
+<p style="margin: 8px 0 0; font-size: 14px; color: #46465A; text-align: center">Already have an account? <a href="SignIn.dc.html" style="font-weight: 700">Sign in</a></p>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { step: 0 }; }
+  renderVals() {
+    const step = this.state.step;
+    const labels = ['Account', 'Company', 'Invite team'];
+    return {
+      steps: labels.map((label, i) => ({ label, bar: i <= step ? '#0000A0' : '#E3E5EC', ink: i <= step ? '#0000A0' : '#46465A' })),
+      isAccount: step === 0, isCompany: step === 1, isInvite: step === 2, isDone: step === 3,
+      goAccount: () => this.setState({ step: 0 }),
+      goCompany: () => this.setState({ step: 1 }),
+      goInvite: () => this.setState({ step: 2 }),
+      goDone: () => this.setState({ step: 3 })
+    };
+  }
+}
+</script>
+</body>
+</html>

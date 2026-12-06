@@ -2,10 +2,10 @@
 import { useState } from "react";
 import { Modal } from "../Modal";
 import { Button } from "../Button";
-import { Field, Select, TextInput, type Option } from "../Field";
+import { Field, Select, TextInput, TextArea, type Option } from "../Field";
 import { useWrite } from "../useWrite";
 import { useApp, useT } from "../Strings";
-import { invitePerson } from "@/lib/db/actions";
+import { invitePerson, importPeopleCsv, type ImportResult } from "@/lib/db/actions";
 
 export function InvitePersonButton({ units, roles, variant = "primary" }: { units: Option[]; roles: Option[]; variant?: "primary" | "outline" }) {
   const t = useT();
@@ -34,6 +34,45 @@ export function InvitePersonButton({ units, roles, variant = "primary" }: { unit
           <Field label={t("org.col.unit")}><Select options={units} value={v.unitId} onChange={(x) => setV({ ...v, unitId: x })} /></Field>
         </div>
         {err && <p role="alert" className="m-0 text-[14px] text-[var(--st-off-tx)]">{err}</p>}
+      </Modal>
+    </>
+  );
+}
+
+/** Settings › Users: invite people from a CSV file. Rows with errors are listed by line; the rest are invited. */
+export function ImportPeopleButton() {
+  const t = useT();
+  const { slug } = useApp();
+  const { run } = useWrite();
+  const [open, setOpen] = useState(false);
+  const [csv, setCsv] = useState("");
+  const [res, setRes] = useState<{ created: { line: number; name: string }[]; errors: { line: number; text: string }[] } | null>(null);
+  const go = async () => {
+    const r = await run(() => importPeopleCsv(slug, csv));
+    if (r.ok) setRes({ created: (r as ImportResult).created ?? [], errors: (r as ImportResult).errors ?? [] });
+  };
+  return (
+    <>
+      <Button onClick={() => { setCsv(""); setRes(null); setOpen(true); }}>{t("csv.button")}</Button>
+      <Modal open={open} onOpenChange={setOpen} title={t("csv.title")}
+        actions={res ? <Button variant="primary" onClick={() => setOpen(false)}>{t("common.close")}</Button> : <><Button onClick={() => setOpen(false)}>{t("common.cancel")}</Button><Button variant="primary" disabled={!csv.trim()} onClick={go}>{t("csv.import")}</Button></>}>
+        {!res ? (
+          <>
+            <p className="m-0">{t("csv.help")}</p>
+            <Field label={t("csv.file")}><input type="file" accept=".csv,text/csv" className="text-[14px]" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setCsv(await f.text()); }} /></Field>
+            <Field label={t("csv.paste")}><TextArea rows={6} value={csv} placeholder={t("csv.placeholder")} onChange={(e) => setCsv(e.target.value)} className="font-mono text-[13px]" /></Field>
+          </>
+        ) : (
+          <div className="flex flex-col gap-3" data-testid="csv-result">
+            <p className="m-0 font-semibold text-ink">{t("csv.result", { n: res.created.length, e: res.errors.length })}</p>
+            {res.created.length > 0 && <ul className="m-0 pl-5" aria-label={t("csv.created")}>{res.created.map((c) => <li key={c.line} data-created={c.name}>{c.name}</li>)}</ul>}
+            {res.errors.length > 0 && (
+              <ul className="m-0 flex list-none flex-col gap-1 p-0" aria-label={t("csv.errors")}>
+                {res.errors.map((e) => <li key={e.line} data-error-line={e.line} className="rounded-btn px-3 py-1.5" style={{ background: "var(--st-off-bg)", color: "var(--st-off-tx)" }}>{t("csv.line", { n: e.line })}: {e.text}</li>)}
+              </ul>
+            )}
+          </div>
+        )}
       </Modal>
     </>
   );

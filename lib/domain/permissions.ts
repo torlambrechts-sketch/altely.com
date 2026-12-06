@@ -9,3 +9,7 @@ export const canEditPlanItem = (a: Actor, item: { ownerId: string | null; unitId
   a.isAdmin || item.ownerId === a.personId || (!!item.unitId && a.leadOf.includes(item.unitId));
 /** Company plan structure (pillars, publish, discard) and the company foundation: admins. */
 export const canEditStrategy = (a: Actor) => a.isAdmin;
+/** Governance (risks, board packs, investor updates): admins and unit leaders. Committees: admins only. */
+export const canEditGovernance = (a: Actor) => a.isAdmin || a.leadOf.length > 0;
+/** Tasks: their owner, unit leaders and admins. */
+export const canEditTask = (a: Actor, task: { ownerId: string | null }) => a.isAdmin || a.leadOf.length > 0 || task.ownerId === a.personId;
