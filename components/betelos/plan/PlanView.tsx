@@ -20,6 +20,8 @@ import { useWrite } from "../useWrite";
 import { PlanBadge } from "./PlanBadge";
 import { PlanItemModal, type ItemTarget } from "./PlanItemModal";
 import { HeatmapView, type HeatRows } from "../heat/HeatMap";
+import { TaskModal } from "../work/TaskModal";
+import { KpiModal } from "../execution/KpiModal";
 import type { HeatmapVM } from "@/lib/db/heatmap";
 import { DeletePillarModal } from "./DeletePillarModal";
 import { deletePlanItem, updatePlanItem } from "@/lib/db/strategyActions";
@@ -43,6 +45,9 @@ export function PlanView({ plan, canEdit, canPublish, heat }: { plan: PlanVM; ca
   const [edit, setEdit] = useState<ItemTarget | null>(null);
   const [del, setDel] = useState<{ table: PlanTable; id: string; name: string } | null>(null);
   const [hq, setHq] = useState("");
+  const [openItem, setOpenItem] = useState<{ kind: "task" | "kpi"; id: string } | null>(null);
+  const openTask = heat && openItem?.kind === "task" ? heat.initiatives.flatMap((i) => i.tasks.map((x) => ({ ...x, context: i.name }))).find((x) => x.id === openItem.id) : undefined;
+  const openKpi = heat && openItem?.kind === "kpi" ? heat.kpis.find((k) => k.id === openItem.id) : undefined;
   const [hf, setHf] = useState<FilterValues>({ rows: "both" });
   const openUnit = (id: string) => { const q2 = new URLSearchParams(params); q2.set("unit", id); router.replace(`${path}?${q2}`); };
 
@@ -173,7 +178,7 @@ export function PlanView({ plan, canEdit, canPublish, heat }: { plan: PlanVM; ca
           values={f} onValues={setF} count={t("plan.items", { n: count })}
           action={canEdit ? <Button variant="primary" onClick={() => setEdit({ table: "objectives", values: { name: "", ownerId: "", pillarId: plan.pillars[0]?.id ?? "", due: "" } })}>{t("plan.newObjective")}</Button> : undefined} />}>
         {view === "heatmap" && heat && <HeatmapView vm={heat} rows={(hf.rows || "both") as HeatRows} objective={hf.objective ?? ""} pillar={hf.pillar ?? ""} q={hq} onUnit={openUnit}
-          onOpen={(kind, id) => { if (kind === "initiative") setEdit(target("initiatives", id)); }} />}
+          onOpen={(kind, id) => { if (kind === "initiative") setEdit(target("initiatives", id)); else setOpenItem({ kind, id }); }} />}
         {view === "outline" && <OutlineTree label={t("plan.box")} nodes={nodes} headers={[t("plan.col.item"), t("plan.col.owner"), t("plan.col.progress")]} />}
         {view === "list" && (
           <DataTable label={t("plan.box")} rows={objRows} rowKey={(o) => o.id}
@@ -214,6 +219,8 @@ export function PlanView({ plan, canEdit, canPublish, heat }: { plan: PlanVM; ca
             )} />
         )}
       </ContentBox>
+      {openTask && heat && <TaskModal task={openTask} people={heat.people} onClose={() => setOpenItem(null)} />}
+      {openKpi && heat && <KpiModal kpi={openKpi} people={heat.people} onClose={() => setOpenItem(null)} />}
       {edit && <PlanItemModal target={edit} onClose={() => setEdit(null)} people={peopleOpts} pillars={pillarOpts} />}
       {del?.table === "pillars" && (
         <DeletePillarModal pillar={del} onClose={() => setDel(null)} objectiveCount={plan.objectives.filter((o) => o.pillarId === del.id).length}

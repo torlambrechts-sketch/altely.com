@@ -67,3 +67,5 @@ export { NotificationsView } from "./settings/NotificationsView";
 export { DataSourcesView } from "./settings/DataSourcesView";
 export { OnboardingView, PlansView } from "./settings/OnboardingView";
 export { HeatmapView, HeatGrid, HeatCell, HealthCell } from "./heat/HeatMap";
+export { TaskModal } from "./work/TaskModal";
+export { KpiModal } from "./execution/KpiModal";
