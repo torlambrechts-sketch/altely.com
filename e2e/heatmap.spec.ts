@@ -119,6 +119,35 @@ test.describe("Plan › Heat map", () => {
     await expect(page.getByRole("list", { name: "Legend" })).toContainText("No part for this team");
   });
 
+  test("12 · clicking a cell opens the initiative, task or KPI", async ({ page }) => {
+    await open(page);
+    await iniCells(page, "Germany 90-day plan").nth(0).getByRole("button").click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await task(page, "Pricing review with finance").locator('[role="cell"] button').first().click();
+    await expect(page.getByRole("dialog", { name: "Pricing review with finance" })).toContainText("Germany 90-day plan");
+    await page.keyboard.press("Escape");
+    await page.getByLabel("Rows").selectOption({ label: "KPIs" });
+    await page.locator('[data-kind="item"][data-name="Mean time to detect"] [role="cell"]').nth(1).getByRole("button").click();
+    await expect(page.getByRole("dialog", { name: "Mean time to detect" })).toContainText("Samuel O.");
+  });
+
+  test("13 · marking a task done in its modal recounts the heat map without a reload", async ({ page }) => {
+    await open(page);
+    const opsCell = iniCells(page, "Career framework v1").nth(2).getByRole("button");
+    await expect(opsCell).toContainText("1 task");
+    await expect(opsCell).not.toHaveAttribute("data-status", "completed");
+    await page.evaluate(() => ((window as unknown as { __noReload: boolean }).__noReload = true));
+    await task(page, "Manager calibration session").locator('[role="cell"] button').first().click();
+    await page.getByRole("dialog").getByRole("button", { name: "Mark done" }).click();
+    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(task(page, "Manager calibration session").locator('[data-status="completed"]')).toContainText("Done");
+    await expect(opsCell).toHaveAttribute("data-status", "completed");
+    await expect(opsCell).toContainText("all done");
+    expect(await page.evaluate(() => (window as unknown as { __noReload?: boolean }).__noReload)).toBe(true);
+    await shot(page, "heatmap-after-done");
+  });
+
   test("14 · keyboard: Tab reaches the arrows and cells; Enter opens", async ({ page }) => {
     await open(page);
     const arrow = page.getByRole("button", { name: "Collapse Germany 90-day plan" });

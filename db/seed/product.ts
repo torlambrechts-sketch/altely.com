@@ -1347,6 +1347,10 @@ export const UI: Record<string, string> = {
   "heat.updated": "updated {date}",
   "heat.drives": "Drives: {name}",
   "heat.emptyKpi": "No KPIs match these filters.",
+  "task.markDone": "Mark done",
+  "kpi.frequency": "Frequency",
+  "kpi.drives": "Drives",
+  "kpi.updated": "Last update",
 };
 
 /** Plans offered (product data; no payment provider yet). */

@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ContentBox } from "../ContentBox";
 import { SectionTabs } from "../SectionTabs";
@@ -50,8 +50,11 @@ export function FoundationView({ f, canEdit }: { f: FoundationVM; canEdit: boole
   const router = useRouter();
   const path = usePathname();
   const params = useSearchParams();
-  const tab: Tab = (TABS as readonly string[]).includes(params.get("tab") ?? "") ? (params.get("tab") as Tab) : "overview";
-  const setTab = (v: string) => { const q = new URLSearchParams(params); q.set("tab", v); router.replace(`${path}?${q}`); };
+  const urlTab: Tab = (TABS as readonly string[]).includes(params.get("tab") ?? "") ? (params.get("tab") as Tab) : "overview";
+  // The tab switches at once; the URL follows (a click on Edit right after a tab change edits the new tab).
+  const [tab, setTabState] = useState<Tab>(urlTab);
+  useEffect(() => setTabState(urlTab), [urlTab]);
+  const setTab = (v: string) => { setTabState(v as Tab); const q = new URLSearchParams(params); q.set("tab", v); router.replace(`${path}?${q}`); };
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<Record<string, EditRow[]>>({});
   const [over, setOver] = useState({ title: f.title, vision: f.vision, purpose: f.purpose, mission: f.mission });

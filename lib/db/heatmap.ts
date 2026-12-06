@@ -34,7 +34,7 @@ export async function heatmapVM(ctx: Ctx, unitParam: string | undefined) {
       checkIn: ck ? { note: ck.note, next: ck.next } : null,
       cells: colPeople.map((P) => initiativeCell({ ownerId: i.ownerId, heat }, its, P)),
       tasks: its.map((t) => ({
-        id: t.id, name: t.name, ownerId: t.ownerId, heat: t.heat, due: t.due, done: t.status === "done",
+        id: t.id, name: t.name, ownerId: t.ownerId, heat: t.heat, due: t.due, done: t.status === "done", status: t.status,
         daysLate: t.heat === "late" && t.due ? daysLate(t.due, today) : 0,
         cells: colPeople.map((P) => taskCell({ ownerId: t.ownerId, heat: t.heat }, P)),
       })),
