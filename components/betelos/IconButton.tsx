@@ -1,7 +1,10 @@
+import Link from "next/link";
 import { Icon } from "./Icon";
 
 /** Small square icon action used in rows (edit, delete, add). */
-export function IconButton({ icon, label, onClick, danger = false, disabled = false }: { icon: string; label: string; onClick: () => void; danger?: boolean; disabled?: boolean }) {
+export function IconButton({ icon, label, onClick, href, danger = false, disabled = false, boxed = false }: { icon: string; label: string; onClick?: () => void; href?: string; danger?: boolean; disabled?: boolean; boxed?: boolean }) {
+  // With href it is a link (e.g. the edit pencil in a page heading); boxed adds the outline used in headings.
+  if (href) return <Link href={href} aria-label={label} title={label} className={`grid h-9 w-9 place-items-center rounded-btn text-navy hover:bg-soft ${boxed ? "border border-ibd bg-white" : ""}`}><Icon name={icon} size={16} /></Link>;
   return (
     <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled} className={`grid disabled:opacity-30 disabled:hover:bg-transparent h-8 w-8 place-items-center rounded-btn text-mut hover:bg-soft ${danger ? "hover:text-[var(--st-off-dot)]" : "hover:text-navy"}`}>
       <Icon name={icon} size={16} />

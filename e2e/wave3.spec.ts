@@ -102,9 +102,7 @@ test.describe.serial("wave 3", () => {
     await shot(page, "tree-sales");
   });
 
-  test("Plan under Sales & Marketing: title, context bar, nesting; initiatives count in Health", async ({ page }) => {
-    await page.goto(`/northwind/strategy/health?unit=${sm}`);
-    const before = Number(await page.getByTestId("overview-stats").getByText("Initiatives", { exact: true }).locator("xpath=preceding-sibling::div[1]").innerText());
+  test("Plan under Sales & Marketing: title, context bar, nesting; Health scoped to the unit", async ({ page }) => {
     await page.goto(`/northwind/strategy/plan?unit=${sm}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sales & Marketing · Plan 2026–2029");
     await expect(page.getByTestId("context-bar")).toContainText("Sales & Marketing");
@@ -121,22 +119,22 @@ test.describe.serial("wave 3", () => {
     await page.getByRole("button", { name: "Save" }).click();
     await expect(page.getByRole("status")).toContainText("MDR sales clinic added");
     await expect(page.locator("tr", { hasText: "MDR sales clinic" })).toBeVisible();
-    await page.goto(`/northwind/strategy/health?unit=${sm}`);
-    const after = Number(await page.getByTestId("overview-stats").getByText("Initiatives", { exact: true }).locator("xpath=preceding-sibling::div[1]").innerText());
-    expect(after).toBe(before + 1);
-    await page.getByRole("tablist", { name: "Health view" }).getByRole("tab", { name: "Initiatives", exact: true }).click();
-    await expect(page.locator("tr", { hasText: "MDR sales clinic" })).toBeVisible();
+    await page.goto(`/northwind/strategy/health?unit=${sm}`, { waitUntil: "networkidle" });
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Sales & Marketing/);
+    await expect(page.getByTestId("health-warnings")).toBeVisible();
     await shot(page, "health-sales");
   });
 
-  test("check in a key result", async ({ page }) => {
-    await page.goto("/northwind/strategy/check-ins");
+  test("check in an objective: its key result value is updated", async ({ page }) => {
+    await page.goto("/northwind/strategy/check-ins", { waitUntil: "networkidle" });
     await shot(page, "check-ins");
-    await page.getByRole("button", { name: "Check in German revenue" }).click();
-    await page.getByLabel("Current").fill("3.2");
-    await page.getByLabel("What changed").fill("Two new logos in Hamburg");
-    await page.getByRole("button", { name: "Save" }).click();
-    await expect(page.getByRole("status")).toContainText("German revenue checked in");
-    await expect(page.locator("tr", { hasText: "German revenue" })).toContainText("3.2 €m");
+    await page.getByRole("button", { name: /^(Check in|Update) Grow managed-services revenue in DACH$/ }).click();
+    const form = page.getByTestId("ck-form");
+    await form.getByLabel("New value for German revenue").fill("3.2");
+    await form.getByLabel("What changed").fill("Two new logos in Hamburg");
+    await form.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByRole("status")).toContainText("Checked in “Grow managed-services revenue in DACH”");
+    await page.goto("/northwind/strategy/plan", { waitUntil: "networkidle" });
+    await expect(page.locator("tr", { hasText: "German revenue" }).first()).toContainText("3.2");
   });
 });

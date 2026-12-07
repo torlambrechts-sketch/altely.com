@@ -20,3 +20,4 @@ All data in Betelos is database driven: people, units, navigation (`nav_items`) 
 | Home dashboard link targets (my-work, strategy/plan, meetings/actions …) | `components/betelos/home/MyDashboard.tsx` (`go`) | Routes are app structure, like links in other components | Read targets from `nav_items` keys |
 | "Written back from meetings" list is always empty | `lib/db/homeDash.ts` (`writtenBack`) | Actions do not yet record the task they created | Add `actions.task_id` and list those tasks |
 | "Ask Betelos" button is an inactive placeholder | `components/betelos/AppShell.tsx` | Feature not built; shown for parity with the prototype | Build the assistant and wire the button |
+| Health priority limits default (5 company priorities, 3 objectives per team) | `lib/domain/health.ts` (`DEFAULT_LIMITS`) | Product default used when `orgs.settings.limits` is not set | Add limits to the org settings page |

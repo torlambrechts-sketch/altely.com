@@ -24,6 +24,7 @@ export function locate(nav: NavItem[], path: string, query: URLSearchParams) {
   let best: { module: NavItem; item: NavItem; score: number } | null = null;
   for (const m of nav) {
     for (const item of flatten([m])) {
+      if (item.kind === "list" || item.kind === "card") continue; // sidebar widgets, not pages
       const s = matchScore(item.route, path, query);
       if (s && (!best || s > best.score || (s === best.score && item.kind !== "module" && best.item.kind !== "tab" && !(item.kind === "link" && best.item.kind === "page")))) best = { module: m, item, score: s };
     }

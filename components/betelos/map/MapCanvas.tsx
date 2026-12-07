@@ -111,15 +111,21 @@ export function MapCanvas({ mapKey, width, height, label, onExpandAll, onCollaps
 }
 
 /** The shared map card: optional score badge, name, unit/type line, chips, owner and people, optional progress and status (prototype mCard / vMPlans card). */
-export function MapNode({ x, y, w, h, status, title, sub, kicker, score, chips, ownerId, people, progress, onOpen, onToggle, open, toggleLabel, dim, highlight, label }: {
+export function MapNode({ x, y, w, h, status, title, sub, kicker, score, chips, ownerId, people, progress, onOpen, onToggle, open, toggleLabel, dim, highlight, label, body, onDropKind, dropHint }: {
   x: number; y: number; w: number; h?: number; status: Status; title: string; sub?: string; kicker?: string; score?: number | null; chips?: { text: string; tone?: Status }[];
   ownerId?: string | null; people?: { id: string; name: string; initials: string; color: string }[]; progress?: number; onOpen?: () => void; onToggle?: () => void; open?: boolean; toggleLabel?: string; dim?: boolean; highlight?: boolean; label: string;
+  /** Extra content inside the card (e.g. key results with mini bars). */
+  body?: React.ReactNode;
+  /** Drop target for "drag to add" chips: called with the dragged kind. */
+  onDropKind?: (kind: string) => void; dropHint?: string;
 }) {
   const k = tk(status);
   const owner = people?.find((p) => p.id === ownerId);
   const others = (people ?? []).filter((p) => p.id !== ownerId);
   return (
-    <div data-map-node={title} className={cn("absolute", dim && "opacity-40")} style={{ left: x, top: y, width: w, height: h }}>
+    <div data-map-node={title} className={cn("absolute", dim && "opacity-40")} style={{ left: x, top: y, width: w, height: h }} title={dropHint}
+      onDragOver={onDropKind ? (e) => { if (e.dataTransfer.types.includes("text/x-betelos-kind")) e.preventDefault(); } : undefined}
+      onDrop={onDropKind ? (e) => { const k = e.dataTransfer.getData("text/x-betelos-kind"); if (k) { e.preventDefault(); onDropKind(k); } } : undefined}>
       <button type="button" onClick={onOpen}
         className={cn("flex h-full w-full flex-col gap-2 rounded-box border border-bd border-l-4 bg-white px-3.5 py-3 text-left shadow-box hover:shadow-pop outline-none focus-visible:ring-2 focus-visible:ring-navy", highlight && "ring-2 ring-navy")}
         style={{ borderLeftColor: `var(--st-${k}-dot)` }}>
@@ -133,6 +139,7 @@ export function MapNode({ x, y, w, h, status, title, sub, kicker, score, chips, 
         </span>
         {chips && chips.length > 0 && <span className="flex flex-wrap gap-1.5">{chips.map((c) => <span key={c.text} className="rounded-md px-2 py-0.5 text-[11.5px] font-semibold" style={c.tone ? { background: `var(--st-${tk(c.tone)}-bg)`, color: `var(--st-${tk(c.tone)}-tx)` } : { background: "var(--soft)", color: "var(--t2)" }}>{c.text}</span>)}</span>}
         <span className="sr-only">{label}</span>
+        {body}
         {progress !== undefined && <ProgressBar value={progress} status={status} width={w - 40} label={title} />}
         {(owner || others.length > 0) && (
           <span className="mt-auto flex items-center justify-between gap-2 text-[13px] text-ink">

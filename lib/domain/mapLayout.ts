@@ -17,9 +17,10 @@ export type TreeNode = { id: string; parentId: string | null };
  */
 export function layoutTree<N extends TreeNode>(nodes: N[], open: (id: string) => boolean, size: { w: number; h: number; gx: number; gy: number; pad?: number }) {
   const pad = size.pad ?? 20;
-  const root = nodes.find((n) => !n.parentId || !nodes.some((m) => m.id === n.parentId));
+  // Several roots (e.g. the pillars of a plan) are laid out one under the other.
+  const roots = nodes.filter((n) => !n.parentId || !nodes.some((m) => m.id === n.parentId));
   const pos: Record<string, { x: number; y: number; depth: number }> = {};
-  if (!root) return { pos, width: 0, height: 0 };
+  if (!roots.length) return { pos, width: 0, height: 0 };
   let row = 0;
   const lay = (n: N, depth: number): number => {
     const kids = open(n.id) ? nodes.filter((m) => m.parentId === n.id) : [];
@@ -29,7 +30,7 @@ export function layoutTree<N extends TreeNode>(nodes: N[], open: (id: string) =>
     pos[n.id] = { x: pad + depth * (size.w + size.gx), y, depth };
     return y;
   };
-  lay(root, 0);
+  for (const r of roots) lay(r, 0);
   const ps = Object.values(pos);
   return { pos, width: Math.max(...ps.map((p) => p.x)) + size.w + pad * 2, height: Math.max(...ps.map((p) => p.y)) + size.h + pad * 2 };
 }

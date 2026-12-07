@@ -28,7 +28,7 @@ export const foundations = sqliteTable("foundations", {
   approvedAt: integer("approved_at", { mode: "timestamp_ms" }),
 });
 
-export type ItemExtra = { time?: string; budget?: string; focus?: string; now?: boolean; base?: number; current?: number; target?: number; baseLabel?: string; currentLabel?: string; targetLabel?: string };
+export type ItemExtra = { time?: string; budget?: string; focus?: string; now?: boolean; base?: number; current?: number; target?: number; baseLabel?: string; currentLabel?: string; targetLabel?: string } & import("@/lib/domain/foundationStatus").ItemLinks;
 
 /** Rows for every list in a foundation (where to play, how we win, horizons, values, guardrails, ambition, our part). */
 export const foundationItems = sqliteTable("foundation_items", {
@@ -86,7 +86,38 @@ export const keyResults = sqliteTable("key_results", {
   checkedIn: integer("checked_in", { mode: "boolean" }).notNull().default(false),
   history: text("history", { mode: "json" }).$type<number[]>().notNull().default([]),
   sort: integer("sort").notNull().default(0),
+  /** Lead (a driver you can act on now) or lag (the outcome); a lag result can name the lead measure that drives it (key result or KPI id). */
+  kind: text("kind", { enum: ["lead", "lag"] }),
+  leadId: text("lead_id"),
 }, (t) => [index("kr_objective").on(t.objectiveId)]);
+
+/** Strategy pulse (Health › Priority recall): a short survey run, e.g. once a quarter. */
+export const pulseRuns = sqliteTable("pulse_runs", {
+  ...base(),
+  label: text("label").notNull(),
+  at: text("at").notNull(),
+});
+/** One person's answers: the priorities they recall (free text), 1–5 ratings, and leaders' ranking of the pillars. */
+export const pulseResponses = sqliteTable("pulse_responses", {
+  ...base(),
+  runId: text("run_id").notNull().references(() => pulseRuns.id, { onDelete: "cascade" }),
+  personId: text("person_id").notNull().references(() => people.id, { onDelete: "cascade" }),
+  recall: text("recall", { mode: "json" }).$type<string[]>().notNull().default([]),
+  ratings: text("ratings", { mode: "json" }).$type<Record<string, number>>().notNull().default({}),
+  rank: text("rank", { mode: "json" }).$type<Record<string, number> | null>(),
+});
+
+/** Retrospective on a finished initiative or a quarter (Health › Learning loop): planned, what happened, why, what we change. */
+export const retrospectives = sqliteTable("retrospectives", {
+  ...base(),
+  targetType: text("target_type").notNull(),
+  targetId: text("target_id").notNull(),
+  authorId: text("author_id").references(() => people.id, { onDelete: "set null" }),
+  planned: text("planned").notNull().default(""),
+  happened: text("happened").notNull().default(""),
+  why: text("why").notNull().default(""),
+  change: text("change").notNull().default(""),
+});
 
 export const initiatives = sqliteTable("initiatives", {
   ...base(),
@@ -138,6 +169,8 @@ export const checkIns = sqliteTable("check_ins", {
   note: text("note").notNull().default(""),
   next: text("next").notNull().default(""),
   week: text("week").notNull(),
+  /** Status before this check-in (for "what changed since last week"). */
+  prevStatus: text("prev_status", { enum: STATUSES }),
 }, (t) => [index("ck_target").on(t.targetType, t.targetId)]);
 
 export const kpis = sqliteTable("kpis", {

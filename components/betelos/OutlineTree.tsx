@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import * as Popover from "@radix-ui/react-popover";
 import { Icon } from "./Icon";
 import { useT } from "./Strings";
 import { useItemProps } from "./drawer/useItem";
@@ -7,7 +8,9 @@ import { useItemProps } from "./drawer/useItem";
 export type OutlineNode = { id: string; parentId: string | null; depth: number; label: React.ReactNode; cells: React.ReactNode[]; actions?: React.ReactNode; itemKey?: string };
 
 /** Foldable tree table (Plan outline). Nodes come in display order with their depth. */
-export function OutlineTree({ nodes, headers, label }: { nodes: OutlineNode[]; headers: string[]; label: string }) {
+export function OutlineTree({ nodes, headers, label, branches }: { nodes: OutlineNode[]; headers: string[]; label: string;
+  /** "Branches" menu above the tree: expand all, or collapse to the top level (prototype expand / collapse). */
+  branches?: { label: string; expand: string; collapse: string } }) {
   const t = useT();
   const item = useItemProps();
   const [folded, setFolded] = useState<Set<string>>(new Set());
@@ -15,7 +18,21 @@ export function OutlineTree({ nodes, headers, label }: { nodes: OutlineNode[]; h
   const hidden = new Set<string>();
   for (const n of nodes) if (n.parentId && (folded.has(n.parentId) || hidden.has(n.parentId))) hidden.add(n.id);
   const toggle = (id: string) => setFolded((f) => { const x = new Set(f); if (x.has(id)) x.delete(id); else x.add(id); return x; });
+  const top = nodes.filter((n) => n.depth === 0 && hasKids.has(n.id)).map((n) => n.id);
+  const menuItem = "block w-full rounded-btn px-3 py-2 text-left text-[14.5px] hover:bg-soft";
   return (
+    <>
+    {branches && (
+      <div className="py-2">
+        <Popover.Root>
+          <Popover.Trigger className="flex h-9 items-center gap-1.5 rounded-btn border border-navy bg-white px-3 text-[14px] font-semibold text-navy hover:bg-sel">{branches.label}<Icon name="chevron-down" size={15} /></Popover.Trigger>
+          <Popover.Portal><Popover.Content align="start" sideOffset={4} className="z-50 min-w-[200px] rounded-btn border border-bd bg-white p-1 shadow-pop">
+            <Popover.Close asChild><button type="button" className={menuItem} onClick={() => setFolded(new Set())}>{branches.expand}</button></Popover.Close>
+            <Popover.Close asChild><button type="button" className={menuItem} onClick={() => setFolded(new Set(top))}>{branches.collapse}</button></Popover.Close>
+          </Popover.Content></Popover.Portal>
+        </Popover.Root>
+      </div>
+    )}
     <table className="w-full border-collapse text-[14.5px]" aria-label={label}>
       <thead>
         <tr>{headers.map((h, i) => <th key={i} className={`border-b border-bd px-2.5 py-3 text-left text-[13.5px] font-semibold text-mut ${i === 0 ? "pl-11" : ""}`}>{h}</th>)}</tr>
@@ -39,5 +56,6 @@ export function OutlineTree({ nodes, headers, label }: { nodes: OutlineNode[]; h
         ))}
       </tbody>
     </table>
+    </>
   );
 }

@@ -1,6 +1,6 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { db, client } from "../client";
-import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, planVersions, checkIns, kpis, goals, comments, shoutouts, templates, workspaces, sprints, tasks, decisions, dependencies, frameworkPacks, meetingTemplates, meetings, actions, issues, risks, committees, boardPacks, investorUpdates, allocations, dataSources, plans, planSnapshots, events } from "../schema";
+import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, planVersions, checkIns, kpis, goals, comments, shoutouts, templates, workspaces, sprints, tasks, decisions, dependencies, frameworkPacks, meetingTemplates, meetings, actions, issues, risks, committees, boardPacks, investorUpdates, allocations, dataSources, plans, planSnapshots, events, pulseRuns, pulseResponses } from "../schema";
 import packs from "./frameworks.json" with { type: "json" };
 import { takePlanSnapshot } from "../snapshot";
 import strategy from "./demo-strategy.json" with { type: "json" };
@@ -152,11 +152,46 @@ async function seedStrategy(orgId: string, person: Record<string, string>, unit:
     const [type, key] = c.target.split(":");
     const targetId = type === "obj" ? obj[key!] : iniIds[key!];
     if (!targetId) continue;
-    await db.insert(checkIns).values({ orgId, targetType: type === "obj" ? "objective" : "initiative", targetId, authorId: P(c.by), status: c.status as never, confidence: c.confidence ?? null, note: c.note, next: c.next, week: c.at, createdAt: new Date(c.at) });
+    await db.insert(checkIns).values({ orgId, targetType: type === "obj" ? "objective" : "initiative", targetId, authorId: P(c.by), status: c.status as never, prevStatus: ("prev" in c ? c.prev : null) as never, confidence: c.confidence ?? null, note: c.note, next: c.next, week: c.at, createdAt: new Date(`${c.at}T09:00:00Z`) });
+    // A slipped due date is logged like any edit (events: field due, before → after).
+    if ("slip" in c && c.slip) await db.insert(events).values({ orgId, entityType: "initiative", entityId: targetId, actorId: P(c.by), kind: "edited", field: "due", before: c.slip[0], after: c.slip[1], createdAt: new Date(`${c.at}T09:05:00Z`) });
   }
 
   // Wave 4: goals, work, comments, templates, shout-outs
   const krIds = Object.fromEntries((await db.select({ id: keyResults.id, sort: keyResults.sort }).from(keyResults).where(eq(keyResults.orgId, orgId))).map((r) => [strategy.keyResults[r.sort]?.key, r.id]));
+  // Lead or lag on the first four key results (prototype seedHealth).
+  for (const [i, k] of ["k1", "k2", "k3", "k4"].entries()) if (krIds[k]) await db.update(keyResults).set({ kind: i % 2 ? "lead" : "lag" }).where(eq(keyResults.id, krIds[k]!));
+  // Strategy pulse Q4 2026 (prototype seedPulse): everyone but the board answers; leaders recall more pillars and rank them.
+  {
+    const [run] = await db.insert(pulseRuns).values({ orgId, label: "Q4 2026", at: "2026-11-20" }).returning();
+    const names = strategy.pillars.map((p) => p.name);
+    const pick = (i: number, n: number) => [...names.slice(i % names.length), ...names].slice(0, n);
+    const vague = ["Grow revenue", "Be more customer focused", "Cost control", "Hire more people", "Improve quality", "AI"];
+    const leads = ["TL", "MO", "LV", "JH", "SO", "IL", "PW"];
+    const r = (v: number) => Math.max(1, Math.min(5, v));
+    for (const [i, [key]] of DEMO_PEOPLE.filter(([k]) => !["BR", "ID", "ED"].includes(k)).entries()) {
+      const lead = leads.includes(key);
+      const n = lead ? (i % 3 === 0 ? 2 : 3) : i % 3 === 0 ? 3 : i % 2 ? 2 : 1;
+      const recall = [...pick(i, n).map((x) => x.split(" ").slice(0, 3).join(" ")), ...vague.slice(i % 3, i % 3 + Math.max(0, 3 - n))];
+      const ratings = { los1: r(lead ? 4 : 3 + (i % 2)), los2: r(lead ? 4 : 2 + (i % 3)), rel: r(2 + (i % 3)), mgr: r(lead ? 4 : 2 + (i % 2)), ps1: r(3 + (i % 2)), ps2: r(2 + (i % 3)) };
+      const rank = lead ? Object.fromEntries(strategy.pillars.map((p, j) => [pil[p.key]!, ((j + (i % 3 === 1 ? 1 : 0)) % strategy.pillars.length) + 1])) : null;
+      await db.insert(pulseResponses).values({ orgId, runId: run!.id, personId: P(key)!, recall, ratings, rank });
+    }
+  }
+  // Foundation choices linked to the key results that prove them (prototype FT_WTP, FT_HTW, FT_GR).
+  for (const it of strategy.items) {
+    if (!("links" in it) || !it.links) continue;
+    const { krKeys, ...rest } = it.links as { krKeys?: string[] } & Record<string, unknown>;
+    const [row] = await db.select().from(foundationItems).where(and(eq(foundationItems.foundationId, fnd!.id), eq(foundationItems.section, it.section as never), eq(foundationItems.key, it.key)));
+    if (row) await db.update(foundationItems).set({ extra: { ...(row.extra as object), ...rest, krIds: (krKeys ?? []).map((k) => krIds[k]).filter(Boolean) } as never }).where(eq(foundationItems.id, row.id));
+  }
+  // Key-result check-ins from the prototype feed: the earlier value a week before, then the new one.
+  for (const c of strategy.krFeed) {
+    const targetId = krIds[c.kr]; if (!targetId) continue;
+    const at = new Date(`${c.at}T09:00:00Z`);
+    await db.insert(checkIns).values({ orgId, targetType: "key_result", targetId, authorId: P(c.by), status: c.status as never, value: c.from, note: "", next: "", week: new Date(at.getTime() - 7 * 86_400_000).toISOString().slice(0, 10), createdAt: new Date(at.getTime() - 7 * 86_400_000) });
+    await db.insert(checkIns).values({ orgId, targetType: "key_result", targetId, authorId: P(c.by), status: c.status as never, value: c.to, note: c.note, next: "", week: c.at, createdAt: at });
+  }
   for (const g of strategy.goals) {
     await db.insert(goals).values({ orgId, personId: P(g.person)!, name: g.name, kind: g.kind.toLowerCase() as never, keyResultId: g.kr ? krIds[g.kr] ?? null : null, due: g.due ?? null, metric: g.metric });
   }

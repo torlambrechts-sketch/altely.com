@@ -121,6 +121,8 @@ export const decisions = sqliteTable("decisions", {
   linkId: text("link_id"),
   votes: text("votes", { mode: "json" }).$type<Record<string, "for" | "against" | "abstain">>().notNull().default({}),
   meetingId: text("meeting_id"),
+  /** Decide-by date. */
+  due: text("due"),
 });
 
 /** Dependencies between plan items: `from` blocks / depends on `to`. Broken = the dependency is late or failing. */
@@ -200,4 +202,6 @@ export const issues = sqliteTable("issues", {
   solvedAt: integer("solved_at", { mode: "timestamp_ms" }),
   solution: text("solution").notNull().default(""),
   templateId: text("template_id"),
+  /** Where it was raised from (e.g. a Health early warning key), so the warning shows "On the issues list". */
+  sourceKey: text("source_key"),
 });

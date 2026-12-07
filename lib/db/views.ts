@@ -1,6 +1,6 @@
 import "server-only";
 import { getCtx, type Ctx } from "./context";
-import { homeBadges } from "./homeDash";
+import { homeBadges, sidebarWidgets } from "./homeDash";
 import { getUnits, getPeople, getRoles, getMembers, getNav, getBadges, getPrefs } from "./queries";
 import { inboxUnread } from "./inbox";
 import { treeOrder, descendantIds, unitTypesForView, type HomeView } from "@/lib/domain/units";
@@ -9,10 +9,10 @@ import { locate, flatten, type NavItem } from "@/components/betelos/nav";
 /** Everything the shell needs (all from the database). */
 export async function shellData(slug: string) {
   const ctx = await getCtx(slug);
-  const [nav, base, units, people, prefs, inbox] = await Promise.all([getNav(ctx.org.id), getBadges(ctx), getUnits(ctx.org.id), getPeople(ctx.org.id), getPrefs(ctx), inboxUnread(ctx)]);
+  const [nav, base, units, people, prefs, inbox, widgets] = await Promise.all([getNav(ctx.org.id), getBadges(ctx), getUnits(ctx.org.id), getPeople(ctx.org.id), getPrefs(ctx), inboxUnread(ctx), sidebarWidgets(ctx)]);
   const badges = { ...base, inbox, ...(await homeBadges(ctx)) };
   const person = (p: { id: string; name: string; initials: string; color: string; title: string }) => ({ id: p.id, name: p.name, initials: p.initials, color: p.color, title: p.title });
-  return { ctx, nav, badges, prefs, units: units.map((u) => ({ id: u.id, name: u.name, type: u.type, parentId: u.parentId, sort: u.sort, memberCount: u.memberCount })), me: person(ctx.me), people: people.map(person) };
+  return { ctx, nav, badges, prefs, widgets, units: units.map((u) => ({ id: u.id, name: u.name, type: u.type, parentId: u.parentId, sort: u.sort, memberCount: u.memberCount })), me: person(ctx.me), people: people.map(person) };
 }
 
 /** The nav row for a route (page title, kicker, help). */

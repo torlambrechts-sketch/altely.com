@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 // One overview everywhere: the navy box sits right under the heading; hide/show (and double size where there is more) are in the heading.
 const PAGES: [string, boolean][] = [
   ["home", true], ["home?tab=team", true], ["home?tab=department", true], ["home?tab=organization", true], ["inbox", false],
-  ["strategy/foundation", false], ["strategy/tree", false], ["strategy/plan", true], ["strategy/check-ins", false], ["strategy/health", false], ["strategy/builder", false],
+  ["strategy/foundation", true], ["strategy/tree", false], ["strategy/plan", true], ["strategy/check-ins", true], ["strategy/health", true], ["strategy/builder", false],
 ];
 
 test.describe.serial("overview boxes are the same on every page", () => {

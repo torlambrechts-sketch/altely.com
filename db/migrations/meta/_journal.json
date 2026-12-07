@@ -92,6 +92,20 @@
       "when": 1796622457747,
       "tag": "0012_cool_black_cat",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "6",
+      "when": 1796668366490,
+      "tag": "0013_equal_nomad",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1796671020781,
+      "tag": "0014_steep_korvac",
+      "breakpoints": true
     }
   ]
 }
