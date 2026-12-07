@@ -141,3 +141,11 @@ One line per decision made during the build. Newest first.
 - Nav badges: a nav badge key starting with "!" is an alert (red count on the rail icon and tab, "n new" in the sidebar). Home › Inbox uses `!inbox`: mentions, replies, assignments and votes, as the prototype's badge.
 - `FeedList` is the shared grouped feed (groups with counts, rows rendered by the caller).
 - **Reduced motion:** with `prefers-reduced-motion: reduce`, transitions and animations are off (app/globals.css). e2e runs with reduced motion, so accessibility scans never read a colour halfway through a transition (an intermittent failure on the board pack page). All accessibility helpers in e2e now name the failing elements.
+
+## Page 2 · Goals (docs/parity/goals.md)
+- Goal status now follows the prototype (`gSt`, lib/domain/goals.ts): ≥ 70 %, or ≥ 30 % with over 45 days left → on track; ≥ 40 % or over 45 days left → at risk; otherwise off track. The earlier "progress against time elapsed" rule is replaced everywhere (`goalStatus` delegates).
+- SMART checks (prototype `gQual`): Specific, Measurable, Relevant and Time-bound are checked automatically; Achievable is a manual tick, so goals show 4/5 until someone ticks it (the tick UI comes with the goal drawer editing).
+- Team goals are the chosen person's direct reports (prototype `pMgr`): a person's manager is the lead of their home unit, or the lead above if they lead it.
+- The chosen person is in the URL (`?p=`), so the heading summary is computed for them on the server. Edit and delete stay as row actions (the prototype edits in the drawer).
+- `CreateMenu` is the shared "+ X ▾" button. Templates honours `?type=`.
+- Accessibility: the Behaviour chip text is darker than the prototype's (#12733a instead of #15803d) to reach 4.5:1.

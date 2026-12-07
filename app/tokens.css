@@ -36,6 +36,8 @@
   --ov-tile: rgb(255 255 255 / 0.08); --ov-track: rgb(255 255 255 / 0.18);
   --ov-ini-not_started: #e3e5ec; --ov-ini-in_progress: #3b82d6; --ov-ini-under_review: #facc15; --ov-ini-delayed: #f59e9e; --ov-ini-completed: #4ade80;
   --ov-good: #86efac; --ov-warn: #fcd34d;
+  /* Goal kinds (prototype GKP) */
+  --gk-performance-bg: #fff3dc; --gk-performance-tx: #8a4b07; --gk-development-bg: #fdecef; --gk-development-tx: #b4234f; --gk-behaviour-bg: #e6f4ec; --gk-behaviour-tx: #12733a;
   /* Inbox kinds (prototype IBK) */
   --ib-mention: #0000a0; --ib-reply: #0e7490; --ib-follow: #46465a; --ib-assigned: #b45309; --ib-action: #1f3fd1; --ib-vote: #6d28d9;
   /* Map canvas */

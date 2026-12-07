@@ -24,8 +24,8 @@ describe("five answers", () => {
 describe("goals and mentions", () => {
   it("goal progress and status", () => {
     expect(goalProgress({ base: 4, current: 2, target: 1 })).toBe(67);
-    expect(goalStatus({ base: 0, current: 10, target: 10 }, "2026-12-31", new Date("2026-01-01"))).toBe("completed");
-    expect(goalStatus({ base: 0, current: 1, target: 10 }, "2026-12-31", new Date("2026-01-01"), new Date("2026-12-01"))).toBe("off_track");
+    expect(goalStatus({ base: 0, current: 10, target: 10 }, "2026-12-31", "2026-12-06")).toBe("completed");
+    expect(goalStatus({ base: 0, current: 1, target: 10 }, "2026-12-31", "2026-12-06")).toBe("off_track");
   });
   it("finds @mentions", () => {
     expect(parseMentions("@Ida L. and @Jonas H. please", [{ id: "1", name: "Ida L." }, { id: "2", name: "Jonas H." }, { id: "3", name: "Tor L." }])).toEqual(["1", "2"]);

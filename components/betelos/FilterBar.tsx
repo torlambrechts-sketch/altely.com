@@ -16,7 +16,7 @@ export function FilterBar({ filterSetId, placeholder, q, onQ, filters = [], inli
   filters?: FilterDef[]; inline?: InlineFilter[]; values?: FilterValues; onValues?: (v: FilterValues) => void; count?: React.ReactNode; action?: React.ReactNode;
 }) {
   const t = useT();
-  const active = Object.values(values).filter(Boolean).length;
+  const active = filters.filter((f) => values[f.key]).length;
   return (
     <div className="flex h-12 items-center gap-3" data-filterset={filterSetId}>
       <label className="flex flex-1 items-center gap-2 text-mut">

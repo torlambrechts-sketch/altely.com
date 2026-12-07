@@ -4,7 +4,9 @@ import { db } from "@/db/client";
 import { goals, comments, shoutouts, templates, workspaces, sprints, tasks, keyResults, objectives, foundations, foundationItems, members } from "@/db/schema";
 import { getPeople, getUnits } from "./queries";
 import { executionVM } from "./execution";
-import { fiveAnswers, goalProgress, goalStatus } from "@/lib/domain/fiveAnswers";
+import { fiveAnswers, goalProgress } from "@/lib/domain/fiveAnswers";
+import { goalHealth, smartChecks, managerOf } from "@/lib/domain/goals";
+import { asOfDate } from "@/lib/domain/heatmap";
 import { descendantIds } from "@/lib/domain/units";
 import type { Ctx } from "./context";
 import type { HomeView } from "@/lib/domain/units";
@@ -34,26 +36,39 @@ export async function fiveAnswersVM(ctx: Ctx, view: HomeView, deptId: string | n
   });
 }
 
-/** Goals for me and my team, plus the key-result picker (department KRs labelled with their unit). */
+/** Individual goals (prototype vGoals, teamGoals): every person's goals with status, SMART checks and link, and who reports to whom. */
 export async function goalsVM(ctx: Ctx) {
-  const [team, gs, units, krs, objs] = await Promise.all([
-    myTeam(ctx), db.select().from(goals).where(eq(goals.orgId, ctx.org.id)).orderBy(asc(goals.createdAt)),
+  const today = asOfDate(ctx.org.settings);
+  const [gs, units, krs, objs, ppl, mem] = await Promise.all([
+    db.select().from(goals).where(eq(goals.orgId, ctx.org.id)).orderBy(asc(goals.createdAt)),
     getUnits(ctx.org.id), db.select().from(keyResults).where(eq(keyResults.orgId, ctx.org.id)).orderBy(asc(keyResults.sort)),
-    db.select().from(objectives).where(eq(objectives.orgId, ctx.org.id)),
+    db.select().from(objectives).where(eq(objectives.orgId, ctx.org.id)), getPeople(ctx.org.id),
+    db.select({ personId: members.personId, unitId: members.unitId, isPrimary: members.isPrimary }).from(members).where(eq(members.orgId, ctx.org.id)),
   ]);
-  const start = new Date(`${new Date().getFullYear()}-01-01`);
-  const rows = gs.filter((g) => team.includes(g.personId)).map((g) => ({
-    id: g.id, personId: g.personId, name: g.name, kind: g.kind, keyResultId: g.keyResultId, due: g.due, metric: g.metric,
-    progress: goalProgress(g.metric), status: goalStatus(g.metric, g.due, start),
-    kr: krs.find((k) => k.id === g.keyResultId)?.name ?? null,
-  }));
+  const perPerson = (pid: string) => gs.filter((g) => g.personId === pid).length;
+  const rows = gs.map((g) => {
+    const progress = goalProgress(g.metric);
+    const smart = smartChecks({ name: g.name, kind: g.kind, keyResultId: g.keyResultId, due: g.due, metric: g.metric });
+    return { id: g.id, personId: g.personId, name: g.name, kind: g.kind, keyResultId: g.keyResultId, due: g.due, metric: g.metric, progress, status: goalHealth(progress, g.due, today), smart: { passed: smart.passed, total: smart.total }, kr: krs.find((k) => k.id === g.keyResultId)?.name ?? null };
+  });
+  const home = (pid: string) => mem.find((m) => m.personId === pid && m.isPrimary)?.unitId ?? mem.find((m) => m.personId === pid)?.unitId ?? units.find((u) => u.leadId === pid)?.id ?? null;
+  const reportsTo = Object.fromEntries(ppl.map((p) => [p.id, managerOf(p.id, home(p.id), units)]));
   const krOptions = krs.map((k) => {
     const unitId = objs.find((o) => o.id === k.objectiveId)?.unitId;
     const unit = unitId ? units.find((u) => u.id === unitId)?.name : null;
     return { value: k.id, label: unit ? `${k.name} · ${unit}` : k.name };
   });
-  return { mine: rows.filter((g) => g.personId === ctx.me.id), team: rows.filter((g) => g.personId !== ctx.me.id), krOptions, people: await personMap(ctx) };
+  // Header summary per person (prototype vGoals header).
+  const summaries = Object.fromEntries(ppl.map((p) => {
+    const gsP = rows.filter((g) => g.personId === p.id);
+    return [p.id, { n: gsP.length, avg: gsP.length ? Math.round(gsP.reduce((a, g) => a + g.progress, 0) / gsP.length) : 0, linked: gsP.filter((g) => g.keyResultId).length, ok: gsP.filter((g) => g.smart.passed === g.smart.total).length, risk: gsP.filter((g) => g.status === "at_risk" || g.status === "off_track").length }];
+  }));
+  return {
+    goals: rows, krOptions, reportsTo, today, summaries,
+    people: Object.fromEntries(ppl.filter((p) => p.status !== "inactive").map((p) => [p.id, { name: p.name, initials: p.initials, color: p.color, title: p.title, goals: perPerson(p.id) }])),
+  };
 }
+export type GoalsVM = Awaited<ReturnType<typeof goalsVM>>;
 
 /** My work: context ribbon numbers and the threads that mention me. */
 export async function myWorkVM(ctx: Ctx) {

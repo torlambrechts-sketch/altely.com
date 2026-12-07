@@ -1,17 +1,19 @@
 import "server-only";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db/client";
-import { tasks, kpis, events, workspaces } from "@/db/schema";
+import { tasks, kpis, events, workspaces, goals } from "@/db/schema";
 import { getPlan } from "./strategy";
 import { getPeople } from "./queries";
 import { initiativeTone, kpiStatus, krProgress, taskTone } from "@/lib/domain/progress";
 import { pace } from "@/lib/domain/pace";
+import { goalHealth, smartChecks } from "@/lib/domain/goals";
+import { goalProgress } from "@/lib/domain/fiveAnswers";
 import { asOfDate } from "@/lib/domain/heatmap";
 import type { Status } from "@/lib/domain/enums";
 import type { Ctx } from "./context";
 
 /** Item types the drawer opens. Keys are `${type}:${id}`. */
-export const ITEM_TYPES = ["pillar", "objective", "key_result", "initiative", "task", "kpi"] as const;
+export const ITEM_TYPES = ["pillar", "objective", "key_result", "initiative", "task", "kpi", "goal"] as const;
 export type ItemType = (typeof ITEM_TYPES)[number];
 
 export type DrawerRow = { key: string; name: string; sub: string; ownerId: string | null; progress: number | null; status: Status; statusLabel: string; extra: string };
@@ -99,6 +101,16 @@ export async function itemDetail(ctx: Ctx, key: string) {
     details.push(owner(x.ownerId), { labelKey: "plan.f.due", value: x.due ?? "—" });
     if (i) details.push({ labelKey: "entity.initiative", value: i.name, link: `initiative:${i.id}` });
     task = { id: x.id, status: x.status, name: x.name, ownerId: x.ownerId, due: x.due, context: i?.name ?? "" };
+  } else if (type === "goal") {
+    const [g] = await db.select().from(goals).where(and(eq(goals.orgId, ctx.org.id), eq(goals.id, id)));
+    if (!g) return null;
+    const p = goalProgress(g.metric); const st = goalHealth(p, g.due, today);
+    const kr = krs.find((k) => k.id === g.keyResultId);
+    const unit = g.metric.unit ? ` ${g.metric.unit}` : "";
+    name = g.name; sub = `${g.metric.label} · ${g.metric.current}${unit} / ${g.metric.target}${unit}`; status = st; statusLabel = `status.${st}`; progress = p;
+    details.push(owner(g.personId), { labelKey: "goals.kind", value: ctx.t[`goalKind.${g.kind}`] ?? g.kind }, { labelKey: "goals.linkedTo", value: kr?.name ?? "—", link: kr ? `key_result:${kr.id}` : undefined }, { labelKey: "goals.deadline", value: g.due ?? "—" });
+    const sm = smartChecks({ name: g.name, kind: g.kind, keyResultId: g.keyResultId, due: g.due, metric: g.metric });
+    for (const c of sm.checks) details.push({ labelKey: `goals.check.${c.key}`, value: ctx.t[c.ok ? "goals.check.ok" : "goals.check.no"] ?? "" });
   } else {
     const k = kpiRows.find((y) => y.id === id); if (!k) return null;
     const o = objs.find((y) => y.id === k.objectiveId);

@@ -22,8 +22,8 @@ Every clickable thing on the prototype page, by action. Each must exist and beha
 
 ## Parity check
 
-- [ ] Layout and look match the screenshot at 1440 × 1000
-- [ ] Every action above exists and does the same thing
-- [ ] Clicking an item highlights it and opens the drawer (where the prototype does)
-- [ ] Overview box: charts, collapse and double size (where the prototype has them)
-- [ ] Differences on purpose are written in docs/decisions.md
+- [x] Layout and look match the screenshot at 1440 × 1000 (app: `e2e/screenshots/parity/goals.png`)
+- [x] Every action above exists and does the same thing: `gp` (person picker and person rows), `ttgo` (Suggest a template → Templates filtered to goals), `open` (goal in the drawer), `wkv` (List · Kanban), `cbx` (both boxes), `cmx` (+ Goal ▾: new goal or from a template)
+- [x] Clicking an item highlights it and opens the drawer
+- [x] Overview box: none on this page in the prototype (summary in the heading)
+- [x] Differences on purpose are written in docs/decisions.md

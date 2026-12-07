@@ -74,3 +74,4 @@ export { WeekBars, PaceLine, BarList, CountBars, KeyTiles, MiniList } from "./ov
 export { PlanOverview } from "./overview/PlanOverview";
 export { MapCanvas, MapNode, MapEdges, useMapPref } from "./map/MapCanvas";
 export { FeedList } from "./FeedList";
+export { CreateMenu } from "./CreateMenu";
