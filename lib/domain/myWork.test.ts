@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { myGroups, sprintDay, sprintPoints, statusCounts } from "./myWork";
+import { myGroups, sprintDay, sprintPoints, statusCounts, sprintHealth } from "./myWork";
 
 describe("my work", () => {
   const T = (id: string, status: "to_do" | "done", due: string | null, focusOn: string | null = null, doneOn: string | null = null) => ({ id, status, due, focusOn, doneOn });
@@ -15,5 +15,12 @@ describe("my work", () => {
   it("adds sprint points and status counts", () => {
     expect(sprintPoints([{ status: "done", estimate: 2 }, { status: "to_do", estimate: 3 }, { status: "in_progress", estimate: null }])).toEqual({ done: 2, total: 5, pct: 40 });
     expect(statusCounts([{ status: "done" }, { status: "to_do" }, { status: "to_do" }]).filter((x) => x.n)).toEqual([{ status: "to_do", n: 2 }, { status: "done", n: 1 }]);
+  });
+});
+describe("sprint health", () => {
+  it("compares points done with the straight line", () => {
+    expect(sprintHealth({ done: 10, total: 41 }, { i: 7, n: 10 })).toBe("off_track");
+    expect(sprintHealth({ done: 3, total: 28 }, { i: 2, n: 10 })).toBe("on_track");
+    expect(sprintHealth({ done: 20, total: 41 }, { i: 7, n: 10 })).toBe("at_risk");
   });
 });

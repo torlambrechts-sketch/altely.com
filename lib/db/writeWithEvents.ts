@@ -1,16 +1,16 @@
 import "server-only";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { events, pillars, objectives, keyResults, initiatives, foundations, foundationItems, units, people, members, goals, comments, shoutouts, templates, tasks, decisions, meetings, meetingTemplates, actions, issues, risks, committees, boardPacks, investorUpdates, workspaces, allocations, dataSources, kpis, checkIns, pulseResponses, retrospectives } from "@/db/schema";
+import { events, workspaceUpdates, sprints, pillars, objectives, keyResults, initiatives, foundations, foundationItems, units, people, members, goals, comments, shoutouts, templates, tasks, decisions, meetings, meetingTemplates, actions, issues, risks, committees, boardPacks, investorUpdates, workspaces, allocations, dataSources, kpis, checkIns, pulseResponses, retrospectives } from "@/db/schema";
 import { diffFields } from "@/lib/domain/planVersion";
 import type { Ctx } from "./context";
 
 /** Tables that writes (and undo) may touch, by name. */
-export const TABLES = { pillars, objectives, keyResults, initiatives, foundations, foundationItems, units, people, members, goals, comments, shoutouts, templates, tasks, decisions, meetings, meetingTemplates, actions, issues, risks, committees, boardPacks, investorUpdates, workspaces, allocations, dataSources, kpis, checkIns, pulseResponses, retrospectives } as const;
+export const TABLES = { pillars, objectives, keyResults, initiatives, foundations, foundationItems, units, people, members, goals, comments, shoutouts, templates, tasks, decisions, meetings, meetingTemplates, actions, issues, risks, committees, boardPacks, investorUpdates, workspaces, allocations, dataSources, kpis, checkIns, pulseResponses, retrospectives, workspaceUpdates, sprints } as const;
 export type TableName = keyof typeof TABLES;
 const ENTITY: Record<TableName, string> = {
   pillars: "pillar", objectives: "objective", keyResults: "key_result", initiatives: "initiative",
-  foundations: "foundation", foundationItems: "foundation_item", units: "unit", people: "person", members: "member", goals: "goal", comments: "comment", shoutouts: "shoutout", templates: "template", tasks: "task", decisions: "decision", meetings: "meeting", meetingTemplates: "meeting_template", actions: "action", issues: "issue", risks: "risk", committees: "committee", boardPacks: "board_pack", investorUpdates: "investor_update", workspaces: "workspace", allocations: "allocation", dataSources: "data_source", kpis: "kpi", checkIns: "check_in", pulseResponses: "pulse_response", retrospectives: "retrospective",
+  foundations: "foundation", foundationItems: "foundation_item", units: "unit", people: "person", members: "member", goals: "goal", comments: "comment", shoutouts: "shoutout", templates: "template", tasks: "task", decisions: "decision", meetings: "meeting", meetingTemplates: "meeting_template", actions: "action", issues: "issue", risks: "risk", committees: "committee", boardPacks: "board_pack", investorUpdates: "investor_update", workspaces: "workspace", allocations: "allocation", dataSources: "data_source", kpis: "kpi", checkIns: "check_in", pulseResponses: "pulse_response", retrospectives: "retrospective", workspaceUpdates: "workspace_update", sprints: "sprint",
 };
 
 export type Meta = { section?: string; unitId?: string | null };

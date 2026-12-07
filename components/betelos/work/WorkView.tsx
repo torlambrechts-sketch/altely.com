@@ -1,13 +1,10 @@
 "use client";
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import { ContentBox } from "../ContentBox";
 import { FilterBar, type FilterValues } from "../FilterBar";
 import { ViewSwitch } from "../ViewSwitch";
 import { DataTable } from "../DataTable";
 import { KanbanBoard } from "../KanbanBoard";
-import { StatusPill } from "../StatusPill";
-import { ProgressBar } from "../ProgressBar";
 import { PersonAvatar } from "../PersonAvatar";
 import { Button } from "../Button";
 import { IconButton } from "../IconButton";
@@ -66,41 +63,6 @@ export function TasksView({ d }: { d: WorkVM }) {
       ]} />}
       {edit && <NewTaskModal initial={edit} onClose={() => setEdit(null)} people={d.people} workspaces={d.workspaces} sprints={d.sprints} />}
       {del && <ConfirmDelete open onOpenChange={(o) => !o && setDel(null)} title={t("plan.deleteTitle", { name: del.name })} body={t("plan.deleteBody", { name: del.name })} onConfirm={() => run(() => deleteTask(slug, del.id))} />}
-    </ContentBox>
-  );
-}
-
-/** Work › Workspaces and Sprints: the shared list. */
-export function WorkspacesView({ d, kind }: { d: WorkVM; kind: "workspaces" | "sprints" }) {
-  const t = useT();
-  const { slug } = useApp();
-  const [q, setQ] = useState("");
-  const bar = (n: number, s: Status) => <span className="flex items-center gap-2"><ProgressBar value={n} status={s} width={90} /><b className="text-navy">{n} %</b></span>;
-  if (kind === "workspaces") {
-    const rows = d.workspaces.filter((w) => !q || w.name.toLowerCase().includes(q.toLowerCase()));
-    return (
-      <ContentBox boxKey="work-workspaces" title={t("work.workspaces")} bar={<FilterBar filterSetId="workspaces" placeholder={t("work.searchWs")} q={q} onQ={setQ} count={t("plan.items", { n: rows.length })} />}>
-        <DataTable label={t("work.workspaces")} rows={rows} rowKey={(w) => w.id} columns={[
-          { key: "n", header: t("work.workspace"), sort: (w) => w.name, cell: (w) => <span className="flex flex-col"><Link href={`/${slug}/work/workspaces/${w.id}`} className="font-semibold text-ink hover:text-navy">{w.name}</Link><span className="line-clamp-1 text-[13px] text-mut">{w.purpose}</span></span> },
-          { key: "o", header: t("plan.f.owner"), cell: (w) => who(d.people, w.ownerId) },
-          { key: "d", header: t("work.dates"), cell: (w) => `${w.start ?? ""} – ${w.end ?? ""}` },
-          { key: "t", header: t("work.tasks"), align: "right", cell: (w) => w.tasks },
-          { key: "p", header: t("work.done"), sort: (w) => w.progress, cell: (w) => bar(w.progress, w.status) },
-          { key: "s", header: t("plan.col.status"), cell: (w) => <StatusPill status={w.status} dot label={t(`status.${w.status}`)} /> },
-        ]} />
-      </ContentBox>
-    );
-  }
-  const rows = d.sprints.filter((s) => !q || `${s.name} ${s.team}`.toLowerCase().includes(q.toLowerCase()));
-  return (
-    <ContentBox boxKey="work-sprints" title={t("work.sprints")} bar={<FilterBar filterSetId="sprints" placeholder={t("work.searchSprints")} q={q} onQ={setQ} count={t("plan.items", { n: rows.length })} />}>
-      <DataTable label={t("work.sprints")} rows={rows} rowKey={(s) => s.id} columns={[
-        { key: "n", header: t("work.sprint"), sort: (s) => s.name, cell: (s) => <span className="flex flex-col"><b className="font-semibold">{s.name}</b><span className="line-clamp-1 text-[13px] text-mut">{s.goal}</span></span> },
-        { key: "w", header: t("work.workspace"), cell: (s) => s.workspace || "—" },
-        { key: "d", header: t("work.dates"), sort: (s) => s.start ?? "", cell: (s) => `${s.start ?? ""} – ${s.end ?? ""}` },
-        { key: "p", header: t("work.done"), sort: (s) => s.progress, cell: (s) => bar(s.progress, s.status === "completed" ? "completed" : "on_track") },
-        { key: "s", header: t("plan.col.status"), cell: (s) => <StatusPill status={s.status === "active" ? "on_track" : s.status === "completed" ? "completed" : "not_started"} label={t(`sprintStatus.${s.status}`)} /> },
-      ]} />
     </ContentBox>
   );
 }

@@ -70,6 +70,30 @@ export const workspaces = sqliteTable("workspaces", {
   rank: integer("rank").notNull().default(99),
   parentId: text("parent_id"),
   initiativeId: text("initiative_id"),
+  /** Strategy it moves: item keys like "initiative:<id>", "key_result:<id>", "kpi:<id>". */
+  links: text("links", { mode: "json" }).$type<string[]>().notNull().default([]),
+  /** Two-letter code for its badge (e.g. "DE"). */
+  code: text("code").notNull().default(""),
+  milestones: text("milestones", { mode: "json" }).$type<Milestone[]>().notNull().default([]),
+  /** Budget in k€: approved, actual so far, forecast at completion. */
+  budget: text("budget", { mode: "json" }).$type<{ approved: number; actual: number; forecast: number }>(),
+  /** End date in the approved plan (schedule health compares the current end with it). */
+  baselineEnd: text("baseline_end"),
+  /** A stage gate waiting for a decision (prototype phases[].gate with status Requested). */
+  gate: text("gate", { mode: "json" }).$type<Gate | null>(),
+});
+
+export type Milestone = { id: string; name: string; date: string; done?: boolean };
+export type Gate = { phase: "initiate" | "plan" | "deliver" | "close"; requestedBy: string | null; requestedAt: string; approverId: string | null };
+
+/** Short status updates on a workspace (prototype wsup). */
+export const workspaceUpdates = sqliteTable("workspace_updates", {
+  ...base(),
+  workspaceId: text("workspace_id").notNull().references(() => workspaces.id, { onDelete: "cascade" }),
+  authorId: text("author_id").references(() => people.id, { onDelete: "set null" }),
+  date: text("date").notNull(),
+  status: text("status", { enum: STATUSES }).notNull().default("on_track"),
+  summary: text("summary").notNull().default(""),
 });
 
 /** Portfolio allocations: share of a person's time (or an unfilled role) on a workspace, month from–to (YYYY-MM). */
@@ -92,6 +116,8 @@ export const sprints = sqliteTable("sprints", {
   start: text("start"),
   end: text("end"),
   goal: text("goal").notNull().default(""),
+  /** Strategy it moves: item keys like "key_result:<id>", "initiative:<id>". */
+  links: text("links", { mode: "json" }).$type<string[]>().notNull().default([]),
 });
 
 export const tasks = sqliteTable("tasks", {

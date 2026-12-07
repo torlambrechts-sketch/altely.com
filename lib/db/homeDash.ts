@@ -217,7 +217,7 @@ export async function sidebarWidgets(ctx: Ctx) {
     comingUp: ms.filter((m) => m.date >= today && m.status !== "cancelled" && !routine.has(m.templateId ?? "")).sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`)).slice(0, 6)
       .map((m) => ({ id: m.id, name: m.name, date: m.date, color: Math.max(0, tpls.findIndex((x) => x.id === m.templateId)) % 8 })),
     activeSprints: active.map((s) => ({ id: s.id, name: s.name, day: sprintDay(s.start, s.end, today), pct: sprintPoints(ts.filter((t) => t.sprintId === s.id)).pct })),
-    workspaces: wss.map((w) => ({ id: w.id, name: w.name, code: wsCode(w.name), status: w.status })),
+    workspaces: wss.map((w) => ({ id: w.id, name: w.name, code: w.code || wsCode(w.name), status: w.status })),
     /** Active sprints I work in where my stand-up is due (stand-ups are not built yet: every active sprint of mine). */
     standup: active.filter((s) => ts.some((t) => t.sprintId === s.id && t.ownerId === ctx.me.id)).map((s) => ({ id: s.id, name: s.name })),
   };
