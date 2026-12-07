@@ -42,3 +42,14 @@ export async function getEvents(ctx: Ctx, limit = 100) {
   return rows.map(({ e, actor }) => ({ id: e.id, at: e.createdAt.getTime(), actor: actor ?? "", kind: e.kind, entityType: e.entityType, section: e.section, field: e.field, before: e.before, after: e.after, version: e.version }));
 }
 export type { ItemExtra } from "@/db/schema";
+
+/** Record this week's plan progress (one row per org and week, latest value wins). Called after plan changes. */
+export async function recordPlanProgress(ctx: Ctx) {
+  const { planSnapshots } = await import("@/db/schema");
+  const { mondayOf } = await import("@/lib/domain/overview");
+  const { asOfDate } = await import("@/lib/domain/heatmap");
+  const plan = await getPlan(ctx);
+  const week = mondayOf(asOfDate(ctx.org.settings));
+  await db.insert(planSnapshots).values({ orgId: ctx.org.id, week, progress: plan.roll.plan.progress })
+    .onConflictDoUpdate({ target: [planSnapshots.orgId, planSnapshots.week], set: { progress: plan.roll.plan.progress, updatedAt: new Date() } });
+}

@@ -7,7 +7,7 @@ async function noSeriousA11y(page: Page) {
   const r = await new AxeBuilder({ page: page as never }).analyze();
   expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
 }
-const open = (page: Page) => page.goto("/northwind/strategy/plan?view=heatmap");
+const open = (page: Page) => page.goto("/northwind/strategy/plan?view=heatmap", { waitUntil: "networkidle" });
 const ini = (page: Page, name: string) => page.locator(`[data-initiative="${name}"]`);
 const iniCells = (page: Page, name: string) => ini(page, name).locator('[data-kind="item"] > [role="cell"]');
 const task = (page: Page, name: string) => page.locator('[data-kind="task"]', { has: page.getByRole("button", { name, exact: true }) });

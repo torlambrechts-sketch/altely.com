@@ -31,6 +31,11 @@
   --chip-key_result-bg: #fde7ea; --chip-key_result-tx: #9f1d33;
   --chip-initiative-bg: #e3f5ec; --chip-initiative-tx: #0e5e39;
   --chip-kpi-bg: #e6eeff; --chip-kpi-tx: #00005e;
+  /* Overview charts on navy (prototype ovWeekBars / planOverview) */
+  --ov-on: #3b82d6; --ov-risk: #a9cbf2; --ov-off: #f59e9e; --ov-line: #ffffff; --ov-pace: #a9cbf2; --ov-grid: rgb(255 255 255 / 0.12);
+  --ov-tile: rgb(255 255 255 / 0.08); --ov-track: rgb(255 255 255 / 0.18);
+  --ov-ini-not_started: #e3e5ec; --ov-ini-in_progress: #3b82d6; --ov-ini-under_review: #facc15; --ov-ini-delayed: #f59e9e; --ov-ini-completed: #4ade80;
+  --ov-good: #86efac; --ov-warn: #fcd34d;
   /* Heat map: striped "no part" cell */
   --hatch-a: #f7f8fb; --hatch-b: #eef1f7;
   /* Strategy (foundation) chips */

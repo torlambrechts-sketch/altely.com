@@ -69,3 +69,6 @@ export { OnboardingView, PlansView } from "./settings/OnboardingView";
 export { HeatmapView, HeatGrid, HeatCell, HealthCell } from "./heat/HeatMap";
 export { ItemDrawerHost } from "./drawer/ItemDrawer";
 export { useItem, selectedStyle, fromControl } from "./drawer/useItem";
+export { OverviewBox, OverviewControls, OverviewPanel, LegendItem } from "./overview/OverviewBox";
+export { WeekBars, PaceLine, BarList, CountBars, KeyTiles, MiniList } from "./overview/Charts";
+export { PlanOverview } from "./overview/PlanOverview";

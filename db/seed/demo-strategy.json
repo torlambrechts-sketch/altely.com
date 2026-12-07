@@ -5265,5 +5265,46 @@
    "sync": "Daily 06:00",
    "lastSync": "Today 05:40"
   }
- ]
+ ],
+ "overviewHistory": {
+  "note": "Demo history for the Plan overview: check-in counts per week (weeks 1-5 of 9; on, at risk, off) and plan progress per week (9 weeks ending at the as-of date).",
+  "checkIns": [
+   [
+    15,
+    2,
+    0
+   ],
+   [
+    8,
+    3,
+    1
+   ],
+   [
+    8,
+    4,
+    1
+   ],
+   [
+    13,
+    5,
+    1
+   ],
+   [
+    13,
+    2,
+    0
+   ]
+  ],
+  "progress": [
+   27,
+   30,
+   33,
+   33,
+   36,
+   38,
+   38,
+   40,
+   42
+  ]
+ }
 }

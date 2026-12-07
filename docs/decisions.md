@@ -120,3 +120,10 @@ One line per decision made during the build. Newest first.
 
 ## Shared piece 2 · Segmented view switches (docs/parity/README.md rule 3)
 - Plan (6 views, Map comes with the Plan page), Strategy tree and Health now use the shared segmented `ViewSwitch` instead of a dropdown; `ViewSwitch` wraps if there are many views. Filters stay dropdowns on the search line.
+
+## Shared piece 3 · OverviewBox (docs/parity/README.md rule 4, docs/fidelity-plan-map.md §4)
+- `OverviewBox` (navy, chart panels, a second row in double size) and `OverviewControls` (summary, hide/show, double size in the page heading) share one state per box, remembered per person in user_prefs (`box:<key>`, `box2:<key>`). Charts are shared SVG pieces in components/betelos/overview/Charts.tsx.
+- **No invented data:** the prototype fills thin weeks with made-up check-in counts and draws the "Plan delivered" line from a formula. The app only plots stored data: check-ins per week from `check_ins`, and the delivered line from a new `plan_snapshots` table (one row per week; every plan change records this week's progress). The demo org's seed adds demo history (check-ins in weeks 1–5 on targets that already have later check-ins, so no "latest check-in" changes; weekly progress), stored as ordinary demo data. Weeks with few real check-ins stay thin.
+- Expected pace runs from the first actual value to week-of-quarter / 13 (prototype). Week numbers come from the org's as-of date (demo: week 10 of 13 on 6 Dec).
+- Chart colours are the prototype's (`--ov-*` tokens). The palette validator flags two of them for its categorical lightness/chroma checks; they encode status, pass colour-blind separation and contrast on navy, and always come with a legend and hover titles.
+- Clicking a pillar bar filters the plan below (`?pillar=`).

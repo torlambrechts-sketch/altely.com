@@ -1,10 +1,11 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { db, client } from "../client";
-import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, planVersions, checkIns, kpis, goals, comments, shoutouts, templates, workspaces, sprints, tasks, decisions, dependencies, frameworkPacks, meetingTemplates, meetings, actions, issues, risks, committees, boardPacks, investorUpdates, allocations, dataSources, plans } from "../schema";
+import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, planVersions, checkIns, kpis, goals, comments, shoutouts, templates, workspaces, sprints, tasks, decisions, dependencies, frameworkPacks, meetingTemplates, meetings, actions, issues, risks, committees, boardPacks, investorUpdates, allocations, dataSources, plans, planSnapshots } from "../schema";
 import packs from "./frameworks.json" with { type: "json" };
 import { takePlanSnapshot } from "../snapshot";
 import strategy from "./demo-strategy.json" with { type: "json" };
 import { NAV, UI, PLANS, type NavSeed } from "./product";
+import { lastWeeks, mondayOf } from "../../lib/domain/overview";
 import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT, DEMO_CAPACITY } from "./demo";
 
 const DAY = 86_400_000;
@@ -200,6 +201,23 @@ async function seedStrategy(orgId: string, person: Record<string, string>, unit:
     await db.insert(decisions).values({ orgId, title: d.title, status: d.status as never, proposedBy: P(d.by), ownerId: P(d.owner), decidedAt: d.decided ?? null,
       linkType: type === "kr" ? "key_result" : type === "ini" ? "initiative" : null, linkId: type === "kr" ? krIds[key!] ?? null : type === "ini" ? iniIds[key!] ?? null : null,
       votes: Object.fromEntries(Object.entries(d.votes).map(([k, v]) => [P(k)!, v])) as never, meetingId: d.meeting ? mtg[d.meeting] ?? null : null });
+  }
+
+  // Plan overview history (demo): check-ins in weeks 1–5 on targets that already have later check-ins (so nobody's latest check-in changes), and weekly plan progress.
+  {
+    const asOf = DEMO_ORG.settings.asOf;
+    const weeks = lastWeeks(asOf, 9);
+    const targets = (await db.select({ type: checkIns.targetType, id: checkIns.targetId, author: checkIns.authorId }).from(checkIns).where(eq(checkIns.orgId, orgId)));
+    const STATUS = ["on_track", "at_risk", "off_track"] as const;
+    let n = 0;
+    for (const [w, counts] of strategy.overviewHistory.checkIns.entries()) {
+      const wk = weeks[w]!;
+      for (const [si, c] of counts.entries()) for (let k = 0; k < c; k++) {
+        const tg = targets[n++ % targets.length]!;
+        await db.insert(checkIns).values({ orgId, targetType: tg.type, targetId: tg.id, authorId: tg.author, status: STATUS[si]!, note: "", next: "", week: wk.start, createdAt: new Date(`${wk.start}T09:00:00Z`) });
+      }
+    }
+    for (const [i, progress] of strategy.overviewHistory.progress.entries()) await db.insert(planSnapshots).values({ orgId, week: mondayOf(weeks[i]!.end), progress });
   }
 
   // Wave 7: governance

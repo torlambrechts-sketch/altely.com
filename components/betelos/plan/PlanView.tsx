@@ -1,6 +1,6 @@
 "use client";
 import { ViewSwitch } from "../ViewSwitch";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ContentBox } from "../ContentBox";
 import { FilterBar, type FilterValues } from "../FilterBar";
@@ -40,7 +40,10 @@ export function PlanView({ plan, canEdit, canPublish, heat }: { plan: PlanVM; ca
   const view = (VIEWS as readonly string[]).includes(params.get("view") ?? "") ? (params.get("view") as View) : "outline";
   const setView = (v: string) => { const q = new URLSearchParams(params); q.set("view", v); router.replace(`${path}?${q}`); };
   const [q, setQ] = useState("");
-  const [f, setF] = useState<FilterValues>({});
+  // The pillar filter can also be set from the overview box (?pillar=).
+  const urlPillar = params.get("pillar") ?? "";
+  const [f, setF] = useState<FilterValues>(urlPillar ? { pillar: urlPillar } : {});
+  useEffect(() => setF((x) => ({ ...x, pillar: urlPillar })), [urlPillar]);
   const [edit, setEdit] = useState<ItemTarget | null>(null);
   const [del, setDel] = useState<{ table: PlanTable; id: string; name: string } | null>(null);
   const [hq, setHq] = useState("");
