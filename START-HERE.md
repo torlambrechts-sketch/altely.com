@@ -146,7 +146,11 @@ permissions and RLS audit, monitoring and backups. All wave 9 acceptance tests m
 ```
 
 
-**Next — Plan › Heat map**
+**Next — prototype parity**
+
+The build does not yet look or behave like the prototype. Follow `docs/parity/README.md`: build the shared pieces (item drawer, segmented view switch, overview box, map canvas), then bring each page to parity with its checklist. The prompt is in that README.
+
+**Plan › Heat map**
 
 The spec is in `docs/heatmap.md` and the working view is in `reference/prototype.html` (Strategy › Plan › Heat map). Paste:
 

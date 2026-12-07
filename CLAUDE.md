@@ -23,7 +23,10 @@ This is an MVP / demo site: keep implementation and tests lean; get things runni
 - Pages never compute status, progress or permissions; call lib/domain.
 - Every write to foundations, foundation_items, objectives and key_results goes through lib/db/writeWithEvents (diff + events rows).
 - English only. No mobile layouts yet (min width 1280).
-- No right-hand sidebars. Filters on the search line. More than 3 options = dropdown. No description under page titles (help icon instead).
+- The prototype wins on look and behaviour: when a rule here would make a page differ from reference/prototype.html, follow the prototype and note it in docs/decisions.md. Check every page against docs/parity/.
+- Clicking an item highlights it and opens the item detail drawer from the right, as in the prototype (S.sel / S.drawer). No permanent right-hand sidebar; the drawer is not a sidebar.
+- View switches are segmented buttons (navy outline), as in the prototype. Filters are dropdowns on the search line.
+- No description under page titles (help icon instead).
 - Buttons: radius 8 px, one size per page.
 - Every write shows a toast with Undo. Everything is deletable, with a confirm.
 - Seed data: a demo organisation (Northwind Group, built from the prototype's sample data) in db/seed/. It is demo data only; do not resolve demo-data questions (e.g. who sits in which unit) in code. e2e tests run against it.

@@ -28,7 +28,7 @@ One line per decision made during the build. Newest first.
 | 2026-12-06 | Department strategy: the working rows are the draft; each approval stores a snapshot (foundation, items, the department's objectives) in `foundation_versions`. Any edit to an approved strategy starts v+1 as a draft | Handover §6 versioning | Claude |
 | 2026-12-06 | Approver = the foundation's `approver_id` (seed: the CEO) or an org admin; who approves by default is still an open decision | Open decision in handover §12 | Claude (pending Tor) |
 | 2026-12-06 | Plan, Check-ins and Health under a unit show the department's own objectives plus the company objectives they support; teams and companies use their department | Handover §4/§6 unit switch | Claude |
-| 2026-12-06 | Strategy tree and Health have 4 views, so their view switch is a dropdown (rule: more than 3 options = dropdown) | UI rule 3 | Claude |
+| 2026-12-06 | ~~Strategy tree and Health have 4 views, so their view switch is a dropdown (rule: more than 3 options = dropdown)~~ Superseded 6 Dec 2026 by Tor: view switches are segmented buttons as in the prototype | UI rule 3 | Claude |
 | 2026-12-06 | Strategy tree Matrix: departments show their part per pillar ("No part yet" in red when missing); teams and companies show "Inherits". Chart is a simple nested org chart | MVP scope | Claude |
 | 2026-12-06 | Health has Overview, Initiatives, KPIs and Early warnings (Focus, Key result quality and Decisions come later); Check-ins are on key results | MVP scope | Claude |
 | 2026-12-06 | Seed: S&M has an approved v1 (older charter, 28 % margin, no playbook objective) under its draft v2, so Compare has history | Demo data for the acceptance tests | Claude |
@@ -94,6 +94,18 @@ One line per decision made during the build. Newest first.
 - **In review** counts as under way (On track), like In progress.
 - **KPI change "since last week":** KPI history in the seed is monthly; the change is latest value minus the previous history point (the scorecard's convention), not invented weekly values like the prototype's `wkSeries`.
 - **Open by default:** every initiative except On track and Completed (prototype `hmRows`; the spec names at risk, off track and late; Not started also opens in the prototype).
-- **Detail "drawer":** items open in the app's one Modal (no right-hand sidebars).
+- **Detail "drawer":** ~~items open in the app's one Modal (no right-hand sidebars).~~ Superseded 6 Dec 2026 by Tor: items open in the prototype's detail drawer from the right; see docs/parity/README.md.
 - **Open questions answered with the recommended defaults (Tor: "Ok"):** a person counts in every unit their memberships give them; tasks owned by someone in no department show a striped row; more than five columns scroll sideways with a fixed name column; no export to the board pack yet.
 - **KPIs and pillars:** KPIs link to an objective only (no direct pillar link as in the prototype's `kLink`), so a KPI's pillar is its objective's pillar; KPIs with no objective (Customer NPS, eNPS, Managed services uptime) are in "Not linked to a pillar". With the seed's memberships (open question 1), a KPI owner who sits in two departments (e.g. Jonas H. in Finance and Growth DACH) fills both cells.
+
+## 2026-12-06 · Prototype parity (from Tor)
+
+- The prototype is the source of truth for look and behaviour. Pages are brought to parity one by one with docs/parity/.
+- Clicking an item highlights it and opens the item detail drawer from the right (prototype S.sel / S.drawer), replacing the Modal.
+- View switches are segmented buttons with the navy outline; filters stay dropdowns.
+- Overview boxes get the prototype charts, header summary, collapse and double size.
+- Maps are drawn on a shared MapCanvas with zoom, fit, 100 %, expand/collapse all and full screen (docs/fidelity-plan-map.md).
+- **Heat map details:** the TaskModal and KpiModal from the heat map are superseded by the item detail drawer (rule above).
+- **TODAY stays data (Tor, 7 Dec):** dates come from the org's `settings.asOf` (demo: 2026-12-06) or the real date, never from code; tests read expected dates from the data. The fidelity spec's "1 Dec" is read as "the org's as-of date".
+- **Features the prototype shows that the product doesn't have yet** (e.g. "Ask Betelos") are shown as visual, inactive placeholders (Tor, 7 Dec).
+- **One PR for the parity work** (Tor, 7 Dec): shared pieces and pages are committed one by one on the branch and opened as a single PR at the end.
