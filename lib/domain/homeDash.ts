@@ -29,7 +29,7 @@ export type Scope = ReturnType<typeof scopeData>;
 
 /** A line in the overview: its text keys, a tone for the dot, and what clicking does (open an item, or go to a page). */
 export type OvRow = { title: string; titleKey?: string; meta: { key: string; vars: Record<string, string | number> }; open?: string; go?: string; tone: "off" | "risk" | "change" | "ok" | "info" };
-export type OvStat = { value: string; labelKey: string; go: string; tone?: "off" | "risk" | "ok" };
+export type OvStat = { value: string; labelKey: string; labelVars?: Record<string, string | number>; go: string; tone?: "off" | "risk" | "ok" };
 
 const avg = (a: number[]) => (a.length ? Math.round(a.reduce((s, x) => s + x, 0) / a.length) : 0);
 const short = (t: string) => (t.length > 34 ? `${t.slice(0, 33)}…` : t);
@@ -118,3 +118,40 @@ export function movedText(e: { entityType: string; field: string | null; kind: s
   if (e.field === "target" || e.field === "current" || e.field === "baseline") return { key: `hd.ev.${e.field}`, vars: { name: e.name, from: v(e.before), to: v(e.after) } };
   return { key: "hd.ev.edited", vars: { name: e.name, field: e.field ?? "" } };
 }
+
+const SEVERITY: Status[] = ["completed", "on_track", "not_started", "at_risk", "off_track"];
+/** Key results list order (prototype krList): worst status first, then lowest progress. */
+export const krOrder = <K extends { status: Status; progress: number }>(krs: K[]) => [...krs].sort((a, b) => SEVERITY.indexOf(b.status) - SEVERITY.indexOf(a.status) || a.progress - b.progress);
+
+/** Ambition progress: average of each ambition's way from base to target (prototype orgOv `amb`). */
+export function ambitionProgress(items: { base?: number; current?: number; target?: number }[]) {
+  const ok = items.filter((a) => typeof a.target === "number" && typeof a.base === "number" && typeof a.current === "number");
+  return avg(ok.map((a) => Math.max(0, Math.min(100, Math.round(((a.current! - a.base!) / ((a.target! - a.base!) || 1)) * 100)))));
+}
+
+/** The five tiles on a unit dashboard (prototype dashTiles). Points are task estimates. */
+export function unitTiles(s: Scope, d: { today: string; doneThisWeek: number; sprints: { done: number; total: number }[]; meetings: number }) {
+  const open = s.tasks.filter((t) => !t.done);
+  const pts = d.sprints.reduce((a, x) => ({ done: a.done + x.done, total: a.total + x.total }), { done: 0, total: 0 });
+  return {
+    krs: { avg: avg(s.krs.map((k) => k.progress)), total: s.krs.length, weak: s.krs.filter((k) => k.status === "off_track" || k.status === "at_risk").length },
+    inis: { n: s.inis.length, avg: avg(s.inis.map((i) => i.progress)), delayed: s.inis.filter((i) => i.status === "delayed" || (i.status !== "completed" && !!i.due && i.due < d.today)).length, completed: s.inis.filter((i) => i.status === "completed").length },
+    work: { open: open.length, overdue: open.filter((t) => t.due && t.due < d.today).length, doneWeek: d.doneThisWeek },
+    sprints: { n: d.sprints.length, done: pts.done, total: pts.total },
+    meetings: { n: d.meetings, actions: s.actions.length, votes: s.decisions.length },
+  };
+}
+
+/** Health of a unit in a units table (prototype unitTable): any key result off track → off track; at risk or overdue work → at risk. */
+export function unitHealth(s: Scope, today: string): Status {
+  if (s.krs.some((k) => k.status === "off_track")) return "off_track";
+  if (s.krs.some((k) => k.status === "at_risk") || s.tasks.some((t) => !t.done && t.due && t.due < today)) return "at_risk";
+  return "on_track";
+}
+
+/** Dashboard tabs per Home view (prototype DTABS). */
+export const UNIT_TABS = {
+  team: ["ov", "krs", "work", "ck", "ppl"],
+  department: ["ov", "krs", "kpi", "teams", "iw"],
+  organization: ["ov", "krs", "kpi", "dep", "del", "gov"],
+} as const;

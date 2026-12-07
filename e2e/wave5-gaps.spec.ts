@@ -39,16 +39,19 @@ test.describe.serial("handover gaps: Health views, initiative override, dashboar
   });
 
   test("Home dashboard tabs: Key results, Work, Check-ins, People", async ({ page }) => {
-    await page.goto("/northwind/home?tab=organization");
-    await page.getByRole("tab", { name: "Key results", exact: true }).click();
-    await expect(page).toHaveURL(/dtab=key_results/);
-    await expect(page.locator('[data-box="dash-krs"] tr', { hasText: "German revenue" })).toBeVisible();
-    await page.getByRole("tab", { name: "Work", exact: true }).click();
-    await expect(page.locator('[data-box="dash-work"]')).toContainText("Sign Hamburg partner #1");
-    await page.getByRole("tab", { name: "Check-ins", exact: true }).click();
-    await expect(page.locator('[data-box="dash-checkins"] tbody tr').first()).toBeVisible();
-    await page.getByRole("tab", { name: "People", exact: true }).click();
-    await expect(page.locator('[data-box="home-organization-people"]')).toContainText("Marta O.");
+    await page.goto("/northwind/home?tab=team", { waitUntil: "networkidle" });
+    await page.getByRole("combobox", { name: "Team" }).selectOption({ label: "Growth DACH" });
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Growth DACH");
+    const dash = page.locator('[data-box="dash-team"]');
+    await dash.getByRole("tab", { name: "Key results", exact: true }).click();
+    await expect(page).toHaveURL(/dtab=krs/);
+    await expect(dash.locator("[data-item^='key_result:']").first()).toBeVisible();
+    await dash.getByRole("tab", { name: "Work", exact: true }).click();
+    await expect(dash.getByTestId("work-groups")).toBeVisible();
+    await dash.getByRole("tab", { name: "Check-ins", exact: true }).click();
+    await expect(dash.locator("tbody tr").first()).toBeVisible();
+    await dash.getByRole("tab", { name: "People", exact: true }).click();
+    await expect(dash.locator("tbody tr").first()).toBeVisible();
     await shot(page, "home-dashboard-tabs");
   });
 });

@@ -4,12 +4,11 @@ import { db } from "@/db/client";
 import { goals, comments, shoutouts, templates, workspaces, sprints, tasks, keyResults, objectives, foundations, foundationItems, members } from "@/db/schema";
 import { getPeople, getUnits } from "./queries";
 import { executionVM } from "./execution";
-import { fiveAnswers, goalProgress } from "@/lib/domain/fiveAnswers";
+import { goalProgress } from "@/lib/domain/fiveAnswers";
 import { goalHealth, smartChecks, managerOf } from "@/lib/domain/goals";
 import { asOfDate } from "@/lib/domain/heatmap";
 import { descendantIds } from "@/lib/domain/units";
 import type { Ctx } from "./context";
-import type { HomeView } from "@/lib/domain/units";
 
 const personMap = async (ctx: Ctx) => Object.fromEntries((await getPeople(ctx.org.id)).map((p) => [p.id, { name: p.name, initials: p.initials, color: p.color, title: p.title }]));
 
@@ -23,19 +22,6 @@ export async function myTeam(ctx: Ctx): Promise<string[]> {
 }
 
 /** Five answers for a Home view (whole org, a department's plan, or the signed-in person's own items). */
-export async function fiveAnswersVM(ctx: Ctx, view: HomeView, deptId: string | null) {
-  const d = await executionVM(ctx, view === "organization" || view === "my" ? null : deptId);
-  const mine = view === "my";
-  const krs = d.plan.keyResults.filter((k) => !mine || k.ownerId === ctx.me.id);
-  const objIds = new Set(krs.map((k) => k.objectiveId));
-  return fiveAnswers({
-    objectives: d.plan.objectives.filter((o) => !mine || objIds.has(o.id) || o.ownerId === ctx.me.id),
-    keyResults: krs,
-    initiatives: d.plan.initiatives.filter((i) => !mine || i.ownerId === ctx.me.id),
-    kpis: d.kpis.filter((k) => !mine || k.ownerId === ctx.me.id),
-  });
-}
-
 /** Individual goals (prototype vGoals, teamGoals): every person's goals with status, SMART checks and link, and who reports to whom. */
 export async function goalsVM(ctx: Ctx) {
   const today = asOfDate(ctx.org.settings);
@@ -123,15 +109,3 @@ export async function valuesVM(ctx: Ctx) {
 }
 
 /** Home dashboard tabs: key results, tasks and check-ins for the view's scope (my items, a department's plan, or the people in a unit). */
-export async function dashboardData(ctx: Ctx, view: HomeView, deptId: string | null, unitPeople: string[]) {
-  const [exec, ts, people] = await Promise.all([executionVM(ctx, view === "department" || view === "team" ? deptId : null), db.select().from(tasks).where(eq(tasks.orgId, ctx.org.id)).orderBy(asc(tasks.due)), personMap(ctx)]);
-  const mine = view === "my";
-  const scopePeople = new Set(mine ? [ctx.me.id] : unitPeople);
-  const byPerson = (id: string | null) => (view === "organization" ? true : !!id && scopePeople.has(id));
-  return {
-    krs: exec.krs.filter((k) => (mine || view === "team" ? byPerson(k.ownerId) : true)).map((k) => ({ id: k.id, name: k.name, objective: k.objective, ownerId: k.ownerId, status: k.status, progress: k.progress })),
-    tasks: ts.filter((x) => x.status !== "done" && byPerson(x.ownerId)).map((x) => ({ id: x.id, name: x.name, ownerId: x.ownerId, status: x.status, due: x.due })),
-    checkIns: exec.checkIns.filter((c) => (mine ? c.authorId === ctx.me.id : true)).map((c) => ({ id: c.id, at: c.at, authorId: c.authorId, status: c.status, target: c.target, note: c.note })),
-    people,
-  };
-}

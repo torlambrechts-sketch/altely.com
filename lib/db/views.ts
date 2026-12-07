@@ -44,7 +44,8 @@ export async function homeData(ctx: Ctx, view: HomeView, unitParam: string | und
   let unit = lists.units.find((u) => u.id === unitParam);
   if (view === "organization") unit = root;
   else if (view === "my") unit = undefined;
-  else if (!unit || !allowed.includes(unit.type)) unit = lists.units.find((u) => allowed.includes(u.type));
+  // Default: the first unit of the preferred type (a team before a company).
+  else if (!unit || !allowed.includes(unit.type)) unit = allowed.map((ty) => lists.units.find((u) => u.type === ty)).find(Boolean);
   if (view === "my") {
     const mine = await getMembers(ctx.org.id, lists.units.map((u) => u.id));
     const myUnitIds = mine.filter((m) => m.personId === ctx.me.id).map((m) => m.unitId);

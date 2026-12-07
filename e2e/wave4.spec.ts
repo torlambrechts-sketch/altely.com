@@ -10,13 +10,14 @@ async function noSeriousA11y(page: Page) {
 test.describe.serial("wave 4", () => {
   test("Home dashboards show Five answers for the selected unit", async ({ page }) => {
     await page.goto("/northwind/home?tab=organization");
-    await expect(page.getByTestId("five-answers")).toContainText("What is at risk");
+    await expect(page.getByTestId("home-overview")).toContainText("What is at risk");
     await expect(page.locator("[data-answer=atRisk]")).toContainText("German revenue");
     await shot(page, "home-five-answers");
     await noSeriousA11y(page);
     await page.getByRole("button", { name: /Switch to/ }).click();
     await page.getByRole("option", { name: /Sales & Marketing/ }).click();
-    await expect(page.getByText("Sales & Marketing · Five answers")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sales & Marketing");
+    await expect(page.getByTestId("home-overview")).toBeVisible();
   });
 
   test("creating a goal: the key result picker lists department KRs labelled with the unit", async ({ page }) => {

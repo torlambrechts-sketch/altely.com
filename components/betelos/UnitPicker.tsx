@@ -8,7 +8,7 @@ export function UnitPicker({ label, options, value }: { label: string; options: 
   const path = usePathname();
   const params = useSearchParams();
   return (
-    <Select aria-label={label} className="w-[260px]" options={options} value={value}
+    <Select aria-label={label} className="w-auto min-w-[200px]" options={options} value={value}
       onChange={(v) => { const q = new URLSearchParams(params); q.set("unit", v); router.push(`${path}?${q}`); }} />
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { PageHeader } from "../PageHeader";
 import { ContentBox } from "../ContentBox";
 import { SectionTabs } from "../SectionTabs";
@@ -12,78 +12,24 @@ import { Button } from "../Button";
 import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
 import { useItem, useItemProps } from "../drawer/useItem";
-import { OverviewBox, OverviewControls, OverviewPanel } from "../overview/OverviewBox";
-import { BarList, MiniList } from "../overview/Charts";
+import { OverviewControls } from "../overview/OverviewBox";
+import { HomeOverview, useGo, useDashTab } from "./HomeOverview";
 import { saveTask } from "@/lib/db/peopleActions";
-import { greetingKey, type OvRow } from "@/lib/domain/homeDash";
+import { greetingKey } from "@/lib/domain/homeDash";
 import { initiativeTone } from "@/lib/domain/progress";
 import type { MyDashboardVM } from "@/lib/db/homeDash";
 import { cn } from "../cn";
 
 const TABS = ["week", "krs", "work", "meet", "co"] as const;
-const DOT: Record<OvRow["tone"], string> = { off: "var(--ov-off)", risk: "var(--ov-effort)", change: "var(--ov-change)", ok: "var(--ov-ini-completed)", info: "var(--ov-risk)" };
-const STAT: Record<string, string> = { off: "var(--ov-off)", risk: "var(--ov-off)", ok: "var(--ov-good)" };
-const COL_TONE: Record<string, OvRow["tone"]> = { atRisk: "off", effort: "risk", change: "change", forward: "ok" };
-
+type TaskRow = { id: string; name: string; done: boolean; due: string | null };
 /** Home › My dashboard (prototype homeHead + orgOv scoped to me + dashTabs 'home' with vLWeek as This week). */
 export function MyDashboard({ vm, help, firstName }: { vm: MyDashboardVM; help: string | null; firstName: string }) {
   const t = useT();
-  const { slug } = useApp();
-  const router = useRouter(); const path = usePathname(); const params = useSearchParams();
-  const { open } = useItem();
   const [hour, setHour] = useState<number | null>(null);
   useEffect(() => setHour(new Date().getHours()), []);
   const o = vm.overview;
-  const go = (where: string) => router.push(`/${slug}/${({ mywork: "my-work", plan: "strategy/plan", checkins: "strategy/check-ins", kpis: "strategy/health", decide: "meetings/actions?status=proposed", actions: "meetings/actions", foundation: "strategy/foundation", meetings: "meetings" } as Record<string, string>)[where] ?? where}`);
-  const act = (r: OvRow) => (r.open ? open(r.open) : r.go ? go(r.go) : undefined);
-  const rowText = (r: OvRow) => (r.titleKey ? t(r.titleKey, { name: r.title }) : r.title);
-  const meta = (m: { key: string; vars: Record<string, string | number> }) => t(m.key, m.vars);
-
-  const col = (key: "atRisk" | "effort" | "change" | "forward") => {
-    const rows = o[key];
-    return (
-      <div key={key} data-answer={key} className="min-w-0">
-        <h3 className="m-0 mb-3 flex items-baseline justify-between text-[12px] font-extrabold uppercase tracking-[.1em] text-on-navy">{t(`hd.col.${key}`)}{rows.length > 4 && <span className="font-normal normal-case tracking-normal text-on-navy-2">{t("five.more", { n: rows.length - 4 })}</span>}</h3>
-        <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
-          {rows.slice(0, 4).map((r, i) => (
-            <li key={`${r.title}-${i}`}>
-              <button type="button" onClick={() => act(r)} className="grid w-full grid-cols-[10px_1fr] gap-2.5 rounded-btn text-left outline-none hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-white">
-                <i aria-hidden className="mt-1.5 h-2.5 w-2.5 rounded-full" style={{ background: DOT[COL_TONE[key]!] }} />
-                <span className="min-w-0"><b className="block text-[14.5px] font-semibold">{rowText(r)}</b><span className="text-[13px] text-on-navy-2">{meta(r.meta)}</span></span>
-              </button>
-            </li>
-          ))}
-          {!rows.length && <li className="text-[13.5px] text-on-navy-2">{t(`hd.empty.${key}`)}</li>}
-        </ul>
-      </div>
-    );
-  };
-  const five = (
-    <div key="five" data-testid="home-overview">
-      <div className="mb-5 grid grid-cols-6 border-b border-white/20 pb-4">
-        {o.stats.map((s) => (
-          <button key={s.labelKey} type="button" onClick={() => go(s.go)} className="border-white/25 px-4 text-left outline-none first:pl-1 hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-white [&:not(:last-child)]:border-r">
-            <div className="text-[26px] font-bold leading-tight" style={{ color: s.tone ? STAT[s.tone] : undefined }}>{s.value}</div>
-            <div className="text-[13.5px] text-on-navy-2">{t(s.labelKey)}</div>
-          </button>
-        ))}
-      </div>
-      <div className="grid grid-cols-4 gap-6">{col("atRisk")}{col("effort")}{col("change")}{col("forward")}</div>
-      <p className="m-0 mt-5 text-[12.5px] text-on-navy-2">{t("hd.note")}</p>
-    </div>
-  );
-  const list = (rows: OvRow[], empty: string) => rows.length
-    ? <MiniList items={rows.map((r, i) => ({ key: r.open ?? `${r.go}:${i}`, name: rowText(r), meta: meta(r.meta), color: DOT[r.tone] }))} onOpen={(k) => { const r = rows.find((x, i) => (x.open ?? `${x.go}:${i}`) === k); if (r) act(r); }} />
-    : <span className="text-[13.5px] text-on-navy-2">{t(empty)}</span>;
-  const more = [
-    <OverviewPanel key="pil" title={t("hd.more.pillars")}><BarList rows={vm.pillars.map((p) => ({ id: p.id, name: p.name, value: p.progress, color: `var(--ov-${p.status === "off_track" ? "off" : p.status === "at_risk" ? "risk" : "on"})` }))} onPick={(id) => open(`pillar:${id}`)} pickLabel={(n, v) => `${n} ${v} %`} /></OverviewPanel>,
-    <OverviewPanel key="kpi" title={t("hd.more.kpis")}>{list(o.kpisOff, "hd.empty.kpis")}</OverviewPanel>,
-    <OverviewPanel key="dec" title={t("hd.more.decisions")}>{list(vm.decisions.map((x) => ({ title: x.title, meta: { key: "hd.waitingVote", vars: {} }, go: "decide", tone: "change" as const })), "hd.empty.decisions")}</OverviewPanel>,
-    <OverviewPanel key="act" title={t("hd.more.actions")}>{list(o.openActions, "hd.empty.actions")}</OverviewPanel>,
-  ];
-
-  const tab = (TABS as readonly string[]).includes(params.get("dtab") ?? "") ? params.get("dtab")! : "week";
-  const setTab = (v: string) => { const q = new URLSearchParams(params); q.set("dtab", v); router.replace(`${path}?${q}`, { scroll: false }); };
+  const go = useGo();
+  const [tab, setTab] = useDashTab(TABS);
 
   return (
     <div data-view="my">
@@ -93,12 +39,12 @@ export function MyDashboard({ vm, help, firstName }: { vm: MyDashboardVM; help: 
           <Button variant="primary" onClick={() => go("checkins")}>{t("hd.checkIn")}</Button>
           <OverviewControls boxKey="ov-home" summary={t("hd.summary", { n: o.attention, c: o.changes })} />
         </span>} />
-      <OverviewBox boxKey="ov-home" label={t("hd.overview")} panels={[five]} more={more} />
+      <HomeOverview boxKey="ov-home" label={t("hd.overview")} o={o} pillars={vm.pillars} decisions={vm.decisions} />
       <ContentBox boxKey="dash-home" title={t("hd.dashboard")} actions={<SectionTabs label={t("hd.dashboard")} tabs={TABS.map((x) => ({ value: x, label: t(`hd.tab.${x}`) }))} value={tab} onChange={setTab} />}>
         <div role="tabpanel" aria-label={t(`hd.tab.${tab}`)} className="p-3.5">
           {tab === "week" && <ThisWeek vm={vm} go={go} />}
           {tab === "krs" && <MyKeyResults vm={vm} />}
-          {tab === "work" && <MyWork vm={vm} go={go} />}
+          {tab === "work" && <TaskGroups g={vm.groups} go={go} />}
           {tab === "meet" && <Meetings vm={vm} go={go} />}
           {tab === "co" && <Company vm={vm} go={go} />}
         </div>
@@ -220,11 +166,10 @@ function MyKeyResults({ vm }: { vm: MyDashboardVM }) {
   );
 }
 
-/** My tasks: overdue, this week, later, done (prototype dtTasks). */
-function MyWork({ vm, go }: { vm: MyDashboardVM; go: (w: string) => void }) {
+/** Tasks: overdue, this week, later, done (prototype dtTasks). Shared by the Home dashboards. */
+export function TaskGroups({ g, go }: { g: { overdue: TaskRow[]; week: TaskRow[]; later: TaskRow[]; done: TaskRow[] }; go: (w: string) => void }) {
   const t = useT();
   const item = useItemProps();
-  const g = vm.groups;
   const groups = [["overdue", g.overdue, "var(--st-off-tx)"], ["week", g.week, "var(--navy)"], ["later", g.later, "var(--t2)"], ["done", g.done, "var(--st-on-tx)"]] as const;
   return (
     <div className="flex flex-col gap-4">

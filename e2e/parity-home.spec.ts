@@ -67,7 +67,7 @@ test.describe.serial("parity · Home › My dashboard", () => {
     await expect(page.locator('[data-box="ov-home"]')).toHaveAttribute("data-size", "double");
     await expect(page.locator('[data-box="ov-home"]')).toContainText("Decisions waiting");
     await page.getByRole("button", { name: "Normal size" }).click();
-    await page.getByRole("button", { name: "Hide overview" }).click();
+    await Promise.all([page.waitForResponse((r) => r.request().method() === "POST"), page.getByRole("button", { name: "Hide overview" }).click()]);
     await expect(page.locator('[data-box="ov-home"]')).toHaveCount(0);
     await page.reload({ waitUntil: "networkidle" });
     await expect(page.locator('[data-box="ov-home"]')).toHaveCount(0);

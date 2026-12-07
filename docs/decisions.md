@@ -162,3 +162,15 @@ One line per decision made during the build. Newest first.
 - Written back from meetings is empty until actions are linked to the tasks they create (no such link in the data yet).
 - Demo seed: the prototype's change log (`D().log`) is seeded as four `events` rows. Values in change lines use the app's unit format ("4.5 €m"), not the prototype's "€4.5m".
 - The greeting is worked out in the browser from the local hour (the server does not know the person's time zone).
+
+## Pages 4–6 · Home › Team, Department, Organization (docs/parity/home-tab-*.md)
+- Read in the prototype: `vDash`, `dashBody`, `dashTiles`, `krList`, `iniStack`, `peopleTable`, `unitTable`, `dtKrTable`, `dtTasks`, `dtGov`, `DTABS`, `dtScope`, `orgOv`, and the handlers for `dteamset`, `ddeptset`, `dunit`, `osel`, `spgo`, `wsgo`.
+- One component for all three (`components/betelos/home/UnitDashboard.tsx`) and one loader (`unitDashboardVM`); the navy overview is shared with My dashboard (`HomeOverview`). The old Five answers box, dashboard tabs, units list and stat tiles on Home are gone.
+- Scope: the people of the unit and its sub-units; the organization sees the whole plan (prototype `orgOv()` without a scope) and its first number is Ambition {year}: the average way from base to target of the foundation's ambitions, year from the org's period.
+- Tabs follow `DTABS`: Team (Overview, Key results, Work, Check-ins, People), Department (Overview, Key results, KPIs, Teams, Initiatives and work), Organization (Overview, Key results, KPIs, Departments, Delivery, Governance), in the URL as `?dtab=`.
+- Default team: the first unit of type team (before companies), as the prototype opens on Partner channel. The unit dropdown is the shared `UnitPicker`.
+- `osel` (a person) opens that person's goals (`/goals?p=`); the prototype opens a person card. A row in the Teams/Departments table opens that unit's dashboard (`dunit`). `DataTable` gained `onRowClick` for rows that go somewhere instead of opening an item.
+- Sprint cards go to Work › Sprints (`?sprint=`), workspace cards to the workspace. "Stand-up today" is left out of the people table: stand-ups are not in the data yet.
+- Meetings in the next 14 days count planned meetings with a fixed time, of monthly or rarer cadence, chaired by someone in the unit (all for the organization). The prototype also counts meetings people attend; attendees are not in the data, so Sales & Marketing shows 0 instead of 1.
+- Work done this week counts done tasks due in the last seven days (the data has no completion date).
+- Two key results share the name "Partner-sourced pipeline" (company and department), so it can show twice in a column, as the prototype shows "MDR attach on new deals" twice.

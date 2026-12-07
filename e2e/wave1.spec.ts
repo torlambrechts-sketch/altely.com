@@ -23,7 +23,8 @@ test.describe("wave 1", () => {
     await expect(page).toHaveURL(/tab=department/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sales & Marketing");
     await expect(page.getByText("Home · Department")).toBeVisible();
-    await expect(page.locator('[data-box="home-department-units"]').getByText("4 units · 140 employees")).toBeVisible();
+    await page.locator('[data-box="dash-department"]').getByRole("tab", { name: "Teams" }).click();
+    await expect(page.locator('[data-box="dash-department"] table').first().locator("tbody tr")).toHaveCount(3);
     await expect(page.getByRole("tab", { name: "Department", selected: true })).toBeVisible();
     await expect(page.getByTestId("unit-switch-current")).toHaveText("Sales & Marketing");
     await shot(page, "home-department");

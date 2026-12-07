@@ -3,10 +3,13 @@ import { desc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { checkIns, kpis, tasks, decisions, actions, meetings, meetingTemplates, dependencies, events, allocations, sprints, workspaces } from "@/db/schema";
 import { getPlan } from "./strategy";
-import { getPeople } from "./queries";
+import { getPeople, getUnits, getMembers } from "./queries";
+import { descendantIds, type HomeView } from "@/lib/domain/units";
+import { foundationItems, foundations } from "@/db/schema";
+import { and, isNull } from "drizzle-orm";
 import { asOfDate } from "@/lib/domain/heatmap";
 import { kpiStatus } from "@/lib/domain/progress";
-import { scopeData, homeOverview, weekTasks, taskGroups, movedText, type HKr, type HIni, type HTask } from "@/lib/domain/homeDash";
+import { scopeData, homeOverview, weekTasks, taskGroups, movedText, krOrder, ambitionProgress, unitTiles, unitHealth, type Scope, type HKr, type HIni, type HTask } from "@/lib/domain/homeDash";
 import type { Ctx } from "./context";
 
 const DAY = 864e5;
@@ -27,8 +30,8 @@ async function homeData(ctx: Ctx) {
     db.select().from(dependencies).where(eq(dependencies.orgId, org)),
     db.select().from(events).where(eq(events.orgId, org)).orderBy(desc(events.createdAt)).limit(40),
     db.select({ personId: allocations.personId, workspaceId: allocations.workspaceId }).from(allocations).where(eq(allocations.orgId, org)),
-    db.select({ id: sprints.id, status: sprints.status }).from(sprints).where(eq(sprints.orgId, org)),
-    db.select({ id: workspaces.id, ownerId: workspaces.ownerId }).from(workspaces).where(eq(workspaces.orgId, org)),
+    db.select({ id: sprints.id, status: sprints.status, name: sprints.name }).from(sprints).where(eq(sprints.orgId, org)),
+    db.select({ id: workspaces.id, ownerId: workspaces.ownerId, name: workspaces.name, status: workspaces.status }).from(workspaces).where(eq(workspaces.orgId, org)),
     getPeople(org),
   ]);
   const weekAgo = new Date(new Date(`${today}T23:59:59Z`).getTime() - 7 * DAY);
@@ -43,6 +46,11 @@ async function homeData(ctx: Ctx) {
     kpis: ks.map((k) => ({ id: k.id, name: k.name, ownerId: k.ownerId, status: kpiStatus(k) })),
     decisions: ds.filter((d) => d.status === "proposed").map((d) => ({ id: d.id, title: d.title, proposedBy: d.proposedBy, voters: Object.keys(d.votes) })),
     actions: as.filter((a) => a.status === "open").map((a) => ({ id: a.id, title: a.title, ownerId: a.ownerId, due: a.due })),
+    actionRows: as.filter((a) => a.status === "open").map((a) => ({ id: a.id, title: a.title, ownerId: a.ownerId, due: a.due, meetingId: a.meetingId })),
+    decisionRows: ds.filter((x) => x.status === "proposed").map((x) => ({ id: x.id, title: x.title, for: Object.values(x.votes).filter((v) => v === "for").length, against: Object.values(x.votes).filter((v) => v === "against").length })),
+    krDetail: Object.fromEntries(plan.keyResults.map((k) => [k.id, { current: k.current, target: k.target, unitLabel: k.unitLabel }])),
+    kpiDetail: ks.map((k) => ({ id: k.id, name: k.name, value: k.value, target: k.target, unitLabel: k.unitLabel, status: kpiStatus(k) })),
+    sprintNames: Object.fromEntries(sps.map((x) => [x.id, x.name])),
   };
 }
 
@@ -118,3 +126,69 @@ export async function homeBadges(ctx: Ctx) {
     myWork: ts.filter((x) => x.o === ctx.me.id && x.s !== "done").length,
   };
 }
+
+/** Home › Team, Department, Organization (prototype vDash + dashBody + dashTabs): the unit's people decide the scope. */
+export async function unitDashboardVM(ctx: Ctx, view: Exclude<HomeView, "my">, unitId: string, peopleIds: string[]) {
+  const d = await homeData(ctx);
+  const [units, ts, fItems] = await Promise.all([
+    getUnits(ctx.org.id),
+    db.select({ id: tasks.id, sprintId: tasks.sprintId, status: tasks.status, estimate: tasks.estimate }).from(tasks).where(eq(tasks.orgId, ctx.org.id)),
+    view === "organization" ? db.select({ section: foundationItems.section, extra: foundationItems.extra }).from(foundationItems).innerJoin(foundations, eq(foundations.id, foundationItems.foundationId)).where(and(eq(foundations.orgId, ctx.org.id), isNull(foundations.unitId))) : Promise.resolve([]),
+  ]);
+  const people = Object.fromEntries(d.ppl.map((p) => [p.id, { name: p.name, initials: p.initials, color: p.color, title: p.title }]));
+  const today = d.today;
+  const in14 = new Date(new Date(`${today}T00:00:00Z`).getTime() + 14 * DAY).toISOString().slice(0, 10);
+  const weekAgo = new Date(new Date(`${today}T00:00:00Z`).getTime() - 7 * DAY).toISOString().slice(0, 10);
+  const tplOf = (id: string | null) => d.tpls.find((x) => x.id === id);
+  const activeSprints = new Set(d.sps.filter((s) => s.status === "active").map((s) => s.id));
+
+  const scopeOf = (ps: string[]) => {
+    const P = new Set(ps);
+    const sp = new Set(d.allTasks.filter((t) => t.ownerId && P.has(t.ownerId) && t.sprintId && activeSprints.has(t.sprintId)).map((t) => t.sprintId!));
+    const ws = new Set([...d.wss.filter((w) => w.ownerId && P.has(w.ownerId)).map((w) => w.id), ...d.al.filter((a) => a.personId && P.has(a.personId)).map((a) => a.workspaceId)]);
+    return { s: scopeData(ps, { krs: d.krs, inis: d.inis, kpis: d.kpis, tasks: d.allTasks, decisions: d.decisions, actions: d.actions, sprintIds: [...sp], workspaceIds: [...ws] }), sprints: [...sp], workspaces: [...ws] };
+  };
+  const all = view === "organization";
+  const sc = scopeOf(peopleIds);
+  // The organization sees the whole plan, not only what its people own (prototype orgOv without a scope).
+  const scope: Scope = all ? { krs: d.krs, inis: d.inis, kpis: d.kpis, tasks: d.allTasks, decisions: d.decisions, actions: d.actions } : sc.s;
+  const P = new Set(peopleIds);
+  const meetings = d.ms.filter((m) => m.status === "planned" && m.date >= today && m.date <= in14 && !!m.time && !["Weekly", "Bi-weekly"].includes(tplOf(m.templateId)?.cadence ?? "") && (all || (m.chairId && P.has(m.chairId))))
+    .sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
+  const sprintPts = sc.sprints.map((id) => { const L = ts.filter((t) => t.sprintId === id); return { done: L.filter((t) => t.status === "done").reduce((a, t) => a + (t.estimate ?? 0), 0), total: L.reduce((a, t) => a + (t.estimate ?? 0), 0) }; });
+  const overview = homeOverview(scope, today, { scoped: !all });
+  if (all) overview.stats.unshift({ value: `${ambitionProgress(fItems.filter((x) => x.section === "ambition").map((x) => x.extra as { base?: number; current?: number; target?: number }))} %`, labelKey: "hd.stat.ambition", labelVars: { year: (ctx.org.settings as { period?: string } | null)?.period?.match(/\d{4}/g)?.pop() ?? "" }, go: "foundation" });
+  const tiles = unitTiles(scope, { today, doneThisWeek: scope.tasks.filter((t) => t.done && t.due && t.due >= weekAgo && t.due <= today).length, sprints: sprintPts, meetings: meetings.length });
+
+  const unit = units.find((u) => u.id === unitId) ?? null;
+  const subs = units.filter((u) => u.parentId === unitId);
+  const mem = await getMembers(ctx.org.id, units.map((u) => u.id));
+  const unitRows = subs.map((u) => {
+    const ids = new Set(descendantIds(units, u.id));
+    const s = scopeOf([...new Set(mem.filter((m) => ids.has(m.unitId)).map((m) => m.personId))]).s;
+    return { id: u.id, name: u.name, type: u.type, leadId: u.leadId, headcount: u.headcount, krAvg: s.krs.length ? Math.round(s.krs.reduce((a, k) => a + k.progress, 0) / s.krs.length) : null, weak: s.krs.filter((k) => k.status === "off_track" || k.status === "at_risk").length, open: s.tasks.filter((t) => !t.done).length, overdue: s.tasks.filter((t) => !t.done && t.due && t.due < today).length, health: unitHealth(s, today) };
+  });
+  const peopleRows = peopleIds.map((id) => {
+    const mine = d.allTasks.filter((t) => t.ownerId === id), open = mine.filter((t) => !t.done);
+    const krs = d.krs.filter((k) => k.ownerId === id);
+    const inProgress = ts.filter((t) => open.some((o) => o.id === t.id) && (t.status === "in_progress" || t.status === "in_review")).reduce((a, t) => a + (t.estimate ?? 0), 0);
+    return { id, open: open.length, points: inProgress, overdue: open.filter((t) => t.due && t.due < today).length, krAvg: krs.length ? Math.round(krs.reduce((a, k) => a + k.progress, 0) / krs.length) : null };
+  });
+  const sprintRows = sc.sprints.map((id, i) => ({ id, name: d.sprintNames[id] ?? "", ...sprintPts[i]! }));
+  const wsRows = sc.workspaces.map((id) => { const L = d.allTasks.filter((t) => t.workspaceId === id); const w = d.wss.find((x) => x.id === id); return { id, name: w?.name ?? "", status: w?.status ?? "on_track", done: L.filter((t) => t.done).length, n: L.length, overdue: L.filter((t) => !t.done && t.due && t.due < today).length }; }).filter((w) => w.name);
+  const mName = (id: string | null) => d.ms.find((m) => m.id === id)?.name ?? "";
+  return {
+    view, today, people, overview, tiles,
+    unit: unit ? { id: unit.id, name: unit.name, leadId: unit.leadId, headcount: unit.headcount, subs: subs.length } : null,
+    krs: krOrder(scope.krs).map((k) => ({ ...k, ...(d.krDetail[k.id] ?? { current: 0, target: 0, unitLabel: "" }), objective: d.plan.objectives.find((o) => o.id === k.objectiveId)?.name ?? "" })),
+    inis: scope.inis,
+    kpis: d.kpiDetail.filter((k) => all || scope.kpis.some((x) => x.id === k.id)),
+    pillars: [...d.plan.pillars].sort((a, b) => a.sort - b.sort).map((p) => ({ id: p.id, name: p.name, ownerId: p.ownerId, objectives: d.plan.objectives.filter((o) => o.pillarId === p.id && !o.runTheBusiness).length, progress: d.plan.roll.pillar.get(p.id)?.progress ?? 0, status: d.plan.roll.pillar.get(p.id)?.status ?? "not_started" })),
+    units: unitRows, peopleRows, sprints: sprintRows, workspaces: wsRows,
+    tasks: taskGroups(scope.tasks.map((t) => ({ ...t, owner: people[t.ownerId ?? ""]?.name ?? "" })), today),
+    meetings: meetings.slice(0, 5).map((m) => ({ id: m.id, name: m.name, date: m.date })),
+    actions: d.actionRows.filter((a) => scope.actions.some((x) => x.id === a.id)).map((a) => ({ ...a, meeting: mName(a.meetingId) })),
+    decisions: d.decisionRows.filter((x) => scope.decisions.some((y) => y.id === x.id)),
+  };
+}
+export type UnitDashboardVM = Awaited<ReturnType<typeof unitDashboardVM>>;
