@@ -56,8 +56,10 @@ test.describe.serial("parity · Home › Team, Department, Organization", () => 
     await expect(page.locator('[data-box="ov-dept"]')).toHaveAttribute("data-size", "double");
     await page.getByRole("button", { name: "Normal size" }).click();
     const dash = page.locator('[data-box="dash-department"]');
-    await dash.getByRole("tab", { name: "Initiatives and work" }).click();
-    await expect(dash.getByTestId("work-groups")).toBeVisible();
+    await expect(async () => {
+      await dash.getByRole("tab", { name: "Initiatives and work" }).click();
+      await expect(dash.getByTestId("work-groups")).toBeVisible({ timeout: 2000 });
+    }).toPass();
     await dash.getByRole("tab", { name: "Teams" }).click();
     await dash.locator("table").first().locator("tbody tr", { hasText: "Partner channel" }).click();
     await expect(page).toHaveURL(/tab=team&unit=/);

@@ -174,3 +174,9 @@ One line per decision made during the build. Newest first.
 - Meetings in the next 14 days count planned meetings with a fixed time, of monthly or rarer cadence, chaired by someone in the unit (all for the organization). The prototype also counts meetings people attend; attendees are not in the data, so Sales & Marketing shows 0 instead of 1.
 - Work done this week counts done tasks due in the last seven days (the data has no completion date).
 - Two key results share the name "Partner-sourced pipeline" (company and department), so it can show twice in a column, as the prototype shows "MDR attach on new deals" twice.
+
+## Overview boxes: one box, controls in the page header (feedback on the Organization dashboard)
+- Every navy overview is one box with no title bar; hide/show (chevron) and double size (corner icon) sit in the page header next to the summary, as in the prototype (`ovCtl`). The box disappears when hidden and the chevron turns down. Strategy tree, Check-ins, Health and Builder moved from a titled navy `ContentBox` to `OverviewBox` + `OverviewControls` (no double size there yet). The old second navy box on Home (unit stats) is gone.
+- Every line in a Home overview is a button: items open in the drawer (key result, initiative, KPI, objective, pillar); decisions and actions go to their page.
+- Preference saves for hide/double run one after another and write only the changed key, so quick clicks cannot land out of order.
+- "Ask Betelos" is shown as an inactive placeholder button, bottom right (docs/hardcoded.md).

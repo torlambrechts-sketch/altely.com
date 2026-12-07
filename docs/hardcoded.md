@@ -19,3 +19,4 @@ All data in Betelos is database driven: people, units, navigation (`nav_items`) 
 | Demo organisation (Northwind Group) | `db/seed/demo.ts`, `db/seed/demo-strategy.json` (incl. department strategies, KPIs, check-ins, goals, work, comments, templates, shout-outs) | Seed source only (not read by the app) | — |
 | Home dashboard link targets (my-work, strategy/plan, meetings/actions …) | `components/betelos/home/MyDashboard.tsx` (`go`) | Routes are app structure, like links in other components | Read targets from `nav_items` keys |
 | "Written back from meetings" list is always empty | `lib/db/homeDash.ts` (`writtenBack`) | Actions do not yet record the task they created | Add `actions.task_id` and list those tasks |
+| "Ask Betelos" button is an inactive placeholder | `components/betelos/AppShell.tsx` | Feature not built; shown for parity with the prototype | Build the assistant and wire the button |

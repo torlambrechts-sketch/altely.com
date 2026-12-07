@@ -104,6 +104,10 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo
             </div>
           )}
           <main className="pt-8">{children}</main>
+          {/* Visual placeholder: Ask Betelos is not built yet (docs/hardcoded.md). */}
+          <button type="button" tabIndex={-1} aria-hidden title={t("app.soon")} className="pointer-events-none fixed bottom-6 right-6 z-30 flex items-center gap-2 rounded-full bg-navy px-5 py-3.5 text-[15px] font-semibold text-white shadow-box">
+            <Icon name="sparkles" size={18} />{t("app.ask")}
+          </button>
         </div>
       </div>
     </div>

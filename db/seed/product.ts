@@ -1634,6 +1634,8 @@ export const UI: Record<string, string> = {
   "app.unread": "{n} unread",
   "app.newN": "{n} new",
   "app.dueN": "{n} due",
+  "app.ask": "Ask Betelos",
+  "app.soon": "Coming soon",
   "ib.overview": "Inbox overview",
   "ib.summary": "{u} unread · {n} items",
   "ib.byType": "By type",
