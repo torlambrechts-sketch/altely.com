@@ -18,6 +18,9 @@ import { DeletePillarModal } from "../plan/DeletePillarModal";
 import { saveFoundation, saveFoundationItems } from "@/lib/db/strategyActions";
 import { HistoryView, type HistoryItem, type VersionSnap } from "./HistoryView";
 import { ValuesPanel, type ValuesVM } from "./ValuesPanel";
+import { FoundationOverviewTab } from "./FoundationOverviewTab";
+import { useItem } from "../drawer/useItem";
+import type { FoundationOverviewVM } from "@/lib/db/foundationOverview";
 import type { Status, FoundationSection } from "@/lib/domain/enums";
 
 type Item = { id: string; section: FoundationSection; key: string; text: string; value: string; extra: Record<string, unknown> };
@@ -26,7 +29,9 @@ export type FoundationVM = {
   pillars: { id: string; name: string; description: string; ownerId: string | null; progress: number; status: Status; objectives: number; keyResults: number }[];
   people: Record<string, { name: string; initials: string; color: string }>;
   history: HistoryItem[]; versions: VersionSnap[]; names: Record<string, string>; values: ValuesVM;
+  ov: FoundationOverviewVM; ambition: { label: string; targetLabel: string }[]; year: string | number | null; way: number;
 };
+const ST_TONE: Record<string, string> = { on_track: "on", at_risk: "risk", off_track: "off", respected: "on", no_link: "ns", proven: "on", partly: "risk", not_proven: "off", within: "on", breached: "off", no_data: "ns" };
 
 const TABS = ["overview", "pillars", "wtp", "htw", "horizons", "values", "history"] as const;
 type Tab = (typeof TABS)[number];
@@ -47,6 +52,7 @@ export function FoundationView({ f, canEdit }: { f: FoundationVM; canEdit: boole
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
+  const { open: openItem } = useItem();
   const router = useRouter();
   const path = usePathname();
   const params = useSearchParams();
@@ -54,6 +60,8 @@ export function FoundationView({ f, canEdit }: { f: FoundationVM; canEdit: boole
   // The tab switches at once; the URL follows (a click on Edit right after a tab change edits the new tab).
   const [tab, setTabState] = useState<Tab>(urlTab);
   useEffect(() => setTabState(urlTab), [urlTab]);
+  // The pencil in the page heading opens the editor (prototype fedit): ?edit=1.
+  const wantEdit = params.get("edit") === "1";
   const setTab = (v: string) => { setTabState(v as Tab); const q = new URLSearchParams(params); q.set("tab", v); router.replace(`${path}?${q}`); };
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<Record<string, EditRow[]>>({});
@@ -69,6 +77,7 @@ export function FoundationView({ f, canEdit }: { f: FoundationVM; canEdit: boole
     setOver({ title: f.title, vision: f.vision, purpose: f.purpose, mission: f.mission });
     setEditing(true);
   };
+  useEffect(() => { if (wantEdit && canEdit && !editing) { startEdit(); const q = new URLSearchParams(params); q.delete("edit"); router.replace(`${path}?${q}`, { scroll: false }); } }, [wantEdit]); // eslint-disable-line react-hooks/exhaustive-deps
   const save = async () => {
     if (tab === "overview") await run(() => saveFoundation(slug, over));
     for (const s of SECTIONS[tab] ?? []) await run(() => saveFoundationItems(slug, s.section, draft[s.section] ?? []));
@@ -81,7 +90,11 @@ export function FoundationView({ f, canEdit }: { f: FoundationVM; canEdit: boole
       {editing
         ? <ListEditor label={t(s.title)} rows={draft[s.section] ?? []} onChange={(r) => setDraft((d) => ({ ...d, [s.section]: r }))} fields={s.fields.map((n) => ({ name: n, label: t(COL[s.section][n] ?? ""), width: n === "key" ? "1fr" : n === "value" ? "200px" : "2fr" }))} />
         : <DataTable label={t(s.title)} rows={rows(s.section)} rowKey={(r) => r.id}
-            columns={s.fields.map((n) => ({ key: n, header: t(COL[s.section][n] ?? ""), cell: (r: Item) => n === "key" ? <b className="font-semibold">{r.key}</b> : <span className="text-t2">{r[n]}</span> }))} />}
+            columns={[...s.fields.map((n) => ({ key: n, header: t(COL[s.section][n] ?? ""), cell: (r: Item) => n === "key" ? <b className="font-semibold">{r.key}</b> : <span className="text-t2">{r[n]}</span> })),
+              ...(["wtp", "htw", "guardrail"].includes(s.section) ? [
+                { key: "ev", header: t("fnd.col.evidence"), cell: (r: Item) => { const e = f.ov.evidence[r.id]; return e?.krId ? <button type="button" onClick={() => openItem(`key_result:${e.krId}`)} className="text-left text-navy hover:underline">{e.text}</button> : <span className="text-t2">{e?.text || "—"}</span>; } },
+                { key: "st", header: t("plan.col.status"), cell: (r: Item) => { const st = f.ov.status[r.id] ?? "no_link"; return <StatusPill status={({ on: "on_track", risk: "at_risk", off: "off_track", ns: "not_started" } as const)[ST_TONE[st] as "on" | "risk" | "off" | "ns"] ?? "not_started"} dot label={t(`fnd.st.${st}`)} />; } },
+              ] : [])]} />}
     </div>
   );
 
@@ -91,19 +104,16 @@ export function FoundationView({ f, canEdit }: { f: FoundationVM; canEdit: boole
         ? <><Button onClick={() => setEditing(false)}>{t("common.cancel")}</Button><Button variant="primary" onClick={save}>{t("common.save")}</Button></>
         : <Button onClick={startEdit}>{t("common.edit")}</Button>)
         : tab === "pillars" && canEdit ? <Button onClick={() => setPillarEdit({ table: "pillars", values: { name: "", description: "", ownerId: "" } })}>{t("fnd.addPillar")}</Button> : undefined}
-      bar={<div className="py-2"><SectionTabs label={t("fnd.tabs")} tabs={TABS.map((x) => ({ value: x, label: t(`fnd.tab.${x}`) }))} value={tab} onChange={setTab} disabled={editing} /></div>}>
+      bar={<div className="py-2"><SectionTabs label={t("fnd.tabs")} tabs={TABS.map((x) => ({ value: x, label: t(`fnd.tab.${x}`), alert: true, badge: x === "pillars" && f.ov.badges.pillars ? t("fnd.badge.off", { n: f.ov.badges.pillars }) : x === "values" && f.ov.badges.guards ? t("fnd.badge.breached", { n: f.ov.badges.guards }) : undefined }))} value={tab} onChange={setTab} disabled={editing} /></div>}>
       <div className="pt-3">
         {tab === "overview" && (editing
           ? <div className="flex max-w-[860px] flex-col gap-4">
               {(["title", "vision", "purpose", "mission"] as const).map((k) => <Field key={k} label={t(k === "title" ? "fnd.strategyTitle" : `fnd.${k}`)}><TextInput value={over[k]} onChange={(e) => setOver({ ...over, [k]: e.target.value })} /></Field>)}
             </div>
-          : <dl className="m-0 grid max-w-[980px] grid-cols-[160px_1fr] gap-x-6 gap-y-4 text-[15.5px]">
-              {(["vision", "purpose", "mission"] as const).map((k) => <div key={k} className="contents"><dt className="kicker pt-1">{t(`fnd.${k}`)}</dt><dd className="m-0 text-ink">{f[k]}</dd></div>)}
-              <dt className="kicker pt-1">{t("fnd.tab.pillars")}</dt><dd className="m-0 flex flex-wrap gap-2">{f.pillars.map((p) => <StatusPill key={p.id} status={p.status} dot label={`${p.name} · ${p.progress} %`} />)}</dd>
-            </dl>)}
+          : <FoundationOverviewTab vm={f.ov} ambition={f.ambition} year={f.year} way={f.way} people={f.people} onTab={setTab} />)}
 
         {tab === "pillars" && (
-          <DataTable label={t("fnd.tab.pillars")} rows={f.pillars} rowKey={(p) => p.id} columns={[
+          <DataTable label={t("fnd.tab.pillars")} rows={f.pillars} rowKey={(p) => p.id} itemKey={(p) => `pillar:${p.id}`} columns={[
             { key: "name", header: t("fnd.col.name"), sort: (p) => p.name, cell: (p) => <span className="flex flex-col"><b className="font-semibold">{p.name}</b><span className="text-[13px] text-mut">{p.description}</span></span> },
             { key: "owner", header: t("plan.col.owner"), cell: (p) => { const o = p.ownerId ? f.people[p.ownerId] : null; return o ? <span className="flex items-center gap-2"><PersonAvatar initials={o.initials} color={o.color} size={22} />{o.name}</span> : "—"; } },
             { key: "objs", header: t("fnd.col.objectives"), align: "right", sort: (p) => p.objectives, cell: (p) => p.objectives },

@@ -28,7 +28,7 @@ export const foundations = sqliteTable("foundations", {
   approvedAt: integer("approved_at", { mode: "timestamp_ms" }),
 });
 
-export type ItemExtra = { time?: string; budget?: string; focus?: string; now?: boolean; base?: number; current?: number; target?: number; baseLabel?: string; currentLabel?: string; targetLabel?: string };
+export type ItemExtra = { time?: string; budget?: string; focus?: string; now?: boolean; base?: number; current?: number; target?: number; baseLabel?: string; currentLabel?: string; targetLabel?: string } & import("@/lib/domain/foundationStatus").ItemLinks;
 
 /** Rows for every list in a foundation (where to play, how we win, horizons, values, guardrails, ambition, our part). */
 export const foundationItems = sqliteTable("foundation_items", {

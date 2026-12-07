@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "./Icon";
+import { SidebarWidget } from "./SidebarWidget";
+import type { SidebarWidgets } from "@/lib/db/homeDash";
 import { useT } from "./Strings";
 import { cn } from "./cn";
 import { href, locate, tabPages, type NavItem } from "./nav";
@@ -11,12 +13,12 @@ import { UnitSwitch, type SwitchUnit } from "./UnitSwitch";
 import { PersonMenu, type MenuPerson } from "./PersonMenu";
 
 export type ShellProps = {
-  slug: string; orgName: string; nav: NavItem[]; badges: Record<string, number>;
+  slug: string; orgName: string; nav: NavItem[]; badges: Record<string, number>; widgets: SidebarWidgets;
   units: SwitchUnit[]; me: MenuPerson; people: MenuPerson[]; isDemo: boolean; children: React.ReactNode;
 };
 
 /** Icon rail (modules) + section sidebar (pages) + top bar + top tabs. Everything comes from nav_items. */
-export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo, children }: ShellProps) {
+export function AppShell({ slug, orgName, nav, badges, widgets, units, me, people, isDemo, children }: ShellProps) {
   const t = useT();
   const path = usePathname().replace(`/${slug}/`, "").replace(`/${slug}`, "");
   const query = useSearchParams();
@@ -64,6 +66,7 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo
             </div>
             <ul className="mt-5 flex list-none flex-col gap-1 p-0">
               {mod.children.map((c) =>
+                c.kind === "list" || c.kind === "card" ? <SidebarWidget key={c.id} item={c} data={widgets} slug={slug} href={(r) => href(slug, r, unit)} /> :
                 c.kind === "section" ? (
                   <li key={c.id} className="mt-3">
                     <div className="kicker px-3 pb-1.5">{c.label}</div>

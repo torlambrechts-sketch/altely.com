@@ -51,47 +51,91 @@
   {
    "section": "wtp",
    "key": "Customers",
-   "text": "Companies with 200–2,000 employees"
+   "text": "Companies with 200–2,000 employees",
+   "links": {
+    "ambition": "Managed-security customers"
+   }
   },
   {
    "section": "wtp",
    "key": "Countries",
-   "text": "Germany, the Netherlands, Sweden, the UK and France"
+   "text": "Germany, the Netherlands, Sweden, the UK and France",
+   "links": {
+    "krKeys": [
+     "k1"
+    ]
+   }
   },
   {
    "section": "wtp",
    "key": "Offers",
-   "text": "Managed services with security built in; NIS2 compliance"
+   "text": "Managed services with security built in; NIS2 compliance",
+   "links": {
+    "krKeys": [
+     "k5"
+    ]
+   }
   },
   {
    "section": "wtp",
    "key": "Channels",
-   "text": "Direct sales plus 30 % through partners by 2027"
+   "text": "Direct sales plus 30 % through partners by 2027",
+   "links": {
+    "krKeys": [
+     "k2"
+    ]
+   }
   },
   {
    "section": "wtp",
    "key": "Not for us",
-   "text": "Large enterprise outsourcing, one-off hardware resale"
+   "text": "Large enterprise outsourcing, one-off hardware resale",
+   "links": {
+    "exclude": true
+   }
   },
   {
    "section": "htw",
    "key": "Security in every contract",
-   "text": "Managed detection and response ships as standard, not as an add-on."
+   "text": "Managed detection and response ships as standard, not as an add-on.",
+   "links": {
+    "krKeys": [
+     "k5",
+     "k6"
+    ]
+   }
   },
   {
    "section": "htw",
    "key": "One way of delivering",
-   "text": "A shared platform and service desk across all five countries."
+   "text": "A shared platform and service desk across all five countries.",
+   "links": {
+    "krKeys": [
+     "k9",
+     "k10"
+    ]
+   }
   },
   {
    "section": "htw",
    "key": "Local and close",
-   "text": "Native-language teams in every market with a named service lead."
+   "text": "Native-language teams in every market with a named service lead.",
+   "links": {
+    "krKeys": [
+     "k13"
+    ]
+   }
   },
   {
    "section": "htw",
    "key": "Outcome pricing",
-   "text": "Fixed monthly price tied to service levels, not hours."
+   "text": "Fixed monthly price tied to service levels, not hours.",
+   "links": {
+    "krKeys": [
+     "k3",
+     "k4"
+    ]
+   }
   },
   {
    "section": "horizon",
@@ -152,7 +196,14 @@
   {
    "section": "guardrail",
    "key": "Minimum gross margin on new deals",
-   "value": "28 %"
+   "value": "28 %",
+   "links": {
+    "krKeys": [
+     "k11"
+    ],
+    "limit": 28,
+    "limitDir": "min"
+   }
   },
   {
    "section": "guardrail",
@@ -172,7 +223,14 @@
   {
    "section": "guardrail",
    "key": "Regretted attrition",
-   "value": "< 10 %"
+   "value": "< 10 %",
+   "links": {
+    "krKeys": [
+     "k12"
+    ],
+    "limit": 10,
+    "limitDir": "max"
+   }
   }
  ],
  "pillars": [
@@ -5415,6 +5473,53 @@
    "before": null,
    "after": "PW",
    "date": "2026-10-03"
+  }
+ ],
+ "krFeed": [
+  {
+   "kr": "k6",
+   "by": "SO",
+   "from": 101,
+   "to": 104,
+   "status": "on_track",
+   "note": "Three new SOC customers in the Netherlands.",
+   "at": "2026-11-30"
+  },
+  {
+   "kr": "k11",
+   "by": "JH",
+   "from": 29.1,
+   "to": 29.4,
+   "status": "at_risk",
+   "note": "Licence costs still above plan; vendor consolidation not started.",
+   "at": "2026-11-30"
+  },
+  {
+   "kr": "k5",
+   "by": "SO",
+   "from": 58,
+   "to": 62,
+   "status": "on_track",
+   "note": "",
+   "at": "2026-12-01"
+  },
+  {
+   "kr": "k7",
+   "by": "SO",
+   "from": 41,
+   "to": 38,
+   "status": "at_risk",
+   "note": "Night shift still slow; automation rules go live next week.",
+   "at": "2026-12-01"
+  },
+  {
+   "kr": "k3",
+   "by": "MO",
+   "from": 176,
+   "to": 182,
+   "status": "on_track",
+   "note": "Bundle pricing is helping renewals.",
+   "at": "2026-12-01"
   }
  ]
 }

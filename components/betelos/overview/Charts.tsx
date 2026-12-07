@@ -105,3 +105,25 @@ export function MiniList({ items, onOpen }: { items: { key: string; name: string
     </ul>
   );
 }
+
+/** The strategy road (prototype fndJourney): baseline → horizons → summit flag, travelled part lighter, "you are here" pin on the current stop. */
+export function JourneyRoad({ stops, now, pin, label }: { stops: number; now: number; pin: string; label: string }) {
+  const N = Math.max(2, stops);
+  const P = Array.from({ length: N }, (_, i) => [20 + i * (1060 / (N - 1)), i === N - 1 ? 26 : i % 2 ? 60 : 118] as const);
+  const seg = (a: readonly number[], b: readonly number[]) => { const mx = (a[0]! + b[0]!) / 2; return `C ${mx} ${a[1]}, ${mx} ${b[1]}, ${b[0]} ${b[1]}`; };
+  const path = (to: number) => `M${P[0]![0]} ${P[0]![1]} ${P.slice(1, to + 1).map((p, i) => seg(P[i]!, p)).join(" ")}`;
+  const all = path(N - 1);
+  return (
+    <div className="relative h-[150px]">
+      <svg viewBox="0 -10 1100 160" preserveAspectRatio="none" role="img" aria-label={label} className="h-full w-full text-white">
+        <path d={all} fill="none" stroke="var(--road)" strokeWidth={20} strokeLinecap="round" />
+        {now > 0 && <path d={path(now)} fill="none" stroke="var(--road-done)" strokeWidth={20} strokeLinecap="round" />}
+        <path d={all} fill="none" stroke="currentColor" strokeWidth={2} strokeDasharray="8 10" opacity={0.5} />
+        {P.map(([x, y], i) => i === now ? <circle key={i} cx={x} cy={y} r={15} fill="var(--ov-good)" stroke="currentColor" strokeWidth={4} />
+          : i === N - 1 ? <g key={i}><path d={`M${x} ${y} V${y - 26}`} stroke="currentColor" strokeWidth={3} /><path d={`M${x} ${y - 26} l22 7 l-22 7z`} fill="var(--ov-warn)" /><circle cx={x} cy={y} r={10} fill="var(--ov-warn)" stroke="currentColor" strokeWidth={3} /></g>
+          : <circle key={i} cx={x} cy={y} r={10} fill={i < now ? "currentColor" : "var(--road)"} stroke="currentColor" strokeWidth={3} />)}
+      </svg>
+      <span className="absolute -translate-x-1/2 whitespace-nowrap rounded-md bg-[var(--ov-good)] px-2.5 py-1 text-[12.5px] font-bold text-[var(--st-on-tx)]" style={{ left: `${(P[now]![0] / 1100) * 100}%`, top: P[now]![1] > 90 ? 112 : 0 }}>{pin}</span>
+    </div>
+  );
+}

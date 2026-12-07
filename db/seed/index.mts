@@ -157,6 +157,20 @@ async function seedStrategy(orgId: string, person: Record<string, string>, unit:
 
   // Wave 4: goals, work, comments, templates, shout-outs
   const krIds = Object.fromEntries((await db.select({ id: keyResults.id, sort: keyResults.sort }).from(keyResults).where(eq(keyResults.orgId, orgId))).map((r) => [strategy.keyResults[r.sort]?.key, r.id]));
+  // Foundation choices linked to the key results that prove them (prototype FT_WTP, FT_HTW, FT_GR).
+  for (const it of strategy.items) {
+    if (!("links" in it) || !it.links) continue;
+    const { krKeys, ...rest } = it.links as { krKeys?: string[] } & Record<string, unknown>;
+    const [row] = await db.select().from(foundationItems).where(and(eq(foundationItems.foundationId, fnd!.id), eq(foundationItems.section, it.section as never), eq(foundationItems.key, it.key)));
+    if (row) await db.update(foundationItems).set({ extra: { ...(row.extra as object), ...rest, krIds: (krKeys ?? []).map((k) => krIds[k]).filter(Boolean) } as never }).where(eq(foundationItems.id, row.id));
+  }
+  // Key-result check-ins from the prototype feed: the earlier value a week before, then the new one.
+  for (const c of strategy.krFeed) {
+    const targetId = krIds[c.kr]; if (!targetId) continue;
+    const at = new Date(`${c.at}T09:00:00Z`);
+    await db.insert(checkIns).values({ orgId, targetType: "key_result", targetId, authorId: P(c.by), status: c.status as never, value: c.from, note: "", next: "", week: new Date(at.getTime() - 7 * 86_400_000).toISOString().slice(0, 10), createdAt: new Date(at.getTime() - 7 * 86_400_000) });
+    await db.insert(checkIns).values({ orgId, targetType: "key_result", targetId, authorId: P(c.by), status: c.status as never, value: c.to, note: c.note, next: "", week: c.at, createdAt: at });
+  }
   for (const g of strategy.goals) {
     await db.insert(goals).values({ orgId, personId: P(g.person)!, name: g.name, kind: g.kind.toLowerCase() as never, keyResultId: g.kr ? krIds[g.kr] ?? null : null, due: g.due ?? null, metric: g.metric });
   }

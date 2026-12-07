@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { PageHeader, FoundationView, DeptFoundationView, DeptCharter, FoundationJourney, StatusPill } from "@/components/betelos";
+import { PageHeader, IconButton, FoundationView, DeptFoundationView, DeptCharter, FoundationJourney, StatusPill } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { getCompanyFoundation, getPlan } from "@/lib/db/strategy";
@@ -12,6 +12,7 @@ import { getPeople } from "@/lib/db/queries";
 import { canEditStrategy } from "@/lib/domain/permissions";
 import { journey, type Horizon, type Ambition } from "@/lib/domain/foundation";
 import { fill } from "@/lib/domain/format";
+import { foundationOverviewVM } from "@/lib/db/foundationOverview";
 import type { ItemExtra } from "@/lib/db/strategy";
 
 export default async function Foundation({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ unit?: string }> }) {
@@ -48,9 +49,9 @@ export default async function Foundation({ params, searchParams }: { params: Pro
     <>
       <PageHeader kicker={`${info.module?.label ?? ""} · ${info.page?.label ?? ""}`} title={t("fnd.title", { title: f.title, period: j.period || (ctx.org.settings.period ?? "") })}
         help={info.page?.help} helpLabel={t("app.help")}
-        meta={<StatusPill status="on_track" label={t("fnd.versionChip", { v: f.approvedVersion?.version ?? f.version, date: approved })} />}
-        overview={{ boxKey: "foundation-journey", label: `${t("fnd.vision")} ${j.summitYear ?? ""}`, summary: t("fnd.summary", { now: horizons[j.nowIndex]?.name ?? "", n: horizons.length }),
-          children: <FoundationJourney vision={f.vision} purpose={f.purpose} horizons={horizons} ambition={ambition} values={values.map((v) => ({ id: v.id, key: v.key }))} j={{ nowIndex: j.nowIndex, baseYear: j.baseYear ?? null, summitYear: j.summitYear ?? null }} /> }} />
+        meta={<><StatusPill status="on_track" label={t("fnd.versionChip", { v: f.approvedVersion?.version ?? f.version, date: approved })} />{canEditStrategy(ctx.actor) && <IconButton boxed icon="pencil" label={t("fnd.editFoundation")} href={`/${org}/strategy/foundation?tab=overview&edit=1`} />}</>}
+        overview={{ boxKey: "foundation-journey", label: `${t("fnd.vision")} ${j.summitYear ?? ""}`, summary: t("fnd.summary", { year: j.summitYear ?? "", p: j.wayToAmbition }), double: true,
+          children: <FoundationJourney vision={f.vision} purpose={f.purpose} horizons={horizons} ambition={ambition} values={values.map((v) => ({ id: v.id, key: v.key, text: v.text }))} guardrails={f.items.filter((i) => i.section === "guardrail").map((g) => ({ id: g.id, key: g.key, value: g.value }))} way={j.wayToAmbition} initiatives={{ n: plan.initiatives.length, delayed: plan.initiatives.filter((i) => i.status === "delayed").length }} counts={{ pillars: plan.pillars.length, objectives: plan.objectives.length, krs: plan.keyResults.length }} j={{ nowIndex: j.nowIndex, baseYear: j.baseYear ?? null, summitYear: j.summitYear ?? null }} /> }} />
 
 
       <FoundationView canEdit={canEditStrategy(ctx.actor)} f={{
@@ -59,6 +60,7 @@ export default async function Foundation({ params, searchParams }: { params: Pro
         pillars: plan.pillars.map((p) => ({ id: p.id, name: p.name, description: p.description, ownerId: p.ownerId, progress: plan.roll.pillar.get(p.id)!.progress, status: plan.roll.pillar.get(p.id)!.status, objectives: plan.objectives.filter((o) => o.pillarId === p.id).length, keyResults: plan.keyResults.filter((k) => plan.objectives.some((o) => o.pillarId === p.id && o.id === k.objectiveId)).length })),
         people: Object.fromEntries(people.map((p) => [p.id, { name: p.name, initials: p.initials, color: p.color }])),
         history, versions, names, values: await valuesVM(ctx),
+        ov: await foundationOverviewVM(ctx, f, plan), ambition: ambition.map((a) => ({ label: a.label, targetLabel: a.targetLabel })), year: j.summitYear ?? null, way: j.wayToAmbition,
       }} />
     </>
   );
