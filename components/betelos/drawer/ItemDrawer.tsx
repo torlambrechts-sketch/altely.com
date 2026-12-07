@@ -123,7 +123,8 @@ export function ItemDrawerHost() {
           <div key={d.labelKey} className="grid grid-cols-[120px_1fr] gap-3 border-t border-bd-2 py-2.5 text-[14.5px] first:border-0">
             <dt className="text-t2">{t(d.labelKey)}</dt>
             <dd className="m-0 text-right font-semibold text-navy">
-              {d.link ? <button type="button" onClick={() => open(d.link!)} className="text-right font-semibold text-navy hover:underline">{d.value}</button>
+              {d.href ? <Link href={`/${slug}/${d.href}`} className="font-semibold text-navy hover:underline">{d.value}</Link>
+                : d.link ? <button type="button" onClick={() => open(d.link!)} className="text-right font-semibold text-navy hover:underline">{d.value}</button>
                 : d.personId && person(d.personId) ? <span className="inline-flex items-center gap-2"><PersonAvatar initials={person(d.personId)!.initials} color={person(d.personId)!.color} size={20} />{d.value}</span> : d.value}
             </dd>
           </div>

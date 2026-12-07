@@ -66,4 +66,22 @@ test.describe.serial("map canvas", () => {
     await expect(page.locator("[data-map-node]")).toHaveCount(n);
     await page.getByRole("button", { name: "Expand all" }).click();
   });
+
+  test("a plan card opens in the side drawer, not a new page; the drawer links to the full plan", async ({ page }) => {
+    await page.goto("/northwind/map/plans", { waitUntil: "networkidle" });
+    await page.locator('[data-map-node="Sales & Marketing"] > button').first().click();
+    const drawer = page.getByRole("complementary", { name: "Selected item" });
+    await expect(drawer.getByRole("heading", { level: 2 })).toHaveText("Sales & Marketing");
+    await expect(page).toHaveURL(/map\/plans\?.*open=unit/);
+    await expect(drawer).toContainText("Objectives");
+    await drawer.getByRole("link", { name: "Open the plan →" }).click();
+    await expect(page).toHaveURL(/strategy\/plan\?unit=/);
+  });
+
+  test("a unit in the strategy tree opens in the drawer", async ({ page }) => {
+    await page.goto("/northwind/strategy/tree", { waitUntil: "networkidle" });
+    await page.locator("tbody tr", { hasText: "Sales & Marketing" }).first().click();
+    await expect(page.getByRole("complementary", { name: "Selected item" }).getByRole("heading", { level: 2 })).toHaveText("Sales & Marketing");
+    await expect(page).toHaveURL(/strategy\/tree\?.*open=unit/);
+  });
 });

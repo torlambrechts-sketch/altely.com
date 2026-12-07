@@ -1,7 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { MapCanvas, MapNode, MapEdges, useMapPref, type MapEdge } from "./MapCanvas";
 import { layoutTree } from "@/lib/domain/mapLayout";
 import { ContentBox } from "../ContentBox";
@@ -17,6 +16,7 @@ import { PersonAvatar } from "../PersonAvatar";
 import { Modal } from "../Modal";
 import { Select } from "../Field";
 import { useApp, useT } from "../Strings";
+import { useItem } from "../drawer/useItem";
 import type { PlanVM } from "../plan/types";
 import type { Status } from "@/lib/domain/enums";
 
@@ -40,9 +40,8 @@ const typeOf = (t: string) => (t === "task" ? "ambition" : t) as "ambition" | "p
 /** Map › Plans (prototype vMPlans): unit plans as a tree of cards on the map canvas, with score, objectives, at risk and % aligned. */
 export function MapPlans({ d }: { d: MapData }) {
   const t = useT();
-  const { slug } = useApp();
-  const router = useRouter();
   const [open, setOpen] = useMapPref<Record<string, boolean>>("map-plans", "open", {});
+  const { open: openItem, isSelected } = useItem();
   const isOpen = (id: string) => open[id] !== false;
   const W = 290, H = 118;
   const { pos, width, height } = layoutTree(d.plans, isOpen, { w: W, h: H, gx: 76, gy: 20 });
@@ -62,7 +61,7 @@ export function MapPlans({ d }: { d: MapData }) {
           chips={[{ text: t(p.objectives === 1 ? "map.objective1" : "map.objectivesN", { n: p.objectives }) }, ...(p.atRisk ? [{ text: t("map.atRiskN", { n: p.atRisk }), tone: "at_risk" as const }] : []), ...(p.aligned != null ? [{ text: t("map.alignedN", { n: p.aligned }) }] : [])]}
           ownerId={p.leadId} people={[...new Set([...(p.leadId ? [p.leadId] : []), ...p.people])].filter((id) => d.plan.people[id]).map(person)}
           label={t("map.plans.card", { name: p.name, score: p.score ?? "–" })}
-          onOpen={() => router.push(`/${slug}/strategy/plan?unit=${p.id}`)}
+          onOpen={() => openItem(`unit:${p.id}`)} highlight={isSelected(`unit:${p.id}`)}
           onToggle={hasKids(p.id) ? () => setOpen({ ...open, [p.id]: !isOpen(p.id) }) : undefined} open={isOpen(p.id)}
           toggleLabel={t(isOpen(p.id) ? "map.collapse" : "map.expand", { name: p.name })} />
       ))}

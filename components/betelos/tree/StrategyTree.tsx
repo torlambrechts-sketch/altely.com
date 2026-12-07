@@ -1,7 +1,7 @@
 "use client";
+import { useItem } from "../drawer/useItem";
 import { ViewSwitch } from "../ViewSwitch";
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ContentBox } from "../ContentBox";
 import { FilterBar, type FilterValues } from "../FilterBar";
@@ -12,7 +12,7 @@ import { ProgressBar } from "../ProgressBar";
 import { PersonAvatar } from "../PersonAvatar";
 import { UnitTag } from "../UnitTag";
 import { TypeChip } from "../TypeChip";
-import { useApp, useT } from "../Strings";
+import { useT } from "../Strings";
 import type { Status, UnitType } from "@/lib/domain/enums";
 
 type Strat = { kind: "company" } | { kind: "own"; status: "none" | "draft" | "sent" | "approved"; version: number } | { kind: "inherits"; from: string };
@@ -28,7 +28,6 @@ const VIEWS = ["tree", "chart", "matrix", "cascade"] as const;
 /** Strategy tree: Tree, Chart, Matrix, Cascade. Clicking a unit switches to it and opens its Foundation. */
 export function StrategyTree({ d }: { d: TreeVM }) {
   const t = useT();
-  const { slug } = useApp();
   const router = useRouter();
   const path = usePathname();
   const params = useSearchParams();
@@ -38,7 +37,10 @@ export function StrategyTree({ d }: { d: TreeVM }) {
   const [f, setF] = useState<FilterValues>({});
   const stratKey = (s: Strat) => (s.kind === "own" ? s.status : s.kind);
   const units = useMemo(() => d.units.filter((u) => (!q || `${u.name} ${u.lead}`.toLowerCase().includes(q.toLowerCase())) && (!f.type || u.type === f.type) && (!f.strategy || stratKey(u.strategy) === f.strategy)), [d.units, q, f]);
-  const open = (id: string) => `/${slug}/strategy/foundation?unit=${id}`;
+  // A unit opens its plan in the item drawer (with links to its plan and foundation), not a new page.
+  const { open: openItem, isSelected } = useItem();
+  const open = (id: string) => openItem(`unit:${id}`);
+  const sel = (id: string) => isSelected(`unit:${id}`);
   const chip = (s: Strat) => s.kind === "company" ? <StrategyChip kind="approved" label={t("tree.company")} />
     : s.kind === "inherits" ? <StrategyChip kind="inherits" label={t("tree.inherits", { dept: s.from })} />
     : <span className="flex items-center gap-1.5"><StrategyChip kind={s.status} label={t(`strategy.${s.status}`)} />{s.version > 0 && <span className="text-[13px] text-mut">v{s.version}</span>}</span>;
@@ -53,9 +55,9 @@ export function StrategyTree({ d }: { d: TreeVM }) {
           { key: "strategy", label: t("tree.strategy"), options: ["company", "approved", "sent", "draft", "none", "inherits"].map((x) => ({ value: x, label: t(x === "company" || x === "inherits" ? `tree.${x}Label` : `strategy.${x}`) })) },
         ]} />}>
       {view === "tree" && (
-        <DataTable label={t("tree.box")} rows={units} rowKey={(u) => u.id} indent={q || f.type || f.strategy ? undefined : (u) => u.depth}
+        <DataTable label={t("tree.box")} rows={units} rowKey={(u) => u.id} itemKey={(u) => `unit:${u.id}`} indent={q || f.type || f.strategy ? undefined : (u) => u.depth}
           columns={[
-            { key: "unit", header: t("org.col.unit"), sort: (u) => u.name, cell: (u) => <Link href={open(u.id)} className="flex items-center gap-2 font-semibold text-ink hover:text-navy">{tag(u)}{u.name}</Link> },
+            { key: "unit", header: t("org.col.unit"), sort: (u) => u.name, cell: (u) => <span className="flex items-center gap-2 font-semibold text-ink">{tag(u)}{u.name}</span> },
             { key: "lead", header: t("org.col.lead"), cell: (u) => u.lead ? <span className="flex items-center gap-2"><PersonAvatar initials={u.leadInitials} color={u.leadColor} size={22} />{u.lead}</span> : "—" },
             { key: "people", header: t("tree.people"), align: "right", sort: (u) => u.headcount, cell: (u) => u.headcount.toLocaleString("en") },
             { key: "strategy", header: t("tree.strategy"), cell: (u) => chip(u.strategy) },
@@ -67,7 +69,7 @@ export function StrategyTree({ d }: { d: TreeVM }) {
       )}
       {view === "chart" && (
         <div className="overflow-x-auto py-4">
-          <Chart units={units} parentId={units[0]?.parentId ?? null} t={t} open={open} />
+          <Chart units={units} parentId={units[0]?.parentId ?? null} t={t} open={open} sel={sel} />
         </div>
       )}
       {view === "matrix" && (
@@ -76,7 +78,7 @@ export function StrategyTree({ d }: { d: TreeVM }) {
           <tbody>
             {units.filter((u) => u.type !== "group").map((u) => (
               <tr key={u.id} data-row={u.name} className="border-b border-bd-2 align-top">
-                <td className="px-2.5 py-2.5"><Link href={open(u.id)} className="flex items-center gap-2 font-semibold text-ink hover:text-navy">{tag(u)}{u.name}</Link></td>
+                <td className="px-2.5 py-2.5"><button type="button" onClick={() => open(u.id)} className={`flex items-center gap-2 text-left font-semibold hover:text-navy ${sel(u.id) ? "text-navy underline" : "text-ink"}`}>{tag(u)}{u.name}</button></td>
                 {d.pillars.map((p, i) => {
                   const part = u.parts[p.id];
                   const dept = u.type === "department";
@@ -113,19 +115,19 @@ export function StrategyTree({ d }: { d: TreeVM }) {
   );
 }
 
-function Chart({ units, parentId, t, open }: { units: TreeUnit[]; parentId: string | null; t: (k: string, v?: Record<string, string | number>) => string; open: (id: string) => string }) {
+function Chart({ units, parentId, t, open, sel }: { units: TreeUnit[]; parentId: string | null; t: (k: string, v?: Record<string, string | number>) => string; open: (id: string) => void; sel?: (id: string) => boolean }) {
   const level = units.filter((u) => u.parentId === parentId || (parentId === null && !units.some((x) => x.id === u.parentId)));
   if (!level.length) return null;
   return (
     <div className="flex justify-center gap-4">
       {level.map((u) => (
         <div key={u.id} className="flex flex-col items-center gap-4">
-          <Link href={open(u.id)} className="w-[200px] rounded-box border border-bd bg-white p-3 shadow-box hover:border-navy" style={{ borderTop: `4px solid var(--st-${{ on_track: "on", at_risk: "risk", off_track: "off", completed: "done", not_started: "ns" }[u.status]}-dot)` }}>
+          <button type="button" onClick={() => open(u.id)} data-selected={sel?.(u.id) || undefined} className="w-[200px] rounded-box border border-bd bg-white p-3 text-left shadow-box hover:border-navy data-[selected]:ring-2 data-[selected]:ring-navy" style={{ borderTop: `4px solid var(--st-${{ on_track: "on", at_risk: "risk", off_track: "off", completed: "done", not_started: "ns" }[u.status]}-dot)` }}>
             <span className="text-[12px] font-bold uppercase tracking-[.06em] text-navy">{t(`unitType.${u.type}`)}</span>
             <b className="block text-[15px] text-ink">{u.name}</b>
             <span className="text-[13px] text-mut">{u.lead} · {u.headcount.toLocaleString("en")}</span>
-          </Link>
-          <Chart units={units} parentId={u.id} t={t} open={open} />
+          </button>
+          <Chart units={units} parentId={u.id} t={t} open={open} sel={sel} />
         </div>
       ))}
     </div>
