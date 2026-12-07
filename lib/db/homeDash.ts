@@ -196,11 +196,12 @@ export type UnitDashboardVM = Awaited<ReturnType<typeof unitDashboardVM>>;
 /** Sidebar widgets named by nav rows of kind list/card: the pillars with progress, and the next ritual (prototype planPanel). */
 export async function sidebarWidgets(ctx: Ctx) {
   const today = asOfDate(ctx.org.settings);
-  const [plan, ms] = await Promise.all([getPlan(ctx), db.select().from(meetings).where(eq(meetings.orgId, ctx.org.id))]);
+  const [plan, ms, deps] = await Promise.all([getPlan(ctx), db.select().from(meetings).where(eq(meetings.orgId, ctx.org.id)), db.select({ kind: dependencies.kind }).from(dependencies).where(eq(dependencies.orgId, ctx.org.id))]);
   const next = ms.filter((m) => m.status === "planned" && m.date >= today && !!m.time).sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))[0];
   return {
     pillars: [...plan.pillars].sort((a, b) => a.sort - b.sort).map((p) => ({ id: p.id, name: p.name, progress: plan.roll.pillar.get(p.id)?.progress ?? 0, status: plan.roll.pillar.get(p.id)?.status ?? "not_started" })),
     nextRitual: next ? { id: next.id, name: next.name, date: next.date } : null,
+    links: { n: deps.length, blockers: deps.filter((x) => x.kind === "blocks").length },
   };
 }
 export type SidebarWidgets = Awaited<ReturnType<typeof sidebarWidgets>>;

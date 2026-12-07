@@ -32,6 +32,10 @@ export function SidebarWidget({ item, data, slug, href }: { item: NavItem; data:
       </li>
     );
   }
+  if (item.kind === "list" && item.badge === "links") return (
+    <li className="mt-3" data-widget="links"><div className="kicker px-3 pb-1.5">{item.label}</div>
+      <Link prefetch={false} href={href(item.route)} className="block px-3 text-[13.5px] text-t2 hover:text-navy">{t("nav.linksLine", { n: data.links.n, b: data.links.blockers })}</Link></li>
+  );
   if (item.kind === "card" && item.badge === "nextRitual" && data.nextRitual) {
     const r = data.nextRitual;
     const date = new Date(`${r.date}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });

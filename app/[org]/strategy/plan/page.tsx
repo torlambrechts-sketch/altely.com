@@ -7,9 +7,7 @@ import { heatmapVM } from "@/lib/db/heatmap";
 import { planOverviewVM } from "@/lib/db/planOverview";
 import { canEditStrategy } from "@/lib/domain/permissions";
 import { fill } from "@/lib/domain/format";
-import { getCompanyFoundation, type ItemExtra } from "@/lib/db/strategy";
-import { getUnits } from "@/lib/db/queries";
-import { journey } from "@/lib/domain/foundation";
+import { getCompanyFoundation, ambitionLine } from "@/lib/db/strategy";
 
 export default async function Plan({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ unit?: string; view?: string }> }) {
   const { org } = await params;
@@ -21,11 +19,7 @@ export default async function Plan({ params, searchParams }: { params: Promise<{
   const [plan, info, heat, ov] = await Promise.all([planVM(ctx, scope.isCompany ? null : scope.dept?.id ?? null), pageInfo(ctx, "strategy/plan", {}), sp.view === "heatmap" ? heatmapVM(ctx, sp.unit) : undefined, planOverviewVM(ctx)]);
   // Ambition row on top of the outline (prototype vPlanner): the foundation's ambition, owned by the top unit's lead.
   const f = scope.isCompany ? await getCompanyFoundation(ctx) : null;
-  const amb = (f?.items ?? []).filter((i) => i.section === "ambition").map((i) => ({ label: i.key, base: (i.extra as ItemExtra).base ?? 0, current: (i.extra as ItemExtra).current ?? 0, target: (i.extra as ItemExtra).target ?? 0, baseLabel: "", currentLabel: "", targetLabel: i.value }));
-  const hz = (f?.items ?? []).filter((i) => i.section === "horizon").map((i) => ({ id: i.id, name: i.key, time: (i.extra as ItemExtra).time ?? "", budget: i.value, focus: i.text, now: !!(i.extra as ItemExtra).now }));
-  const jy = journey(hz, amb);
-  const root = (await getUnits(ctx.org.id)).find((u) => !u.parentId);
-  const ambition = amb.length ? { text: `${jy.summitYear ?? ""}: ${amb.map((a) => `${a.targetLabel} ${a.label.toLowerCase()}`).join(" · ")}`, ownerId: root?.leadId ?? null, progress: jy.wayToAmbition } : null;
+  const ambition = f ? await ambitionLine(ctx, f) : null;
   return (
     <>
       <PageHeader kicker={`${info.module?.label ?? ""} · ${info.page?.label ?? ""}`} title={scope.isCompany ? t("plan.title", { org: ctx.org.name, period: ctx.org.settings.period ?? "" }) : t("plan.unitTitle", { unit: scope.unit.name, period: ctx.org.settings.period ?? "" })}

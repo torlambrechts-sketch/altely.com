@@ -48,7 +48,8 @@ export function PlanView({ plan, canEdit, canPublish, heat, ambition }: { plan: 
   const urlPillar = params.get("pillar") ?? "";
   const [f, setF] = useState<FilterValues>({ krs: "1", ...(urlPillar ? { pillar: urlPillar } : {}) });
   useEffect(() => setF((x) => ({ ...x, pillar: urlPillar })), [urlPillar]);
-  const [edit, setEdit] = useState<ItemTarget | null>(null);
+  // ?new=objective (from "+ New objective" on the Map pages) opens the new-objective form.
+  const [edit, setEdit] = useState<ItemTarget | null>(() => (params.get("new") === "objective" && canEdit ? { table: "objectives", values: { name: "", ownerId: "", pillarId: plan.pillars[0]?.id ?? "", due: "" } } : null));
   const [del, setDel] = useState<{ table: PlanTable; id: string; name: string } | null>(null);
   const [hq, setHq] = useState("");
   const { open: openItem } = useItem();

@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Icon } from "./Icon";
 import { SidebarWidget } from "./SidebarWidget";
 import type { SidebarWidgets } from "@/lib/db/homeDash";
-import { useT } from "./Strings";
+import { useApp, useT } from "./Strings";
 import { cn } from "./cn";
 import { href, locate, tabPages, type NavItem } from "./nav";
 import { UnitSwitch, type SwitchUnit } from "./UnitSwitch";
@@ -20,6 +20,7 @@ export type ShellProps = {
 /** Icon rail (modules) + section sidebar (pages) + top bar + top tabs. Everything comes from nav_items. */
 export function AppShell({ slug, orgName, nav, badges, widgets, units, me, people, isDemo, children }: ShellProps) {
   const t = useT();
+  const { t: strings } = useApp();
   const path = usePathname().replace(`/${slug}/`, "").replace(`/${slug}`, "");
   const query = useSearchParams();
   const unit = query.get("unit");
@@ -118,13 +119,15 @@ export function AppShell({ slug, orgName, nav, badges, widgets, units, me, peopl
 
   function SideLink({ item }: { item: NavItem }) {
     const n = badge(item.badge);
+    // A short line under the label when ui_strings has one (nav.sub.<key>, e.g. the Map views).
+    const sub = strings[`nav.sub.${item.key}`];
     const tabs = item.children.filter((c) => c.kind === "tab");
     const open = isOn(item) || tabs.some(isOn);
     return (
       <li>
         <Link prefetch={false} href={href(slug, item.route, unit)} aria-current={here?.item.id === item.id ? "page" : undefined}
           className={cn("flex items-center justify-between rounded-btn px-3 py-2 text-[15px] text-ink hover:bg-soft", open && "bg-sel font-semibold text-navy")}>
-          {item.label}
+          {sub ? <span className="flex flex-col"><span>{item.label}</span><span className="text-[12.5px] font-normal text-t2">{sub}</span></span> : item.label}
           {n !== undefined && (!item.badge?.startsWith("!") || n > 0) && <span className="text-[13px] font-normal text-mut">{badgeText(item.badge!, n)}</span>}
         </Link>
         {open && tabs.length > 0 && (
