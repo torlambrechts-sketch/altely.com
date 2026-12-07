@@ -1,4 +1,4 @@
-import { PageHeader, OverviewBox, OverviewControls, StatTiles, HealthView, ContextBar } from "@/components/betelos";
+import { PageHeader, OverviewStats, HealthView, ContextBar } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { unitScope, contextBar } from "@/lib/db/scope";
@@ -18,17 +18,15 @@ export default async function Health({ params, searchParams }: { params: Promise
   const inis = d.plan.initiatives.map((i) => ({ id: i.id, name: i.name, status: i.status, tone: P.ini[i.id]!, progress: i.progress, objective: objName(i.objectiveId) }));
   return (
     <>
-      <PageHeader kicker={`${info.module?.label ?? ""} · ${info.page?.label ?? ""}`} title={scope.isCompany ? t("health.title", { org: ctx.org.name }) : t("health.unitTitle", { unit: scope.unit.name })} help={info.page?.help} helpLabel={t("app.help")} actions={<OverviewControls boxKey="health-overview" summary="" more={false} />} />
-      {bar && <ContextBar {...bar} />}
-      <OverviewBox boxKey="health-overview" label={t("health.overview")}>
-        <StatTiles items={[
+      <PageHeader kicker={`${info.module?.label ?? ""} · ${info.page?.label ?? ""}`} title={scope.isCompany ? t("health.title", { org: ctx.org.name }) : t("health.unitTitle", { unit: scope.unit.name })} help={info.page?.help} helpLabel={t("app.help")} 
+        overview={{ boxKey: "health-overview", label: t("health.overview"), summary: t("health.summary", { p: P.plan.progress, d: inis.filter((i) => i.status === "delayed").length }), children: <OverviewStats items={[
           { label: t("plan.ov.delivered"), value: `${P.plan.progress} %` },
           { label: t("health.tile.objectives"), value: `${d.plan.objectives.filter((o) => P.obj[o.id]!.status === "on_track" || P.obj[o.id]!.status === "completed").length} / ${d.plan.objectives.length}` },
           { label: t("health.tile.initiatives"), value: inis.length },
           { label: t("health.tile.delayed"), value: inis.filter((i) => i.status === "delayed").length },
           { label: t("health.tile.kpis"), value: `${d.kpis.filter((k) => k.status === "on_track").length} / ${d.kpis.length}` },
-        ]} />
-      </OverviewBox>
+        ]} /> }} />
+      {bar && <ContextBar {...bar} />}
       <HealthView d={{
         objectives: d.plan.objectives.map((o) => ({ id: o.id, name: o.name, unit: o.unitId ? d.plan.units[o.unitId] ?? "" : "", progress: P.obj[o.id]!.progress, status: P.obj[o.id]!.status })),
         kpis: d.kpis, initiatives: inis, focus: d.focus, checkIns: d.checkIns, quality: d.quality, decisions: d.decisions, canDecide: canEditStrategy(ctx.actor),

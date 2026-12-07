@@ -1,5 +1,5 @@
 "use client";
-import { useSyncExternalStore } from "react";
+import { createContext, useContext, useSyncExternalStore } from "react";
 import { Icon } from "../Icon";
 import { useApp, useT } from "../Strings";
 import { setPref } from "@/lib/db/actions";
@@ -42,16 +42,43 @@ export function OverviewControls({ boxKey, summary, more = true }: { boxKey: str
   );
 }
 
-/** The navy overview box: one row of chart panels; double size adds a second row (prototype ovBox). Hidden when collapsed. */
-export function OverviewBox({ boxKey, label, panels = [], more, children }: { boxKey: string; label: string; panels?: React.ReactNode[]; more?: React.ReactNode[]; children?: React.ReactNode }) {
+const Big = createContext(false);
+
+/** The one navy overview box (prototype ovBox), always directly under the page heading; hidden when collapsed. Build its content from OverviewStats, OverviewRow and OverviewMore. */
+export function OverviewBox({ boxKey, label, children }: { boxKey: string; label: string; children: React.ReactNode }) {
   const o = useOverview(boxKey);
   if (o.min) return null;
-  const big = o.big && !!more?.length;
   return (
-    <section data-box={boxKey} data-size={big ? "double" : "normal"} aria-label={label} className="mb-5 rounded-box bg-navy px-5 py-4 text-white shadow-box">
-      {children ?? <div className="grid gap-6" style={{ gridTemplateColumns: `repeat(${panels.length}, minmax(0,1fr))` }}>{panels}</div>}
-      {big && <div className="mt-4 grid gap-6 border-t border-white/15 pt-4" style={{ gridTemplateColumns: `minmax(0,1.25fr) repeat(${more!.length - 1}, minmax(0,1fr))` }}>{more}</div>}
+    <section data-box={boxKey} data-size={o.big ? "double" : "normal"} aria-label={label} className="mb-5 rounded-box bg-navy px-5 py-4 text-white shadow-box">
+      <Big.Provider value={o.big}>{children}</Big.Provider>
     </section>
+  );
+}
+
+/** A row of overview panels, equal width. */
+export function OverviewRow({ children }: { children: React.ReactNode[] }) {
+  return <div className="grid gap-6" style={{ gridTemplateColumns: `repeat(${children.length}, minmax(0,1fr))` }}>{children}</div>;
+}
+
+/** The second row, shown only at double size (prototype cbx2): more statistics, urgent tasks and key information. */
+export function OverviewMore({ children }: { children: React.ReactNode[] }) {
+  if (!useContext(Big)) return null;
+  return <div className="mt-4 grid gap-6 border-t border-white/15 pt-4" style={{ gridTemplateColumns: `minmax(0,1.25fr) repeat(${children.length - 1}, minmax(0,1fr))` }}>{children}</div>;
+}
+
+/** The numbers row: big value, label underneath, dividers between (prototype o5s / ovStats). With onPick each number is a button. */
+export function OverviewStats({ items, onPick, divider = false }: { items: { value: React.ReactNode; label: string; tone?: "off" | "risk" | "ok" }[]; onPick?: (i: number) => void; divider?: boolean }) {
+  const TONE = { off: "var(--ov-off)", risk: "var(--ov-effort)", ok: "var(--ov-good)" } as const;
+  const cell = "border-white/25 px-4 text-left first:pl-1 [&:not(:last-child)]:border-r";
+  return (
+    <div data-testid="overview-stats" className={cn("grid", divider && "mb-5 border-b border-white/20 pb-4")} style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0,1fr))` }}>
+      {items.map((x, i) => {
+        const body = <><div className="text-[26px] font-bold leading-tight" style={{ color: x.tone ? TONE[x.tone] : undefined }}>{x.value}</div><div className="text-[13.5px] text-on-navy-2">{x.label}</div></>;
+        return onPick
+          ? <button key={x.label} type="button" onClick={() => onPick(i)} className={cn(cell, "outline-none hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-white")}>{body}</button>
+          : <div key={x.label} className={cell}>{body}</div>;
+      })}
+    </div>
   );
 }
 

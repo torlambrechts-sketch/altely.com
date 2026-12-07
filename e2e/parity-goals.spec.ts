@@ -11,7 +11,7 @@ test.describe("parity · Goals", () => {
   test("Individual goals with summary, status from progress and deadline, SMART checks, team rows", async ({ page }) => {
     await page.goto("/northwind/goals", { waitUntil: "networkidle" });
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Individual goals");
-    await expect(page.getByTestId("goals-summary")).toHaveText(/% average progress · \d+ of \d+ linked to the plan · \d+ of \d+ pass all SMART checks/);
+    await expect(page.getByTestId("page-summary")).toHaveText(/% average progress · \d+ of \d+ linked to the plan · \d+ of \d+ pass all SMART checks/);
     await expect(page.locator('[data-box="goals-mine"] tbody tr').first()).toContainText("From progress and deadline");
     await expect(page.locator("[data-smart]").first()).toHaveText(/\d\/5/);
     await expect(page.locator('[data-box="goals-team"]')).toContainText("Suggest a template");

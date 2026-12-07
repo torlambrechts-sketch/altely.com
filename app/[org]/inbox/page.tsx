@@ -1,4 +1,4 @@
-import { PageHeader, InboxView, InboxOverview, OverviewControls } from "@/components/betelos";
+import { PageHeader, InboxView, InboxOverview } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { fill } from "@/lib/domain/format";
@@ -13,8 +13,7 @@ export default async function Inbox({ params }: { params: Promise<{ org: string 
   return (
     <>
       <PageHeader kicker={`${info.module?.label ?? ""} · ${info.page?.label ?? ""}`} title={info.page?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")}
-        actions={<OverviewControls boxKey="ibov" more={false} summary={t("ib.summary", { u: unread, n: vm.entries.length })} />} />
-      <InboxOverview vm={vm} />
+        overview={{ boxKey: "ibov", label: t("ib.overview"), summary: t("ib.summary", { u: unread, n: vm.entries.length }), children: <InboxOverview vm={vm} /> }} />
       <InboxView vm={vm} />
     </>
   );

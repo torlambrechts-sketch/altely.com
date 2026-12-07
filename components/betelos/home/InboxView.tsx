@@ -11,7 +11,7 @@ import { Button } from "../Button";
 import { Modal } from "../Modal";
 import { TextArea } from "../Field";
 import { Icon } from "../Icon";
-import { OverviewBox, OverviewPanel } from "../overview/OverviewBox";
+import { OverviewRow, OverviewPanel } from "../overview/OverviewBox";
 import { CountBars, MiniList } from "../overview/Charts";
 import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
@@ -40,13 +40,13 @@ export function InboxOverview({ vm }: { vm: InboxVM }) {
   const byType = INBOX_KINDS.map((k) => ({ id: k, name: t(`ib.kind.${k}`), n: e.filter((x) => x.kind === k).length, color: `var(--ib-${k})` })).filter((r) => r.n).sort((a, b) => b.n - a.n);
   const byArea = INBOX_AREAS.map((a) => ({ id: a, name: t(`ib.area.${a}`), n: e.filter((x) => x.area === a).length, color: "var(--ov-risk)" })).filter((r) => r.n).sort((a, b) => b.n - a.n);
   return (
-    <OverviewBox boxKey="ibov" label={t("ib.overview")} panels={[
+    <OverviewRow>{[
       <OverviewPanel key="t" title={t("ib.byType")}><CountBars rows={byType.map((r) => ({ ...r, color: "var(--ov-on)" }))} /></OverviewPanel>,
       <OverviewPanel key="a" title={t("ib.byArea")}><CountBars rows={byArea} /></OverviewPanel>,
       <OverviewPanel key="u" title={t("ib.latest")} aside={unread.length > 5 ? t("ov.more", { n: unread.length - 5 }) : undefined}>
         {unread.length ? <MiniList onOpen={(k) => DRAWER.includes(k.split(":")[0]!) && open(k)} items={unread.slice(0, 5).map((x) => ({ key: x.key, name: x.text, meta: vm.people[x.byId ?? ""]?.name ?? "", color: "var(--ov-warn)" }))} /> : <span className="text-[13.5px] text-on-navy-2">{t("ib.caughtUp")}</span>}
       </OverviewPanel>,
-    ]} />
+    ]}</OverviewRow>
   );
 }
 

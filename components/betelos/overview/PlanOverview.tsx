@@ -1,6 +1,6 @@
 "use client";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { OverviewBox, OverviewPanel, LegendItem } from "./OverviewBox";
+import { OverviewRow, OverviewMore, OverviewPanel, LegendItem } from "./OverviewBox";
 import { WeekBars, PaceLine, BarList, CountBars, KeyTiles, MiniList } from "./Charts";
 import { useT } from "../Strings";
 import { useItem } from "../drawer/useItem";
@@ -54,5 +54,5 @@ export function PlanOverview({ vm }: { vm: PlanOverviewVM }) {
       {vm.more.important.items.length ? <MiniList items={vm.more.important.items.map((x) => ({ key: x.key, name: x.name, meta: x.kind === "risk" ? t("ov.riskScore", { n: x.score }) : t("ov.toVote"), color: x.kind === "risk" ? "var(--ov-off)" : "var(--ov-risk)" }))} /> : <span className="text-[13.5px] text-on-navy-2">{t("ov.nothing")}</span>}
     </OverviewPanel>,
   ];
-  return <OverviewBox boxKey="plov" label={t("ov.label")} panels={panels} more={more} />;
+  return <><OverviewRow>{panels}</OverviewRow><OverviewMore>{more}</OverviewMore></>;
 }

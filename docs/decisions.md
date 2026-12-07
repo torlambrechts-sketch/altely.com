@@ -181,3 +181,10 @@ One line per decision made during the build. Newest first.
 - Preference saves for hide/double run one after another and write only the changed key, so quick clicks cannot land out of order.
 - "Ask Betelos" is shown as an inactive placeholder button, bottom right (docs/hardcoded.md).
 - **Drawer:** a click outside the item drawer closes it (as Esc does), unless that click opened another item or landed in a dialog, menu, dropdown or toast.
+
+## One overview component on every page
+- The navy overview is part of the page heading: `PageHeader overview={{ boxKey, label, summary, double, children }}`. PageHeader puts the summary, hide/show and (with `double`) double size in the heading and renders `OverviewBox` right under it. No page builds its own blue box or its own controls.
+- Box content is built from shared parts: `OverviewStats` (numbers row), `OverviewRow` (panels), `OverviewPanel`, `OverviewMore` (second row, only at double size). `StatTiles` and the navy variant of `ContentBox` are removed; `ContentBox` is always white.
+- Pages moved: Home (all four dashboards), Inbox, Plan, Foundation (`FoundationJourney`), department foundation (`DeptCharter`), Strategy tree, Check-ins, Health, Builder. Each has a summary line next to the controls.
+- Pages keep no hand-written markup: the Microsoft 365 card is `IntegrationCard`; a heading summary without an overview is `PageHeader summary`.
+- e2e/overview-consistency.spec.ts checks every overview page the same way.

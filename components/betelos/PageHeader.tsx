@@ -1,9 +1,14 @@
 "use client";
 import * as Popover from "@radix-ui/react-popover";
+import { OverviewBox, OverviewControls } from "./overview/OverviewBox";
 
-/** Kicker + help icon, title and actions on one line. No description under the title (it lives in the help icon). */
-export function PageHeader({ kicker, title, help, helpLabel, actions, meta }: { kicker: string; title: string; help?: string | null; helpLabel: string; actions?: React.ReactNode; meta?: React.ReactNode }) {
+/** The page's navy overview: its hide/show and double-size controls sit in the heading, the box right under it. */
+export type PageOverview = { boxKey: string; label: string; summary: string; double?: boolean; children: React.ReactNode };
+
+/** Kicker + help icon, title and actions on one line, then the optional overview box. No description under the title (it lives in the help icon). */
+export function PageHeader({ kicker, title, help, helpLabel, actions, meta, overview, summary }: { kicker: string; title: string; help?: string | null; helpLabel: string; actions?: React.ReactNode; meta?: React.ReactNode; overview?: PageOverview; summary?: React.ReactNode }) {
   return (
+    <>
     <div className="mb-6 flex items-end justify-between gap-6">
       <div className="min-w-0">
         <div className="flex items-center gap-2">
@@ -22,7 +27,11 @@ export function PageHeader({ kicker, title, help, helpLabel, actions, meta }: { 
       <div className="flex shrink-0 items-center gap-3">
         {meta}
         {actions}
+        {summary && !overview && <span className="text-[13.5px] text-t2" data-testid="page-summary">{summary}</span>}
+        {overview && <OverviewControls boxKey={overview.boxKey} summary={overview.summary} more={!!overview.double} />}
       </div>
     </div>
+    {overview && <OverviewBox boxKey={overview.boxKey} label={overview.label}>{overview.children}</OverviewBox>}
+    </>
   );
 }

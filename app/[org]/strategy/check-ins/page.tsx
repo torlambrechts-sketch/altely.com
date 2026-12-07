@@ -1,4 +1,4 @@
-import { PageHeader, OverviewBox, OverviewControls, StatTiles, CheckInsView, ContextBar } from "@/components/betelos";
+import { PageHeader, OverviewStats, CheckInsView, ContextBar } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { unitScope, contextBar } from "@/lib/db/scope";
@@ -15,16 +15,14 @@ export default async function CheckIns({ params, searchParams }: { params: Promi
   const title = scope.isCompany ? t("ck.title", { org: ctx.org.name }) : t("ck.unitTitle", { unit: scope.unit.name });
   return (
     <>
-      <PageHeader kicker={`${info.module?.label ?? ""} · ${info.page?.label ?? ""}`} title={title} help={info.page?.help} helpLabel={t("app.help")} actions={<OverviewControls boxKey="ck-overview" summary="" more={false} />} />
-      {bar && <ContextBar {...bar} />}
-      <OverviewBox boxKey="ck-overview" label={t("ck.overview")}>
-        <StatTiles items={[
+      <PageHeader kicker={`${info.module?.label ?? ""} · ${info.page?.label ?? ""}`} title={title} help={info.page?.help} helpLabel={t("app.help")} 
+        overview={{ boxKey: "ck-overview", label: t("ck.overview"), summary: t("ck.summary", { n: d.krs.filter((k) => k.due).length, o: d.krs.filter((k) => k.status === "off_track").length }), children: <OverviewStats items={[
           { label: t("ck.tile.due"), value: d.krs.filter((k) => k.due).length },
           { label: t("ck.tile.onTrack"), value: d.krs.filter((k) => k.status === "on_track" || k.status === "completed").length },
           { label: t("ck.tile.atRisk"), value: d.krs.filter((k) => k.status === "at_risk").length },
           { label: t("ck.tile.offTrack"), value: d.krs.filter((k) => k.status === "off_track").length },
-        ]} />
-      </OverviewBox>
+        ]} /> }} />
+      {bar && <ContextBar {...bar} />}
       <CheckInsView rows={d.krs} people={d.plan.people} canEdit={canEditStrategy(ctx.actor) || ctx.actor.leadOf.length > 0} />
     </>
   );
