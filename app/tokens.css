@@ -53,4 +53,10 @@
   --ctx-bg: #f1f3ff; --ctx-bd: #dce0ff;
   --track: #e3e5ec;
   --track-on-navy: rgb(255 255 255 / 0.22);
+  /* Frameworks (Settings › Frameworks, Compare frameworks): one colour per framework, the wheel's level rings, renamed and hidden levels. */
+  --fw-betelos: #1f3fd1; --fw-okr: #c2366b; --fw-bsc: #0f8a80; --fw-ogsm: #c77a00; --fw-os: #7442c8; --fw-opp: #4a5a78;
+  --fw-ring-ambition: #f7c948; --fw-ring-pillar: #f5a742; --fw-ring-obj: #f08a3e; --fw-ring-kr: #e8684a; --fw-ring-ini: #da4b55; --fw-ring-task: #b83a5e;
+  --fw-ring-ambition-tx: #14142b; --fw-ring-pillar-tx: #14142b;
+  --fw-renamed: #ffc857; --fw-renamed-bg: #fff4d6; --fw-renamed-bd: #d9a000;
+  --fw-flow-same: #9aa7c7; --fw-flow-hidden: #94a3b8;
 }

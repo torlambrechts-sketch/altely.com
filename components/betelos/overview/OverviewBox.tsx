@@ -44,6 +44,9 @@ export function OverviewControls({ boxKey, summary, more = true }: { boxKey: str
 
 const Big = createContext(false);
 
+/** True when the overview box is at double size: lets custom overview content show its second row. */
+export const useOverviewBig = () => useContext(Big);
+
 /** The one navy overview box (prototype ovBox), always directly under the page heading; hidden when collapsed. Build its content from OverviewStats, OverviewRow and OverviewMore. */
 export function OverviewBox({ boxKey, label, children }: { boxKey: string; label: string; children: React.ReactNode }) {
   const o = useOverview(boxKey);

@@ -2,13 +2,15 @@
 import { cn } from "./cn";
 
 /** The one card grid (templates, board packs, committees). Cards share a frame; content comes from renderCard. */
-export function CardGrid<C>({ cards, cardKey, renderCard, label, cols = 3, dataAttr }: {
-  cards: C[]; cardKey: (c: C) => string; renderCard: (c: C) => React.ReactNode; label: string; cols?: 2 | 3; dataAttr?: (c: C) => string;
+export function CardGrid<C>({ cards, cardKey, renderCard, label, cols = 3, dataAttr, selected }: {
+  cards: C[]; cardKey: (c: C) => string; renderCard: (c: C) => React.ReactNode; label: string; cols?: 2 | 3 | 6; dataAttr?: (c: C) => string;
+  /** Highlights the selected card (navy 2 px border). */
+  selected?: (c: C) => boolean;
 }) {
   return (
-    <div role="list" aria-label={label} className={cn("grid gap-3 pt-2", cols === 2 ? "grid-cols-2" : "grid-cols-3")}>
+    <div role="list" aria-label={label} className={cn("grid gap-3 pt-2", cols === 2 ? "grid-cols-2" : cols === 6 ? "grid-cols-6" : "grid-cols-3")}>
       {cards.map((c) => (
-        <article role="listitem" key={cardKey(c)} data-card={dataAttr?.(c)} className="flex flex-col gap-2 rounded-box border border-bd p-4">
+        <article role="listitem" key={cardKey(c)} data-card={dataAttr?.(c)} className={cn("flex min-w-0 flex-col gap-2 rounded-box border p-4", selected?.(c) ? "border-2 border-navy shadow-pop" : "border-bd")}>
           {renderCard(c)}
         </article>
       ))}

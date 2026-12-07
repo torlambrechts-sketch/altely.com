@@ -1,9 +1,9 @@
 [
  {
   "key": "betelos",
-  "name": "Betelos (custom)",
-  "tag": "Default",
-  "description": "Ambition, strategic pillars, objectives, key results, initiatives and tasks, with KPIs alongside. The most complete cascade.",
+  "name": "Betelos",
+  "tag": "Default · the full cascade",
+  "description": "The most complete cascade: ambition to pillars to objectives, measured by key results, delivered by initiatives and tasks, with KPIs alongside.",
   "levels": {
    "ambition": [
     "Ambition",
@@ -39,13 +39,30 @@
    "Monthly business review",
    "Quarterly strategy review"
   ],
-  "scorecard": "KPIs and key results"
+  "scorecard": "KPIs and key results",
+  "hide": [],
+  "grouping": "pillar",
+  "cadence": "Monthly",
+  "rhythm": [],
+  "extras": [
+   "Pillars group the plan",
+   "Department strategies inherit pillars"
+  ],
+  "bestFor": "Multi-team companies that want the full cascade",
+  "summary": "The full cascade with pillars and a monthly KPI scorecard.",
+  "unique": [
+   "Pillars group the plan",
+   "Departments inherit pillars",
+   "Monthly KPI scorecard"
+  ],
+  "foundation": "",
+  "afterApply": ""
  },
  {
   "key": "okr",
   "name": "OKR",
   "tag": "Objectives & key results",
-  "description": "A mission, a short list of ambitious objectives and the key results that prove them. Pillars become optional themes and are hidden from the cascade.",
+  "description": "A mission, a short list of ambitious objectives and the key results that prove them. Pillars become optional themes, hidden from the cascade.",
   "levels": {
    "ambition": [
     "Mission",
@@ -80,13 +97,52 @@
    "Weekly OKR check-in",
    "Quarterly OKR planning"
   ],
-  "scorecard": "Health metrics"
+  "scorecard": "Health metrics",
+  "hide": [
+   "pillar"
+  ],
+  "grouping": "pillar",
+  "cadence": "Monthly",
+  "rhythm": [
+   {
+    "name": "Weekly OKR check-in",
+    "cadence": "Weekly",
+    "minutes": 30,
+    "agenda": [
+     {
+      "title": "Key results and confidence",
+      "minutes": 15
+     },
+     {
+      "title": "Blockers",
+      "minutes": 10
+     },
+     {
+      "title": "Commitments",
+      "minutes": 5
+     }
+    ]
+   }
+  ],
+  "extras": [
+   "Confidence (1–10) on every key result",
+   "Themes stay as tags, not a level"
+  ],
+  "bestFor": "Product and tech teams with ambitious quarterly goals",
+  "summary": "Ambitious objectives proved by key results, checked weekly.",
+  "unique": [
+   "Mission at the top",
+   "Confidence 1–10 on key results",
+   "Weekly 30-min check-in"
+  ],
+  "foundation": "Mission replaces ambition",
+  "afterApply": "Add confidence to key results"
  },
  {
   "key": "bsc",
   "name": "Balanced Scorecard",
   "tag": "Kaplan & Norton",
-  "description": "Strategic objectives sit in four perspectives — Financial, Customer, Internal process, Learning & growth — each with measures, targets and initiatives. Pillars become strategic themes.",
+  "description": "Strategic objectives sit in four perspectives — Financial, Customer, Internal process, Learning & growth — linked by cause and effect.",
   "levels": {
    "ambition": [
     "Vision",
@@ -121,13 +177,31 @@
    "Monthly scorecard review",
    "Quarterly strategy review"
   ],
-  "scorecard": "Measures per perspective"
+  "scorecard": "Measures per perspective",
+  "hide": [],
+  "grouping": "perspective",
+  "cadence": "Monthly",
+  "rhythm": [],
+  "extras": [
+   "Objectives are grouped by perspective, not pillar",
+   "Each objective gets a perspective (you map 15)",
+   "Strategy map shows cause → effect upwards"
+  ],
+  "bestFor": "Groups and boards balancing finance, customers, process and people",
+  "summary": "Objectives in four perspectives linked by cause and effect.",
+  "unique": [
+   "Four perspectives",
+   "Strategy map: cause → effect",
+   "Measures, not key results"
+  ],
+  "foundation": "Vision · 4 perspectives",
+  "afterApply": "Map objectives to a perspective"
  },
  {
   "key": "ogsm",
   "name": "OGSM",
   "tag": "Objective · Goals · Strategies · Measures",
-  "description": "One qualitative Objective, measurable Goals, a few Strategies and the Measures and Actions behind each strategy. Objectives are folded into their strategy.",
+  "description": "One qualitative Objective, measurable Goals, a few Strategies, and the Measures and Actions behind each strategy — on one page.",
   "levels": {
    "ambition": [
     "Objective",
@@ -162,6 +236,266 @@
    "Monthly OGSM review",
    "Annual planning"
   ],
-  "scorecard": "Dashboard measures"
+  "scorecard": "Dashboard measures",
+  "hide": [
+   "obj"
+  ],
+  "grouping": "pillar",
+  "cadence": "Monthly",
+  "rhythm": [],
+  "extras": [
+   "Objectives fold into their strategy",
+   "One-page OGSM view in Plan"
+  ],
+  "bestFor": "Leadership teams who want the strategy on one page",
+  "summary": "Objective, goals, strategies and measures on one page.",
+  "unique": [
+   "Everything on one page",
+   "Strategies hold the measures",
+   "Objectives fold into strategies"
+  ],
+  "foundation": "One qualitative objective",
+  "afterApply": "Check objectives folded into strategies"
+ },
+ {
+  "key": "os",
+  "name": "Weekly operating system",
+  "tag": "Traction-style · owner-led SMBs",
+  "description": "A 10-year target, a 3-year picture and a 1-year plan, quarterly priorities per person, a weekly scorecard and an issues list — run in a 90-minute weekly meeting.",
+  "levels": {
+   "ambition": [
+    "10-year target",
+    "10-year targets"
+   ],
+   "pillar": [
+    "Focus area",
+    "Focus areas"
+   ],
+   "obj": [
+    "1-year goal",
+    "1-year goals"
+   ],
+   "kr": [
+    "Quarterly priority",
+    "Quarterly priorities"
+   ],
+   "ini": [
+    "Milestone",
+    "Milestones"
+   ],
+   "task": [
+    "To-do",
+    "To-dos"
+   ],
+   "kpi": [
+    "Measurable",
+    "Measurables"
+   ]
+  },
+  "meetings": [
+   "Weekly leadership meeting",
+   "Quarterly planning day"
+  ],
+  "scorecard": "Weekly measurables",
+  "hide": [
+   "pillar"
+  ],
+  "grouping": "pillar",
+  "cadence": "Weekly",
+  "rhythm": [
+   {
+    "name": "Weekly leadership meeting",
+    "cadence": "Weekly",
+    "minutes": 90,
+    "agenda": [
+     {
+      "title": "Check-in",
+      "minutes": 5
+     },
+     {
+      "title": "Scorecard",
+      "minutes": 5
+     },
+     {
+      "title": "Priorities",
+      "minutes": 5
+     },
+     {
+      "title": "Headlines",
+      "minutes": 5
+     },
+     {
+      "title": "To-dos",
+      "minutes": 5
+     },
+     {
+      "title": "Issues: identify, discuss, solve",
+      "minutes": 60
+     },
+     {
+      "title": "Conclude",
+      "minutes": 5
+     }
+    ]
+   },
+   {
+    "name": "Quarterly planning day",
+    "cadence": "Quarterly",
+    "minutes": 480,
+    "agenda": [
+     {
+      "title": "Review last quarter",
+      "minutes": 60
+     },
+     {
+      "title": "1-year plan",
+      "minutes": 60
+     },
+     {
+      "title": "Set priorities",
+      "minutes": 120
+     },
+     {
+      "title": "Solve issues",
+      "minutes": 150
+     }
+    ]
+   }
+  ],
+  "extras": [
+   "Weekly scorecard of 5–15 measurables",
+   "Issues list in every meeting",
+   "Meetings rated 1–10"
+  ],
+  "bestFor": "Owner-led SMBs running on a weekly rhythm",
+  "summary": "Quarterly priorities, weekly scorecard and a 90-min meeting.",
+  "unique": [
+   "Weekly scorecard + issues list",
+   "90-min weekly meeting",
+   "Quarterly priorities per person"
+  ],
+  "foundation": "10-year target · 3-year picture",
+  "afterApply": "Pick 5–15 scorecard measurables"
+ },
+ {
+  "key": "opp",
+  "name": "One-page growth plan",
+  "tag": "Scale-up style",
+  "description": "Core values, purpose and a 10–25-year big goal, 3–5-year targets, annual initiatives and quarterly priorities with KPIs — run through a daily huddle and weekly, monthly and quarterly meetings.",
+  "levels": {
+   "ambition": [
+    "Big goal",
+    "Big goals"
+   ],
+   "pillar": [
+    "3–5-year target",
+    "3–5-year targets"
+   ],
+   "obj": [
+    "Annual initiative",
+    "Annual initiatives"
+   ],
+   "kr": [
+    "Quarterly priority",
+    "Quarterly priorities"
+   ],
+   "ini": [
+    "Action",
+    "Actions"
+   ],
+   "task": [
+    "Task",
+    "Tasks"
+   ],
+   "kpi": [
+    "KPI",
+    "KPIs"
+   ]
+  },
+  "meetings": [
+   "Daily huddle",
+   "Weekly executive meeting",
+   "Monthly management meeting"
+  ],
+  "scorecard": "Weekly KPIs",
+  "hide": [],
+  "grouping": "pillar",
+  "cadence": "Weekly",
+  "rhythm": [
+   {
+    "name": "Daily huddle",
+    "cadence": "Daily",
+    "minutes": 15,
+    "agenda": [
+     {
+      "title": "Good news",
+      "minutes": 3
+     },
+     {
+      "title": "Daily metrics",
+      "minutes": 4
+     },
+     {
+      "title": "Where are you stuck?",
+      "minutes": 8
+     }
+    ]
+   },
+   {
+    "name": "Weekly executive meeting",
+    "cadence": "Weekly",
+    "minutes": 60,
+    "agenda": [
+     {
+      "title": "KPIs",
+      "minutes": 10
+     },
+     {
+      "title": "Priorities",
+      "minutes": 10
+     },
+     {
+      "title": "Feedback",
+      "minutes": 10
+     },
+     {
+      "title": "Big topics",
+      "minutes": 20
+     }
+    ]
+   },
+   {
+    "name": "Monthly management meeting",
+    "cadence": "Monthly",
+    "minutes": 240,
+    "agenda": [
+     {
+      "title": "KPIs and finance",
+      "minutes": 45
+     },
+     {
+      "title": "Deep dive",
+      "minutes": 120
+     },
+     {
+      "title": "Learning",
+      "minutes": 60
+     }
+    ]
+   }
+  ],
+  "extras": [
+   "Core values and purpose on the foundation",
+   "Daily metrics on the scorecard"
+  ],
+  "bestFor": "Scale-ups with daily, weekly and quarterly rhythm",
+  "summary": "Values and a big goal, run by daily, weekly and monthly meetings.",
+  "unique": [
+   "Core values and purpose",
+   "15-min daily huddle",
+   "Weekly, monthly, quarterly meetings"
+  ],
+  "foundation": "Core values · purpose · big goal",
+  "afterApply": "Add core values and purpose"
  }
 ]

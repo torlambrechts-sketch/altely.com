@@ -21,3 +21,5 @@ All data in Betelos is database driven: people, units, navigation (`nav_items`) 
 | "Written back from meetings" list is always empty | `lib/db/homeDash.ts` (`writtenBack`) | Actions do not yet record the task they created | Add `actions.task_id` and list those tasks |
 | "Ask Betelos" button is an inactive placeholder | `components/betelos/AppShell.tsx` | Feature not built; shown for parity with the prototype | Build the assistant and wire the button |
 | Health priority limits default (5 company priorities, 3 objectives per team) | `lib/domain/health.ts` (`DEFAULT_LIMITS`) | Product default used when `orgs.settings.limits` is not set | Add limits to the org settings page |
+| Balanced Scorecard has four perspectives (count) | `lib/domain/frameworks.ts` (`PERSPECTIVE_COUNT`); names in `ui_strings` `fw.persp.1–4` | Perspectives are not stored per objective yet | Add `objectives.perspective` and a perspectives list to the pack |
+| Wheel ring sizes, slice angles and label sizes | `components/betelos/charts/FrameworkWheel.tsx`, `RhythmWheel.tsx`, `FrameworkFlow.tsx` | Chart geometry, like other chart components | — |
