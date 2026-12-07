@@ -43,7 +43,7 @@ export function PaceLine({ actual, expected, label, title }: { actual: (number |
 }
 
 /** Horizontal bars with name and %, each a button (click filters the page below; prototype ovf). */
-export function BarList({ rows, onPick, pickLabel, pickHint }: { rows: { id: string; name: string; value: number; color: string; pressed?: boolean }[]; onPick?: (id: string) => void; pickLabel?: (name: string, value: number) => string; pickHint?: string }) {
+export function BarList({ rows, onPick, pickLabel, pickHint }: { rows: { id: string; name: string; value: number; color: string; pressed?: boolean; text?: string }[]; onPick?: (id: string) => void; pickLabel?: (name: string, value: number) => string; pickHint?: string }) {
   return (
     <div className="flex flex-col gap-1">
       {rows.map((r) => (
@@ -51,7 +51,7 @@ export function BarList({ rows, onPick, pickLabel, pickHint }: { rows: { id: str
           className={cn("grid grid-cols-[minmax(0,1fr)_90px_44px] items-center gap-3 rounded-btn px-1 py-1 text-left text-[14px] outline-none focus-visible:ring-2 focus-visible:ring-white", onPick && "hover:bg-white/10", r.pressed && "bg-white/15")}>
           <span className="truncate">{r.name}</span>
           <span className="h-[7px] overflow-hidden rounded-full bg-[var(--ov-track)]"><i className="block h-full rounded-full" style={{ width: `${r.value}%`, background: r.color }} /></span>
-          <b className="text-right">{r.value} %</b>
+          <b className="text-right">{r.text ?? `${r.value} %`}</b>
           {pickHint && <span className="sr-only">, {pickHint}</span>}
         </button>
       ))}

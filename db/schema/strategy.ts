@@ -138,6 +138,8 @@ export const checkIns = sqliteTable("check_ins", {
   note: text("note").notNull().default(""),
   next: text("next").notNull().default(""),
   week: text("week").notNull(),
+  /** Status before this check-in (for "what changed since last week"). */
+  prevStatus: text("prev_status", { enum: STATUSES }),
 }, (t) => [index("ck_target").on(t.targetType, t.targetId)]);
 
 export const kpis = sqliteTable("kpis", {

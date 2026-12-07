@@ -114,6 +114,7 @@ export function movedText(e: { entityType: string; field: string | null; kind: s
   if (e.kind !== "edited") return { key: `hd.ev.${e.kind}`, vars: { name: e.name } };
   if (e.field === "status" && e.after === "completed") return { key: "hd.ev.completed", vars: { name: e.name } };
   if (e.field === "status") return { key: "hd.ev.status", vars: { name: e.name }, statusKey: stKey(e.after) };
+  if (e.field === "due" || e.field === "start") return { key: `hd.ev.${e.field}`, vars: { name: e.name, from: String(e.before ?? "—"), to: String(e.after ?? "—") } };
   if (e.field === "ownerId") return { key: "hd.ev.owner", vars: { name: e.name, who: e.person(String(e.after ?? "")) } };
   if (e.field === "target" || e.field === "current" || e.field === "baseline") return { key: `hd.ev.${e.field}`, vars: { name: e.name, from: v(e.before), to: v(e.after) } };
   return { key: "hd.ev.edited", vars: { name: e.name, field: e.field ?? "" } };

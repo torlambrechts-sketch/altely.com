@@ -152,7 +152,9 @@ async function seedStrategy(orgId: string, person: Record<string, string>, unit:
     const [type, key] = c.target.split(":");
     const targetId = type === "obj" ? obj[key!] : iniIds[key!];
     if (!targetId) continue;
-    await db.insert(checkIns).values({ orgId, targetType: type === "obj" ? "objective" : "initiative", targetId, authorId: P(c.by), status: c.status as never, confidence: c.confidence ?? null, note: c.note, next: c.next, week: c.at, createdAt: new Date(c.at) });
+    await db.insert(checkIns).values({ orgId, targetType: type === "obj" ? "objective" : "initiative", targetId, authorId: P(c.by), status: c.status as never, prevStatus: ("prev" in c ? c.prev : null) as never, confidence: c.confidence ?? null, note: c.note, next: c.next, week: c.at, createdAt: new Date(`${c.at}T09:00:00Z`) });
+    // A slipped due date is logged like any edit (events: field due, before → after).
+    if ("slip" in c && c.slip) await db.insert(events).values({ orgId, entityType: "initiative", entityId: targetId, actorId: P(c.by), kind: "edited", field: "due", before: c.slip[0], after: c.slip[1], createdAt: new Date(`${c.at}T09:05:00Z`) });
   }
 
   // Wave 4: goals, work, comments, templates, shout-outs

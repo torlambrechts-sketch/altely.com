@@ -1503,93 +1503,111 @@
  "checkIns": [
   {
    "target": "ini:i1",
-   "at": "2026-11-27",
+   "at": "2026-12-02",
    "by": "PW",
    "status": "at_risk",
    "confidence": 2,
    "note": "Two partner calls slipped; hiring still on plan.",
-   "next": "Book the Hamburg calls this week."
+   "next": "Book the Hamburg calls this week.",
+   "prev": "on_track"
   },
   {
    "target": "ini:i1",
-   "at": "2026-11-20",
+   "at": "2026-11-25",
    "by": "PW",
    "status": "on_track",
    "confidence": 3,
    "note": "Shortlist done.",
-   "next": ""
+   "next": "",
+   "prev": "on_track"
   },
   {
    "target": "obj:o1",
-   "at": "2026-11-27",
+   "at": "2026-12-02",
    "by": "PW",
    "status": "off_track",
    "confidence": 1,
    "note": "German revenue is tracking 30 points behind pace.",
-   "next": "Need a decision on the extra sales lead."
+   "next": "Need a decision on the extra sales lead.",
+   "prev": "at_risk"
   },
   {
    "target": "ini:i2",
-   "at": "2026-11-27",
+   "at": "2026-12-02",
    "by": "PW",
    "status": "on_track",
    "confidence": 2,
    "note": "Partner agreement signed with HanseNet.",
-   "next": ""
+   "next": "",
+   "prev": "at_risk"
   },
   {
    "target": "obj:o2",
-   "at": "2026-11-26",
+   "at": "2026-12-01",
    "by": "MO",
    "status": "on_track",
    "confidence": 3,
    "note": "Bundles now in 76 % of proposals.",
-   "next": ""
+   "next": "",
+   "prev": "on_track"
   },
   {
    "target": "ini:i6",
-   "at": "2026-11-25",
+   "at": "2026-11-30",
    "by": "JH",
    "status": "off_track",
    "confidence": 1,
    "note": "Vendor consolidation still not started; licence costs above plan.",
-   "next": "Needs a sponsor decision."
+   "next": "Needs a sponsor decision.",
+   "prev": "at_risk",
+   "slip": [
+    "2027-01-15",
+    "2027-02-28"
+   ]
   },
   {
    "target": "obj:o3",
-   "at": "2026-11-12",
+   "at": "2026-11-17",
    "by": "SO",
    "status": "on_track",
    "confidence": 3,
    "note": "MDR attach climbing.",
-   "next": ""
+   "next": "",
+   "prev": "on_track"
   },
   {
    "target": "ini:i4",
-   "at": "2026-11-26",
+   "at": "2026-12-01",
    "by": "SO",
    "status": "on_track",
    "confidence": 3,
    "note": "Two new MDR deals.",
-   "next": ""
+   "next": "",
+   "prev": "on_track"
   },
   {
    "target": "ini:i5",
-   "at": "2026-11-10",
+   "at": "2026-11-15",
    "by": "SO",
    "status": "at_risk",
    "confidence": 2,
    "note": "Analyst hiring behind.",
-   "next": ""
+   "next": "",
+   "prev": "on_track"
   },
   {
    "target": "ini:i8",
-   "at": "2026-11-27",
+   "at": "2026-12-02",
    "by": "IL",
    "status": "at_risk",
    "confidence": 2,
    "note": "Calibration sessions moved to January.",
-   "next": ""
+   "next": "",
+   "prev": "on_track",
+   "slip": [
+    "2026-12-10",
+    "2026-12-31"
+   ]
   }
  ],
  "goals": [

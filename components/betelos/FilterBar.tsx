@@ -9,11 +9,13 @@ export type FilterDef = { key: string; label: string; options: Option[] };
 /** A filter shown as its own select on the search line; `all` adds an "All …" choice with the value "". */
 export type InlineFilter = FilterDef & { all?: string };
 export type FilterValues = Record<string, string>;
+/** An on/off switch on the search line (value "1" when on). */
+export type FilterToggle = { key: string; label: string; icon?: string };
 
 /** Search + Filter + count + action on one line. Each list owns its own FilterBar state (filterSetId). */
-export function FilterBar({ filterSetId, placeholder, q, onQ, filters = [], inline = [], values = {}, onValues, count, action }: {
+export function FilterBar({ filterSetId, placeholder, q, onQ, filters = [], inline = [], toggles = [], values = {}, onValues, count, action }: {
   filterSetId: string; placeholder: string; q: string; onQ: (q: string) => void;
-  filters?: FilterDef[]; inline?: InlineFilter[]; values?: FilterValues; onValues?: (v: FilterValues) => void; count?: React.ReactNode; action?: React.ReactNode;
+  filters?: FilterDef[]; inline?: InlineFilter[]; toggles?: FilterToggle[]; values?: FilterValues; onValues?: (v: FilterValues) => void; count?: React.ReactNode; action?: React.ReactNode;
 }) {
   const t = useT();
   const active = filters.filter((f) => values[f.key]).length;
@@ -34,6 +36,11 @@ export function FilterBar({ filterSetId, placeholder, q, onQ, filters = [], inli
           </select>
         </label>
       ))}
+      {onValues && toggles.map((x) => { const on = values[x.key] === "1"; return (
+        <button key={x.key} type="button" role="switch" aria-checked={on} onClick={() => onValues({ ...values, [x.key]: on ? "" : "1" })} className="flex items-center gap-2 whitespace-nowrap text-[13.5px] font-semibold text-t2 hover:text-navy">
+          {x.icon && <Icon name={x.icon} size={15} />}{x.label}
+          <span aria-hidden className={cn("relative h-[18px] w-8 rounded-full transition-colors", on ? "bg-navy" : "bg-[var(--track)]")}><i className={cn("absolute top-[2px] h-[14px] w-[14px] rounded-full bg-white transition-all", on ? "left-[16px]" : "left-[2px]")} /></span>
+        </button>); })}
       {filters.length > 0 && onValues && <FilterMenu filters={filters} values={values} onValues={onValues} active={active} />}
       {count && <span className="whitespace-nowrap text-[13px] text-mut">{count}</span>}
       {action}

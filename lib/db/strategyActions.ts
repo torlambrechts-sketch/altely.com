@@ -10,7 +10,10 @@ import { getCompanyFoundation, getLivePlan, recordPlanProgress } from "./strateg
 import { writeWithEvents, TABLES as writeTables, type TableName, type UndoOp } from "./writeWithEvents";
 import { canEditPlanItem, canEditStrategy } from "@/lib/domain/permissions";
 import { fill } from "@/lib/domain/format";
-import { calculatedInitiativeStatus } from "@/lib/domain/progress";
+import { calculatedInitiativeStatus, initiativeTone, krProgress, rollupStatus } from "@/lib/domain/progress";
+import { iniStatusFor } from "@/lib/domain/checkins";
+import { asOfDate } from "@/lib/domain/heatmap";
+import type { Status } from "@/lib/domain/enums";
 import { STATUSES, INITIATIVE_STATUSES, FOUNDATION_SECTIONS } from "@/lib/domain/enums";
 import type { Result } from "./actions";
 import { setFramework } from "./framework";
@@ -183,6 +186,45 @@ export async function checkInKeyResult(slug: string, krId: string, input: z.inpu
   const undo = await writeWithEvents.update(ctx, "keyResults", krId, { current: v.data.current, status: v.data.status, checkedIn: true, history: [...kr.history, v.data.current] }, { section: "check-in", unitId: obj?.unitId ?? null });
   await db.insert(checkIns).values({ orgId: ctx.org.id, targetType: "key_result", targetId: krId, authorId: ctx.me.id, status: v.data.status, value: v.data.current, note: v.data.note, next: v.data.next, week: new Date().toISOString().slice(0, 10), createdBy: ctx.me.id });
   return ok(ctx, slug, "ck.toast.done", { name: kr.name }, undo);
+}
+
+const ItemCheckIn = z.object({ status: z.enum(STATUSES), confidence: z.number().int().min(1).max(3), progress: z.number().min(0).max(100).optional(), krs: z.record(z.string(), num).default({}), note: text.default(""), next: text.default("") });
+
+/** Weekly check-in on an objective or initiative (prototype ckSave): logs a check_ins row with the status before; an initiative's status and progress, or an objective's key-result values, are updated through writeWithEvents. */
+export async function checkInItem(slug: string, key: string, input: z.input<typeof ItemCheckIn>): Promise<Result> {
+  const ctx = await getCtx(slug);
+  const [type, id] = key.split(":") as [string, string];
+  const v = ItemCheckIn.safeParse(input);
+  if (!v.success || !id || (type !== "objective" && type !== "initiative")) return fail(ctx, "err.invalid");
+  if (!(await mayEdit(ctx, type === "objective" ? "objectives" : "initiatives", id))) return fail(ctx, "err.notAllowed");
+  const today = asOfDate(ctx.org.settings);
+  const undo: UndoOp[] = [];
+  let name = "", prev: Status = "not_started", unitId: string | null = null;
+  if (type === "initiative") {
+    const [i] = await db.select().from(initiatives).where(and(eq(initiatives.orgId, ctx.org.id), eq(initiatives.id, id)));
+    if (!i) return fail(ctx, "err.invalid");
+    name = i.name; prev = initiativeTone(i.status);
+    undo.push(...(await writeWithEvents.update(ctx, "initiatives", id, { status: iniStatusFor(v.data.status), ...(v.data.progress !== undefined ? { progress: v.data.progress } : {}) }, { section: "check-in" })));
+  } else {
+    const [o] = await db.select().from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.id, id)));
+    if (!o) return fail(ctx, "err.invalid");
+    name = o.name; unitId = o.unitId;
+    const ks = await db.select().from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.objectiveId, id)));
+    prev = rollupStatus(ks.map((k) => k.status));
+    for (const k of ks) {
+      const val = v.data.krs[k.id];
+      if (val === undefined || val === k.current) continue;
+      undo.push(...(await writeWithEvents.update(ctx, "keyResults", k.id, { current: val, checkedIn: true, history: [...k.history, val] }, { section: "check-in", unitId })));
+      undo.push(...(await writeWithEvents.insert(ctx, "checkIns", { targetType: "key_result", targetId: k.id, authorId: ctx.me.id, status: k.status, value: val, note: v.data.note, next: "", week: today }, { section: "check-in" })).undo);
+    }
+    // The objective's status is rolled up from its key results: a new status is set on its weakest key result (prototype ckSave).
+    if (ks.length && v.data.status !== prev) {
+      const weakest = [...ks].sort((a, b) => krProgress(a) - krProgress(b))[0]!;
+      undo.push(...(await writeWithEvents.update(ctx, "keyResults", weakest.id, { status: v.data.status }, { section: "check-in", unitId })));
+    }
+  }
+  undo.push(...(await writeWithEvents.insert(ctx, "checkIns", { targetType: type, targetId: id, authorId: ctx.me.id, status: v.data.status, prevStatus: prev, confidence: v.data.confidence, note: v.data.note, next: v.data.next, week: today }, { section: "check-in", unitId })).undo);
+  return ok(ctx, slug, "ck.toast.item", { name }, undo);
 }
 
 /** Approve or reject a proposed decision (admins). */

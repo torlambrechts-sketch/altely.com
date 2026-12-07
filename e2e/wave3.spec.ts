@@ -129,14 +129,16 @@ test.describe.serial("wave 3", () => {
     await shot(page, "health-sales");
   });
 
-  test("check in a key result", async ({ page }) => {
-    await page.goto("/northwind/strategy/check-ins");
+  test("check in an objective: its key result value is updated", async ({ page }) => {
+    await page.goto("/northwind/strategy/check-ins", { waitUntil: "networkidle" });
     await shot(page, "check-ins");
-    await page.getByRole("button", { name: "Check in German revenue" }).click();
-    await page.getByLabel("Current").fill("3.2");
-    await page.getByLabel("What changed").fill("Two new logos in Hamburg");
-    await page.getByRole("button", { name: "Save" }).click();
-    await expect(page.getByRole("status")).toContainText("German revenue checked in");
-    await expect(page.locator("tr", { hasText: "German revenue" })).toContainText("3.2 €m");
+    await page.getByRole("button", { name: /^(Check in|Update) Grow managed-services revenue in DACH$/ }).click();
+    const form = page.getByTestId("ck-form");
+    await form.getByLabel("New value for German revenue").fill("3.2");
+    await form.getByLabel("What changed").fill("Two new logos in Hamburg");
+    await form.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(page.getByRole("status")).toContainText("Checked in “Grow managed-services revenue in DACH”");
+    await page.goto("/northwind/strategy/plan", { waitUntil: "networkidle" });
+    await expect(page.locator("tr", { hasText: "German revenue" }).first()).toContainText("3.2");
   });
 });
