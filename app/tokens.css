@@ -36,6 +36,8 @@
   --ov-tile: rgb(255 255 255 / 0.08); --ov-track: rgb(255 255 255 / 0.18);
   --ov-ini-not_started: #e3e5ec; --ov-ini-in_progress: #3b82d6; --ov-ini-under_review: #facc15; --ov-ini-delayed: #f59e9e; --ov-ini-completed: #4ade80;
   --ov-good: #86efac; --ov-warn: #fcd34d;
+  /* Inbox kinds (prototype IBK) */
+  --ib-mention: #0000a0; --ib-reply: #0e7490; --ib-follow: #46465a; --ib-assigned: #b45309; --ib-action: #1f3fd1; --ib-vote: #6d28d9;
   /* Map canvas */
   --map-dot: #d4d8e3; --map-line: #9aa3b8;
   /* Heat map: striped "no part" cell */

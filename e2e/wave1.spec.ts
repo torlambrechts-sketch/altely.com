@@ -89,7 +89,7 @@ test.describe("wave 1", () => {
       await shot(page, `module-${mod.toLowerCase()}`);
     }
     for (const tab of ["Team", "My dashboard", "Inbox", "My work"]) {
-      await page.getByRole("tablist").first().getByRole("tab", { name: tab, exact: true }).click();
+      await page.getByRole("tablist").first().getByRole("tab", { name: new RegExp(`^${tab}( \\d+)?$`) }).click();
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await shot(page, `home-${tab.toLowerCase().replace(" ", "-")}`);
     }

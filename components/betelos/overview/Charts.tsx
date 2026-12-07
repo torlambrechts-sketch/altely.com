@@ -65,7 +65,7 @@ export function CountBars({ rows }: { rows: { id: string; name: string; n: numbe
   return (
     <div className="flex flex-col gap-1.5">
       {rows.map((r) => (
-        <div key={r.id} className="grid grid-cols-[minmax(0,90px)_1fr_24px] items-center gap-3 text-[14px]" title={`${r.name}: ${r.n}`}>
+        <div key={r.id} className="grid grid-cols-[minmax(0,130px)_1fr_24px] items-center gap-3 text-[14px]" title={`${r.name}: ${r.n}`}>
           <span className="truncate">{r.name}</span>
           <span className="h-[7px] overflow-hidden rounded-full bg-[var(--ov-track)]"><i className="block h-full rounded-full" style={{ width: `${(r.n / max) * 100}%`, background: r.color }} /></span>
           <b className="text-right">{r.n}</b>

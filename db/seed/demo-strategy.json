@@ -2436,7 +2436,9 @@
    "status": "To do",
    "due": "2026-12-06",
    "priority": "High",
-   "estimate": 1
+   "estimate": 1,
+   "assignedBy": "JH",
+   "assignedDays": 1
   }
  ],
  "comments": [
@@ -5306,5 +5308,79 @@
    40,
    42
   ]
- }
+ },
+ "conversations": [
+  {
+   "target": "ini:i1",
+   "by": "PW",
+   "text": "Hiring is the bottleneck for the 90-day plan. @Ida L. can we fast-track the two German-speaking analysts?",
+   "days": 2,
+   "time": "09:14",
+   "re": null
+  },
+  {
+   "target": "ini:i1",
+   "by": "IL",
+   "text": "Yes — offers can go out next week if budget is confirmed. @Tor L. can you confirm the budget?",
+   "days": 1,
+   "time": "13:40",
+   "re": 0
+  },
+  {
+   "target": "ini:i1",
+   "by": "TL",
+   "text": "Confirmed. Let us take it as a decision in the management review.",
+   "days": 0,
+   "time": "08:05",
+   "re": 0
+  },
+  {
+   "target": "ini:i1",
+   "by": "PW",
+   "text": "Thanks — I will bring the updated plan and hiring dates.",
+   "days": 0,
+   "time": "08:40",
+   "re": 0
+  },
+  {
+   "target": "kpi:m12",
+   "by": "JH",
+   "text": "Licence cost per seat is rising with the tooling renewals. Suggest we renegotiate before January. @Tor L. ok to start?",
+   "days": 1,
+   "time": "10:22",
+   "re": null
+  },
+  {
+   "target": "obj:o1",
+   "by": "MO",
+   "text": "Should this objective include the partner channel, or keep it as a separate key result? @Paul W. thoughts?",
+   "days": 3,
+   "time": "15:02",
+   "re": null
+  },
+  {
+   "target": "obj:o1",
+   "by": "PW",
+   "text": "Separate KR — easier to track ownership.",
+   "days": 3,
+   "time": "16:30",
+   "re": 5
+  },
+  {
+   "target": "kr:k1",
+   "by": "SO",
+   "text": "@Tor L. pipeline numbers for November are in — two large deals slipped to January.",
+   "days": 0,
+   "time": "07:48",
+   "re": null
+  },
+  {
+   "target": "meeting:next-t3",
+   "by": "LV",
+   "text": "Can we add 10 minutes on the shared tooling rollout? @Tor L.",
+   "days": 0,
+   "time": "09:30",
+   "re": null
+  }
+ ]
 }

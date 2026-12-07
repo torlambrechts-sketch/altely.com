@@ -53,15 +53,6 @@ test.describe.serial("wave 4", () => {
     await shot(page, "my-work-thread");
   });
 
-  test("Inbox lists mentions and tasks, with List and Board", async ({ page }) => {
-    await page.goto("/northwind/inbox");
-    await expect(page.locator("tr", { hasText: "@Tor L." }).first()).toBeVisible();
-    await shot(page, "inbox");
-    await noSeriousA11y(page);
-    await page.getByRole("tab", { name: "Board", exact: true }).click();
-    await expect(page.locator('[data-column="mention"]')).toContainText("@Tor L.");
-  });
-
   test("Templates: anyone drafts a company template, admins publish", async ({ page }) => {
     await page.goto("/northwind/templates");
     await shot(page, "templates");

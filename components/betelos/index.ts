@@ -41,7 +41,7 @@ export { StrategyTree } from "./tree/StrategyTree";
 export { CheckInsView } from "./execution/CheckInsView";
 export { HealthView } from "./execution/HealthView";
 export { FiveAnswers } from "./home/FiveAnswers";
-export { InboxView } from "./home/InboxView";
+export { InboxView, InboxOverview } from "./home/InboxView";
 export { GoalsView } from "./home/GoalsView";
 export { MyWorkView } from "./home/MyWorkView";
 export { TemplatesView } from "./work/TemplatesView";
@@ -73,3 +73,4 @@ export { OverviewBox, OverviewControls, OverviewPanel, LegendItem } from "./over
 export { WeekBars, PaceLine, BarList, CountBars, KeyTiles, MiniList } from "./overview/Charts";
 export { PlanOverview } from "./overview/PlanOverview";
 export { MapCanvas, MapNode, MapEdges, useMapPref } from "./map/MapCanvas";
+export { FeedList } from "./FeedList";

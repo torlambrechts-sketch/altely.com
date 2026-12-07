@@ -8,7 +8,6 @@ import { fiveAnswers, goalProgress, goalStatus } from "@/lib/domain/fiveAnswers"
 import { descendantIds } from "@/lib/domain/units";
 import type { Ctx } from "./context";
 import type { HomeView } from "@/lib/domain/units";
-import type { InboxType } from "@/lib/domain/enums";
 
 const personMap = async (ctx: Ctx) => Object.fromEntries((await getPeople(ctx.org.id)).map((p) => [p.id, { name: p.name, initials: p.initials, color: p.color, title: p.title }]));
 
@@ -33,28 +32,6 @@ export async function fiveAnswersVM(ctx: Ctx, view: HomeView, deptId: string | n
     initiatives: d.plan.initiatives.filter((i) => !mine || i.ownerId === ctx.me.id),
     kpis: d.kpis.filter((k) => !mine || k.ownerId === ctx.me.id),
   });
-}
-
-export type InboxItem = { id: string; type: InboxType; title: string; context: string; href: string; at: number; assigneeId: string };
-
-/** Inbox: approvals waiting, check-ins due, mentions and open tasks — for me, or my team. */
-export async function inboxVM(ctx: Ctx, slug: string) {
-  const team = await myTeam(ctx);
-  const [units, exec, ms, ts, fs] = await Promise.all([
-    getUnits(ctx.org.id), executionVM(ctx, null),
-    db.select().from(comments).where(eq(comments.orgId, ctx.org.id)).orderBy(desc(comments.createdAt)),
-    db.select().from(tasks).where(eq(tasks.orgId, ctx.org.id)),
-    db.select().from(foundations).where(and(eq(foundations.orgId, ctx.org.id), eq(foundations.status, "sent"))),
-  ]);
-  const items: InboxItem[] = [];
-  for (const f of fs) if (f.approverId && team.includes(f.approverId)) {
-    const u = units.find((x) => x.id === f.unitId);
-    items.push({ id: `appr-${f.id}`, type: "approval", title: u?.name ?? "", context: `v${f.version}`, href: `/${slug}/strategy/foundation?unit=${f.unitId}`, at: f.updatedAt.getTime(), assigneeId: f.approverId });
-  }
-  for (const k of exec.krs) if (k.due && k.ownerId && team.includes(k.ownerId)) items.push({ id: `ck-${k.id}`, type: "check_in", title: k.name, context: k.objective, href: `/${slug}/strategy/check-ins`, at: k.lastAt ?? 0, assigneeId: k.ownerId });
-  for (const c of ms) for (const p of c.mentions) if (team.includes(p) && p !== c.authorId) items.push({ id: `m-${c.id}-${p}`, type: "mention", title: c.body, context: "", href: `/${slug}/my-work?thread=${c.parentId ?? c.id}`, at: c.createdAt.getTime(), assigneeId: p });
-  for (const t of ts) if (t.status !== "done" && t.ownerId && team.includes(t.ownerId)) items.push({ id: `t-${t.id}`, type: "task", title: t.name, context: t.due ?? "", href: `/${slug}/work/tasks`, at: t.due ? new Date(t.due).getTime() : 0, assigneeId: t.ownerId });
-  return { items: items.sort((a, b) => b.at - a.at), people: await personMap(ctx), team };
 }
 
 /** Goals for me and my team, plus the key-result picker (department KRs labelled with their unit). */

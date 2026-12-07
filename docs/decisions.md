@@ -132,3 +132,11 @@ One line per decision made during the build. Newest first.
 - `MapCanvas` (components/betelos/map/MapCanvas.tsx): dotted canvas, toolbar (zoom out · % · zoom in | fit · 100 % · expand/collapse all | full screen), drag to pan, Ctrl + wheel / pinch zoom at the pointer, keyboard (+ / − / 0), fit on first open. Zoom and position are remembered per person (`map:<key>:view`); pages keep their expanded levels with `useMapPref`. `MapNode` is the shared card; `MapEdges` draws curves or elbows with label chips.
 - Zoom steps are 10 points per click within 30–200 % (the fidelity spec), not the prototype's ×1.2 within 15–250 %.
 - First user: Map › Plans (prototype vMPlans) as a tree of unit plans. Score out of 10 from key-result statuses (`lib/domain/mapLayout.ts`). As in the prototype (`mDeepUnit`), a company objective sits in its owner's deepest unit; a department objective in its own unit. Aligned = at the top level, supporting another objective, or supported by one. Clicking a unit card opens that unit's plan (units are not drawer items yet).
+
+## Page 1 · Inbox (docs/parity/inbox.md)
+- Built from data like the prototype's `inboxItems`: comments that mention me, replies in threads I started or replied to, comments on items I follow (I commented or was mentioned there), tasks someone else assigned to me (`tasks.created_by`), my open meeting actions, and proposed decisions I have not voted on. Read state is per person (`user_prefs` `inbox:seen`).
+- The old Inbox (approvals, check-ins due, tasks; List/Board) is replaced by the prototype's (By day · By item · By type). Check-ins due stay on Check-ins and My dashboard.
+- Times: today's entries show the time, older ones "Yesterday" or the date (the prototype shows "12 h ago"); days are relative to the org's as-of date.
+- Demo seed: the prototype's conversations (`seedConv`) are added as comments, dated from the as-of date; proposed decisions are dated six days before it; "Approve licence renegotiation mandate" was assigned by Jonas H.
+- Nav badges: a nav badge key starting with "!" is an alert (red count on the rail icon and tab, "n new" in the sidebar). Home › Inbox uses `!inbox`: mentions, replies, assignments and votes, as the prototype's badge.
+- `FeedList` is the shared grouped feed (groups with counts, rows rendered by the caller).

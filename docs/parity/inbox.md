@@ -23,8 +23,8 @@ Every clickable thing on the prototype page, by action. Each must exist and beha
 
 ## Parity check
 
-- [ ] Layout and look match the screenshot at 1440 × 1000
-- [ ] Every action above exists and does the same thing
-- [ ] Clicking an item highlights it and opens the drawer (where the prototype does)
-- [ ] Overview box: charts, collapse and double size (where the prototype has them)
-- [ ] Differences on purpose are written in docs/decisions.md
+- [x] Layout and look match the screenshot at 1440 × 1000 (app: `e2e/screenshots/parity/inbox.png`)
+- [x] Every action above exists and does the same thing: `ibopen` (opens the item in the drawer, a meeting page, or the vote for decisions; marks read), `ibread` (read/unread), `ibreadall` (with Undo), `cvconv` (→ Task), `wkv` (By day · By item · By type), `ovf`/filters (Show and Area in the filter menu), `cbx` (hide overview), `msel` (latest unread opens the item), Reply inline
+- [x] Clicking an item highlights it and opens the drawer (where the prototype does)
+- [x] Overview box: By type, By area, Latest unread; collapse (no double size, as in the prototype)
+- [x] Differences on purpose are written in docs/decisions.md

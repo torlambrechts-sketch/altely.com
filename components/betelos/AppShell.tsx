@@ -28,13 +28,16 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo
   const pages = mod ? tabPages(mod, here?.page ?? null) : [];
   const main = nav.filter((m) => m.key !== "settings");
   const bottom = nav.filter((m) => m.key === "settings");
-  const badge = (b: string | null) => (b ? badges[b] : undefined);
+  // A badge key with a leading "!" is an alert (red count on the rail icon and tab, "n new" in the sidebar).
+  const badge = (b: string | null) => (b ? badges[b.replace(/^!/, "")] : undefined);
+  const alertOf = (items: NavItem[]): number => items.reduce((n, i) => n + (i.badge?.startsWith("!") ? badge(i.badge) ?? 0 : 0) + alertOf(i.children), 0);
   const isOn = (i: NavItem) => here?.item.id === i.id || here?.page?.id === i.id;
 
   const railBtn = (m: NavItem) => (
-    <Link prefetch={false} key={m.id} href={href(slug, m.route, unit)} title={m.label} aria-label={m.label} aria-current={mod?.id === m.id ? "page" : undefined}
-      className={cn("grid h-11 w-11 place-items-center rounded-xl text-white hover:bg-navy-2", mod?.id === m.id && "bg-white text-navy hover:bg-white")}>
+    <Link prefetch={false} key={m.id} href={href(slug, m.route, unit)} title={m.label} aria-label={alertOf(m.children) > 0 ? `${m.label}, ${t("app.unread", { n: alertOf(m.children) })}` : m.label} aria-current={mod?.id === m.id ? "page" : undefined}
+      className={cn("relative grid h-11 w-11 place-items-center rounded-xl text-white hover:bg-navy-2", mod?.id === m.id && "bg-white text-navy hover:bg-white")}>
       <Icon name={m.icon} size={21} />
+      {alertOf(m.children) > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--badge)] px-1 text-[11px] font-bold text-white ring-2 ring-navy" aria-hidden>{alertOf(m.children)}</span>}
     </Link>
   );
 
@@ -93,6 +96,7 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo
                 <Link prefetch={false} key={p.id} role="tab" aria-selected={isOn(p)} href={href(slug, p.route, unit)}
                   className={cn("-mb-px border-b-[3px] border-transparent pb-3 text-[14.5px] font-bold uppercase tracking-[.03em] text-ink hover:text-navy", isOn(p) && "border-navy text-navy")}>
                   {p.label}
+                  {p.badge?.startsWith("!") && (badge(p.badge) ?? 0) > 0 && <span className="ml-1.5 inline-grid h-5 min-w-5 place-items-center rounded-full bg-[var(--badge)] px-1 align-middle text-[11px] font-bold text-white">{badge(p.badge)}</span>}
                 </Link>
               ))}
             </div>
@@ -112,7 +116,7 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo
         <Link prefetch={false} href={href(slug, item.route, unit)} aria-current={here?.item.id === item.id ? "page" : undefined}
           className={cn("flex items-center justify-between rounded-btn px-3 py-2 text-[15px] text-ink hover:bg-soft", open && "bg-sel font-semibold text-navy")}>
           {item.label}
-          {n !== undefined && <span className="text-[13px] font-normal text-mut">{n}</span>}
+          {n !== undefined && (!item.badge?.startsWith("!") || n > 0) && <span className="text-[13px] font-normal text-mut">{item.badge?.startsWith("!") ? t("app.newN", { n }) : n}</span>}
         </Link>
         {open && tabs.length > 0 && (
           <ul className="mt-1 flex list-none flex-col gap-0.5 p-0 pl-4">
