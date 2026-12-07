@@ -36,6 +36,8 @@
   --ov-tile: rgb(255 255 255 / 0.08); --ov-track: rgb(255 255 255 / 0.18);
   --ov-ini-not_started: #e3e5ec; --ov-ini-in_progress: #3b82d6; --ov-ini-under_review: #facc15; --ov-ini-delayed: #f59e9e; --ov-ini-completed: #4ade80;
   --ov-good: #86efac; --ov-warn: #fcd34d;
+  /* Map canvas */
+  --map-dot: #d4d8e3; --map-line: #9aa3b8;
   /* Heat map: striped "no part" cell */
   --hatch-a: #f7f8fb; --hatch-b: #eef1f7;
   /* Strategy (foundation) chips */

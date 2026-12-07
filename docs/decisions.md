@@ -127,3 +127,8 @@ One line per decision made during the build. Newest first.
 - Expected pace runs from the first actual value to week-of-quarter / 13 (prototype). Week numbers come from the org's as-of date (demo: week 10 of 13 on 6 Dec).
 - Chart colours are the prototype's (`--ov-*` tokens). The palette validator flags two of them for its categorical lightness/chroma checks; they encode status, pass colour-blind separation and contrast on navy, and always come with a legend and hover titles.
 - Clicking a pillar bar filters the plan below (`?pillar=`).
+
+## Shared piece 4 · MapCanvas (docs/fidelity-plan-map.md §1)
+- `MapCanvas` (components/betelos/map/MapCanvas.tsx): dotted canvas, toolbar (zoom out · % · zoom in | fit · 100 % · expand/collapse all | full screen), drag to pan, Ctrl + wheel / pinch zoom at the pointer, keyboard (+ / − / 0), fit on first open. Zoom and position are remembered per person (`map:<key>:view`); pages keep their expanded levels with `useMapPref`. `MapNode` is the shared card; `MapEdges` draws curves or elbows with label chips.
+- Zoom steps are 10 points per click within 30–200 % (the fidelity spec), not the prototype's ×1.2 within 15–250 %.
+- First user: Map › Plans (prototype vMPlans) as a tree of unit plans. Score out of 10 from key-result statuses (`lib/domain/mapLayout.ts`). As in the prototype (`mDeepUnit`), a company objective sits in its owner's deepest unit; a department objective in its own unit. Aligned = at the top level, supporting another objective, or supported by one. Clicking a unit card opens that unit's plan (units are not drawer items yet).

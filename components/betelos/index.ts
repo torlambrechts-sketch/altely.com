@@ -72,3 +72,4 @@ export { useItem, selectedStyle, fromControl } from "./drawer/useItem";
 export { OverviewBox, OverviewControls, OverviewPanel, LegendItem } from "./overview/OverviewBox";
 export { WeekBars, PaceLine, BarList, CountBars, KeyTiles, MiniList } from "./overview/Charts";
 export { PlanOverview } from "./overview/PlanOverview";
+export { MapCanvas, MapNode, MapEdges, useMapPref } from "./map/MapCanvas";
