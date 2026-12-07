@@ -31,3 +31,8 @@ body { font-family: var(--font-sans); font-size: 15px; min-width: 1280px; }
 
 /* Item detail drawer slides in from the right. */
 @keyframes drawer-in { from { transform: translateX(100%); } to { transform: none; } }
+
+/* Respect reduced motion: no transitions or animations. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}

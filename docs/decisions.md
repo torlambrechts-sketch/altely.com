@@ -140,3 +140,4 @@ One line per decision made during the build. Newest first.
 - Demo seed: the prototype's conversations (`seedConv`) are added as comments, dated from the as-of date; proposed decisions are dated six days before it; "Approve licence renegotiation mandate" was assigned by Jonas H.
 - Nav badges: a nav badge key starting with "!" is an alert (red count on the rail icon and tab, "n new" in the sidebar). Home › Inbox uses `!inbox`: mentions, replies, assignments and votes, as the prototype's badge.
 - `FeedList` is the shared grouped feed (groups with counts, rows rendered by the caller).
+- **Reduced motion:** with `prefers-reduced-motion: reduce`, transitions and animations are off (app/globals.css). e2e runs with reduced motion, so accessibility scans never read a colour halfway through a transition (an intermittent failure on the board pack page). All accessibility helpers in e2e now name the failing elements.
