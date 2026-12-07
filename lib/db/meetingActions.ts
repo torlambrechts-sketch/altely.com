@@ -146,3 +146,36 @@ export async function planTask(slug: string, id: string, plannedOn: string | nul
   if (!t || t.ownerId !== ctx.me.id) return fail(ctx, "err.notAllowed");
   return done(ctx, "plan.toast.saved", { name: t.name }, await writeWithEvents.update(ctx, "tasks", id, { plannedOn, ...(estimate !== undefined ? { estimate } : {}) }, { section: "tasks" }));
 }
+
+const MeetingInput = z.object({ templateId: z.string().min(1), name: text.min(1), date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/), time: text.default(""), minutes: z.coerce.number().int().min(5).max(1440), chairId: z.string().nullable() });
+/** Create a meeting from a template (prototype mnewt). */
+export async function createMeeting(slug: string, input: z.input<typeof MeetingInput>): Promise<Result> {
+  const ctx = await getCtx(slug);
+  const v = MeetingInput.safeParse(input);
+  if (!v.success) return fail(ctx, "err.invalid");
+  return done(ctx, "plan.toast.added", { name: v.data.name }, (await writeWithEvents.insert(ctx, "meetings", { ...v.data, status: "planned" }, { section: "meetings" })).undo);
+}
+
+/**
+ * Follow up a mark in a meeting's notes (prototype mkgo): a task mark becomes a task (owner: the note-taker), a decision mark is logged
+ * as a decision of the meeting, a risk mark goes into the risk register. The mark remembers what it became.
+ */
+export async function followUpMark(slug: string, meetingId: string, markId: string): Promise<Result> {
+  const ctx = await getCtx(slug);
+  const m = await meeting(ctx, meetingId);
+  const mk = m?.marks.find((x) => x.id === markId);
+  if (!m || !mk || mk.ref || !["task", "dec", "risk"].includes(mk.kind)) return fail(ctx, "err.invalid");
+  const due = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+  const ins = mk.kind === "task" ? await writeWithEvents.insert(ctx, "tasks", { name: mk.text, ownerId: m.noteBy ?? ctx.me.id, due, status: "to_do" }, { section: "tasks" })
+    : mk.kind === "dec" ? await writeWithEvents.insert(ctx, "decisions", { title: mk.text, meetingId, proposedBy: m.noteBy ?? ctx.me.id, ownerId: m.chairId, status: "approved", decidedAt: m.date }, { section: "decisions" })
+    : await writeWithEvents.insert(ctx, "risks", { name: mk.text, ownerId: m.chairId ?? ctx.me.id }, { section: "risks" });
+  const marks = m.marks.map((x) => (x.id === markId ? { ...x, ref: ins.id } : x));
+  const undo = [...ins.undo, ...(await writeWithEvents.update(ctx, "meetings", meetingId, { marks }, { section: "notes" }))];
+  return done(ctx, `note.toast.${mk.kind}`, { name: mk.text }, undo);
+}
+export async function removeMark(slug: string, meetingId: string, markId: string): Promise<Result> {
+  const ctx = await getCtx(slug);
+  const m = await meeting(ctx, meetingId);
+  if (!m || !m.marks.some((x) => x.id === markId)) return fail(ctx, "err.invalid");
+  return done(ctx, "note.toast.removed", {}, await writeWithEvents.update(ctx, "meetings", meetingId, { marks: m.marks.filter((x) => x.id !== markId) }, { section: "notes" }));
+}

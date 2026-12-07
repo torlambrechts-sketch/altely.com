@@ -79,7 +79,7 @@ export function IssuesView({ d }: { d: IssuesVM }) {
           <span role="group" aria-label={t("iss.priority")} className="inline-flex overflow-hidden rounded-btn border border-bd">{[1, 2, 3].map((n) => (
             <button key={n} type="button" aria-pressed={x.rank === n} aria-label={t("iss.setTop", { n, name: x.title })} title={t("iss.setTop", { n, name: x.title })} onClick={() => run(() => setIssuePriority(slug, x.id, n))}
               className={cn("h-8 w-8 border-r border-bd text-[13px] font-semibold last:border-r-0", x.rank === n ? "text-white" : "bg-white text-ink hover:bg-soft")} style={x.rank === n ? { background: "var(--st-off-dot)" } : undefined}>{n}</button>))}</span>
-          <button type="button" aria-pressed={mine} aria-label={t(mine ? "iss.unvote" : "iss.vote", { name: x.title })} onClick={() => run(() => voteIssue(slug, x.id))}
+          <button type="button" aria-pressed={mine} aria-label={`${x.votes.length} · ${t(mine ? "iss.unvote" : "iss.vote", { name: x.title })}`} onClick={() => run(() => voteIssue(slug, x.id))}
             className={cn("inline-flex h-8 items-center gap-1 rounded-btn border px-2.5 text-[13px] font-semibold", mine ? "border-navy bg-sel text-navy" : "border-bd text-ink hover:bg-soft")}><Icon name="arrow-up" size={13} />{x.votes.length}</button>
           {!compact && <Button onClick={() => openItem(`issue:${x.id}`)}>{t("iss.discuss")}</Button>}
           <Button variant="primary" aria-label={`${t("iss.solve")} ${x.title}`} onClick={() => setSolve({ id: x.id, title: x.title, solution: "", todo: true, ownerId: x.raisedBy ?? "", due: addDays(d.today, 7), decision: false })}>{t("iss.solve")}</Button>
@@ -97,7 +97,7 @@ export function IssuesView({ d }: { d: IssuesVM }) {
         count={t("iss.count", { open: open.length, solved: solved.length })}
         action={<Button variant="primary" onClick={() => setRaise({ title: "", templateId: d.templates.find((x) => x.name)?.id ?? "", rank: "0" })}>{t("iss.raise")}</Button>} />}>
       <form className="my-3 flex items-center gap-2" onSubmit={async (e) => { e.preventDefault(); if (!qa.trim()) return; const r = await run(() => raiseIssue(slug, qa)); if (r.ok) setQa(""); }}>
-        <span aria-hidden className="rounded-md px-2 py-1 text-[12px] font-bold uppercase text-white" style={{ background: "var(--st-risk-dot)" }}>{t("iss.label")}</span>
+        <span aria-hidden className="rounded-md px-2 py-1 text-[12px] font-bold uppercase text-white" style={{ background: "var(--st-risk-tx)" }}>{t("iss.label")}</span>
         <input aria-label={t("iss.new")} value={qa} onChange={(e) => setQa(e.target.value)} placeholder={t("iss.qaPh")} className="h-10 flex-1 rounded-btn border border-ibd px-3 text-[15px] outline-none focus:border-navy focus:ring-2 focus:ring-sel" />
         <Button variant="primary" type="submit">{t("mw.qa.add")}</Button>
       </form>

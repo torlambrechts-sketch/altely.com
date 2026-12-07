@@ -24,7 +24,7 @@ test.describe.serial("wave 8", () => {
     await shot(page, "portfolio-capacity");
     // Workspace detail tabs and the initiative project view.
     await page.getByRole("tab", { name: "Roadmap" }).click();
-    await page.getByRole("link", { name: "ERP consolidation" }).click();
+    await page.getByRole("link", { name: "ERP consolidation", exact: true }).click();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("ERP consolidation");
     await page.getByRole("tab", { name: /People/ }).click();
     await expect(page.locator('[data-box="workspace"]')).toContainText("Lena V.");

@@ -78,7 +78,7 @@ test.describe.serial("wave 6", () => {
       await expect(page.locator("main")).toContainText(text);
     }
     await page.goto("/northwind/meetings/templates");
-    await page.getByRole("button", { name: "Edit Weekly team check-in" }).click();
+    await page.getByRole("button", { name: "Edit template Weekly team check-in" }).click();
     await page.getByRole("dialog").getByLabel("Agenda item 4").fill("Commitments and owners for next week");
     await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
     await expect(page.getByRole("status")).toContainText("Weekly team check-in saved");

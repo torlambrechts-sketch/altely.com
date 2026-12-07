@@ -5,7 +5,6 @@ async function noSeriousA11y(page: Page) {
   const r = await new AxeBuilder({ page: page as never }).analyze();
   expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
 }
-const node = (page: Page, key: string) => page.locator(`[data-item-key="${key}"]`).first();
 
 // docs/parity/map-*.md and docs/fidelity-plan-map.md acceptance tests 5–8.
 test.describe.serial("parity · Map module", () => {

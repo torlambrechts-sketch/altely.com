@@ -153,6 +153,10 @@ export const frameworkPacks = sqliteTable("framework_packs", {
   sort: integer("sort").notNull().default(0),
 });
 
+/** A section of a meeting's notes (heading from the template's note headings). */
+export type NoteSection = { heading: string; body: string };
+/** A mark in a meeting's notes (prototype MK): decision, task, info update, roll over or risk; `ref` is what it became (task, decision or risk id). */
+export type NoteMark = { id: string; kind: "dec" | "task" | "info" | "roll" | "risk"; text: string; section: string; ref?: string | null; to?: string | null };
 export type AgendaItem = { title: string; minutes: number; kind: "info" | "review" | "plan" | "decide"; source: "" | "krs" | "kpis" | "tasks" | "risks" | "issues" | "actions" | "scorecard" };
 
 /** Meeting templates (operating rhythm): cadence, chair, purpose and agenda. */
@@ -165,6 +169,8 @@ export const meetingTemplates = sqliteTable("meeting_templates", {
   participants: text("participants").notNull().default(""),
   purpose: text("purpose").notNull().default(""),
   agenda: text("agenda", { mode: "json" }).$type<AgendaItem[]>().notNull().default([]),
+  /** Headings the notes of this meeting type start from (prototype NTD). */
+  noteHeadings: text("note_headings", { mode: "json" }).$type<string[]>().notNull().default([]),
   sort: integer("sort").notNull().default(0),
   /** Governance: the board or committee this meeting series belongs to. */
   committeeId: text("committee_id"),
@@ -181,6 +187,11 @@ export const meetings = sqliteTable("meetings", {
   status: text("status", { enum: ["planned", "held", "cancelled"] }).notNull().default("planned"),
   notes: text("notes").notNull().default(""),
   ratings: text("ratings", { mode: "json" }).$type<Record<string, number>>().notNull().default({}),
+  /** Structured notes (Meetings › Notes): sections, their status, who took them and the marks in them. */
+  noteSections: text("note_sections", { mode: "json" }).$type<NoteSection[]>().notNull().default([]),
+  noteStatus: text("note_status", { enum: ["draft", "shared", "final"] }),
+  noteBy: text("note_by"),
+  marks: text("marks", { mode: "json" }).$type<NoteMark[]>().notNull().default([]),
 }, (t) => [index("meetings_date").on(t.date)]);
 
 export const actions = sqliteTable("actions", {

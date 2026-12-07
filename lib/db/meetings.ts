@@ -8,6 +8,7 @@ import { quarterWeeks, weekOf, workWeek, dayLoad, sortIssues, scorecardRow, meet
 import { asOfDate } from "@/lib/domain/heatmap";
 import { addDays } from "@/lib/domain/myWork";
 import { canEditStrategy } from "@/lib/domain/permissions";
+import { hasNotes, noteState } from "@/lib/domain/notes";
 import { kpiStatus } from "@/lib/domain/progress";
 import type { Ctx } from "./context";
 
@@ -59,6 +60,39 @@ export async function allMeetingsVM(ctx: Ctx) {
   };
 }
 export type AllMeetingsVM = Awaited<ReturnType<typeof allMeetingsVM>>;
+
+/** Meetings › Templates (prototype vTemplates, tplStats): each template with its colour, agenda stats, rating and next / last meeting. */
+export async function meetingTemplatesVM(ctx: Ctx) {
+  const [tpls, ms] = await Promise.all([templatesList(ctx), meetingsList(ctx)]);
+  const today = asOfDate(ctx.org.settings);
+  return tpls.map((t, i) => {
+    const own = ms.filter((m) => m.templateId === t.id);
+    const rated = own.map((m) => meetingRating(m.ratings)).filter((r): r is number => r != null);
+    return { ...t, color: i % 8, insights: t.agenda.filter((a) => a.source).length,
+      rating: rated.length ? Math.round((rated.reduce((a, b) => a + b, 0) / rated.length) * 10) / 10 : null,
+      next: own.find((m) => m.date >= today && m.status !== "cancelled")?.date ?? null, last: [...own].reverse().find((m) => m.date < today && m.status === "held")?.date ?? null,
+      upcoming: own.filter((m) => m.date >= today).length };
+  });
+}
+export type MeetingTemplatesVM = Awaited<ReturnType<typeof meetingTemplatesVM>>;
+
+/** Meetings › Notes (prototype nList, nReader): past meetings and any with notes or marks, newest first, with their notes, marks and outcomes. */
+export async function notesVM(ctx: Ctx) {
+  const [tpls, ms, acts, decs] = await Promise.all([templatesList(ctx), meetingsList(ctx),
+    db.select({ m: actions.meetingId }).from(actions).where(eq(actions.orgId, ctx.org.id)), db.select({ m: decisions.meetingId }).from(decisions).where(eq(decisions.orgId, ctx.org.id))]);
+  const today = asOfDate(ctx.org.settings);
+  const list = ms.filter((m) => m.date <= today || hasNotes(m) || m.marks.length).sort((a, b) => b.date.localeCompare(a.date) || b.time.localeCompare(a.time));
+  return {
+    today,
+    templates: tpls.map((t, i) => ({ id: t.id, name: t.name, color: i % 8 })),
+    notes: list.map((m) => ({ id: m.id, name: m.name, date: m.date, minutes: m.minutes, templateId: m.templateId, chairId: m.chairId, noteBy: m.noteBy ?? m.chairId,
+      sections: m.noteSections, other: m.notes, marks: m.marks, state: noteState(m, today), attendees: Object.keys(m.ratings).length,
+      actions: acts.filter((a) => a.m === m.id).length, decisions: decs.filter((x) => x.m === m.id).length,
+      rollTo: Object.fromEntries(m.marks.filter((x) => x.to).map((x) => { const to = ms.find((y) => y.id === x.to); return [x.id, to ? { name: to.name, date: to.date } : null]; })) })),
+    people: await peopleMap(ctx),
+  };
+}
+export type NotesVM = Awaited<ReturnType<typeof notesVM>>;
 
 /** One meeting with its template's agenda, the scorecard and KPIs, history of the series, actions and decisions. */
 export async function meetingVM(ctx: Ctx, id: string) {

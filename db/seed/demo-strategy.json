@@ -3628,329 +3628,383 @@
   }
  ],
  "meetingTemplates": [
-  {
-   "key": "t1",
-   "name": "1-1 check-in",
-   "cadence": "Bi-weekly",
-   "minutes": 30,
-   "chair": "Line manager",
-   "participants": "Manager and key-result owner",
-   "purpose": "Coach the owner, unblock work and agree next steps on their key results.",
-   "agenda": [
-    {
-     "title": "How are you doing?",
-     "minutes": 5,
-     "kind": "info",
-     "source": ""
-    },
-    {
-     "title": "Key results: confidence and blockers",
-     "minutes": 10,
-     "kind": "review",
-     "source": "krs"
-    },
-    {
-     "title": "Work due before next 1-1",
-     "minutes": 10,
-     "kind": "review",
-     "source": "tasks"
-    },
-    {
-     "title": "Support needed",
-     "minutes": 5,
-     "kind": "plan",
-     "source": ""
-    }
-   ]
-  },
-  {
-   "key": "t2",
-   "name": "Weekly team check-in",
-   "cadence": "Weekly",
-   "minutes": 30,
-   "chair": "Team lead",
-   "participants": "Team lead and owners",
-   "purpose": "Every owner updates progress and confidence; surface blockers early.",
-   "agenda": [
-    {
-     "title": "Check-in round",
-     "minutes": 5,
-     "kind": "info",
-     "source": ""
-    },
-    {
-     "title": "Key results without a check-in",
-     "minutes": 5,
-     "kind": "review",
-     "source": "krs"
-    },
-    {
-     "title": "Blockers and help needed",
-     "minutes": 10,
-     "kind": "info",
-     "source": ""
-    },
-    {
-     "title": "Commitments for next week",
-     "minutes": 10,
-     "kind": "plan",
-     "source": ""
-    }
-   ]
-  },
-  {
-   "key": "t3",
-   "name": "Management review",
-   "cadence": "Monthly",
-   "minutes": 90,
-   "chair": "CEO",
-   "participants": "Executive team and pillar owners",
-   "purpose": "Review progress against the plan, decide on corrective action and resource shifts.",
-   "agenda": [
-    {
-     "title": "Check-in round",
-     "minutes": 5,
-     "kind": "info",
-     "source": ""
-    },
-    {
-     "title": "KPI and key-result status",
-     "minutes": 15,
-     "kind": "review",
-     "source": "krs"
-    },
-    {
-     "title": "KPIs off track",
-     "minutes": 10,
-     "kind": "review",
-     "source": "kpis"
-    },
-    {
-     "title": "Delayed initiatives and recovery plans",
-     "minutes": 20,
-     "kind": "info",
-     "source": ""
-    },
-    {
-     "title": "Sprints and workspaces",
-     "minutes": 10,
-     "kind": "review",
-     "source": ""
-    },
-    {
-     "title": "Decisions requested",
-     "minutes": 15,
-     "kind": "decide",
-     "source": ""
-    },
-    {
-     "title": "Open actions from last meeting",
-     "minutes": 10,
-     "kind": "review",
-     "source": ""
-    },
-    {
-     "title": "Wrap-up: actions and owners",
-     "minutes": 5,
-     "kind": "plan",
-     "source": ""
-    }
-   ]
-  },
-  {
-   "key": "t4",
-   "name": "Quarterly business review",
-   "cadence": "Quarterly",
-   "minutes": 180,
-   "chair": "CEO",
-   "participants": "Leadership team, finance, pillar owners",
-   "purpose": "Score the quarter, review financials and confirm priorities for the next cycle.",
-   "agenda": [
-    {
-     "title": "Quarter scorecard",
-     "minutes": 30,
-     "kind": "review",
-     "source": "krs"
-    },
-    {
-     "title": "KPIs and financials",
-     "minutes": 40,
-     "kind": "review",
-     "source": "kpis"
-    },
-    {
-     "title": "Wins, misses and learnings",
-     "minutes": 40,
-     "kind": "info",
-     "source": ""
-    },
-    {
-     "title": "Priorities for next cycle",
-     "minutes": 50,
-     "kind": "decide",
-     "source": ""
-    },
-    {
-     "title": "Actions and owners",
-     "minutes": 20,
-     "kind": "plan",
-     "source": ""
-    }
-   ]
-  },
-  {
-   "key": "t5",
-   "name": "Board review",
-   "cadence": "Quarterly",
-   "minutes": 120,
-   "chair": "Chair of the board",
-   "participants": "Board, CEO, CFO",
-   "purpose": "Oversee strategy execution, approve budget and major changes to the plan.",
-   "agenda": [
-    {
-     "title": "CEO report",
-     "minutes": 20,
-     "kind": "info",
-     "source": ""
-    },
-    {
-     "title": "Strategy status and KPIs",
-     "minutes": 30,
-     "kind": "review",
-     "source": "kpis"
-    },
-    {
-     "title": "Financial report and forecast",
-     "minutes": 30,
-     "kind": "review",
-     "source": ""
-    },
-    {
-     "title": "Decisions requested by management",
-     "minutes": 30,
-     "kind": "decide",
-     "source": ""
-    },
-    {
-     "title": "Any other business",
-     "minutes": 10,
-     "kind": "info",
-     "source": ""
-    }
-   ]
-  },
-  {
-   "key": "t6",
-   "name": "Replanning",
-   "cadence": "Quarterly",
-   "minutes": 240,
-   "chair": "CEO",
-   "participants": "Leadership team and owners",
-   "purpose": "Set or reset objectives, key results and initiatives for the next cycle.",
-   "agenda": [
-    {
-     "title": "Lessons from the evaluation",
-     "minutes": 30,
-     "kind": "review",
-     "source": ""
-    },
-    {
-     "title": "Draft objectives and key results",
-     "minutes": 60,
-     "kind": "plan",
-     "source": "krs"
-    },
-    {
-     "title": "Initiatives and capacity",
-     "minutes": 60,
-     "kind": "plan",
-     "source": ""
-    },
-    {
-     "title": "Budget fit",
-     "minutes": 40,
-     "kind": "info",
-     "source": ""
-    },
-    {
-     "title": "Owners and commitments",
-     "minutes": 50,
-     "kind": "decide",
-     "source": ""
-    }
-   ]
-  },
-  {
-   "key": "t7",
-   "name": "Evaluation & retro",
-   "cadence": "End of cycle",
-   "minutes": 120,
-   "chair": "COO",
-   "participants": "Leadership team and owners",
-   "purpose": "Grade the closed cycle, capture learnings and carry over unfinished work.",
-   "agenda": [
-    {
-     "title": "Final scores per key result",
-     "minutes": 40,
-     "kind": "review",
-     "source": "krs"
-    },
-    {
-     "title": "What worked, what did not",
-     "minutes": 40,
-     "kind": "info",
-     "source": ""
-    },
-    {
-     "title": "Carry-over decisions",
-     "minutes": 30,
-     "kind": "decide",
-     "source": ""
-    },
-    {
-     "title": "Input to replanning",
-     "minutes": 10,
-     "kind": "plan",
-     "source": ""
-    }
-   ]
-  },
-  {
-   "key": "t8",
-   "name": "Strategy offsite",
-   "cadence": "Yearly",
-   "minutes": 960,
-   "chair": "CEO",
-   "participants": "Leadership team, selected board members",
-   "purpose": "Refresh the strategy: ambition, pillars and the annual plan.",
-   "agenda": [
-    {
-     "title": "Market and performance review",
-     "minutes": 120,
-     "kind": "review",
-     "source": "kpis"
-    },
-    {
-     "title": "Ambition and pillars",
-     "minutes": 180,
-     "kind": "info",
-     "source": ""
-    },
-    {
-     "title": "Annual priorities",
-     "minutes": 240,
-     "kind": "decide",
-     "source": ""
-    },
-    {
-     "title": "Draft annual plan",
-     "minutes": 300,
-     "kind": "plan",
-     "source": ""
-    }
-   ]
-  }
- ],
+ {
+  "key": "t1",
+  "name": "1-1 check-in",
+  "cadence": "Bi-weekly",
+  "minutes": 30,
+  "chair": "Line manager",
+  "participants": "Manager and key-result owner",
+  "purpose": "Coach the owner, unblock work and agree next steps on their key results.",
+  "agenda": [
+   {
+    "title": "How are you doing?",
+    "minutes": 5,
+    "kind": "info",
+    "source": ""
+   },
+   {
+    "title": "Key results: confidence and blockers",
+    "minutes": 10,
+    "kind": "review",
+    "source": "krs"
+   },
+   {
+    "title": "Work due before next 1-1",
+    "minutes": 10,
+    "kind": "review",
+    "source": "tasks"
+   },
+   {
+    "title": "Support needed",
+    "minutes": 5,
+    "kind": "plan",
+    "source": ""
+   }
+  ],
+  "noteHeadings": [
+   "How things are going",
+   "Key results and confidence",
+   "Blockers and support",
+   "Agreed next steps"
+  ]
+ },
+ {
+  "key": "t2",
+  "name": "Weekly team check-in",
+  "cadence": "Weekly",
+  "minutes": 30,
+  "chair": "Team lead",
+  "participants": "Team lead and owners",
+  "purpose": "Every owner updates progress and confidence; surface blockers early.",
+  "agenda": [
+   {
+    "title": "Check-in round",
+    "minutes": 5,
+    "kind": "info",
+    "source": ""
+   },
+   {
+    "title": "Key results without a check-in",
+    "minutes": 5,
+    "kind": "review",
+    "source": "krs"
+   },
+   {
+    "title": "Blockers and help needed",
+    "minutes": 10,
+    "kind": "info",
+    "source": ""
+   },
+   {
+    "title": "Commitments for next week",
+    "minutes": 10,
+    "kind": "plan",
+    "source": ""
+   }
+  ],
+  "noteHeadings": [
+   "Updates",
+   "Blockers",
+   "Commitments for next week"
+  ]
+ },
+ {
+  "key": "t3",
+  "name": "Management review",
+  "cadence": "Monthly",
+  "minutes": 90,
+  "chair": "CEO",
+  "participants": "Executive team and pillar owners",
+  "purpose": "Review progress against the plan, decide on corrective action and resource shifts.",
+  "agenda": [
+   {
+    "title": "Check-in round",
+    "minutes": 5,
+    "kind": "info",
+    "source": ""
+   },
+   {
+    "title": "KPI and key-result status",
+    "minutes": 15,
+    "kind": "review",
+    "source": "krs"
+   },
+   {
+    "title": "KPIs off track",
+    "minutes": 10,
+    "kind": "review",
+    "source": "kpis"
+   },
+   {
+    "title": "Delayed initiatives and recovery plans",
+    "minutes": 20,
+    "kind": "info",
+    "source": ""
+   },
+   {
+    "title": "Sprints and workspaces",
+    "minutes": 10,
+    "kind": "review",
+    "source": ""
+   },
+   {
+    "title": "Decisions requested",
+    "minutes": 15,
+    "kind": "decide",
+    "source": ""
+   },
+   {
+    "title": "Open actions from last meeting",
+    "minutes": 10,
+    "kind": "review",
+    "source": ""
+   },
+   {
+    "title": "Wrap-up: actions and owners",
+    "minutes": 5,
+    "kind": "plan",
+    "source": ""
+   }
+  ],
+  "noteHeadings": [
+   "Summary",
+   "Status and off-track items",
+   "Discussion",
+   "Decisions",
+   "Actions",
+   "Risks and follow-up"
+  ]
+ },
+ {
+  "key": "t4",
+  "name": "Quarterly business review",
+  "cadence": "Quarterly",
+  "minutes": 180,
+  "chair": "CEO",
+  "participants": "Leadership team, finance, pillar owners",
+  "purpose": "Score the quarter, review financials and confirm priorities for the next cycle.",
+  "agenda": [
+   {
+    "title": "Quarter scorecard",
+    "minutes": 30,
+    "kind": "review",
+    "source": "krs"
+   },
+   {
+    "title": "KPIs and financials",
+    "minutes": 40,
+    "kind": "review",
+    "source": "kpis"
+   },
+   {
+    "title": "Wins, misses and learnings",
+    "minutes": 40,
+    "kind": "info",
+    "source": ""
+   },
+   {
+    "title": "Priorities for next cycle",
+    "minutes": 50,
+    "kind": "decide",
+    "source": ""
+   },
+   {
+    "title": "Actions and owners",
+    "minutes": 20,
+    "kind": "plan",
+    "source": ""
+   }
+  ],
+  "noteHeadings": [
+   "Quarter summary",
+   "Scorecard",
+   "Financials",
+   "Learnings",
+   "Priorities for next quarter"
+  ]
+ },
+ {
+  "key": "t5",
+  "name": "Board review",
+  "cadence": "Quarterly",
+  "minutes": 120,
+  "chair": "Chair of the board",
+  "participants": "Board, CEO, CFO",
+  "purpose": "Oversee strategy execution, approve budget and major changes to the plan.",
+  "agenda": [
+   {
+    "title": "CEO report",
+    "minutes": 20,
+    "kind": "info",
+    "source": ""
+   },
+   {
+    "title": "Strategy status and KPIs",
+    "minutes": 30,
+    "kind": "review",
+    "source": "kpis"
+   },
+   {
+    "title": "Financial report and forecast",
+    "minutes": 30,
+    "kind": "review",
+    "source": ""
+   },
+   {
+    "title": "Decisions requested by management",
+    "minutes": 30,
+    "kind": "decide",
+    "source": ""
+   },
+   {
+    "title": "Any other business",
+    "minutes": 10,
+    "kind": "info",
+    "source": ""
+   }
+  ],
+  "noteHeadings": [
+   "Summary for the board",
+   "Strategy and KPI status",
+   "Financials",
+   "Board resolutions",
+   "Follow-up for management"
+  ]
+ },
+ {
+  "key": "t6",
+  "name": "Replanning",
+  "cadence": "Quarterly",
+  "minutes": 240,
+  "chair": "CEO",
+  "participants": "Leadership team and owners",
+  "purpose": "Set or reset objectives, key results and initiatives for the next cycle.",
+  "agenda": [
+   {
+    "title": "Lessons from the evaluation",
+    "minutes": 30,
+    "kind": "review",
+    "source": ""
+   },
+   {
+    "title": "Draft objectives and key results",
+    "minutes": 60,
+    "kind": "plan",
+    "source": "krs"
+   },
+   {
+    "title": "Initiatives and capacity",
+    "minutes": 60,
+    "kind": "plan",
+    "source": ""
+   },
+   {
+    "title": "Budget fit",
+    "minutes": 40,
+    "kind": "info",
+    "source": ""
+   },
+   {
+    "title": "Owners and commitments",
+    "minutes": 50,
+    "kind": "decide",
+    "source": ""
+   }
+  ],
+  "noteHeadings": [
+   "Lessons applied",
+   "Objectives and key results agreed",
+   "Initiatives and capacity",
+   "Budget",
+   "Open questions"
+  ]
+ },
+ {
+  "key": "t7",
+  "name": "Evaluation & retro",
+  "cadence": "End of cycle",
+  "minutes": 120,
+  "chair": "COO",
+  "participants": "Leadership team and owners",
+  "purpose": "Grade the closed cycle, capture learnings and carry over unfinished work.",
+  "agenda": [
+   {
+    "title": "Final scores per key result",
+    "minutes": 40,
+    "kind": "review",
+    "source": "krs"
+   },
+   {
+    "title": "What worked, what did not",
+    "minutes": 40,
+    "kind": "info",
+    "source": ""
+   },
+   {
+    "title": "Carry-over decisions",
+    "minutes": 30,
+    "kind": "decide",
+    "source": ""
+   },
+   {
+    "title": "Input to replanning",
+    "minutes": 10,
+    "kind": "plan",
+    "source": ""
+   }
+  ],
+  "noteHeadings": [
+   "Final scores",
+   "What worked",
+   "What did not",
+   "Carry-over",
+   "Input to replanning"
+  ]
+ },
+ {
+  "key": "t8",
+  "name": "Strategy offsite",
+  "cadence": "Yearly",
+  "minutes": 960,
+  "chair": "CEO",
+  "participants": "Leadership team, selected board members",
+  "purpose": "Refresh the strategy: ambition, pillars and the annual plan.",
+  "agenda": [
+   {
+    "title": "Market and performance review",
+    "minutes": 120,
+    "kind": "review",
+    "source": "kpis"
+   },
+   {
+    "title": "Ambition and pillars",
+    "minutes": 180,
+    "kind": "info",
+    "source": ""
+   },
+   {
+    "title": "Annual priorities",
+    "minutes": 240,
+    "kind": "decide",
+    "source": ""
+   },
+   {
+    "title": "Draft annual plan",
+    "minutes": 300,
+    "kind": "plan",
+    "source": ""
+   }
+  ],
+  "noteHeadings": [
+   "Context",
+   "Ambition and pillars",
+   "Annual priorities",
+   "Decisions",
+   "Next steps"
+  ]
+ }
+],
  "meetings": [
   {
    "key": "e45",
@@ -5550,5 +5604,33 @@
    "note": "Bundle pricing is helping renewals.",
    "at": "2026-12-01"
   }
+ ],
+ "noteTexts": {
+ "t3": [
+  "Pipeline in Germany is thin; MDR growth on plan. Margin work behind by one month.",
+  "German revenue and partner-sourced pipeline are off track. Incident response time at risk.",
+  "Debated whether to add capacity in DACH now or wait for Q1 numbers. Agreed to fund analysts and review the 90-day plan in December.",
+  "Fund two German-speaking analysts from Q1. Pause customer portal v2 until margin work starts.",
+  "Paul to bring the Germany 90-day plan. Jonas to model margin impact of the pause.",
+  "Hiring lead time for German speakers; watch partner churn."
+ ],
+ "t2": [
+  "All owners checked in except two.",
+  "Partner onboarding waits on legal review.",
+  "Close two partner deals; finish runbook update."
+ ],
+ "t1": [
+  "Good energy, a bit stretched by the German launch.",
+  "Confidence 6/10 on German revenue.",
+  "Needs help from Marketing on local campaigns.",
+  "Weekly sync with Marta until year end."
+ ],
+ "t7": [
+  "Q3 closed at 71 % average score.",
+  "Managed bundles launch and SOC staffing.",
+  "Partner channel slower than planned.",
+  "Two initiatives carried over to Q4.",
+  "Focus fewer objectives per pillar."
  ]
+}
 }

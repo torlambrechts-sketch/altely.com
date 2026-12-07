@@ -13,7 +13,9 @@ import { Modal } from "../Modal";
 import { Field, Select, TextInput } from "../Field";
 import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
-import { saveMeetingTemplate, planTask } from "@/lib/db/meetingActions";
+import { saveMeetingTemplate, planTask, createMeeting } from "@/lib/db/meetingActions";
+import { ViewSwitch } from "../ViewSwitch";
+import type { MeetingTemplatesVM } from "@/lib/db/meetings";
 import type { Status } from "@/lib/domain/enums";
 
 type People = Record<string, { name: string; initials: string; color: string }>;
@@ -63,23 +65,73 @@ export function ScorecardView({ weeks, rows, people }: { weeks: string[]; rows: 
 }
 
 /** Meeting templates: list and an editor for cadence, length and agenda. */
-export function TemplatesEditor({ templates }: { templates: { id: string; name: string; cadence: string; minutes: number; chair: string; purpose: string; agenda: { title: string; minutes: number; kind: "info" | "review" | "plan" | "decide"; source: string }[] }[] }) {
+export function TemplatesEditor({ templates, people, today }: { templates: MeetingTemplatesVM; people: People; today: string }) {
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
   type Ag = { title: string; minutes: number; kind: "info" | "review" | "plan" | "decide"; source: string };
   const [edit, setEdit] = useState<{ id: string | null; name: string; cadence: string; minutes: number; purpose: string; agenda: Ag[] } | null>(null);
+  const [create, setCreate] = useState<Record<string, string> | null>(null);
+  const [view, setView] = useState("cards");
+  const [q, setQ] = useState("");
+  const [f, setF] = useState<Record<string, string>>({});
   const kinds = ["info", "review", "plan", "decide"] as const;
   const sources = ["", "krs", "kpis", "tasks", "risks", "issues", "actions", "scorecard"];
+  const ts = templates.filter((x) => (!q || `${x.name} ${x.purpose} ${x.cadence} ${x.chair}`.toLowerCase().includes(q.toLowerCase())) && (!f.cadence || x.cadence === f.cadence));
+  const cads = [...new Set(templates.map((x) => x.cadence))];
+  const dur = (m: number) => (m >= 120 ? t("mtg.hours", { n: Math.round(m / 6) / 10 }) : t("mtg.mins", { n: m }));
+  const short = (d: string) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+  const openEdit = (x: MeetingTemplatesVM[number]) => setEdit({ id: x.id, name: x.name, cadence: x.cadence, minutes: x.minutes, purpose: x.purpose, agenda: x.agenda.map((a) => ({ ...a })) });
+  const openCreate = (x: MeetingTemplatesVM[number]) => setCreate({ templateId: x.id, name: x.name, date: today, time: "09:00", minutes: String(x.minutes), chairId: "" });
+  const Card = ({ x }: { x: MeetingTemplatesVM[number] }) => (
+    <article data-template={x.name} className="flex flex-col gap-2.5 rounded-box border border-bd border-t-4 bg-white p-4 shadow-box" style={{ borderTopColor: `var(--cat-${x.color})` }}>
+      <button type="button" onClick={() => openEdit(x)} className="flex flex-col gap-1 text-left">
+        <span className="flex items-center gap-2 text-[12.5px] font-semibold text-t2"><i aria-hidden className="h-2 w-2 rounded-full" style={{ background: `var(--cat-${x.color})` }} />{x.cadence} · {dur(x.minutes)}</span>
+        <b className="text-[17px] text-ink">{x.name}</b><span className="text-[13.5px] text-t2">{x.purpose}</span>
+      </button>
+      <ol className="m-0 flex list-none flex-col gap-1 p-0 text-[13.5px]">{x.agenda.slice(0, 4).map((a, i) => <li key={i} className="flex gap-1.5"><span>{i + 1}.</span>{a.source && <span aria-label={t("mtg.insight")} style={{ color: "var(--st-risk-dot)" }}>⚡</span>}<span className="flex-1">{a.title}</span><span className="text-mut">{t("mtg.mins", { n: a.minutes })}</span></li>)}
+        {x.agenda.length > 4 && <li className="text-mut">{t("five.more", { n: x.agenda.length - 4 })}</li>}</ol>
+      <div className="flex flex-col gap-0.5 border-t border-bd-2 pt-2 text-[12.5px] text-t2">
+        <span>{x.chair} · {t("mtg.tplStats", { n: x.agenda.length, i: x.insights })} · {x.rating != null ? t("mtg.ratedAvg", { r: x.rating }) : t("mtg.notRated")}</span>
+        <span>{x.next ? t("mtg.nextOn", { date: short(x.next) }) : t("mtg.nothingPlanned")}</span>
+      </div>
+      <div className="mt-auto flex justify-end gap-2"><Button onClick={() => openEdit(x)} aria-label={`${t("mtg.editTpl")} ${x.name}`}>{t("mtg.editTpl")}</Button><Button variant="primary" onClick={() => openCreate(x)} aria-label={t("mtg.createFor", { name: x.name })}>{t("mtg.createMeeting")}</Button></div>
+    </article>
+  );
   return (
-    <ContentBox boxKey="mtg-templates" title={t("mtg.templates")} actions={<Button variant="primary" onClick={() => setEdit({ id: null, name: "", cadence: "Weekly", minutes: 30, purpose: "", agenda: [{ title: "", minutes: 10, kind: "info", source: "" }] })}>{t("mtg.addTemplate")}</Button>}>
-      <DataTable label={t("mtg.templates")} rows={templates} rowKey={(x) => x.id} columns={[
-        { key: "n", header: t("mtg.meeting"), cell: (x) => <span className="flex flex-col"><b className="font-semibold">{x.name}</b><span className="text-[13px] text-mut">{x.purpose}</span></span> },
+    <ContentBox boxKey="mtg-templates" title={t("mtg.templates")} sub={t(`mtg.tplView.${view}`)}
+      actions={<ViewSwitch label={t("mtg.templates")} options={["cards", "list", "cadence"].map((v) => ({ value: v, label: t(`mtg.tplView.${v}`) }))} value={view} onChange={setView} />}
+      bar={<FilterBar filterSetId="mtg-templates" placeholder={t("mtg.searchTpl")} q={q} onQ={setQ} values={f} onValues={setF}
+        inline={[{ key: "cadence", label: t("mtg.cadence"), all: t("mtg.allCadences"), options: cads.map((c) => ({ value: c, label: c })) }]} count={t("mtg.tplN", { n: ts.length })}
+        action={<Button variant="primary" onClick={() => setEdit({ id: null, name: "", cadence: "Weekly", minutes: 30, purpose: "", agenda: [{ title: "", minutes: 10, kind: "info", source: "" }] })}>{t("mtg.addTemplate")}</Button>} />}>
+      {view === "cards" && <div className="grid grid-cols-3 gap-4 pt-3">{ts.map((x) => <Card key={x.id} x={x} />)}</div>}
+      {view === "cadence" && cads.filter((c) => ts.some((x) => x.cadence === c)).map((c) => (
+        <section key={c} className="pt-3"><h3 className="m-0 mb-2 text-[16px] font-bold">{c} <span className="text-[14px] font-normal text-t2">· {ts.filter((x) => x.cadence === c).length}</span></h3>
+          <div className="grid grid-cols-3 gap-4">{ts.filter((x) => x.cadence === c).map((x) => <Card key={x.id} x={x} />)}</div></section>))}
+      {view === "list" && <DataTable label={t("mtg.templates")} rows={ts} rowKey={(x) => x.id} columns={[
+        { key: "n", header: t("mtg.template"), cell: (x) => <span className="flex items-center gap-2.5"><i aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: `var(--cat-${x.color})` }} /><span className="flex flex-col"><b className="font-semibold">{x.name}</b><span className="text-[13px] text-mut">{x.purpose}</span></span></span> },
         { key: "c", header: t("mtg.cadence"), cell: (x) => x.cadence },
-        { key: "m", header: t("mtg.minutes"), align: "right", cell: (x) => x.minutes },
-        { key: "a", header: t("mtg.agenda"), cell: (x) => <span className="text-t2">{x.agenda.length}</span> },
-        { key: "e", header: "", cell: (x) => <IconButton icon="pencil" label={`${t("common.edit")} ${x.name}`} onClick={() => setEdit({ id: x.id, name: x.name, cadence: x.cadence, minutes: x.minutes, purpose: x.purpose, agenda: x.agenda.map((a) => ({ ...a })) })} /> },
-      ]} />
+        { key: "m", header: t("mtg.length"), align: "right", cell: (x) => dur(x.minutes) },
+        { key: "h", header: t("mtg.chair"), cell: (x) => x.chair },
+        { key: "a", header: t("mtg.items"), align: "right", cell: (x) => x.agenda.length },
+        { key: "i", header: t("mtg.insights"), align: "right", cell: (x) => x.insights },
+        { key: "u", header: t("mtg.upcoming"), align: "right", cell: (x) => x.upcoming },
+        { key: "x", header: t("mtg.nextCol"), cell: (x) => (x.next ? short(x.next) : "—") },
+        { key: "l", header: t("mtg.lastHeld"), cell: (x) => (x.last ? short(x.last) : "—") },
+        { key: "e", header: "", cell: (x) => <span className="flex gap-1"><IconButton icon="pencil" label={`${t("common.edit")} ${x.name}`} onClick={() => openEdit(x)} /><Button variant="primary" onClick={() => openCreate(x)} aria-label={t("mtg.createFor", { name: x.name })}>{t("mtg.createMeeting")}</Button></span> },
+      ]} />}
+      {create && (
+        <Modal open onOpenChange={(o) => !o && setCreate(null)} title={t("mtg.createMeeting")}
+          actions={<><Button onClick={() => setCreate(null)}>{t("common.cancel")}</Button><Button variant="primary" onClick={async () => { const r = await run(() => createMeeting(slug, { templateId: create.templateId!, name: create.name!, date: create.date!, time: create.time ?? "", minutes: Number(create.minutes), chairId: create.chairId || null })); if (r.ok) setCreate(null); }}>{t("common.save")}</Button></>}>
+          <Field label={t("plan.f.name")}><TextInput autoFocus value={create.name} onChange={(e) => setCreate({ ...create, name: e.target.value })} /></Field>
+          <div className="grid grid-cols-3 gap-3">
+            <Field label={t("mtg.date")}><TextInput type="date" value={create.date} onChange={(e) => setCreate({ ...create, date: e.target.value })} /></Field>
+            <Field label={t("mtg.time")}><TextInput type="time" value={create.time} onChange={(e) => setCreate({ ...create, time: e.target.value })} /></Field>
+            <Field label={t("mtg.minutes")}><TextInput type="number" value={create.minutes} onChange={(e) => setCreate({ ...create, minutes: e.target.value })} /></Field>
+          </div>
+          <Field label={t("mtg.chair")}><Select options={Object.entries(people).map(([value, p]) => ({ value, label: p.name }))} placeholder={t("common.none")} value={create.chairId ?? ""} onChange={(v) => setCreate({ ...create, chairId: v })} /></Field>
+        </Modal>
+      )}
       {edit && (
         <Modal open onOpenChange={(o) => !o && setEdit(null)} title={t(edit.id ? "mtg.editTemplate" : "mtg.addTemplate")}
           actions={<><Button onClick={() => setEdit(null)}>{t("common.cancel")}</Button><Button variant="primary" onClick={async () => { const r = await run(() => saveMeetingTemplate(slug, edit.id, { name: edit.name, cadence: edit.cadence, minutes: edit.minutes, purpose: edit.purpose, agenda: edit.agenda.filter((a) => a.title.trim()) as never })); if (r.ok) setEdit(null); }}>{t("common.save")}</Button></>}>
@@ -128,23 +180,6 @@ export function MyWeek({ days, load, tasks }: { days: string[]; load: { day: str
             <Select aria-label={`${t("week.planFor")} ${x.name}`} className="h-8 w-full text-[13px]" options={days.map((d) => ({ value: d, label: dateLabel(d) }))} placeholder={t("week.unplanned")} value={x.plannedOn && days.includes(x.plannedOn) ? x.plannedOn : ""} onChange={(v) => run(() => planTask(slug, x.id, v || null))} />
           </div>
         )} />
-    </ContentBox>
-  );
-}
-
-/** Notes from every meeting. */
-export function NotesList({ rows }: { rows: { id: string; name: string; date: string; notes: string }[] }) {
-  const t = useT();
-  const { slug } = useApp();
-  const [q, setQ] = useState("");
-  const list = rows.filter((r) => !q || `${r.name} ${r.notes}`.toLowerCase().includes(q.toLowerCase()));
-  return (
-    <ContentBox boxKey="mtg-notes" title={t("mtg.notes")} bar={<FilterBar filterSetId="mtg-notes" placeholder={t("mtg.searchNotes")} q={q} onQ={setQ} count={t("plan.items", { n: list.length })} />}>
-      <DataTable label={t("mtg.notes")} rows={list} rowKey={(r) => r.id} columns={[
-        { key: "d", header: t("mtg.date"), sort: (r) => r.date, cell: (r) => <span className="whitespace-nowrap">{dateLabel(r.date)}</span> },
-        { key: "n", header: t("mtg.meeting"), cell: (r) => <Link href={`/${slug}/meetings/${r.id}`} className="font-semibold text-ink hover:text-navy">{r.name}</Link> },
-        { key: "x", header: t("mtg.notes"), cell: (r) => <span className="line-clamp-2 text-t2">{r.notes}</span> },
-      ]} />
     </ContentBox>
   );
 }

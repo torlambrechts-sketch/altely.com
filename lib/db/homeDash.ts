@@ -1,5 +1,6 @@
 import "server-only";
 import { sprintDay, sprintPoints, wsCode } from "@/lib/domain/myWork";
+import { noteState } from "@/lib/domain/notes";
 import { asc, desc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { checkIns, kpis, tasks, decisions, actions, meetings, meetingTemplates, dependencies, events, allocations, sprints, workspaces, issues } from "@/db/schema";
@@ -226,7 +227,7 @@ export type SidebarWidgets = Awaited<ReturnType<typeof sidebarWidgets>>;
 /** Meetings sidebar counts (prototype meetPanel): upcoming meetings, templates, open issues, held meetings without notes, open actions · decisions to vote. */
 async function meetingBadges(ctx: Ctx, today: string) {
   const [ms, tpls, iss, acts, decs] = await Promise.all([
-    db.select({ date: meetings.date, status: meetings.status, notes: meetings.notes }).from(meetings).where(eq(meetings.orgId, ctx.org.id)),
+    db.select({ date: meetings.date, status: meetings.status, notes: meetings.notes, noteSections: meetings.noteSections, noteStatus: meetings.noteStatus }).from(meetings).where(eq(meetings.orgId, ctx.org.id)),
     db.select({ id: meetingTemplates.id }).from(meetingTemplates).where(eq(meetingTemplates.orgId, ctx.org.id)),
     db.select({ s: issues.status }).from(issues).where(eq(issues.orgId, ctx.org.id)),
     db.select({ s: actions.status }).from(actions).where(eq(actions.orgId, ctx.org.id)),
@@ -236,7 +237,7 @@ async function meetingBadges(ctx: Ctx, today: string) {
     meetingsUpcoming: ms.filter((m) => m.date >= today).length,
     meetingTemplates: tpls.length,
     issuesOpen: iss.filter((x) => x.s === "open").length,
-    notesMissing: ms.filter((m) => m.status === "held" && !m.notes.trim()).length,
+    notesMissing: ms.filter((m) => noteState(m, today) === "missing").length,
     actionsOpen: acts.filter((x) => x.s === "open").length,
     decisionsToVote: decs.filter((x) => x.s === "proposed").length,
   };
