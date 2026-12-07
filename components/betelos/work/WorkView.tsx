@@ -11,11 +11,12 @@ import { ProgressBar } from "../ProgressBar";
 import { PersonAvatar } from "../PersonAvatar";
 import { Button } from "../Button";
 import { IconButton } from "../IconButton";
-import { Modal, ConfirmDelete } from "../Modal";
-import { Field, Select, TextInput } from "../Field";
+import { ConfirmDelete } from "../Modal";
+import { Select } from "../Field";
 import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
 import { saveTask, deleteTask } from "@/lib/db/peopleActions";
+import { NewTaskModal } from "./NewTaskModal";
 import { TASK_STATUSES, PRIORITIES, type Status, type TaskStatus } from "@/lib/domain/enums";
 
 type People = Record<string, { name: string; initials: string; color: string }>;
@@ -63,19 +64,7 @@ export function TasksView({ d }: { d: WorkVM }) {
         { key: "s", header: t("plan.col.status"), sort: (x) => x.status, cell: (x) => <Select aria-label={`${t("plan.col.status")}: ${x.name}`} className="w-[150px]" options={TASK_STATUSES.map((s) => ({ value: s, label: t(`taskStatus.${s}`) }))} value={x.status} onChange={(v) => run(() => saveTask(slug, x.id, { status: v as TaskStatus }))} /> },
         { key: "x", header: "", width: "48px", cell: (x) => <IconButton icon="trash" danger label={`${t("common.delete")} ${x.name}`} onClick={() => setDel(x)} /> },
       ]} />}
-      {edit && (
-        <Modal open onOpenChange={(o) => !o && setEdit(null)} title={t("work.addTaskTitle")}
-          actions={<><Button onClick={() => setEdit(null)}>{t("common.cancel")}</Button><Button variant="primary" onClick={async () => { const r = await run(() => saveTask(slug, null, { name: edit.name, ownerId: edit.ownerId || null, workspaceId: edit.workspaceId || null, sprintId: edit.sprintId || null, status: edit.status as TaskStatus, priority: (edit.priority || null) as never, due: edit.due || null })); if (r.ok) setEdit(null); }}>{t("common.save")}</Button></>}>
-          <Field label={t("plan.f.name")}><TextInput autoFocus value={edit.name} onChange={(e) => setEdit({ ...edit, name: e.target.value })} /></Field>
-          <div className="grid grid-cols-2 gap-4">
-            <Field label={t("plan.f.owner")}><Select options={Object.entries(d.people).map(([value, p]) => ({ value, label: p.name }))} placeholder={t("common.none")} value={edit.ownerId!} onChange={(v) => setEdit({ ...edit, ownerId: v })} /></Field>
-            <Field label={t("work.workspace")}><Select options={d.workspaces.map((w) => ({ value: w.id, label: w.name }))} placeholder={t("common.none")} value={edit.workspaceId!} onChange={(v) => setEdit({ ...edit, workspaceId: v })} /></Field>
-            <Field label={t("work.sprint")}><Select options={d.sprints.map((s) => ({ value: s.id, label: s.name }))} placeholder={t("common.none")} value={edit.sprintId!} onChange={(v) => setEdit({ ...edit, sprintId: v })} /></Field>
-            <Field label={t("work.priority")}><Select options={PRIORITIES.map((p) => ({ value: p, label: t(`priority.${p}`) }))} value={edit.priority!} onChange={(v) => setEdit({ ...edit, priority: v })} /></Field>
-            <Field label={t("plan.f.due")}><TextInput type="date" value={edit.due} onChange={(e) => setEdit({ ...edit, due: e.target.value })} /></Field>
-          </div>
-        </Modal>
-      )}
+      {edit && <NewTaskModal initial={edit} onClose={() => setEdit(null)} people={d.people} workspaces={d.workspaces} sprints={d.sprints} />}
       {del && <ConfirmDelete open onOpenChange={(o) => !o && setDel(null)} title={t("plan.deleteTitle", { name: del.name })} body={t("plan.deleteBody", { name: del.name })} onConfirm={() => run(() => deleteTask(slug, del.id))} />}
     </ContentBox>
   );

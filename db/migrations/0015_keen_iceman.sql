@@ -1,0 +1,1 @@
+ALTER TABLE `tasks` ADD `focus_on` text;

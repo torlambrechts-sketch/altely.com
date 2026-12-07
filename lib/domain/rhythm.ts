@@ -31,8 +31,10 @@ export function dayLoad(days: string[], tasks: { plannedOn: string | null; estim
 }
 
 /** Open issues first, highest rank first, then most votes. */
-export function sortIssues<I extends { status: "open" | "solved"; rank: number; votes: string[] }>(list: I[]): I[] {
-  return [...list].sort((a, b) => (a.status === b.status ? 0 : a.status === "open" ? -1 : 1) || b.rank - a.rank || b.votes.length - a.votes.length);
+/** Issues in order (prototype issRank): open first; then priority 1–3 (0 = not set, last); then most votes; then oldest. */
+export function sortIssues<I extends { status: "open" | "solved"; rank: number; votes: string[]; at?: number }>(list: I[]): I[] {
+  const pr = (r: number) => (r > 0 ? r : 9);
+  return [...list].sort((a, b) => (a.status === b.status ? 0 : a.status === "open" ? -1 : 1) || pr(a.rank) - pr(b.rank) || b.votes.length - a.votes.length || (a.at ?? 0) - (b.at ?? 0));
 }
 
 /** Weekly scorecard cells from a KPI's history (last N values): hit when on the right side of target. */
@@ -40,4 +42,10 @@ export function scorecardRow(k: { history: number[]; target: number; direction: 
   const vals = k.history.slice(-weeks);
   const pad: (number | null)[] = [...Array(Math.max(0, weeks - vals.length)).fill(null), ...vals];
   return pad.map((v) => ({ value: v, status: v === null ? "not_started" : (k.direction === "up" ? v >= k.target : v <= k.target) ? "on_track" : "off_track" }));
+}
+
+/** A meeting's rating: the average of everyone's 1–10 scores, one decimal; null when nobody rated it. */
+export function meetingRating(r: Record<string, number>): number | null {
+  const v = Object.values(r);
+  return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10 : null;
 }

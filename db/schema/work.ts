@@ -107,13 +107,15 @@ export const tasks = sqliteTable("tasks", {
   due: text("due"),
   /** Day the owner plans to do it (My week). */
   plannedOn: text("planned_on"),
+  /** Day the owner starred it as today's focus (My work); it is in today's focus while this is today. */
+  focusOn: text("focus_on"),
 }, (t) => [index("tasks_owner").on(t.ownerId)]);
 
 /** Decisions (Health › Decisions): proposed, then approved or rejected, with votes. */
 export const decisions = sqliteTable("decisions", {
   ...base(),
   title: text("title").notNull(),
-  status: text("status", { enum: ["proposed", "approved", "rejected"] }).notNull().default("proposed"),
+  status: text("status", { enum: ["proposed", "approved", "rejected", "deferred"] }).notNull().default("proposed"),
   proposedBy: text("proposed_by").references(() => people.id, { onDelete: "set null" }),
   ownerId: text("owner_id").references(() => people.id, { onDelete: "set null" }),
   decidedAt: text("decided_at"),
@@ -151,6 +153,10 @@ export const frameworkPacks = sqliteTable("framework_packs", {
   sort: integer("sort").notNull().default(0),
 });
 
+/** A section of a meeting's notes (heading from the template's note headings). */
+export type NoteSection = { heading: string; body: string };
+/** A mark in a meeting's notes (prototype MK): decision, task, info update, roll over or risk; `ref` is what it became (task, decision or risk id). */
+export type NoteMark = { id: string; kind: "dec" | "task" | "info" | "roll" | "risk"; text: string; section: string; ref?: string | null; to?: string | null };
 export type AgendaItem = { title: string; minutes: number; kind: "info" | "review" | "plan" | "decide"; source: "" | "krs" | "kpis" | "tasks" | "risks" | "issues" | "actions" | "scorecard" };
 
 /** Meeting templates (operating rhythm): cadence, chair, purpose and agenda. */
@@ -163,6 +169,8 @@ export const meetingTemplates = sqliteTable("meeting_templates", {
   participants: text("participants").notNull().default(""),
   purpose: text("purpose").notNull().default(""),
   agenda: text("agenda", { mode: "json" }).$type<AgendaItem[]>().notNull().default([]),
+  /** Headings the notes of this meeting type start from (prototype NTD). */
+  noteHeadings: text("note_headings", { mode: "json" }).$type<string[]>().notNull().default([]),
   sort: integer("sort").notNull().default(0),
   /** Governance: the board or committee this meeting series belongs to. */
   committeeId: text("committee_id"),
@@ -179,6 +187,11 @@ export const meetings = sqliteTable("meetings", {
   status: text("status", { enum: ["planned", "held", "cancelled"] }).notNull().default("planned"),
   notes: text("notes").notNull().default(""),
   ratings: text("ratings", { mode: "json" }).$type<Record<string, number>>().notNull().default({}),
+  /** Structured notes (Meetings › Notes): sections, their status, who took them and the marks in them. */
+  noteSections: text("note_sections", { mode: "json" }).$type<NoteSection[]>().notNull().default([]),
+  noteStatus: text("note_status", { enum: ["draft", "shared", "final"] }),
+  noteBy: text("note_by"),
+  marks: text("marks", { mode: "json" }).$type<NoteMark[]>().notNull().default([]),
 }, (t) => [index("meetings_date").on(t.date)]);
 
 export const actions = sqliteTable("actions", {
@@ -188,6 +201,8 @@ export const actions = sqliteTable("actions", {
   ownerId: text("owner_id").references(() => people.id, { onDelete: "set null" }),
   due: text("due"),
   status: text("status", { enum: ["open", "done"] }).notNull().default("open"),
+  /** The work item (task) this action was turned into ("→ Work item"). */
+  taskId: text("task_id"),
 });
 
 /** Issues list: raised, ranked, then solved (who and when). */

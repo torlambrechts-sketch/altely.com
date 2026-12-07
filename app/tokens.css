@@ -19,6 +19,8 @@
   --shadow-pop: 0 12px 32px rgb(20 20 43 / 0.16);
 
   --st-on-bg: #e3f5ec; --st-on-tx: #0e5e39; --st-on-dot: #15803d;
+  /* Categorical colours for meeting types, in template order (validated categorical palette: CVD-safe adjacent order). */
+  --cat-0: #257de0; --cat-1: #f47230; --cat-2: #00b894; --cat-3: #f2a600; --cat-4: #ee7fac; --cat-5: #008a17; --cat-6: #6a4ce2; --cat-7: #ec4647;
   --st-risk-bg: #fff3dc; --st-risk-tx: #8a4b07; --st-risk-dot: #d97706;
   --st-off-bg: #fde7ea; --st-off-tx: #9f1d33; --st-off-dot: #dc2645;
   --st-done-bg: #e6eeff; --st-done-tx: #00005e; --st-done-dot: #1f3fd1;

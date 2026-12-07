@@ -1,0 +1,1 @@
+ALTER TABLE `actions` ADD `task_id` text;
