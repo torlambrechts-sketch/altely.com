@@ -33,8 +33,10 @@ export function AppShell({ slug, orgName, nav, badges, widgets, units, me, peopl
   const bottom = nav.filter((m) => m.key === "settings");
   // A badge key with a leading "!" is an alert (red count on the rail icon and tab, "n new" in the sidebar).
   // "key|ui.string" shows the count through that string (e.g. "19 due").
-  const badge = (b: string | null) => (b ? badges[b.replace(/^!/, "").split("|")[0]!] : undefined);
-  const badgeText = (b: string, n: number) => (b.startsWith("!") ? t("app.newN", { n }) : b.includes("|") ? t(b.split("|")[1]!, { n }) : n);
+  // "a,b|ui.string" fills {n} and {m} from two counts (e.g. "3 · 4").
+  const keys = (b: string) => b.replace(/^!/, "").split("|")[0]!.split(",");
+  const badge = (b: string | null) => (b ? badges[keys(b)[0]!] : undefined);
+  const badgeText = (b: string, n: number) => (b.startsWith("!") ? t("app.newN", { n }) : b.includes("|") ? t(b.split("|")[1]!, { n, m: badges[keys(b)[1] ?? ""] ?? 0 }) : n);
   const alertOf = (items: NavItem[]): number => items.reduce((n, i) => n + (i.badge?.startsWith("!") ? badge(i.badge) ?? 0 : 0) + alertOf(i.children), 0);
   const isOn = (i: NavItem) => here?.item.id === i.id || here?.page?.id === i.id;
 

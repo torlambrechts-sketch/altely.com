@@ -2,7 +2,7 @@ import "server-only";
 import { sprintDay, sprintPoints, wsCode } from "@/lib/domain/myWork";
 import { asc, desc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { checkIns, kpis, tasks, decisions, actions, meetings, meetingTemplates, dependencies, events, allocations, sprints, workspaces } from "@/db/schema";
+import { checkIns, kpis, tasks, decisions, actions, meetings, meetingTemplates, dependencies, events, allocations, sprints, workspaces, issues } from "@/db/schema";
 import { getPlan } from "./strategy";
 import { getPeople, getUnits, getMembers } from "./queries";
 import { descendantIds, type HomeView } from "@/lib/domain/units";
@@ -127,6 +127,7 @@ export async function homeBadges(ctx: Ctx) {
     myWork: ts.filter((x) => x.o === ctx.me.id && x.s !== "done").length,
     activeSprints: (await db.select({ s: sprints.status }).from(sprints).where(eq(sprints.orgId, ctx.org.id))).filter((x) => x.s === "active").length,
     workspaces: (await db.select({ id: workspaces.id }).from(workspaces).where(eq(workspaces.orgId, ctx.org.id))).length,
+    ...(await meetingBadges(ctx, today)),
   };
 }
 
@@ -203,11 +204,17 @@ export async function sidebarWidgets(ctx: Ctx) {
     db.select().from(sprints).where(eq(sprints.orgId, ctx.org.id)).orderBy(asc(sprints.start)), db.select().from(workspaces).where(eq(workspaces.orgId, ctx.org.id)).orderBy(asc(workspaces.rank)),
     db.select({ sprintId: tasks.sprintId, ownerId: tasks.ownerId, status: tasks.status, estimate: tasks.estimate }).from(tasks).where(eq(tasks.orgId, ctx.org.id))]);
   const active = sps.filter((s) => s.status === "active");
+  const tpls = await db.select({ id: meetingTemplates.id, cadence: meetingTemplates.cadence }).from(meetingTemplates).where(eq(meetingTemplates.orgId, ctx.org.id)).orderBy(asc(meetingTemplates.sort));
+  // Routine rituals (weekly and bi-weekly check-ins) stay out of "Coming up".
+  const routine = new Set(tpls.filter((x) => /weekly/i.test(x.cadence)).map((x) => x.id));
   const next = ms.filter((m) => m.status === "planned" && m.date >= today && !!m.time).sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))[0];
   return {
     pillars: [...plan.pillars].sort((a, b) => a.sort - b.sort).map((p) => ({ id: p.id, name: p.name, progress: plan.roll.pillar.get(p.id)?.progress ?? 0, status: plan.roll.pillar.get(p.id)?.status ?? "not_started" })),
     nextRitual: next ? { id: next.id, name: next.name, date: next.date } : null,
     links: { n: deps.length, blockers: deps.filter((x) => x.kind === "blocks").length },
+    /** Meetings › Coming up (prototype meetPanel): the next six meetings, routine check-ins and 1-1s left out. */
+    comingUp: ms.filter((m) => m.date >= today && m.status !== "cancelled" && !routine.has(m.templateId ?? "")).sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`)).slice(0, 6)
+      .map((m) => ({ id: m.id, name: m.name, date: m.date, color: Math.max(0, tpls.findIndex((x) => x.id === m.templateId)) % 8 })),
     activeSprints: active.map((s) => ({ id: s.id, name: s.name, day: sprintDay(s.start, s.end, today), pct: sprintPoints(ts.filter((t) => t.sprintId === s.id)).pct })),
     workspaces: wss.map((w) => ({ id: w.id, name: w.name, code: wsCode(w.name), status: w.status })),
     /** Active sprints I work in where my stand-up is due (stand-ups are not built yet: every active sprint of mine). */
@@ -215,3 +222,22 @@ export async function sidebarWidgets(ctx: Ctx) {
   };
 }
 export type SidebarWidgets = Awaited<ReturnType<typeof sidebarWidgets>>;
+
+/** Meetings sidebar counts (prototype meetPanel): upcoming meetings, templates, open issues, held meetings without notes, open actions · decisions to vote. */
+async function meetingBadges(ctx: Ctx, today: string) {
+  const [ms, tpls, iss, acts, decs] = await Promise.all([
+    db.select({ date: meetings.date, status: meetings.status, notes: meetings.notes }).from(meetings).where(eq(meetings.orgId, ctx.org.id)),
+    db.select({ id: meetingTemplates.id }).from(meetingTemplates).where(eq(meetingTemplates.orgId, ctx.org.id)),
+    db.select({ s: issues.status }).from(issues).where(eq(issues.orgId, ctx.org.id)),
+    db.select({ s: actions.status }).from(actions).where(eq(actions.orgId, ctx.org.id)),
+    db.select({ s: decisions.status }).from(decisions).where(eq(decisions.orgId, ctx.org.id)),
+  ]);
+  return {
+    meetingsUpcoming: ms.filter((m) => m.date >= today).length,
+    meetingTemplates: tpls.length,
+    issuesOpen: iss.filter((x) => x.s === "open").length,
+    notesMissing: ms.filter((m) => m.status === "held" && !m.notes.trim()).length,
+    actionsOpen: acts.filter((x) => x.s === "open").length,
+    decisionsToVote: decs.filter((x) => x.s === "proposed").length,
+  };
+}

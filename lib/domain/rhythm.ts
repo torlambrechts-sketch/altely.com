@@ -41,3 +41,9 @@ export function scorecardRow(k: { history: number[]; target: number; direction: 
   const pad: (number | null)[] = [...Array(Math.max(0, weeks - vals.length)).fill(null), ...vals];
   return pad.map((v) => ({ value: v, status: v === null ? "not_started" : (k.direction === "up" ? v >= k.target : v <= k.target) ? "on_track" : "off_track" }));
 }
+
+/** A meeting's rating: the average of everyone's 1–10 scores, one decimal; null when nobody rated it. */
+export function meetingRating(r: Record<string, number>): number | null {
+  const v = Object.values(r);
+  return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10 : null;
+}

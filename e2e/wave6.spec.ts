@@ -9,7 +9,7 @@ async function noSeriousA11y(page: Page) {
 
 test.describe.serial("wave 6", () => {
   test("open a weekly meeting from the rhythm grid and run it; an action appears in Actions and decisions", async ({ page }) => {
-    await page.goto("/northwind/meetings/rhythm");
+    await page.goto("/northwind/meetings");
     await shot(page, "meetings-rhythm");
     await noSeriousA11y(page);
     await page.locator('[data-row="Weekly team check-in"] a').last().click();

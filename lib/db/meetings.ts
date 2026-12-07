@@ -4,7 +4,9 @@ import { db } from "@/db/client";
 import { meetingTemplates, meetings, actions, issues, decisions, tasks, kpis, people } from "@/db/schema";
 import { getPeople } from "./queries";
 import { executionVM } from "./execution";
-import { quarterWeeks, weekOf, workWeek, dayLoad, sortIssues, scorecardRow } from "@/lib/domain/rhythm";
+import { quarterWeeks, weekOf, workWeek, dayLoad, sortIssues, scorecardRow, meetingRating } from "@/lib/domain/rhythm";
+import { asOfDate } from "@/lib/domain/heatmap";
+import { addDays } from "@/lib/domain/myWork";
 import { kpiStatus } from "@/lib/domain/progress";
 import type { Ctx } from "./context";
 
@@ -17,16 +19,46 @@ export async function meetingsList(ctx: Ctx) {
   return db.select().from(meetings).where(eq(meetings.orgId, ctx.org.id)).orderBy(asc(meetings.date), asc(meetings.time));
 }
 
-/** Operating rhythm: templates × the quarter's 13 weeks. */
-export async function rhythmVM(ctx: Ctx) {
-  const [tpls, ms] = await Promise.all([templatesList(ctx), meetingsList(ctx)]);
-  const weeks = quarterWeeks();
-  const now = weekOf(new Date().toISOString().slice(0, 10), weeks);
+/**
+ * Meetings › All meetings (prototype vMeetings, vLRhythm, ovMeetings): templates (rituals) × the quarter's 13 weeks, every meeting,
+ * the rhythm stats, and the overview (next 30 days by type, recent ratings, what is open from meetings).
+ */
+export async function allMeetingsVM(ctx: Ctx) {
+  const [tpls, ms, acts, decs, iss] = await Promise.all([
+    templatesList(ctx), meetingsList(ctx),
+    db.select().from(actions).where(eq(actions.orgId, ctx.org.id)),
+    db.select().from(decisions).where(eq(decisions.orgId, ctx.org.id)),
+    db.select({ status: issues.status }).from(issues).where(eq(issues.orgId, ctx.org.id)),
+  ]);
+  const today = asOfDate(ctx.org.settings);
+  const weeks = quarterWeeks(new Date(`${today}T12:00:00Z`));
+  const qEnd = addDays(weeks[12]!, 7);
+  const past = ms.filter((m) => m.date < today && m.date >= weeks[0]!);
+  const rated = ms.filter((m) => m.date < today && Object.keys(m.ratings).length).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+  const in30 = ms.filter((m) => m.date >= today && m.date <= addDays(today, 30));
   return {
-    weeks, current: now,
-    rows: tpls.map((t) => ({ id: t.id, name: t.name, cadence: t.cadence, cells: weeks.map((_, i) => ms.filter((m) => m.templateId === t.id && weekOf(m.date, weeks) === i).map((m) => ({ id: m.id, date: m.date, status: m.status }))) })),
+    today, weeks, current: weekOf(today, weeks),
+    templates: tpls.map((t, i) => ({ id: t.id, name: t.name, cadence: t.cadence, minutes: t.minutes, chair: t.chair, purpose: t.purpose, agenda: t.agenda, color: i % 8,
+      next: ms.find((m) => m.templateId === t.id && m.date >= today && m.status !== "cancelled")?.id ?? null })),
+    meetings: ms.map((m) => ({ id: m.id, name: m.name, date: m.date, time: m.time, minutes: m.minutes, chairId: m.chairId, status: m.status, templateId: m.templateId,
+      inQuarter: m.date >= weeks[0]! && m.date < qEnd, rating: meetingRating(m.ratings),
+      actions: acts.filter((x) => x.meetingId === m.id).length, decisions: decs.filter((x) => x.meetingId === m.id).length })),
+    stats: {
+      health: past.length ? Math.round((past.filter((m) => m.status === "held").length / past.length) * 100) : 100,
+      decisions: decs.length, actionsOpen: acts.filter((a) => a.status === "open").length, actionsDone: acts.filter((a) => a.status === "done").length,
+      // Actions turned into tasks: actions have no task link yet, so none (docs/hardcoded.md).
+      writtenBack: 0,
+    },
+    overview: {
+      next30: Object.entries(in30.reduce<Record<string, number>>((a, m) => { const k = m.templateId ?? ""; a[k] = (a[k] ?? 0) + 1; return a; }, {})).map(([id, n]) => ({ id, n })).sort((a, b) => b.n - a.n).slice(0, 5),
+      in30: in30.length,
+      ratings: rated.map((m) => ({ id: m.id, name: m.name, rating: meetingRating(m.ratings)! })),
+      open: { actions: acts.filter((a) => a.status === "open").length, overdue: acts.filter((a) => a.status === "open" && a.due && a.due < today).length, toVote: decs.filter((x) => x.status === "proposed").length, issues: iss.filter((x) => x.status === "open").length },
+    },
+    people: await peopleMap(ctx),
   };
 }
+export type AllMeetingsVM = Awaited<ReturnType<typeof allMeetingsVM>>;
 
 /** One meeting with its template's agenda, the scorecard and KPIs, history of the series, actions and decisions. */
 export async function meetingVM(ctx: Ctx, id: string) {

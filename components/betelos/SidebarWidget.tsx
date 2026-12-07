@@ -59,6 +59,16 @@ export function SidebarWidget({ item, data, slug, href }: { item: NavItem; data:
       ))}</ul>
     </li>
   );
+  if (item.kind === "list" && item.badge === "comingUp") return (
+    <li className="mt-4" data-widget="coming-up"><div className="kicker px-3 pb-1.5">{item.label}</div>
+      <ul className="m-0 flex list-none flex-col gap-0.5 p-0">{data.comingUp.map((m) => (
+        <li key={m.id}><Link prefetch={false} href={`/${slug}/meetings/${m.id}`} className={cn(link, "justify-start gap-2.5")}>
+          <i aria-hidden className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ background: `var(--cat-${m.color})` }} />
+          <span className="flex flex-col"><span>{m.name}</span><span className="text-[12.5px] text-t2">{new Date(`${m.date}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" })}</span></span>
+        </Link></li>
+      ))}</ul>
+    </li>
+  );
   if (item.kind === "card" && item.badge === "standup" && data.standup.length) return (
     <li className="mt-5" data-widget="standup">
       <div className="flex flex-col gap-2 rounded-box p-3" style={{ background: "var(--st-risk-bg)" }}>
