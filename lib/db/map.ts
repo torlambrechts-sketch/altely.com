@@ -1,9 +1,10 @@
 import "server-only";
 import { planScore, scoreTone, deepestUnit } from "@/lib/domain/mapLayout";
 import { unitPeople } from "@/lib/domain/heatmap";
-import { asc, eq } from "drizzle-orm";
+import { asc, count, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { dependencies, frameworkPacks, tasks, members } from "@/db/schema";
+import { dependencies, frameworkPacks, tasks, members, pillars, objectives, keyResults, initiatives, kpis, foundationItems } from "@/db/schema";
+import type { FwPack, LevelCounts } from "@/lib/domain/frameworks";
 import { planVM } from "./planView";
 import { getCompanyFoundation } from "./strategy";
 import { getUnits } from "./queries";
@@ -64,6 +65,13 @@ export async function builderVM(ctx: Ctx) {
 }
 
 export async function frameworksVM(ctx: Ctx) {
-  const packs = await db.select().from(frameworkPacks).orderBy(asc(frameworkPacks.sort));
-  return { packs, current: ctx.org.framework };
+  const n = async (t: typeof pillars | typeof objectives | typeof keyResults | typeof initiatives | typeof tasks | typeof kpis) => (await db.select({ n: count() }).from(t).where(eq(t.orgId, ctx.org.id)))[0]?.n ?? 0;
+  const [rows, ambition, pillar, obj, kr, ini, task, kpi] = await Promise.all([
+    db.select().from(frameworkPacks).orderBy(asc(frameworkPacks.sort)),
+    db.select({ section: foundationItems.section }).from(foundationItems).where(eq(foundationItems.orgId, ctx.org.id)).then((r) => r.filter((x) => x.section === "ambition").length),
+    n(pillars), n(objectives), n(keyResults), n(initiatives), n(tasks), n(kpis),
+  ]);
+  const packs: FwPack[] = rows.map((p) => ({ key: p.key, name: p.name, tag: p.tag, description: p.description, levels: p.levels, hide: p.hide, grouping: p.grouping, cadence: p.cadence, rhythm: p.rhythm, extras: p.extras, bestFor: p.bestFor, foundation: p.foundation, afterApply: p.afterApply, summary: p.summary, unique: p.unique }));
+  const counts: LevelCounts = { ambition, pillar, obj, kr, ini, task, kpi };
+  return { packs, current: ctx.org.framework as string, counts, orgName: ctx.org.name };
 }

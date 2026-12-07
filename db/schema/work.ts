@@ -148,8 +148,25 @@ export const frameworkPacks = sqliteTable("framework_packs", {
   levels: text("levels", { mode: "json" }).$type<Record<string, [string, string]>>().notNull(),
   meetings: text("meetings", { mode: "json" }).$type<string[]>().notNull().default([]),
   scorecard: text("scorecard").notNull().default(""),
+  /** Levels the framework does not show in the cascade (kept as tags), e.g. ["pillar"] for OKR. */
+  hide: text("hide", { mode: "json" }).$type<string[]>().notNull().default([]),
+  /** How the plan is grouped: pillars, or the four Balanced Scorecard perspectives. */
+  grouping: text("grouping", { enum: ["pillar", "perspective"] }).notNull().default("pillar"),
+  /** How often the scorecard is checked. */
+  cadence: text("cadence", { enum: ["Daily", "Weekly", "Monthly", "Quarterly"] }).notNull().default("Monthly"),
+  /** Meeting templates the framework adds when applied (operating rhythm). */
+  rhythm: text("rhythm", { mode: "json" }).$type<FrameworkMeeting[]>().notNull().default([]),
+  /** Short lines for "What is added", "Best for", foundation, the step after applying, a one-line summary and what only this framework has. */
+  extras: text("extras", { mode: "json" }).$type<string[]>().notNull().default([]),
+  bestFor: text("best_for").notNull().default(""),
+  foundation: text("foundation").notNull().default(""),
+  afterApply: text("after_apply").notNull().default(""),
+  summary: text("summary").notNull().default(""),
+  unique: text("unique_points", { mode: "json" }).$type<string[]>().notNull().default([]),
   sort: integer("sort").notNull().default(0),
 });
+
+export type FrameworkMeeting = { name: string; cadence: "Daily" | "Weekly" | "Monthly" | "Quarterly"; minutes: number; agenda: { title: string; minutes: number }[] };
 
 export type AgendaItem = { title: string; minutes: number; kind: "info" | "review" | "plan" | "decide"; source: "" | "krs" | "kpis" | "tasks" | "risks" | "issues" | "actions" | "scorecard" };
 

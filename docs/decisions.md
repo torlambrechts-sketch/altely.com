@@ -235,3 +235,11 @@ One line per decision made during the build. Newest first.
 - Limits: company 5 pillars, 3 objectives per team; read from `orgs.settings.limits` when set, else these product defaults (docs/hardcoded.md). Objectives count for the team of the objective's unit; key results for their owner's primary unit.
 - Numbers differ from the screenshot where the data or date differs (as-of 6 Dec): more overdue tasks and silent key results give 19 warnings (prototype 10) and lower check-in discipline.
 - The old Health views (objectives table, initiatives) are replaced; the plan's objectives are on Plan.
+
+## Settings › Frameworks and Compare frameworks (docs/frameworks.md, 2026-12-07)
+- Design from Tor's chosen mockups: FW01–FW06 (small and double size), FW00 (line-up and table), FWC7 Wheel, FWC3 Rhythm wheel and FWC4 Data flow. The other comparison views (Rings, Radar, Map, Flower, Layered) were not chosen and are not built.
+- Six frameworks: `os` (Weekly operating system) and `opp` (One-page growth plan) are new. Betelos, Balanced Scorecard and OGSM add no meeting templates when applied (`rhythm` is empty, as in the mockups). The older `meetings` text list stays for onboarding.
+- The settings page title is "Strategy framework" (mockup), no longer the org name.
+- Preview is the URL (`?preview=`), so the heading actions, the overview and the cards agree without client state; nothing changes until Apply.
+- Apply adds the framework's meeting templates by name and never removes any; Undo switches the framework back and keeps the templates (nothing is deleted).
+- Compare switches views on the client (all data is on the page) and keeps `?view=` in the URL.

@@ -30,7 +30,7 @@ async function seedPacks() {
   await db.delete(plans);
   await db.insert(plans).values(PLANS.map((p, sort) => ({ ...p, sort })));
   await db.delete(frameworkPacks);
-  await db.insert(frameworkPacks).values(packs.map((p, sort) => ({ ...p, levels: p.levels as Record<string, [string, string]>, sort })));
+  await db.insert(frameworkPacks).values(packs.map((p, sort) => ({ ...p, levels: p.levels as Record<string, [string, string]>, sort }) as typeof frameworkPacks.$inferInsert));
 }
 
 async function seedDemo() {
