@@ -115,7 +115,7 @@ export const tasks = sqliteTable("tasks", {
 export const decisions = sqliteTable("decisions", {
   ...base(),
   title: text("title").notNull(),
-  status: text("status", { enum: ["proposed", "approved", "rejected"] }).notNull().default("proposed"),
+  status: text("status", { enum: ["proposed", "approved", "rejected", "deferred"] }).notNull().default("proposed"),
   proposedBy: text("proposed_by").references(() => people.id, { onDelete: "set null" }),
   ownerId: text("owner_id").references(() => people.id, { onDelete: "set null" }),
   decidedAt: text("decided_at"),
@@ -190,6 +190,8 @@ export const actions = sqliteTable("actions", {
   ownerId: text("owner_id").references(() => people.id, { onDelete: "set null" }),
   due: text("due"),
   status: text("status", { enum: ["open", "done"] }).notNull().default("open"),
+  /** The work item (task) this action was turned into ("→ Work item"). */
+  taskId: text("task_id"),
 });
 
 /** Issues list: raised, ranked, then solved (who and when). */

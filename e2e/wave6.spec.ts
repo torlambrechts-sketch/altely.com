@@ -28,30 +28,28 @@ test.describe.serial("wave 6", () => {
     await expect(page.getByTestId("meeting-strip")).toContainText("Held");
     await shot(page, "meeting-run");
     await page.goto("/northwind/meetings/actions");
-    const row = page.locator('[data-box="mtg-actions"] tr', { hasText: "Send the Hamburg partner shortlist" });
+    const row = page.locator('[data-action="Send the Hamburg partner shortlist"]');
     await expect(row).toContainText("Weekly check-in");
-    await expect(row).toContainText("Paul W.");
+    await expect(row).toContainText("PW");
   });
 
-  test("raise an issue, rank it, mark it solved", async ({ page }) => {
+  test("raise an issue, give it a priority, mark it solved", async ({ page }) => {
     await page.goto("/northwind/meetings/issues");
-    await page.getByRole("button", { name: "+ Raise issue" }).click();
+    await page.getByRole("button", { name: "+ Issue" }).click();
     await page.getByRole("dialog").getByLabel("Issue").fill("Partner contracts take three legal rounds");
-    await page.getByRole("dialog").getByRole("button", { name: "Save" }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "Add issue" }).click();
     const title = "Partner contracts take three legal rounds";
-    await expect(page.locator(`[data-rank="${title}"]`)).toHaveText("0");
-    await page.getByRole("button", { name: `Rank up ${title}` }).click();
-    await expect(page.locator(`[data-rank="${title}"]`)).toHaveText("1");
-    await page.getByRole("button", { name: `Rank up ${title}` }).click();
-    await expect(page.locator(`[data-rank="${title}"]`)).toHaveText("2");
+    const row = page.locator(`[data-issue="${title}"]`);
+    await expect(row).toBeVisible();
+    await row.getByRole("button", { name: `Set ${title} as priority 2` }).click();
+    await expect(row.getByRole("button", { name: `Set ${title} as priority 2` })).toHaveAttribute("aria-pressed", "true");
     await page.getByRole("button", { name: `Solve ${title}` }).click();
-    await page.getByRole("dialog").getByLabel("How it was solved").fill("Standard partner contract agreed with legal");
+    await page.getByRole("dialog").getByLabel("Solution — what did we agree?").fill("Standard partner contract agreed with legal");
     await page.getByRole("dialog").getByRole("button", { name: "Mark solved" }).click();
-    await expect(page.locator("tr", { hasText: title })).toHaveCount(0);
-    await page.getByRole("tab", { name: /Solved/ }).click();
-    const solved = page.locator(`[data-solved="${title}"]`);
-    await expect(solved).toContainText("Tor L.");
-    await expect(solved).toContainText(new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" }));
+    await expect(page.getByTestId("issues-list").locator(`[data-issue="${title}"]`)).toHaveCount(0);
+    await page.getByRole("combobox", { name: "Show" }).selectOption("solved");
+    await expect(page.locator(`[data-issue="${title}"]`)).toContainText("Standard partner contract agreed with legal");
+    await expect(page.locator(`[data-issue="${title}"]`)).toContainText("Tor L.");
     await shot(page, "issues-solved");
   });
 

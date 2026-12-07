@@ -1,13 +1,11 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { ContentBox } from "../ContentBox";
-import { FilterBar, type FilterValues } from "../FilterBar";
-import { ViewSwitch } from "../ViewSwitch";
+import { FilterBar } from "../FilterBar";
 import { DataTable } from "../DataTable";
 import { KanbanBoard } from "../KanbanBoard";
 import { StatusPill } from "../StatusPill";
-import { StrategyChip } from "../StrategyChip";
 import { PersonAvatar } from "../PersonAvatar";
 import { Button } from "../Button";
 import { IconButton } from "../IconButton";
@@ -15,7 +13,7 @@ import { Modal } from "../Modal";
 import { Field, Select, TextInput } from "../Field";
 import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
-import { addAction, setActionStatus, raiseIssue, rankIssue, voteIssue, solveIssue, saveMeetingTemplate, planTask } from "@/lib/db/meetingActions";
+import { saveMeetingTemplate, planTask } from "@/lib/db/meetingActions";
 import type { Status } from "@/lib/domain/enums";
 
 type People = Record<string, { name: string; initials: string; color: string }>;
@@ -25,44 +23,6 @@ const mStatus = (s: string): Status => (s === "held" ? "completed" : s === "canc
 
 export type ActionRow = { id: string; title: string; ownerId: string | null; due: string | null; status: "open" | "done"; meeting: string };
 export type DecisionRow = { id: string; title: string; status: string; ownerId: string | null; decidedAt: string | null; meeting: string };
-
-/** Actions and decisions: two lists, each with its own search and filter. */
-export function ActionsDecisions({ actions, decisions, people }: { actions: ActionRow[]; decisions: DecisionRow[]; people: People }) {
-  const t = useT();
-  const { slug } = useApp();
-  const { run } = useWrite();
-  const [qa, setQa] = useState(""); const [fa, setFa] = useState<FilterValues>({ status: "open" });
-  const [qd, setQd] = useState(""); const [fd, setFd] = useState<FilterValues>({});
-  const [add, setAdd] = useState<Record<string, string> | null>(null);
-  const al = actions.filter((a) => (!qa || `${a.title} ${a.meeting}`.toLowerCase().includes(qa.toLowerCase())) && (!fa.status || a.status === fa.status) && (!fa.owner || a.ownerId === fa.owner));
-  const dl = decisions.filter((d) => (!qd || `${d.title} ${d.meeting}`.toLowerCase().includes(qd.toLowerCase())) && (!fd.status || d.status === fd.status));
-  return (
-    <>
-      <ContentBox boxKey="mtg-actions" title={t("mtg.actions")} sub={t("plan.items", { n: al.length })}
-        bar={<FilterBar filterSetId="mtg-actions" placeholder={t("mtg.searchActions")} q={qa} onQ={setQa} values={fa} onValues={setFa} count={t("plan.items", { n: al.length })}
-          filters={[{ key: "status", label: t("plan.f.status"), options: [{ value: "open", label: t("act.open") }, { value: "done", label: t("act.done") }] }, { key: "owner", label: t("plan.f.owner"), options: Object.entries(people).map(([value, p]) => ({ value, label: p.name })) }]}
-          action={<Button variant="primary" onClick={() => setAdd({ title: "", ownerId: "", due: "" })}>{t("mtg.addAction")}</Button>} />}>
-        <DataTable label={t("mtg.actions")} rows={al} rowKey={(a) => a.id} columns={[
-          { key: "t", header: t("mtg.action"), cell: (a) => <span className="flex flex-col"><b className={`font-semibold ${a.status === "done" ? "text-mut line-through" : ""}`}>{a.title}</b>{a.meeting && <span className="text-[13px] text-mut">{a.meeting}</span>}</span> },
-          { key: "o", header: t("plan.col.owner"), cell: (a) => who(people, a.ownerId) },
-          { key: "d", header: t("plan.f.due"), sort: (a) => a.due ?? "", cell: (a) => a.due ?? "—" },
-          { key: "s", header: "", cell: (a) => <Button variant="ghost" onClick={() => run(() => setActionStatus(slug, a.id, a.status === "open" ? "done" : "open"))}>{t(a.status === "open" ? "act.markDone" : "act.reopen")}</Button> },
-        ]} />
-      </ContentBox>
-      <ContentBox boxKey="mtg-decisions" title={t("health.view.decisions")} sub={t("plan.items", { n: dl.length })}
-        bar={<FilterBar filterSetId="mtg-decisions" placeholder={t("mtg.searchDecisions")} q={qd} onQ={setQd} values={fd} onValues={setFd} count={t("plan.items", { n: dl.length })}
-          filters={[{ key: "status", label: t("plan.f.status"), options: ["proposed", "approved", "rejected"].map((s) => ({ value: s, label: t(`decision.${s}`) })) }]} />}>
-        <DataTable label={t("health.view.decisions")} rows={dl} rowKey={(d) => d.id} columns={[
-          { key: "t", header: t("health.decision"), cell: (d) => <span className="flex flex-col"><b className="font-semibold">{d.title}</b>{d.meeting && <span className="text-[13px] text-mut">{d.meeting}</span>}</span> },
-          { key: "o", header: t("plan.col.owner"), cell: (d) => who(people, d.ownerId) },
-          { key: "s", header: t("plan.col.status"), cell: (d) => <StrategyChip kind={d.status === "approved" ? "approved" : d.status === "rejected" ? "looser" : "sent"} label={t(`decision.${d.status}`)} /> },
-          { key: "d", header: t("mtg.date"), cell: (d) => d.decidedAt ?? "—" },
-        ]} />
-      </ContentBox>
-      {add && <ActionModal people={people} values={add} onChange={setAdd} onClose={() => setAdd(null)} onSave={async () => { const r = await run(() => addAction(slug, { title: add.title ?? "", ownerId: add.ownerId || null, due: add.due || null, meetingId: null })); if (r.ok) setAdd(null); }} />}
-    </>
-  );
-}
 
 export function ActionModal({ people, values, onChange, onClose, onSave }: { people: People; values: Record<string, string>; onChange: (v: Record<string, string>) => void; onClose: () => void; onSave: () => void }) {
   const t = useT();
@@ -78,44 +38,6 @@ export function ActionModal({ people, values, onChange, onClose, onSave }: { peo
 }
 
 export type IssueRow = { id: string; title: string; raisedBy: string | null; rank: number; votes: string[]; status: "open" | "solved"; solvedBy: string | null; solvedAt: number | null; solution: string; at: number };
-
-/** Issues: raise, rank (up/down and votes), solve with who and when. */
-export function IssuesView({ issues, people }: { issues: IssueRow[]; people: People }) {
-  const t = useT();
-  const { slug } = useApp();
-  const { run } = useWrite();
-  const [view, setView] = useState("open");
-  const [q, setQ] = useState("");
-  const [raise, setRaise] = useState<string | null>(null);
-  const [solve, setSolve] = useState<{ id: string; title: string; solution: string } | null>(null);
-  const list = useMemo(() => issues.filter((i) => i.status === view && (!q || i.title.toLowerCase().includes(q.toLowerCase()))), [issues, view, q]);
-  const when = (x: number) => new Date(x).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
-  return (
-    <ContentBox boxKey="issues" title={t("iss.box")} sub={t("plan.items", { n: list.length })}
-      actions={<ViewSwitch label={t("iss.box")} options={[{ value: "open", label: t("iss.open", { n: issues.filter((i) => i.status === "open").length }) }, { value: "solved", label: t("iss.solved", { n: issues.filter((i) => i.status === "solved").length }) }]} value={view} onChange={setView} />}
-      bar={<FilterBar filterSetId="issues" placeholder={t("iss.search")} q={q} onQ={setQ} count={t("plan.items", { n: list.length })} action={<Button variant="primary" onClick={() => setRaise("")}>{t("iss.raise")}</Button>} />}>
-      <DataTable label={t("iss.box")} rows={list} rowKey={(i) => i.id} columns={[
-        ...(view === "open" ? [{ key: "r", header: t("iss.rank"), width: "110px", cell: (i: IssueRow) => <span className="flex items-center gap-1"><IconButton icon="chevron-up" label={`${t("iss.up")} ${i.title}`} onClick={() => run(() => rankIssue(slug, i.id, 1))} /><b className="w-6 text-center text-navy" data-rank={i.title}>{i.rank}</b><IconButton icon="chevron-down" label={`${t("iss.down")} ${i.title}`} onClick={() => run(() => rankIssue(slug, i.id, -1))} /></span> }] : []),
-        { key: "t", header: t("iss.issue"), cell: (i) => <span className="flex flex-col"><b className="font-semibold">{i.title}</b>{i.solution && <span className="text-[13px] text-t2">{i.solution}</span>}</span> },
-        { key: "b", header: t("iss.raisedBy"), cell: (i) => <span className="flex flex-col">{who(people, i.raisedBy)}<span className="text-[12.5px] text-mut">{when(i.at)}</span></span> },
-        ...(view === "open"
-          ? [{ key: "v", header: t("health.votes"), cell: (i: IssueRow) => <Button variant="ghost" onClick={() => run(() => voteIssue(slug, i.id))}>▲ {i.votes.length}</Button> },
-             { key: "s", header: "", cell: (i: IssueRow) => <Button aria-label={`${t("iss.solve")} ${i.title}`} onClick={() => setSolve({ id: i.id, title: i.title, solution: "" })}>{t("iss.solve")}</Button> }]
-          : [{ key: "w", header: t("iss.solvedBy"), cell: (i: IssueRow) => <span data-solved={i.title} className="flex flex-col">{who(people, i.solvedBy)}<span className="text-[12.5px] text-mut">{i.solvedAt ? when(i.solvedAt) : ""}</span></span> }]),
-      ]} />
-      {raise !== null && (
-        <Modal open onOpenChange={(o) => !o && setRaise(null)} title={t("iss.raise")} actions={<><Button onClick={() => setRaise(null)}>{t("common.cancel")}</Button><Button variant="primary" onClick={async () => { const r = await run(() => raiseIssue(slug, raise)); if (r.ok) setRaise(null); }}>{t("common.save")}</Button></>}>
-          <Field label={t("iss.issue")}><TextInput autoFocus value={raise} onChange={(e) => setRaise(e.target.value)} /></Field>
-        </Modal>
-      )}
-      {solve && (
-        <Modal open onOpenChange={(o) => !o && setSolve(null)} title={`${t("iss.solve")} · ${solve.title}`} actions={<><Button onClick={() => setSolve(null)}>{t("common.cancel")}</Button><Button variant="primary" onClick={async () => { const r = await run(() => solveIssue(slug, solve.id, solve.solution)); if (r.ok) setSolve(null); }}>{t("iss.markSolved")}</Button></>}>
-          <Field label={t("iss.solution")}><TextInput autoFocus value={solve.solution} onChange={(e) => setSolve({ ...solve, solution: e.target.value })} /></Field>
-        </Modal>
-      )}
-    </ContentBox>
-  );
-}
 
 /** Weekly scorecard: KPIs × weeks; misses in red. */
 export function ScorecardView({ weeks, rows, people }: { weeks: string[]; rows: { id: string; name: string; unitLabel: string; target: number; direction: string; ownerId: string | null; cells: { value: number | null; status: Status }[] }[]; people: People }) {

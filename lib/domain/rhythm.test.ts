@@ -17,8 +17,8 @@ describe("operating rhythm", () => {
     expect(l[0]).toMatchObject({ hours: 8, over: true });
   });
   it("ranks issues and builds a scorecard row", () => {
-    const s = sortIssues([{ id: "a", status: "solved" as const, rank: 9, votes: [] }, { id: "b", status: "open" as const, rank: 1, votes: ["x"] }, { id: "c", status: "open" as const, rank: 2, votes: [] }]);
-    expect(s.map((x) => x.id)).toEqual(["c", "b", "a"]);
+    const s = sortIssues([{ id: "a", status: "solved" as const, rank: 1, votes: [] }, { id: "b", status: "open" as const, rank: 2, votes: ["x"] }, { id: "c", status: "open" as const, rank: 1, votes: [] }, { id: "d", status: "open" as const, rank: 0, votes: ["x", "y"] }]);
+    expect(s.map((x) => x.id)).toEqual(["c", "b", "d", "a"]);
     expect(scorecardRow({ history: [5, 7], target: 6, direction: "up" }, 3).map((c) => c.status)).toEqual(["not_started", "off_track", "on_track"]);
   });
 });

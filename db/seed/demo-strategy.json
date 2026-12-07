@@ -4752,69 +4752,78 @@
   }
  ],
  "issues": [
-  {
-   "title": "Hiring lead time for German-speaking analysts is 10+ weeks",
-   "by": "IL",
-   "rank": 1,
-   "votes": [
-    "TL",
-    "PW",
-    "SO"
-   ],
-   "status": "open",
-   "at": "2026-11-25"
-  },
-  {
-   "title": "Partner-sourced deals stall at legal review",
-   "by": "PW",
-   "rank": 2,
-   "votes": [
-    "MO",
-    "PW"
-   ],
-   "status": "open",
-   "at": "2026-11-27"
-  },
-  {
-   "title": "Licence renewals push cost per seat above target",
-   "by": "JH",
-   "rank": 3,
-   "votes": [
-    "JH"
-   ],
-   "status": "open",
-   "at": "2026-11-28"
-  },
-  {
-   "title": "Two different CRMs make pipeline numbers disagree",
-   "by": "MO",
-   "rank": 0,
-   "votes": [
-    "SO"
-   ],
-   "status": "open",
-   "at": "2026-11-22"
-  },
-  {
-   "title": "Night-shift handovers in the SOC lose context",
-   "by": "SO",
-   "rank": 0,
-   "votes": [],
-   "status": "open",
-   "at": "2026-11-29"
-  },
-  {
-   "title": "Customer onboarding checklist is out of date",
-   "by": "LV",
-   "rank": 0,
-   "votes": [
-    "LV",
-    "TL"
-   ],
-   "status": "solved",
-   "at": "2026-11-11"
-  }
- ],
+ {
+  "title": "Hiring lead time for German-speaking analysts is 10+ weeks",
+  "by": "IL",
+  "rank": 1,
+  "votes": [
+   "TL",
+   "PW",
+   "SO"
+  ],
+  "status": "open",
+  "at": "2026-11-25",
+  "template": "t3"
+ },
+ {
+  "title": "Partner-sourced deals stall at legal review",
+  "by": "PW",
+  "rank": 2,
+  "votes": [
+   "MO",
+   "PW"
+  ],
+  "status": "open",
+  "at": "2026-11-27",
+  "template": "t3"
+ },
+ {
+  "title": "Licence renewals push cost per seat above target",
+  "by": "JH",
+  "rank": 3,
+  "votes": [
+   "JH"
+  ],
+  "status": "open",
+  "at": "2026-11-28",
+  "template": "t3"
+ },
+ {
+  "title": "Two different CRMs make pipeline numbers disagree",
+  "by": "MO",
+  "rank": 0,
+  "votes": [
+   "SO"
+  ],
+  "status": "open",
+  "at": "2026-11-22",
+  "template": "t3"
+ },
+ {
+  "title": "Night-shift handovers in the SOC lose context",
+  "by": "SO",
+  "rank": 0,
+  "votes": [],
+  "status": "open",
+  "at": "2026-11-29",
+  "template": "t3"
+ },
+ {
+  "title": "Customer onboarding checklist is out of date",
+  "by": "LV",
+  "rank": 0,
+  "votes": [
+   "LV",
+   "TL"
+  ],
+  "status": "solved",
+  "at": "2026-11-11",
+  "template": "t3",
+  "solution": "Lena rewrites the checklist; review in two weeks.",
+  "solvedAt": "2026-11-23",
+  "solvedBy": "TL"
+ }
+],
  "risks": [
   {
    "name": "German market entry slips a further quarter",

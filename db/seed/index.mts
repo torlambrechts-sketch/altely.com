@@ -229,7 +229,8 @@ async function seedStrategy(orgId: string, person: Record<string, string>, unit:
   const mtg: Record<string, string> = {};
   for (const x of strategy.meetings) mtg[x.key] = (await db.insert(meetings).values({ orgId, templateId: tpl[x.template] ?? null, name: x.name, date: x.date, time: x.time, minutes: x.minutes, chairId: P(x.chair), status: x.status as never, notes: x.notes, ratings: Object.fromEntries(Object.entries(x.ratings).map(([k, v]) => [P(k)!, v])) }).returning())[0]!.id;
   for (const x of strategy.actions) await db.insert(actions).values({ orgId, meetingId: x.meeting ? mtg[x.meeting] ?? null : null, title: x.title, ownerId: P(x.owner), due: x.due ?? null, status: x.status as never });
-  for (const x of strategy.issues) await db.insert(issues).values({ orgId, title: x.title, raisedBy: P(x.by), rank: x.rank, votes: x.votes.map((v) => P(v)!).filter(Boolean), status: x.status as never, createdAt: x.at ? new Date(x.at) : undefined });
+  for (const x of strategy.issues) await db.insert(issues).values({ orgId, title: x.title, raisedBy: P(x.by), rank: x.rank, votes: x.votes.map((v) => P(v)!).filter(Boolean), status: x.status as never, createdAt: x.at ? new Date(x.at) : undefined,
+    templateId: (x as { template?: string }).template ? tpl[(x as { template: string }).template] ?? null : null, solution: (x as { solution?: string }).solution ?? "", solvedAt: (x as { solvedAt?: string }).solvedAt ? new Date((x as { solvedAt: string }).solvedAt) : null, solvedBy: P((x as { solvedBy?: string }).solvedBy ?? null) });
 
   for (const d of strategy.decisions) {
     const [type, key] = (d.link ?? ":").split(":");

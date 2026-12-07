@@ -7,6 +7,7 @@ import { executionVM } from "./execution";
 import { quarterWeeks, weekOf, workWeek, dayLoad, sortIssues, scorecardRow, meetingRating } from "@/lib/domain/rhythm";
 import { asOfDate } from "@/lib/domain/heatmap";
 import { addDays } from "@/lib/domain/myWork";
+import { canEditStrategy } from "@/lib/domain/permissions";
 import { kpiStatus } from "@/lib/domain/progress";
 import type { Ctx } from "./context";
 
@@ -46,8 +47,7 @@ export async function allMeetingsVM(ctx: Ctx) {
     stats: {
       health: past.length ? Math.round((past.filter((m) => m.status === "held").length / past.length) * 100) : 100,
       decisions: decs.length, actionsOpen: acts.filter((a) => a.status === "open").length, actionsDone: acts.filter((a) => a.status === "done").length,
-      // Actions turned into tasks: actions have no task link yet, so none (docs/hardcoded.md).
-      writtenBack: 0,
+      writtenBack: acts.filter((a) => a.taskId).length,
     },
     overview: {
       next30: Object.entries(in30.reduce<Record<string, number>>((a, m) => { const k = m.templateId ?? ""; a[k] = (a[k] ?? 0) + 1; return a; }, {})).map(([id, n]) => ({ id, n })).sort((a, b) => b.n - a.n).slice(0, 5),
@@ -86,6 +86,7 @@ export async function meetingVM(ctx: Ctx, id: string) {
 }
 export type MeetingVM = NonNullable<Awaited<ReturnType<typeof meetingVM>>>;
 
+/** Meetings › Actions & decisions (prototype vMActions, decCard, actRow): actions with their meeting and work item; decisions with votes and who decides. */
 export async function actionsVM(ctx: Ctx) {
   const [acts, decs, ms, ppl] = await Promise.all([
     db.select().from(actions).where(eq(actions.orgId, ctx.org.id)).orderBy(asc(actions.due)),
@@ -94,16 +95,26 @@ export async function actionsVM(ctx: Ctx) {
   ]);
   const mName = (id: string | null) => ms.find((m) => m.id === id)?.name ?? "";
   return {
-    actions: acts.map((a) => ({ id: a.id, title: a.title, ownerId: a.ownerId, due: a.due, status: a.status, meeting: mName(a.meetingId) })),
-    decisions: decs.map((d) => ({ id: d.id, title: d.title, status: d.status, ownerId: d.ownerId ?? d.proposedBy, decidedAt: d.decidedAt, meeting: mName(d.meetingId) })),
+    today: asOfDate(ctx.org.settings), me: ctx.me.id, canDecide: canEditStrategy(ctx.actor),
+    actions: acts.map((a) => ({ id: a.id, title: a.title, ownerId: a.ownerId, due: a.due, status: a.status, meeting: mName(a.meetingId), taskId: a.taskId })),
+    decisions: decs.map((d) => ({ id: d.id, title: d.title, status: d.status, ownerId: d.ownerId, proposedBy: d.proposedBy, proposed: d.createdAt.toISOString().slice(0, 10), decidedAt: d.decidedAt, due: d.due, votes: d.votes,
+      meeting: mName(d.meetingId), voters: Object.keys(ms.find((m) => m.id === d.meetingId)?.ratings ?? {}).length })),
     people: ppl,
   };
 }
+export type ActionsVM = Awaited<ReturnType<typeof actionsVM>>;
 
+/** Meetings › Issues (prototype vIssues, ov missues): ranked open issues, solved ones, by meeting, with votes. */
 export async function issuesVM(ctx: Ctx) {
-  const [rows, ppl] = await Promise.all([db.select().from(issues).where(eq(issues.orgId, ctx.org.id)), peopleMap(ctx)]);
-  return { issues: sortIssues(rows).map((i) => ({ id: i.id, title: i.title, raisedBy: i.raisedBy, rank: i.rank, votes: i.votes, status: i.status, solvedBy: i.solvedBy, solvedAt: i.solvedAt?.getTime() ?? null, solution: i.solution, at: i.createdAt.getTime() })), people: ppl };
+  const [rows, ppl, tpls] = await Promise.all([db.select().from(issues).where(eq(issues.orgId, ctx.org.id)), peopleMap(ctx), templatesList(ctx)]);
+  const list = sortIssues(rows.map((i) => ({ ...i, at: i.createdAt.getTime() })));
+  return {
+    today: asOfDate(ctx.org.settings), me: ctx.me.id,
+    issues: list.map((i) => ({ id: i.id, title: i.title, raisedBy: i.raisedBy, rank: i.rank, votes: i.votes, status: i.status, solvedBy: i.solvedBy, solvedAt: i.solvedAt?.getTime() ?? null, solution: i.solution, at: i.at, templateId: i.templateId })),
+    templates: tpls.map((t) => ({ id: t.id, name: t.name })), people: ppl,
+  };
 }
+export type IssuesVM = Awaited<ReturnType<typeof issuesVM>>;
 
 export async function scorecardVM(ctx: Ctx) {
   const ks = await db.select().from(kpis).where(eq(kpis.orgId, ctx.org.id));

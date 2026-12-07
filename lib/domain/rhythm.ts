@@ -31,8 +31,10 @@ export function dayLoad(days: string[], tasks: { plannedOn: string | null; estim
 }
 
 /** Open issues first, highest rank first, then most votes. */
-export function sortIssues<I extends { status: "open" | "solved"; rank: number; votes: string[] }>(list: I[]): I[] {
-  return [...list].sort((a, b) => (a.status === b.status ? 0 : a.status === "open" ? -1 : 1) || b.rank - a.rank || b.votes.length - a.votes.length);
+/** Issues in order (prototype issRank): open first; then priority 1–3 (0 = not set, last); then most votes; then oldest. */
+export function sortIssues<I extends { status: "open" | "solved"; rank: number; votes: string[]; at?: number }>(list: I[]): I[] {
+  const pr = (r: number) => (r > 0 ? r : 9);
+  return [...list].sort((a, b) => (a.status === b.status ? 0 : a.status === "open" ? -1 : 1) || pr(a.rank) - pr(b.rank) || b.votes.length - a.votes.length || (a.at ?? 0) - (b.at ?? 0));
 }
 
 /** Weekly scorecard cells from a KPI's history (last N values): hit when on the right side of target. */

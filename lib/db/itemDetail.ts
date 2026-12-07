@@ -1,7 +1,8 @@
 import "server-only";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db/client";
-import { tasks, kpis, events, workspaces, goals } from "@/db/schema";
+import { tasks, kpis, events, workspaces, goals, issues, meetingTemplates } from "@/db/schema";
+import { fill } from "@/lib/domain/format";
 import { getPlan } from "./strategy";
 import { getPeople, getUnits } from "./queries";
 import { average, initiativeTone, kpiStatus, krProgress, rollupStatus, taskTone } from "@/lib/domain/progress";
@@ -13,7 +14,7 @@ import type { Status } from "@/lib/domain/enums";
 import type { Ctx } from "./context";
 
 /** Item types the drawer opens. Keys are `${type}:${id}`. */
-export const ITEM_TYPES = ["pillar", "objective", "key_result", "initiative", "task", "kpi", "goal", "unit"] as const;
+export const ITEM_TYPES = ["pillar", "objective", "key_result", "initiative", "task", "kpi", "goal", "unit", "issue"] as const;
 export type ItemType = (typeof ITEM_TYPES)[number];
 
 export type DrawerRow = { key: string; name: string; sub: string; ownerId: string | null; progress: number | null; status: Status; statusLabel: string; extra: string };
@@ -116,6 +117,16 @@ export async function itemDetail(ctx: Ctx, key: string) {
     details.push({ labelKey: "drawer.plan", value: ctx.t["drawer.openPlan"] ?? "", href: u.parentId ? `strategy/plan?unit=${id}` : "strategy/plan" },
       { labelKey: "drawer.foundation", value: ctx.t["drawer.openFoundation"] ?? "", href: u.parentId ? `strategy/foundation?unit=${id}` : "strategy/foundation" });
     levels.push({ level: "objective", rows: os.map(objRow) }, { level: "key_result", rows: krs.filter((k) => oIds.has(k.objectiveId)).map(krRow) }, { level: "initiative", rows: inis.filter((i) => oIds.has(i.objectiveId)).map(iniRow) });
+  } else if (type === "issue") {
+    // An issue from Meetings › Issues (prototype xIss): who raised it and when, the meeting, priority, votes, the solution.
+    const [x] = await db.select().from(issues).where(and(eq(issues.orgId, ctx.org.id), eq(issues.id, id)));
+    if (!x) return null;
+    const [tp] = x.templateId ? await db.select({ name: meetingTemplates.name }).from(meetingTemplates).where(eq(meetingTemplates.id, x.templateId)) : [];
+    name = x.title; sub = tp?.name ?? ""; status = x.status === "solved" ? "completed" : x.rank ? "at_risk" : "not_started"; statusLabel = `issStatus.${x.status}`;
+    details.push({ ...owner(x.raisedBy), labelKey: "iss.raisedBy" }, { labelKey: "iss.raised", value: x.createdAt.toISOString().slice(0, 10) }, { labelKey: "iss.meeting", value: tp?.name ?? "—" },
+      { labelKey: "iss.priority", value: x.rank ? fill(ctx.t["iss.topN"] ?? "", { n: x.rank }) : ctx.t["iss.notSet"] ?? "" },
+      { labelKey: "iss.votes", value: `${x.votes.length}${x.votes.length ? ` · ${x.votes.map((p) => people[p]?.name ?? "").join(", ")}` : ""}` });
+    if (x.status === "solved") details.push({ labelKey: "iss.solution", value: x.solution || "—" });
   } else if (type === "goal") {
     const [g] = await db.select().from(goals).where(and(eq(goals.orgId, ctx.org.id), eq(goals.id, id)));
     if (!g) return null;

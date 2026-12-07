@@ -3,7 +3,8 @@ import { signUndo } from "./undoToken";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
-import { meetings, issues, tasks } from "@/db/schema";
+import { meetings, issues, tasks, actions, decisions } from "@/db/schema";
+import { canEditStrategy } from "@/lib/domain/permissions";
 import { getCtx, type Ctx } from "./context";
 import { writeWithEvents, type UndoOp } from "./writeWithEvents";
 import { fill } from "@/lib/domain/format";
@@ -39,6 +40,37 @@ export async function addAction(slug: string, input: z.input<typeof ActionInput>
   if (!v.success) return fail(ctx, "err.nameRequired");
   return done(ctx, "plan.toast.added", { name: v.data.title }, (await writeWithEvents.insert(ctx, "actions", { ...v.data, status: "open" }, { section: "actions" })).undo);
 }
+/** "→ Work item" (prototype act2task): the action becomes a task for its owner, linked back to the action. */
+export async function actionToTask(slug: string, id: string): Promise<Result> {
+  const ctx = await getCtx(slug);
+  const [a] = await db.select().from(actions).where(and(eq(actions.orgId, ctx.org.id), eq(actions.id, id)));
+  if (!a || a.taskId) return fail(ctx, "err.invalid");
+  const ins = await writeWithEvents.insert(ctx, "tasks", { name: a.title, ownerId: a.ownerId, due: a.due, status: "to_do" }, { section: "tasks" });
+  const undo = [...ins.undo, ...(await writeWithEvents.update(ctx, "actions", id, { taskId: ins.id }, { section: "actions" }))];
+  return done(ctx, "act.toast.task", { name: a.title }, undo);
+}
+/** Propose a decision for the leadership team to vote on (no meeting). */
+export async function proposeDecision(slug: string, title: string): Promise<Result> {
+  const ctx = await getCtx(slug);
+  if (!text.min(1).safeParse(title).success) return fail(ctx, "err.nameRequired");
+  return done(ctx, "dec.toast.proposed", { name: title.trim() }, (await writeWithEvents.insert(ctx, "decisions", { title: title.trim(), proposedBy: ctx.me.id, status: "proposed" }, { section: "decisions" })).undo);
+}
+/** Name who decides a proposed decision. */
+export async function setDecider(slug: string, id: string, ownerId: string | null): Promise<Result> {
+  const ctx = await getCtx(slug);
+  const [d] = await db.select().from(decisions).where(and(eq(decisions.orgId, ctx.org.id), eq(decisions.id, id)));
+  if (!d) return fail(ctx, "err.invalid");
+  return done(ctx, "plan.toast.saved", { name: d.title }, await writeWithEvents.update(ctx, "decisions", id, { ownerId: ownerId || null }, { section: "decisions" }));
+}
+/** Approve, reject, defer or reopen a decision (prototype decfin): the decider or an admin. */
+export async function finalizeDecision(slug: string, id: string, status: "approved" | "rejected" | "deferred" | "proposed"): Promise<Result> {
+  const ctx = await getCtx(slug);
+  const [d] = await db.select().from(decisions).where(and(eq(decisions.orgId, ctx.org.id), eq(decisions.id, id)));
+  if (!d || !z.enum(["approved", "rejected", "deferred", "proposed"]).safeParse(status).success) return fail(ctx, "err.invalid");
+  if (!canEditStrategy(ctx.actor) && d.ownerId !== ctx.me.id) return fail(ctx, "err.notAllowed");
+  const decidedAt = status === "proposed" ? null : new Date().toISOString().slice(0, 10);
+  return done(ctx, `dec.toast.${status}`, { name: d.title }, await writeWithEvents.update(ctx, "decisions", id, { status, decidedAt, ownerId: d.ownerId ?? (status === "proposed" ? null : ctx.me.id) }, { section: "decisions" }));
+}
 export async function setActionStatus(slug: string, id: string, status: "open" | "done"): Promise<Result> {
   const ctx = await getCtx(slug);
   return done(ctx, "plan.toast.saved", { name: "" }, await writeWithEvents.update(ctx, "actions", id, { status }, { section: "actions" }));
@@ -50,29 +82,50 @@ export async function addMeetingDecision(slug: string, meetingId: string, title:
   return done(ctx, "plan.toast.added", { name: title }, (await writeWithEvents.insert(ctx, "decisions", { title: title.trim(), meetingId, proposedBy: ctx.me.id, status: "proposed" }, { section: "decisions" })).undo);
 }
 
-export async function raiseIssue(slug: string, title: string): Promise<Result> {
+const IssueInput = z.object({ title: text.min(1), templateId: z.string().nullable().optional(), rank: z.coerce.number().int().min(0).max(3).optional() });
+export async function raiseIssue(slug: string, input: string | z.input<typeof IssueInput>): Promise<Result> {
   const ctx = await getCtx(slug);
-  if (!text.min(1).safeParse(title).success) return fail(ctx, "err.nameRequired");
-  return done(ctx, "iss.toast.raised", { name: title }, (await writeWithEvents.insert(ctx, "issues", { title: title.trim(), raisedBy: ctx.me.id, rank: 0, votes: [], status: "open" }, { section: "issues" })).undo);
+  const v = IssueInput.safeParse(typeof input === "string" ? { title: input } : input);
+  if (!v.success) return fail(ctx, "err.nameRequired");
+  return done(ctx, "iss.toast.raised", { name: v.data.title }, (await writeWithEvents.insert(ctx, "issues", { title: v.data.title, raisedBy: ctx.me.id, rank: v.data.rank ?? 0, votes: [], status: "open", templateId: v.data.templateId ?? null }, { section: "issues" })).undo);
 }
-export async function rankIssue(slug: string, id: string, delta: 1 | -1): Promise<Result> {
-  const ctx = await getCtx(slug);
+async function issue(ctx: Ctx, id: string) {
   const [i] = await db.select().from(issues).where(and(eq(issues.orgId, ctx.org.id), eq(issues.id, id)));
-  if (!i) return fail(ctx, "err.invalid");
-  return done(ctx, "iss.toast.ranked", { name: i.title, n: i.rank + delta }, await writeWithEvents.update(ctx, "issues", id, { rank: i.rank + delta }, { section: "issues" }));
+  return i;
+}
+/** Priority 1–3 (the top three for the meeting), or 0 to clear; choosing the current priority clears it (prototype issprio). */
+export async function setIssuePriority(slug: string, id: string, rank: number): Promise<Result> {
+  const ctx = await getCtx(slug);
+  const i = await issue(ctx, id);
+  if (!i || !z.number().int().min(0).max(3).safeParse(rank).success) return fail(ctx, "err.invalid");
+  const next = i.rank === rank ? 0 : rank;
+  return done(ctx, next ? "iss.toast.priority" : "iss.toast.noPriority", { name: i.title, n: next }, await writeWithEvents.update(ctx, "issues", id, { rank: next }, { section: "issues" }));
 }
 export async function voteIssue(slug: string, id: string): Promise<Result> {
   const ctx = await getCtx(slug);
-  const [i] = await db.select().from(issues).where(and(eq(issues.orgId, ctx.org.id), eq(issues.id, id)));
+  const i = await issue(ctx, id);
   if (!i) return fail(ctx, "err.invalid");
   const votes = i.votes.includes(ctx.me.id) ? i.votes.filter((v) => v !== ctx.me.id) : [...i.votes, ctx.me.id];
   return done(ctx, "iss.toast.voted", { name: i.title }, await writeWithEvents.update(ctx, "issues", id, { votes }, { section: "issues" }));
 }
-export async function solveIssue(slug: string, id: string, solution: string): Promise<Result> {
+const SolveInput = z.object({ solution: text.min(1), todo: z.object({ ownerId: z.string().nullable(), due: z.string().nullable() }).nullable().optional(), decision: z.boolean().optional() });
+/** Solve an issue (prototype mIssSolve): the solution, optionally a to-do (a task) and a decision on record. */
+export async function solveIssue(slug: string, id: string, input: string | z.input<typeof SolveInput>): Promise<Result> {
   const ctx = await getCtx(slug);
-  const [i] = await db.select().from(issues).where(and(eq(issues.orgId, ctx.org.id), eq(issues.id, id)));
+  const i = await issue(ctx, id);
+  const v = SolveInput.safeParse(typeof input === "string" ? { solution: input } : input);
   if (!i) return fail(ctx, "err.invalid");
-  return done(ctx, "iss.toast.solved", { name: i.title }, await writeWithEvents.update(ctx, "issues", id, { status: "solved", solvedBy: ctx.me.id, solvedAt: new Date(), solution: solution.trim() }, { section: "issues" }));
+  if (!v.success) return fail(ctx, "err.nameRequired");
+  const undo = await writeWithEvents.update(ctx, "issues", id, { status: "solved", solvedBy: ctx.me.id, solvedAt: new Date(), solution: v.data.solution }, { section: "issues" });
+  if (v.data.todo) undo.push(...(await writeWithEvents.insert(ctx, "tasks", { name: v.data.solution, ownerId: v.data.todo.ownerId, due: v.data.todo.due, status: "to_do" }, { section: "tasks" })).undo);
+  if (v.data.decision) undo.push(...(await writeWithEvents.insert(ctx, "decisions", { title: v.data.solution, proposedBy: ctx.me.id, ownerId: ctx.me.id, status: "approved", decidedAt: new Date().toISOString().slice(0, 10) }, { section: "decisions" })).undo);
+  return done(ctx, "iss.toast.solved", { name: i.title }, undo);
+}
+export async function reopenIssue(slug: string, id: string): Promise<Result> {
+  const ctx = await getCtx(slug);
+  const i = await issue(ctx, id);
+  if (!i) return fail(ctx, "err.invalid");
+  return done(ctx, "iss.toast.reopened", { name: i.title }, await writeWithEvents.update(ctx, "issues", id, { status: "open", solvedBy: null, solvedAt: null, solution: "" }, { section: "issues" }));
 }
 
 const AgendaInput = z.array(z.object({ title: text.min(1), minutes: z.coerce.number().int().min(1).max(480), kind: z.enum(["info", "review", "plan", "decide"]), source: z.enum(["", "krs", "kpis", "tasks", "risks", "issues", "actions", "scorecard"]) }));
