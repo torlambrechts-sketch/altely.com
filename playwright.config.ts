@@ -12,6 +12,8 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     viewport: { width: 1440, height: 1000 },
+    // No transitions mid-scan (axe would read in-between colours).
+    reducedMotion: "reduce",
     trace: "off",
   },
   webServer: {

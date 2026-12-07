@@ -6,7 +6,7 @@ import { db } from "@/db/client";
 import { planVersions, keyResults, initiatives, objectives, events, checkIns, decisions } from "@/db/schema";
 import { takePlanSnapshot, restorePlanSnapshot } from "@/db/snapshot";
 import { getCtx, type Ctx } from "./context";
-import { getCompanyFoundation, getLivePlan } from "./strategy";
+import { getCompanyFoundation, getLivePlan, recordPlanProgress } from "./strategy";
 import { writeWithEvents, TABLES as writeTables, type TableName, type UndoOp } from "./writeWithEvents";
 import { canEditPlanItem, canEditStrategy } from "@/lib/domain/permissions";
 import { fill } from "@/lib/domain/format";
@@ -26,7 +26,9 @@ const SCHEMAS = {
 } as const;
 export type PlanTable = keyof typeof SCHEMAS;
 
-const ok = (ctx: Ctx, slug: string, key: string, vars: Record<string, string | number>, undo: UndoOp[]): Result => {
+/** Success: record this week's plan progress (Plan overview line), then the toast with Undo. */
+const ok = async (ctx: Ctx, slug: string, key: string, vars: Record<string, string | number>, undo: UndoOp[]): Promise<Result> => {
+  await recordPlanProgress(ctx);
   return { ok: true, message: fill(ctx.t[key] ?? key, vars), undo: undo.length ? signUndo({ kind: "ops", ops: undo }) : undefined };
 };
 const fail = (ctx: Ctx, key: string): Result => ({ ok: false, message: ctx.t[key] ?? key });

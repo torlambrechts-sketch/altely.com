@@ -1,4 +1,5 @@
 // Home › Five answers (prototype orgOv): status now, what is at risk, where to put effort, what to change, what drives us forward.
+import { goalHealth } from "./goals";
 import type { Status, InitiativeStatus } from "./enums";
 import { krProgress, average, rollupStatus, initiativeTone } from "./progress";
 
@@ -47,16 +48,9 @@ export function goalProgress(m: { base: number; current: number; target: number 
   return krProgress({ baseline: m.base, current: m.current, target: m.target, status: "on_track" });
 }
 
-/** Goal status from progress against the time elapsed until the due date. */
-export function goalStatus(m: { base: number; current: number; target: number }, due: string | null, start: Date, now = new Date()): Status {
-  const p = goalProgress(m);
-  if (p >= 100) return "completed";
-  if (!due) return p > 0 ? "on_track" : "not_started";
-  const end = new Date(due).getTime();
-  const expected = Math.min(100, Math.max(0, ((now.getTime() - start.getTime()) / Math.max(1, end - start.getTime())) * 100));
-  if (now.getTime() > end) return "off_track";
-  if (p >= expected - 10) return "on_track";
-  return p >= expected - 30 ? "at_risk" : "off_track";
+/** Goal status from progress and deadline (prototype gSt; see lib/domain/goals.ts). */
+export function goalStatus(m: { base: number; current: number; target: number }, due: string | null, today: string): Status {
+  return goalHealth(goalProgress(m), due, today);
 }
 
 /** People named with @First L. in a text, matched against the org's people. */

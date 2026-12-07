@@ -1,0 +1,157 @@
+[
+ {
+  "route": "inbox",
+  "name": "inbox",
+  "label": "Inbox"
+ },
+ {
+  "route": "goals",
+  "name": "goals",
+  "label": "My goals"
+ },
+ {
+  "route": "home",
+  "name": "home",
+  "label": "My dashboard"
+ },
+ {
+  "route": "home?tab=team",
+  "name": "home-tab-team",
+  "label": "Team"
+ },
+ {
+  "route": "home?tab=department",
+  "name": "home-tab-department",
+  "label": "Department"
+ },
+ {
+  "route": "home?tab=organization",
+  "name": "home-tab-organization",
+  "label": "Organization"
+ },
+ {
+  "route": "strategy/foundation",
+  "name": "strategy-foundation",
+  "label": "Strategy foundation"
+ },
+ {
+  "route": "map/cascade",
+  "name": "map-cascade",
+  "label": "Strategy map"
+ },
+ {
+  "route": "strategy/check-ins",
+  "name": "strategy-check-ins",
+  "label": "Check-ins"
+ },
+ {
+  "route": "my-work",
+  "name": "my-work",
+  "label": "My work"
+ },
+ {
+  "route": "meetings/rhythm",
+  "name": "meetings-rhythm",
+  "label": "Meetings"
+ },
+ {
+  "route": "strategy/tree",
+  "name": "strategy-tree",
+  "label": "Strategy tree"
+ },
+ {
+  "route": "strategy/plan",
+  "name": "strategy-plan",
+  "label": "Plan"
+ },
+ {
+  "route": "strategy/health",
+  "name": "strategy-health",
+  "label": "Health"
+ },
+ {
+  "route": "map/plans",
+  "name": "map-plans",
+  "label": "Plans"
+ },
+ {
+  "route": "map/objectives",
+  "name": "map-objectives",
+  "label": "Objectives"
+ },
+ {
+  "route": "map/viewer",
+  "name": "map-viewer",
+  "label": "Viewer"
+ },
+ {
+  "route": "map/contributions",
+  "name": "map-contributions",
+  "label": "Contributions"
+ },
+ {
+  "route": "map/risks",
+  "name": "map-risks",
+  "label": "Risks"
+ },
+ {
+  "route": "work/sprints",
+  "name": "work-sprints",
+  "label": "Sprints"
+ },
+ {
+  "route": "work/workspaces",
+  "name": "work-workspaces",
+  "label": "Workspaces"
+ },
+ {
+  "route": "work/portfolio",
+  "name": "work-portfolio",
+  "label": "Portfolio"
+ },
+ {
+  "route": "meetings/templates",
+  "name": "meetings-templates",
+  "label": "Templates"
+ },
+ {
+  "route": "meetings/issues",
+  "name": "meetings-issues",
+  "label": "Issues"
+ },
+ {
+  "route": "meetings/notes",
+  "name": "meetings-notes",
+  "label": "Notes"
+ },
+ {
+  "route": "meetings/actions",
+  "name": "meetings-actions",
+  "label": "Actions & decisions"
+ },
+ {
+  "route": "meetings/board-packs",
+  "name": "meetings-board-packs",
+  "label": "Board packs"
+ },
+ {
+  "route": "meetings/investor-updates",
+  "name": "meetings-investor-updates",
+  "label": "Investor updates"
+ },
+ {
+  "route": "meetings/risks",
+  "name": "meetings-risks",
+  "label": "Risk register"
+ },
+ {
+  "route": "meetings/committees",
+  "name": "meetings-committees",
+  "label": "Committees"
+ },
+ {
+  "route": "meetings/report-templates",
+  "name": "meetings-report-templates",
+  "label": "Report templates"
+ }
+]

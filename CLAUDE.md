@@ -23,7 +23,10 @@ This is an MVP / demo site: keep implementation and tests lean; get things runni
 - Pages never compute status, progress or permissions; call lib/domain.
 - Every write to foundations, foundation_items, objectives and key_results goes through lib/db/writeWithEvents (diff + events rows).
 - English only. No mobile layouts yet (min width 1280).
-- No right-hand sidebars. Filters on the search line. More than 3 options = dropdown. No description under page titles (help icon instead).
+- The prototype wins on look and behaviour: when a rule here would make a page differ from reference/prototype.html, follow the prototype and note it in docs/decisions.md. Check every page against docs/parity/.
+- Clicking an item highlights it and opens the item detail drawer from the right, as in the prototype (S.sel / S.drawer). No permanent right-hand sidebar; the drawer is not a sidebar.
+- View switches are segmented buttons (navy outline), as in the prototype. Filters are dropdowns on the search line.
+- No description under page titles (help icon instead).
 - Buttons: radius 8 px, one size per page.
 - Every write shows a toast with Undo. Everything is deletable, with a confirm.
 - Seed data: a demo organisation (Northwind Group, built from the prototype's sample data) in db/seed/. It is demo data only; do not resolve demo-data questions (e.g. who sits in which unit) in code. e2e tests run against it.
@@ -32,7 +35,7 @@ This is an MVP / demo site: keep implementation and tests lean; get things runni
 ## Binding: data and components (from Tor)
 - **All data is database driven.** Names, units, people, navigation (`nav_items`), every UI label/placeholder/message (`ui_strings`, read with `useT()` / `ctx.t`), terms, menu counts, org settings: read from the database, never written into components or pages. New text = a new `ui_strings` key in `db/seed/product.ts`. The only allowed constants are design tokens and the fixed enums in `lib/domain/enums.ts`.
 - If something must be hard-coded for now, add it to `docs/hardcoded.md` (what, where, why, how to remove it) in the same commit.
-- **Everything is component based, on one wireframe.** Every page is AppShell → PageHeader → optional OverviewBox → ContentBox(es) with FilterBar + ViewSwitch + DataTable/KanbanBoard. Never hand-build page layout or a one-off list; extend components/betelos instead.
+- **Everything is component based, on one wireframe.** Every page is AppShell → PageHeader → optional OverviewBox → ContentBox(es) with FilterBar + ViewSwitch + DataTable/KanbanBoard (or MapCanvas for maps). Items open in the shared ItemDrawer (`useItem` / `itemKey`). Never hand-build page layout, a one-off list, a chart or a map; extend components/betelos instead (overview/, drawer/, map/MapCanvas).
 
 ## Working method
 - Build in the nine waves in docs/handover.md section "Instructions for Claude Code". Do not start a wave until the previous wave's acceptance tests pass.

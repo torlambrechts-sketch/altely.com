@@ -1,10 +1,11 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { db, client } from "../client";
-import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, planVersions, checkIns, kpis, goals, comments, shoutouts, templates, workspaces, sprints, tasks, decisions, dependencies, frameworkPacks, meetingTemplates, meetings, actions, issues, risks, committees, boardPacks, investorUpdates, allocations, dataSources, plans } from "../schema";
+import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, planVersions, checkIns, kpis, goals, comments, shoutouts, templates, workspaces, sprints, tasks, decisions, dependencies, frameworkPacks, meetingTemplates, meetings, actions, issues, risks, committees, boardPacks, investorUpdates, allocations, dataSources, plans, planSnapshots, events } from "../schema";
 import packs from "./frameworks.json" with { type: "json" };
 import { takePlanSnapshot } from "../snapshot";
 import strategy from "./demo-strategy.json" with { type: "json" };
 import { NAV, UI, PLANS, type NavSeed } from "./product";
+import { lastWeeks, mondayOf } from "../../lib/domain/overview";
 import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT, DEMO_CAPACITY } from "./demo";
 
 const DAY = 86_400_000;
@@ -180,7 +181,7 @@ async function seedStrategy(orgId: string, person: Record<string, string>, unit:
     const targetId = type === "key_result" ? krIds[key!] : taskIds[key!] ?? key!;
     const mentions = [...c.text.matchAll(/@([A-Z][a-z]+ [A-Z]\.)/g)].map((m) => peopleByName[m[1]!]).filter(Boolean) as string[];
     const parentId = roots[c.target] ?? null;
-    const [row] = await db.insert(comments).values({ orgId, targetType: type === "key_result" ? "key_result" : "task", targetId: targetId ?? c.target, parentId, authorId: P(c.by), body: c.text, mentions, createdAt: new Date(Date.now() - (strategy.comments.length - n) * 3_600_000) }).returning();
+    const [row] = await db.insert(comments).values({ orgId, targetType: type === "key_result" ? "key_result" : "task", targetId: targetId ?? c.target, parentId, authorId: P(c.by), body: c.text, mentions, createdAt: new Date(Date.parse(`${DEMO_ORG.settings.asOf}T18:00:00Z`) - (strategy.comments.length - n) * 3_600_000) }).returning();
     if (!parentId) roots[c.target] = row!.id;
   }
   const tplIds: Record<string, string> = {};
@@ -199,7 +200,26 @@ async function seedStrategy(orgId: string, person: Record<string, string>, unit:
     const [type, key] = (d.link ?? ":").split(":");
     await db.insert(decisions).values({ orgId, title: d.title, status: d.status as never, proposedBy: P(d.by), ownerId: P(d.owner), decidedAt: d.decided ?? null,
       linkType: type === "kr" ? "key_result" : type === "ini" ? "initiative" : null, linkId: type === "kr" ? krIds[key!] ?? null : type === "ini" ? iniIds[key!] ?? null : null,
-      votes: Object.fromEntries(Object.entries(d.votes).map(([k, v]) => [P(k)!, v])) as never, meetingId: d.meeting ? mtg[d.meeting] ?? null : null });
+      votes: Object.fromEntries(Object.entries(d.votes).map(([k, v]) => [P(k)!, v])) as never, meetingId: d.meeting ? mtg[d.meeting] ?? null : null,
+      // Proposed decisions were raised a few days before the as-of date (prototype: the day before its "today").
+      createdAt: d.decided ? new Date(`${d.decided}T12:00:00Z`) : new Date(Date.parse(`${DEMO_ORG.settings.asOf}T12:00:00Z`) - 6 * 86_400_000) });
+  }
+
+  // Plan overview history (demo): check-ins in weeks 1–5 on targets that already have later check-ins (so nobody's latest check-in changes), and weekly plan progress.
+  {
+    const asOf = DEMO_ORG.settings.asOf;
+    const weeks = lastWeeks(asOf, 9);
+    const targets = (await db.select({ type: checkIns.targetType, id: checkIns.targetId, author: checkIns.authorId }).from(checkIns).where(eq(checkIns.orgId, orgId)));
+    const STATUS = ["on_track", "at_risk", "off_track"] as const;
+    let n = 0;
+    for (const [w, counts] of strategy.overviewHistory.checkIns.entries()) {
+      const wk = weeks[w]!;
+      for (const [si, c] of counts.entries()) for (let k = 0; k < c; k++) {
+        const tg = targets[n++ % targets.length]!;
+        await db.insert(checkIns).values({ orgId, targetType: tg.type, targetId: tg.id, authorId: tg.author, status: STATUS[si]!, note: "", next: "", week: wk.start, createdAt: new Date(`${wk.start}T09:00:00Z`) });
+      }
+    }
+    for (const [i, progress] of strategy.overviewHistory.progress.entries()) await db.insert(planSnapshots).values({ orgId, week: mondayOf(weeks[i]!.end), progress });
   }
 
   // Wave 7: governance
@@ -216,10 +236,35 @@ async function seedStrategy(orgId: string, person: Record<string, string>, unit:
   for (const x of strategy.boardPacks) await db.insert(boardPacks).values({ orgId, name: x.name, meetingId: mtg[x.meeting] ?? null, templateId: tplIds[x.template] ?? null, sections: x.sections as never, asks: x.asks, status: x.status as never, sentAt: x.sentAt, reads: Object.fromEntries(Object.entries(x.reads).map(([k, v]) => [P(k)!, v])), preparedBy: P(x.by) });
   for (const x of strategy.investorUpdates) await db.insert(investorUpdates).values({ orgId, month: x.month, status: x.status as never, publishedAt: x.publishedAt, highlights: x.highlights, lowlights: x.lowlights, asks: x.asks, thanks: x.thanks, kpiIds: x.kpis.map((k) => kpiIds[k]!), recipients: x.recipients, opened: x.opened });
 
+  // Prototype conversations (seedConv), dated from the as-of date.
+  {
+    const ids: string[] = [];
+    const nextReview = strategy.meetings.filter((m) => m.template === "t3" && m.date >= DEMO_ORG.settings.asOf).sort((a, b) => a.date.localeCompare(b.date))[0];
+    for (const c of strategy.conversations) {
+      const [k, key] = c.target.split(":") as [string, string];
+      const type = ({ ini: "initiative", kpi: "kpi", obj: "objective", kr: "key_result", meeting: "meeting" } as Record<string, string>)[k]!;
+      const target = type === "initiative" ? iniIds[key] : type === "key_result" ? krIds[key] : type === "objective" ? obj[key] : type === "meeting" ? (key === "next-t3" ? mtg[nextReview!.key] : mtg[key]) : kpiIds[key];
+      if (!target) continue;
+      const mentions = [...c.text.matchAll(/@([A-Z][a-z]+ [A-Z]\.)/g)].map((m) => peopleByName[m[1]!]).filter(Boolean) as string[];
+      const at = new Date(Date.parse(`${DEMO_ORG.settings.asOf}T${c.time}:00Z`) - c.days * 86_400_000);
+      const [row] = await db.insert(comments).values({ orgId, targetType: type, targetId: target, parentId: c.re == null ? null : ids[c.re] ?? null, authorId: P(c.by), body: c.text, mentions, createdAt: at }).returning();
+      ids.push(row!.id);
+    }
+    for (const x of strategy.tasks) if ("assignedBy" in x && x.assignedBy) await db.update(tasks).set({ createdBy: P(x.assignedBy as string), createdAt: new Date(Date.parse(`${DEMO_ORG.settings.asOf}T10:30:00Z`) - Number(x.assignedDays ?? 0) * 86_400_000) }).where(eq(tasks.id, taskIds[x.key]!));
+  }
   const ref = (r: string) => { const [type, key] = r.split(":"); return type === "task" ? { type: "task", id: taskIds[key!] } : { type: "initiative", id: iniIds[key!] }; };
   for (const d of strategy.dependencies) {
     const f = ref(d.from), to = ref(d.to);
     if (f.id && to.id) await db.insert(dependencies).values({ orgId, fromType: f.type, fromId: f.id, toType: to.type, toId: to.id, kind: d.kind as never, status: d.status as never, note: d.note });
+  }
+  // Prototype change log (D().log): what moved recently on the home dashboard.
+  for (const e of strategy.events) {
+    const [k, key] = e.target.split(":") as [string, string];
+    const type = ({ ini: "initiative", kr: "key_result", obj: "objective" } as Record<string, string>)[k]!;
+    const entityId = type === "initiative" ? iniIds[key] : type === "key_result" ? krIds[key] : obj[key];
+    if (!entityId) continue;
+    const at = "date" in e && e.date ? new Date(`${e.date}T10:00:00Z`) : new Date(Date.parse(`${DEMO_ORG.settings.asOf}T10:00:00Z`) - Number(e.days ?? 0) * 86_400_000);
+    await db.insert(events).values({ orgId, entityType: type, entityId, actorId: P(e.by), kind: "edited", field: e.field, before: e.field === "ownerId" ? P(e.before as string | null) : e.before, after: e.field === "ownerId" ? P(e.after as string) : e.after, createdAt: at });
   }
 
   async function deptSnapshot(foundationId: string, unitId: string) {

@@ -8,7 +8,7 @@ export type MemberRole = (typeof MEMBER_ROLES)[number];
 export const MEMBER_STATUSES = ["active", "invited", "inactive"] as const;
 export type MemberStatus = (typeof MEMBER_STATUSES)[number];
 
-export const NAV_KINDS = ["module", "section", "page", "tab"] as const;
+export const NAV_KINDS = ["module", "section", "page", "tab", "link"] as const;
 export type NavKind = (typeof NAV_KINDS)[number];
 
 export const FRAMEWORKS = ["okr", "ogsm", "bsc", "custom", "betelos"] as const;
@@ -41,8 +41,6 @@ export const SPRINT_STATUSES = ["planned", "active", "completed"] as const;
 export const GOAL_KINDS = ["performance", "development", "behaviour"] as const;
 export type GoalKind = (typeof GOAL_KINDS)[number];
 export const TEMPLATE_TYPES = ["strategy", "initiative", "goal", "report"] as const;
-export const INBOX_TYPES = ["approval", "check_in", "mention", "task"] as const;
-export type InboxType = (typeof INBOX_TYPES)[number];
 // Governance (wave 7)
 export const RISK_STATUSES = ["open", "mitigated"] as const;
 export type RiskStatus = (typeof RISK_STATUSES)[number];

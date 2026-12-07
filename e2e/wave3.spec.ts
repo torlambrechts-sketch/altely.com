@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 const shot = (page: Page, name: string) => page.screenshot({ path: `e2e/screenshots/${name}.png` });
 async function noSeriousA11y(page: Page) {
   const r = await new AxeBuilder({ page: page as never }).analyze();
-  expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+  expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
 }
 let sm = "";
 async function switchToSales(page: Page) {
@@ -124,7 +124,7 @@ test.describe.serial("wave 3", () => {
     await page.goto(`/northwind/strategy/health?unit=${sm}`);
     const after = Number(await page.locator("text=Initiatives").first().locator("xpath=preceding-sibling::div[1]").innerText());
     expect(after).toBe(before + 1);
-    await page.getByRole("combobox", { name: "Health view" }).selectOption({ label: "Initiatives" });
+    await page.getByRole("tablist", { name: "Health view" }).getByRole("tab", { name: "Initiatives", exact: true }).click();
     await expect(page.locator("tr", { hasText: "MDR sales clinic" })).toBeVisible();
     await shot(page, "health-sales");
   });

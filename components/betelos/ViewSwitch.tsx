@@ -2,10 +2,10 @@
 import { cn } from "./cn";
 import type { Option } from "./Field";
 
-/** Segmented switch for up to 3 options (more than 3 → use a Select). */
+/** The one view switch: segmented buttons with the navy outline, whatever the number of views (prototype; docs/parity rule 3). */
 export function ViewSwitch({ label, options, value, onChange }: { label: string; options: Option[]; value: string; onChange: (v: string) => void }) {
   return (
-    <div role="tablist" aria-label={label} className="inline-flex rounded-btn border border-navy bg-white p-0.5">
+    <div role="tablist" aria-label={label} className="inline-flex flex-wrap rounded-btn border border-navy bg-white p-0.5">
       {options.map((o) => (
         <button
           key={o.value}

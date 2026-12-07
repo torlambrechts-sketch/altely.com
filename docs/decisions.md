@@ -28,7 +28,7 @@ One line per decision made during the build. Newest first.
 | 2026-12-06 | Department strategy: the working rows are the draft; each approval stores a snapshot (foundation, items, the department's objectives) in `foundation_versions`. Any edit to an approved strategy starts v+1 as a draft | Handover §6 versioning | Claude |
 | 2026-12-06 | Approver = the foundation's `approver_id` (seed: the CEO) or an org admin; who approves by default is still an open decision | Open decision in handover §12 | Claude (pending Tor) |
 | 2026-12-06 | Plan, Check-ins and Health under a unit show the department's own objectives plus the company objectives they support; teams and companies use their department | Handover §4/§6 unit switch | Claude |
-| 2026-12-06 | Strategy tree and Health have 4 views, so their view switch is a dropdown (rule: more than 3 options = dropdown) | UI rule 3 | Claude |
+| 2026-12-06 | ~~Strategy tree and Health have 4 views, so their view switch is a dropdown (rule: more than 3 options = dropdown)~~ Superseded 6 Dec 2026 by Tor: view switches are segmented buttons as in the prototype | UI rule 3 | Claude |
 | 2026-12-06 | Strategy tree Matrix: departments show their part per pillar ("No part yet" in red when missing); teams and companies show "Inherits". Chart is a simple nested org chart | MVP scope | Claude |
 | 2026-12-06 | Health has Overview, Initiatives, KPIs and Early warnings (Focus, Key result quality and Decisions come later); Check-ins are on key results | MVP scope | Claude |
 | 2026-12-06 | Seed: S&M has an approved v1 (older charter, 28 % margin, no playbook objective) under its draft v2, so Compare has history | Demo data for the acceptance tests | Claude |
@@ -94,6 +94,89 @@ One line per decision made during the build. Newest first.
 - **In review** counts as under way (On track), like In progress.
 - **KPI change "since last week":** KPI history in the seed is monthly; the change is latest value minus the previous history point (the scorecard's convention), not invented weekly values like the prototype's `wkSeries`.
 - **Open by default:** every initiative except On track and Completed (prototype `hmRows`; the spec names at risk, off track and late; Not started also opens in the prototype).
-- **Detail "drawer":** items open in the app's one Modal (no right-hand sidebars).
+- **Detail "drawer":** ~~items open in the app's one Modal (no right-hand sidebars).~~ Superseded 6 Dec 2026 by Tor: items open in the prototype's detail drawer from the right; see docs/parity/README.md.
 - **Open questions answered with the recommended defaults (Tor: "Ok"):** a person counts in every unit their memberships give them; tasks owned by someone in no department show a striped row; more than five columns scroll sideways with a fixed name column; no export to the board pack yet.
 - **KPIs and pillars:** KPIs link to an objective only (no direct pillar link as in the prototype's `kLink`), so a KPI's pillar is its objective's pillar; KPIs with no objective (Customer NPS, eNPS, Managed services uptime) are in "Not linked to a pillar". With the seed's memberships (open question 1), a KPI owner who sits in two departments (e.g. Jonas H. in Finance and Growth DACH) fills both cells.
+
+## 2026-12-06 · Prototype parity (from Tor)
+
+- The prototype is the source of truth for look and behaviour. Pages are brought to parity one by one with docs/parity/.
+- Clicking an item highlights it and opens the item detail drawer from the right (prototype S.sel / S.drawer), replacing the Modal.
+- View switches are segmented buttons with the navy outline; filters stay dropdowns.
+- Overview boxes get the prototype charts, header summary, collapse and double size.
+- Maps are drawn on a shared MapCanvas with zoom, fit, 100 %, expand/collapse all and full screen (docs/fidelity-plan-map.md).
+- **Heat map details:** the TaskModal and KpiModal from the heat map are superseded by the item detail drawer (rule above).
+- **TODAY stays data (Tor, 7 Dec):** dates come from the org's `settings.asOf` (demo: 2026-12-06) or the real date, never from code; tests read expected dates from the data. The fidelity spec's "1 Dec" is read as "the org's as-of date".
+- **Features the prototype shows that the product doesn't have yet** (e.g. "Ask Betelos") are shown as visual, inactive placeholders (Tor, 7 Dec).
+- **One PR for the parity work** (Tor, 7 Dec): shared pieces and pages are committed one by one on the branch and opened as a single PR at the end.
+
+## Shared piece 1 · Item drawer (docs/parity/README.md rule 2)
+- `ItemDrawerHost` is mounted once in the org layout; the open item is in the URL (`?open=type:id`), so reload and links keep it. Any list opens items with `useItem()` / `useItemProps()`; DataTable, OutlineTree, KanbanBoard and Timeline take an `itemKey` and highlight the selected row (light blue, navy left edge).
+- Types so far: pillar, objective, key result, initiative, task, KPI (`lib/db/itemDetail.ts`). Others (risks, meetings, people, …) are added with their pages.
+- Drawer content follows the prototype (renderDrawer): navy header with type, status, Map, Edit, double size and close; trail to parents; Overview tab plus one tab per child level; Details, first child level, Progress vs pace (`lib/domain/pace.ts`: progress against time used in the current quarter), Activity (events).
+- Edit opens the existing item editor (PlanItemModal); tasks change status and Mark done inside the drawer. "Add existing" and "+ New" are visual placeholders for now.
+- Pillars have no "We will / We will not" fields in the data model, so the drawer shows owner and description only.
+- Client-loaded views listen for a `bt-write` event that every successful write (and Undo) fires, so the drawer reloads after changes.
+
+## Shared piece 2 · Segmented view switches (docs/parity/README.md rule 3)
+- Plan (6 views, Map comes with the Plan page), Strategy tree and Health now use the shared segmented `ViewSwitch` instead of a dropdown; `ViewSwitch` wraps if there are many views. Filters stay dropdowns on the search line.
+
+## Shared piece 3 · OverviewBox (docs/parity/README.md rule 4, docs/fidelity-plan-map.md §4)
+- `OverviewBox` (navy, chart panels, a second row in double size) and `OverviewControls` (summary, hide/show, double size in the page heading) share one state per box, remembered per person in user_prefs (`box:<key>`, `box2:<key>`). Charts are shared SVG pieces in components/betelos/overview/Charts.tsx.
+- **No invented data:** the prototype fills thin weeks with made-up check-in counts and draws the "Plan delivered" line from a formula. The app only plots stored data: check-ins per week from `check_ins`, and the delivered line from a new `plan_snapshots` table (one row per week; every plan change records this week's progress). The demo org's seed adds demo history (check-ins in weeks 1–5 on targets that already have later check-ins, so no "latest check-in" changes; weekly progress), stored as ordinary demo data. Weeks with few real check-ins stay thin.
+- Expected pace runs from the first actual value to week-of-quarter / 13 (prototype). Week numbers come from the org's as-of date (demo: week 10 of 13 on 6 Dec).
+- Chart colours are the prototype's (`--ov-*` tokens). The palette validator flags two of them for its categorical lightness/chroma checks; they encode status, pass colour-blind separation and contrast on navy, and always come with a legend and hover titles.
+- Clicking a pillar bar filters the plan below (`?pillar=`).
+
+## Shared piece 4 · MapCanvas (docs/fidelity-plan-map.md §1)
+- `MapCanvas` (components/betelos/map/MapCanvas.tsx): dotted canvas, toolbar (zoom out · % · zoom in | fit · 100 % · expand/collapse all | full screen), drag to pan, Ctrl + wheel / pinch zoom at the pointer, keyboard (+ / − / 0), fit on first open. Zoom and position are remembered per person (`map:<key>:view`); pages keep their expanded levels with `useMapPref`. `MapNode` is the shared card; `MapEdges` draws curves or elbows with label chips.
+- Zoom steps are 10 points per click within 30–200 % (the fidelity spec), not the prototype's ×1.2 within 15–250 %.
+- First user: Map › Plans (prototype vMPlans) as a tree of unit plans. Score out of 10 from key-result statuses (`lib/domain/mapLayout.ts`). As in the prototype (`mDeepUnit`), a company objective sits in its owner's deepest unit; a department objective in its own unit. Aligned = at the top level, supporting another objective, or supported by one. Clicking a unit card opens that unit's plan (units are not drawer items yet).
+
+## Page 1 · Inbox (docs/parity/inbox.md)
+- Built from data like the prototype's `inboxItems`: comments that mention me, replies in threads I started or replied to, comments on items I follow (I commented or was mentioned there), tasks someone else assigned to me (`tasks.created_by`), my open meeting actions, and proposed decisions I have not voted on. Read state is per person (`user_prefs` `inbox:seen`).
+- The old Inbox (approvals, check-ins due, tasks; List/Board) is replaced by the prototype's (By day · By item · By type). Check-ins due stay on Check-ins and My dashboard.
+- Times: today's entries show the time, older ones "Yesterday" or the date (the prototype shows "12 h ago"); days are relative to the org's as-of date.
+- Demo seed: the prototype's conversations (`seedConv`) are added as comments, dated from the as-of date; proposed decisions are dated six days before it; "Approve licence renegotiation mandate" was assigned by Jonas H.
+- Nav badges: a nav badge key starting with "!" is an alert (red count on the rail icon and tab, "n new" in the sidebar). Home › Inbox uses `!inbox`: mentions, replies, assignments and votes, as the prototype's badge.
+- `FeedList` is the shared grouped feed (groups with counts, rows rendered by the caller).
+- **Reduced motion:** with `prefers-reduced-motion: reduce`, transitions and animations are off (app/globals.css). e2e runs with reduced motion, so accessibility scans never read a colour halfway through a transition (an intermittent failure on the board pack page). All accessibility helpers in e2e now name the failing elements.
+
+## Page 2 · Goals (docs/parity/goals.md)
+- Goal status now follows the prototype (`gSt`, lib/domain/goals.ts): ≥ 70 %, or ≥ 30 % with over 45 days left → on track; ≥ 40 % or over 45 days left → at risk; otherwise off track. The earlier "progress against time elapsed" rule is replaced everywhere (`goalStatus` delegates).
+- SMART checks (prototype `gQual`): Specific, Measurable, Relevant and Time-bound are checked automatically; Achievable is a manual tick, so goals show 4/5 until someone ticks it (the tick UI comes with the goal drawer editing).
+- Team goals are the chosen person's direct reports (prototype `pMgr`): a person's manager is the lead of their home unit, or the lead above if they lead it.
+- The chosen person is in the URL (`?p=`), so the heading summary is computed for them on the server. Edit and delete stay as row actions (the prototype edits in the drawer).
+- `CreateMenu` is the shared "+ X ▾" button. Templates honours `?type=`.
+- Accessibility: the Behaviour chip text is darker than the prototype's (#12733a instead of #15803d) to reach 4.5:1.
+
+## Page 3 · Home › My dashboard (docs/parity/home.md)
+- Read in the prototype: `homeHead`, `orgOv`, `scopeData`, `dashTabs` / `DTABS`, `vLWeek`, `lpHomeWeek`, `dtKrTable`, `dtIniTable`, `dtTasks`, `dtGov`, `lpNextMeet`, `homeFor`, and the handlers for `decgo`, `meet`, `mrunat`, `hdtab`, `cbx`, `cbx2`.
+- Routes follow docs/parity/pages.json: `/home` is My dashboard; `?tab=team|department|organization` picks the other dashboards (was `?view=`). The org landing (`/[org]`) sends leaders to `?tab=organization` and everyone else to `/home` (prototype `homeFor`).
+- Top tabs: the module's landing page (same route as the module) leads the tab row, so My dashboard comes first while the sidebar keeps Inbox and My goals on top, as in the prototype. The tab reads "My goals" (the nav row's label; the prototype tab says "Goals").
+- Sidebar shortcuts are nav rows of a new kind `link`: shown in the sidebar, never a top tab, and they never win over the real page when the URL is located (Strategy foundation stays in Strategy). Badges: `myGoals`, `checkinsDue|app.dueN` ("19 due"; a `|` names the ui_string that formats the count) and `myWork`. My week stays as the last shortcut so it is still reachable (the prototype has no My week).
+- My overview is the prototype's `orgOv` scoped to me (`scopeData`): what I own plus what my tasks, active sprints and workspaces link to; an initiative moves its own key result or else the first key result of its objective (`iniKr`). Pure rules in `lib/domain/homeDash.ts`. Double size adds Pillars progress, KPIs off target, Decisions waiting and Open actions.
+- Gross margin is not in my scope in the demo: the prototype puts Tor in workspaces through workspace members, which the seed does not carry. Work items overdue and check-ins due differ from the screenshot because the as-of date is 6 Dec (see Heat map).
+- Dashboard tabs live in the URL (`?dtab=week|krs|work|meet|co`). This week is `vLWeek`: Needs you (decisions to vote, my key results without a check-in this week, blocking dependencies), Objectives · progress, What moved recently (the change log, `events`), Next ritual, My tasks this week (tick to complete, with Undo), Written back from meetings. Company shows pillar and objective progress (a condensed `vOverview`).
+- Next ritual is the next planned meeting with a fixed time; 1-1s have no time and are skipped (prototype skips the 1-1 check-in template). Prepare opens the meeting; Start live opens it with `?live=1` (the live mode itself comes with the meetings pages). Decide goes to Meetings › Actions and decisions.
+- Written back from meetings is empty until actions are linked to the tasks they create (no such link in the data yet).
+- Demo seed: the prototype's change log (`D().log`) is seeded as four `events` rows. Values in change lines use the app's unit format ("4.5 €m"), not the prototype's "€4.5m".
+- The greeting is worked out in the browser from the local hour (the server does not know the person's time zone).
+
+## Pages 4–6 · Home › Team, Department, Organization (docs/parity/home-tab-*.md)
+- Read in the prototype: `vDash`, `dashBody`, `dashTiles`, `krList`, `iniStack`, `peopleTable`, `unitTable`, `dtKrTable`, `dtTasks`, `dtGov`, `DTABS`, `dtScope`, `orgOv`, and the handlers for `dteamset`, `ddeptset`, `dunit`, `osel`, `spgo`, `wsgo`.
+- One component for all three (`components/betelos/home/UnitDashboard.tsx`) and one loader (`unitDashboardVM`); the navy overview is shared with My dashboard (`HomeOverview`). The old Five answers box, dashboard tabs, units list and stat tiles on Home are gone.
+- Scope: the people of the unit and its sub-units; the organization sees the whole plan (prototype `orgOv()` without a scope) and its first number is Ambition {year}: the average way from base to target of the foundation's ambitions, year from the org's period.
+- Tabs follow `DTABS`: Team (Overview, Key results, Work, Check-ins, People), Department (Overview, Key results, KPIs, Teams, Initiatives and work), Organization (Overview, Key results, KPIs, Departments, Delivery, Governance), in the URL as `?dtab=`.
+- Default team: the first unit of type team (before companies), as the prototype opens on Partner channel. The unit dropdown is the shared `UnitPicker`.
+- `osel` (a person) opens that person's goals (`/goals?p=`); the prototype opens a person card. A row in the Teams/Departments table opens that unit's dashboard (`dunit`). `DataTable` gained `onRowClick` for rows that go somewhere instead of opening an item.
+- Sprint cards go to Work › Sprints (`?sprint=`), workspace cards to the workspace. "Stand-up today" is left out of the people table: stand-ups are not in the data yet.
+- Meetings in the next 14 days count planned meetings with a fixed time, of monthly or rarer cadence, chaired by someone in the unit (all for the organization). The prototype also counts meetings people attend; attendees are not in the data, so Sales & Marketing shows 0 instead of 1.
+- Work done this week counts done tasks due in the last seven days (the data has no completion date).
+- Two key results share the name "Partner-sourced pipeline" (company and department), so it can show twice in a column, as the prototype shows "MDR attach on new deals" twice.
+
+## Overview boxes: one box, controls in the page header (feedback on the Organization dashboard)
+- Every navy overview is one box with no title bar; hide/show (chevron) and double size (corner icon) sit in the page header next to the summary, as in the prototype (`ovCtl`). The box disappears when hidden and the chevron turns down. Strategy tree, Check-ins, Health and Builder moved from a titled navy `ContentBox` to `OverviewBox` + `OverviewControls` (no double size there yet). The old second navy box on Home (unit stats) is gone.
+- Every line in a Home overview is a button: items open in the drawer (key result, initiative, KPI, objective, pillar); decisions and actions go to their page.
+- Preference saves for hide/double run one after another and write only the changed key, so quick clicks cannot land out of order.
+- "Ask Betelos" is shown as an inactive placeholder button, bottom right (docs/hardcoded.md).

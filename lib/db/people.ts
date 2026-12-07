@@ -4,11 +4,11 @@ import { db } from "@/db/client";
 import { goals, comments, shoutouts, templates, workspaces, sprints, tasks, keyResults, objectives, foundations, foundationItems, members } from "@/db/schema";
 import { getPeople, getUnits } from "./queries";
 import { executionVM } from "./execution";
-import { fiveAnswers, goalProgress, goalStatus } from "@/lib/domain/fiveAnswers";
+import { goalProgress } from "@/lib/domain/fiveAnswers";
+import { goalHealth, smartChecks, managerOf } from "@/lib/domain/goals";
+import { asOfDate } from "@/lib/domain/heatmap";
 import { descendantIds } from "@/lib/domain/units";
 import type { Ctx } from "./context";
-import type { HomeView } from "@/lib/domain/units";
-import type { InboxType } from "@/lib/domain/enums";
 
 const personMap = async (ctx: Ctx) => Object.fromEntries((await getPeople(ctx.org.id)).map((p) => [p.id, { name: p.name, initials: p.initials, color: p.color, title: p.title }]));
 
@@ -22,61 +22,39 @@ export async function myTeam(ctx: Ctx): Promise<string[]> {
 }
 
 /** Five answers for a Home view (whole org, a department's plan, or the signed-in person's own items). */
-export async function fiveAnswersVM(ctx: Ctx, view: HomeView, deptId: string | null) {
-  const d = await executionVM(ctx, view === "organization" || view === "my" ? null : deptId);
-  const mine = view === "my";
-  const krs = d.plan.keyResults.filter((k) => !mine || k.ownerId === ctx.me.id);
-  const objIds = new Set(krs.map((k) => k.objectiveId));
-  return fiveAnswers({
-    objectives: d.plan.objectives.filter((o) => !mine || objIds.has(o.id) || o.ownerId === ctx.me.id),
-    keyResults: krs,
-    initiatives: d.plan.initiatives.filter((i) => !mine || i.ownerId === ctx.me.id),
-    kpis: d.kpis.filter((k) => !mine || k.ownerId === ctx.me.id),
-  });
-}
-
-export type InboxItem = { id: string; type: InboxType; title: string; context: string; href: string; at: number; assigneeId: string };
-
-/** Inbox: approvals waiting, check-ins due, mentions and open tasks — for me, or my team. */
-export async function inboxVM(ctx: Ctx, slug: string) {
-  const team = await myTeam(ctx);
-  const [units, exec, ms, ts, fs] = await Promise.all([
-    getUnits(ctx.org.id), executionVM(ctx, null),
-    db.select().from(comments).where(eq(comments.orgId, ctx.org.id)).orderBy(desc(comments.createdAt)),
-    db.select().from(tasks).where(eq(tasks.orgId, ctx.org.id)),
-    db.select().from(foundations).where(and(eq(foundations.orgId, ctx.org.id), eq(foundations.status, "sent"))),
-  ]);
-  const items: InboxItem[] = [];
-  for (const f of fs) if (f.approverId && team.includes(f.approverId)) {
-    const u = units.find((x) => x.id === f.unitId);
-    items.push({ id: `appr-${f.id}`, type: "approval", title: u?.name ?? "", context: `v${f.version}`, href: `/${slug}/strategy/foundation?unit=${f.unitId}`, at: f.updatedAt.getTime(), assigneeId: f.approverId });
-  }
-  for (const k of exec.krs) if (k.due && k.ownerId && team.includes(k.ownerId)) items.push({ id: `ck-${k.id}`, type: "check_in", title: k.name, context: k.objective, href: `/${slug}/strategy/check-ins`, at: k.lastAt ?? 0, assigneeId: k.ownerId });
-  for (const c of ms) for (const p of c.mentions) if (team.includes(p) && p !== c.authorId) items.push({ id: `m-${c.id}-${p}`, type: "mention", title: c.body, context: "", href: `/${slug}/my-work?thread=${c.parentId ?? c.id}`, at: c.createdAt.getTime(), assigneeId: p });
-  for (const t of ts) if (t.status !== "done" && t.ownerId && team.includes(t.ownerId)) items.push({ id: `t-${t.id}`, type: "task", title: t.name, context: t.due ?? "", href: `/${slug}/work/tasks`, at: t.due ? new Date(t.due).getTime() : 0, assigneeId: t.ownerId });
-  return { items: items.sort((a, b) => b.at - a.at), people: await personMap(ctx), team };
-}
-
-/** Goals for me and my team, plus the key-result picker (department KRs labelled with their unit). */
+/** Individual goals (prototype vGoals, teamGoals): every person's goals with status, SMART checks and link, and who reports to whom. */
 export async function goalsVM(ctx: Ctx) {
-  const [team, gs, units, krs, objs] = await Promise.all([
-    myTeam(ctx), db.select().from(goals).where(eq(goals.orgId, ctx.org.id)).orderBy(asc(goals.createdAt)),
+  const today = asOfDate(ctx.org.settings);
+  const [gs, units, krs, objs, ppl, mem] = await Promise.all([
+    db.select().from(goals).where(eq(goals.orgId, ctx.org.id)).orderBy(asc(goals.createdAt)),
     getUnits(ctx.org.id), db.select().from(keyResults).where(eq(keyResults.orgId, ctx.org.id)).orderBy(asc(keyResults.sort)),
-    db.select().from(objectives).where(eq(objectives.orgId, ctx.org.id)),
+    db.select().from(objectives).where(eq(objectives.orgId, ctx.org.id)), getPeople(ctx.org.id),
+    db.select({ personId: members.personId, unitId: members.unitId, isPrimary: members.isPrimary }).from(members).where(eq(members.orgId, ctx.org.id)),
   ]);
-  const start = new Date(`${new Date().getFullYear()}-01-01`);
-  const rows = gs.filter((g) => team.includes(g.personId)).map((g) => ({
-    id: g.id, personId: g.personId, name: g.name, kind: g.kind, keyResultId: g.keyResultId, due: g.due, metric: g.metric,
-    progress: goalProgress(g.metric), status: goalStatus(g.metric, g.due, start),
-    kr: krs.find((k) => k.id === g.keyResultId)?.name ?? null,
-  }));
+  const perPerson = (pid: string) => gs.filter((g) => g.personId === pid).length;
+  const rows = gs.map((g) => {
+    const progress = goalProgress(g.metric);
+    const smart = smartChecks({ name: g.name, kind: g.kind, keyResultId: g.keyResultId, due: g.due, metric: g.metric });
+    return { id: g.id, personId: g.personId, name: g.name, kind: g.kind, keyResultId: g.keyResultId, due: g.due, metric: g.metric, progress, status: goalHealth(progress, g.due, today), smart: { passed: smart.passed, total: smart.total }, kr: krs.find((k) => k.id === g.keyResultId)?.name ?? null };
+  });
+  const home = (pid: string) => mem.find((m) => m.personId === pid && m.isPrimary)?.unitId ?? mem.find((m) => m.personId === pid)?.unitId ?? units.find((u) => u.leadId === pid)?.id ?? null;
+  const reportsTo = Object.fromEntries(ppl.map((p) => [p.id, managerOf(p.id, home(p.id), units)]));
   const krOptions = krs.map((k) => {
     const unitId = objs.find((o) => o.id === k.objectiveId)?.unitId;
     const unit = unitId ? units.find((u) => u.id === unitId)?.name : null;
     return { value: k.id, label: unit ? `${k.name} · ${unit}` : k.name };
   });
-  return { mine: rows.filter((g) => g.personId === ctx.me.id), team: rows.filter((g) => g.personId !== ctx.me.id), krOptions, people: await personMap(ctx) };
+  // Header summary per person (prototype vGoals header).
+  const summaries = Object.fromEntries(ppl.map((p) => {
+    const gsP = rows.filter((g) => g.personId === p.id);
+    return [p.id, { n: gsP.length, avg: gsP.length ? Math.round(gsP.reduce((a, g) => a + g.progress, 0) / gsP.length) : 0, linked: gsP.filter((g) => g.keyResultId).length, ok: gsP.filter((g) => g.smart.passed === g.smart.total).length, risk: gsP.filter((g) => g.status === "at_risk" || g.status === "off_track").length }];
+  }));
+  return {
+    goals: rows, krOptions, reportsTo, today, summaries,
+    people: Object.fromEntries(ppl.filter((p) => p.status !== "inactive").map((p) => [p.id, { name: p.name, initials: p.initials, color: p.color, title: p.title, goals: perPerson(p.id) }])),
+  };
 }
+export type GoalsVM = Awaited<ReturnType<typeof goalsVM>>;
 
 /** My work: context ribbon numbers and the threads that mention me. */
 export async function myWorkVM(ctx: Ctx) {
@@ -131,15 +109,3 @@ export async function valuesVM(ctx: Ctx) {
 }
 
 /** Home dashboard tabs: key results, tasks and check-ins for the view's scope (my items, a department's plan, or the people in a unit). */
-export async function dashboardData(ctx: Ctx, view: HomeView, deptId: string | null, unitPeople: string[]) {
-  const [exec, ts, people] = await Promise.all([executionVM(ctx, view === "department" || view === "team" ? deptId : null), db.select().from(tasks).where(eq(tasks.orgId, ctx.org.id)).orderBy(asc(tasks.due)), personMap(ctx)]);
-  const mine = view === "my";
-  const scopePeople = new Set(mine ? [ctx.me.id] : unitPeople);
-  const byPerson = (id: string | null) => (view === "organization" ? true : !!id && scopePeople.has(id));
-  return {
-    krs: exec.krs.filter((k) => (mine || view === "team" ? byPerson(k.ownerId) : true)).map((k) => ({ id: k.id, name: k.name, objective: k.objective, ownerId: k.ownerId, status: k.status, progress: k.progress })),
-    tasks: ts.filter((x) => x.status !== "done" && byPerson(x.ownerId)).map((x) => ({ id: x.id, name: x.name, ownerId: x.ownerId, status: x.status, due: x.due })),
-    checkIns: exec.checkIns.filter((c) => (mine ? c.authorId === ctx.me.id : true)).map((c) => ({ id: c.id, at: c.at, authorId: c.authorId, status: c.status, target: c.target, note: c.note })),
-    people,
-  };
-}

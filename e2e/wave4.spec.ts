@@ -4,19 +4,20 @@ import AxeBuilder from "@axe-core/playwright";
 const shot = (page: Page, name: string) => page.screenshot({ path: `e2e/screenshots/${name}.png` });
 async function noSeriousA11y(page: Page) {
   const r = await new AxeBuilder({ page: page as never }).analyze();
-  expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+  expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
 }
 
 test.describe.serial("wave 4", () => {
   test("Home dashboards show Five answers for the selected unit", async ({ page }) => {
-    await page.goto("/northwind/home");
-    await expect(page.getByTestId("five-answers")).toContainText("What is at risk");
+    await page.goto("/northwind/home?tab=organization");
+    await expect(page.getByTestId("home-overview")).toContainText("What is at risk");
     await expect(page.locator("[data-answer=atRisk]")).toContainText("German revenue");
     await shot(page, "home-five-answers");
     await noSeriousA11y(page);
     await page.getByRole("button", { name: /Switch to/ }).click();
     await page.getByRole("option", { name: /Sales & Marketing/ }).click();
-    await expect(page.getByText("Sales & Marketing · Five answers")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sales & Marketing");
+    await expect(page.getByTestId("home-overview")).toBeVisible();
   });
 
   test("creating a goal: the key result picker lists department KRs labelled with the unit", async ({ page }) => {
@@ -51,15 +52,6 @@ test.describe.serial("wave 4", () => {
     await expect(page.getByRole("status")).toContainText("Reply sent");
     await expect(dialog).toContainText("Approved — go ahead.");
     await shot(page, "my-work-thread");
-  });
-
-  test("Inbox lists mentions and tasks, with List and Board", async ({ page }) => {
-    await page.goto("/northwind/inbox");
-    await expect(page.locator("tr", { hasText: "@Tor L." }).first()).toBeVisible();
-    await shot(page, "inbox");
-    await noSeriousA11y(page);
-    await page.getByRole("tab", { name: "Board", exact: true }).click();
-    await expect(page.locator('[data-column="mention"]')).toContainText("@Tor L.");
   });
 
   test("Templates: anyone drafts a company template, admins publish", async ({ page }) => {

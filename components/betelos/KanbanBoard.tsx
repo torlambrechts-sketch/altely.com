@@ -1,13 +1,17 @@
 "use client";
 import { useState } from "react";
 import { cn } from "./cn";
+import { useItemProps } from "./drawer/useItem";
 
 export type KanbanColumn = { value: string; label: string; tone?: string };
 
 /** The one board. Cards can be dragged between columns (onMove). */
-export function KanbanBoard<C>({ columns, cards, column, cardKey, renderCard, onMove, label }: {
+export function KanbanBoard<C>({ columns, cards, column, cardKey, renderCard, onMove, label, itemKey }: {
   columns: KanbanColumn[]; cards: C[]; column: (c: C) => string; cardKey: (c: C) => string; renderCard: (c: C) => React.ReactNode; onMove?: (c: C, to: string) => void; label: string;
+  /** When set, clicking a card opens that item in the drawer and highlights it. */
+  itemKey?: (c: C) => string | null;
 }) {
+  const item = useItemProps();
   const [drag, setDrag] = useState<C | null>(null);
   const [over, setOver] = useState<string | null>(null);
   return (
@@ -25,7 +29,7 @@ export function KanbanBoard<C>({ columns, cards, column, cardKey, renderCard, on
               <span className="font-normal text-mut">{list.length}</span>
             </h3>
             {list.map((c) => (
-              <article key={cardKey(c)} draggable={!!onMove} onDragStart={() => setDrag(c)} className="cursor-grab rounded-btn border border-bd bg-white p-3 shadow-box">
+              <article key={cardKey(c)} draggable={!!onMove} onDragStart={() => setDrag(c)} {...item(itemKey?.(c))} className="cursor-grab rounded-btn border border-bd bg-white p-3 shadow-box outline-none focus-visible:ring-2 focus-visible:ring-navy">
                 {renderCard(c)}
               </article>
             ))}

@@ -19,13 +19,13 @@ export function flatten(items: NavItem[]): NavItem[] {
   return items.flatMap((i) => [i, ...flatten(i.children)]);
 }
 
-/** The module and the most specific page/tab for a path under /[org]. */
+/** The module and the most specific page/tab for a path under /[org]. Shortcuts (kind "link") sit in a sidebar but never win over the real page. */
 export function locate(nav: NavItem[], path: string, query: URLSearchParams) {
   let best: { module: NavItem; item: NavItem; score: number } | null = null;
   for (const m of nav) {
     for (const item of flatten([m])) {
       const s = matchScore(item.route, path, query);
-      if (s && (!best || s > best.score || (s === best.score && item.kind !== "module" && best.item.kind !== "tab"))) best = { module: m, item, score: s };
+      if (s && (!best || s > best.score || (s === best.score && item.kind !== "module" && best.item.kind !== "tab" && !(item.kind === "link" && best.item.kind === "page")))) best = { module: m, item, score: s };
     }
   }
   if (!best) {
@@ -33,7 +33,8 @@ export function locate(nav: NavItem[], path: string, query: URLSearchParams) {
     return m ? { module: m, item: m, page: null as NavItem | null } : null;
   }
   const pages = flatten(best.module.children).filter((i) => i.kind === "page");
-  const page = best.item.kind === "page" ? best.item : pages.find((p) => flatten(p.children).some((c) => c.id === best!.item.id)) ?? null;
+  // A shortcut (kind "link") is only the page when no real page has that route.
+  const page = best.item.kind === "page" || best.item.kind === "link" ? best.item : pages.find((p) => flatten(p.children).some((c) => c.id === best!.item.id)) ?? null;
   return { module: best.module, item: best.item, page };
 }
 
@@ -48,7 +49,9 @@ export function tabPages(m: NavItem, current: NavItem | null): NavItem[] {
   const mine = groups.find((x) => x.children.some((c) => c.id === current?.id));
   if (mine) return mine.children.filter((x) => x.kind === "page");
   const own = new Set(groups.flatMap((g) => g.children.map((c) => c.id)));
-  return modulePages(m).filter((p) => !own.has(p.id));
+  // The module's landing page (same route as the module) leads the tab row.
+  const list = modulePages(m).filter((p) => !own.has(p.id));
+  return [...list.filter((p) => p.route === m.route), ...list.filter((p) => p.route !== m.route)];
 }
 
 /** Build an href under the org, keeping the selected unit. */

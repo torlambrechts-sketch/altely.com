@@ -195,9 +195,9 @@ Shape and spacing: content boxes radius 12 px, 1 px border, shadow `0 1px 2px rg
 
 1. Reuse existing components and pages for similar features; one search bar, one list, one switch. Consistency beats novelty.
 2. Filters sit on the same line as search (search + Filter button + toggles + count + action in one bar).
-3. More than 3 options → a dropdown, not a row of buttons; prefer dropdowns for filters and view switches.
+3. Filters are dropdowns on the search line. View switches are segmented buttons with the navy outline, as in the prototype, whatever the number of views.
 4. No description line under page titles: title and actions on one line; the description lives in a small help icon next to the page label.
-5. No right-hand sidebar; main content uses the full width.
+5. No permanent right-hand sidebar; main content uses the full width. Clicking an item highlights it and opens the item detail drawer from the right over the page, as in the prototype.
 6. Page layout standard: optional navy overview box with charts (fixed height, double-size option, status links filter the list) + a collapsible content box holding heading, view switch, search bar and data. Overview shown on first visit, then each person's show/hide choice is remembered per page.
 7. Lists use the Plan list look (`pltab`): group labels are inline pills in the first cell, not group rows.
 8. A box that belongs to the page width is its own content box (for example Team goals below Goals), never nested inside another box.
@@ -310,7 +310,7 @@ Next.js App Router, TypeScript strict, Tailwind with tokens from app/tokens.css,
 - Pages never compute status, progress or permissions; call lib/domain.
 - Every write to foundations, foundation_items, objectives and key_results goes through lib/db/writeWithEvents (diff + events rows).
 - English only. No mobile layouts yet (min width 1280).
-- No right-hand sidebars. Filters on the search line. More than 3 options = dropdown. No description under page titles (help icon instead).
+- The prototype wins on look and behaviour. Item detail drawer from the right on click. Segmented view switches. Filters on the search line. No description under page titles (help icon instead).
 - Buttons: radius 8 px, one size per page.
 - Every write shows a toast with Undo. Everything is deletable, with a confirm.
 - Seed data: supabase/seed.sql (Northwind Group). e2e tests run against it.

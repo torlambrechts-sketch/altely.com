@@ -1,4 +1,4 @@
-import { sqliteTable, text, integer, real, index } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, real, index, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 import { orgs, units, people } from "./app";
 import { STATUSES, INITIATIVE_STATUSES, FOUNDATION_STATUSES, FOUNDATION_SECTIONS, PLAN_VERSION_STATUSES, EVENT_KINDS } from "../../lib/domain/enums";
@@ -155,3 +155,10 @@ export const kpis = sqliteTable("kpis", {
   history: text("history", { mode: "json" }).$type<number[]>().notNull().default([]),
   source: text("source", { mode: "json" }).$type<Record<string, string>>().notNull().default({}),
 });
+
+/** Weekly snapshot of plan progress (the Plan overview's "Plan delivered" line). One row per org and week (Monday). */
+export const planSnapshots = sqliteTable("plan_snapshots", {
+  ...base(),
+  week: text("week").notNull(),
+  progress: integer("progress").notNull(),
+}, (t) => [uniqueIndex("plan_snapshots_week").on(t.orgId, t.week)]);

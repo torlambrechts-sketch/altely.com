@@ -1,6 +1,9 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { MapCanvas, MapNode, MapEdges, useMapPref, type MapEdge } from "./MapCanvas";
+import { layoutTree } from "@/lib/domain/mapLayout";
 import { ContentBox } from "../ContentBox";
 import { FilterBar, type FilterValues } from "../FilterBar";
 import { ViewSwitch } from "../ViewSwitch";
@@ -24,6 +27,7 @@ export type MapData = {
   units: { id: string; name: string; type: string; parentId: string | null }[];
   deps: { id: string; from: Item | undefined; to: Item | undefined; kind: "blocks" | "depends_on"; status: "active" | "broken" | "resolved"; note: string }[];
   blocked: { objectiveId: string; name: string; blockers: { via: Item; blocker: Item; kind: string; status: string; note: string }[] }[];
+  plans: { id: string; name: string; type: string; parentId: string | null; leadId: string | null; objectives: number; atRisk: number; aligned: number | null; score: number | null; tone: Status; people: string[] }[];
 };
 function useWho(plan: PlanVM) {
   return function who(id: string | null) {
@@ -33,26 +37,36 @@ function useWho(plan: PlanVM) {
 }
 const typeOf = (t: string) => (t === "task" ? "ambition" : t) as "ambition" | "pillar" | "objective" | "key_result" | "initiative";
 
-/** Map › Plans: how each department's plan aligns with the company plan. */
+/** Map › Plans (prototype vMPlans): unit plans as a tree of cards on the map canvas, with score, objectives, at risk and % aligned. */
 export function MapPlans({ d }: { d: MapData }) {
   const t = useT();
-  const P = d.plan.progress;
-  const rows = d.units.filter((u) => u.type === "department").map((u) => {
-    const own = d.plan.objectives.filter((o) => o.unitId === u.id);
-    const linked = own.filter((o) => o.supportsId || o.runTheBusiness).length;
-    const pillars = new Set(own.map((o) => o.pillarId).filter(Boolean)).size;
-    return { ...u, own: own.length, linked, pct: own.length ? Math.round((linked / own.length) * 100) : 0, pillars, supports: new Set(own.map((o) => o.supportsId).filter(Boolean)).size, status: own.length ? P.obj[own[0]!.id]?.status : undefined };
-  });
+  const { slug } = useApp();
+  const router = useRouter();
+  const [open, setOpen] = useMapPref<Record<string, boolean>>("map-plans", "open", {});
+  const isOpen = (id: string) => open[id] !== false;
+  const W = 290, H = 118;
+  const { pos, width, height } = layoutTree(d.plans, isOpen, { w: W, h: H, gx: 76, gy: 20 });
+  const shown = d.plans.filter((p) => pos[p.id]);
+  const root = d.plans.find((p) => !p.parentId || !d.plans.some((x) => x.id === p.parentId));
+  const person = (id: string) => ({ id, ...d.plan.people[id]! });
+  const edges: MapEdge[] = shown.filter((p) => p.parentId && pos[p.parentId]).map((p) => ({ id: p.id, x1: pos[p.parentId!]!.x + W, y1: pos[p.parentId!]!.y + H / 2, x2: pos[p.id]!.x, y2: pos[p.id]!.y + H / 2, elbow: true }));
+  const hasKids = (id: string) => d.plans.some((p) => p.parentId === id);
   return (
-    <ContentBox boxKey="map-plans" title={t("map.plans.box")}>
-      <DataTable label={t("map.plans.box")} rows={rows} rowKey={(r) => r.id} columns={[
-        { key: "n", header: t("org.col.unit"), sort: (r) => r.name, cell: (r) => <Link href={`../strategy/plan?unit=${r.id}`} className="font-semibold text-ink hover:text-navy">{r.name}</Link> },
-        { key: "o", header: t("map.ownObjectives"), align: "right", sort: (r) => r.own, cell: (r) => r.own },
-        { key: "s", header: t("map.supports"), align: "right", sort: (r) => r.supports, cell: (r) => r.supports },
-        { key: "p", header: t("fnd.tab.pillars"), align: "right", sort: (r) => r.pillars, cell: (r) => `${r.pillars} / ${d.plan.pillars.length}` },
-        { key: "a", header: t("map.alignment"), sort: (r) => r.pct, cell: (r) => <StatusPill status={r.own === 0 ? "not_started" : r.pct === 100 ? "on_track" : r.pct >= 75 ? "at_risk" : "off_track"} label={r.own ? `${r.pct} % ${t("map.linked")}` : t("map.noPlan")} /> },
-      ]} />
-    </ContentBox>
+    <MapCanvas mapKey="map-plans" width={width} height={height} label={t("map.plans.box")}
+      onExpandAll={() => setOpen({})} onCollapseAll={() => setOpen(root ? { [root.id]: false } : {})}
+      footer={<span className="flex items-center gap-2.5"><span className="text-mut">{t("map.score")}</span><b style={{ color: "var(--st-on-tx)" }}>{t("map.score.on")}</b><span className="text-mut">·</span><b style={{ color: "var(--st-risk-tx)" }}>{t("map.score.behind")}</b><span className="text-mut">·</span><b style={{ color: "var(--st-off-tx)" }}>{t("map.score.risk")}</b></span>}>
+      <MapEdges edges={edges} width={width} height={height} />
+      {shown.map((p) => (
+        <MapNode key={p.id} x={pos[p.id]!.x} y={pos[p.id]!.y} w={W} h={H} status={p.tone} score={p.score} title={p.name}
+          sub={p === root ? t("map.plans.rootSub") : t(`unitType.${p.type}`)}
+          chips={[{ text: t(p.objectives === 1 ? "map.objective1" : "map.objectivesN", { n: p.objectives }) }, ...(p.atRisk ? [{ text: t("map.atRiskN", { n: p.atRisk }), tone: "at_risk" as const }] : []), ...(p.aligned != null ? [{ text: t("map.alignedN", { n: p.aligned }) }] : [])]}
+          ownerId={p.leadId} people={[...new Set([...(p.leadId ? [p.leadId] : []), ...p.people])].filter((id) => d.plan.people[id]).map(person)}
+          label={t("map.plans.card", { name: p.name, score: p.score ?? "–" })}
+          onOpen={() => router.push(`/${slug}/strategy/plan?unit=${p.id}`)}
+          onToggle={hasKids(p.id) ? () => setOpen({ ...open, [p.id]: !isOpen(p.id) }) : undefined} open={isOpen(p.id)}
+          toggleLabel={t(isOpen(p.id) ? "map.collapse" : "map.expand", { name: p.name })} />
+      ))}
+    </MapCanvas>
   );
 }
 

@@ -1,7 +1,7 @@
 "use client";
+import { ViewSwitch } from "../ViewSwitch";
 import { useState } from "react";
 import { ContentBox } from "../ContentBox";
-import { Select } from "../Field";
 import { DataTable } from "../DataTable";
 import { StatusPill } from "../StatusPill";
 import { ProgressBar } from "../ProgressBar";
@@ -39,7 +39,7 @@ export function HealthView({ d }: { d: HealthVM }) {
   const num = (n: number, u: string) => `${n}${u === "%" ? " %" : u ? ` ${u}` : ""}`;
   return (
     <ContentBox boxKey="health" title={t("health.box")} sub={t(`health.view.${view}`)}
-      actions={<Select aria-label={t("health.views")} className="w-[180px]" options={VIEWS.map((v) => ({ value: v, label: t(`health.view.${v}`) }))} value={view} onChange={setView} />}>
+      actions={<ViewSwitch label={t("health.views")} options={VIEWS.map((v) => ({ value: v, label: t(`health.view.${v}`) }))} value={view} onChange={setView} />}>
       {view === "overview" && <DataTable label={t("health.view.overview")} rows={d.objectives} rowKey={(o) => o.id} columns={[
         { key: "n", header: t("plan.col.objective"), sort: (o) => o.name, cell: (o) => <span className="font-semibold">{o.name}{o.unit && <span className="font-normal text-mut"> · {o.unit}</span>}</span> },
         { key: "s", header: t("plan.col.status"), sort: (o) => o.status, cell: (o) => <StatusPill status={o.status} dot label={t(`status.${o.status}`)} /> },

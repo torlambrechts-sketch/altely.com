@@ -83,3 +83,8 @@ export function krQuality(k: { ownerId: string | null; baseline: number; target:
   if (!k.lastCheckIn || now - k.lastCheckIn > 14 * 86_400_000) out.push("stale");
   return out;
 }
+
+/** Tone of a task status (for pills and dots). */
+export function taskTone(s: "to_do" | "in_progress" | "in_review" | "blocked" | "done"): Status {
+  return ({ to_do: "not_started", in_progress: "on_track", in_review: "at_risk", blocked: "off_track", done: "completed" } as const)[s];
+}

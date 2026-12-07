@@ -6,13 +6,13 @@ const shot = (page: Page, name: string) => page.screenshot({ path: `e2e/screensh
 async function noSeriousA11y(page: Page) {
   const r = await new AxeBuilder({ page: page as never }).analyze();
   const bad = r.violations.filter((v) => v.impact === "serious" || v.impact === "critical");
-  expect(bad.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+  expect(bad.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
 }
 
 test.describe("wave 1", () => {
   test("switching the top bar to Sales & Marketing on Home shows its Department dashboard", async ({ page }) => {
-    await page.goto("/northwind/home");
-    await expect(page).toHaveURL(/view=organization/);
+    await page.goto("/northwind");
+    await expect(page).toHaveURL(/tab=organization/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Northwind Group");
     await shot(page, "home-organization");
     await noSeriousA11y(page);
@@ -20,10 +20,11 @@ test.describe("wave 1", () => {
     await page.getByRole("button", { name: /Switch to/ }).click();
     await page.getByRole("option", { name: /Sales & Marketing/ }).click();
     await expect(page).toHaveURL(/unit=/);
-    await expect(page).toHaveURL(/view=department/);
+    await expect(page).toHaveURL(/tab=department/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sales & Marketing");
     await expect(page.getByText("Home · Department")).toBeVisible();
-    await expect(page.locator('[data-box="home-department-units"]').getByText("4 units · 140 employees")).toBeVisible();
+    await page.locator('[data-box="dash-department"]').getByRole("tab", { name: "Teams" }).click();
+    await expect(page.locator('[data-box="dash-department"] table').first().locator("tbody tr")).toHaveCount(3);
     await expect(page.getByRole("tab", { name: "Department", selected: true })).toBeVisible();
     await expect(page.getByTestId("unit-switch-current")).toHaveText("Sales & Marketing");
     await shot(page, "home-department");
@@ -88,8 +89,8 @@ test.describe("wave 1", () => {
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await shot(page, `module-${mod.toLowerCase()}`);
     }
-    for (const tab of ["Team", "My dashboard", "Inbox", "My work"]) {
-      await page.getByRole("tablist").first().getByRole("tab", { name: tab, exact: true }).click();
+    for (const tab of ["Team", "My dashboard", "Inbox", "My goals"]) {
+      await page.getByRole("tablist").first().getByRole("tab", { name: new RegExp(`^${tab}( \\d+)?$`) }).click();
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await shot(page, `home-${tab.toLowerCase().replace(" ", "-")}`);
     }

@@ -1,5 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { CardGrid, CardKicker, CardTitle, CardText, CardFooter } from "../CardGrid";
 import { ContentBox } from "../ContentBox";
 import { FilterBar, type FilterValues } from "../FilterBar";
@@ -25,7 +26,9 @@ export function TemplatesView({ rows, isAdmin }: { rows: TemplateRow[]; isAdmin:
   const { run } = useWrite();
   const [view, setView] = useState("cards");
   const [q, setQ] = useState("");
-  const [f, setF] = useState<FilterValues>({});
+  // ?type=goal (from Goals "Suggest a template") preselects the type filter.
+  const typeParam = useSearchParams().get("type");
+  const [f, setF] = useState<FilterValues>(typeParam ? { type: typeParam } : {});
   const [add, setAdd] = useState<Record<string, string> | null>(null);
   const [del, setDel] = useState<TemplateRow | null>(null);
   const list = useMemo(() => rows.filter((r) => (!q || `${r.name} ${r.category} ${r.description}`.toLowerCase().includes(q.toLowerCase())) && (!f.type || r.type === f.type) && (!f.source || r.source === f.source)), [rows, q, f]);

@@ -4,7 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 const shot = (page: Page, name: string) => page.screenshot({ path: `e2e/screenshots/${name}.png` });
 async function noSeriousA11y(page: Page) {
   const r = await new AxeBuilder({ page: page as never }).analyze();
-  expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+  expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
 }
 
 test.describe.serial("wave 2", () => {
@@ -18,10 +18,10 @@ test.describe.serial("wave 2", () => {
     await expect(page.locator("tr", { hasText: "Train every seller on MDR" })).toBeVisible();
     await shot(page, "plan-outline");
     await noSeriousA11y(page);
-    await page.getByRole("combobox", { name: "Plan view" }).selectOption({ label: "List" });
+    await page.getByRole("tablist", { name: "Plan view" }).getByRole("tab", { name: "List", exact: true }).click();
     await expect(page).toHaveURL(/view=list/);
     await shot(page, "plan-list");
-    await page.getByRole("combobox", { name: "Plan view" }).selectOption({ label: "Kanban" });
+    await page.getByRole("tablist", { name: "Plan view" }).getByRole("tab", { name: "Kanban", exact: true }).click();
     await expect(page.locator('[data-column="off_track"]')).toContainText("German revenue");
     await shot(page, "plan-kanban");
   });
