@@ -10,7 +10,7 @@ import { PlanItemModal } from "../plan/PlanItemModal";
 import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
 import { cn } from "../cn";
-import { useItem } from "./useItem";
+import { useItem, lastOpen } from "./useItem";
 import { loadItem } from "@/lib/db/itemActions";
 import { saveTask } from "@/lib/db/peopleActions";
 import { TASK_STATUSES, type Status, type TaskStatus } from "@/lib/domain/enums";
@@ -99,8 +99,16 @@ export function ItemDrawerHost() {
   const shut = useCallback(() => { close(); setWide(false); const o = opener.current; opener.current = null; setTimeout(() => o?.focus(), 0); }, [close]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape" && selected && !document.querySelector('[role="dialog"]')) shut(); };
+    // A click outside the drawer closes it, unless it opened another item or landed in a dialog, menu or toast.
+    const onClick = (e: MouseEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (!selected || !el?.isConnected || el.closest('[data-drawer], [role="dialog"], [role="menu"], [role="listbox"], [data-radix-popper-content-wrapper], [role="status"]')) return;
+      if (performance.now() - lastOpen.at < 50) return; // this same click opened an item
+      shut();
+    };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    window.addEventListener("click", onClick);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("click", onClick); };
   }, [selected, shut]);
 
   if (!selected || !vm || vm.key !== selected) return null;
