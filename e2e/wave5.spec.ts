@@ -38,16 +38,15 @@ test.describe.serial("wave 5", () => {
     await page.goto("/northwind/map/risks");
     await shot(page, "map-risks");
     await noSeriousA11y(page);
-    await page.getByRole("button", { name: "Grow managed-services revenue in DACH" }).click();
-    const drill = page.getByTestId("drill-down");
-    await expect(drill).toContainText("Pricing review with finance");
-    await expect(drill).toContainText("Jonas H.");
-    await expect(drill).toContainText("Partner program DACH");
-    await expect(drill).toContainText("Paul W.");
+    // The blocker drill-down now lives in the Objective map: the blocker sits beside the objective, labelled "Blocks this", with its owner.
+    await page.goto("/northwind/map/objectives");
+    const blocker = page.locator('[data-map-node="Pricing review with finance"]');
+    await expect(blocker).toContainText("Blocks this");
+    await expect(blocker).toContainText("JH");
   });
 
   test("Map pages and the Strategy builder open", async ({ page }) => {
-    for (const [path, text] of [["map/plans", "Sales & Marketing"], ["map/objectives", "Key results"], ["map/viewer", "German revenue"], ["map/cascade", "Ambition"], ["map/contributions", "Make MDR the default in every deal"], ["strategy/builder", "Every objective has an initiative moving it"]] as const) {
+    for (const [path, text] of [["map/plans", "Sales & Marketing"], ["map/objectives", "German revenue"], ["map/viewer", "German revenue"], ["map/risks", "SOC automation"], ["map/cascade", "Ambition"], ["map/contributions", "Make MDR the default in every deal"], ["strategy/builder", "Every objective has an initiative moving it"]] as const) {
       await page.goto(`/northwind/${path}`);
       await expect(page.locator("main")).toContainText(text);
     }

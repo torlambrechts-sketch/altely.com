@@ -10,3 +10,12 @@ export function daysAgo(at: Date | null, now = new Date()): number | null {
   const d1 = new Date(at.getFullYear(), at.getMonth(), at.getDate()).getTime();
   return Math.max(0, Math.round((d0 - d1) / 86_400_000));
 }
+
+/** A measured value with its unit: "45 %", "€2.9m" stays as the unit says ("€", "m"), "12 days". */
+export function fmtValue(n: number, unit: string) {
+  const v = n.toLocaleString("en-GB", { maximumFractionDigits: 1 });
+  if (!unit) return v;
+  if (unit === "%") return `${v} %`;
+  if (/^[€$£]/.test(unit)) return `${unit.slice(0, 1)}${v}${unit.slice(1)}`;
+  return `${v} ${unit}`;
+}

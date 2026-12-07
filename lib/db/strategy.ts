@@ -6,6 +6,9 @@ import { takePlanSnapshot, type PlanSnapshot } from "@/db/snapshot";
 import { rollup } from "@/lib/domain/progress";
 import { countChanges } from "@/lib/domain/planVersion";
 import type { Ctx } from "./context";
+import type { ItemExtra } from "@/db/schema";
+import { journey } from "@/lib/domain/foundation";
+import { getUnits } from "./queries";
 
 export async function getLivePlan(ctx: Ctx) {
   const [live] = await db.select().from(planVersions).where(and(eq(planVersions.orgId, ctx.org.id), eq(planVersions.status, "live"))).orderBy(desc(planVersions.version)).limit(1);
@@ -52,4 +55,14 @@ export async function recordPlanProgress(ctx: Ctx) {
   const week = mondayOf(asOfDate(ctx.org.settings));
   await db.insert(planSnapshots).values({ orgId: ctx.org.id, week, progress: plan.roll.plan.progress })
     .onConflictDoUpdate({ target: [planSnapshots.orgId, planSnapshots.week], set: { progress: plan.roll.plan.progress, updatedAt: new Date() } });
+}
+
+/** The ambition line (prototype vPlanner / Cascade root): "{summit year}: {target} {label} · …", owned by the top unit's lead, with the way to the ambition. */
+export async function ambitionLine(ctx: Ctx, f: NonNullable<Awaited<ReturnType<typeof getCompanyFoundation>>>) {
+  const amb = f.items.filter((i) => i.section === "ambition").map((i) => ({ label: i.key, base: (i.extra as ItemExtra).base ?? 0, current: (i.extra as ItemExtra).current ?? 0, target: (i.extra as ItemExtra).target ?? 0, baseLabel: "", currentLabel: "", targetLabel: i.value }));
+  if (!amb.length) return null;
+  const hz = f.items.filter((i) => i.section === "horizon").map((i) => ({ id: i.id, name: i.key, time: (i.extra as ItemExtra).time ?? "", budget: i.value, focus: i.text, now: !!(i.extra as ItemExtra).now }));
+  const jy = journey(hz, amb);
+  const root = (await getUnits(ctx.org.id)).find((u) => !u.parentId);
+  return { text: `${jy.summitYear ?? ""}: ${amb.map((a) => `${a.targetLabel} ${a.label.toLowerCase()}`).join(" · ")}`, ownerId: root?.leadId ?? null, progress: jy.wayToAmbition };
 }

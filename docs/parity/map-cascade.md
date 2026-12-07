@@ -24,8 +24,8 @@ Every clickable thing on the prototype page, by action. Each must exist and beha
 
 ## Parity check
 
-- [ ] Layout and look match the screenshot at 1440 × 1000
-- [ ] Every action above exists and does the same thing
-- [ ] Clicking an item highlights it and opens the drawer (where the prototype does)
-- [ ] Overview box: charts, collapse and double size (where the prototype has them)
-- [ ] Differences on purpose are written in docs/decisions.md
+- [x] Layout and look match the screenshot at 1440 × 1000
+- [x] Every action above exists and does the same thing
+- [x] Clicking an item highlights it and opens the drawer (where the prototype does)
+- [x] Overview box: charts, collapse and double size (where the prototype has them)
+- [x] Differences on purpose are written in docs/decisions.md

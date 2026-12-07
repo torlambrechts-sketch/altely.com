@@ -3,7 +3,10 @@ import { planScore, scoreTone, deepestUnit } from "@/lib/domain/mapLayout";
 import { unitPeople } from "@/lib/domain/heatmap";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { dependencies, frameworkPacks, tasks, members } from "@/db/schema";
+import { dependencies, frameworkPacks, tasks, members, kpis, initiatives, keyResults } from "@/db/schema";
+import { kpiStatus } from "@/lib/domain/progress";
+import { asOfDate } from "@/lib/domain/heatmap";
+import { initiativeKrs, laneOf } from "@/lib/domain/mapViews";
 import { planVM } from "./planView";
 import { getCompanyFoundation } from "./strategy";
 import { getUnits } from "./queries";
@@ -12,11 +15,14 @@ import type { Ctx } from "./context";
 
 /** Everything the Map pages need: the plan, tasks, dependencies and who/what blocks each objective. */
 export async function mapVM(ctx: Ctx) {
-  const [plan, deps, ts, units, mem] = await Promise.all([
+  const [plan, deps, ts, units, mem, ks, iniKr, krLead] = await Promise.all([
     planVM(ctx), db.select().from(dependencies).where(eq(dependencies.orgId, ctx.org.id)),
     db.select({ id: tasks.id, name: tasks.name, ownerId: tasks.ownerId, status: tasks.status, due: tasks.due, initiativeId: tasks.initiativeId }).from(tasks).where(eq(tasks.orgId, ctx.org.id)),
     getUnits(ctx.org.id),
     db.select({ unitId: members.unitId, personId: members.personId }).from(members).where(eq(members.orgId, ctx.org.id)),
+    db.select().from(kpis).where(eq(kpis.orgId, ctx.org.id)),
+    db.select({ id: initiatives.id, krId: initiatives.keyResultId }).from(initiatives).where(eq(initiatives.orgId, ctx.org.id)),
+    db.select({ id: keyResults.id, leadId: keyResults.leadId }).from(keyResults).where(eq(keyResults.orgId, ctx.org.id)),
   ]);
   const d = deps as Dep[];
   // Map › Plans: each unit's plan (its own objectives; company objectives belong to the root), with score, at risk, % aligned and people.
@@ -47,7 +53,15 @@ export async function mapVM(ctx: Ctx) {
     blockers: list.map((b) => ({ via: item("initiative", b.initiativeId)!, blocker: item(b.blocker.type, b.blocker.id)!, kind: b.blocker.dep.kind, status: b.blocker.dep.status, note: (deps.find((x) => x.id === b.blocker.dep.id)?.note) ?? "" })),
   }));
   return {
-    plan, tasks: ts, units: units.map((u) => ({ id: u.id, name: u.name, type: u.type, parentId: u.parentId })),
+    today: asOfDate(ctx.org.settings),
+    plan, tasks: ts, units: units.map((u) => ({ id: u.id, name: u.name, type: u.type, parentId: u.parentId, leadId: u.leadId })),
+    /** The unit whose plan each objective sits in (prototype mDeepUnit of its owner). */
+    home: Object.fromEntries(home),
+    /** Contributions lane of each objective: its unit's department, else its owner's (prototype mUnitOf). */
+    lane: Object.fromEntries(plan.objectives.map((o) => [o.id, o.unitId ? laneOf(units, mem, units.find((u) => u.id === o.unitId)?.leadId ?? null) : laneOf(units, mem, o.ownerId)])),
+    kpis: ks.map((k) => ({ id: k.id, name: k.name, objectiveId: k.objectiveId, ownerId: k.ownerId, value: k.value, target: k.target, unitLabel: k.unitLabel, status: kpiStatus(k) })),
+    iniKr: initiativeKrs(plan.initiatives, plan.keyResults, Object.fromEntries(iniKr.filter((x) => x.krId).map((x) => [x.id, x.krId!]))),
+    krLead: Object.fromEntries(krLead.filter((x) => x.leadId).map((x) => [x.id, x.leadId!])),
     deps: deps.map((x) => ({ id: x.id, from: item(x.fromType, x.fromId), to: item(x.toType, x.toId), kind: x.kind, status: x.status, note: x.note, blockers: blockersOf(d, x.toType, x.toId).length })),
     blocked, plans,
   };
