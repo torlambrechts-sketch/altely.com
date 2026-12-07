@@ -226,3 +226,12 @@ One line per decision made during the build. Newest first.
 - Filter line as the prototype: Owner (Everyone), Filter, Key results and Tasks switches; `OutlineTree` gained a Branches menu (Expand all, Collapse to pillars). The outline starts with the Ambition row (foundation ambition, owned by the top unit's lead, way to the ambition as progress). Tasks come with the plan data.
 - Row actions stay the existing hover icons (+ key result, + initiative, edit, delete) instead of the prototype's "Insert below" and ⋯ menu.
 - "Run the business" objectives keep their own group at the end of the outline (the prototype does not show them).
+
+## Page 14 · Strategy › Health (docs/parity/strategy-health.md)
+- Read in the prototype: `vHealth`, `hOverview`, `hMore`, `hOver`, `hFocus`, `hCheck`, `krQ`/`hKr`, `hDec`, `hWarn`, `seedPulse`, `pulseRes`, `recallMatch`, `hRetro`, `hScores`, `hWarnList`, the section views, and the handlers for `hv` and `hraise`.
+- Seven scores as in the prototype (Tor's choice: add the missing data). Rules in `lib/domain/health.ts`. New data (migration 0014): decisions `due` (decide-by date); key results `kind` (lead/lag) and `lead_id` (the lead measure a lag result is paired with); `pulse_runs` and `pulse_responses` (Strategy pulse: recalled priorities, 1–5 ratings, leaders' ranking); `retrospectives` (planned, happened, why, change); issues `source_key` (a raised warning shows "On the issues list").
+- Demo seed: lead/lag on the first four key results (prototype seedHealth), the Q4 2026 pulse generated as in seedPulse (everyone but the board), no retrospectives yet (Learning loop 0, the weakest score, as in the prototype).
+- One content box with a Section dropdown (Overview, KPIs, Early warnings, Focus, Check-ins, Key result quality, Decisions, Strategy pulse, Retrospectives), in the URL as `?s=`; the overview's score rows open their section. Add to issues, lead/lag, pulse answers and retrospectives are server actions with Undo.
+- Limits: company 5 pillars, 3 objectives per team; read from `orgs.settings.limits` when set, else these product defaults (docs/hardcoded.md). Objectives count for the team of the objective's unit; key results for their owner's primary unit.
+- Numbers differ from the screenshot where the data or date differs (as-of 6 Dec): more overdue tasks and silent key results give 19 warnings (prototype 10) and lower check-in discipline.
+- The old Health views (objectives table, initiatives) are replaced; the plan's objectives are on Plan.

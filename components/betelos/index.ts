@@ -38,7 +38,7 @@ export { HistoryView } from "./foundation/HistoryView";
 export { DeptFoundationView, DeptCharter } from "./foundation/DeptFoundationView";
 export { StrategyTree } from "./tree/StrategyTree";
 export { CheckInsView, CheckInsOverview } from "./execution/CheckInsView";
-export { HealthView } from "./execution/HealthView";
+export { HealthView, HealthOverview } from "./execution/HealthView";
 export { InboxView, InboxOverview } from "./home/InboxView";
 export { GoalsView } from "./home/GoalsView";
 export { MyWorkView } from "./home/MyWorkView";
