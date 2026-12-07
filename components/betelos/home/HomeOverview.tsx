@@ -2,13 +2,12 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useApp, useT } from "../Strings";
 import { useItem } from "../drawer/useItem";
-import { OverviewBox, OverviewPanel } from "../overview/OverviewBox";
+import { OverviewMore, OverviewPanel, OverviewStats } from "../overview/OverviewBox";
 import { BarList, MiniList } from "../overview/Charts";
 import type { HomeOverview as Ov, OvRow } from "@/lib/domain/homeDash";
 import type { Status } from "@/lib/domain/enums";
 
 const DOT: Record<OvRow["tone"], string> = { off: "var(--ov-off)", risk: "var(--ov-effort)", change: "var(--ov-change)", ok: "var(--ov-ini-completed)", info: "var(--ov-risk)" };
-const STAT: Record<string, string> = { off: "var(--ov-off)", risk: "var(--ov-effort)", ok: "var(--ov-good)" };
 const COL: Record<string, OvRow["tone"]> = { atRisk: "off", effort: "risk", change: "change", forward: "ok" };
 const ROUTES: Record<string, string> = { mywork: "my-work", plan: "strategy/plan", checkins: "strategy/check-ins", kpis: "strategy/health", decide: "meetings/actions?status=proposed", actions: "meetings/actions", foundation: "strategy/foundation", meetings: "meetings", map: "map/plans", sprints: "work/sprints" };
 
@@ -28,7 +27,7 @@ export function useDashTab<T extends string>(tabs: readonly T[]): [T, (v: string
 }
 
 /** The navy Home overview (prototype orgOv): status numbers, four answer columns; double size adds pillars, KPIs off target, decisions and actions. */
-export function HomeOverview({ boxKey, label, o, pillars, decisions }: { boxKey: string; label: string; o: Ov; pillars: { id: string; name: string; progress: number; status: Status }[]; decisions: { id: string; title: string }[] }) {
+export function HomeOverview({ o, pillars, decisions }: { o: Ov; pillars: { id: string; name: string; progress: number; status: Status }[]; decisions: { id: string; title: string }[] }) {
   const t = useT();
   const go = useGo();
   const { open } = useItem();
@@ -56,14 +55,7 @@ export function HomeOverview({ boxKey, label, o, pillars, decisions }: { boxKey:
   };
   const five = (
     <div key="five" data-testid="home-overview">
-      <div className="mb-5 grid border-b border-white/20 pb-4" style={{ gridTemplateColumns: `repeat(${o.stats.length}, minmax(0,1fr))` }}>
-        {o.stats.map((s) => (
-          <button key={s.labelKey} type="button" onClick={() => go(s.go)} className="border-white/25 px-4 text-left outline-none first:pl-1 hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-white [&:not(:last-child)]:border-r">
-            <div className="text-[26px] font-bold leading-tight" style={{ color: s.tone ? STAT[s.tone] : undefined }}>{s.value}</div>
-            <div className="text-[13.5px] text-on-navy-2">{t(s.labelKey, s.labelVars)}</div>
-          </button>
-        ))}
-      </div>
+      <OverviewStats divider items={o.stats.map((x) => ({ value: x.value, label: t(x.labelKey, x.labelVars), tone: x.tone }))} onPick={(i) => go(o.stats[i]!.go)} />
       <div className="grid grid-cols-4 gap-6">{col("atRisk")}{col("effort")}{col("change")}{col("forward")}</div>
       <p className="m-0 mt-5 text-[12.5px] text-on-navy-2">{t("hd.note")}</p>
     </div>
@@ -77,5 +69,5 @@ export function HomeOverview({ boxKey, label, o, pillars, decisions }: { boxKey:
     <OverviewPanel key="dec" title={t("hd.more.decisions")}>{list(decisions.map((x) => ({ title: x.title, meta: { key: "hd.waitingVote", vars: {} }, go: "decide", tone: "change" as const })), "hd.empty.decisions")}</OverviewPanel>,
     <OverviewPanel key="act" title={t("hd.more.actions")}>{list(o.openActions, "hd.empty.actions")}</OverviewPanel>,
   ];
-  return <OverviewBox boxKey={boxKey} label={label} panels={[five]} more={more} />;
+  return <>{five}<OverviewMore>{more}</OverviewMore></>;
 }

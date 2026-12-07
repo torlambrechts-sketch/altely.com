@@ -10,7 +10,6 @@ import { Button } from "../Button";
 import { UnitPicker } from "../UnitPicker";
 import { useT } from "../Strings";
 import { useItemProps } from "../drawer/useItem";
-import { OverviewControls } from "../overview/OverviewBox";
 import { HomeOverview, useGo, useDashTab } from "./HomeOverview";
 import { TaskGroups } from "./MyDashboard";
 import { initiativeTone } from "@/lib/domain/progress";
@@ -63,9 +62,8 @@ export function UnitDashboard({ vm, kicker, help, choices }: { vm: VM; kicker: s
             ? <span className="rounded-full bg-[var(--st-on-bg)] px-3 py-1.5 text-[13px] font-semibold text-[var(--st-on-tx)]">{t("ud.orgChip", { n: u?.headcount ?? 0, d: u?.subs ?? 0 })}</span>
             : lead && <button type="button" onClick={() => go(`goals?p=${u!.leadId}`)} title={t("ud.openPerson", { name: lead.name })} className="flex items-center gap-1.5 rounded-full bg-[var(--st-on-bg)] py-1 pl-1 pr-3 text-[13px] font-semibold text-[var(--st-on-tx)] hover:opacity-90"><PersonAvatar initials={lead.initials} color={lead.color} size={20} />{t("ud.leadChip", { name: lead.name, n: u?.headcount ?? 0 })}</button>}
           {vm.view === "organization" && <Button onClick={() => go("map")}>{t("ud.strategyMap")}</Button>}
-          <OverviewControls boxKey={BOX[vm.view]} summary={t("hd.summary", { n: o.attention, c: o.changes })} />
-        </span>} />
-      <HomeOverview boxKey={BOX[vm.view]} label={t(`ud.overview.${vm.view}`)} o={o} pillars={vm.pillars} decisions={vm.decisions} />
+        </span>}
+        overview={{ boxKey: BOX[vm.view], label: t(`ud.overview.${vm.view}`), summary: t("hd.summary", { n: o.attention, c: o.changes }), double: true, children: <HomeOverview o={o} pillars={vm.pillars} decisions={vm.decisions} /> }} />
       <ContentBox boxKey={`dash-${vm.view}`} title={t("hd.dashboard")} actions={<SectionTabs label={t("hd.dashboard")} tabs={tabs.map((x) => ({ value: x, label: t(`ud.tab.${x}`) }))} value={tab} onChange={setTab} />}>
         <div role="tabpanel" aria-label={t(`ud.tab.${tab}`)} className="flex flex-col gap-5 p-3.5">
           {(LAYOUT[tab] ?? []).map((k) => <div key={k}>{panels[k]}</div>)}

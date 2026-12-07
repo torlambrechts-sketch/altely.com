@@ -1,4 +1,4 @@
-import { PageHeader, PlanView, ContextBar, PlanOverview, OverviewControls } from "@/components/betelos";
+import { PageHeader, PlanView, ContextBar, PlanOverview } from "@/components/betelos";
 import { unitScope, contextBar } from "@/lib/db/scope";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
@@ -19,9 +19,9 @@ export default async function Plan({ params, searchParams }: { params: Promise<{
   return (
     <>
       <PageHeader kicker={`${info.module?.label ?? ""} · ${info.page?.label ?? ""}`} title={scope.isCompany ? t("plan.title", { org: ctx.org.name, period: ctx.org.settings.period ?? "" }) : t("plan.unitTitle", { unit: scope.unit.name, period: ctx.org.settings.period ?? "" })}
-        help={info.page?.help} helpLabel={t("app.help")} actions={<OverviewControls boxKey="plov" summary={t("ov.summary", { n: ov.summary.progress, w: ov.summary.week })} />} />
+        help={info.page?.help} helpLabel={t("app.help")}
+        overview={{ boxKey: "plov", label: t("ov.label"), summary: t("ov.summary", { n: ov.summary.progress, w: ov.summary.week }), double: true, children: <PlanOverview vm={ov} /> }} />
       {bar && <ContextBar {...bar} />}
-      <PlanOverview vm={ov} />
       <PlanView plan={plan} canEdit={canEditStrategy(ctx.actor) || ctx.actor.leadOf.length > 0} canPublish={canEditStrategy(ctx.actor)} heat={heat} />
     </>
   );

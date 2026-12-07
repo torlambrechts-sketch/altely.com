@@ -14,7 +14,7 @@ export default async function Goals({ params, searchParams }: { params: Promise<
   return (
     <>
       <PageHeader kicker={`${info.module?.label ?? ""} · ${info.page?.label ?? ""}`} title={t("goals.title")} help={info.page?.help} helpLabel={t("app.help")}
-        actions={<span className="text-[13.5px] text-t2" data-testid="goals-summary">{summary}</span>} />
+        summary={summary} />
       <GoalsView vm={vm} person={person} />
     </>
   );

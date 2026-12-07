@@ -1,4 +1,4 @@
-import { PageHeader, OverviewBox, OverviewControls, StatTiles, StrategyTree, ContextBar } from "@/components/betelos";
+import { PageHeader, OverviewStats, StrategyTree, ContextBar } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { unitScope, contextBar } from "@/lib/db/scope";
@@ -13,16 +13,14 @@ export default async function Tree({ params, searchParams }: { params: Promise<{
   const [d, info, bar] = await Promise.all([treeVM(ctx, scope.unit.id), pageInfo(ctx, "strategy/tree", {}), contextBar(ctx, org, scope, "strategy/tree")]);
   return (
     <>
-      <PageHeader kicker={`${info.module?.label ?? ""} · ${info.page?.label ?? ""}`} title={scope.isCompany ? t("tree.title", { org: ctx.org.name }) : t("tree.unitTitle", { unit: scope.unit.name })} help={info.page?.help} helpLabel={t("app.help")} actions={<OverviewControls boxKey="tree-overview" summary="" more={false} />} />
-      {bar && <ContextBar {...bar} />}
-      <OverviewBox boxKey="tree-overview" label={t("tree.overview")}>
-        <StatTiles items={[
+      <PageHeader kicker={`${info.module?.label ?? ""} · ${info.page?.label ?? ""}`} title={scope.isCompany ? t("tree.title", { org: ctx.org.name }) : t("tree.unitTitle", { unit: scope.unit.name })} help={info.page?.help} helpLabel={t("app.help")} 
+        overview={{ boxKey: "tree-overview", label: t("tree.overview"), summary: t("tree.summary", { a: d.tiles.approved, d: d.tiles.departments, n: d.tiles.notLinked }), children: <OverviewStats items={[
           { label: t("tree.tile.units"), value: d.tiles.units },
           { label: t("tree.tile.approved"), value: `${d.tiles.approved} / ${d.tiles.departments}` },
           { label: t("tree.tile.coverage"), value: `${d.tiles.coverage} %` },
           { label: t("tree.tile.notLinked"), value: d.tiles.notLinked },
-        ]} />
-      </OverviewBox>
+        ]} /> }} />
+      {bar && <ContextBar {...bar} />}
       <StrategyTree d={d} />
     </>
   );

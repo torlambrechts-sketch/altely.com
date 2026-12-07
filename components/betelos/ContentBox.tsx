@@ -5,8 +5,8 @@ import { setPref } from "@/lib/db/actions";
 import { Icon } from "./Icon";
 import { cn } from "./cn";
 
-/** Collapsible content box. Collapsed state is remembered per person (user_prefs `box:<key>`). */
-export function ContentBox({ boxKey, title, sub, actions, bar, children, navy = false }: { boxKey: string; title: string; sub?: string; actions?: React.ReactNode; bar?: React.ReactNode; children: React.ReactNode; navy?: boolean }) {
+/** Collapsible content box (white). The navy box is the page overview: PageHeader `overview`. Collapsed state is remembered per person (user_prefs `box:<key>`). */
+export function ContentBox({ boxKey, title, sub, actions, bar, children }: { boxKey: string; title: string; sub?: string; actions?: React.ReactNode; bar?: React.ReactNode; children: React.ReactNode }) {
   const { prefs, slug } = useApp();
   const t = useT();
   const [min, setMin] = useState(prefs[`box:${boxKey}`] === "min");
@@ -17,18 +17,18 @@ export function ContentBox({ boxKey, title, sub, actions, bar, children, navy = 
     start(() => setPref(slug, `box:${boxKey}`, next ? "min" : "open"));
   };
   return (
-    <section data-box={boxKey} className={cn("mb-5 rounded-box border shadow-box", navy ? "border-navy bg-navy text-white" : "border-bd bg-white")}>
-      <header className={cn("flex items-center gap-3 py-3 pl-[18px] pr-3.5", !min && !navy && "border-b border-bd-2")}>
+    <section data-box={boxKey} className={"mb-5 rounded-box border border-bd bg-white shadow-box"}>
+      <header className={cn("flex items-center gap-3 py-3 pl-[18px] pr-3.5", !min && "border-b border-bd-2")}>
         <div className="flex min-w-[160px] flex-1 items-baseline gap-2.5">
-          <h2 className={cn("m-0 text-[18px] font-bold", navy ? "text-white" : "text-ink")}>{title}</h2>
-          {sub && <span className={cn("text-[13px]", navy ? "text-on-navy-2" : "text-mut")}>{sub}</span>}
+          <h2 className={"m-0 text-[18px] font-bold text-ink"}>{title}</h2>
+          {sub && <span className={"text-[13px] text-mut"}>{sub}</span>}
         </div>
         {!min && actions && <div className="flex items-center gap-2.5">{actions}</div>}
         <button
           onClick={toggle}
           aria-expanded={!min}
           aria-label={min ? t("common.expand") : t("common.collapse")}
-          className={cn("grid h-9 w-9 place-items-center rounded border", navy ? "border-white/35 text-white hover:bg-white/10" : "border-ibd bg-white text-navy hover:bg-soft")}
+          className={"grid h-9 w-9 place-items-center rounded border border-ibd bg-white text-navy hover:bg-soft"}
         >
           <Icon name={min ? "chevron-down" : "chevron-up"} size={18} />
         </button>

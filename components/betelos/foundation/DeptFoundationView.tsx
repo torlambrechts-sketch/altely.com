@@ -110,17 +110,6 @@ export function DeptFoundationView({ d, canEdit, isApprover }: { d: DeptVM; canE
         </span>
       </div>
 
-      <ContentBox navy boxKey="dept-charter" title={t("dept.charter")}>
-        <div className="grid grid-cols-[1.5fr_1fr] gap-10">
-          <p className="m-0 text-[24px] font-bold leading-snug">{d.charter || t("dept.noCharter")}</p>
-          <dl className="m-0 flex flex-col gap-2 text-[14px] text-on-navy-2">
-            {(["vision", "value", "horizon"] as const).map((k) => {
-              const v = k === "vision" ? d.companyItems.find((i) => i.section === "vision")?.text : k === "value" ? csec("value").map((x) => x.key).join(" · ") : csec("horizon").map((x) => x.key).join(" → ");
-              return v ? <div key={k}><dt className="inline font-bold text-white">{t(`dept.inherited.${k}`)} <Icon name="lock" size={12} className="inline" /></dt> <dd className="m-0 inline">{v}</dd></div> : null;
-            })}
-          </dl>
-        </div>
-      </ContentBox>
 
       <ContentBox boxKey="dept-foundation" title={t("fnd.box")}
         actions={editable && tab !== "overview" || (editable && tab === "overview") ? (editing
@@ -245,5 +234,24 @@ export function DeptFoundationView({ d, canEdit, isApprover }: { d: DeptVM; canE
         </Modal>
       )}
     </>
+  );
+}
+
+/** Department overview: the charter, with what is inherited from the company foundation (locked). */
+export function DeptCharter({ d }: { d: DeptVM }) {
+  const t = useT();
+  const csec = (s: string) => d.companyItems.filter((i) => i.section === s);
+  return (
+    <div data-testid="dept-charter">
+        <div className="grid grid-cols-[1.5fr_1fr] gap-10">
+        <p className="m-0 text-[24px] font-bold leading-snug">{d.charter || t("dept.noCharter")}</p>
+        <dl className="m-0 flex flex-col gap-2 text-[14px] text-on-navy-2">
+          {(["vision", "value", "horizon"] as const).map((k) => {
+            const v = k === "vision" ? d.companyItems.find((i) => i.section === "vision")?.text : k === "value" ? csec("value").map((x) => x.key).join(" · ") : csec("horizon").map((x) => x.key).join(" → ");
+            return v ? <div key={k}><dt className="inline font-bold text-white">{t(`dept.inherited.${k}`)} <Icon name="lock" size={12} className="inline" /></dt> <dd className="m-0 inline">{v}</dd></div> : null;
+          })}
+        </dl>
+      </div>
+    </div>
   );
 }

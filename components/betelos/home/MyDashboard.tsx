@@ -12,7 +12,6 @@ import { Button } from "../Button";
 import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
 import { useItem, useItemProps } from "../drawer/useItem";
-import { OverviewControls } from "../overview/OverviewBox";
 import { HomeOverview, useGo, useDashTab } from "./HomeOverview";
 import { saveTask } from "@/lib/db/peopleActions";
 import { greetingKey } from "@/lib/domain/homeDash";
@@ -37,9 +36,8 @@ export function MyDashboard({ vm, help, firstName }: { vm: MyDashboardVM; help: 
         actions={<span className="flex items-center gap-2">
           <Button onClick={() => go("foundation")}>{t("hd.foundation")}</Button>
           <Button variant="primary" onClick={() => go("checkins")}>{t("hd.checkIn")}</Button>
-          <OverviewControls boxKey="ov-home" summary={t("hd.summary", { n: o.attention, c: o.changes })} />
-        </span>} />
-      <HomeOverview boxKey="ov-home" label={t("hd.overview")} o={o} pillars={vm.pillars} decisions={vm.decisions} />
+        </span>}
+        overview={{ boxKey: "ov-home", label: t("hd.overview"), summary: t("hd.summary", { n: o.attention, c: o.changes }), double: true, children: <HomeOverview o={o} pillars={vm.pillars} decisions={vm.decisions} /> }} />
       <ContentBox boxKey="dash-home" title={t("hd.dashboard")} actions={<SectionTabs label={t("hd.dashboard")} tabs={TABS.map((x) => ({ value: x, label: t(`hd.tab.${x}`) }))} value={tab} onChange={setTab} />}>
         <div role="tabpanel" aria-label={t(`hd.tab.${tab}`)} className="p-3.5">
           {tab === "week" && <ThisWeek vm={vm} go={go} />}
