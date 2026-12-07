@@ -201,3 +201,10 @@ One line per decision made during the build. Newest first.
 - Overview tab: the strategy in one paragraph (a ui_string with bold values), what changed recently (key-result check-ins with values, newest first), a tile per tab, and Needs attention with Add to next review. The seed adds the prototype's check-in feed as key-result check-ins (earlier value a week before), so check-ins due drop to 16.
 - Strategy sidebar follows the prototype (PLAN section, PILLARS list with progress and +, Next ritual card), and keeps Builder at the end of PLAN (Tor's choice). The pillars list and ritual card are nav rows of new kinds `list` and `card` whose `badge` names the data (`pillars`, `nextRitual`); they never count as pages. Check-ins shows "n due" in the Strategy sidebar too.
 - Breadcrumb stays "Strategy / Foundation" (the prototype shows "Strategy / Plan / Strategy foundation").
+
+## Page 8 · Strategy › Strategy tree (docs/parity/strategy-tree.md)
+- Read in the prototype: `stUnits`, `stM`, `stTree`, `stDots`, `stBar`, `stStg`, and the handlers for `stgo`, `stx`, `wkv`.
+- Per unit (prototype `stM`): People = people in Betelos in the unit and its sub-units; key results = the ones those people own (all for the top unit); progress and status from them ("No key results" when none); pillar dots = the department's written parts, or for teams and companies the pillars their key results sit under; objectives = company objectives (top), department objectives (departments) or the objectives their key results belong to.
+- Units with sub-units have a collapse/expand chevron (`stx`); while searching or filtering every match shows.
+- The four numbers stay in the navy overview (one overview component everywhere, Tor's rule) instead of the prototype's white tiles, with the prototype's detail lines under each number (`OverviewStats` gained `sub`).
+- `stgo` opens the unit in the drawer (plan, foundation links) instead of switching the unit at the top, as agreed for maps and the tree.

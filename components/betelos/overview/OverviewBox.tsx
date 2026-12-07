@@ -67,13 +67,13 @@ export function OverviewMore({ children }: { children: React.ReactNode[] }) {
 }
 
 /** The numbers row: big value, label underneath, dividers between (prototype o5s / ovStats). With onPick each number is a button. */
-export function OverviewStats({ items, onPick, divider = false }: { items: { value: React.ReactNode; label: string; tone?: "off" | "risk" | "ok" }[]; onPick?: (i: number) => void; divider?: boolean }) {
+export function OverviewStats({ items, onPick, divider = false }: { items: { value: React.ReactNode; label: string; sub?: string; tone?: "off" | "risk" | "ok" }[]; onPick?: (i: number) => void; divider?: boolean }) {
   const TONE = { off: "var(--ov-off)", risk: "var(--ov-effort)", ok: "var(--ov-good)" } as const;
   const cell = "border-white/25 px-4 text-left first:pl-1 [&:not(:last-child)]:border-r";
   return (
     <div data-testid="overview-stats" className={cn("grid", divider && "mb-5 border-b border-white/20 pb-4")} style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0,1fr))` }}>
       {items.map((x, i) => {
-        const body = <><div className="text-[26px] font-bold leading-tight" style={{ color: x.tone ? TONE[x.tone] : undefined }}>{x.value}</div><div className="text-[13.5px] text-on-navy-2">{x.label}</div></>;
+        const body = <><div className="text-[26px] font-bold leading-tight" style={{ color: x.tone ? TONE[x.tone] : undefined }}>{x.value}</div><div className="text-[13.5px] text-on-navy-2">{x.label}</div>{x.sub && <div className="mt-0.5 text-[12.5px] text-on-navy">{x.sub}</div>}</>;
         return onPick
           ? <button key={x.label} type="button" onClick={() => onPick(i)} className={cn(cell, "outline-none hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-white")}>{body}</button>
           : <div key={x.label} className={cell}>{body}</div>;
