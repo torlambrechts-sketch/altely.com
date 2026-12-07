@@ -1,0 +1,120 @@
+import "server-only";
+import { desc, eq } from "drizzle-orm";
+import { db } from "@/db/client";
+import { checkIns, kpis, tasks, decisions, actions, meetings, meetingTemplates, dependencies, events, allocations, sprints, workspaces } from "@/db/schema";
+import { getPlan } from "./strategy";
+import { getPeople } from "./queries";
+import { asOfDate } from "@/lib/domain/heatmap";
+import { kpiStatus } from "@/lib/domain/progress";
+import { scopeData, homeOverview, weekTasks, taskGroups, movedText, type HKr, type HIni, type HTask } from "@/lib/domain/homeDash";
+import type { Ctx } from "./context";
+
+const DAY = 864e5;
+
+/** Everything the home dashboards read, for the whole org; scoping happens in lib/domain/homeDash. */
+async function homeData(ctx: Ctx) {
+  const org = ctx.org.id;
+  const today = asOfDate(ctx.org.settings);
+  const [plan, cks, ks, ts, ds, as, ms, tpls, deps, evs, al, sps, wss, ppl] = await Promise.all([
+    getPlan(ctx),
+    db.select({ targetType: checkIns.targetType, targetId: checkIns.targetId, at: checkIns.createdAt }).from(checkIns).where(eq(checkIns.orgId, org)),
+    db.select().from(kpis).where(eq(kpis.orgId, org)),
+    db.select().from(tasks).where(eq(tasks.orgId, org)),
+    db.select().from(decisions).where(eq(decisions.orgId, org)).orderBy(desc(decisions.createdAt)),
+    db.select().from(actions).where(eq(actions.orgId, org)),
+    db.select().from(meetings).where(eq(meetings.orgId, org)),
+    db.select().from(meetingTemplates).where(eq(meetingTemplates.orgId, org)),
+    db.select().from(dependencies).where(eq(dependencies.orgId, org)),
+    db.select().from(events).where(eq(events.orgId, org)).orderBy(desc(events.createdAt)).limit(40),
+    db.select({ personId: allocations.personId, workspaceId: allocations.workspaceId }).from(allocations).where(eq(allocations.orgId, org)),
+    db.select({ id: sprints.id, status: sprints.status }).from(sprints).where(eq(sprints.orgId, org)),
+    db.select({ id: workspaces.id, ownerId: workspaces.ownerId }).from(workspaces).where(eq(workspaces.orgId, org)),
+    getPeople(org),
+  ]);
+  const weekAgo = new Date(new Date(`${today}T23:59:59Z`).getTime() - 7 * DAY);
+  const krSorted = [...plan.keyResults].sort((a, b) => a.sort - b.sort);
+  const krs: HKr[] = krSorted.map((k) => ({ id: k.id, name: k.name, objectiveId: k.objectiveId, ownerId: k.ownerId, status: k.status, progress: plan.roll.kr.get(k.id) ?? 0,
+    checkedIn: cks.some((c) => c.targetType === "key_result" && c.targetId === k.id && c.at >= weekAgo) }));
+  // An initiative moves its own key result, or else the first key result of its objective (prototype iniKr).
+  const inis: HIni[] = plan.initiatives.map((i) => ({ id: i.id, name: i.name, objectiveId: i.objectiveId, keyResultId: i.keyResultId ?? krSorted.find((k) => k.objectiveId === i.objectiveId)?.id ?? null, ownerId: i.ownerId, status: i.status, progress: i.progress, due: i.due }));
+  const allTasks: HTask[] = ts.map((t) => ({ id: t.id, name: t.name, ownerId: t.ownerId, initiativeId: t.initiativeId, workspaceId: t.workspaceId, sprintId: t.sprintId, done: t.status === "done", due: t.due }));
+  return {
+    today, plan, krs, inis, allTasks, ms, tpls, deps, evs, al, sps, wss, ppl,
+    kpis: ks.map((k) => ({ id: k.id, name: k.name, ownerId: k.ownerId, status: kpiStatus(k) })),
+    decisions: ds.filter((d) => d.status === "proposed").map((d) => ({ id: d.id, title: d.title, proposedBy: d.proposedBy, voters: Object.keys(d.votes) })),
+    actions: as.filter((a) => a.status === "open").map((a) => ({ id: a.id, title: a.title, ownerId: a.ownerId, due: a.due })),
+  };
+}
+
+const NAMES: Record<string, (p: Awaited<ReturnType<typeof homeData>>["plan"], id: string) => string | undefined> = {
+  key_result: (p, id) => p.keyResults.find((x) => x.id === id)?.name,
+  initiative: (p, id) => p.initiatives.find((x) => x.id === id)?.name,
+  objective: (p, id) => p.objectives.find((x) => x.id === id)?.name,
+  pillar: (p, id) => p.pillars.find((x) => x.id === id)?.name,
+};
+
+/** Home › My dashboard (prototype homeHead + lpHomeWeek + dashTabs 'home'). */
+export async function myDashboardVM(ctx: Ctx) {
+  const d = await homeData(ctx);
+  const me = ctx.me.id;
+  const mySprints = new Set(d.allTasks.filter((t) => t.ownerId === me && t.sprintId).map((t) => t.sprintId!).filter((id) => d.sps.find((s) => s.id === id)?.status === "active"));
+  const myWs = new Set([...d.wss.filter((w) => w.ownerId === me).map((w) => w.id), ...d.al.filter((a) => a.personId === me).map((a) => a.workspaceId)]);
+  const scope = scopeData([me], { krs: d.krs, inis: d.inis, kpis: d.kpis, tasks: d.allTasks, decisions: d.decisions, actions: d.actions, sprintIds: [...mySprints], workspaceIds: [...myWs] });
+  const overview = homeOverview(scope, d.today, { scoped: true });
+  const people = Object.fromEntries(d.ppl.map((p) => [p.id, { name: p.name, initials: p.initials, color: p.color }]));
+  const pname = (id: string | null) => (id ? people[id]?.name ?? "" : "");
+  const itemName = (type: string, id: string) => NAMES[type]?.(d.plan, id) ?? "";
+
+  // Needs you: decisions to vote, my key results without a check-in this week, what blocks the plan.
+  const needs = [
+    ...d.decisions.slice(0, 3).map((x) => ({ id: `dec:${x.id}`, tone: "off_track" as const, action: "decide" as const, title: x.title, meta: { key: "hd.proposedBy", vars: { who: pname(x.proposedBy) } }, target: x.id })),
+    ...d.krs.filter((k) => k.ownerId === me && !k.checkedIn).map((k) => ({ id: `ck:${k.id}`, tone: "at_risk" as const, action: "checkin" as const, title: k.name, meta: { key: "hd.yourKr", vars: {} }, target: k.id })),
+    ...d.deps.filter((x) => x.kind === "blocks" && x.status !== "resolved").slice(0, 2).flatMap((x) => {
+      const a = itemName(x.fromType, x.fromId), b = itemName(x.toType, x.toId);
+      return a && b ? [{ id: `dep:${x.id}`, tone: "off_track" as const, action: "unblock" as const, title: `${a} → ${b}`, meta: { key: x.note ? "hd.raw" : "hd.dependency", vars: { text: x.note } }, target: `${x.toType}:${x.toId}` }] : [];
+    }),
+  ];
+  const objectives = [...d.plan.objectives].sort((a, b) => a.sort - b.sort).slice(0, 8).map((o) => ({ id: o.id, name: o.name, progress: d.plan.roll.obj.get(o.id)?.progress ?? 0, status: d.plan.roll.obj.get(o.id)?.status ?? "not_started" }));
+  const unitOf = (type: string, id: string) => (type === "key_result" ? d.plan.keyResults.find((k) => k.id === id)?.unitLabel ?? "" : "");
+  const moved = d.evs.filter((e) => NAMES[e.entityType]).slice(0, 7).map((e) => ({ id: e.id, actorId: e.actorId, at: e.createdAt.toISOString().slice(0, 10), key: `${e.entityType}:${e.entityId}`,
+    text: movedText({ entityType: e.entityType, field: e.field, kind: e.kind, name: itemName(e.entityType, e.entityId), before: e.before, after: e.after, unit: unitOf(e.entityType, e.entityId), person: pname }) }));
+  const pillars = [...d.plan.pillars].sort((a, b) => a.sort - b.sort).map((p) => ({ id: p.id, name: p.name, progress: d.plan.roll.pillar.get(p.id)?.progress ?? 0, status: d.plan.roll.pillar.get(p.id)?.status ?? "not_started" }));
+
+  const tplOf = (id: string | null) => d.tpls.find((x) => x.id === id);
+  // A ritual has a fixed time; per-person meetings (1-1s) have none (prototype lpNextMeet skips 1-1 check-ins).
+  const upcoming = d.ms.filter((m) => m.status === "planned" && m.date >= d.today && !!m.time).sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`));
+  const nx = upcoming[0];
+  const next = nx ? { id: nx.id, name: nx.name, date: nx.date, time: nx.time, agenda: tplOf(nx.templateId)?.agenda.length ?? 0 } : null;
+  const comingUp = upcoming.filter((m) => m.date <= new Date(new Date(`${d.today}T00:00:00Z`).getTime() + 14 * DAY).toISOString().slice(0, 10)).slice(0, 6).map((m) => ({ id: m.id, name: m.name, date: m.date, time: m.time }));
+
+  const iniName = (id: string | null) => (id ? d.inis.find((i) => i.id === id)?.name ?? "" : "");
+  const myTasks = scope.tasks.map((t) => ({ ...t, initiative: iniName(t.initiativeId) }));
+  return {
+    today: d.today, overview, pillars, needs, objectives, moved, next, comingUp, people,
+    week: weekTasks(myTasks, d.today), groups: taskGroups(myTasks, d.today),
+    krs: scope.krs.map((k) => ({ ...k, objective: d.plan.objectives.find((o) => o.id === k.objectiveId)?.name ?? "" })),
+    inis: scope.inis,
+    decisions: d.decisions.map((x) => ({ id: x.id, title: x.title })),
+    actions: d.actions.map((a) => ({ ...a, owner: pname(a.ownerId) })),
+    writtenBack: [] as { id: string; title: string }[],
+  };
+}
+export type MyDashboardVM = Awaited<ReturnType<typeof myDashboardVM>>;
+
+/** Sidebar counts for Home: my goals, key results without a check-in this week, my open tasks. */
+export async function homeBadges(ctx: Ctx) {
+  const { goals, keyResults } = await import("@/db/schema");
+  const today = asOfDate(ctx.org.settings);
+  const weekAgo = new Date(new Date(`${today}T23:59:59Z`).getTime() - 7 * DAY);
+  const [gs, ks, cks, ts] = await Promise.all([
+    db.select({ p: goals.personId }).from(goals).where(eq(goals.orgId, ctx.org.id)),
+    db.select({ id: keyResults.id }).from(keyResults).where(eq(keyResults.orgId, ctx.org.id)),
+    db.select({ t: checkIns.targetType, id: checkIns.targetId, at: checkIns.createdAt }).from(checkIns).where(eq(checkIns.orgId, ctx.org.id)),
+    db.select({ o: tasks.ownerId, s: tasks.status }).from(tasks).where(eq(tasks.orgId, ctx.org.id)),
+  ]);
+  return {
+    myGoals: gs.filter((g) => g.p === ctx.me.id).length,
+    checkinsDue: ks.filter((k) => !cks.some((c) => c.t === "key_result" && c.id === k.id && c.at >= weekAgo)).length,
+    myWork: ts.filter((x) => x.o === ctx.me.id && x.s !== "done").length,
+  };
+}

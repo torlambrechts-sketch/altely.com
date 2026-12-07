@@ -11,8 +11,8 @@ async function noSeriousA11y(page: Page) {
 
 test.describe("wave 1", () => {
   test("switching the top bar to Sales & Marketing on Home shows its Department dashboard", async ({ page }) => {
-    await page.goto("/northwind/home");
-    await expect(page).toHaveURL(/view=organization/);
+    await page.goto("/northwind");
+    await expect(page).toHaveURL(/tab=organization/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Northwind Group");
     await shot(page, "home-organization");
     await noSeriousA11y(page);
@@ -20,7 +20,7 @@ test.describe("wave 1", () => {
     await page.getByRole("button", { name: /Switch to/ }).click();
     await page.getByRole("option", { name: /Sales & Marketing/ }).click();
     await expect(page).toHaveURL(/unit=/);
-    await expect(page).toHaveURL(/view=department/);
+    await expect(page).toHaveURL(/tab=department/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sales & Marketing");
     await expect(page.getByText("Home · Department")).toBeVisible();
     await expect(page.locator('[data-box="home-department-units"]').getByText("4 units · 140 employees")).toBeVisible();
@@ -88,7 +88,7 @@ test.describe("wave 1", () => {
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await shot(page, `module-${mod.toLowerCase()}`);
     }
-    for (const tab of ["Team", "My dashboard", "Inbox", "My work"]) {
+    for (const tab of ["Team", "My dashboard", "Inbox", "My goals"]) {
       await page.getByRole("tablist").first().getByRole("tab", { name: new RegExp(`^${tab}( \\d+)?$`) }).click();
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await shot(page, `home-${tab.toLowerCase().replace(" ", "-")}`);

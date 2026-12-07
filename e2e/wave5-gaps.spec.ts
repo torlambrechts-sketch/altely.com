@@ -39,7 +39,7 @@ test.describe.serial("handover gaps: Health views, initiative override, dashboar
   });
 
   test("Home dashboard tabs: Key results, Work, Check-ins, People", async ({ page }) => {
-    await page.goto("/northwind/home?view=organization");
+    await page.goto("/northwind/home?tab=organization");
     await page.getByRole("tab", { name: "Key results", exact: true }).click();
     await expect(page).toHaveURL(/dtab=key_results/);
     await expect(page.locator('[data-box="dash-krs"] tr', { hasText: "German revenue" })).toBeVisible();

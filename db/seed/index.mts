@@ -1,6 +1,6 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { db, client } from "../client";
-import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, planVersions, checkIns, kpis, goals, comments, shoutouts, templates, workspaces, sprints, tasks, decisions, dependencies, frameworkPacks, meetingTemplates, meetings, actions, issues, risks, committees, boardPacks, investorUpdates, allocations, dataSources, plans, planSnapshots } from "../schema";
+import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, planVersions, checkIns, kpis, goals, comments, shoutouts, templates, workspaces, sprints, tasks, decisions, dependencies, frameworkPacks, meetingTemplates, meetings, actions, issues, risks, committees, boardPacks, investorUpdates, allocations, dataSources, plans, planSnapshots, events } from "../schema";
 import packs from "./frameworks.json" with { type: "json" };
 import { takePlanSnapshot } from "../snapshot";
 import strategy from "./demo-strategy.json" with { type: "json" };
@@ -256,6 +256,15 @@ async function seedStrategy(orgId: string, person: Record<string, string>, unit:
   for (const d of strategy.dependencies) {
     const f = ref(d.from), to = ref(d.to);
     if (f.id && to.id) await db.insert(dependencies).values({ orgId, fromType: f.type, fromId: f.id, toType: to.type, toId: to.id, kind: d.kind as never, status: d.status as never, note: d.note });
+  }
+  // Prototype change log (D().log): what moved recently on the home dashboard.
+  for (const e of strategy.events) {
+    const [k, key] = e.target.split(":") as [string, string];
+    const type = ({ ini: "initiative", kr: "key_result", obj: "objective" } as Record<string, string>)[k]!;
+    const entityId = type === "initiative" ? iniIds[key] : type === "key_result" ? krIds[key] : obj[key];
+    if (!entityId) continue;
+    const at = "date" in e && e.date ? new Date(`${e.date}T10:00:00Z`) : new Date(Date.parse(`${DEMO_ORG.settings.asOf}T10:00:00Z`) - Number(e.days ?? 0) * 86_400_000);
+    await db.insert(events).values({ orgId, entityType: type, entityId, actorId: P(e.by), kind: "edited", field: e.field, before: e.field === "ownerId" ? P(e.before as string | null) : e.before, after: e.field === "ownerId" ? P(e.after as string) : e.after, createdAt: at });
   }
 
   async function deptSnapshot(foundationId: string, unitId: string) {

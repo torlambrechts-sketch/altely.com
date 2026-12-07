@@ -35,7 +35,7 @@
   --ov-on: #3b82d6; --ov-risk: #a9cbf2; --ov-off: #f59e9e; --ov-line: #ffffff; --ov-pace: #a9cbf2; --ov-grid: rgb(255 255 255 / 0.12);
   --ov-tile: rgb(255 255 255 / 0.08); --ov-track: rgb(255 255 255 / 0.18);
   --ov-ini-not_started: #e3e5ec; --ov-ini-in_progress: #3b82d6; --ov-ini-under_review: #facc15; --ov-ini-delayed: #f59e9e; --ov-ini-completed: #4ade80;
-  --ov-good: #86efac; --ov-warn: #fcd34d;
+  --ov-good: #86efac; --ov-warn: #fcd34d; --ov-effort: #facc15; --ov-change: #c4b5fd;
   /* Goal kinds (prototype GKP) */
   --gk-performance-bg: #fff3dc; --gk-performance-tx: #8a4b07; --gk-development-bg: #fdecef; --gk-development-tx: #b4234f; --gk-behaviour-bg: #e6f4ec; --gk-behaviour-tx: #12733a;
   /* Inbox kinds (prototype IBK) */

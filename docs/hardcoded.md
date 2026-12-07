@@ -17,3 +17,5 @@ All data in Betelos is database driven: people, units, navigation (`nav_items`) 
 | Default roles for a new organisation | `db/seed/product.ts` (`DEFAULT_ROLES`), read by sign-up | New orgs need roles before any data exists | Move to product-level rows (org null) like `nav_items` |
 | Landing page preview numbers (Northwind example) | `ui_strings` `landing.preview.*` | Marketing copy, editable in the database | — | Edit rows in the database; orgs can override |
 | Demo organisation (Northwind Group) | `db/seed/demo.ts`, `db/seed/demo-strategy.json` (incl. department strategies, KPIs, check-ins, goals, work, comments, templates, shout-outs) | Seed source only (not read by the app) | — |
+| Home dashboard link targets (my-work, strategy/plan, meetings/actions …) | `components/betelos/home/MyDashboard.tsx` (`go`) | Routes are app structure, like links in other components | Read targets from `nav_items` keys |
+| "Written back from meetings" list is always empty | `lib/db/homeDash.ts` (`writtenBack`) | Actions do not yet record the task they created | Add `actions.task_id` and list those tasks |

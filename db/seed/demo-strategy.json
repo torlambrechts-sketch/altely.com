@@ -5382,5 +5382,39 @@
    "time": "09:30",
    "re": null
   }
+ ],
+ "events": [
+  {
+   "target": "ini:i1",
+   "by": "PW",
+   "field": "status",
+   "before": "in_progress",
+   "after": "delayed",
+   "days": 6
+  },
+  {
+   "target": "kr:k1",
+   "by": "TL",
+   "field": "target",
+   "before": 4.5,
+   "after": 4.2,
+   "date": "2026-11-12"
+  },
+  {
+   "target": "ini:i3",
+   "by": "MO",
+   "field": "status",
+   "before": "in_progress",
+   "after": "completed",
+   "date": "2026-11-20"
+  },
+  {
+   "target": "obj:o1",
+   "by": "TL",
+   "field": "ownerId",
+   "before": null,
+   "after": "PW",
+   "date": "2026-10-03"
+  }
  ]
 }

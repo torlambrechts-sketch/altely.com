@@ -8,7 +8,7 @@ export type MemberRole = (typeof MEMBER_ROLES)[number];
 export const MEMBER_STATUSES = ["active", "invited", "inactive"] as const;
 export type MemberStatus = (typeof MEMBER_STATUSES)[number];
 
-export const NAV_KINDS = ["module", "section", "page", "tab"] as const;
+export const NAV_KINDS = ["module", "section", "page", "tab", "link"] as const;
 export type NavKind = (typeof NAV_KINDS)[number];
 
 export const FRAMEWORKS = ["okr", "ogsm", "bsc", "custom", "betelos"] as const;

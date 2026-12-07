@@ -21,7 +21,7 @@ export function UnitSwitch({ units, selectedId }: { units: SwitchUnit[]; selecte
   const go = (u: SwitchUnit) => {
     const q = new URLSearchParams(params);
     q.set("unit", u.id);
-    if (path.endsWith("/home")) q.set("view", homeViewForUnit(u.type));
+    if (path.endsWith("/home")) { q.delete("dtab"); q.set("tab", homeViewForUnit(u.type)); }
     setOpen(false);
     router.push(`${path}?${q.toString()}`);
   };

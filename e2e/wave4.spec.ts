@@ -9,7 +9,7 @@ async function noSeriousA11y(page: Page) {
 
 test.describe.serial("wave 4", () => {
   test("Home dashboards show Five answers for the selected unit", async ({ page }) => {
-    await page.goto("/northwind/home");
+    await page.goto("/northwind/home?tab=organization");
     await expect(page.getByTestId("five-answers")).toContainText("What is at risk");
     await expect(page.locator("[data-answer=atRisk]")).toContainText("German revenue");
     await shot(page, "home-five-answers");
