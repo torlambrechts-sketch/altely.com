@@ -188,3 +188,8 @@ One line per decision made during the build. Newest first.
 - Pages moved: Home (all four dashboards), Inbox, Plan, Foundation (`FoundationJourney`), department foundation (`DeptCharter`), Strategy tree, Check-ins, Health, Builder. Each has a summary line next to the controls.
 - Pages keep no hand-written markup: the Microsoft 365 card is `IntegrationCard`; a heading summary without an overview is `PageHeader summary`.
 - e2e/overview-consistency.spec.ts checks every overview page the same way.
+
+## Maps and the strategy tree open units in the drawer
+- A unit is a drawer item (`unit:<id>`, label "Plan"): lead, people, objectives, % aligned (departments), and its objectives, key results and initiatives; links "Open the plan →" and "Open the foundation →" go to the full pages. The company plan for the top unit.
+- Map › Plans cards and Strategy tree units (tree rows, chart cards, matrix names) open that drawer and stay highlighted, instead of leaving the page. `DrawerDetail` gained `href` for links to pages.
+- Map › Risks keeps its blocker drill-down dialog until its own parity page.

@@ -3,8 +3,8 @@ import { and, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db/client";
 import { tasks, kpis, events, workspaces, goals } from "@/db/schema";
 import { getPlan } from "./strategy";
-import { getPeople } from "./queries";
-import { initiativeTone, kpiStatus, krProgress, taskTone } from "@/lib/domain/progress";
+import { getPeople, getUnits } from "./queries";
+import { average, initiativeTone, kpiStatus, krProgress, rollupStatus, taskTone } from "@/lib/domain/progress";
 import { pace } from "@/lib/domain/pace";
 import { goalHealth, smartChecks } from "@/lib/domain/goals";
 import { goalProgress } from "@/lib/domain/fiveAnswers";
@@ -13,12 +13,12 @@ import type { Status } from "@/lib/domain/enums";
 import type { Ctx } from "./context";
 
 /** Item types the drawer opens. Keys are `${type}:${id}`. */
-export const ITEM_TYPES = ["pillar", "objective", "key_result", "initiative", "task", "kpi", "goal"] as const;
+export const ITEM_TYPES = ["pillar", "objective", "key_result", "initiative", "task", "kpi", "goal", "unit"] as const;
 export type ItemType = (typeof ITEM_TYPES)[number];
 
 export type DrawerRow = { key: string; name: string; sub: string; ownerId: string | null; progress: number | null; status: Status; statusLabel: string; extra: string };
 /** A detail line: label and value are ui_strings keys or plain values (`labelKey` is always a key). */
-export type DrawerDetail = { labelKey: string; value: string; link?: string; personId?: string };
+export type DrawerDetail = { labelKey: string; value: string; link?: string; personId?: string; href?: string };
 
 /** Everything the item drawer shows for one item (prototype renderDrawer, dDetails, dChildren, dLevelList, selPanel, dActivity). */
 export async function itemDetail(ctx: Ctx, key: string) {
@@ -101,6 +101,21 @@ export async function itemDetail(ctx: Ctx, key: string) {
     details.push(owner(x.ownerId), { labelKey: "plan.f.due", value: x.due ?? "—" });
     if (i) details.push({ labelKey: "entity.initiative", value: i.name, link: `initiative:${i.id}` });
     task = { id: x.id, status: x.status, name: x.name, ownerId: x.ownerId, due: x.due, context: i?.name ?? "" };
+  } else if (type === "unit") {
+    // A unit's plan (Map › Plans card): its objectives and what hangs under them; the company plan for the top unit.
+    const units = await getUnits(ctx.org.id);
+    const u = units.find((x) => x.id === id); if (!u) return null;
+    const parent = units.find((x) => x.id === u.parentId);
+    if (parent) trail.push({ key: `unit:${parent.id}`, name: parent.name });
+    const os = objs.filter((o) => (u.parentId ? o.unitId === id : !o.unitId));
+    const oIds = new Set(os.map((o) => o.id));
+    const rolled = os.map((o) => plan.roll.obj.get(o.id)!);
+    name = u.name; sub = ctx.t[`unitType.${u.type}`] ?? u.type; status = rollupStatus(rolled.map((r) => r.status)); statusLabel = `status.${status}`; progress = os.length ? average(rolled.map((r) => r.progress)) : null;
+    details.push({ ...owner(u.leadId), labelKey: "ud.col.lead" }, { labelKey: "ud.col.people", value: u.headcount.toLocaleString("en-GB") }, { labelKey: "drawer.level.objective", value: String(os.length) });
+    if (u.parentId && os.length) details.push({ labelKey: "drawer.aligned", value: `${Math.round((os.filter((o) => o.supportsId).length / os.length) * 100)} %` });
+    details.push({ labelKey: "drawer.plan", value: ctx.t["drawer.openPlan"] ?? "", href: u.parentId ? `strategy/plan?unit=${id}` : "strategy/plan" },
+      { labelKey: "drawer.foundation", value: ctx.t["drawer.openFoundation"] ?? "", href: u.parentId ? `strategy/foundation?unit=${id}` : "strategy/foundation" });
+    levels.push({ level: "objective", rows: os.map(objRow) }, { level: "key_result", rows: krs.filter((k) => oIds.has(k.objectiveId)).map(krRow) }, { level: "initiative", rows: inis.filter((i) => oIds.has(i.objectiveId)).map(iniRow) });
   } else if (type === "goal") {
     const [g] = await db.select().from(goals).where(and(eq(goals.orgId, ctx.org.id), eq(goals.id, id)));
     if (!g) return null;
