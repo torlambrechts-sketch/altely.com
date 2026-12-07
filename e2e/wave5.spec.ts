@@ -13,8 +13,8 @@ test.describe.serial("wave 5", () => {
     await page.getByPlaceholder("Search the plan").fill("Germany");
     await expect(page.locator("tr", { hasText: "Germany 90-day plan" })).toBeVisible();
     await expect(page.locator("tr", { hasText: "Make MDR the default in every deal" })).toHaveCount(0);
-    const views = page.getByRole("combobox", { name: "Plan view" });
-    await views.selectOption({ label: "Timeline" });
+    const views = page.getByRole("tablist", { name: "Plan view" });
+    await views.getByRole("tab", { name: "Timeline", exact: true }).click();
     await expect(page).toHaveURL(/view=timeline/);
     await expect(page.getByPlaceholder("Search the plan")).toHaveValue("Germany");
     const tl = page.getByRole("table", { name: "Timeline" });
@@ -23,7 +23,7 @@ test.describe.serial("wave 5", () => {
     await expect(tl.getByRole("row", { name: /Win mid-market managed services/ })).toBeVisible();
     await expect(tl.getByRole("columnheader").nth(1)).toContainText("Oct");
     await shot(page, "plan-timeline");
-    await views.selectOption({ label: "Columns" });
+    await views.getByRole("tab", { name: "Columns", exact: true }).click();
     // One column per pillar (earlier tests may have removed one from the demo plan).
     await expect(page.locator('[data-column]')).toHaveCount(await page.locator('[data-box="plan-overview"] li').count());
     await expect(page.locator('[data-card="Grow managed-services revenue in DACH"]')).toBeVisible();

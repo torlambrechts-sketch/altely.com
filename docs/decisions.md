@@ -117,3 +117,6 @@ One line per decision made during the build. Newest first.
 - Edit opens the existing item editor (PlanItemModal); tasks change status and Mark done inside the drawer. "Add existing" and "+ New" are visual placeholders for now.
 - Pillars have no "We will / We will not" fields in the data model, so the drawer shows owner and description only.
 - Client-loaded views listen for a `bt-write` event that every successful write (and Undo) fires, so the drawer reloads after changes.
+
+## Shared piece 2 · Segmented view switches (docs/parity/README.md rule 3)
+- Plan (6 views, Map comes with the Plan page), Strategy tree and Health now use the shared segmented `ViewSwitch` instead of a dropdown; `ViewSwitch` wraps if there are many views. Filters stay dropdowns on the search line.

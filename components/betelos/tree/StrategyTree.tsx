@@ -1,11 +1,11 @@
 "use client";
+import { ViewSwitch } from "../ViewSwitch";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ContentBox } from "../ContentBox";
 import { FilterBar, type FilterValues } from "../FilterBar";
 import { DataTable } from "../DataTable";
-import { Select } from "../Field";
 import { StrategyChip } from "../StrategyChip";
 import { StatusPill } from "../StatusPill";
 import { ProgressBar } from "../ProgressBar";
@@ -46,7 +46,7 @@ export function StrategyTree({ d }: { d: TreeVM }) {
 
   return (
     <ContentBox boxKey="strategy-tree" title={t("tree.box")} sub={t(`tree.view.${view}`)}
-      actions={<Select aria-label={t("tree.views")} className="w-[160px]" options={VIEWS.map((v) => ({ value: v, label: t(`tree.view.${v}`) }))} value={view} onChange={setView} />}
+      actions={<ViewSwitch label={t("tree.views")} options={VIEWS.map((v) => ({ value: v, label: t(`tree.view.${v}`) }))} value={view} onChange={setView} />}
       bar={<FilterBar filterSetId="tree" placeholder={t("tree.search")} q={q} onQ={setQ} values={f} onValues={setF} count={t("tree.count", { n: units.length })}
         filters={[
           { key: "type", label: t("org.filter.type"), options: (["group", "department", "company", "team"] as const).map((x) => ({ value: x, label: t(`unitType.${x}`) })) },

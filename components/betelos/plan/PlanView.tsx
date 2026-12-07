@@ -1,9 +1,9 @@
 "use client";
+import { ViewSwitch } from "../ViewSwitch";
 import { useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ContentBox } from "../ContentBox";
 import { FilterBar, type FilterValues } from "../FilterBar";
-import { Select } from "../Field";
 import { Timeline, type TimelineRow } from "../Timeline";
 import { DataTable } from "../DataTable";
 import { KanbanBoard } from "../KanbanBoard";
@@ -160,7 +160,7 @@ export function PlanView({ plan, canEdit, canPublish, heat }: { plan: PlanVM; ca
   return (
     <>
       <ContentBox boxKey="plan" title={t("plan.box")} sub={t(`plan.view.${view}`)}
-        actions={<><PlanBadge version={plan.version} canPublish={canPublish} /><Select aria-label={t("plan.views")} className="w-[150px]" options={VIEWS.map((v) => ({ value: v, label: t(`plan.view.${v}`) }))} value={view} onChange={setView} /></>}
+        actions={<><PlanBadge version={plan.version} canPublish={canPublish} /><ViewSwitch label={t("plan.views")} options={VIEWS.map((v) => ({ value: v, label: t(`plan.view.${v}`) }))} value={view} onChange={setView} /></>}
         bar={view === "heatmap" ? <FilterBar filterSetId="plan-heatmap" placeholder={t("heat.search")} q={hq} onQ={setHq} values={hf} onValues={setHf}
           inline={[
             { key: "rows", label: t("heat.rows"), options: (["both", "ini", "tasks", "kpi"] as const).map((r) => ({ value: r, label: t(`heat.rows.${r}`) })) },

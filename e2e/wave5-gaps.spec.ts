@@ -5,14 +5,14 @@ const shot = (page: Page, name: string) => page.screenshot({ path: `e2e/screensh
 test.describe.serial("handover gaps: Health views, initiative override, dashboard tabs", () => {
   test("Health: Focus, Check-ins, Key result quality and Decisions", async ({ page }) => {
     await page.goto("/northwind/strategy/health");
-    const view = page.getByRole("combobox", { name: "Health view" });
-    await view.selectOption({ label: "Focus" });
+    const view = page.getByRole("tablist", { name: "Health view" });
+    await view.getByRole("tab", { name: "Focus", exact: true }).click();
     await expect(page.locator("tr", { hasText: "Germany 90-day plan" })).toBeVisible();
-    await view.selectOption({ label: "Check-ins" });
+    await view.getByRole("tab", { name: "Check-ins", exact: true }).click();
     await expect(page.locator("tr", { hasText: "German revenue is tracking 30 points behind pace" })).toBeVisible();
-    await view.selectOption({ label: "Key result quality" });
+    await view.getByRole("tab", { name: "Key result quality", exact: true }).click();
     await expect(page.getByText("No check-in for 14 days").first()).toBeVisible();
-    await view.selectOption({ label: "Decisions" });
+    await view.getByRole("tab", { name: "Decisions", exact: true }).click();
     const row = page.locator("tr", { hasText: "Offer a relocation package" });
     await expect(row).toContainText("Proposed");
     await row.getByRole("button", { name: /^Approve/ }).click();

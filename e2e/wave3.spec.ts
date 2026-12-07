@@ -124,7 +124,7 @@ test.describe.serial("wave 3", () => {
     await page.goto(`/northwind/strategy/health?unit=${sm}`);
     const after = Number(await page.locator("text=Initiatives").first().locator("xpath=preceding-sibling::div[1]").innerText());
     expect(after).toBe(before + 1);
-    await page.getByRole("combobox", { name: "Health view" }).selectOption({ label: "Initiatives" });
+    await page.getByRole("tablist", { name: "Health view" }).getByRole("tab", { name: "Initiatives", exact: true }).click();
     await expect(page.locator("tr", { hasText: "MDR sales clinic" })).toBeVisible();
     await shot(page, "health-sales");
   });
