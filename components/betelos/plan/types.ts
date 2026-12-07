@@ -8,6 +8,8 @@ export type PlanInitiative = { id: string; objectiveId: string; name: string; ow
 /** Plan data for the client, with progress/status already computed by lib/domain. */
 export type PlanVM = {
   pillars: PlanPillar[]; objectives: PlanObjective[]; keyResults: PlanKr[]; initiatives: PlanInitiative[];
+  /** Tasks under initiatives (shown with the Tasks switch). */
+  tasks: { id: string; name: string; initiativeId: string | null; ownerId: string | null; status: string; due: string | null }[];
   progress: { kr: Record<string, number>; obj: Record<string, { progress: number; status: Status }>; pillar: Record<string, { progress: number; status: Status }>; plan: { progress: number; status: Status }; ini: Record<string, Status> };
   version: { live: number; draft: number | null; changes: number };
   people: Record<string, { name: string; initials: string; color: string }>;

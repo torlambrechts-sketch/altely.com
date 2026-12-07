@@ -23,14 +23,18 @@ import { HeatmapView, type HeatRows } from "../heat/HeatMap";
 import { useItem } from "../drawer/useItem";
 import type { HeatmapVM } from "@/lib/db/heatmap";
 import { DeletePillarModal } from "./DeletePillarModal";
+import { PlanMap, DragToAdd } from "./PlanMap";
+import { saveTask } from "@/lib/db/peopleActions";
+import { taskTone } from "@/lib/domain/progress";
+import type { TaskStatus } from "@/lib/domain/enums";
 import { deletePlanItem, updatePlanItem } from "@/lib/db/strategyActions";
 import { STATUSES, type Status } from "@/lib/domain/enums";
 import type { PlanVM, PlanTable, PlanObjective, PlanKr } from "./types";
 
-const VIEWS = ["outline", "list", "kanban", "timeline", "columns", "heatmap"] as const;
+const VIEWS = ["outline", "list", "kanban", "timeline", "columns", "map", "heatmap"] as const;
 type View = (typeof VIEWS)[number];
 
-export function PlanView({ plan, canEdit, canPublish, heat }: { plan: PlanVM; canEdit: boolean; canPublish: boolean; heat?: HeatmapVM }) {
+export function PlanView({ plan, canEdit, canPublish, heat, ambition }: { plan: PlanVM; canEdit: boolean; canPublish: boolean; heat?: HeatmapVM; ambition?: { text: string; ownerId: string | null; progress: number } | null }) {
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
@@ -42,7 +46,7 @@ export function PlanView({ plan, canEdit, canPublish, heat }: { plan: PlanVM; ca
   const [q, setQ] = useState("");
   // The pillar filter can also be set from the overview box (?pillar=).
   const urlPillar = params.get("pillar") ?? "";
-  const [f, setF] = useState<FilterValues>(urlPillar ? { pillar: urlPillar } : {});
+  const [f, setF] = useState<FilterValues>({ krs: "1", ...(urlPillar ? { pillar: urlPillar } : {}) });
   useEffect(() => setF((x) => ({ ...x, pillar: urlPillar })), [urlPillar]);
   const [edit, setEdit] = useState<ItemTarget | null>(null);
   const [del, setDel] = useState<{ table: PlanTable; id: string; name: string } | null>(null);
@@ -76,7 +80,7 @@ export function PlanView({ plan, canEdit, canPublish, heat }: { plan: PlanVM; ca
     }
     return set;
   }, [plan, q, f, P]);
-  const filtering = !!q || Object.values(f).some(Boolean);
+  const filtering = !!q || Object.entries(f).some(([k, v]) => v && k !== "krs" && k !== "tasks");
 
   const addLabel = (a: ItemTarget) => `${t(`plan.add.${a.table === "keyResults" ? "key_result" : a.table === "initiatives" ? "initiative" : "objective"}`)} · ${a.parentName ?? ""}`;
   const actions = (table: PlanTable, id: string, name: string, add?: ItemTarget, add2?: ItemTarget) => canEdit ? <>
@@ -110,7 +114,7 @@ export function PlanView({ plan, canEdit, canPublish, heat }: { plan: PlanVM; ca
     actions: actions("objectives", o.id, o.name,
       { table: "keyResults", parentName: o.name, values: { name: "", ownerId: o.ownerId ?? "", status: "not_started", baseline: "0", current: "0", target: "100", unitLabel: "" }, parent: { objectiveId: o.id } },
       { table: "initiatives", parentName: o.name, values: { name: "", ownerId: o.ownerId ?? "", status: "not_started", progress: "0" }, parent: { objectiveId: o.id } }) });
-    for (const k of plan.keyResults.filter((k) => k.objectiveId === o.id)) {
+    for (const k of f.krs === "1" ? plan.keyResults.filter((k) => k.objectiveId === o.id) : []) {
       nodes.push({ id: k.id, itemKey: `key_result:${k.id}`, parentId: o.id, depth: depth + 1, label: <>
         <TypeChip type="key_result" label={t("plan.type.key_result")} />
         <span className="text-ink">{k.name} <span className="text-mut">· {fmt(k, k.current)} / {fmt(k, k.target)}</span></span>
@@ -124,9 +128,14 @@ export function PlanView({ plan, canEdit, canPublish, heat }: { plan: PlanVM; ca
         <StatusPill status={tone} dot label={t(`iniStatus.${i.status}`)} />
         {i.overrideReason && <span className="rounded bg-soft px-1.5 py-0.5 text-[12px] text-t2" title={i.overrideReason}>{t("plan.override")}</span>}
       </>, cells: [owner(i.ownerId), pct(i.progress, tone)], actions: actions("initiatives", i.id, i.name) });
+      for (const x of f.tasks === "1" ? plan.tasks.filter((x) => x.initiativeId === i.id) : []) {
+        const tt = taskTone(x.status as TaskStatus);
+        nodes.push({ id: x.id, itemKey: `task:${x.id}`, parentId: i.id, depth: depth + 2, label: <><span className="rounded-md bg-soft px-2 py-0.5 text-[11.5px] font-extrabold uppercase tracking-[.1em] text-t2">{t("plan.type.task")}</span><span className="text-ink">{x.name}</span><StatusPill status={tt} dot label={t(`taskStatus.${x.status}`)} /></>, cells: [owner(x.ownerId), x.due ?? ""] });
+      }
     }
     for (const d of depts) objNode(d, o.id, depth + 1);
   };
+  if (ambition && !filtering) nodes.push({ id: "ambition", parentId: null, depth: 0, itemKey: undefined, label: <><TypeChip type="ambition" label={t("plan.type.ambition")} /><span className="truncate font-semibold text-ink">{ambition.text}</span></>, cells: [owner(ambition.ownerId), pct(ambition.progress, "on_track")] });
   for (const p of plan.pillars) {
     const st = P.pillar[p.id]!;
     const objs = plan.objectives.filter((o) => o.pillarId === p.id && visible.has(o.id) && (!o.unitId || (!o.supportsId && !o.runTheBusiness)) && !o.runTheBusiness);
@@ -142,6 +151,14 @@ export function PlanView({ plan, canEdit, canPublish, heat }: { plan: PlanVM; ca
     for (const o of rtb) objNode(o, "rtb", 1);
   }
 
+  // Map › "drag to add": a pillar, an objective under a pillar, an initiative under an objective, a task under an initiative.
+  const addOnMap = (kind: "pillar" | "objective" | "initiative" | "task", parentKey: string | null) => {
+    const pid = parentKey?.split(":")[1] ?? "";
+    if (kind === "pillar") return setEdit({ table: "pillars", values: { name: "", description: "", ownerId: "" } });
+    if (kind === "objective") return setEdit({ table: "objectives", parentName: plan.pillars.find((p) => p.id === pid)?.name, values: { name: "", ownerId: "", pillarId: pid, due: "" } });
+    if (kind === "initiative") { const o = plan.objectives.find((x) => x.id === pid); return setEdit({ table: "initiatives", parentName: o?.name, values: { name: "", ownerId: o?.ownerId ?? "", status: "not_started", progress: "0" }, parent: { objectiveId: pid } }); }
+    void run(async () => { const r = await saveTask(slug, null, { name: t("plan.map.newTask"), initiativeId: pid, ownerId: plan.initiatives.find((i) => i.id === pid)?.ownerId ?? null, workspaceId: null, sprintId: null, priority: null, due: null }); if (r.ok) router.refresh(); return r; });
+  };
   const objRows = plan.objectives.filter((o) => visible.has(o.id));
   // ---- Timeline rows: pillar → objective → initiatives (bars from start to due).
   const tlRows: TimelineRow[] = [];
@@ -170,16 +187,22 @@ export function PlanView({ plan, canEdit, canPublish, heat }: { plan: PlanVM; ca
             { key: "objective", label: t("heat.objective"), all: t("heat.allObjectives"), options: (heat?.objectives ?? []).map((o) => ({ value: o.id, label: o.name })) },
             { key: "pillar", label: t("plan.f.pillar"), all: t("heat.allPillars"), options: pillarOpts },
           ]} /> : <FilterBar filterSetId="plan" placeholder={t("plan.search")} q={q} onQ={setQ}
+          inline={[{ key: "owner", label: t("plan.f.owner"), all: t("ck.everyone"), options: peopleOpts }]}
           filters={[
             { key: "pillar", label: t("plan.f.pillar"), options: pillarOpts },
-            { key: "owner", label: t("plan.f.owner"), options: peopleOpts },
             { key: "status", label: t("plan.f.status"), options: STATUSES.map((s) => ({ value: s, label: t(`status.${s}`) })) },
           ]}
+          toggles={[{ key: "krs", label: t("plan.krsSwitch") }, { key: "tasks", label: t("plan.tasksSwitch") }]}
           values={f} onValues={setF} count={t("plan.items", { n: count })}
           action={canEdit ? <Button variant="primary" onClick={() => setEdit({ table: "objectives", values: { name: "", ownerId: "", pillarId: plan.pillars[0]?.id ?? "", due: "" } })}>{t("plan.newObjective")}</Button> : undefined} />}>
         {view === "heatmap" && heat && <HeatmapView vm={heat} rows={(hf.rows || "both") as HeatRows} objective={hf.objective ?? ""} pillar={hf.pillar ?? ""} q={hq} onUnit={openUnit}
           onOpen={(kind, id) => openItem(`${kind}:${id}`)} />}
-        {view === "outline" && <OutlineTree label={t("plan.box")} nodes={nodes} headers={[t("plan.col.item"), t("plan.col.owner"), t("plan.col.progress")]} />}
+        {view === "outline" && <OutlineTree label={t("plan.box")} nodes={nodes} headers={[t("plan.col.item"), t("plan.col.owner"), t("plan.col.progress")]}
+          branches={{ label: t("plan.branches"), expand: t("plan.expandAll"), collapse: t("plan.collapsePillars") }} />}
+        {view === "map" && <>
+          {canEdit && <DragToAdd onPillar={() => addOnMap("pillar", null)} />}
+          <PlanMap plan={plan} visible={visible} showKrs={f.krs === "1"} showTasks={f.tasks === "1"} canEdit={canEdit} onAdd={addOnMap} />
+        </>}
         {view === "list" && (
           <DataTable label={t("plan.box")} rows={objRows} rowKey={(o) => o.id} itemKey={(o) => `objective:${o.id}`}
             groupPill={(o) => <TypeChip type="pillar" label={o.runTheBusiness ? t("plan.rtb") : plan.pillars.find((p) => p.id === o.pillarId)?.name ?? "—"} />}
