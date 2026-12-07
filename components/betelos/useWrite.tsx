@@ -37,7 +37,9 @@ export function useWrite() {
   const { slug } = useApp();
   const run = async (action: Promise<Result> | (() => Promise<Result>)): Promise<Result> => {
     const r = await serial(typeof action === "function" ? action : () => action);
-    if (r.ok) toast({ text: r.message, undo: r.undo ? async () => { await serial(async () => { await undo(slug, r.undo!); return { ok: true, message: "" }; }); } : undefined });
+    // Views that load data on the client (the item drawer) listen for this to reload.
+    if (r.ok && typeof window !== "undefined") window.dispatchEvent(new Event("bt-write"));
+    if (r.ok) toast({ text: r.message, undo: r.undo ? async () => { await serial(async () => { await undo(slug, r.undo!); return { ok: true, message: "" }; }); window.dispatchEvent(new Event("bt-write")); } : undefined });
     return r;
   };
   return { run };

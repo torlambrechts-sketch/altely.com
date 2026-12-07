@@ -20,8 +20,7 @@ import { useWrite } from "../useWrite";
 import { PlanBadge } from "./PlanBadge";
 import { PlanItemModal, type ItemTarget } from "./PlanItemModal";
 import { HeatmapView, type HeatRows } from "../heat/HeatMap";
-import { TaskModal } from "../work/TaskModal";
-import { KpiModal } from "../execution/KpiModal";
+import { useItem } from "../drawer/useItem";
 import type { HeatmapVM } from "@/lib/db/heatmap";
 import { DeletePillarModal } from "./DeletePillarModal";
 import { deletePlanItem, updatePlanItem } from "@/lib/db/strategyActions";
@@ -45,9 +44,7 @@ export function PlanView({ plan, canEdit, canPublish, heat }: { plan: PlanVM; ca
   const [edit, setEdit] = useState<ItemTarget | null>(null);
   const [del, setDel] = useState<{ table: PlanTable; id: string; name: string } | null>(null);
   const [hq, setHq] = useState("");
-  const [openItem, setOpenItem] = useState<{ kind: "task" | "kpi"; id: string } | null>(null);
-  const openTask = heat && openItem?.kind === "task" ? heat.initiatives.flatMap((i) => i.tasks.map((x) => ({ ...x, context: i.name }))).find((x) => x.id === openItem.id) : undefined;
-  const openKpi = heat && openItem?.kind === "kpi" ? heat.kpis.find((k) => k.id === openItem.id) : undefined;
+  const { open: openItem } = useItem();
   const [hf, setHf] = useState<FilterValues>({ rows: "both" });
   const openUnit = (id: string) => { const q2 = new URLSearchParams(params); q2.set("unit", id); router.replace(`${path}?${q2}`); };
 
@@ -99,7 +96,7 @@ export function PlanView({ plan, canEdit, canPublish, heat }: { plan: PlanVM; ca
   const objNode = (o: PlanObjective, parentId: string, depth: number) => {
     const depts = plan.objectives.filter((d) => d.supportsId === o.id && visible.has(d.id));
     const st = P.obj[o.id]!;
-    nodes.push({ id: o.id, parentId, depth, label: <>
+    nodes.push({ id: o.id, itemKey: `objective:${o.id}`, parentId, depth, label: <>
       <TypeChip type="objective" label={t("plan.type.objective")} />
       <span className="font-semibold text-ink">{o.name}</span>
       {o.unitId && <span className="text-[13px] text-mut">· {plan.units[o.unitId]}</span>}
@@ -111,14 +108,14 @@ export function PlanView({ plan, canEdit, canPublish, heat }: { plan: PlanVM; ca
       { table: "keyResults", parentName: o.name, values: { name: "", ownerId: o.ownerId ?? "", status: "not_started", baseline: "0", current: "0", target: "100", unitLabel: "" }, parent: { objectiveId: o.id } },
       { table: "initiatives", parentName: o.name, values: { name: "", ownerId: o.ownerId ?? "", status: "not_started", progress: "0" }, parent: { objectiveId: o.id } }) });
     for (const k of plan.keyResults.filter((k) => k.objectiveId === o.id)) {
-      nodes.push({ id: k.id, parentId: o.id, depth: depth + 1, label: <>
+      nodes.push({ id: k.id, itemKey: `key_result:${k.id}`, parentId: o.id, depth: depth + 1, label: <>
         <TypeChip type="key_result" label={t("plan.type.key_result")} />
         <span className="text-ink">{k.name} <span className="text-mut">· {fmt(k, k.current)} / {fmt(k, k.target)}</span></span>
       </>, cells: [owner(k.ownerId), pct(P.kr[k.id] ?? 0, k.status)], actions: actions("keyResults", k.id, k.name) });
     }
     for (const i of plan.initiatives.filter((i) => i.objectiveId === o.id)) {
       const tone = P.ini[i.id]!;
-      nodes.push({ id: i.id, parentId: o.id, depth: depth + 1, label: <>
+      nodes.push({ id: i.id, itemKey: `initiative:${i.id}`, parentId: o.id, depth: depth + 1, label: <>
         <TypeChip type="initiative" label={t("plan.type.initiative")} />
         <span className="text-ink">{i.name}</span>
         <StatusPill status={tone} dot label={t(`iniStatus.${i.status}`)} />
@@ -131,7 +128,7 @@ export function PlanView({ plan, canEdit, canPublish, heat }: { plan: PlanVM; ca
     const st = P.pillar[p.id]!;
     const objs = plan.objectives.filter((o) => o.pillarId === p.id && visible.has(o.id) && (!o.unitId || (!o.supportsId && !o.runTheBusiness)) && !o.runTheBusiness);
     if (filtering && !objs.length) continue;
-    nodes.push({ id: p.id, parentId: null, depth: 0, label: <><TypeChip type="pillar" label={t("plan.type.pillar")} /><span className="font-semibold text-ink">{p.name}</span></>,
+    nodes.push({ id: p.id, itemKey: `pillar:${p.id}`, parentId: null, depth: 0, label: <><TypeChip type="pillar" label={t("plan.type.pillar")} /><span className="font-semibold text-ink">{p.name}</span></>,
       cells: [owner(p.ownerId), pct(st.progress, st.status)],
       actions: canPublish ? actions("pillars", p.id, p.name, { table: "objectives", parentName: p.name, values: { name: "", ownerId: "", pillarId: p.id, due: "" } }) : undefined });
     for (const o of objs) objNode(o, p.id, 1);
@@ -148,12 +145,12 @@ export function PlanView({ plan, canEdit, canPublish, heat }: { plan: PlanVM; ca
   for (const p of plan.pillars) {
     const objs = plan.objectives.filter((o) => o.pillarId === p.id && visible.has(o.id));
     if (!objs.length) continue;
-    tlRows.push({ id: p.id, depth: 0, group: true, label: <><TypeChip type="pillar" label={t("plan.type.pillar")} /><b className="truncate font-semibold">{p.name}</b></> });
+    tlRows.push({ id: p.id, itemKey: `pillar:${p.id}`, depth: 0, group: true, label: <><TypeChip type="pillar" label={t("plan.type.pillar")} /><b className="truncate font-semibold">{p.name}</b></> });
     for (const o of objs) {
-      tlRows.push({ id: o.id, depth: 1, label: <><TypeChip type="objective" label={t("plan.type.objective")} /><span className="truncate">{o.name}</span></>, due: o.due, status: P.obj[o.id]!.status });
+      tlRows.push({ id: o.id, itemKey: `objective:${o.id}`, depth: 1, label: <><TypeChip type="objective" label={t("plan.type.objective")} /><span className="truncate">{o.name}</span></>, due: o.due, status: P.obj[o.id]!.status });
       for (const i of plan.initiatives.filter((i) => i.objectiveId === o.id)) {
         const p2 = person(i.ownerId);
-        tlRows.push({ id: i.id, depth: 2, label: <><TypeChip type="initiative" label={t("plan.type.initiative")} /><span className="truncate">{i.name}</span></>, start: i.start, due: i.due, progress: i.progress, status: P.ini[i.id], note: `${i.progress} %${p2 ? ` · ${p2.name}` : ""}` });
+        tlRows.push({ id: i.id, itemKey: `initiative:${i.id}`, depth: 2, label: <><TypeChip type="initiative" label={t("plan.type.initiative")} /><span className="truncate">{i.name}</span></>, start: i.start, due: i.due, progress: i.progress, status: P.ini[i.id], note: `${i.progress} %${p2 ? ` · ${p2.name}` : ""}` });
       }
     }
   }
@@ -178,10 +175,10 @@ export function PlanView({ plan, canEdit, canPublish, heat }: { plan: PlanVM; ca
           values={f} onValues={setF} count={t("plan.items", { n: count })}
           action={canEdit ? <Button variant="primary" onClick={() => setEdit({ table: "objectives", values: { name: "", ownerId: "", pillarId: plan.pillars[0]?.id ?? "", due: "" } })}>{t("plan.newObjective")}</Button> : undefined} />}>
         {view === "heatmap" && heat && <HeatmapView vm={heat} rows={(hf.rows || "both") as HeatRows} objective={hf.objective ?? ""} pillar={hf.pillar ?? ""} q={hq} onUnit={openUnit}
-          onOpen={(kind, id) => { if (kind === "initiative") setEdit(target("initiatives", id)); else setOpenItem({ kind, id }); }} />}
+          onOpen={(kind, id) => openItem(`${kind}:${id}`)} />}
         {view === "outline" && <OutlineTree label={t("plan.box")} nodes={nodes} headers={[t("plan.col.item"), t("plan.col.owner"), t("plan.col.progress")]} />}
         {view === "list" && (
-          <DataTable label={t("plan.box")} rows={objRows} rowKey={(o) => o.id}
+          <DataTable label={t("plan.box")} rows={objRows} rowKey={(o) => o.id} itemKey={(o) => `objective:${o.id}`}
             groupPill={(o) => <TypeChip type="pillar" label={o.runTheBusiness ? t("plan.rtb") : plan.pillars.find((p) => p.id === o.pillarId)?.name ?? "—"} />}
             columns={[
               { key: "name", header: t("plan.col.objective"), sort: (o) => o.name, cell: (o) => <span className="font-semibold">{o.name}{o.unitId && <span className="font-normal text-mut"> · {plan.units[o.unitId]}</span>}</span> },
@@ -194,7 +191,7 @@ export function PlanView({ plan, canEdit, canPublish, heat }: { plan: PlanVM; ca
         )}
         {view === "timeline" && <Timeline label={t("plan.view.timeline")} rows={tlRows} />}
         {view === "columns" && (
-          <KanbanBoard label={t("plan.view.columns")} cards={objRows.filter((o) => o.pillarId)} cardKey={(o) => o.id} column={(o) => o.pillarId ?? ""}
+          <KanbanBoard label={t("plan.view.columns")} cards={objRows.filter((o) => o.pillarId)} cardKey={(o) => o.id} itemKey={(o) => `objective:${o.id}`} column={(o) => o.pillarId ?? ""}
             columns={plan.pillars.map((p) => ({ value: p.id, label: p.name }))}
             renderCard={(o) => (
               <div data-card={o.name} className="flex flex-col gap-1.5">
@@ -206,7 +203,7 @@ export function PlanView({ plan, canEdit, canPublish, heat }: { plan: PlanVM; ca
             )} />
         )}
         {view === "kanban" && (
-          <KanbanBoard label={t("plan.box")} cards={plan.keyResults.filter((k) => visible.has(k.objectiveId))} cardKey={(k) => k.id} column={(k) => k.status}
+          <KanbanBoard label={t("plan.box")} cards={plan.keyResults.filter((k) => visible.has(k.objectiveId))} cardKey={(k) => k.id} itemKey={(k) => `key_result:${k.id}`} column={(k) => k.status}
             columns={STATUSES.map((s) => ({ value: s, label: t(`status.${s}`), tone: { on_track: "on", at_risk: "risk", off_track: "off", completed: "done", not_started: "ns" }[s] }))}
             onMove={canEdit ? (k, to) => run(() => updatePlanItem(slug, "keyResults", k.id, { status: to })) : undefined}
             renderCard={(k) => (
@@ -219,8 +216,6 @@ export function PlanView({ plan, canEdit, canPublish, heat }: { plan: PlanVM; ca
             )} />
         )}
       </ContentBox>
-      {openTask && heat && <TaskModal task={openTask} people={heat.people} onClose={() => setOpenItem(null)} />}
-      {openKpi && heat && <KpiModal kpi={openKpi} people={heat.people} onClose={() => setOpenItem(null)} />}
       {edit && <PlanItemModal target={edit} onClose={() => setEdit(null)} people={peopleOpts} pillars={pillarOpts} />}
       {del?.table === "pillars" && (
         <DeletePillarModal pillar={del} onClose={() => setDel(null)} objectiveCount={plan.objectives.filter((o) => o.pillarId === del.id).length}

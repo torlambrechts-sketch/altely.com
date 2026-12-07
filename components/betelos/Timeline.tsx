@@ -1,14 +1,16 @@
 "use client";
 import { monthsBetween, datePct } from "@/lib/domain/map";
 import { useT } from "./Strings";
+import { useItemProps } from "./drawer/useItem";
 import type { Status } from "@/lib/domain/enums";
 
 const DOT: Record<Status, string> = { on_track: "on", at_risk: "risk", off_track: "off", completed: "done", not_started: "ns" };
-export type TimelineRow = { id: string; depth: number; label: React.ReactNode; start?: string | null; due?: string | null; progress?: number; status?: Status; note?: string; group?: boolean };
+export type TimelineRow = { id: string; depth: number; label: React.ReactNode; start?: string | null; due?: string | null; progress?: number; status?: Status; note?: string; group?: boolean; itemKey?: string };
 
 /** The one timeline: rows with a label and a bar from start to due, months across the top, today marked. */
 export function Timeline({ rows, label }: { rows: TimelineRow[]; label: string }) {
   const t = useT();
+  const item = useItemProps();
   const months = monthsBetween(rows.filter((r) => r.start || r.due).map((r) => ({ start: r.start ?? null, due: r.due ?? null })));
   const today = datePct(new Date(), months);
   return (
@@ -23,7 +25,7 @@ export function Timeline({ rows, label }: { rows: TimelineRow[]; label: string }
         const s = r.start ? datePct(r.start, months) : r.due ? Math.max(0, datePct(r.due, months) - 3) : null;
         const e = r.due ? datePct(r.due, months) : null;
         return (
-          <div role="row" key={r.id} data-row={r.id} className={`grid grid-cols-[340px_1fr] border-b border-bd-2 ${r.group ? "bg-[var(--bg)]" : ""}`}>
+          <div role="row" key={r.id} data-row={r.id} {...item(r.itemKey)} className={`grid grid-cols-[340px_1fr] border-b border-bd-2 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-navy ${r.group ? "bg-[var(--bg)]" : ""}`}>
             <span role="cell" className="flex items-center gap-2 px-2.5 py-2" style={{ paddingLeft: 10 + r.depth * 18 }}>{r.label}</span>
             <span role="cell" className="relative">
               {months.map((m, i) => <i key={i} className="absolute top-0 h-full border-l border-bd-2" style={{ left: `${(i / months.length) * 100}%` }} />)}

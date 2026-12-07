@@ -1,0 +1,121 @@
+import "server-only";
+import { and, desc, eq, inArray } from "drizzle-orm";
+import { db } from "@/db/client";
+import { tasks, kpis, events, workspaces } from "@/db/schema";
+import { getPlan } from "./strategy";
+import { getPeople } from "./queries";
+import { initiativeTone, kpiStatus, krProgress, taskTone } from "@/lib/domain/progress";
+import { pace } from "@/lib/domain/pace";
+import { asOfDate } from "@/lib/domain/heatmap";
+import type { Status } from "@/lib/domain/enums";
+import type { Ctx } from "./context";
+
+/** Item types the drawer opens. Keys are `${type}:${id}`. */
+export const ITEM_TYPES = ["pillar", "objective", "key_result", "initiative", "task", "kpi"] as const;
+export type ItemType = (typeof ITEM_TYPES)[number];
+
+export type DrawerRow = { key: string; name: string; sub: string; ownerId: string | null; progress: number | null; status: Status; statusLabel: string; extra: string };
+/** A detail line: label and value are ui_strings keys or plain values (`labelKey` is always a key). */
+export type DrawerDetail = { labelKey: string; value: string; link?: string; personId?: string };
+
+/** Everything the item drawer shows for one item (prototype renderDrawer, dDetails, dChildren, dLevelList, selPanel, dActivity). */
+export async function itemDetail(ctx: Ctx, key: string) {
+  const [type, id] = key.split(":") as [ItemType, string];
+  if (!ITEM_TYPES.includes(type) || !id) return null;
+  const today = asOfDate(ctx.org.settings);
+  const [plan, ppl] = await Promise.all([getPlan(ctx), getPeople(ctx.org.id)]);
+  const people = Object.fromEntries(ppl.map((p) => [p.id, { name: p.name, initials: p.initials, color: p.color, title: p.title }]));
+  const ts = await db.select().from(tasks).where(eq(tasks.orgId, ctx.org.id));
+  const kpiRows = await db.select().from(kpis).where(eq(kpis.orgId, ctx.org.id));
+  const { objectives: objs, keyResults: krs, initiatives: inis, pillars } = plan;
+
+  // Row builders, one per level.
+  const objRow = (o: (typeof objs)[number]): DrawerRow => { const r = plan.roll.obj.get(o.id)!; return { key: `objective:${o.id}`, name: o.name, sub: pillars.find((p) => p.id === o.pillarId)?.name ?? "", ownerId: o.ownerId, progress: r.progress, status: r.status, statusLabel: `status.${r.status}`, extra: o.due ?? "" }; };
+  const krRow = (k: (typeof krs)[number]): DrawerRow => ({ key: `key_result:${k.id}`, name: k.name, sub: objs.find((o) => o.id === k.objectiveId)?.name ?? "", ownerId: k.ownerId, progress: plan.roll.kr.get(k.id) ?? krProgress(k), status: k.status, statusLabel: `status.${k.status}`, extra: `${k.current} / ${k.target}${k.unitLabel ? ` ${k.unitLabel}` : ""}` });
+  const iniRow = (i: (typeof inis)[number]): DrawerRow => ({ key: `initiative:${i.id}`, name: i.name, sub: objs.find((o) => o.id === i.objectiveId)?.name ?? "", ownerId: i.ownerId, progress: i.progress, status: initiativeTone(i.status), statusLabel: `iniStatus.${i.status}`, extra: i.due ?? "" });
+  const taskRow = (x: (typeof ts)[number]): DrawerRow => ({ key: `task:${x.id}`, name: x.name, sub: inis.find((i) => i.id === x.initiativeId)?.name ?? "", ownerId: x.ownerId, progress: null, status: taskTone(x.status), statusLabel: `taskStatus.${x.status}`, extra: x.due ?? "" });
+
+  let name = "", sub = "", status: Status = "not_started", statusLabel = "", progress: number | null = null;
+  const trail: { key: string; name: string }[] = [];
+  const details: DrawerDetail[] = [];
+  const levels: { level: "objective" | "key_result" | "initiative" | "task"; rows: DrawerRow[] }[] = [];
+  let edit: { table: "pillars" | "objectives" | "keyResults" | "initiatives"; id: string; values: Record<string, string> } | null = null;
+  const v = (x: unknown) => (x === null || x === undefined ? "" : String(x));
+  let task: { id: string; status: (typeof ts)[number]["status"]; name: string; ownerId: string | null; due: string | null; context: string } | null = null;
+  const owner = (pid: string | null): DrawerDetail => ({ labelKey: "plan.col.owner", value: pid ? `${people[pid]?.name ?? ""}${people[pid]?.title ? ` · ${people[pid]!.title}` : ""}` : "—", personId: pid ?? undefined });
+  const pillarOf = (o: (typeof objs)[number] | undefined) => pillars.find((p) => p.id === o?.pillarId);
+
+  if (type === "pillar") {
+    const p = pillars.find((x) => x.id === id); if (!p) return null;
+    const r = plan.roll.pillar.get(p.id)!;
+    const os = objs.filter((o) => o.pillarId === p.id);
+    const oIds = new Set(os.map((o) => o.id));
+    name = p.name; sub = p.description; status = r.status; statusLabel = `status.${r.status}`; progress = r.progress;
+    details.push(owner(p.ownerId));
+    levels.push({ level: "objective", rows: os.map(objRow) }, { level: "key_result", rows: krs.filter((k) => oIds.has(k.objectiveId)).map(krRow) }, { level: "initiative", rows: inis.filter((i) => oIds.has(i.objectiveId)).map(iniRow) });
+    edit = { table: "pillars", id, values: { name: p.name, description: p.description, ownerId: v(p.ownerId) } };
+  } else if (type === "objective") {
+    const o = objs.find((x) => x.id === id); if (!o) return null;
+    const r = plan.roll.obj.get(o.id)!;
+    const pl = pillarOf(o);
+    if (pl) trail.push({ key: `pillar:${pl.id}`, name: pl.name });
+    name = o.name; sub = pl?.name ?? ""; status = r.status; statusLabel = `status.${r.status}`; progress = r.progress;
+    details.push(owner(o.ownerId), { labelKey: "plan.f.pillar", value: pl?.name ?? "—", link: pl ? `pillar:${pl.id}` : undefined }, { labelKey: "plan.f.due", value: o.due ?? "—" });
+    const sup = objs.find((x) => x.id === o.supportsId); if (sup) details.push({ labelKey: "drawer.supports", value: sup.name, link: `objective:${sup.id}` });
+    const iIds = new Set(inis.filter((i) => i.objectiveId === id).map((i) => i.id));
+    levels.push({ level: "key_result", rows: krs.filter((k) => k.objectiveId === id).map(krRow) }, { level: "initiative", rows: inis.filter((i) => i.objectiveId === id).map(iniRow) }, { level: "task", rows: ts.filter((x) => x.initiativeId && iIds.has(x.initiativeId)).map(taskRow) });
+    edit = { table: "objectives", id, values: { name: o.name, ownerId: v(o.ownerId), pillarId: v(o.pillarId), due: v(o.due) } };
+  } else if (type === "key_result") {
+    const k = krs.find((x) => x.id === id); if (!k) return null;
+    const o = objs.find((x) => x.id === k.objectiveId); const pl = pillarOf(o);
+    if (pl) trail.push({ key: `pillar:${pl.id}`, name: pl.name });
+    if (o) trail.push({ key: `objective:${o.id}`, name: o.name });
+    name = k.name; sub = `${k.current} / ${k.target}${k.unitLabel ? ` ${k.unitLabel}` : ""}`; status = k.status; statusLabel = `status.${k.status}`; progress = plan.roll.kr.get(k.id) ?? krProgress(k);
+    details.push(owner(k.ownerId), { labelKey: "drawer.baseline", value: String(k.baseline) }, { labelKey: "drawer.current", value: String(k.current) }, { labelKey: "plan.col.target", value: `${k.target}${k.unitLabel ? ` ${k.unitLabel}` : ""}` });
+    const its = inis.filter((i) => i.keyResultId === id || (!i.keyResultId && i.objectiveId === k.objectiveId));
+    const iIds = new Set(its.map((i) => i.id));
+    levels.push({ level: "initiative", rows: its.map(iniRow) }, { level: "task", rows: ts.filter((x) => x.initiativeId && iIds.has(x.initiativeId)).map(taskRow) });
+    edit = { table: "keyResults", id, values: { name: k.name, ownerId: v(k.ownerId), baseline: v(k.baseline), current: v(k.current), target: v(k.target), unitLabel: k.unitLabel, status: k.status } };
+  } else if (type === "initiative") {
+    const i = inis.find((x) => x.id === id); if (!i) return null;
+    const o = objs.find((x) => x.id === i.objectiveId); const pl = pillarOf(o);
+    if (pl) trail.push({ key: `pillar:${pl.id}`, name: pl.name });
+    if (o) trail.push({ key: `objective:${o.id}`, name: o.name });
+    name = i.name; sub = o?.name ?? ""; status = initiativeTone(i.status); statusLabel = `iniStatus.${i.status}`; progress = i.progress;
+    const kr = krs.find((k) => k.id === i.keyResultId);
+    details.push(owner(i.ownerId), { labelKey: "plan.col.objective", value: o?.name ?? "—", link: o ? `objective:${o.id}` : undefined });
+    if (kr) details.push({ labelKey: "ini.keyResult", value: kr.name, link: `key_result:${kr.id}` });
+    details.push({ labelKey: "ws.dates", value: `${i.start ?? "—"} – ${i.due ?? "—"}` });
+    const ws = await db.select({ id: workspaces.id, name: workspaces.name }).from(workspaces).where(and(eq(workspaces.orgId, ctx.org.id), eq(workspaces.initiativeId, id)));
+    if (ws[0]) details.push({ labelKey: "work.workspace", value: ws[0].name });
+    levels.push({ level: "task", rows: ts.filter((x) => x.initiativeId === id).map(taskRow) });
+    edit = { table: "initiatives", id, values: { name: i.name, ownerId: v(i.ownerId), status: i.status, progress: v(i.progress), start: v(i.start), due: v(i.due), overrideReason: v(i.overrideReason) } };
+  } else if (type === "task") {
+    const x = ts.find((y) => y.id === id); if (!x) return null;
+    const i = inis.find((y) => y.id === x.initiativeId); const o = objs.find((y) => y.id === i?.objectiveId);
+    if (o) trail.push({ key: `objective:${o.id}`, name: o.name });
+    if (i) trail.push({ key: `initiative:${i.id}`, name: i.name });
+    name = x.name; sub = i?.name ?? ""; status = taskTone(x.status); statusLabel = `taskStatus.${x.status}`;
+    details.push(owner(x.ownerId), { labelKey: "plan.f.due", value: x.due ?? "—" });
+    if (i) details.push({ labelKey: "entity.initiative", value: i.name, link: `initiative:${i.id}` });
+    task = { id: x.id, status: x.status, name: x.name, ownerId: x.ownerId, due: x.due, context: i?.name ?? "" };
+  } else {
+    const k = kpiRows.find((y) => y.id === id); if (!k) return null;
+    const o = objs.find((y) => y.id === k.objectiveId);
+    if (o) trail.push({ key: `objective:${o.id}`, name: o.name });
+    const st = kpiStatus(k);
+    name = k.name; sub = `${k.value} / ${k.target}${k.unitLabel ? ` ${k.unitLabel}` : ""}`; status = st; statusLabel = `status.${st}`;
+    details.push(owner(k.ownerId), { labelKey: "drawer.current", value: `${k.value}${k.unitLabel ? ` ${k.unitLabel}` : ""}` }, { labelKey: "plan.col.target", value: `${k.target}${k.unitLabel ? ` ${k.unitLabel}` : ""}` }, { labelKey: "kpi.frequency", value: k.frequency || "—" });
+    if (o) details.push({ labelKey: "kpi.drives", value: o.name, link: `objective:${o.id}` });
+  }
+
+  const evs = await db.select().from(events).where(and(eq(events.orgId, ctx.org.id), inArray(events.entityId, [id]))).orderBy(desc(events.createdAt)).limit(8);
+  return {
+    key, type, id, name, sub, status, statusLabel, progress, trail, details, levels, edit, task,
+    pace: progress != null && type !== "task" && type !== "kpi" ? pace(progress, today) : null,
+    activity: evs.map((e) => ({ id: e.id, at: e.createdAt.toISOString().slice(0, 10), actorId: e.actorId, kind: e.kind, field: e.field })),
+    people,
+    options: { people: ppl.map((p) => ({ value: p.id, label: p.name })), pillars: pillars.map((p) => ({ value: p.id, label: p.name })) },
+  };
+}
+export type ItemDetailVM = NonNullable<Awaited<ReturnType<typeof itemDetail>>>;

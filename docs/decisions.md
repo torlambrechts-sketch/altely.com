@@ -109,3 +109,11 @@ One line per decision made during the build. Newest first.
 - **TODAY stays data (Tor, 7 Dec):** dates come from the org's `settings.asOf` (demo: 2026-12-06) or the real date, never from code; tests read expected dates from the data. The fidelity spec's "1 Dec" is read as "the org's as-of date".
 - **Features the prototype shows that the product doesn't have yet** (e.g. "Ask Betelos") are shown as visual, inactive placeholders (Tor, 7 Dec).
 - **One PR for the parity work** (Tor, 7 Dec): shared pieces and pages are committed one by one on the branch and opened as a single PR at the end.
+
+## Shared piece 1 · Item drawer (docs/parity/README.md rule 2)
+- `ItemDrawerHost` is mounted once in the org layout; the open item is in the URL (`?open=type:id`), so reload and links keep it. Any list opens items with `useItem()` / `useItemProps()`; DataTable, OutlineTree, KanbanBoard and Timeline take an `itemKey` and highlight the selected row (light blue, navy left edge).
+- Types so far: pillar, objective, key result, initiative, task, KPI (`lib/db/itemDetail.ts`). Others (risks, meetings, people, …) are added with their pages.
+- Drawer content follows the prototype (renderDrawer): navy header with type, status, Map, Edit, double size and close; trail to parents; Overview tab plus one tab per child level; Details, first child level, Progress vs pace (`lib/domain/pace.ts`: progress against time used in the current quarter), Activity (events).
+- Edit opens the existing item editor (PlanItemModal); tasks change status and Mark done inside the drawer. "Add existing" and "+ New" are visual placeholders for now.
+- Pillars have no "We will / We will not" fields in the data model, so the drawer shows owner and description only.
+- Client-loaded views listen for a `bt-write` event that every successful write (and Undo) fires, so the drawer reloads after changes.

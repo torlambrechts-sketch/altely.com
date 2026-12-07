@@ -1,4 +1,5 @@
 "use client";
+import { taskTone } from "@/lib/domain/progress";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ContentBox } from "../ContentBox";
 import { SectionTabs } from "../SectionTabs";
@@ -18,7 +19,6 @@ export type DashData = {
   checkIns: { id: string; at: number; authorId: string | null; status: Status; target: string; note: string }[];
   people: People;
 };
-const TASK_TONE: Record<TaskStatus, Status> = { to_do: "not_started", in_progress: "on_track", in_review: "at_risk", blocked: "off_track", done: "completed" };
 
 /** Home dashboard tabs (prototype dashTabs). The tab lives in the URL (?dtab=); Overview and People reuse the shared Units and People lists. */
 export function DashboardTabs({ data, overview, peopleList }: { data: DashData; overview: React.ReactNode; peopleList: React.ReactNode }) {
@@ -48,7 +48,7 @@ export function DashboardTabs({ data, overview, peopleList }: { data: DashData; 
             { key: "n", header: t("work.task"), sort: (x) => x.name, cell: (x) => <b className="font-semibold">{x.name}</b> },
             { key: "o", header: t("plan.col.owner"), cell: (x) => who(x.ownerId) },
             { key: "d", header: t("plan.f.due"), sort: (x) => x.due ?? "", cell: (x) => x.due ?? "—" },
-            { key: "s", header: t("plan.col.status"), sort: (x) => x.status, cell: (x) => <StatusPill status={TASK_TONE[x.status]} label={t(`taskStatus.${x.status}`)} /> },
+            { key: "s", header: t("plan.col.status"), sort: (x) => x.status, cell: (x) => <StatusPill status={taskTone(x.status)} label={t(`taskStatus.${x.status}`)} /> },
           ]} />
         </ContentBox>
       )}

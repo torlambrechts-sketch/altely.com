@@ -2,12 +2,14 @@
 import { useState } from "react";
 import { Icon } from "./Icon";
 import { useT } from "./Strings";
+import { useItemProps } from "./drawer/useItem";
 
-export type OutlineNode = { id: string; parentId: string | null; depth: number; label: React.ReactNode; cells: React.ReactNode[]; actions?: React.ReactNode };
+export type OutlineNode = { id: string; parentId: string | null; depth: number; label: React.ReactNode; cells: React.ReactNode[]; actions?: React.ReactNode; itemKey?: string };
 
 /** Foldable tree table (Plan outline). Nodes come in display order with their depth. */
 export function OutlineTree({ nodes, headers, label }: { nodes: OutlineNode[]; headers: string[]; label: string }) {
   const t = useT();
+  const item = useItemProps();
   const [folded, setFolded] = useState<Set<string>>(new Set());
   const hasKids = new Set(nodes.map((n) => n.parentId).filter(Boolean) as string[]);
   const hidden = new Set<string>();
@@ -20,7 +22,7 @@ export function OutlineTree({ nodes, headers, label }: { nodes: OutlineNode[]; h
       </thead>
       <tbody>
         {nodes.filter((n) => !hidden.has(n.id)).map((n) => (
-          <tr key={n.id} data-node={n.id} className="group border-b border-bd-2 hover:bg-[var(--bg)]">
+          <tr key={n.id} data-node={n.id} {...item(n.itemKey)} className="group border-b border-bd-2 outline-none hover:bg-[var(--bg)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-navy">
             <td className="px-2.5 py-2.5" style={{ paddingLeft: 10 + n.depth * 26 }}>
               <span className="flex items-center gap-2">
                 {hasKids.has(n.id)
