@@ -85,7 +85,7 @@ export async function deleteTemplate(slug: string, id: string): Promise<Result> 
   return done(ctx, "plan.toast.deleted", { name: t.name }, await writeWithEvents.remove(ctx, "templates", id, [], { section: "templates" }));
 }
 
-const TaskInput = z.object({ name: z.string().trim().min(1), ownerId: z.string().nullable(), initiativeId: z.string().nullable().optional(), workspaceId: z.string().nullable(), sprintId: z.string().nullable(), status: z.enum(TASK_STATUSES).default("to_do"), priority: z.enum(PRIORITIES).nullable(), due: z.string().nullable() });
+const TaskInput = z.object({ name: z.string().trim().min(1), ownerId: z.string().nullable(), initiativeId: z.string().nullable().optional(), workspaceId: z.string().nullable(), sprintId: z.string().nullable(), status: z.enum(TASK_STATUSES).default("to_do"), priority: z.enum(PRIORITIES).nullable(), due: z.string().nullable(), estimate: z.number().min(0).nullable().optional(), focusOn: z.string().nullable().optional() });
 export async function saveTask(slug: string, id: string | null, input: Partial<z.input<typeof TaskInput>>): Promise<Result> {
   const ctx = await getCtx(slug);
   const v = (id ? TaskInput.partial() : TaskInput).safeParse(input);

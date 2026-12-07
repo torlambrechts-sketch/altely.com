@@ -207,7 +207,7 @@ async function seedStrategy(orgId: string, person: Record<string, string>, unit:
   for (const x of strategy.sprints) sp[x.key] = (await db.insert(sprints).values({ orgId, name: x.name, unitId: x.team ? unitByName[x.team] ?? null : null, workspaceId: x.workspace ? ws[x.workspace] ?? null : null, status: st(x.status) as never, start: x.start, end: x.end, goal: x.goal }).returning())[0]!.id;
   const taskIds: Record<string, string> = {};
   for (const x of strategy.tasks) {
-    taskIds[x.key] = (await db.insert(tasks).values({ orgId, name: x.name, ownerId: P(x.owner), initiativeId: x.initiative ? iniIds[x.initiative] ?? null : null, workspaceId: x.workspace ? ws[x.workspace] ?? null : null, sprintId: x.sprint ? sp[x.sprint] ?? null : null, status: st(x.status) as never, priority: x.priority ? (x.priority.toLowerCase() as never) : null, estimate: x.estimate ?? null, due: x.due ?? null }).returning())[0]!.id;
+    taskIds[x.key] = (await db.insert(tasks).values({ orgId, name: x.name, ownerId: P(x.owner), initiativeId: x.initiative ? iniIds[x.initiative] ?? null : null, workspaceId: x.workspace ? ws[x.workspace] ?? null : null, sprintId: x.sprint ? sp[x.sprint] ?? null : null, status: st(x.status) as never, priority: x.priority ? (x.priority.toLowerCase() as never) : null, estimate: x.estimate ?? null, due: x.due ?? null, focusOn: (x as { focus?: boolean }).focus ? DEMO_ORG.settings.asOf : null }).returning())[0]!.id;
   }
   const peopleByName = Object.fromEntries(DEMO_PEOPLE.map(([k, n]) => [n, person[k]!]));
   const roots: Record<string, string> = {};

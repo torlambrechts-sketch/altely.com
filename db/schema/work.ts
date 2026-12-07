@@ -107,6 +107,8 @@ export const tasks = sqliteTable("tasks", {
   due: text("due"),
   /** Day the owner plans to do it (My week). */
   plannedOn: text("planned_on"),
+  /** Day the owner starred it as today's focus (My work); it is in today's focus while this is today. */
+  focusOn: text("focus_on"),
 }, (t) => [index("tasks_owner").on(t.ownerId)]);
 
 /** Decisions (Health › Decisions): proposed, then approved or rejected, with votes. */

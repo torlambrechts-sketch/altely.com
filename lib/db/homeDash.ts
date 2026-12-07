@@ -1,5 +1,6 @@
 import "server-only";
-import { desc, eq } from "drizzle-orm";
+import { sprintDay, sprintPoints, wsCode } from "@/lib/domain/myWork";
+import { asc, desc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { checkIns, kpis, tasks, decisions, actions, meetings, meetingTemplates, dependencies, events, allocations, sprints, workspaces } from "@/db/schema";
 import { getPlan } from "./strategy";
@@ -124,6 +125,8 @@ export async function homeBadges(ctx: Ctx) {
     myGoals: gs.filter((g) => g.p === ctx.me.id).length,
     checkinsDue: ks.filter((k) => !cks.some((c) => c.t === "key_result" && c.id === k.id && c.at >= weekAgo)).length,
     myWork: ts.filter((x) => x.o === ctx.me.id && x.s !== "done").length,
+    activeSprints: (await db.select({ s: sprints.status }).from(sprints).where(eq(sprints.orgId, ctx.org.id))).filter((x) => x.s === "active").length,
+    workspaces: (await db.select({ id: workspaces.id }).from(workspaces).where(eq(workspaces.orgId, ctx.org.id))).length,
   };
 }
 
@@ -196,12 +199,19 @@ export type UnitDashboardVM = Awaited<ReturnType<typeof unitDashboardVM>>;
 /** Sidebar widgets named by nav rows of kind list/card: the pillars with progress, and the next ritual (prototype planPanel). */
 export async function sidebarWidgets(ctx: Ctx) {
   const today = asOfDate(ctx.org.settings);
-  const [plan, ms, deps] = await Promise.all([getPlan(ctx), db.select().from(meetings).where(eq(meetings.orgId, ctx.org.id)), db.select({ kind: dependencies.kind }).from(dependencies).where(eq(dependencies.orgId, ctx.org.id))]);
+  const [plan, ms, deps, sps, wss, ts] = await Promise.all([getPlan(ctx), db.select().from(meetings).where(eq(meetings.orgId, ctx.org.id)), db.select({ kind: dependencies.kind }).from(dependencies).where(eq(dependencies.orgId, ctx.org.id)),
+    db.select().from(sprints).where(eq(sprints.orgId, ctx.org.id)).orderBy(asc(sprints.start)), db.select().from(workspaces).where(eq(workspaces.orgId, ctx.org.id)).orderBy(asc(workspaces.rank)),
+    db.select({ sprintId: tasks.sprintId, ownerId: tasks.ownerId, status: tasks.status, estimate: tasks.estimate }).from(tasks).where(eq(tasks.orgId, ctx.org.id))]);
+  const active = sps.filter((s) => s.status === "active");
   const next = ms.filter((m) => m.status === "planned" && m.date >= today && !!m.time).sort((a, b) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))[0];
   return {
     pillars: [...plan.pillars].sort((a, b) => a.sort - b.sort).map((p) => ({ id: p.id, name: p.name, progress: plan.roll.pillar.get(p.id)?.progress ?? 0, status: plan.roll.pillar.get(p.id)?.status ?? "not_started" })),
     nextRitual: next ? { id: next.id, name: next.name, date: next.date } : null,
     links: { n: deps.length, blockers: deps.filter((x) => x.kind === "blocks").length },
+    activeSprints: active.map((s) => ({ id: s.id, name: s.name, day: sprintDay(s.start, s.end, today), pct: sprintPoints(ts.filter((t) => t.sprintId === s.id)).pct })),
+    workspaces: wss.map((w) => ({ id: w.id, name: w.name, code: wsCode(w.name), status: w.status })),
+    /** Active sprints I work in where my stand-up is due (stand-ups are not built yet: every active sprint of mine). */
+    standup: active.filter((s) => ts.some((t) => t.sprintId === s.id && t.ownerId === ctx.me.id)).map((s) => ({ id: s.id, name: s.name })),
   };
 }
 export type SidebarWidgets = Awaited<ReturnType<typeof sidebarWidgets>>;

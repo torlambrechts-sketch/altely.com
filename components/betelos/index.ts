@@ -41,7 +41,7 @@ export { CheckInsView, CheckInsOverview } from "./execution/CheckInsView";
 export { HealthView, HealthOverview } from "./execution/HealthView";
 export { InboxView, InboxOverview } from "./home/InboxView";
 export { GoalsView } from "./home/GoalsView";
-export { MyWorkView } from "./home/MyWorkView";
+export { MyWorkView, MyWorkOverview } from "./work/MyWork";
 export { TemplatesView } from "./work/TemplatesView";
 export { TasksView, WorkspacesView } from "./work/WorkView";
 export { ValuesPanel } from "./foundation/ValuesPanel";

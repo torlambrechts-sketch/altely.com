@@ -40,7 +40,7 @@ test.describe.serial("wave 4", () => {
 
   test("replying on a mention in My work opens the thread with the reply box focused", async ({ page }) => {
     await page.goto("/northwind/my-work");
-    await expect(page.getByTestId("context-ribbon")).toBeVisible();
+    await expect(page.getByTestId("mw-ribbon")).toBeVisible();
     await shot(page, "my-work");
     await noSeriousA11y(page);
     await page.locator("li[data-mention]").first().getByRole("button", { name: /Reply/ }).click();

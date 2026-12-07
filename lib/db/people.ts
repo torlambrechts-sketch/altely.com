@@ -3,10 +3,10 @@ import { and, asc, desc, eq, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import { goals, comments, shoutouts, templates, workspaces, sprints, tasks, keyResults, objectives, foundations, foundationItems, members } from "@/db/schema";
 import { getPeople, getUnits } from "./queries";
-import { executionVM } from "./execution";
 import { goalProgress } from "@/lib/domain/fiveAnswers";
 import { goalHealth, smartChecks, managerOf } from "@/lib/domain/goals";
 import { asOfDate } from "@/lib/domain/heatmap";
+import { sprintDay, sprintPoints } from "@/lib/domain/myWork";
 import { descendantIds } from "@/lib/domain/units";
 import type { Ctx } from "./context";
 
@@ -57,25 +57,42 @@ export async function goalsVM(ctx: Ctx) {
 export type GoalsVM = Awaited<ReturnType<typeof goalsVM>>;
 
 /** My work: context ribbon numbers and the threads that mention me. */
-export async function myWorkVM(ctx: Ctx) {
-  const [cs, ts, exec, units] = await Promise.all([
+/**
+ * Work › My work (prototype vMyWork): the person's tasks with their sprint and workspace, active sprints they work in
+ * (day and points), their workspaces, and the mentions of the signed-in person. `asId` = "Viewing as" (defaults to me).
+ */
+export async function myWorkVM(ctx: Ctx, asId?: string | null) {
+  const [cs, ts, sps, wss, ppl] = await Promise.all([
     db.select().from(comments).where(eq(comments.orgId, ctx.org.id)).orderBy(asc(comments.createdAt)),
     db.select().from(tasks).where(eq(tasks.orgId, ctx.org.id)),
-    executionVM(ctx, null), getUnits(ctx.org.id),
+    db.select().from(sprints).where(eq(sprints.orgId, ctx.org.id)).orderBy(asc(sprints.start)),
+    db.select().from(workspaces).where(eq(workspaces.orgId, ctx.org.id)).orderBy(asc(workspaces.rank)),
+    getPeople(ctx.org.id),
   ]);
-  const krName = Object.fromEntries(exec.plan.keyResults.map((k) => [k.id, k.name]));
+  const today = asOfDate(ctx.org.settings);
+  const me = asId && ppl.some((p) => p.id === asId) ? asId : ctx.me.id;
   const taskName = Object.fromEntries(ts.map((t) => [t.id, t.name]));
+  const krRows = await db.select({ id: keyResults.id, name: keyResults.name }).from(keyResults).where(eq(keyResults.orgId, ctx.org.id));
+  const krName = Object.fromEntries(krRows.map((k) => [k.id, k.name]));
   const thread = (root: string) => cs.filter((c) => c.id === root || c.parentId === root).map((c) => ({ id: c.id, authorId: c.authorId, body: c.body, at: c.createdAt.getTime() }));
   const mentions = cs.filter((c) => c.mentions.includes(ctx.me.id) && c.authorId !== ctx.me.id).reverse().map((c) => {
     const root = c.parentId ?? c.id;
     return { id: c.id, root, authorId: c.authorId, body: c.body, at: c.createdAt.getTime(), on: c.targetType === "key_result" ? krName[c.targetId] ?? "" : taskName[c.targetId] ?? "", onType: c.targetType, thread: thread(root) };
   });
-  const myUnits = units.filter((u) => u.leadId === ctx.me.id).map((u) => u.name);
+  const mine = ts.filter((t) => t.ownerId === me);
+  const active = sps.filter((s) => s.status === "active" && mine.some((t) => t.sprintId === s.id));
+  const myWs = wss.filter((w) => w.ownerId === me || mine.some((t) => t.workspaceId === w.id));
   return {
-    ribbon: { units: myUnits, krs: exec.krs.filter((k) => k.ownerId === ctx.me.id).length, due: exec.krs.filter((k) => k.ownerId === ctx.me.id && k.due).length, tasks: ts.filter((t) => t.ownerId === ctx.me.id && t.status !== "done").length, mentions: mentions.length },
-    mentions, people: await personMap(ctx),
+    today, me, people: await personMap(ctx), mentions,
+    tasks: mine.map((t) => ({ id: t.id, name: t.name, status: t.status, due: t.due, focusOn: t.focusOn, estimate: t.estimate, doneOn: t.status === "done" ? t.updatedAt.toISOString().slice(0, 10) : null,
+      sprintId: t.sprintId, workspaceId: t.workspaceId, initiativeId: t.initiativeId })),
+    sprints: active.map((s) => ({ id: s.id, name: s.name, day: sprintDay(s.start, s.end, today), points: sprintPoints(ts.filter((t) => t.sprintId === s.id)) })),
+    workspaces: myWs.map((w) => ({ id: w.id, name: w.name, status: w.status })),
+    /** Every sprint and workspace name, for the chips on tasks. */
+    names: { sprints: Object.fromEntries(sps.map((s) => [s.id, s.name])), workspaces: Object.fromEntries(wss.map((w) => [w.id, w.name])) },
   };
 }
+export type MyWorkVM = Awaited<ReturnType<typeof myWorkVM>>;
 
 export async function templatesVM(ctx: Ctx) {
   return db.select().from(templates).where(eq(templates.orgId, ctx.org.id)).orderBy(asc(templates.type), asc(templates.name));

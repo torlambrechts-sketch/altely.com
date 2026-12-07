@@ -2408,6 +2408,7 @@
   },
   {
    "key": "f1",
+   "focus": true,
    "name": "Board pack: Q4 strategy status",
    "owner": "TL",
    "initiative": null,
@@ -2420,6 +2421,7 @@
   },
   {
    "key": "f2",
+   "focus": true,
    "name": "2027 budget frame sign-off with CFO",
    "owner": "TL",
    "initiative": null,
