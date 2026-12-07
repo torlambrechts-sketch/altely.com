@@ -1,6 +1,9 @@
 "use client";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
+/** When an item was last opened: a click that opens another item must not also close the drawer. */
+export const lastOpen = { at: 0 };
+
 /** The open item lives in the URL (`?open=type:id`), so reload and links keep it. Selection = the open item. */
 export function useItem() {
   const params = useSearchParams();
@@ -9,7 +12,7 @@ export function useItem() {
   const selected = params.get("open");
   const go = (key: string | null) => {
     const q = new URLSearchParams(params);
-    if (key) q.set("open", key); else q.delete("open");
+    if (key) { q.set("open", key); lastOpen.at = performance.now(); } else q.delete("open");
     const s = q.toString();
     router.replace(`${path}${s ? `?${s}` : ""}`, { scroll: false });
   };

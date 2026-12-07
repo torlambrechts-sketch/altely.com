@@ -180,3 +180,4 @@ One line per decision made during the build. Newest first.
 - Every line in a Home overview is a button: items open in the drawer (key result, initiative, KPI, objective, pillar); decisions and actions go to their page.
 - Preference saves for hide/double run one after another and write only the changed key, so quick clicks cannot land out of order.
 - "Ask Betelos" is shown as an inactive placeholder button, bottom right (docs/hardcoded.md).
+- **Drawer:** a click outside the item drawer closes it (as Esc does), unless that click opened another item or landed in a dialog, menu, dropdown or toast.

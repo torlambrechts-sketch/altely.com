@@ -35,7 +35,11 @@ test.describe.serial("parity · Home › My dashboard", () => {
     const drawer = page.getByRole("complementary", { name: "Selected item" });
     await page.getByTestId("home-overview").locator("[data-answer=atRisk]").getByRole("button", { name: /German revenue/ }).click();
     await expect(drawer.getByRole("heading", { level: 2 })).toHaveText("German revenue");
-    await page.keyboard.press("Escape");
+    // Another line switches the item; a click outside closes the drawer.
+    await page.getByTestId("home-overview").locator("[data-answer=atRisk]").getByRole("button", { name: /Germany 90-day plan/ }).click();
+    await expect(drawer.getByRole("heading", { level: 2 })).toHaveText("Germany 90-day plan");
+    await page.getByRole("heading", { level: 1 }).click();
+    await expect(drawer).toBeHidden();
     const obj = page.locator('[data-item^="objective:"]').first();
     await obj.click();
     await expect(obj).toHaveAttribute("data-selected", "true");
