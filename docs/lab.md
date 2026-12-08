@@ -24,6 +24,10 @@ All of it switches on the client and is kept in the URL: `?view= &start= &unit= 
 
 **Compare** (Filter › Compare with) shows a box above the view. It puts two strategies side by side: the selected unit (or the company) and another unit. Between them are the company objectives both support, and the links between their objectives (`dependencies`).
 
+## Headings
+- The first column's Start-with heading looks like the other column headings (icon, bold title, count, a small ▾ and a second line) instead of a boxed button.
+- Outline: expand / collapse all is a small button in the Name header (OutlineTree `branchesInHeader`), not a Branches row above the table. Plan keeps its Branches menu (prototype).
+
 ## Drag and drop with Edit off
 - Dragging (task planner, Kanban, Timeline) changes data only with **Edit** on. With Edit off it used to do nothing (or open the item), which looked broken. Now, for people who may edit, cards and bars can always be picked up; a drop with Edit off moves nothing and shows "Moving items needs Edit" with a **Turn on Edit** button.
 

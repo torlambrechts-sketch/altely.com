@@ -288,6 +288,15 @@ test.describe("Lab › Planner", () => {
       await expect(page.getByRole("treegrid").or(page.getByRole("table")).first()).toContainText(first);
     }
     await expect(page.getByRole("columnheader", { name: "Unit" })).toBeVisible();
+    // Expand / collapse all sits in the Name header, not on a row of its own.
+    await choose(page, "start", "Pillar");
+    await expect(page.getByRole("button", { name: "Branches" })).toHaveCount(0);
+    const rows = page.locator("tbody tr");
+    const all = await rows.count();
+    await page.locator("[data-branches]").click();
+    await expect(rows).toHaveCount(4);
+    await page.locator("[data-branches]").click();
+    await expect(rows).toHaveCount(all);
     expect(await bar(page).evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     await shot(page, "outline-tasks");
   });

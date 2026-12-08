@@ -8,9 +8,11 @@ import { useItemProps } from "./drawer/useItem";
 export type OutlineNode = { id: string; parentId: string | null; depth: number; label: React.ReactNode; cells: React.ReactNode[]; actions?: React.ReactNode; itemKey?: string };
 
 /** Foldable tree table (Plan outline). Nodes come in display order with their depth. */
-export function OutlineTree({ nodes, headers, label, branches }: { nodes: OutlineNode[]; headers: string[]; label: string;
+export function OutlineTree({ nodes, headers, label, branches, branchesInHeader }: { nodes: OutlineNode[]; headers: string[]; label: string;
   /** "Branches" menu above the tree: expand all, or collapse to the top level (prototype expand / collapse). */
-  branches?: { label: string; expand: string; collapse: string } }) {
+  branches?: { label: string; expand: string; collapse: string };
+  /** Put the expand / collapse-all control in the Name header (over the row chevrons) instead of a row of its own. */
+  branchesInHeader?: boolean }) {
   const t = useT();
   const item = useItemProps();
   const [folded, setFolded] = useState<Set<string>>(new Set());
@@ -22,7 +24,7 @@ export function OutlineTree({ nodes, headers, label, branches }: { nodes: Outlin
   const menuItem = "block w-full rounded-btn px-3 py-2 text-left text-[14.5px] hover:bg-soft";
   return (
     <>
-    {branches && (
+    {branches && !branchesInHeader && (
       <div className="py-2">
         <Popover.Root>
           <Popover.Trigger className="flex h-9 items-center gap-1.5 rounded-btn border border-navy bg-white px-3 text-[14px] font-semibold text-navy hover:bg-sel">{branches.label}<Icon name="chevron-down" size={15} /></Popover.Trigger>
@@ -35,7 +37,16 @@ export function OutlineTree({ nodes, headers, label, branches }: { nodes: Outlin
     )}
     <table className="w-full border-collapse text-[14.5px]" aria-label={label}>
       <thead>
-        <tr>{headers.map((h, i) => <th key={i} className={`border-b border-bd px-2.5 py-3 text-left text-[13.5px] font-semibold text-mut ${i === 0 ? "pl-11" : ""}`}>{h}</th>)}</tr>
+        <tr>{headers.map((h, i) => i === 0 && branches && branchesInHeader ? (
+          <th key={i} className="border-b border-bd px-2.5 py-3 text-left text-[13.5px] font-semibold text-mut">
+            <span className="flex items-center gap-2">
+              {(() => { const open = folded.size === 0; return (
+                <button type="button" data-branches aria-label={open ? branches.collapse : branches.expand} title={open ? branches.collapse : branches.expand} onClick={() => setFolded(open ? new Set(top) : new Set())}
+                  className="grid h-6 w-6 shrink-0 place-items-center rounded text-navy hover:bg-sel"><Icon name={open ? "chevrons-up" : "chevrons-down"} size={16} /></button>); })()}
+              {h}
+            </span>
+          </th>
+        ) : <th key={i} className={`border-b border-bd px-2.5 py-3 text-left text-[13.5px] font-semibold text-mut ${i === 0 ? "pl-11" : ""}`}>{h}</th>)}</tr>
       </thead>
       <tbody>
         {nodes.filter((n) => !hidden.has(n.id)).map((n) => (
