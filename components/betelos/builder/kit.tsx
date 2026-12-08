@@ -65,6 +65,8 @@ export function NumCell({ value, onSave, label, disabled }: { value: number; onS
 
 /** Date cell (YYYY-MM-DD) edited in place; empty clears it. */
 export function DateCell({ value, onSave, label, disabled }: { value: string | null; onSave: (v: string | null) => void; label: string; disabled?: boolean }) {
+  // Read-only: the date as text (or a dash), never an empty date field's placeholder.
+  if (disabled) return <span title={label} className="px-0.5 text-[12.5px] text-t2">{value ? new Date(`${value}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "—"}</span>;
   return <input type="date" aria-label={label} disabled={disabled} value={value ?? ""} onChange={(e) => onSave(e.target.value || null)}
     className="w-[116px] rounded border border-transparent bg-transparent px-0.5 py-0.5 text-[12.5px] text-t2 outline-none hover:border-bd focus:border-navy" />;
 }

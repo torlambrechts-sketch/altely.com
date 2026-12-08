@@ -323,3 +323,7 @@ One line per decision made during the build. Newest first.
 
 ## Lab › Planner: task planner columns
 - Tor found tasks missing in the week / 90 / 180 day columns (done tasks were hidden) and asked for other scales with a dropdown. The Columns menu offers week · 90 · 180 days, weeks, 30 days, quarters and status; every scale shows every task (Overdue, Later, Not scheduled and Done columns).
+
+## Lab › Planner: simplified
+- Tor: "outline and list must be combined"; drop the top navy bar and the purpose boxes for now. List is folded into Outline (Unit column, Start with includes tasks); the overview and PurposeTiles are no longer used on the page (the PurposeTiles component stays in components/betelos).
+- All Lab filters are dropdown menus (FilterBar `menu`), and the task planner's Columns menu sits on the filter line before Unit instead of its own row.

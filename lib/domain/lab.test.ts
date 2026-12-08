@@ -16,6 +16,9 @@ const d: LabInput = {
 const opts = { start: "pillar" as const, unitId: "", krs: true, tasks: true, q: "" };
 
 describe("Lab planner tree", () => {
+  it("starting with tasks gives one flat list of the tasks in scope", () => {
+    expect(buildTree(d, { ...opts, start: "task" }).map((n) => `${n.depth}:${n.kind}:${n.id}`)).toEqual(["0:task:t1"]);
+  });
   it("with all units, shows every unit's objectives too, the company first", () => {
     const objs = (o: Partial<import("./lab").LabOptions>) => buildTree(d, { ...opts, ...o }).filter((n) => n.kind === "objective").map((n) => n.id);
     expect(objs({})).toEqual(["o1"]);

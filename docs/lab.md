@@ -24,6 +24,13 @@ All of it switches on the client and is kept in the URL: `?view= &start= &unit= 
 
 **Compare** (Filter › Compare with) shows a box above the view. It puts two strategies side by side: the selected unit (or the company) and another unit. Between them are the company objectives both support, and the links between their objectives (`dependencies`).
 
+## Simplified (Tor)
+- The navy overview bar and the purpose tiles (plan · align · execute · review) are gone for now.
+- **List is merged into Outline**: one tree table with a **Unit** column; **Start with** picks the starting point — pillars, departments, objectives, initiatives or **tasks** (one flat list of tasks). Kanban keeps its Level.
+- Every filter on the line is a dropdown menu like Start with (label, value, ▾; each choice described): Columns (task planner, before Unit), Start with (outside Columns), Unit, Level (Kanban), Compare, and the heat map's Rows, Columns and Department. No Filter menu any more. This is FilterBar's `menu` option, so other pages keep their plain selects.
+- Task planner: Done folds to a narrow strip with its count (click to open); column titles stay on one line; + Task sits at the bottom of each column.
+- Read-only date cells show the date as text (or —) instead of an empty date field.
+
 ## Task planner columns
 - Starting with initiatives, a **Columns:** menu (like the Start-with menu) chooses what the columns show: **Week · 90 · 180 days**, **Weeks** (this week, next week, the week after; Monday to Sunday), **30 days** (next 30, 31–60, 61–90), **Quarters** (this and next calendar quarter) or **Status** (to do, in progress, in review, blocked, done). Kept in the URL (`?scale=`).
 - Time scales add **Overdue** and **Later** (only when they hold something), **Not scheduled** and **Done**, so every task of the initiative has a column — before, done tasks were hidden and overdue ones sat in Next week.
