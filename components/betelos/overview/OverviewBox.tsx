@@ -43,6 +43,8 @@ export function OverviewControls({ boxKey, summary, more = true }: { boxKey: str
 }
 
 const Big = createContext(false);
+/** Is the overview box at double size? (For panels that show more when it is.) */
+export const useOverviewBig = () => useContext(Big);
 
 /** The one navy overview box (prototype ovBox), always directly under the page heading; hidden when collapsed. Build its content from OverviewStats, OverviewRow and OverviewMore. */
 export function OverviewBox({ boxKey, label, children }: { boxKey: string; label: string; children: React.ReactNode }) {

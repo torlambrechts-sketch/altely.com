@@ -24,6 +24,12 @@ All of it switches on the client and is kept in the URL: `?view= &start= &unit= 
 
 **Compare** (Filter › Compare with) shows a box above the view. It puts two strategies side by side: the selected unit (or the company) and another unit. Between them are the company objectives both support, and the links between their objectives (`dependencies`).
 
+## Needs you now (navy box)
+- The page's navy overview box (the same PageHeader box as Strategy › Plan, with hide/show and double size) is **Needs you now**: what is waiting on someone, grouped by the person who has to act, people with the most blocking items first.
+- Kinds and their one action: **Overdue** task → Move to next week; **Due today** → Open; **Check-in** (key result at risk or off track, no check-in for 14 days) → Check in (opens it); **Decision** (a "depends on" / "needs input" link with no or a past review date, with the owner of the strategy depended on) → Agree a date (review in a week); **No owner** → Assign….
+- Chips: Everyone, Mine, and my unit (or the department with most items). Normal size shows five people and three items each; double size shows everything. Summary in the heading: items · people · overdue.
+- Rules in `lib/domain/labNeeds.ts` (tested); the box in `components/betelos/lab/NeedsYou.tsx`.
+
 ## Headings
 - The first column's Start-with heading looks like the other column headings (icon, bold title, count, a small ▾ and a second line) instead of a boxed button.
 - Outline: expand / collapse all is a small button in the Name header (OutlineTree `branchesInHeader`), not a Branches row above the table. Plan keeps its Branches menu (prototype).
