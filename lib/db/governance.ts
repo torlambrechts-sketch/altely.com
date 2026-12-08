@@ -47,7 +47,7 @@ export async function packsVM(ctx: Ctx) {
   const [packs, bms, tpls, decs, { board: b }, ppl] = await Promise.all([
     db.select().from(boardPacks).where(eq(boardPacks.orgId, ctx.org.id)),
     boardMeetings(ctx), reportTemplatesVM(ctx),
-    db.select({ meetingId: decisions.meetingId }).from(decisions).where(eq(decisions.orgId, ctx.org.id)),
+    db.select({ meetingId: decisions.meetingId, id: decisions.id, title: decisions.title, status: decisions.status, proposedBy: decisions.proposedBy }).from(decisions).where(eq(decisions.orgId, ctx.org.id)),
     board(ctx), peopleMap(ctx),
   ]);
   const directors = b?.memberIds ?? [];
@@ -59,8 +59,12 @@ export async function packsVM(ctx: Ctx) {
     const rd = packReads(directors, p.preparedBy, p.reads);
     return { id: p.id, name: p.name, status: p.status, date: m?.date ?? null, template: tpls.find((t) => t.id === p.templateId)?.name ?? "", sections: p.sections.filter((s) => s.on).map((s) => s.key), read: rd.filter((r) => r.readAt).length, readers: rd.length, resolutions: decs.filter((d) => m && d.meetingId === m.id).length };
   }).sort((a, b) => (b.date ?? "").localeCompare(a.date ?? ""));
+  const now = today();
   return {
     packs: rows, templates: tpls, people: ppl,
+    /** Overview: decisions to vote and the next board meetings with the days until them. */
+    toVote: decs.filter((d) => d.status === "proposed").map((d) => ({ id: d.id, title: d.title, by: d.proposedBy })),
+    upcoming: bms.filter((m) => m.date >= now).slice(0, 3).map((m) => ({ id: m.id, name: m.name, date: m.date, days: Math.round((Date.parse(`${m.date}T00:00:00Z`) - Date.parse(`${now}T00:00:00Z`)) / 864e5) })),
     boardMeetings: bms.map((m) => ({ id: m.id, name: m.name, date: m.date })),
     next: next && {
       id: next.id, name: next.name, date: next.date, time: next.time, due: preReadDue(next.date), packId: nextPack?.id ?? null,

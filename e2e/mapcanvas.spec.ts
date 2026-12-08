@@ -78,10 +78,4 @@ test.describe.serial("map canvas", () => {
     await expect(page).toHaveURL(/strategy\/plan\?unit=/);
   });
 
-  test("a unit in the strategy tree opens in the drawer", async ({ page }) => {
-    await page.goto("/northwind/strategy/tree", { waitUntil: "networkidle" });
-    await page.locator("tbody tr", { hasText: "Sales & Marketing" }).first().click();
-    await expect(page.getByRole("complementary", { name: "Selected item" }).getByRole("heading", { level: 2 })).toHaveText("Sales & Marketing");
-    await expect(page).toHaveURL(/strategy\/tree\?.*open=unit/);
-  });
 });

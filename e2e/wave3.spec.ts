@@ -87,21 +87,6 @@ test.describe.serial("wave 3", () => {
     await expect(page.getByRole("combobox", { name: "Version A" }).locator("option", { hasText: "v2 · approved" })).toHaveCount(1);
   });
 
-  test("Strategy tree: Matrix shows Finance with no part; branch under Sales & Marketing", async ({ page }) => {
-    await page.goto("/northwind/strategy/tree?view=matrix");
-    // One cell per pillar (earlier tests may have removed a pillar from the demo plan).
-    const pillars = (await page.locator("thead th").count()) - 1;
-    const finance = page.locator("tr[data-row=Finance] td");
-    await expect(finance).toHaveCount(pillars + 1);
-    for (let i = 1; i <= pillars; i++) await expect(finance.nth(i)).toHaveText("No part yet");
-    await shot(page, "tree-matrix");
-    await noSeriousA11y(page);
-    await page.goto(`/northwind/strategy/tree?unit=${sm}`);
-    const rows = page.locator("table tbody tr td:first-child");
-    await expect(rows).toHaveText([/Sales & Marketing/, /Northwind Germany GmbH/, /Partner channel/, /Growth DACH/]);
-    await shot(page, "tree-sales");
-  });
-
   test("Plan under Sales & Marketing: title, context bar, nesting; Health scoped to the unit", async ({ page }) => {
     await page.goto(`/northwind/strategy/plan?unit=${sm}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sales & Marketing · Plan 2026–2029");

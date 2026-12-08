@@ -60,6 +60,19 @@ export function datePct(date: string | Date, months: Date[]): number {
   return Math.max(0, Math.min(100, ((t - a) / (b - a)) * 100));
 }
 
+/** Days covered by a share (percent) of the month scale. */
+export function pctDays(pct: number, months: Date[]): number {
+  const a = months[0]!.getTime(), last = months[months.length - 1]!;
+  const b = new Date(last.getFullYear(), last.getMonth() + 1, 1).getTime();
+  return Math.round(((pct / 100) * (b - a)) / 86400000);
+}
+/** An ISO date (YYYY-MM-DD) moved by a number of days. */
+export function shiftDate(iso: string, days: number): string {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
 /** UI text overrides for a framework pack's level names (written as org-level ui_strings). */
 export function frameworkTerms(levels: Record<string, [string, string]>): Record<string, string> {
   const L = (k: string, i: 0 | 1) => levels[k]?.[i] ?? "";

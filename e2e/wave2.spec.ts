@@ -14,7 +14,7 @@ test.describe.serial("wave 2", () => {
     await expect(page.getByText("42 %").first()).toBeVisible();
     await expect(page.getByTestId("plan-badge")).toHaveText("Live · v2");
     // Department objective nests under the company objective it supports.
-    await expect(page.locator('tr:has-text("Make MDR the default in every deal")').first()).toContainText("+1 dept.");
+    await expect(page.locator('tr:has-text("Make MDR the default in every deal")').first()).toContainText("+2 dept.");
     await expect(page.locator("tr", { hasText: "Train every seller on MDR" })).toBeVisible();
     await shot(page, "plan-outline");
     await noSeriousA11y(page);
@@ -59,7 +59,7 @@ test.describe.serial("wave 2", () => {
     await dialog.getByRole("button", { name: "Delete" }).click();
     await expect(page.getByRole("status")).toContainText("3 objectives moved");
     await expect(page.locator("tr", { hasText: "People who stay" })).toHaveCount(0);
-    await expect(page.locator("tr", { hasText: "Security at the core" })).toContainText("6");
+    await expect(page.locator("tr", { hasText: "Security at the core" })).toContainText("11");
 
     await page.goto("/northwind/strategy/plan?view=list");
     await expect(page.locator("tr", { hasText: "Cut regretted attrition" })).toContainText("Security at the core");

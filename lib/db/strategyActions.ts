@@ -14,7 +14,7 @@ import { calculatedInitiativeStatus, initiativeTone, krProgress, rollupStatus } 
 import { iniStatusFor } from "@/lib/domain/checkins";
 import { asOfDate } from "@/lib/domain/heatmap";
 import type { Status } from "@/lib/domain/enums";
-import { STATUSES, INITIATIVE_STATUSES, FOUNDATION_SECTIONS } from "@/lib/domain/enums";
+import { STATUSES, INITIATIVE_STATUSES, FOUNDATION_SECTIONS, PLAN_STAGES } from "@/lib/domain/enums";
 import type { Result } from "./actions";
 import { setFramework } from "./framework";
 
@@ -23,9 +23,9 @@ const text = z.string().trim();
 const id = z.string().nullable();
 const SCHEMAS = {
   pillars: z.object({ name: text.min(1), description: text, ownerId: id }).partial(),
-  objectives: z.object({ name: text.min(1), ownerId: id, pillarId: id, supportsId: id, runTheBusiness: z.boolean(), due: id }).partial(),
-  keyResults: z.object({ name: text.min(1), ownerId: id, baseline: num, current: num, target: num, unitLabel: text, status: z.enum(STATUSES), objectiveId: z.string() }).partial(),
-  initiatives: z.object({ name: text.min(1), ownerId: id, status: z.enum(INITIATIVE_STATUSES), progress: z.coerce.number().int().min(0).max(100), objectiveId: z.string(), start: id, due: id, overrideReason: z.string().trim().nullable() }).partial(),
+  objectives: z.object({ name: text.min(1), ownerId: id, pillarId: id, supportsId: id, runTheBusiness: z.boolean(), due: id, stage: z.enum(PLAN_STAGES).nullable() }).partial(),
+  keyResults: z.object({ name: text.min(1), ownerId: id, baseline: num, current: num, target: num, unitLabel: text, status: z.enum(STATUSES), objectiveId: z.string(), stage: z.enum(PLAN_STAGES).nullable() }).partial(),
+  initiatives: z.object({ name: text.min(1), ownerId: id, status: z.enum(INITIATIVE_STATUSES), progress: z.coerce.number().int().min(0).max(100), objectiveId: z.string(), start: id, due: id, overrideReason: z.string().trim().nullable(), keyResultId: id, stage: z.enum(PLAN_STAGES).nullable() }).partial(),
 } as const;
 export type PlanTable = keyof typeof SCHEMAS;
 

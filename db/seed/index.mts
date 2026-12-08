@@ -105,15 +105,15 @@ async function seedStrategy(orgId: string, person: Record<string, string>, unit:
   for (const [n, o] of strategy.objectives.entries()) {
     const [row] = await db.insert(objectives).values({
       orgId, name: o.name, ownerId: P(o.owner), pillarId: o.pillar ? pil[o.pillar]! : null, unitId: o.unit ? unit[o.unit]! : null,
-      supportsId: o.supports ? obj[o.supports]! : null, runTheBusiness: o.rtb, due: o.due ?? null, sort: n,
+      supportsId: o.supports ? obj[o.supports]! : null, runTheBusiness: o.rtb, due: o.due ?? null, stage: (o as { stage?: never }).stage ?? null, sort: n,
     }).returning();
     obj[o.key] = row!.id;
   }
   for (const [n, k] of strategy.keyResults.entries()) {
-    await db.insert(keyResults).values({ orgId, objectiveId: obj[k.objective]!, name: k.name, ownerId: P(k.owner), baseline: k.baseline, current: k.current, target: k.target, unitLabel: k.unitLabel, status: k.status as never, checkedIn: k.checkedIn, history: k.history, sort: n });
+    await db.insert(keyResults).values({ orgId, objectiveId: obj[k.objective]!, name: k.name, ownerId: P(k.owner), baseline: k.baseline, current: k.current, target: k.target, unitLabel: k.unitLabel, status: k.status as never, checkedIn: k.checkedIn, history: k.history, stage: (k as { stage?: never }).stage ?? null, sort: n });
   }
   for (const [n, i] of strategy.initiatives.entries()) {
-    await db.insert(initiatives).values({ orgId, objectiveId: obj[i.objective]!, name: i.name, ownerId: P(i.owner), status: i.status as never, progress: i.progress, start: i.start ?? null, due: i.due ?? null, sort: n });
+    await db.insert(initiatives).values({ orgId, objectiveId: obj[i.objective]!, name: i.name, ownerId: P(i.owner), status: i.status as never, progress: i.progress, start: i.start ?? null, due: i.due ?? null, stage: (i as { stage?: never }).stage ?? null, sort: n });
   }
   // Department foundations (inherit + extend). Finance has none yet.
   for (const d of strategy.deptFoundations) {

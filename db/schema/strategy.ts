@@ -1,7 +1,7 @@
 import { sqliteTable, text, integer, real, index, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 import { orgs, units, people } from "./app";
-import { STATUSES, INITIATIVE_STATUSES, FOUNDATION_STATUSES, FOUNDATION_SECTIONS, PLAN_VERSION_STATUSES, EVENT_KINDS } from "../../lib/domain/enums";
+import { STATUSES, INITIATIVE_STATUSES, FOUNDATION_STATUSES, FOUNDATION_SECTIONS, PLAN_VERSION_STATUSES, EVENT_KINDS, PLAN_STAGES } from "../../lib/domain/enums";
 
 const now = () => sql`(unixepoch('subsec') * 1000)`;
 const base = () => ({
@@ -70,6 +70,8 @@ export const objectives = sqliteTable("objectives", {
   supportsId: text("supports_id"),
   runTheBusiness: integer("run_the_business", { mode: "boolean" }).notNull().default(false),
   due: text("due"),
+  /** Planning board stage (idea · draft · review · approved); null = live. */
+  stage: text("stage", { enum: PLAN_STAGES }),
   sort: integer("sort").notNull().default(0),
 }, (t) => [index("obj_pillar").on(t.pillarId)]);
 
@@ -89,6 +91,8 @@ export const keyResults = sqliteTable("key_results", {
   /** Lead (a driver you can act on now) or lag (the outcome); a lag result can name the lead measure that drives it (key result or KPI id). */
   kind: text("kind", { enum: ["lead", "lag"] }),
   leadId: text("lead_id"),
+  /** Planning board stage (idea · draft · review · approved); null = live. */
+  stage: text("stage", { enum: PLAN_STAGES }),
 }, (t) => [index("kr_objective").on(t.objectiveId)]);
 
 /** Strategy pulse (Health › Priority recall): a short survey run, e.g. once a quarter. */
@@ -130,6 +134,8 @@ export const initiatives = sqliteTable("initiatives", {
   progress: integer("progress").notNull().default(0),
   start: text("start"),
   due: text("due"),
+  /** Planning board stage (idea · draft · review · approved); null = live. */
+  stage: text("stage", { enum: PLAN_STAGES }),
   sort: integer("sort").notNull().default(0),
 }, (t) => [index("ini_objective").on(t.objectiveId)]);
 
