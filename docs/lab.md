@@ -24,6 +24,13 @@ All of it switches on the client and is kept in the URL: `?view= &start= &unit= 
 
 **Compare** (Filter › Compare with) shows a box above the view. It puts two strategies side by side: the selected unit (or the company) and another unit. Between them are the company objectives both support, and the links between their objectives (`dependencies`).
 
+## Review fixes (Claude, PR #22)
+- Kanban: moving an initiative to a status other than its calculated one asks for a reason (the same override rule as Plan); before, the move failed silently.
+- A new objective lands in the unit picked in **Unit** (or the unit column), always with a pillar, so it is not filed as "run the business" and dropped from the view.
+- Outline has + Pillar / + Objective at the top, like Columns.
+- Columns shows the selected objective's links to other strategies underneath (PV1); the task planner shows **Who is doing it** per horizon (PV2).
+- Screenshots of every view at 1440 × 1000: `reference/mockups/lab/lab-planner-*.png`.
+
 ## Code
 - `lib/domain/lab.ts`: the tree for each "Start with", search, what can be added where, and the horizons. Tested in `lib/domain/lab.test.ts`.
 - `components/betelos/lab/LabPlanner.tsx`: the six views on the shared components:

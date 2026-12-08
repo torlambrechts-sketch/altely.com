@@ -10,21 +10,26 @@ import { OutlineTree, type OutlineNode } from "../OutlineTree";
 import { Timeline, type TimelineRow } from "../Timeline";
 import { MapCanvas, MapNode, MapEdges, useMapPref, type MapEdge } from "../map/MapCanvas";
 import { useApp, useT } from "../Strings";
+import { Modal } from "../Modal";
+import { Button } from "../Button";
+import { Field, TextInput } from "../Field";
 import { useWrite } from "../useWrite";
 import { useItem, fromControl } from "../drawer/useItem";
 import { cn } from "../cn";
-import { Editable, DateCell, OwnerPick, Pill, AddButton, DeleteX, TypeChip, useOps, fmtDay, type Kind } from "../builder/kit";
+import { Editable, DateCell, OwnerPick, Person, Pill, AddButton, DeleteX, TypeChip, useOps, fmtDay, type Kind } from "../builder/kit";
 import { addDeptObjective } from "@/lib/db/deptActions";
 import { layoutTree } from "@/lib/domain/mapLayout";
+import { calculatedInitiativeStatus } from "@/lib/domain/progress";
 import { INITIATIVE_STATUSES, STATUSES, TASK_STATUSES } from "@/lib/domain/enums";
 import { HORIZONS, LAB_STARTS, LAB_VIEWS, addable, buildTree, childrenOf, horizonDue, horizonOf, type Horizon, type LabKind, type LabNode, type LabStart, type LabView } from "@/lib/domain/lab";
 import type { PlannerData } from "@/lib/db/planner";
+import { LinksList } from "../planner/PlannerView";
 
 type P = PlannerData;
 const KIT_KIND = (k: LabKind): Kind => (k === "unit" ? "pillar" : k);
 
 /** Shared helpers for every Lab view: people, editing rights, writes, opening an item. */
-function useLab(d: P) {
+function useLab(d: P, unit = "") {
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
@@ -42,9 +47,12 @@ function useLab(d: P) {
     const name = t(`sb.new.${kind}`);
     if (kind === "pillar") return ops.add("pillar", { name });
     if (kind === "objective") {
-      const unitId = parent?.kind === "unit" ? parent.id : null;
-      if (unitId) return run(() => addDeptObjective(slug, unitId, { name, pillarId: null, supportsId: null, ownerId: null }));
-      return ops.add("objective", { name, pillarId: parent?.kind === "pillar" ? parent.id : d.pillars[0]?.id ?? null });
+      // A new objective lands where the view is looking: under the unit picked in "Unit" (or the unit column), in the pillar it was added under.
+      // It always gets a pillar, so it is not filed as "run the business" (which the planner leaves out).
+      const unitId = parent?.kind === "unit" ? parent.id : unit || null;
+      const pillarId = parent?.kind === "pillar" ? parent.id : d.pillars[0]?.id ?? null;
+      if (unitId) return run(() => addDeptObjective(slug, unitId, { name, pillarId, supportsId: null, ownerId: null }));
+      return ops.add("objective", { name, pillarId });
     }
     if (kind === "key_result" && parent) return ops.add("key_result", { name, objectiveId: parent.id, baseline: 0, current: 0, target: 100, unitLabel: "%", status: "not_started" });
     if (kind === "initiative" && parent) return ops.add("initiative", { name, objectiveId: parent.id, status: "not_started", progress: 0 });
@@ -77,7 +85,7 @@ export function LabPlanner({ d }: { d: P }) {
     for (const k of ["view", "start", "unit", "compare", "level"] as const) { if (next[k]) u.set(k, next[k]); else u.delete(k); }
     window.history.replaceState(null, "", `${path}?${u}`);
   };
-  const L = useLab(d);
+  const L = useLab(d, state.unit);
   const nodes = buildTree({ ...d, rootId: d.company.rootId ?? "", objectives: d.objectives, initiatives: d.initiatives.map((i) => ({ ...i, raw: i.raw })) },
     { start: state.start, unitId: state.unit, krs: state.krs === "1", tasks: state.tasks === "1", q });
   const units = d.units.filter((u) => u.parentId === d.company.rootId || d.units.some((p) => p.id === u.parentId && p.parentId === d.company.rootId));
@@ -99,8 +107,8 @@ export function LabPlanner({ d }: { d: P }) {
         bar={<FilterBar filterSetId="lab" placeholder={t("lab.search")} q={q} onQ={setQ} inline={inline} filters={filters} toggles={toggles} values={values}
           onValues={(v) => set({ start: v.start as LabStart, unit: v.unit ?? "", compare: v.compare ?? "", level: v.level ?? state.level, krs: v.krs ?? "", tasks: v.tasks ?? "" })} />}>
         {nodes.length === 0 ? <p className="py-8 text-center text-mut">{t("lab.empty")}</p>
-          : state.view === "columns" ? (state.start === "initiative" ? <Horizons d={d} L={L} nodes={nodes} /> : <Columns L={L} nodes={nodes} start={state.start} />)
-          : state.view === "outline" ? <Outline L={L} nodes={nodes} />
+          : state.view === "columns" ? (state.start === "initiative" ? <Horizons d={d} L={L} nodes={nodes} /> : <Columns d={d} L={L} nodes={nodes} start={state.start} />)
+          : state.view === "outline" ? <><Outline L={L} nodes={nodes} />{L.canEdit && <div className="flex gap-2 pt-2">{addable(state.start, null).map((k) => <AddButton key={k} label={t(`plan.type.${k}`)} onClick={() => L.add(k, null)} />)}</div>}</>
           : state.view === "list" ? <List d={d} L={L} nodes={nodes} level={state.level} />
           : state.view === "kanban" ? <Kanban L={L} nodes={nodes} level={state.level} />
           : state.view === "timeline" ? <TimelineView d={d} L={L} nodes={nodes} />
@@ -119,7 +127,7 @@ const Dot = ({ s }: { s: string }) => <i aria-hidden className="mt-1.5 h-2 w-2 s
 const kindChip = (k: LabKind) => (k === "unit" ? null : <TypeChip k={KIT_KIND(k)} />);
 
 /** Columns: pick in one column, its children fill the next (PV1). The first column is what the view starts with. */
-function Columns({ L, nodes, start }: { L: L; nodes: LabNode[]; start: LabStart }) {
+function Columns({ d, L, nodes, start }: { d: P; L: L; nodes: LabNode[]; start: LabStart }) {
   const [path, setPath] = useState<string[]>([]);
   const cols: { parent: LabNode | null; items: LabNode[] }[] = [{ parent: null, items: childrenOf(nodes, null) }];
   for (let i = 0; i < 6; i++) {
@@ -131,7 +139,10 @@ function Columns({ L, nodes, start }: { L: L; nodes: LabNode[]; start: LabStart 
   }
   const selected = (i: number) => path[i] ?? cols[i + 1]?.parent?.key ?? cols[i]?.items[0]?.key;
   const pickAt = (i: number, n: LabNode) => { setPath([...path.slice(0, i).map((k, j) => k ?? selected(j)!), n.key]); if (n.kind !== "unit") L.open(`${n.kind}:${n.id}`); };
+  // PV1: the selected objective's links to other strategies sit under the columns.
+  const obj = cols.map((_, i) => nodes.find((n) => n.key === selected(i))).filter((n): n is LabNode => !!n && n.kind === "objective").pop();
   return (
+    <>
     <div className="flex overflow-x-auto rounded-box border border-bd" data-testid="lab-columns">
       {cols.map((c, i) => (
         <section key={i} className={cn("flex w-[260px] min-w-[240px] flex-1 flex-col gap-1.5 border-r border-bd p-2.5 last:border-r-0", i % 2 ? "bg-white" : "bg-[var(--bg)]")} aria-label={c.parent?.name ?? L.t(`lab.start.${start}`)}>
@@ -154,6 +165,13 @@ function Columns({ L, nodes, start }: { L: L; nodes: LabNode[]; start: LabStart 
         </section>
       ))}
     </div>
+    {obj && (
+      <section aria-label={L.t("lab.linksOf", { name: obj.name })} data-testid="lab-links" className="mt-3 flex flex-col gap-2 rounded-box border border-bd p-3">
+        <span className="flex items-center gap-2">{kindChip("objective")}<b className="text-[14.5px]">{obj.name}</b><span className="text-[13px] text-t2">· {L.t("lab.linksToOthers")}</span></span>
+        <LinksList d={d} objId={obj.id} />
+      </section>
+    )}
+    </>
   );
 }
 
@@ -166,6 +184,7 @@ function Horizons({ d, L, nodes }: { d: P; L: L; nodes: LabNode[] }) {
   const tasks = ini ? childrenOf(nodes, ini.key) : [];
   const today = d.today;
   return (
+    <>
     <div className="grid grid-cols-[1.15fr_repeat(4,minmax(0,1fr))] overflow-hidden rounded-box border border-bd" data-testid="lab-horizons">
       <section className="flex flex-col gap-1.5 border-r border-bd bg-[var(--bg)] p-2.5" aria-label={L.t("plan.type.initiative")}>
         <div className="mb-1 text-[13px] font-bold text-t2">{L.t("lab.start.initiative")} <span className="font-normal text-mut">{inis.length}</span></div>
@@ -181,11 +200,11 @@ function Horizons({ d, L, nodes }: { d: P; L: L; nodes: LabNode[] }) {
         const list = tasks.filter((x) => horizonOf(x.due, today) === h && x.raw !== "done");
         return (
           <section key={h} data-horizon={h} aria-label={L.t(`lab.h.${h}`)} className="flex flex-col gap-1.5 border-r border-bd p-2.5 last:border-r-0"
-            onDragOver={(e) => e.preventDefault()} onDrop={() => { if (drag && horizonOf(drag.due, today) !== h) L.dates(drag, null, horizonDue(h, today)); setDrag(null); }}>
+            onDragOver={(e) => e.preventDefault()} onDrop={() => { if (drag && L.may(drag) && horizonOf(drag.due, today) !== h) L.dates(drag, null, horizonDue(h, today)); setDrag(null); }}>
             <div className="text-[13px] font-bold text-t2">{L.t(`lab.h.${h}`)} <span className="font-normal text-mut">{list.length}</span></div>
             <div className="mb-1 text-[12px] text-mut">{L.t(`lab.hsub.${h}`)}</div>
             {list.map((x) => (
-              <div key={x.key} data-key={x.key} draggable={L.may(x)} onDragStart={() => setDrag(x)} onClick={(e) => { if (!fromControl(e)) L.open(`task:${x.id}`); }}
+              <div key={x.key} data-key={x.key} draggable={L.may(x)} onDragStart={(e) => { e.dataTransfer.setData("text/plain", x.key); setDrag(x); }} onClick={(e) => { if (!fromControl(e)) L.open(`task:${x.id}`); }}
                 className="cursor-grab rounded-btn border border-bd bg-white px-2 py-1.5 text-[13px] shadow-sm" style={{ borderLeft: `3px solid var(--st-${({ on_track: "on", at_risk: "risk", off_track: "off", completed: "done", not_started: "ns" } as Record<string, string>)[x.status]}-dot)` }}>
                 <Name L={L} n={x} />
                 <span className="flex items-center gap-1.5 px-1 text-[11.5px] text-mut"><OwnerPick d={L.kit} value={x.ownerId} label={L.t("lab.owner", { name: x.name })} onSave={(id) => L.owner(x, id)} size={18} />
@@ -197,7 +216,25 @@ function Horizons({ d, L, nodes }: { d: P; L: L; nodes: LabNode[] }) {
         );
       })}
     </div>
+    <Who d={d} L={L} tasks={tasks.filter((x) => x.raw !== "done")} />
+    </>
   );
+}
+
+/** PV2: who is doing the initiative's open tasks, per horizon (three or more in one horizon is marked). */
+function Who({ d, L, tasks }: { d: P; L: L; tasks: LabNode[] }) {
+  const hz = HORIZONS.filter((h) => h !== "later");
+  const people = d.people.filter((p) => tasks.some((x) => x.ownerId === p.id));
+  const cols: Column<(typeof people)[number]>[] = [
+    { key: "who", header: L.t("lab.col.owner"), cell: (p) => <span className="flex items-center gap-2"><Person d={L.kit} id={p.id} size={20} />{p.name}</span> },
+    ...hz.map((h) => ({ key: h, header: L.t(`lab.h.${h}`), width: "150px", align: "right" as const, cell: (p: (typeof people)[number]) => { const n = tasks.filter((x) => x.ownerId === p.id && horizonOf(x.due, d.today) === h).length; return <span className={cn("tabular-nums", n >= 3 && "font-bold text-[var(--st-off-tx)]")}>{n}</span>; } })),
+  ];
+  return people.length ? (
+    <section aria-label={L.t("lab.who")} data-testid="lab-who" className="mt-3 rounded-box border border-bd p-3">
+      <span className="kicker">{L.t("lab.who")}</span><span className="ml-2 text-[12.5px] text-t2">{L.t("lab.whoSub")}</span>
+      <DataTable label={L.t("lab.who")} columns={cols} rows={people} rowKey={(p) => p.id} />
+    </section>
+  ) : null;
 }
 
 /** Outline: the whole tree with owner, status, progress and due, everything editable. */
@@ -235,17 +272,33 @@ function List({ d, L, nodes, level }: { d: P; L: L; nodes: LabNode[]; level: str
 /** Kanban: key results by status, initiatives by their own status, tasks by task status. Drag a card to change it. */
 function Kanban({ L, nodes, level }: { L: L; nodes: LabNode[]; level: string }) {
   const lv = level === "objective" ? "initiative" : level;
+  // An initiative's status is calculated from progress and dates; moving it elsewhere is an override and needs a reason (as in Plan).
+  const [why, setWhy] = useState<{ n: LabNode; to: string; reason: string } | null>(null);
+  const move = (n: LabNode, to: string) => {
+    if (!L.may(n)) return;
+    if (n.kind === "initiative" && to !== calculatedInitiativeStatus({ progress: n.progress ?? 0, start: n.start, due: n.due })) return setWhy({ n, to, reason: "" });
+    L.ops.set(KIT_KIND(n.kind), n.id, { status: to });
+  };
   const cards = nodes.filter((n) => n.kind === lv);
   const states: readonly string[] = lv === "task" ? TASK_STATUSES : lv === "initiative" ? INITIATIVE_STATUSES : STATUSES;
   const label = (s: string) => L.t(lv === "task" ? `taskStatus.${s}` : lv === "initiative" ? `iniStatus.${s}` : `status.${s}`);
   return (
+    <>
     <KanbanBoard label={L.t("lab.view.kanban")} columns={states.map((s) => ({ value: s, label: label(s) }))} cards={cards} cardKey={(n) => n.key}
       column={(n) => (lv === "key_result" ? n.status : n.raw ?? "")} itemKey={(n) => `${n.kind}:${n.id}`}
-      onMove={(n, to) => { if (L.may(n)) L.ops.set(KIT_KIND(n.kind), n.id, { status: to }); }}
+      onMove={move}
       renderCard={(n) => (
         <span className="flex flex-col gap-1"><span className="flex items-center gap-1.5">{kindChip(n.kind)}<b className="text-[13.5px] leading-snug">{n.name}</b></span>
           <span className="flex items-center gap-1.5 text-[12px] text-mut"><OwnerPick d={L.kit} value={n.ownerId} label={L.t("lab.owner", { name: n.name })} onSave={(id) => L.owner(n, id)} size={18} />{n.progress != null && `${n.progress}%`}<span className="ml-auto">{fmtDay(n.due)}</span></span></span>
       )} />
+    {why && (
+      <Modal open onOpenChange={(o) => !o && setWhy(null)} title={L.t("lab.overrideTitle", { name: why.n.name, status: L.t(`iniStatus.${why.to}`) })}
+        actions={<><Button onClick={() => setWhy(null)}>{L.t("common.cancel")}</Button><Button variant="primary" disabled={!why.reason.trim()} onClick={async () => { const r = await L.ops.set("initiative", why.n.id, { status: why.to, overrideReason: why.reason }); if (r.ok) setWhy(null); }}>{L.t("common.save")}</Button></>}>
+        <p className="m-0 text-[14px] text-t2">{L.t("plan.err.overrideReason")}</p>
+        <Field label={L.t("plan.f.overrideReason")}><TextInput autoFocus value={why.reason} onChange={(e) => setWhy({ ...why, reason: e.target.value })} /></Field>
+      </Modal>
+    )}
+    </>
   );
 }
 

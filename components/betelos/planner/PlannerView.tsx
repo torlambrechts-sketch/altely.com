@@ -117,7 +117,7 @@ function LinkModal({ d, from, fromUnit, toUnit, onClose }: { d: P; from?: string
 }
 
 /** Links of one objective to other strategies (PV1 bottom, PV3 right). */
-function LinksList({ d, objId }: { d: P; objId: string }) {
+export function LinksList({ d, objId }: { d: P; objId: string }) {
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
