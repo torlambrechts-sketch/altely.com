@@ -105,6 +105,12 @@ export function LabPlanner({ d }: { d: P }) {
   const allUnits = state.all === "1" && state.start !== "unit";
   const [hint, setHint] = useState(false);
   const L = useLab(d, state.unit, state.edit === "1", allUnits, () => setHint(true));
+  // The numbers in the navy box filter the view below (labPick in NeedsYou).
+  useEffect(() => {
+    const on = (e: Event) => { set((e as CustomEvent<Record<string, string>>).detail as never); document.querySelector('[data-box="lab-planner"]')?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+    window.addEventListener("lab:pick", on);
+    return () => window.removeEventListener("lab:pick", on);
+  });
   const nodes = buildTree({ ...d, rootId: d.company.rootId ?? "", objectives: d.objectives, initiatives: d.initiatives.map((i) => ({ ...i, raw: i.raw })) },
     { start: state.start, unitId: state.unit, krs: state.krs === "1" || state.view === "kanban", tasks: state.tasks === "1" || state.view === "kanban", q, allUnits });
   const units = d.units.filter((u) => u.parentId === d.company.rootId || d.units.some((p) => p.id === u.parentId && p.parentId === d.company.rootId));
