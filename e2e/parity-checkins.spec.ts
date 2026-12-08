@@ -32,11 +32,13 @@ test.describe.serial("parity · Strategy › Check-ins", () => {
     await expect(list(page).locator("[data-ck]")).toHaveCount(4);
     await page.locator('[data-box="ck-overview"]').getByRole("button", { name: /Got worse/ }).click();
     await expect(page).not.toHaveURL(/mv=/);
-    await page.locator('[data-box="ck-overview"] [data-pick="Marta O."]').click();
+    await page.locator('[data-box="ck-overview"] [data-pick="Jonas H."]').click();
     await expect(page).toHaveURL(/owner=/);
     await expect(list(page).getByRole("combobox", { name: /Owner/ })).toHaveValue(/.+/);
-    await list(page).locator("[data-ck]").getByRole("button", { name: "Make managed bundles the default offer", exact: true }).click();
-    await expect(page.getByRole("complementary", { name: "Selected item" }).getByRole("heading", { level: 2 })).toHaveText("Make managed bundles the default offer");
+    const first = list(page).locator("[data-ck]").first().getByRole("button").first();
+    const name = (await first.textContent())!.trim();
+    await first.click();
+    await expect(page.getByRole("complementary", { name: "Selected item" }).getByRole("heading", { level: 2 })).toHaveText(name);
     await page.keyboard.press("Escape");
     await expect(page.getByRole("complementary", { name: "Selected item" })).toBeHidden();
     const ctl = page.locator('[data-overview-controls="ck-overview"]');

@@ -41,7 +41,7 @@ test.describe.serial("landing, sign up, sign in", () => {
     await page.goto(`/${slug}/settings/organization?tab=users`);
     await expect(page.locator("tr", { hasText: "Kari Nordmann" })).toContainText("Admin");
     // Every page works for a brand-new, empty organisation.
-    for (const p of ["strategy/foundation", "strategy/plan", "strategy/tree", "strategy/check-ins", "strategy/health", "inbox", "goals", "my-work", "templates", "work/tasks"]) {
+    for (const p of ["strategy/foundation", "strategy/plan", "strategy/organization", "strategy/my-strategy", "strategy/check-ins", "strategy/health", "inbox", "goals", "my-work", "templates", "work/tasks"]) {
       const r = await page.goto(`/${slug}/${p}`);
       expect(r?.status(), p).toBe(200);
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

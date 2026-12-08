@@ -260,157 +260,307 @@
   }
  ],
  "objectives": [
-  {
-   "key": "o1",
-   "name": "Grow managed-services revenue in DACH",
-   "pillar": "p1",
-   "owner": "PW",
-   "unit": null,
-   "supports": null,
-   "rtb": false,
-   "due": "2027-03-31"
-  },
-  {
-   "key": "o2",
-   "name": "Make managed bundles the default offer",
-   "pillar": "p1",
-   "owner": "MO",
-   "unit": null,
-   "supports": null,
-   "rtb": false,
-   "due": "2027-03-31"
-  },
-  {
-   "key": "o3",
-   "name": "Make MDR the default in every deal",
-   "pillar": "p2",
-   "owner": "SO",
-   "unit": null,
-   "supports": null,
-   "rtb": false,
-   "due": "2027-03-31"
-  },
-  {
-   "key": "o4",
-   "name": "Respond to incidents within 30 minutes",
-   "pillar": "p2",
-   "owner": "SO",
-   "unit": null,
-   "supports": null,
-   "rtb": false,
-   "due": "2027-03-31"
-  },
-  {
-   "key": "o5",
-   "name": "One delivery platform across five countries",
-   "pillar": "p3",
-   "owner": "LV",
-   "unit": null,
-   "supports": null,
-   "rtb": false,
-   "due": "2027-06-30"
-  },
-  {
-   "key": "o6",
-   "name": "Lift gross margin to 32 %",
-   "pillar": "p3",
-   "owner": "JH",
-   "unit": null,
-   "supports": null,
-   "rtb": false,
-   "due": "2027-03-31"
-  },
-  {
-   "key": "o7",
-   "name": "Cut regretted attrition",
-   "pillar": "p4",
-   "owner": "IL",
-   "unit": null,
-   "supports": null,
-   "rtb": false,
-   "due": "2027-03-31"
-  },
-  {
-   "key": "o8",
-   "name": "Career paths for every role",
-   "pillar": "p4",
-   "owner": "IL",
-   "unit": null,
-   "supports": null,
-   "rtb": false,
-   "due": "2027-06-30"
-  },
-  {
-   "key": "do1",
-   "name": "Bundle offer in every first meeting",
-   "pillar": "p1",
-   "owner": "MO",
-   "unit": "u2",
-   "supports": "o2",
-   "rtb": false,
-   "due": "2027-03-31"
-  },
-  {
-   "key": "do2",
-   "name": "Relaunch the website for mid-market buyers",
-   "pillar": "p1",
-   "owner": "MO",
-   "unit": "u2",
-   "supports": null,
-   "rtb": false,
-   "due": "2027-03-31"
-  },
-  {
-   "key": "do3",
-   "name": "Build a partner channel in DACH",
-   "pillar": "p1",
-   "owner": "PW",
-   "unit": "u2",
-   "supports": "o1",
-   "rtb": false,
-   "due": "2027-03-31"
-  },
-  {
-   "key": "do4",
-   "name": "Train every seller on MDR",
-   "pillar": "p2",
-   "owner": "MO",
-   "unit": "u2",
-   "supports": "o3",
-   "rtb": false,
-   "due": "2027-03-31"
-  },
-  {
-   "key": "do5",
-   "name": "One sales playbook across five countries",
-   "pillar": "p3",
-   "owner": "MO",
-   "unit": "u2",
-   "supports": "o5",
-   "rtb": false,
-   "due": "2027-03-31"
-  },
-  {
-   "key": "do6",
-   "name": "Keep our best sellers",
-   "pillar": "p4",
-   "owner": "MO",
-   "unit": "u2",
-   "supports": "o7",
-   "rtb": false,
-   "due": "2027-03-31"
-  },
-  {
-   "key": "do7",
-   "name": "Run the website and events",
-   "pillar": null,
-   "owner": "MO",
-   "unit": "u2",
-   "supports": null,
-   "rtb": true,
-   "due": "2027-03-31"
-  }
- ],
+ {
+  "key": "o1",
+  "name": "Grow managed-services revenue in DACH",
+  "pillar": "p1",
+  "owner": "PW",
+  "unit": null,
+  "supports": null,
+  "rtb": false,
+  "due": "2027-03-31"
+ },
+ {
+  "key": "o2",
+  "name": "Make managed bundles the default offer",
+  "pillar": "p1",
+  "owner": "MO",
+  "unit": null,
+  "supports": null,
+  "rtb": false,
+  "due": "2027-03-31"
+ },
+ {
+  "key": "o3",
+  "name": "Make MDR the default in every deal",
+  "pillar": "p2",
+  "owner": "SO",
+  "unit": null,
+  "supports": null,
+  "rtb": false,
+  "due": "2027-03-31"
+ },
+ {
+  "key": "o4",
+  "name": "Respond to incidents within 30 minutes",
+  "pillar": "p2",
+  "owner": "SO",
+  "unit": null,
+  "supports": null,
+  "rtb": false,
+  "due": "2027-03-31"
+ },
+ {
+  "key": "o5",
+  "name": "One delivery platform across five countries",
+  "pillar": "p3",
+  "owner": "LV",
+  "unit": null,
+  "supports": null,
+  "rtb": false,
+  "due": "2027-06-30"
+ },
+ {
+  "key": "o6",
+  "name": "Lift gross margin to 32 %",
+  "pillar": "p3",
+  "owner": "JH",
+  "unit": null,
+  "supports": null,
+  "rtb": false,
+  "due": "2027-03-31"
+ },
+ {
+  "key": "o7",
+  "name": "Cut regretted attrition",
+  "pillar": "p4",
+  "owner": "IL",
+  "unit": null,
+  "supports": null,
+  "rtb": false,
+  "due": "2027-03-31"
+ },
+ {
+  "key": "o8",
+  "name": "Career paths for every role",
+  "pillar": "p4",
+  "owner": "IL",
+  "unit": null,
+  "supports": null,
+  "rtb": false,
+  "due": "2027-06-30"
+ },
+ {
+  "key": "do1",
+  "name": "Bundle offer in every first meeting",
+  "pillar": "p1",
+  "owner": "MO",
+  "unit": "u2",
+  "supports": "o2",
+  "rtb": false,
+  "due": "2027-03-31"
+ },
+ {
+  "key": "do2",
+  "name": "Relaunch the website for mid-market buyers",
+  "pillar": "p1",
+  "owner": "MO",
+  "unit": "u2",
+  "supports": null,
+  "rtb": false,
+  "due": "2027-03-31"
+ },
+ {
+  "key": "do3",
+  "name": "Build a partner channel in DACH",
+  "pillar": "p1",
+  "owner": "PW",
+  "unit": "u2",
+  "supports": "o1",
+  "rtb": false,
+  "due": "2027-03-31"
+ },
+ {
+  "key": "do4",
+  "name": "Train every seller on MDR",
+  "pillar": "p2",
+  "owner": "MO",
+  "unit": "u2",
+  "supports": "o3",
+  "rtb": false,
+  "due": "2027-03-31"
+ },
+ {
+  "key": "do5",
+  "name": "One sales playbook across five countries",
+  "pillar": "p3",
+  "owner": "MO",
+  "unit": "u2",
+  "supports": "o5",
+  "rtb": false,
+  "due": "2027-03-31"
+ },
+ {
+  "key": "do6",
+  "name": "Keep our best sellers",
+  "pillar": "p4",
+  "owner": "MO",
+  "unit": "u2",
+  "supports": "o7",
+  "rtb": false,
+  "due": "2027-03-31"
+ },
+ {
+  "key": "do7",
+  "name": "Run the website and events",
+  "pillar": null,
+  "owner": "MO",
+  "unit": "u2",
+  "supports": null,
+  "rtb": true,
+  "due": "2027-03-31"
+ },
+ {
+  "key": "uo1",
+  "name": "Detect and respond in 30 minutes",
+  "pillar": "p2",
+  "owner": "SO",
+  "unit": "u3",
+  "supports": "o4",
+  "rtb": false,
+  "due": "2027-12-31"
+ },
+ {
+  "key": "uo2",
+  "name": "MDR in every renewal",
+  "pillar": "p2",
+  "owner": "SO",
+  "unit": "u3",
+  "supports": "o3",
+  "rtb": false,
+  "due": "2027-12-31"
+ },
+ {
+  "key": "uo3",
+  "name": "Automate tier-1 triage",
+  "pillar": "p2",
+  "owner": "SO",
+  "unit": "u3",
+  "supports": "o4",
+  "rtb": false,
+  "due": "2027-12-31"
+ },
+ {
+  "key": "uo4",
+  "name": "Automate 60% of alerts",
+  "pillar": "p2",
+  "owner": "ES",
+  "unit": "u8",
+  "supports": "uo3",
+  "rtb": false,
+  "due": "2027-12-31"
+ },
+ {
+  "key": "uo5",
+  "name": "Median response under 30 min",
+  "pillar": "p2",
+  "owner": "RA",
+  "unit": "u12",
+  "supports": "uo1",
+  "rtb": false,
+  "due": "2027-12-31"
+ },
+ {
+  "key": "uo6",
+  "name": "One service desk platform",
+  "pillar": "p3",
+  "owner": "LV",
+  "unit": "u4",
+  "supports": "o5",
+  "rtb": false,
+  "due": "2027-12-31"
+ },
+ {
+  "key": "uo7",
+  "name": "First-contact resolution 80%",
+  "pillar": "p3",
+  "owner": "LV",
+  "unit": "u4",
+  "supports": "o5",
+  "rtb": false,
+  "due": "2027-12-31"
+ },
+ {
+  "key": "uo8",
+  "name": "Save €1.2m on vendors",
+  "pillar": "p3",
+  "owner": "LV",
+  "unit": "u4",
+  "supports": "o6",
+  "rtb": false,
+  "due": "2027-12-31"
+ },
+ {
+  "key": "uo9",
+  "name": "First-contact resolution 80%",
+  "pillar": "p3",
+  "owner": "KN",
+  "unit": "u9",
+  "supports": "uo7",
+  "rtb": false,
+  "due": "2027-12-31"
+ },
+ {
+  "key": "uo10",
+  "name": "Price model for bundles",
+  "pillar": "p1",
+  "owner": "JH",
+  "unit": "u5",
+  "supports": "o2",
+  "rtb": false,
+  "due": "2027-12-31"
+ },
+ {
+  "key": "uo11",
+  "name": "Margin by service line every month",
+  "pillar": "p3",
+  "owner": "JH",
+  "unit": "u5",
+  "supports": "o6",
+  "rtb": false,
+  "due": "2027-12-31"
+ },
+ {
+  "key": "uo12",
+  "name": "Sign 6 partners in Germany",
+  "pillar": "p1",
+  "owner": "PW",
+  "unit": "u13",
+  "supports": "do3",
+  "rtb": false,
+  "due": "2027-12-31"
+ },
+ {
+  "key": "uo13",
+  "name": "Hire a German sales lead",
+  "pillar": "p1",
+  "owner": "PW",
+  "unit": "u13",
+  "supports": "o1",
+  "rtb": false,
+  "due": "2027-12-31"
+ },
+ {
+  "key": "uo14",
+  "name": "€4.2m revenue in Germany",
+  "pillar": "p1",
+  "owner": "PW",
+  "unit": "u7",
+  "supports": "o1",
+  "rtb": false,
+  "due": "2027-12-31"
+ },
+ {
+  "key": "uo15",
+  "name": "30% partner-sourced pipeline",
+  "pillar": "p1",
+  "owner": "EB",
+  "unit": "u11",
+  "supports": "do3",
+  "rtb": false,
+  "due": "2027-12-31"
+ }
+],
  "keyResults": [
   {
    "key": "k1",
@@ -999,97 +1149,181 @@
   }
  ],
  "deptFoundations": [
-  {
-   "unit": "u2",
-   "charter": "Bring in and grow the mid-sized customers Northwind is built for, with security in every deal.",
-   "status": "draft",
-   "version": 2,
-   "by": "MO",
-   "approver": "TL",
-   "parts": {
-    "p1": "Fill the pipeline with 200–2,000-employee companies and make bundles the default offer.",
-    "p2": "Put managed detection and response in every proposal we send.",
-    "p3": "One CRM and one sales playbook in all five countries.",
-    "p4": "Career paths for sellers and commission tied to customer outcomes."
-   },
-   "wtp": {
-    "Customers": "Priority: IT-led companies in Germany and the Netherlands",
-    "Countries": "Germany first: 40 % of new-logo effort",
-    "Channels": "12 named DACH partners by Q2 2027",
-    "Not for us": "Public tenders above 2,000 employees"
-   },
-   "htw": {
-    "Security in every contract": "Security-first proposal: MDR is in the first draft, not the last.",
-    "Outcome pricing": "Three bundle prices sellers can quote without approval.",
-    "Local and close": "A native-language seller and a named service lead from the first meeting."
-   },
-   "guardrails": [
-    [
-     "Minimum gross margin on new deals",
-     "30 %"
-    ],
-    [
-     "Maximum share of revenue from one customer",
-     "5 %"
-    ],
-    [
-     "Maximum discount without approval",
-     "15 %"
-    ]
+ {
+  "unit": "u2",
+  "charter": "Bring in and grow the mid-sized customers Northwind is built for, with security in every deal.",
+  "status": "draft",
+  "version": 2,
+  "by": "MO",
+  "approver": "TL",
+  "parts": {
+   "p1": "Fill the pipeline with 200–2,000-employee companies and make bundles the default offer.",
+   "p2": "Put managed detection and response in every proposal we send.",
+   "p3": "One CRM and one sales playbook in all five countries.",
+   "p4": "Career paths for sellers and commission tied to customer outcomes."
+  },
+  "wtp": {
+   "Customers": "Priority: IT-led companies in Germany and the Netherlands",
+   "Countries": "Germany first: 40 % of new-logo effort",
+   "Channels": "12 named DACH partners by Q2 2027",
+   "Not for us": "Public tenders above 2,000 employees"
+  },
+  "htw": {
+   "Security in every contract": "Security-first proposal: MDR is in the first draft, not the last.",
+   "Outcome pricing": "Three bundle prices sellers can quote without approval.",
+   "Local and close": "A native-language seller and a named service lead from the first meeting."
+  },
+  "guardrails": [
+   [
+    "Minimum gross margin on new deals",
+    "30 %"
+   ],
+   [
+    "Maximum share of revenue from one customer",
+    "5 %"
+   ],
+   [
+    "Maximum discount without approval",
+    "15 %"
    ]
+  ]
+ },
+ {
+  "unit": "u3",
+  "charter": "Detect and stop threats for every customer, around the clock, in their language.",
+  "status": "approved",
+  "version": 1,
+  "by": "SO",
+  "approver": "TL",
+  "parts": {
+   "p1": "Make the SOC the reason mid-sized customers choose us.",
+   "p2": "Run MDR as standard for every contract.",
+   "p3": "One SOC platform and one runbook for all countries.",
+   "p4": "A career ladder from analyst to engineer."
   },
-  {
-   "unit": "u3",
-   "charter": "Detect and stop threats for every customer, around the clock, in their language.",
-   "status": "approved",
-   "version": 1,
-   "by": "SO",
-   "approver": "TL",
-   "parts": {
-    "p1": "Make the SOC the reason mid-sized customers choose us.",
-    "p2": "Run MDR as standard for every contract.",
-    "p3": "One SOC platform and one runbook for all countries.",
-    "p4": "A career ladder from analyst to engineer."
-   },
-   "wtp": {},
-   "htw": {},
-   "guardrails": []
+  "wtp": {},
+  "htw": {},
+  "guardrails": []
+ },
+ {
+  "unit": "u4",
+  "charter": "Deliver one way, on one platform, so every customer gets the same service anywhere.",
+  "status": "sent",
+  "version": 1,
+  "by": "LV",
+  "approver": "TL",
+  "parts": {
+   "p1": "Onboard new managed customers in 30 days.",
+   "p2": "Security checks built into every service ticket.",
+   "p3": "Move all five countries to the shared service desk.",
+   "p4": "Fewer contractors in core delivery roles."
   },
-  {
-   "unit": "u4",
-   "charter": "Deliver one way, on one platform, so every customer gets the same service anywhere.",
-   "status": "approved",
-   "version": 1,
-   "by": "LV",
-   "approver": "TL",
-   "parts": {
-    "p1": "Onboard new managed customers in 30 days.",
-    "p2": "Security checks built into every service ticket.",
-    "p3": "Move all five countries to the shared service desk.",
-    "p4": "Fewer contractors in core delivery roles."
-   },
-   "wtp": {},
-   "htw": {},
-   "guardrails": []
+  "wtp": {},
+  "htw": {},
+  "guardrails": []
+ },
+ {
+  "unit": "u6",
+  "charter": "Hire, grow and keep the people who make Northwind work.",
+  "status": "approved",
+  "version": 1,
+  "by": "IL",
+  "approver": "TL",
+  "parts": {
+   "p1": "Hire German-speaking sellers and engineers.",
+   "p2": "Security awareness for every employee.",
+   "p3": "One HR system and one career framework.",
+   "p4": "Career paths and outcome-based MBOs for every role."
   },
-  {
-   "unit": "u6",
-   "charter": "Hire, grow and keep the people who make Northwind work.",
-   "status": "approved",
-   "version": 1,
-   "by": "IL",
-   "approver": "TL",
-   "parts": {
-    "p1": "Hire German-speaking sellers and engineers.",
-    "p2": "Security awareness for every employee.",
-    "p3": "One HR system and one career framework.",
-    "p4": "Career paths and outcome-based MBOs for every role."
-   },
-   "wtp": {},
-   "htw": {},
-   "guardrails": []
-  }
- ],
+  "wtp": {},
+  "htw": {},
+  "guardrails": []
+ },
+ {
+  "unit": "u5",
+  "charter": "Make margin visible for every service line.",
+  "status": "draft",
+  "version": 1,
+  "by": "JH",
+  "approver": "TL",
+  "parts": {},
+  "wtp": {},
+  "htw": {},
+  "guardrails": []
+ },
+ {
+  "unit": "u7",
+  "charter": "Make Germany Northwind's second home market.",
+  "status": "approved",
+  "version": 1,
+  "by": "PW",
+  "approver": "TL",
+  "parts": {},
+  "wtp": {},
+  "htw": {},
+  "guardrails": []
+ },
+ {
+  "unit": "u8",
+  "charter": "Automate what analysts should not have to do by hand.",
+  "status": "approved",
+  "version": 1,
+  "by": "ES",
+  "approver": "TL",
+  "parts": {},
+  "wtp": {},
+  "htw": {},
+  "guardrails": []
+ },
+ {
+  "unit": "u9",
+  "charter": "Solve it at first contact, in the customer's language.",
+  "status": "draft",
+  "version": 1,
+  "by": "KN",
+  "approver": "TL",
+  "parts": {},
+  "wtp": {},
+  "htw": {},
+  "guardrails": []
+ },
+ {
+  "unit": "u11",
+  "charter": "Partners who sell and deliver our bundles in DACH.",
+  "status": "draft",
+  "version": 1,
+  "by": "EB",
+  "approver": "TL",
+  "parts": {},
+  "wtp": {},
+  "htw": {},
+  "guardrails": []
+ },
+ {
+  "unit": "u12",
+  "charter": "Every alert looked at, every incident answered within 30 minutes.",
+  "status": "sent",
+  "version": 1,
+  "by": "RA",
+  "approver": "TL",
+  "parts": {},
+  "wtp": {},
+  "htw": {},
+  "guardrails": []
+ },
+ {
+  "unit": "u13",
+  "charter": "Win the first German customers through partners.",
+  "status": "approved",
+  "version": 1,
+  "by": "PW",
+  "approver": "TL",
+  "parts": {},
+  "wtp": {},
+  "htw": {},
+  "guardrails": []
+ }
+],
  "deptV1": {
   "unit": "u2",
   "charter": "Win more mid-sized customers in our five countries.",

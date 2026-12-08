@@ -202,7 +202,7 @@ One line per decision made during the build. Newest first.
 - Strategy sidebar follows the prototype (PLAN section, PILLARS list with progress and +, Next ritual card), and keeps Builder at the end of PLAN (Tor's choice). The pillars list and ritual card are nav rows of new kinds `list` and `card` whose `badge` names the data (`pillars`, `nextRitual`); they never count as pages. Check-ins shows "n due" in the Strategy sidebar too.
 - Breadcrumb stays "Strategy / Foundation" (the prototype shows "Strategy / Plan / Strategy foundation").
 
-## Page 8 · Strategy › Strategy tree (docs/parity/strategy-tree.md)
+## Page 8 · Strategy › Strategy tree (removed; see "Organization and My strategy replace Strategy tree")
 - Read in the prototype: `stUnits`, `stM`, `stTree`, `stDots`, `stBar`, `stStg`, and the handlers for `stgo`, `stx`, `wkv`.
 - Per unit (prototype `stM`): People = people in Betelos in the unit and its sub-units; key results = the ones those people own (all for the top unit); progress and status from them ("No key results" when none); pillar dots = the department's written parts, or for teams and companies the pillars their key results sit under; objectives = company objectives (top), department objectives (departments) or the objectives their key results belong to.
 - Units with sub-units have a collapse/expand chevron (`stx`); while searching or filtering every match shows.
@@ -281,3 +281,10 @@ One line per decision made during the build. Newest first.
 - Investor updates: months list, Write the update and Preview side by side (the table is gone); Status is an inline filter.
 - Risk register: overview (open risks by score band, by category, highest risks); Status is an inline filter (Open by default). The prototype's R-numbers and its initiative-level risk are not in our data.
 - Board and committees, Report templates: colour strips on cards; Kind is an inline filter on Report templates. Committees keep Edit / Delete (for admins) instead of "Schedule meeting".
+
+## Strategy › Organization and My strategy replace Strategy tree
+- Tor asked to drop the strategy tree and build the artifact "Organization & My strategy" (OS1–OS3, MS1–MS3). All six artboards are view switches: three on Organization, three on My strategy. `/strategy/tree` redirects to Organization.
+- A unit strategy reuses the unit foundation (`foundations` with a `unit_id`): no row = Not started, draft = Draft, sent = In review, approved = Published. Purpose = the foundation charter; "We will not" = its Where-we-play item "Not for us".
+- Unit objectives support a company objective, an objective of their parent unit, or are marked Run the business (`linkObjective`).
+- The demo seed adds the mockup's unit objectives (uo1–uo15) and unit foundations in each state. Demo data only.
+- Leads edit their own unit; admins edit every unit; the foundation's approver approves or returns.

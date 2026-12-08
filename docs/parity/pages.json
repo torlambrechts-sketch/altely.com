@@ -55,9 +55,14 @@
   "label": "Meetings"
  },
  {
-  "route": "strategy/tree",
-  "name": "strategy-tree",
-  "label": "Strategy tree"
+  "route": "strategy/organization",
+  "name": "strategy-organization",
+  "label": "Organization"
+ },
+ {
+  "route": "strategy/my-strategy",
+  "name": "strategy-my-strategy",
+  "label": "My strategy"
  },
  {
   "route": "strategy/plan",

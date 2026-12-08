@@ -19,8 +19,9 @@ const fail = (ctx: Ctx, key: string, vars: Record<string, string | number> = {})
 
 async function dept(slug: string, unitId: string) {
   const ctx = await getCtx(slug);
-  const unit = (await getUnits(ctx.org.id)).find((u) => u.id === unitId && u.type === "department");
-  if (!unit) throw new Error("Not a department");
+  // Any unit below the top can have its own strategy (departments, teams, countries).
+  const unit = (await getUnits(ctx.org.id)).find((u) => u.id === unitId && u.parentId);
+  if (!unit) throw new Error("Not a unit with its own strategy");
   return { ctx, unit, allowed: canEditUnit(ctx.actor, unitId) };
 }
 
