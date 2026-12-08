@@ -6,6 +6,7 @@ import { ContentBox } from "../ContentBox";
 import { FilterBar, type FilterValues } from "../FilterBar";
 import { ViewSwitch } from "../ViewSwitch";
 import { DataTable } from "../DataTable";
+import { IconButton } from "../IconButton";
 import { CardGrid, CardKicker, CardTitle, CardText, CardFooter } from "../CardGrid";
 import { StrategyChip } from "../StrategyChip";
 import { PersonAvatar } from "../PersonAvatar";
@@ -80,7 +81,8 @@ export function RiskRegister({ risks, people }: { risks: RiskRow[]; people: Peop
     <ContentBox boxKey="risks" title={t("gov.risks")} sub={t("plan.items", { n: list.length })}
       actions={<ViewSwitch label={t("gov.risks")} options={[{ value: "list", label: t("risk.view.list") }, { value: "heat", label: t("risk.view.heat") }]} value={view} onChange={setView} />}
       bar={<FilterBar filterSetId="risks" placeholder={t("risk.search")} q={q} onQ={setQ} values={f} onValues={setF} count={t("plan.items", { n: list.length })}
-        filters={[{ key: "status", label: t("plan.f.status"), options: (["open", "mitigated"] as const).map((s) => ({ value: s, label: t(`risk.status.${s}`) })) }, { key: "category", label: t("risk.category"), options: RISK_CATEGORIES.map((c) => ({ value: c, label: t(`risk.cat.${c}`) })) }]}
+        inline={[{ key: "status", label: t("plan.f.status"), all: t("risk.allStatuses"), options: (["open", "mitigated"] as const).map((s) => ({ value: s, label: t(`risk.status.${s}`) })) }]}
+        filters={[{ key: "category", label: t("risk.category"), options: RISK_CATEGORIES.map((c) => ({ value: c, label: t(`risk.cat.${c}`) })) }]}
         action={<Button variant="primary" onClick={() => setAdd({ name: "", category: "strategic", ownerId: "", likelihood: "3", impact: "3", mitigation: "" })}>{t("risk.add")}</Button>} />}>
       {view === "list" && (list.length ? <DataTable label={t("gov.risks")} rows={list} rowKey={(r) => r.id} columns={[
         { key: "n", header: t("risk.risk"), cell: (r) => <span className="flex flex-col"><button type="button" data-risk={r.name} onClick={() => setOpen(r.id)} className="text-left font-semibold text-ink hover:text-navy">{r.name}</button><span className="text-[13px] text-mut">{t(`risk.cat.${r.category}`)}{r.status !== "open" ? ` · ${t(`risk.status.${r.status}`)}` : ""}</span></span> },
@@ -158,7 +160,7 @@ export function CommitteesView({ committees, people, canManage }: { committees: 
       <ContentBox boxKey="committees" title={t("gov.committees")} sub={t("plan.items", { n: list.length })}
         bar={<FilterBar filterSetId="committees" placeholder={t("gov.searchCommittees")} q={q} onQ={setQ} count={t("plan.items", { n: list.length })}
           action={canManage ? <Button variant="primary" onClick={() => setEdit({ id: null, name: "", chairId: "", memberIds: [], cadence: "", charter: "" })}>{t("gov.addCommittee")}</Button> : undefined} />}>
-        <CardGrid label={t("gov.committees")} cards={list} cardKey={(c) => c.id} dataAttr={(c) => c.name} renderCard={(c) => <>
+        <CardGrid label={t("gov.committees")} cards={list} cardKey={(c) => c.id} dataAttr={(c) => c.name} accent={() => "var(--cat-6)"} renderCard={(c) => <>
           <CardKicker>{c.cadence}</CardKicker>
           <CardTitle>{c.name}</CardTitle>
           <CardText>{c.charter}</CardText>
@@ -220,9 +222,9 @@ export function ReportTemplatesView({ templates, meetings }: { templates: Report
   return (
     <ContentBox boxKey="report-templates" title={t("gov.reportTemplates")} sub={t("plan.items", { n: list.length })}
       bar={<FilterBar filterSetId="report-templates" placeholder={t("gov.searchTemplates")} q={q} onQ={setQ} values={f} onValues={setF} count={t("plan.items", { n: list.length })}
-        filters={[{ key: "kind", label: t("gov.kind"), options: [{ value: "board", label: t("gov.kind.board") }, { value: "report", label: t("gov.kind.report") }] }]}
+        inline={[{ key: "kind", label: t("gov.kind"), all: t("gov.allKinds"), options: [{ value: "board", label: t("gov.kind.board") }, { value: "report", label: t("gov.kind.report") }] }]}
         action={<Button variant="primary" onClick={() => setUse("")}>{t("gov.newPack")}</Button>} />}>
-      <CardGrid label={t("gov.reportTemplates")} cards={list} cardKey={(x) => x.id} dataAttr={(x) => x.name} renderCard={(x) => <>
+      <CardGrid label={t("gov.reportTemplates")} cards={list} cardKey={(x) => x.id} dataAttr={(x) => x.name} accent={(x) => (x.kind === "board" ? "var(--cat-6)" : "var(--cat-2)")} renderCard={(x) => <>
         <CardKicker>{t(`gov.kind.${x.kind}`)}{x.system ? "" : ` · ${t("tpl.company")}`}</CardKicker>
         <CardTitle>{x.name}</CardTitle>
         {x.description && <CardText>{x.description}</CardText>}
@@ -250,22 +252,25 @@ export function BoardPacksView({ packs, next, templates, meetings }: { packs: Pa
   const list = packs.filter((p) => !q || p.name.toLowerCase().includes(q.toLowerCase()));
   return (
     <>
-      {next && (
-        <ContentBox boxKey="next-board" title={t("gov.nextBoard")} sub={`${next.name} · ${dateLabel(next.date)}${next.time ? ` ${next.time}` : ""} · ${t("gov.preReadDue", { date: dateLabel(next.due) })}`}
-          actions={next.packId ? <Link href={`/${slug}/meetings/board-packs/${next.packId}`} className="inline-flex h-9 items-center rounded-btn bg-navy px-4 text-[14.5px] font-semibold text-white">{t("gov.openPack")}</Link> : <Button variant="primary" onClick={() => setCreate({ meetingId: next.id })}>{t("gov.createPack")}</Button>}>
-          <ul className="m-0 grid list-none grid-cols-4 gap-2 p-0 pt-2" aria-label={t("gov.checklist")}>
-            {(["drafted", "sent", "resolutions", "allRead"] as const).map((k) => (
-              <li key={k} data-check={k} data-done={next.checks[k]} className="flex items-center gap-2 text-[14px]" style={{ color: next.checks[k] ? "var(--st-on-tx)" : "var(--t2)" }}>
-                <span aria-hidden className="grid h-5 w-5 place-items-center rounded-full border" style={{ borderColor: "currentColor" }}>{next.checks[k] ? "✓" : ""}</span>
-                {t(`gov.check.${k}`, { date: dateLabel(next.due) })}
-              </li>
-            ))}
-          </ul>
-        </ContentBox>
-      )}
       <ContentBox boxKey="board-packs" title={t("gov.boardPacks")} sub={t("plan.items", { n: list.length })}
-        bar={<FilterBar filterSetId="board-packs" placeholder={t("gov.searchPacks")} q={q} onQ={setQ} count={t("plan.items", { n: list.length })} action={<Button variant="primary" onClick={() => setCreate({})}>{t("gov.newPack")}</Button>} />}>
-        {list.length ? <CardGrid label={t("gov.boardPacks")} cards={list} cardKey={(p) => p.id} dataAttr={(p) => p.name} renderCard={(p) => <>
+        bar={<FilterBar filterSetId="board-packs" placeholder={t("gov.searchPacks")} q={q} onQ={setQ} count={t("gov.packsN", { n: list.length })} action={<Button variant="primary" onClick={() => setCreate({})}>{t("gov.newPack")}</Button>} />}>
+        {next && (
+          <section aria-label={t("gov.nextBoard")} data-testid="next-board" className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-start gap-6 border-b border-bd-2 py-4">
+            <div className="flex flex-col gap-1"><span className="kicker">{t("gov.nextBoard")}</span><b className="text-[18px] text-ink">{next.name}</b>
+              <span className="text-[13.5px] text-t2">{dateLabel(next.date)}{next.time ? ` ${next.time}` : ""} · {t("gov.preReadDue", { date: dateLabel(next.due) })}</span></div>
+            <ul className="m-0 flex list-none flex-col gap-1.5 p-0" aria-label={t("gov.checklist")}>
+              {(["drafted", "sent", "resolutions", "allRead"] as const).map((k) => (
+                <li key={k} data-check={k} data-done={next.checks[k]} className="flex items-center gap-2 text-[14px]" style={{ color: next.checks[k] ? "var(--st-on-tx)" : "var(--t2)" }}>
+                  <span aria-hidden className="grid h-5 w-5 place-items-center rounded-full border" style={{ borderColor: "currentColor" }}>{next.checks[k] ? "✓" : ""}</span>
+                  {t(`gov.check.${k}`, { date: dateLabel(next.due) })}
+                </li>
+              ))}
+            </ul>
+            <div className="flex gap-2">{next.packId ? <Link href={`/${slug}/meetings/board-packs/${next.packId}`} className="inline-flex h-9 items-center rounded-btn bg-navy px-4 text-[14.5px] font-semibold text-white">{t("gov.openPack")}</Link> : <Button variant="primary" onClick={() => setCreate({ meetingId: next.id })}>{t("gov.createPack")}</Button>}
+              <Link href={`/${slug}/meetings/${next.id}`} className="inline-flex h-9 items-center rounded-btn border border-navy px-4 text-[14.5px] font-semibold text-navy hover:bg-sel">{t("gov.meeting")}</Link></div>
+          </section>
+        )}
+        {list.length ? <CardGrid label={t("gov.boardPacks")} cards={list} cardKey={(p) => p.id} dataAttr={(p) => p.name} accent={(p) => (p.status === "sent" ? "var(--st-on-dot)" : "var(--cat-6)")} renderCard={(p) => <>
           <CardKicker right={<StrategyChip kind={p.status === "sent" ? "approved" : "draft"} label={t(`gov.packStatus.${p.status}`)} />}>{p.date ? `${dateLabel(p.date)} · ` : ""}{p.template}</CardKicker>
           <Link href={`/${slug}/meetings/board-packs/${p.id}`} className="text-[16px] font-semibold text-ink hover:text-navy">{p.name}</Link>
           <CardText>{p.sections.map((s) => t(`bsec.${s}`)).join(" · ")}</CardText>
@@ -297,45 +302,55 @@ export function InvestorUpdatesView({ updates, kpis, company }: { updates: Inves
   return (
     <>
       <ContentBox boxKey="investor-updates" title={t("gov.investorUpdates")} sub={t("plan.items", { n: list.length })}
-        bar={<FilterBar filterSetId="investor-updates" placeholder={t("gov.searchUpdates")} q={q} onQ={setQ} values={f} onValues={setF} count={t("plan.items", { n: list.length })}
-          filters={[{ key: "status", label: t("plan.f.status"), options: (["draft", "published"] as const).map((s) => ({ value: s, label: t(`gov.updStatus.${s}`) })) }]}
+        bar={<FilterBar filterSetId="investor-updates" placeholder={t("gov.searchUpdates")} q={q} onQ={setQ} values={f} onValues={setF} count={t("gov.updatesN", { n: list.length })}
+          inline={[{ key: "status", label: t("plan.f.status"), all: t("gov.allUpdates"), options: (["draft", "published"] as const).map((s) => ({ value: s, label: t(`gov.updStatus.${s}`) })) }]}
           action={<Button variant="primary" onClick={() => run(() => newInvestorUpdate(slug))}>{t("gov.newUpdate")}</Button>} />}>
-        <DataTable label={t("gov.investorUpdates")} rows={list} rowKey={(x) => x.id} columns={[
-          { key: "m", header: t("gov.month"), sort: (x) => x.month, cell: (x) => <button type="button" data-update={monthLabel(x.month)} onClick={() => setSel(x.id)} className={`text-left font-semibold hover:text-navy ${x.id === u?.id ? "text-navy" : "text-ink"}`}>{monthLabel(x.month)}</button> },
-          { key: "s", header: t("plan.col.status"), cell: (x) => <StrategyChip kind={x.status === "published" ? "approved" : "draft"} label={t(`gov.updStatus.${x.status}`)} /> },
-          { key: "p", header: t("gov.published"), cell: (x) => (x.publishedAt ? dateLabel(x.publishedAt) : "—") },
-          { key: "o", header: t("gov.opened"), cell: (x) => (x.status === "published" ? t("gov.openedBy", { n: x.opened, of: x.recipients }) : "—") },
-          { key: "d", header: "", cell: (x) => <Button aria-label={`${t("common.delete")} ${monthLabel(x.month)}`} onClick={() => setDel(x)}>{t("common.delete")}</Button> },
-        ]} />
-      </ContentBox>
-      {u && (
-        <div className="grid grid-cols-2 gap-6">
-          <ContentBox boxKey="update-editor" title={edit ? t("gov.writeUpdate", { month: monthLabel(u.month) }) : t("gov.publishedUpdate", { month: monthLabel(u.month) })}
-            actions={edit ? <Button variant="primary" onClick={() => run(() => publishInvestorUpdate(slug, u.id))}>{t("gov.publish", { n: u.recipients })}</Button> : undefined}>
-            <fieldset className="m-0 border-0 p-0 pt-2"><legend className="pb-1.5 text-[13px] font-semibold text-mut">{t("gov.metrics")}</legend>
-              <div className="grid grid-cols-2 gap-1.5">{kpis.map((k) => (
-                <label key={k.id} className="flex items-center gap-2 text-[14px]"><input type="checkbox" disabled={!edit} checked={u.kpiIds.includes(k.id)} onChange={(e) => run(() => updateInvestorUpdate(slug, u.id, { kpiIds: e.target.checked ? [...u.kpiIds, k.id] : u.kpiIds.filter((x) => x !== k.id) }))} />{k.name}</label>
-              ))}</div>
-            </fieldset>
-            <div className="mt-4 flex flex-col gap-4">{fields.map((k) => (
-              <Field key={`${u.id}-${k}`} label={t(`gov.upd.${k}`)}><TextArea disabled={!edit} placeholder={t(`gov.upd.${k}Ph`)} defaultValue={u[k]} onBlur={(e) => e.target.value !== u[k] && run(() => updateInvestorUpdate(slug, u.id, { [k]: e.target.value }))} /></Field>
-            ))}</div>
-          </ContentBox>
-          <ContentBox boxKey="update-preview" title={t("gov.preview")}>
-            <article className="mt-2 flex flex-col gap-4 rounded-box border border-bd p-5 text-[14.5px]" aria-label={t("gov.preview")}>
-              <header className="flex flex-col border-b border-bd pb-3"><b className="text-[17px] text-ink">{company}</b><span className="text-t2">{t("gov.updateTitle", { month: monthLabel(u.month) })}</span></header>
-              <div className="grid grid-cols-3 gap-3">{kpis.filter((k) => u.kpiIds.includes(k.id)).map((k) => {
-                const d = k.previous != null ? Math.round((k.value - k.previous) * 100) / 100 : null;
-                const good = d == null ? true : k.direction === "down" ? d <= 0 : d >= 0;
-                return <div key={k.id} className="flex flex-col rounded-btn bg-soft p-3"><span className="text-[12.5px] text-mut">{k.name}</span><b className="text-[18px] text-ink">{fmt(k.value, k.unitLabel)}</b>{d != null && <em className="text-[12.5px] not-italic" style={{ color: good ? "var(--st-on-tx)" : "var(--st-off-tx)" }}>{d >= 0 ? "▲" : "▼"} {fmt(Math.abs(d), k.unitLabel)} {t("gov.vsLastMonth")}</em>}</div>;
-              })}</div>
-              {fields.map((k) => u[k].trim() && (
-                <section key={k}><b className="text-ink">{t(`gov.upd.${k}`)}</b><ul className="m-0 mt-1 pl-5 text-t2">{u[k].split("\n").filter(Boolean).map((l, i) => <li key={i}>{l}</li>)}</ul></section>
+        <div className="grid grid-cols-[200px_minmax(0,1fr)_minmax(0,1fr)] items-start gap-4 pt-3">
+          <nav aria-label={t("gov.investorUpdates")} className="flex flex-col overflow-hidden rounded-box border border-bd">
+            {list.map((x) => (
+              <div key={x.id} className={`flex items-start gap-1 border-b border-bd-2 ${x.id === u?.id ? "bg-sel" : ""}`} style={x.id === u?.id ? { boxShadow: "inset 3px 0 0 var(--navy)" } : undefined}>
+                <button type="button" data-update={monthLabel(x.month)} aria-pressed={x.id === u?.id} onClick={() => setSel(x.id)} className="flex flex-1 flex-col px-3 py-2.5 text-left hover:bg-soft">
+                  <b className="text-[14.5px] text-ink">{monthLabel(x.month)}</b>
+                  <span className="text-[12.5px] text-t2">{x.status === "published" ? t("gov.sentOpened", { date: x.publishedAt ? dateLabel(x.publishedAt) : "", n: x.opened, of: x.recipients }) : t("gov.updStatus.draft")}</span>
+                </button>
+                <IconButton icon="trash" label={`${t("common.delete")} ${monthLabel(x.month)}`} onClick={() => setDel(x)} />
+              </div>
+            ))}
+            {!list.length && <p className="m-0 p-3 text-mut">{t("gov.noUpdates")}</p>}
+          </nav>
+          {u && (
+            <section aria-label={t("gov.writeUpdate", { month: monthLabel(u.month) })} className="flex flex-col gap-3 rounded-box border border-bd p-4">
+              <div className="flex items-center justify-between gap-2"><h3 className="m-0 text-[17px] font-bold">{edit ? t("gov.write") : t("gov.publishedUpdate", { month: monthLabel(u.month) })}</h3>
+                {edit && <Button variant="primary" onClick={() => run(() => publishInvestorUpdate(slug, u.id))}>{t("gov.publish", { n: u.recipients })}</Button>}</div>
+              <fieldset className="m-0 border-0 p-0"><legend className="pb-1.5 text-[13px] font-semibold text-mut">{t("gov.metrics")}</legend>
+                <div className="grid grid-cols-2 gap-1.5">{kpis.map((k) => (
+                  <label key={k.id} className="flex items-center gap-2 text-[14px]"><input type="checkbox" disabled={!edit} checked={u.kpiIds.includes(k.id)} onChange={(e) => run(() => updateInvestorUpdate(slug, u.id, { kpiIds: e.target.checked ? [...u.kpiIds, k.id] : u.kpiIds.filter((x) => x !== k.id) }))} />{k.name}</label>
+                ))}</div>
+              </fieldset>
+              {fields.map((k) => (
+                <Field key={`${u.id}-${k}`} label={t(`gov.upd.${k}`)}><TextArea disabled={!edit} placeholder={t(`gov.upd.${k}Ph`)} defaultValue={u[k]} onBlur={(e) => e.target.value !== u[k] && run(() => updateInvestorUpdate(slug, u.id, { [k]: e.target.value }))} /></Field>
               ))}
-            </article>
-          </ContentBox>
+            </section>
+          )}
+          {u && (
+            <section aria-label={t("gov.preview")} className="flex flex-col gap-3 rounded-box border border-bd bg-[var(--bg)] p-4">
+              <h3 className="m-0 text-[17px] font-bold">{t("gov.preview")}</h3>
+              <article className="flex flex-col gap-4 rounded-box border border-bd bg-white p-4 text-[14.5px]">
+                <header className="flex flex-col border-b-2 border-navy pb-3"><b className="text-[17px] text-navy">{company}</b><span className="text-t2">{t("gov.updateTitle", { month: monthLabel(u.month) })}</span></header>
+                <div className="grid grid-cols-2 gap-3">{kpis.filter((k) => u.kpiIds.includes(k.id)).map((k) => {
+                  const d = k.previous != null ? Math.round((k.value - k.previous) * 100) / 100 : null;
+                  const good = d == null ? true : k.direction === "down" ? d <= 0 : d >= 0;
+                  return <div key={k.id} className="flex flex-col rounded-btn bg-soft p-3"><span className="text-[12.5px] text-mut">{k.name}</span><b className="text-[18px] text-ink">{fmt(k.value, k.unitLabel)}</b>{d != null && <em className="text-[12.5px] not-italic" style={{ color: good ? "var(--st-on-tx)" : "var(--st-off-tx)" }}>{d >= 0 ? "▲" : "▼"} {fmt(Math.abs(d), k.unitLabel)} {t("gov.vsLastMonth")}</em>}</div>;
+                })}</div>
+                {fields.map((k) => u[k].trim() && (
+                  <section key={k}><b className="text-ink">{t(`gov.upd.${k}`)}</b><ul className="m-0 mt-1 pl-5 text-t2">{u[k].split("\n").filter(Boolean).map((l, i) => <li key={i}>{l}</li>)}</ul></section>
+                ))}
+                <span className="border-t border-bd-2 pt-2 text-[13px] text-t2">{t("gov.sentWith")}</span>
+              </article>
+            </section>
+          )}
         </div>
-      )}
+      </ContentBox>
       {del && <ConfirmDelete open onOpenChange={(o) => !o && setDel(null)} title={t("gov.deleteUpdate")} body={monthLabel(del.month)} onConfirm={async () => { await run(() => deleteInvestorUpdate(slug, del.id)); setDel(null); }} />}
     </>
   );

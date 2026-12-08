@@ -44,15 +44,18 @@ export function modulePages(m: NavItem): NavItem[] {
   return m.children.flatMap((c) => (c.kind === "section" ? c.children.filter((x) => x.kind === "page") : c.kind === "page" ? [c] : []));
 }
 
-/** Top tabs. A section with its own route (e.g. Meetings › Governance) is its own tab group; other pages share the module's row. */
-export function tabPages(m: NavItem, current: NavItem | null): NavItem[] {
-  const groups = m.children.filter((c) => c.kind === "section" && c.route);
-  const mine = groups.find((x) => x.children.some((c) => c.id === current?.id));
-  if (mine) return mine.children.filter((x) => x.kind === "page");
-  const own = new Set(groups.flatMap((g) => g.children.map((c) => c.id)));
-  // The module's landing page (same route as the module) leads the tab row.
-  const list = modulePages(m).filter((p) => !own.has(p.id));
+/**
+ * Top tabs (prototype utabs): the module's pages, and each section with its own route (e.g. Meetings › Governance) as one tab.
+ * The module's landing page (same route as the module) leads the row.
+ */
+export function tabPages(m: NavItem): NavItem[] {
+  const list = m.children.flatMap((c) => (c.kind === "page" ? [c] : c.kind === "section" && c.route ? [c] : c.kind === "section" ? c.children.filter((x) => x.kind === "page") : []));
   return [...list.filter((p) => p.route === m.route), ...list.filter((p) => p.route !== m.route)];
+}
+/** Second tab row (prototype Governance sub-tabs): the pages of the routed section the current page is in. */
+export function subTabs(m: NavItem, current: NavItem | null): NavItem[] {
+  const sec = m.children.find((c) => c.kind === "section" && c.route && c.children.some((x) => x.id === current?.id));
+  return sec ? sec.children.filter((x) => x.kind === "page") : [];
 }
 
 /** Build an href under the org, keeping the selected unit. */

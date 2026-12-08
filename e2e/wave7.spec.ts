@@ -79,10 +79,9 @@ test.describe.serial("wave 7", () => {
     await page.locator('[data-update="December 2026"]').click();
     await page.getByLabel("Highlights").fill("Budget frame for 2027 agreed with management.");
     await page.getByLabel("Lowlights").click();
-    await expect(page.getByRole("article", { name: "Preview" })).toContainText("Budget frame for 2027 agreed with management.");
+    await expect(page.getByRole("region", { name: "Preview" })).toContainText("Budget frame for 2027 agreed with management.");
     await page.getByRole("button", { name: /Publish to 14 investors/ }).click();
-    const row = page.locator('[data-box="investor-updates"] tr', { hasText: "December 2026" });
-    await expect(row).toContainText("Published");
+    await expect(page.locator('[data-update="December 2026"]')).toContainText("Sent");
     await shot(page, "governance-investor-updates");
     await page.goto("/northwind/meetings/committees");
     await expect(page.locator('[data-director="Ingrid D."]')).toBeVisible();

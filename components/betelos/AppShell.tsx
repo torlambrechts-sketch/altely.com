@@ -8,7 +8,7 @@ import { SidebarWidget } from "./SidebarWidget";
 import type { SidebarWidgets } from "@/lib/db/homeDash";
 import { useApp, useT } from "./Strings";
 import { cn } from "./cn";
-import { href, locate, tabPages, type NavItem } from "./nav";
+import { href, locate, tabPages, subTabs, type NavItem } from "./nav";
 import { UnitSwitch, type SwitchUnit } from "./UnitSwitch";
 import { PersonMenu, type MenuPerson } from "./PersonMenu";
 
@@ -28,7 +28,9 @@ export function AppShell({ slug, orgName, nav, badges, widgets, units, me, peopl
   const here = locate(nav, path, query);
   const [collapsed, setCollapsed] = useState(false);
   const mod = here?.module;
-  const pages = mod ? tabPages(mod, here?.page ?? null) : [];
+  const pages = mod ? tabPages(mod) : [];
+  const subs = mod ? subTabs(mod, here?.page ?? null) : [];
+  const tabOn = (p: NavItem) => isOn(p) || (p.kind === "section" && p.children.some(isOn));
   const main = nav.filter((m) => m.key !== "settings");
   const bottom = nav.filter((m) => m.key === "settings");
   // A badge key with a leading "!" is an alert (red count on the rail icon and tab, "n new" in the sidebar).
@@ -101,11 +103,19 @@ export function AppShell({ slug, orgName, nav, badges, widgets, units, me, peopl
           {pages.length > 1 && (
             <div role="tablist" className="flex gap-9 border-b border-bd pt-6" aria-label={mod?.label}>
               {pages.map((p) => (
-                <Link prefetch={false} key={p.id} role="tab" aria-selected={isOn(p)} href={href(slug, p.route, unit)}
-                  className={cn("-mb-px border-b-[3px] border-transparent pb-3 text-[14.5px] font-bold uppercase tracking-[.03em] text-ink hover:text-navy", isOn(p) && "border-navy text-navy")}>
+                <Link prefetch={false} key={p.id} role="tab" aria-selected={tabOn(p)} href={href(slug, p.route, unit)}
+                  className={cn("-mb-px border-b-[3px] border-transparent pb-3 text-[14.5px] font-bold uppercase tracking-[.03em] text-ink hover:text-navy", tabOn(p) && "border-navy text-navy")}>
                   {p.label}
                   {p.badge?.startsWith("!") && (badge(p.badge) ?? 0) > 0 && <span className="ml-1.5 inline-grid h-5 min-w-5 place-items-center rounded-full bg-[var(--badge)] px-1 align-middle text-[11px] font-bold text-white">{badge(p.badge)}</span>}
                 </Link>
+              ))}
+            </div>
+          )}
+          {subs.length > 0 && (
+            <div role="tablist" aria-label={pages.find((p) => p.kind === "section" && tabOn(p))?.label} className="mt-5 inline-flex gap-1 rounded-box bg-soft p-1">
+              {subs.map((p) => (
+                <Link prefetch={false} key={p.id} role="tab" aria-selected={isOn(p)} href={href(slug, p.route, unit)}
+                  className={cn("rounded-btn px-3 py-1.5 text-[14px] text-t2 hover:text-navy", isOn(p) && "bg-white font-semibold text-navy shadow-box")}>{p.label}</Link>
               ))}
             </div>
           )}

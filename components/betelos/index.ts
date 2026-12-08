@@ -80,3 +80,4 @@ export { ActionsView, ActionsOverview } from "./meetings/ActionsView";
 export { NotesView } from "./meetings/NotesView";
 export { SprintsView, SprintsOverview, LinkChips, Avatars } from "./work/SprintsView";
 export { WorkspacesView, WorkspacesOverview } from "./work/WorkspacesView";
+export { BoardPacksOverview, RisksOverview } from "./governance/GovernanceOverviews";
