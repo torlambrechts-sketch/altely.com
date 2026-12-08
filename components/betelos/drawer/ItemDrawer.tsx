@@ -230,7 +230,7 @@ export function BriefOutcomes({ b, onOpen }: { b: Brief; onOpen: (k: string) => 
                 <span className="flex-1 text-[13px] text-t2">{t("brief.krOf", { target: fmtN(k.target, k.unitLabel), base: fmtN(k.baseline, k.unitLabel) })}</span>
                 <Sparkline values={k.trend} color={`var(--st-${tk(k.status)}-dot)`} label={t("brief.trend", { name: k.name })} />
               </div>
-              <p className="m-0 mt-2 text-[13.5px] text-t2">{t(`brief.share.${k.share}`)}</p>
+              {k.share && <p className="m-0 mt-2 text-[13.5px] text-t2">{t(`brief.share.${k.share}`)}</p>}
             </li>
           ))}
         </ul> : <p className="m-0 text-[14px] text-mut">{t("drawer.none")}</p>}

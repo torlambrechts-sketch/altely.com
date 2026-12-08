@@ -341,3 +341,4 @@ One line per decision made during the build. Newest first.
   - "Portfolios" are the pillars.
 - Follow-up (Tor): "Ask the portfolio agent" is gone from the Executive brief: no header button, no ready-made questions or answer window. The morning read with its links stays.
 - Follow-up (Tor): the Executive brief uses the mockup's side window beside the Portfolios list, not the item drawer. This departs from "no right-hand sidebar" because the mockup wins. It shows only while an initiative is picked, and "Open initiative" opens the shared drawer. OutlineTree gained a `select` mode (rows pick into a panel on the page).
+- Follow-up (Tor): in the Executive brief a whole portfolio can be selected (its row selects the group), and the list shows one card per portfolio as in the mockup (OutlineTree `grouped`). The item drawer's Outcomes and Money tabs now also show for pillars. Key results there carry no share line, because the portfolio carries all of its own movement.
