@@ -303,3 +303,8 @@ One line per decision made during the build. Newest first.
 - Review edits are check-ins: changing a status or a decision writes a check-in (the decision is the check-in's "next" text). Key results check in through the drawer.
 - "Save as my view" is not built; the purpose, start and units live in the URL so a view can be bookmarked.
 - Demo seed: five links for Sales & Marketing (to Security Operations, Growth DACH and Operations & Delivery).
+
+## Lab › Planner (docs/lab.md, 2026-12-08)
+- Tor asked for one standard view for as much as possible, in a new experimental main menu. "Lab" is that menu; Planner is its first page.
+- Comparing two units is in the Filter menu on the search line ("Compare with"), so the line stays one row; the comparison shows above the chosen view.
+- Starting the columns with an initiative turns them into horizons (next week, 90 days, 180 days, not scheduled), as in the planner mockup PV2.
