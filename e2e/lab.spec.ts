@@ -93,6 +93,7 @@ test.describe("Lab › Planner", () => {
     const card = h.locator('[data-horizon="week"] [data-key]').first();
     const key = await card.getAttribute("data-key");
     // Grab the card by its footer (the name is a text field) and drag it in steps, as a person would.
+    await card.scrollIntoViewIfNeeded();
     const a = (await card.boundingBox())!, to = (await h.locator('[data-horizon="d180"]').boundingBox())!;
     await page.mouse.move(a.x + a.width - 6, a.y + a.height - 6);
     await page.mouse.down();
@@ -146,6 +147,7 @@ test.describe("Lab › Planner", () => {
 
   test("Timeline: dragging a bar moves its dates", async ({ page }) => {
     await page.goto("/northwind/lab/planner?view=timeline&edit=1", { waitUntil: "networkidle" });
+    await page.locator("[data-bar]").nth(3).scrollIntoViewIfNeeded();
     const b = (await page.locator("[data-bar]").nth(3).boundingBox())!;
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
     await page.mouse.down();
@@ -271,6 +273,7 @@ test.describe("Lab › Planner", () => {
     // Status: drag a to-do task to Done, then Undo.
     const card = h.locator('[data-horizon="to_do"] [data-key]').first();
     const key = await card.getAttribute("data-key");
+    await card.scrollIntoViewIfNeeded();
     const a = (await card.boundingBox())!, to = (await h.locator('[data-horizon="done"]').boundingBox())!;
     await page.mouse.move(a.x + a.width - 6, a.y + a.height - 6);
     await page.mouse.down();
@@ -288,12 +291,22 @@ test.describe("Lab › Planner", () => {
       await expect(page.getByRole("treegrid").or(page.getByRole("table")).first()).toContainText(first);
     }
     await expect(page.getByRole("columnheader", { name: "Unit" })).toBeVisible();
+    // Expand / collapse all sits in the Name header, not on a row of its own.
+    await choose(page, "start", "Pillar");
+    await expect(page.getByRole("button", { name: "Branches" })).toHaveCount(0);
+    const rows = page.locator("tbody tr");
+    const all = await rows.count();
+    await page.locator("[data-branches]").click();
+    await expect(rows).toHaveCount(4);
+    await page.locator("[data-branches]").click();
+    await expect(rows).toHaveCount(all);
     expect(await bar(page).evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     await shot(page, "outline-tasks");
   });
 
   test("drag with Edit off: nothing moves, a message offers Turn on Edit, and then the drag works", async ({ page }) => {
     const drag = async (src: import("@playwright/test").Locator, dst: import("@playwright/test").Locator) => {
+      await src.scrollIntoViewIfNeeded();
       const a = (await src.boundingBox())!, t = (await dst.boundingBox())!;
       await page.mouse.move(a.x + 40, a.y + 14); await page.mouse.down(); await page.mouse.move(t.x + t.width / 2, t.y + 60, { steps: 12 }); await page.mouse.up();
     };
@@ -317,8 +330,34 @@ test.describe("Lab › Planner", () => {
     await drag(page.locator('[data-column="to_do"] [draggable="true"]').first(), page.locator('[data-column="in_progress"]'));
     await expect(page.getByTestId("lab-need-edit")).toBeVisible();
     await page.goto("/northwind/lab/planner?view=timeline", { waitUntil: "networkidle" });
+    await page.locator("[data-bar]").nth(3).scrollIntoViewIfNeeded();
     const b = (await page.locator("[data-bar]").nth(3).boundingBox())!;
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2 + 80, b.y + b.height / 2, { steps: 8 }); await page.mouse.up();
     await expect(page.getByTestId("lab-need-edit")).toBeVisible();
+  });
+
+  test("Needs you now (navy box): grouped by person, chips, one action per item, double size shows everything", async ({ page }) => {
+    await page.goto("/northwind/lab/planner", { waitUntil: "networkidle" });
+    const box = page.getByTestId("lab-needs");
+    await expect(box).toContainText("Needs you now");
+    await expect(box.locator("[data-need-person]").first()).toBeVisible();
+    // Normal size: at most five people; double size shows everyone.
+    const people = () => box.locator("[data-need-person]").count();
+    expect(await people()).toBeLessThanOrEqual(5);
+    await page.locator('[data-overview-controls="lab-needs"]').getByRole("button", { name: /^Double size/ }).click();
+    await expect.poll(people).toBeGreaterThan(5);
+    await page.locator('[data-overview-controls="lab-needs"]').getByRole("button", { name: "Normal size" }).click();
+    // An overdue task: Move to next week clears it, Undo brings it back.
+    const row = box.locator('[data-need^="overdue:"]').first();
+    const key = await row.getAttribute("data-need");
+    await row.getByRole("button", { name: "Move to next week" }).click();
+    await expect(box.locator(`[data-need="${key}"]`)).toHaveCount(0);
+    await page.getByRole("button", { name: "Undo" }).last().click();
+    await expect(box.locator(`[data-need="${key}"]`)).toHaveCount(1);
+    // Chips.
+    await box.locator('[data-scope="mine"]').click();
+    await expect(box.locator('[data-scope="mine"]')).toHaveAttribute("aria-pressed", "true");
+    await box.locator('[data-scope="everyone"]').click();
+    await shot(page, "needs");
   });
 });

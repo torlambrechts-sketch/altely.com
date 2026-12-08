@@ -320,7 +320,7 @@ function Columns({ d, L, nodes, start, krs, tasks, onStart }: { d: P; L: L; node
         {cols.map((c, i) => (
           <section key={c.k} data-col={c.k} tabIndex={-1} onKeyDown={onKey(c.k, c.parent)} aria-label={L.t(`lab.cols.${c.k}`)}
             className={cn("flex min-w-[220px] flex-1 flex-col gap-2 border-r border-bd p-3 outline-none last:border-r-0", i === 0 ? "bg-[var(--bg)]" : "bg-white")}>
-            {i === 0 ? <header className="mb-1 flex items-center gap-2"><StartMenu L={L} start={start} count={c.items.length} onStart={onStart} />
+            {i === 0 ? <header className="mb-1 flex items-center gap-2"><StartMenu L={L} start={start} count={c.items.length} onStart={onStart} sub={L.t("lab.startSub")} />
                 {canAdd(c.k, c.parent) && <button type="button" aria-label={L.t("lab.addIn", { what: L.t(`plan.type.${c.k}`) })} onClick={() => setCompose(c.k)} className="ml-auto grid h-7 w-7 place-items-center rounded-btn text-navy hover:bg-sel"><Icon name="plus" size={17} /></button>}</header>
               : <ColHead icon={COL_ICON[c.k]} title={L.t(`lab.cols.${c.k}`)} count={c.items.length} onAdd={canAdd(c.k, c.parent) ? () => setCompose(c.k) : undefined} addLabel={L.t("lab.addIn", { what: L.t(`plan.type.${c.k}`) })} />}
             <UnitGroups L={L} items={c.items} render={(n) => (
@@ -340,12 +340,16 @@ function Columns({ d, L, nodes, start, krs, tasks, onStart }: { d: P; L: L; node
 }
 
 /** The first column's header: the Start-with menu, each choice with the chain it leads to (PV1). */
-function StartMenu({ L, start, count, onStart }: { L: L; start: LabStart; count: number; onStart: (s: LabStart) => void }) {
+function StartMenu({ L, start, count, onStart, sub }: { L: L; start: LabStart; count: number; onStart: (s: LabStart) => void; sub?: string }) {
+  // Looks like the other column headings (icon, bold title, count, second line); the chevron says it opens the Start-with menu.
   return (
     <Popover.Root>
-      <Popover.Trigger className="flex items-center gap-2 rounded-btn border border-ibd bg-white px-3 py-1.5 text-[15px] font-bold text-ink hover:border-navy" aria-label={L.t("lab.startWith")}>
-        <span className="text-navy"><Icon name={COL_ICON[start]} size={17} /></span>{L.t(`lab.cols.${start}`)}<span className="text-[13px] font-normal text-mut">{count}</span><Icon name="chevron-down" size={15} />
-      </Popover.Trigger>
+      <span className="flex min-w-0 flex-col gap-0.5">
+        <Popover.Trigger className="flex items-center gap-2 self-start rounded px-0.5 text-[15px] font-bold text-ink outline-none hover:text-navy focus-visible:ring-2 focus-visible:ring-navy" aria-label={L.t("lab.startWith")}>
+          <span className="text-navy"><Icon name={COL_ICON[start]} size={17} /></span>{L.t(`lab.cols.${start}`)}<span className="text-[13px] font-normal text-mut">{count}</span><span className="text-navy"><Icon name="chevron-down" size={15} /></span>
+        </Popover.Trigger>
+        {sub && <span className="truncate text-[12.5px] text-t2">{sub}</span>}
+      </span>
       <Popover.Portal>
         <Popover.Content align="start" sideOffset={6} className="z-50 w-[420px] rounded-box border border-bd bg-white p-2 shadow-box">
           <p className="kicker m-0 px-2 pb-1 pt-1.5">{L.t("lab.startMenu")}</p>
@@ -466,7 +470,7 @@ function Horizons({ d, L, nodes, onStart, scale }: { d: P; L: L; nodes: LabNode[
       {L.canEdit && <KeyHints L={L} keys={["click", "dbl", "drag", "enter"]} />}
       <div className="flex overflow-x-auto rounded-box border border-bd" data-testid="lab-horizons" data-scale={scale}>
         <section aria-label={L.t("lab.cols.initiative")} data-col="initiative" className="flex min-w-[190px] flex-[1.1] flex-col gap-2 border-r border-bd bg-[var(--bg)] p-2.5">
-          <header className="mb-1 flex items-center gap-2"><StartMenu L={L} start="initiative" count={inis.length} onStart={onStart} /></header>
+          <header className="mb-1 flex items-center gap-2"><StartMenu L={L} start="initiative" count={inis.length} onStart={onStart} sub={L.t("lab.startSub")} /></header>
           <UnitGroups L={L} items={inis} render={(n) => (
             <ColCard key={n.key} L={L} n={n} on={ini?.key === n.key} renaming={renaming} setRenaming={setRenaming} onPick={() => setSel(n.key)}
               sub={`${n.progress ?? 0}% · ${fmtDay(n.start)}${n.start ? " – " : ""}${fmtDay(n.due)} · ${L.t("sb.tasksN", { n: taskN(n.id) })}`} />
@@ -536,7 +540,7 @@ function Outline({ L, nodes }: { L: L; nodes: LabNode[] }) {
     ],
     actions: L.canEdit ? <span className="flex items-center gap-1">{addable("pillar", n).map((k) => <button key={k} type="button" onClick={() => L.add(k, n)} className="rounded px-1.5 text-[12px] font-semibold text-navy hover:bg-sel">+ {L.t(`plan.type.${k}`)}</button>)}{n.kind !== "unit" && L.may(n) && <DeleteX k={KIT_KIND(n.kind)} id={n.id} name={n.name} />}</span> : undefined,
   }));
-  return <OutlineTree nodes={rows} label={L.t("lab.view.outline")} headers={[L.t("lab.col.name"), L.t("lab.col.unit"), L.t("lab.col.owner"), L.t("lab.col.status"), L.t("lab.col.progress"), L.t("lab.col.due")]} branches={{ label: L.t("lab.branches"), expand: L.t("lab.expand"), collapse: L.t("lab.collapse") }} />;
+  return <OutlineTree nodes={rows} label={L.t("lab.view.outline")} headers={[L.t("lab.col.name"), L.t("lab.col.unit"), L.t("lab.col.owner"), L.t("lab.col.status"), L.t("lab.col.progress"), L.t("lab.col.due")]} branches={{ label: L.t("lab.branches"), expand: L.t("lab.expand"), collapse: L.t("lab.collapse") }} branchesInHeader />;
 }
 
 /** Kanban: key results by status, initiatives by their own status, tasks by task status. Drag a card to change it. */
