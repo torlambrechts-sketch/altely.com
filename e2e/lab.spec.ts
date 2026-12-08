@@ -291,4 +291,34 @@ test.describe("Lab › Planner", () => {
     expect(await bar(page).evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
     await shot(page, "outline-tasks");
   });
+
+  test("drag with Edit off: nothing moves, a message offers Turn on Edit, and then the drag works", async ({ page }) => {
+    const drag = async (src: import("@playwright/test").Locator, dst: import("@playwright/test").Locator) => {
+      const a = (await src.boundingBox())!, t = (await dst.boundingBox())!;
+      await page.mouse.move(a.x + 40, a.y + 14); await page.mouse.down(); await page.mouse.move(t.x + t.width / 2, t.y + 60, { steps: 12 }); await page.mouse.up();
+    };
+    // Task planner
+    await page.goto("/northwind/lab/planner?start=initiative", { waitUntil: "networkidle" });
+    const h = page.getByTestId("lab-horizons");
+    const card = h.locator('[data-horizon="week"] [data-key]').first();
+    const key = await card.getAttribute("data-key");
+    await drag(card, h.locator('[data-horizon="d90"]'));
+    const hint = page.getByTestId("lab-need-edit");
+    await expect(hint).toBeVisible();
+    await expect(h.locator(`[data-horizon="week"] [data-key="${key}"]`)).toBeVisible();
+    await hint.getByRole("button", { name: "Turn on Edit" }).click();
+    await expect(page).toHaveURL(/edit=1/);
+    await drag(h.locator(`[data-key="${key}"]`), h.locator('[data-horizon="d90"]'));
+    await expect(h.locator(`[data-horizon="d90"] [data-key="${key}"]`)).toBeVisible();
+    await page.getByRole("button", { name: "Undo" }).last().click();
+    await expect(h.locator(`[data-horizon="week"] [data-key="${key}"]`)).toBeVisible();
+    // Kanban and Timeline ask too.
+    await page.goto("/northwind/lab/planner?view=kanban&level=task", { waitUntil: "networkidle" });
+    await drag(page.locator('[data-column="to_do"] [draggable="true"]').first(), page.locator('[data-column="in_progress"]'));
+    await expect(page.getByTestId("lab-need-edit")).toBeVisible();
+    await page.goto("/northwind/lab/planner?view=timeline", { waitUntil: "networkidle" });
+    const b = (await page.locator("[data-bar]").nth(3).boundingBox())!;
+    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2 + 80, b.y + b.height / 2, { steps: 8 }); await page.mouse.up();
+    await expect(page.getByTestId("lab-need-edit")).toBeVisible();
+  });
 });

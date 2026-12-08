@@ -378,6 +378,7 @@ export const UI: Record<string, string> = {
   "lab.startName.task": "Task",
   "lab.chain.task": "→ Every task in one list",
   "lab.showDone": "Show done tasks", "lab.hideDone": "Fold ›",
+  "lab.needEdit": "Moving items needs Edit. Switch Edit on, then drag again.", "lab.turnOnEdit": "Turn on Edit",
   "lab.title": "Planner",
   "lab.ov.label": "The whole strategy",
   "lab.ov.summary": "{o} objectives \u00b7 {i} initiatives \u00b7 {t} tasks",
