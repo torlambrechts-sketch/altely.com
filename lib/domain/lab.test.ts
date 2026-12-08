@@ -16,6 +16,16 @@ const d: LabInput = {
 const opts = { start: "pillar" as const, unitId: "", krs: true, tasks: true, q: "" };
 
 describe("Lab planner tree", () => {
+  it("with all units, shows every unit's objectives too, the company first", () => {
+    const objs = (o: Partial<import("./lab").LabOptions>) => buildTree(d, { ...opts, ...o }).filter((n) => n.kind === "objective").map((n) => n.id);
+    expect(objs({})).toEqual(["o1"]);
+    expect(objs({ allUnits: true })).toEqual(["o1", "o2"]);
+    expect(objs({ start: "objective", allUnits: true })).toEqual(["o1", "o2"]);
+    // Teams follow their department, not the end of the list.
+    const d2: LabInput = { ...d, units: [...d.units, { id: "u3", name: "Ops", parentId: "u1", leadId: null }, { id: "u4", name: "Sales team", parentId: "u2", leadId: null }],
+      objectives: [...d.objectives, { ...d.objectives[1]!, id: "o3", unitId: "u3" }, { ...d.objectives[1]!, id: "o4", unitId: "u4" }] };
+    expect(buildTree(d2, { ...opts, start: "objective", allUnits: true }).filter((n) => n.kind === "objective").map((n) => n.id)).toEqual(["o1", "o2", "o4", "o3"]);
+  });
   it("starts from pillars with the company objectives, their key results, initiatives and tasks", () => {
     expect(buildTree(d, opts).map((n) => `${n.depth}:${n.kind}`)).toEqual(["0:pillar", "1:objective", "2:key_result", "2:initiative", "3:task"]);
   });

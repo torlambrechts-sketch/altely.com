@@ -25,13 +25,22 @@ export type LabNode = {
   unitId: string | null; raw?: string; pillarId?: string | null;
 };
 
-export type LabOptions = { start: LabStart; unitId: string; krs: boolean; tasks: boolean; q: string };
+export type LabOptions = { start: LabStart; unitId: string; krs: boolean; tasks: boolean; q: string;
+  /** Show every unit's strategy at once (company first, then the units in org order) instead of one unit. */
+  allUnits?: boolean };
 
 /** The tree in display order (depth-first). Unit "" means the company strategy (or, starting from units, every department). */
 export function buildTree(d: LabInput, o: LabOptions): LabNode[] {
   const out: LabNode[] = [];
   const add = (n: Omit<LabNode, "depth">, depth: number) => { out.push({ ...n, depth }); return n.key; };
-  const inScope = (x: LabInput["objectives"][number]) => (o.unitId ? x.unitId === o.unitId : !x.unitId);
+  const inScope = (x: LabInput["objectives"][number]) => (o.allUnits ? true : o.unitId ? x.unitId === o.unitId : !x.unitId);
+  // With all units, objectives are grouped by unit: the company first, then the units in the order they are listed.
+  // Org-chart order: each department followed by its own teams and countries.
+  const order: string[] = [];
+  const walk = (p: string) => d.units.filter((x) => x.parentId === p).forEach((x) => { order.push(x.id); walk(x.id); });
+  walk(d.rootId);
+  const rank = (u: string | null) => (u ? order.indexOf(u) + 1 || d.units.length + 1 : 0);
+  const byUnit = <T extends { unitId: string | null }>(xs: T[]) => (o.allUnits ? [...xs].sort((a, b) => rank(a.unitId) - rank(b.unitId)) : xs);
   const below = (obj: LabInput["objectives"][number], parent: string | null, depth: number) => {
     const k = add({ key: `objective:${obj.id}`, kind: "objective", id: obj.id, name: obj.name, parent, ownerId: obj.ownerId, status: obj.status, progress: obj.progress, start: null, due: obj.due, unitId: obj.unitId, pillarId: obj.pillarId }, depth);
     if (o.krs) for (const r of d.krs.filter((x) => x.objectiveId === obj.id))
@@ -45,9 +54,9 @@ export function buildTree(d: LabInput, o: LabOptions): LabNode[] {
   };
   if (o.start === "pillar") {
     for (const p of d.pillars) {
-      const objs = d.objectives.filter((x) => x.pillarId === p.id && inScope(x));
+      const objs = byUnit(d.objectives.filter((x) => x.pillarId === p.id && inScope(x)));
       // The company roll-up when given; for a unit, rolled up from that unit's objectives under the pillar.
-      const own = !o.unitId && p.status !== undefined;
+      const own = (!o.unitId || o.allUnits) && p.status !== undefined;
       const k = add({ key: `pillar:${p.id}`, kind: "pillar", id: p.id, name: p.name, parent: null, ownerId: p.ownerId ?? null,
         status: own ? p.status! : worst(objs.map((x) => x.status)), progress: own ? p.progress ?? 0 : objs.length ? Math.round(objs.reduce((s, x) => s + x.progress, 0) / objs.length) : 0, start: null, due: null, unitId: null }, 0);
       for (const x of objs) below(x, k, 1);
@@ -60,10 +69,10 @@ export function buildTree(d: LabInput, o: LabOptions): LabNode[] {
       for (const x of objs) below(x, k, 1);
     }
   } else if (o.start === "objective") {
-    for (const x of d.objectives.filter(inScope)) below(x, null, 0);
+    for (const x of byUnit(d.objectives.filter(inScope))) below(x, null, 0);
   } else {
-    const objs = d.objectives.filter(inScope).map((x) => x.id);
-    for (const i of d.initiatives.filter((x) => objs.includes(x.objectiveId))) ini(i, null, 0, d.objectives.find((x) => x.id === i.objectiveId)?.unitId ?? null);
+    const objs = byUnit(d.objectives.filter(inScope)).map((x) => x.id);
+    for (const i of [...d.initiatives.filter((x) => objs.includes(x.objectiveId))].sort((a, b) => objs.indexOf(a.objectiveId) - objs.indexOf(b.objectiveId))) ini(i, null, 0, d.objectives.find((x) => x.id === i.objectiveId)?.unitId ?? null);
   }
   return search(out, o.q);
 }
