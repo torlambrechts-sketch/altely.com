@@ -1,7 +1,7 @@
 import "server-only";
 import { sprintDay, sprintPoints, wsCode } from "@/lib/domain/myWork";
 import { noteState } from "@/lib/domain/notes";
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, desc, eq, ne } from "drizzle-orm";
 import { db } from "@/db/client";
 import { checkIns, kpis, tasks, decisions, actions, meetings, meetingTemplates, dependencies, events, allocations, sprints, workspaces, issues } from "@/db/schema";
 import { getPlan } from "./strategy";
@@ -29,7 +29,7 @@ async function homeData(ctx: Ctx) {
     db.select().from(actions).where(eq(actions.orgId, org)),
     db.select().from(meetings).where(eq(meetings.orgId, org)),
     db.select().from(meetingTemplates).where(eq(meetingTemplates.orgId, org)),
-    db.select().from(dependencies).where(eq(dependencies.orgId, org)),
+    db.select().from(dependencies).where(and(eq(dependencies.orgId, org), ne(dependencies.fromType, "objective"))),
     db.select().from(events).where(eq(events.orgId, org)).orderBy(desc(events.createdAt)).limit(40),
     db.select({ personId: allocations.personId, workspaceId: allocations.workspaceId }).from(allocations).where(eq(allocations.orgId, org)),
     db.select({ id: sprints.id, status: sprints.status, name: sprints.name }).from(sprints).where(eq(sprints.orgId, org)),
@@ -201,7 +201,7 @@ export type UnitDashboardVM = Awaited<ReturnType<typeof unitDashboardVM>>;
 /** Sidebar widgets named by nav rows of kind list/card: the pillars with progress, and the next ritual (prototype planPanel). */
 export async function sidebarWidgets(ctx: Ctx) {
   const today = asOfDate(ctx.org.settings);
-  const [plan, ms, deps, sps, wss, ts] = await Promise.all([getPlan(ctx), db.select().from(meetings).where(eq(meetings.orgId, ctx.org.id)), db.select({ kind: dependencies.kind }).from(dependencies).where(eq(dependencies.orgId, ctx.org.id)),
+  const [plan, ms, deps, sps, wss, ts] = await Promise.all([getPlan(ctx), db.select().from(meetings).where(eq(meetings.orgId, ctx.org.id)), db.select({ kind: dependencies.kind }).from(dependencies).where(and(eq(dependencies.orgId, ctx.org.id), ne(dependencies.fromType, "objective"))),
     db.select().from(sprints).where(eq(sprints.orgId, ctx.org.id)).orderBy(asc(sprints.start)), db.select().from(workspaces).where(eq(workspaces.orgId, ctx.org.id)).orderBy(asc(workspaces.rank)),
     db.select({ sprintId: tasks.sprintId, ownerId: tasks.ownerId, status: tasks.status, estimate: tasks.estimate }).from(tasks).where(eq(tasks.orgId, ctx.org.id))]);
   const active = sps.filter((s) => s.status === "active");

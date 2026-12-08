@@ -317,10 +317,10 @@ async function seedStrategy(orgId: string, person: Record<string, string>, unit:
     }
     for (const x of strategy.tasks) if ("assignedBy" in x && x.assignedBy) await db.update(tasks).set({ createdBy: P(x.assignedBy as string), createdAt: new Date(Date.parse(`${DEMO_ORG.settings.asOf}T10:30:00Z`) - Number(x.assignedDays ?? 0) * 86_400_000) }).where(eq(tasks.id, taskIds[x.key]!));
   }
-  const ref = (r: string) => { const [type, key] = r.split(":"); return type === "task" ? { type: "task", id: taskIds[key!] } : { type: "initiative", id: iniIds[key!] }; };
+  const ref = (r: string) => { const [type, key] = r.split(":"); return type === "task" ? { type: "task", id: taskIds[key!] } : type === "obj" ? { type: "objective", id: obj[key!] } : { type: "initiative", id: iniIds[key!] }; };
   for (const d of strategy.dependencies) {
     const f = ref(d.from), to = ref(d.to);
-    if (f.id && to.id) await db.insert(dependencies).values({ orgId, fromType: f.type, fromId: f.id, toType: to.type, toId: to.id, kind: d.kind as never, status: d.status as never, note: d.note });
+    if (f.id && to.id) await db.insert(dependencies).values({ orgId, fromType: f.type, fromId: f.id, toType: to.type, toId: to.id, kind: d.kind as never, status: d.status as never, note: d.note, reviewOn: (d as { review?: string }).review ?? null });
   }
   // Prototype change log (D().log): what moved recently on the home dashboard.
   for (const e of strategy.events) {

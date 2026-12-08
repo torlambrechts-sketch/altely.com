@@ -4111,6 +4111,44 @@
    "kind": "depends_on",
    "status": "broken",
    "note": "Automation needs the new analysts in place."
+  },
+  {
+   "from": "obj:do3",
+   "to": "obj:uo2",
+   "kind": "depends_on",
+   "status": "active",
+   "note": "Partners must be able to resell MDR",
+   "review": "2026-12-15"
+  },
+  {
+   "from": "obj:do3",
+   "to": "obj:uo12",
+   "kind": "delivered_with",
+   "status": "active",
+   "note": "Team objective under Growth DACH"
+  },
+  {
+   "from": "obj:do3",
+   "to": "obj:uo6",
+   "kind": "shares_kpi",
+   "status": "active",
+   "note": "German partners log tickets in the shared desk"
+  },
+  {
+   "from": "obj:do4",
+   "to": "obj:uo2",
+   "kind": "delivered_with",
+   "status": "active",
+   "note": "Sellers pitch MDR at every renewal",
+   "review": "2027-01-05"
+  },
+  {
+   "from": "obj:do5",
+   "to": "obj:uo1",
+   "kind": "needs_input",
+   "status": "active",
+   "note": "The playbook needs the incident promise in writing",
+   "review": "2027-01-12"
   }
  ],
  "meetingTemplates": [

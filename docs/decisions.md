@@ -296,3 +296,10 @@ One line per decision made during the build. Newest first.
 - The shared Timeline gained `onMove` (drag a bar, drag its end) instead of a second timeline.
 - X-matrix is four link grids side by side rather than a rotated X. Canvas shows the pillar description as its focus (there is no "Not doing" field per pillar).
 - Follow-up (Tor): the Cascading sheet is the Builder's default view; the cards moved to `?view=all` ("All builder views"). The cards and every builder view use the Plan page's filter bar (search, Owner, Pillar / Status filter, Key results and Tasks switches, count, New objective). The sheet fits inside its box at 1280–1440 px: compact number, date and status cells, one Due column (start dates are edited in Timeline and the Sheet's initiatives tab), horizontal scroll inside the box only as a fallback.
+
+## Strategy › Planner (PV1–PV5)
+- Tor asked for the artifact page "Strategy planner · purpose views" as a new Strategy tab, Planner (`/strategy/planner`). The purpose (Plan · Align · Execute · Review) is a segmented view switch; "Start with" and the unit pickers sit on the search line.
+- Links between strategies reuse the dependencies table (objective → objective) with the kinds depends on, delivered with, shares a KPI, needs input from and conflicts with, and a review date (migration 0020). Map, Home and Portfolio ignore objective links so their counts are unchanged. An agreement's status is the linked objective's status.
+- Review edits are check-ins: changing a status or a decision writes a check-in (the decision is the check-in's "next" text). Key results check in through the drawer.
+- "Save as my view" is not built; the purpose, start and units live in the URL so a view can be bookmarked.
+- Demo seed: five links for Sales & Marketing (to Security Operations, Growth DACH and Operations & Delivery).
