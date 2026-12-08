@@ -128,7 +128,7 @@ export function LabPlanner({ d }: { d: P }) {
         bar={<FilterBar filterSetId="lab" placeholder={t("lab.search")} q={q} onQ={setQ} inline={inline} filters={filters} toggles={toggles} values={values}
           onValues={(v) => set({ start: v.start as LabStart, unit: v.unit ?? "", compare: v.compare ?? "", level: v.level ?? state.level, krs: v.krs ?? state.krs, tasks: v.tasks ?? state.tasks, edit: v.edit ?? "" })} />}>
         {nodes.length === 0 ? <p className="py-8 text-center text-mut">{t("lab.empty")}</p>
-          : state.view === "columns" ? (state.start === "initiative" ? <Horizons d={d} L={L} nodes={nodes} /> : <Columns d={d} L={L} nodes={nodes} start={state.start} krs={state.krs === "1"} tasks={state.tasks === "1"} onStart={(st) => set({ start: st })} />)
+          : state.view === "columns" ? (state.start === "initiative" ? <Horizons d={d} L={L} nodes={nodes} onStart={(st) => set({ start: st })} /> : <Columns d={d} L={L} nodes={nodes} start={state.start} krs={state.krs === "1"} tasks={state.tasks === "1"} onStart={(st) => set({ start: st })} />)
           : state.view === "outline" ? <><Outline L={L} nodes={nodes} />{L.canEdit && <div className="flex gap-2 pt-2">{addable(state.start, null).map((k) => <AddButton key={k} label={t(`plan.type.${k}`)} onClick={() => L.add(k, null)} />)}</div>}</>
           : state.view === "list" ? <List d={d} L={L} nodes={nodes} level={state.level} />
           : state.view === "kanban" ? <Kanban L={L} nodes={nodes} level={state.level} />
@@ -146,6 +146,52 @@ function Name({ L, n, className }: { L: L; n: LabNode; className?: string }) {
 }
 const Dot = ({ s }: { s: string }) => <i aria-hidden className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ background: `var(--st-${({ on_track: "on", at_risk: "risk", off_track: "off", completed: "done", not_started: "ns" } as Record<string, string>)[s] ?? "ns"}-dot)` }} />;
 const kindChip = (k: LabKind) => (k === "unit" ? null : <TypeChip k={KIT_KIND(k)} />);
+
+/** One card in a column (Plan and Execute share it): status dot, name (double-click renames when Edit is on), a sub line, link count, owner; navy when selected. */
+function ColCard({ L, n, sub, on, links = 0, late, renaming, setRenaming, onPick, draggable, onDragStart }: {
+  L: L; n: LabNode; sub: string; on?: boolean; links?: number; late?: boolean; renaming: string | null; setRenaming: (k: string | null) => void;
+  onPick?: () => void; draggable?: boolean; onDragStart?: (e: React.DragEvent) => void;
+}) {
+  return (
+    <div data-key={n.key} data-card={n.name} draggable={draggable} onDragStart={onDragStart}
+      onClick={(e) => { if (fromControl(e)) return; if (onPick) onPick(); else if (n.kind !== "unit") L.open(`${n.kind}:${n.id}`); }}
+      className={cn("group flex items-start gap-2 rounded-box border px-3 py-2.5 text-[14px] transition-colors", onPick ? "cursor-pointer" : draggable ? "cursor-grab" : "cursor-pointer", on ? "border-navy bg-navy text-white" : "border-bd-2 bg-white hover:border-bd")}>
+      <Dot s={n.status} />
+      <span className="min-w-0 flex-1">
+        {/* Click drills in (PV1); double-click renames when Edit is on. */}
+        {renaming === n.key ? <Editable autoFocus value={n.name} label={L.t("lab.rename", { name: n.name })} onSave={(v) => L.rename(n, v)} onDone={() => setRenaming(null)} className="w-full font-medium text-ink" />
+          : <span className="block px-1 font-semibold leading-snug" title={L.may(n) ? L.t("lab.dblRename") : n.name} onDoubleClick={L.may(n) ? () => setRenaming(n.key) : undefined}>{n.name}</span>}
+        <span className={cn("block truncate px-1 text-[12.5px]", on ? "text-on-navy-2" : late ? "font-semibold text-[var(--st-off-tx)]" : "text-t2")}>{sub}</span>
+      </span>
+      {links > 0 && <span className={cn("flex items-center gap-0.5 text-[12px] font-bold", on ? "text-white" : "text-navy")} title={L.t("lab.linksN", { n: links })}><Icon name="link" size={13} />{links}</span>}
+      {n.kind !== "unit" && n.kind !== "pillar" && <OwnerPick d={L.kit} value={n.ownerId} label={L.t("lab.owner", { name: n.name })} onSave={(id) => L.owner(n, id)} size={22} />}
+      {n.kind === "unit" && <Person d={L.kit} id={n.ownerId} size={22} />}
+      {on && <Icon name="chevron-right" size={16} />}
+    </div>
+  );
+}
+
+/** A column's header: icon, title, count, + (when Edit is on), and an optional second line. */
+function ColHead({ icon, title, count, onAdd, addLabel, sub }: { icon: string; title: string; count: number; onAdd?: () => void; addLabel?: string; sub?: string }) {
+  return (
+    <header className="mb-1 flex flex-col gap-0.5">
+      <span className="flex items-center gap-2">
+        <span className="flex items-center gap-2 text-[15px] font-bold text-ink"><span className="text-navy"><Icon name={icon} size={17} /></span>{title}<span className="text-[13px] font-normal text-mut">{count}</span></span>
+        {onAdd && <button type="button" aria-label={addLabel} onClick={onAdd} className="ml-auto grid h-7 w-7 place-items-center rounded-btn text-navy hover:bg-sel"><Icon name="plus" size={17} /></button>}
+      </span>
+      {sub && <span className="text-[12.5px] text-t2">{sub}</span>}
+    </header>
+  );
+}
+
+/** Key hints above the columns when Edit is on. */
+function KeyHints({ L, keys }: { L: L; keys: readonly string[] }) {
+  return (
+    <p className="m-0 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-t2" data-testid="lab-keys">
+      {keys.map((k) => <span key={k} className="flex items-center gap-1.5"><kbd className="rounded border border-bd bg-white px-1.5 py-px font-sans text-[12px] text-ink">{L.t(`lab.key.${k}`)}</kbd>{L.t(`lab.key.${k}.do`)}</span>)}
+    </p>
+  );
+}
 
 const COL_ICON: Record<LabKind, string> = { pillar: "layers", unit: "layers", objective: "target", key_result: "chart-line", initiative: "play", task: "square-check" };
 const CHAINS: Record<LabStart, LabKind[]> = {
@@ -197,40 +243,18 @@ function Columns({ d, L, nodes, start, krs, tasks, onStart }: { d: P; L: L; node
   };
   return (
     <div className="flex flex-col gap-3 pt-1">
-      {L.canEdit && (
-        <p className="m-0 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-t2" data-testid="lab-keys">
-          {(["click", "dbl", "n", "enter", "link"] as const).map((k) => <span key={k} className="flex items-center gap-1.5"><kbd className="rounded border border-bd bg-white px-1.5 py-px font-sans text-[12px] text-ink">{L.t(`lab.key.${k}`)}</kbd>{L.t(`lab.key.${k}.do`)}</span>)}
-        </p>
-      )}
+      {L.canEdit && <KeyHints L={L} keys={["click", "dbl", "n", "enter", "link"]} />}
       <div className="flex overflow-x-auto rounded-box border border-bd" data-testid="lab-columns">
         {cols.map((c, i) => (
           <section key={c.k} data-col={c.k} tabIndex={-1} onKeyDown={onKey(c.k, c.parent)} aria-label={L.t(`lab.cols.${c.k}`)}
             className={cn("flex min-w-[220px] flex-1 flex-col gap-2 border-r border-bd p-3 outline-none last:border-r-0", i === 0 ? "bg-[var(--bg)]" : "bg-white")}>
-            <header className="mb-1 flex items-center gap-2">
-              {i === 0 ? <StartMenu L={L} start={start} count={c.items.length} onStart={onStart} />
-                : <span className="flex items-center gap-2 text-[15px] font-bold text-ink"><span className="text-navy"><Icon name={COL_ICON[c.k]} size={17} /></span>{L.t(`lab.cols.${c.k}`)}<span className="text-[13px] font-normal text-mut">{c.items.length}</span></span>}
-              {canAdd(c.k, c.parent) && <button type="button" aria-label={L.t("lab.addIn", { what: L.t(`plan.type.${c.k}`) })} onClick={() => setCompose(c.k)} className="ml-auto grid h-7 w-7 place-items-center rounded-btn text-navy hover:bg-sel"><Icon name="plus" size={17} /></button>}
-            </header>
-            {c.items.map((n) => {
-              const on = c.drill && c.cur?.key === n.key;
-              const links = n.kind === "objective" ? linkN(n.id) : 0;
-              return (
-                <div key={n.key} data-key={n.key} data-card={n.name} onClick={(e) => { if (!fromControl(e) && c.drill) setSel({ ...Object.fromEntries(chain.slice(0, i).map((k) => [k, picked[k]?.key])), [c.k]: n.key }); else if (!fromControl(e)) L.open(`${n.kind}:${n.id}`); }}
-                  className={cn("group flex items-start gap-2 rounded-box border px-3 py-2.5 text-[14px] transition-colors", c.drill && "cursor-pointer", on ? "border-navy bg-navy text-white" : "border-bd-2 bg-white hover:border-bd")}>
-                  <Dot s={n.status} />
-                  <span className="min-w-0 flex-1">
-                    {/* Click drills in (PV1); double-click renames when Edit is on. */}
-                    {renaming === n.key ? <Editable autoFocus value={n.name} label={L.t("lab.rename", { name: n.name })} onSave={(v) => L.rename(n, v)} onDone={() => setRenaming(null)} className="w-full font-medium text-ink" />
-                      : <span className="block px-1 font-semibold leading-snug" title={L.may(n) ? L.t("lab.dblRename") : n.name} onDoubleClick={L.may(n) ? () => setRenaming(n.key) : undefined}>{n.name}</span>}
-                    <span className={cn("block truncate px-1 text-[12.5px]", on ? "text-on-navy-2" : "text-t2")}>{sub(n)}</span>
-                  </span>
-                  {links > 0 && <span className={cn("flex items-center gap-0.5 text-[12px] font-bold", on ? "text-white" : "text-navy")} title={L.t("lab.linksN", { n: links })}><Icon name="link" size={13} />{links}</span>}
-                  {n.kind !== "unit" && n.kind !== "pillar" && <OwnerPick d={L.kit} value={n.ownerId} label={L.t("lab.owner", { name: n.name })} onSave={(id) => L.owner(n, id)} size={22} />}
-                  {n.kind === "unit" && <Person d={L.kit} id={n.ownerId} size={22} />}
-                  {on && <Icon name="chevron-right" size={16} />}
-                </div>
-              );
-            })}
+            {i === 0 ? <header className="mb-1 flex items-center gap-2"><StartMenu L={L} start={start} count={c.items.length} onStart={onStart} />
+                {canAdd(c.k, c.parent) && <button type="button" aria-label={L.t("lab.addIn", { what: L.t(`plan.type.${c.k}`) })} onClick={() => setCompose(c.k)} className="ml-auto grid h-7 w-7 place-items-center rounded-btn text-navy hover:bg-sel"><Icon name="plus" size={17} /></button>}</header>
+              : <ColHead icon={COL_ICON[c.k]} title={L.t(`lab.cols.${c.k}`)} count={c.items.length} onAdd={canAdd(c.k, c.parent) ? () => setCompose(c.k) : undefined} addLabel={L.t("lab.addIn", { what: L.t(`plan.type.${c.k}`) })} />}
+            {c.items.map((n) => (
+              <ColCard key={n.key} L={L} n={n} sub={sub(n)} on={c.drill && c.cur?.key === n.key} links={n.kind === "objective" ? linkN(n.id) : 0} renaming={renaming} setRenaming={setRenaming}
+                onPick={c.drill ? () => setSel({ ...Object.fromEntries(chain.slice(0, i).map((k) => [k, picked[k]?.key])), [c.k]: n.key }) : undefined} />
+            ))}
             {compose === c.k && <Composer d={d} L={L} kind={c.k} parent={c.parent} onClose={() => setCompose(null)} />}
             {canAdd(c.k, c.parent) && compose !== c.k && <AddButton label={L.t(`plan.type.${c.k}`)} onClick={() => setCompose(c.k)} />}
           </section>
@@ -267,8 +291,8 @@ function StartMenu({ L, start, count, onStart }: { L: L; start: LabStart; count:
 }
 
 /** New item in a column: type the name, pick owner, due date and (for a unit objective) what it supports; Enter saves, Esc cancels. */
-function Composer({ d, L, kind, parent, onClose }: { d: P; L: L; kind: LabKind; parent: LabNode | null; onClose: () => void }) {
-  const [v, setV] = useState({ name: "", ownerId: "", due: "", supportsId: "" });
+function Composer({ d, L, kind, parent, onClose, initialDue }: { d: P; L: L; kind: LabKind; parent: LabNode | null; onClose: () => void; initialDue?: string | null }) {
+  const [v, setV] = useState({ name: "", ownerId: "", due: initialDue ?? "", supportsId: "" });
   const unitObjective = kind === "objective" && (parent?.kind === "unit");
   const save = async () => { if (!v.name.trim()) return onClose(); await L.add(kind, parent, v.due || null, { name: v.name, ownerId: v.ownerId || null, supportsId: v.supportsId || null }); onClose(); };
   const chip = "h-8 rounded-btn border border-bd bg-white px-2 text-[13px] text-t2";
@@ -313,48 +337,49 @@ function LinksStrip({ d, L, obj, onLink }: { d: P; L: L; obj: LabNode; onLink: (
 }
 
 /** Start with an initiative: its tasks by horizon — next week, next 90 days, next 180 days, not scheduled (PV2). Drag to re-plan. */
-function Horizons({ d, L, nodes }: { d: P; L: L; nodes: LabNode[] }) {
+function Horizons({ d, L, nodes, onStart }: { d: P; L: L; nodes: LabNode[]; onStart: (s: LabStart) => void }) {
   const inis = nodes.filter((n) => n.kind === "initiative");
   const [sel, setSel] = useState<string | null>(null);
   const [drag, setDrag] = useState<LabNode | null>(null);
+  const [over, setOver] = useState<Horizon | null>(null);
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const [compose, setCompose] = useState<Horizon | null>(null);
   const ini = inis.find((n) => n.key === sel) ?? inis[0];
   const tasks = ini ? childrenOf(nodes, ini.key) : [];
   const today = d.today;
+  const taskN = (id: string) => d.tasks.filter((x) => x.initiativeId === id).length;
   return (
-    <>
-    <div className="grid grid-cols-[1.15fr_repeat(4,minmax(0,1fr))] overflow-hidden rounded-box border border-bd" data-testid="lab-horizons">
-      <section className="flex flex-col gap-1.5 border-r border-bd bg-[var(--bg)] p-2.5" aria-label={L.t("plan.type.initiative")}>
-        <div className="mb-1 text-[13px] font-bold text-t2">{L.t("lab.start.initiative")} <span className="font-normal text-mut">{inis.length}</span></div>
-        {inis.map((n) => (
-          <div key={n.key} data-key={n.key} onClick={(e) => { if (!fromControl(e)) { setSel(n.key); L.open(`initiative:${n.id}`); } }}
-            className={cn("flex cursor-pointer items-start gap-1.5 rounded-btn border px-2 py-1.5 text-[13.5px]", ini?.key === n.key ? "border-navy bg-sel" : "border-bd-2 bg-white")}>
-            <Dot s={n.status} /><span className="min-w-0 flex-1"><Name L={L} n={n} /><span className="block px-1 text-[11.5px] text-mut">{n.progress}% · {fmtDay(n.start)} – {fmtDay(n.due)}</span></span>
-            <OwnerPick d={L.kit} value={n.ownerId} label={L.t("lab.owner", { name: n.name })} onSave={(id) => L.owner(n, id)} size={20} />
-          </div>
-        ))}
-      </section>
-      {HORIZONS.map((h: Horizon) => {
-        const list = tasks.filter((x) => horizonOf(x.due, today) === h && x.raw !== "done");
-        return (
-          <section key={h} data-horizon={h} aria-label={L.t(`lab.h.${h}`)} className="flex flex-col gap-1.5 border-r border-bd p-2.5 last:border-r-0"
-            onDragOver={(e) => e.preventDefault()} onDrop={() => { if (drag && L.may(drag) && horizonOf(drag.due, today) !== h) L.dates(drag, null, horizonDue(h, today)); setDrag(null); }}>
-            <div className="text-[13px] font-bold text-t2">{L.t(`lab.h.${h}`)} <span className="font-normal text-mut">{list.length}</span></div>
-            <div className="mb-1 text-[12px] text-mut">{L.t(`lab.hsub.${h}`)}</div>
-            {list.map((x) => (
-              <div key={x.key} data-key={x.key} draggable={L.may(x)} onDragStart={(e) => { e.dataTransfer.setData("text/plain", x.key); setDrag(x); }} onClick={(e) => { if (!fromControl(e)) L.open(`task:${x.id}`); }}
-                className="cursor-grab rounded-btn border border-bd bg-white px-2 py-1.5 text-[13px] shadow-sm" style={{ borderLeft: `3px solid var(--st-${({ on_track: "on", at_risk: "risk", off_track: "off", completed: "done", not_started: "ns" } as Record<string, string>)[x.status]}-dot)` }}>
-                <Name L={L} n={x} />
-                <span className="flex items-center gap-1.5 px-1 text-[11.5px] text-mut"><OwnerPick d={L.kit} value={x.ownerId} label={L.t("lab.owner", { name: x.name })} onSave={(id) => L.owner(x, id)} size={18} />
-                  <span className={cn("ml-auto", x.due && x.due < today && "font-bold text-[var(--st-off-tx)]")}>{x.due ? fmtDay(x.due) : L.t("lab.noDate")}</span></span>
-              </div>
-            ))}
-            {ini && L.canEdit && <AddButton label={L.t("plan.type.task")} onClick={() => L.add("task", ini, horizonDue(h, today))} />}
-          </section>
-        );
-      })}
+    <div className="flex flex-col gap-3 pt-1">
+      {L.canEdit && <KeyHints L={L} keys={["click", "dbl", "drag", "enter"]} />}
+      <div className="flex overflow-x-auto rounded-box border border-bd" data-testid="lab-horizons">
+        <section aria-label={L.t("lab.cols.initiative")} data-col="initiative" className="flex min-w-[240px] flex-[1.15] flex-col gap-2 border-r border-bd bg-[var(--bg)] p-3">
+          <header className="mb-1 flex items-center gap-2"><StartMenu L={L} start="initiative" count={inis.length} onStart={onStart} /></header>
+          {inis.map((n) => (
+            <ColCard key={n.key} L={L} n={n} on={ini?.key === n.key} renaming={renaming} setRenaming={setRenaming} onPick={() => setSel(n.key)}
+              sub={`${n.progress ?? 0}% · ${fmtDay(n.start)}${n.start ? " – " : ""}${fmtDay(n.due)} · ${L.t("sb.tasksN", { n: taskN(n.id) })}`} />
+          ))}
+        </section>
+        {HORIZONS.map((h: Horizon) => {
+          const list = tasks.filter((x) => horizonOf(x.due, today) === h && x.raw !== "done");
+          return (
+            <section key={h} data-horizon={h} aria-label={L.t(`lab.h.${h}`)} className={cn("flex min-w-[200px] flex-1 flex-col gap-2 border-r border-bd bg-white p-3 last:border-r-0", over === h && "bg-[var(--sel)]")}
+              onDragOver={(e) => { e.preventDefault(); setOver(h); }} onDragLeave={() => setOver(null)}
+              onDrop={() => { setOver(null); if (drag && L.may(drag) && horizonOf(drag.due, today) !== h) L.dates(drag, null, horizonDue(h, today)); setDrag(null); }}>
+              <ColHead icon={h === "later" ? "circle" : "clock"} title={L.t(`lab.h.${h}`)} count={list.length} sub={L.t(`lab.hsub.${h}`)}
+                onAdd={ini && L.canEdit ? () => setCompose(h) : undefined} addLabel={L.t("lab.addIn", { what: L.t("plan.type.task") })} />
+              {list.map((x) => (
+                <ColCard key={x.key} L={L} n={x} renaming={renaming} setRenaming={setRenaming} late={!!x.due && x.due < today}
+                  sub={x.due ? L.t("lab.dueOn", { d: fmtDay(x.due) }) : L.t("lab.noDate")}
+                  draggable={L.may(x)} onDragStart={(e) => { e.dataTransfer.setData("text/plain", x.key); setDrag(x); }} />
+              ))}
+              {compose === h && ini && <Composer d={d} L={L} kind="task" parent={ini} initialDue={horizonDue(h, today)} onClose={() => setCompose(null)} />}
+              {ini && L.canEdit && compose !== h && <AddButton label={L.t("plan.type.task")} onClick={() => setCompose(h)} />}
+            </section>
+          );
+        })}
+      </div>
+      <Who d={d} L={L} tasks={tasks.filter((x) => x.raw !== "done")} />
     </div>
-    <Who d={d} L={L} tasks={tasks.filter((x) => x.raw !== "done")} />
-    </>
   );
 }
 

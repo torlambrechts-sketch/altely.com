@@ -309,6 +309,7 @@ export const UI: Record<string, string> = {
   "lab.key.link": "⌥ L",
   "lab.key.link.do": "link to another strategy",
   "lab.key.dbl": "Double-click", "lab.key.dbl.do": "rename", "lab.dblRename": "Double-click to rename",
+  "lab.key.drag": "Drag", "lab.key.drag.do": "move a task to another horizon",
   "lab.title": "Planner",
   "lab.ov.label": "The whole strategy",
   "lab.ov.summary": "{o} objectives \u00b7 {i} initiatives \u00b7 {t} tasks",
