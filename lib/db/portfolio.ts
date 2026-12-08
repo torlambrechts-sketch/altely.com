@@ -2,7 +2,10 @@ import "server-only";
 import { asc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { workspaces, allocations, people } from "@/db/schema";
-import { months, load, fit, counts } from "@/lib/domain/portfolio";
+import { months, load, fit, counts, healthQuad } from "@/lib/domain/portfolio";
+import { asOfDate } from "@/lib/domain/heatmap";
+import { canEditStrategy } from "@/lib/domain/permissions";
+import { getPlan } from "./strategy";
 import type { Status } from "@/lib/domain/enums";
 import type { Ctx } from "./context";
 
@@ -13,7 +16,9 @@ export async function portfolioVM(ctx: Ctx, includeProposed: boolean) {
     db.select().from(allocations).where(eq(allocations.orgId, ctx.org.id)),
     db.select().from(people).where(eq(people.orgId, ctx.org.id)),
   ]);
-  const ms = months(new Date().toISOString().slice(0, 7), 12);
+  const today = asOfDate(ctx.org.settings);
+  const ms = months(today.slice(0, 7), 12);
+  const plan = await getPlan(ctx);
   const items = ws.map((w) => ({ id: w.id, rank: w.rank, stage: w.stage, done: w.status === "completed" }));
   const cap = (id: string) => ppl.find((p) => p.id === id)?.projectCapacity ?? 60;
   const f = fit(items, al, ms, cap, includeProposed);
@@ -21,13 +26,16 @@ export async function portfolioVM(ctx: Ctx, includeProposed: boolean) {
   const name = (who: string) => (who.startsWith("@") ? who.slice(1) : ppl.find((p) => p.id === who)?.name ?? "");
   const pmap = Object.fromEntries(ppl.map((p) => [p.id, { name: p.name, initials: p.initials, color: p.color, title: p.title }]));
   return {
-    months: ms, people: pmap,
+    today, months: ms, people: pmap, me: ctx.me.id, canApprove: canEditStrategy(ctx.actor),
     items: ws.map((w) => {
       const issues = f[w.id];
       const state: "fit" | "over" | "hire" | "skip" = !issues ? "skip" : issues.some((i) => !("role" in i)) ? "over" : issues.length ? "hire" : "fit";
       const tone: Status = state === "over" ? "off_track" : state === "hire" ? "at_risk" : state === "fit" ? "on_track" : "not_started";
       return {
         id: w.id, name: w.name, type: w.type, stage: w.stage, rank: w.rank, parentId: w.parentId, ownerId: w.ownerId, start: w.start, end: w.end, state, tone,
+        code: w.code, status: w.status, milestones: w.milestones, baselineEnd: w.baselineEnd, gate: w.gate,
+        health: healthQuad({ end: w.end, baselineEnd: w.baselineEnd, milestones: w.milestones, budget: w.budget ?? null, fit: state }, today),
+        initiative: plan.initiatives.find((i) => w.links.includes(`initiative:${i.id}`))?.name ?? null,
         included: counts(items.find((i) => i.id === w.id)!, includeProposed),
         issues: (issues ?? []).map((i) => ({ who: name(i.who), month: i.month, role: "role" in i, value: "value" in i ? i.value : null, cap: "cap" in i ? i.cap : null })),
       };

@@ -1711,208 +1711,451 @@
   }
  ],
  "workspaces": [
-  {
-   "key": "ws1",
-   "name": "Germany market entry",
-   "owner": "PW",
-   "status": "At risk",
-   "start": "2026-10-15",
-   "end": "2027-03-31",
-   "purpose": "Build a partner-led entry into the German mid-market so that DACH reaches € 4.2 m revenue in 2027.",
-   "type": "programme",
-   "stage": "in_delivery",
-   "rank": 1
+ {
+  "key": "ws1",
+  "name": "Germany market entry",
+  "owner": "PW",
+  "status": "At risk",
+  "start": "2026-10-15",
+  "end": "2027-03-31",
+  "purpose": "Build a partner-led entry into the German mid-market so that DACH reaches € 4.2 m revenue in 2027.",
+  "type": "programme",
+  "stage": "in_delivery",
+  "rank": 1,
+  "code": "DE",
+  "links": [
+   "ini:i1",
+   "ini:i2",
+   "kr:k1",
+   "kr:k2",
+   "kpi:m2",
+   "kpi:m3"
+  ],
+  "milestones": [
+   {
+    "id": "ms1",
+    "name": "Partner shortlist signed off",
+    "date": "2026-11-18",
+    "done": true
+   },
+   {
+    "id": "ms2",
+    "name": "First two partner agreements signed",
+    "date": "2026-12-04"
+   },
+   {
+    "id": "ms3",
+    "name": "German sales lead starts",
+    "date": "2027-01-18"
+   },
+   {
+    "id": "ms4",
+    "name": "First 3 partner-sourced deals",
+    "date": "2027-02-15"
+   },
+   {
+    "id": "ms5",
+    "name": "Hamburg go-live",
+    "date": "2027-03-31"
+   }
+  ],
+  "budget": {
+   "approved": 950,
+   "actual": 410,
+   "forecast": 1020
   },
-  {
-   "key": "ws2",
-   "name": "SOC automation programme",
-   "owner": "SO",
-   "status": "On track",
-   "start": "2026-10-01",
-   "end": "2027-02-28",
-   "purpose": "Automate triage of the most common alerts so analysts spend time on real incidents and median response drops to 30 minutes.",
-   "type": "project",
-   "stage": "in_delivery",
-   "rank": 2
-  },
-  {
-   "key": "ws3",
-   "name": "Career framework v1",
-   "owner": "IL",
-   "status": "On track",
-   "start": "2026-10-20",
-   "end": "2026-12-18",
-   "purpose": "Give every role a visible career path so regretted attrition falls to 8 %.",
-   "type": "project",
-   "stage": "in_delivery",
-   "rank": 4
-  },
-  {
-   "key": "wsc1",
-   "name": "Hamburg office setup",
-   "owner": "PW",
-   "status": "On track",
-   "start": "2027-01-04",
-   "end": "2027-04-30",
-   "purpose": "A working Hamburg office for the partner and sales team by go-live.",
-   "type": "project",
-   "stage": "approved",
-   "rank": 3,
-   "parent": "ws1",
-   "initiative": "i1"
-  },
-  {
-   "key": "wsp1",
-   "name": "NIS2 compliance service",
-   "owner": "SO",
-   "status": "On track",
-   "start": "2027-03-01",
-   "end": "2027-09-30",
-   "purpose": "Package a NIS2 readiness and monitoring service for mid-market customers.",
-   "type": "project",
-   "stage": "proposed",
-   "rank": 6,
-   "initiative": "i4"
-  },
-  {
-   "key": "wsp2",
-   "name": "Nordic SOC expansion · Sweden",
-   "owner": "SO",
-   "status": "On track",
-   "start": "2027-05-01",
-   "end": "2027-11-30",
-   "purpose": "Open a second SOC shift in Sweden so we can serve Swedish customers locally.",
-   "type": "project",
-   "stage": "proposed",
-   "rank": 7,
-   "initiative": "i8"
-  },
-  {
-   "key": "wsp3",
-   "name": "ERP consolidation",
-   "owner": "JH",
-   "status": "On track",
-   "start": "2027-02-01",
-   "end": "2027-09-30",
-   "purpose": "Move the group to one ERP so month-end close takes 5 days instead of 9.",
-   "type": "project",
-   "stage": "approved",
-   "rank": 5,
-   "initiative": "i6"
+  "baselineEnd": "2027-02-28",
+  "gate": {
+   "phase": "plan",
+   "by": "PW",
+   "at": "2026-11-30",
+   "approver": "TL"
   }
- ],
+ },
+ {
+  "key": "ws2",
+  "name": "SOC automation programme",
+  "owner": "SO",
+  "status": "On track",
+  "start": "2026-10-01",
+  "end": "2027-02-28",
+  "purpose": "Automate triage of the most common alerts so analysts spend time on real incidents and median response drops to 30 minutes.",
+  "type": "project",
+  "stage": "in_delivery",
+  "rank": 2,
+  "code": "SA",
+  "links": [
+   "ini:i5",
+   "kr:k7",
+   "kr:k8",
+   "kpi:m4",
+   "kpi:m5"
+  ],
+  "milestones": [
+   {
+    "id": "ms6",
+    "name": "Alert taxonomy complete",
+    "date": "2026-11-13",
+    "done": true
+   },
+   {
+    "id": "ms7",
+    "name": "12 alert types auto-triaged",
+    "date": "2026-11-27",
+    "done": true
+   },
+   {
+    "id": "ms8",
+    "name": "Top 20 alert types auto-triaged",
+    "date": "2026-12-11"
+   },
+   {
+    "id": "ms9",
+    "name": "Median response at 30 min",
+    "date": "2027-02-28"
+   }
+  ],
+  "budget": {
+   "approved": 380,
+   "actual": 170,
+   "forecast": 360
+  }
+ },
+ {
+  "key": "ws3",
+  "name": "Career framework v1",
+  "owner": "IL",
+  "status": "On track",
+  "start": "2026-10-20",
+  "end": "2026-12-18",
+  "purpose": "Give every role a visible career path so regretted attrition falls to 8 %.",
+  "type": "project",
+  "stage": "in_delivery",
+  "rank": 4,
+  "code": "CF",
+  "links": [
+   "ini:i9",
+   "kr:k14",
+   "kpi:m9"
+  ],
+  "milestones": [
+   {
+    "id": "ms10",
+    "name": "Role families agreed",
+    "date": "2026-11-18",
+    "done": true
+   },
+   {
+    "id": "ms11",
+    "name": "Calibration with managers",
+    "date": "2026-12-10"
+   },
+   {
+    "id": "ms12",
+    "name": "Published to all staff",
+    "date": "2026-12-15"
+   }
+  ],
+  "budget": {
+   "approved": 90,
+   "actual": 55,
+   "forecast": 90
+  }
+ },
+ {
+  "key": "wsc1",
+  "name": "Hamburg office setup",
+  "owner": "PW",
+  "status": "On track",
+  "start": "2027-01-04",
+  "end": "2027-04-30",
+  "purpose": "A working Hamburg office for the partner and sales team by go-live.",
+  "type": "project",
+  "stage": "approved",
+  "rank": 3,
+  "parent": "ws1",
+  "initiative": "i1",
+  "code": "HH",
+  "links": [
+   "ini:i1"
+  ],
+  "milestones": [
+   {
+    "id": "msc1",
+    "name": "Lease signed",
+    "date": "2027-01-29"
+   },
+   {
+    "id": "msc2",
+    "name": "Office open",
+    "date": "2027-04-15"
+   }
+  ],
+  "budget": {
+   "approved": 220,
+   "actual": 0,
+   "forecast": 240
+  }
+ },
+ {
+  "key": "wsp1",
+  "name": "NIS2 compliance service",
+  "owner": "SO",
+  "status": "On track",
+  "start": "2027-03-01",
+  "end": "2027-09-30",
+  "purpose": "Package a NIS2 readiness and monitoring service for mid-market customers.",
+  "type": "project",
+  "stage": "proposed",
+  "rank": 6,
+  "initiative": "i4",
+  "code": "N2",
+  "links": [
+   "ini:i4"
+  ],
+  "milestones": [
+   {
+    "id": "msp1",
+    "name": "Service design approved",
+    "date": "2027-04-15"
+   },
+   {
+    "id": "msp2",
+    "name": "First 3 customers live",
+    "date": "2027-08-31"
+   }
+  ],
+  "budget": {
+   "approved": 420,
+   "actual": 0,
+   "forecast": 420
+  },
+  "gate": {
+   "phase": "initiate",
+   "by": "SO",
+   "at": "2026-11-28",
+   "approver": "TL"
+  }
+ },
+ {
+  "key": "wsp2",
+  "name": "Nordic SOC expansion · Sweden",
+  "owner": "SO",
+  "status": "On track",
+  "start": "2027-05-01",
+  "end": "2027-11-30",
+  "purpose": "Open a second SOC shift in Sweden so we can serve Swedish customers locally.",
+  "type": "project",
+  "stage": "proposed",
+  "rank": 7,
+  "initiative": "i8",
+  "code": "SE",
+  "links": [
+   "ini:i8"
+  ],
+  "milestones": [
+   {
+    "id": "msp3",
+    "name": "Swedish analysts hired",
+    "date": "2027-07-31"
+   },
+   {
+    "id": "msp4",
+    "name": "24/7 coverage from Malmö",
+    "date": "2027-11-15"
+   }
+  ],
+  "budget": {
+   "approved": 1100,
+   "actual": 0,
+   "forecast": 1100
+  },
+  "gate": {
+   "phase": "initiate",
+   "by": "SO",
+   "at": "2026-11-28",
+   "approver": "TL"
+  }
+ },
+ {
+  "key": "wsp3",
+  "name": "ERP consolidation",
+  "owner": "JH",
+  "status": "On track",
+  "start": "2027-02-01",
+  "end": "2027-09-30",
+  "purpose": "Move the group to one ERP so month-end close takes 5 days instead of 9.",
+  "type": "project",
+  "stage": "approved",
+  "rank": 5,
+  "initiative": "i6",
+  "code": "ER",
+  "links": [
+   "ini:i6"
+  ],
+  "milestones": [
+   {
+    "id": "msp5",
+    "name": "Vendor selected",
+    "date": "2027-03-15"
+   },
+   {
+    "id": "msp6",
+    "name": "Go-live Norway",
+    "date": "2027-09-01"
+   }
+  ],
+  "budget": {
+   "approved": 1400,
+   "actual": 0,
+   "forecast": 1400
+  }
+ }
+],
  "sprints": [
-  {
-   "key": "sp0",
-   "name": "Growth DACH · Sprint 21",
-   "team": "Growth DACH",
-   "workspace": "ws1",
-   "start": "2026-10-26",
-   "end": "2026-11-06",
-   "status": "Completed",
-   "goal": "Partner criteria agreed and first outreach done"
-  },
-  {
-   "key": "sp1",
-   "name": "Growth DACH · Sprint 22",
-   "team": "Growth DACH",
-   "workspace": "ws1",
-   "start": "2026-11-09",
-   "end": "2026-11-20",
-   "status": "Completed",
-   "goal": "Partner shortlist signed off and pricing model drafted"
-  },
-  {
-   "key": "sp2",
-   "name": "Growth DACH · Sprint 23",
-   "team": "Growth DACH",
-   "workspace": "ws1",
-   "start": "2026-11-23",
-   "end": "2026-12-04",
-   "status": "Active",
-   "goal": "Close the first two Hamburg partner agreements and open the sales-lead hiring loop"
-  },
-  {
-   "key": "sp3",
-   "name": "Growth DACH · Sprint 24",
-   "team": "Growth DACH",
-   "workspace": "ws1",
-   "start": "2026-12-07",
-   "end": "2026-12-18",
-   "status": "Planned",
-   "goal": "Third partner signed and partner #1 engineers onboarded"
-  },
-  {
-   "key": "sp7",
-   "name": "SOC Engineering · Sprint 7",
-   "team": "SOC Engineering",
-   "workspace": "ws2",
-   "start": "2026-11-02",
-   "end": "2026-11-13",
-   "status": "Completed",
-   "goal": "Alert data available for automation"
-  },
-  {
-   "key": "sp4",
-   "name": "SOC Engineering · Sprint 8",
-   "team": "SOC Engineering",
-   "workspace": "ws2",
-   "start": "2026-11-16",
-   "end": "2026-11-27",
-   "status": "Completed",
-   "goal": "First automated triage rules live in production"
-  },
-  {
-   "key": "sp5",
-   "name": "SOC Engineering · Sprint 9",
-   "team": "SOC Engineering",
-   "workspace": "ws2",
-   "start": "2026-11-30",
-   "end": "2026-12-11",
-   "status": "Active",
-   "goal": "Auto-triage the top 20 alert types and publish the night-shift runbook"
-  },
-  {
-   "key": "sp6",
-   "name": "Tor · Focus week 49",
-   "team": "Tor L.",
-   "workspace": "",
-   "start": "2026-11-30",
-   "end": "2026-12-04",
-   "status": "Active",
-   "goal": "Board pack and 2027 budget frame ready for the 10 Dec board meeting"
-  },
-  {
-   "key": "sp101",
-   "name": "Growth DACH · Sprint 25",
-   "team": "Growth DACH",
-   "workspace": "ws1",
-   "start": "2026-12-21",
-   "end": "2027-01-01",
-   "status": "Planned",
-   "goal": ""
-  },
-  {
-   "key": "sp102",
-   "name": "SOC Engineering · Sprint 10",
-   "team": "SOC Engineering",
-   "workspace": "ws2",
-   "start": "2026-12-14",
-   "end": "2026-12-25",
-   "status": "Planned",
-   "goal": ""
-  },
-  {
-   "key": "sp103",
-   "name": "SOC Engineering · Sprint 11",
-   "team": "SOC Engineering",
-   "workspace": "ws2",
-   "start": "2026-12-28",
-   "end": "2027-01-08",
-   "status": "Planned",
-   "goal": ""
-  }
- ],
+ {
+  "key": "sp0",
+  "name": "Growth DACH · Sprint 21",
+  "team": "Growth DACH",
+  "workspace": "ws1",
+  "start": "2026-10-26",
+  "end": "2026-11-06",
+  "status": "Completed",
+  "goal": "Partner criteria agreed and first outreach done",
+  "links": [
+   "kr:k2"
+  ]
+ },
+ {
+  "key": "sp1",
+  "name": "Growth DACH · Sprint 22",
+  "team": "Growth DACH",
+  "workspace": "ws1",
+  "start": "2026-11-09",
+  "end": "2026-11-20",
+  "status": "Completed",
+  "goal": "Partner shortlist signed off and pricing model drafted",
+  "links": [
+   "kr:k2",
+   "ini:i2"
+  ]
+ },
+ {
+  "key": "sp2",
+  "name": "Growth DACH · Sprint 23",
+  "team": "Growth DACH",
+  "workspace": "ws1",
+  "start": "2026-11-23",
+  "end": "2026-12-04",
+  "status": "Active",
+  "goal": "Close the first two Hamburg partner agreements and open the sales-lead hiring loop",
+  "links": [
+   "kr:k1",
+   "kr:k2",
+   "ini:i1",
+   "ini:i2"
+  ]
+ },
+ {
+  "key": "sp3",
+  "name": "Growth DACH · Sprint 24",
+  "team": "Growth DACH",
+  "workspace": "ws1",
+  "start": "2026-12-07",
+  "end": "2026-12-18",
+  "status": "Planned",
+  "goal": "Third partner signed and partner #1 engineers onboarded",
+  "links": [
+   "kr:k2",
+   "ini:i2"
+  ]
+ },
+ {
+  "key": "sp7",
+  "name": "SOC Engineering · Sprint 7",
+  "team": "SOC Engineering",
+  "workspace": "ws2",
+  "start": "2026-11-02",
+  "end": "2026-11-13",
+  "status": "Completed",
+  "goal": "Alert data available for automation",
+  "links": [
+   "kr:k8"
+  ]
+ },
+ {
+  "key": "sp4",
+  "name": "SOC Engineering · Sprint 8",
+  "team": "SOC Engineering",
+  "workspace": "ws2",
+  "start": "2026-11-16",
+  "end": "2026-11-27",
+  "status": "Completed",
+  "goal": "First automated triage rules live in production",
+  "links": [
+   "kr:k8",
+   "ini:i5"
+  ]
+ },
+ {
+  "key": "sp5",
+  "name": "SOC Engineering · Sprint 9",
+  "team": "SOC Engineering",
+  "workspace": "ws2",
+  "start": "2026-11-30",
+  "end": "2026-12-11",
+  "status": "Active",
+  "goal": "Auto-triage the top 20 alert types and publish the night-shift runbook",
+  "links": [
+   "kr:k7",
+   "kr:k8",
+   "ini:i5"
+  ]
+ },
+ {
+  "key": "sp6",
+  "name": "Tor · Focus week 49",
+  "team": "Tor L.",
+  "workspace": "",
+  "start": "2026-11-30",
+  "end": "2026-12-04",
+  "status": "Active",
+  "goal": "Board pack and 2027 budget frame ready for the 10 Dec board meeting",
+  "links": [
+   "kr:k11"
+  ]
+ },
+ {
+  "key": "sp101",
+  "name": "Growth DACH · Sprint 25",
+  "team": "Growth DACH",
+  "workspace": "ws1",
+  "start": "2026-12-21",
+  "end": "2027-01-01",
+  "status": "Planned",
+  "goal": ""
+ },
+ {
+  "key": "sp102",
+  "name": "SOC Engineering · Sprint 10",
+  "team": "SOC Engineering",
+  "workspace": "ws2",
+  "start": "2026-12-14",
+  "end": "2026-12-25",
+  "status": "Planned",
+  "goal": ""
+ },
+ {
+  "key": "sp103",
+  "name": "SOC Engineering · Sprint 11",
+  "team": "SOC Engineering",
+  "workspace": "ws2",
+  "start": "2026-12-28",
+  "end": "2027-01-08",
+  "status": "Planned",
+  "goal": ""
+ }
+],
  "tasks": [
   {
    "key": "t1",
@@ -5632,5 +5875,35 @@
   "Two initiatives carried over to Q4.",
   "Focus fewer objectives per pillar."
  ]
-}
+},
+ "workspaceUpdates": [
+ {
+  "workspace": "ws1",
+  "date": "2026-11-27",
+  "by": "PW",
+  "status": "At risk",
+  "summary": "Partner agreements are on track, but the sales-lead hire is about two weeks behind plan."
+ },
+ {
+  "workspace": "ws1",
+  "date": "2026-11-20",
+  "by": "PW",
+  "status": "On track",
+  "summary": "Shortlist approved and pricing model v0 ready."
+ },
+ {
+  "workspace": "ws2",
+  "date": "2026-11-27",
+  "by": "SO",
+  "status": "On track",
+  "summary": "12 alert types live; aiming for 20 by 11 Dec."
+ },
+ {
+  "workspace": "ws3",
+  "date": "2026-11-25",
+  "by": "IL",
+  "status": "On track",
+  "summary": "Role families agreed; levels draft in progress."
+ }
+]
 }

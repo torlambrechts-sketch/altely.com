@@ -53,3 +53,22 @@ export function fit(items: PfItem[], allocs: PfAlloc[], ms: string[], cap: (pers
   }
   return out;
 }
+
+export type Tone = "on" | "risk" | "off";
+/**
+ * Scope · time · € · people health of a workspace (prototype wsQuad):
+ * scope — no change tracked yet, so on; time — end later than the baseline (> 30 days or an overdue milestone is off);
+ * € — forecast over the approved budget (> 10 % off); people — capacity fit (overbooked is off, a role to fill is at risk).
+ */
+export function healthQuad(w: { end: string | null; baselineEnd: string | null; milestones: { date: string; done?: boolean }[]; budget: { approved: number; forecast: number } | null; fit: "fit" | "over" | "hire" | "skip" }, today: string) {
+  const days = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / 864e5);
+  const slip = w.baselineEnd && w.end ? days(w.baselineEnd, w.end) : 0;
+  const late = w.milestones.filter((m) => !m.done && m.date < today).length;
+  const over = w.budget?.approved ? Math.round(((w.budget.forecast - w.budget.approved) / w.budget.approved) * 100) : 0;
+  return {
+    scope: { tone: "on" as Tone },
+    time: { tone: (late || slip > 30 ? "off" : slip > 0 ? "risk" : "on") as Tone, slip, late },
+    budget: { tone: (over > 10 ? "off" : over > 0 ? "risk" : "on") as Tone, over, approved: w.budget?.approved ?? 0, forecast: w.budget?.forecast ?? 0 },
+    people: { tone: (w.fit === "over" ? "off" : w.fit === "hire" ? "risk" : "on") as Tone },
+  };
+}

@@ -53,3 +53,10 @@ export const dayPart = (hour: number) => (hour < 12 ? "morning" : "afternoon");
 
 /** A workspace's two-letter code for its badge: the first letters of its first two words ("Hamburg office setup" → "HO"). */
 export const wsCode = (name: string) => name.split(/[\s·]+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
+
+/** Health of an active sprint (prototype spHealth): points done against a straight line from 0 on day 1 to all on the last day. */
+export function sprintHealth(points: { done: number; total: number }, day: { i: number; n: number }): "on_track" | "at_risk" | "off_track" {
+  const expected = (points.total * (day.i - 1)) / Math.max(1, day.n - 1);
+  const gap = points.done - expected;
+  return gap >= -2 ? "on_track" : gap >= -points.total * 0.2 ? "at_risk" : "off_track";
+}

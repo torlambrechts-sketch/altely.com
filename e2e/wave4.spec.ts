@@ -79,9 +79,9 @@ test.describe.serial("wave 4", () => {
     await page.getByRole("combobox", { name: "Status: Book the Hamburg partner summit" }).selectOption({ label: "In progress" });
     await expect(page.getByRole("status").last()).toContainText("Book the Hamburg partner summit saved");
     await page.goto("/northwind/work/workspaces");
-    await expect(page.locator("tr", { hasText: "Germany market entry" })).toBeVisible();
+    await expect(page.locator('[data-workspace="Germany market entry"]')).toBeVisible();
     await page.goto("/northwind/work/sprints");
-    await expect(page.locator("tr", { hasText: "Growth DACH · Sprint 23" })).toContainText("Active");
+    await expect(page.locator('[data-sprint="Growth DACH · Sprint 23"]')).toContainText("Active");
   });
 
   test("Values: give a shout-out", async ({ page }) => {
