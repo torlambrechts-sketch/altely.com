@@ -25,8 +25,8 @@ type View = (typeof BRIEF_VIEWS)[number];
 type Pick = { view?: View; money?: string; pick?: string };
 /** The navy box's links drive the board below (same page). */
 export const briefPick = (p: Pick) => window.dispatchEvent(new CustomEvent("brief:pick", { detail: p }));
-/** Show an initiative in the side window beside the Portfolios list. */
-const showIni = (id: string) => briefPick({ view: "portfolios", money: "", pick: id });
+/** Show an initiative in the side window beside the Portfolios list (pick = item key, initiative or pillar). */
+const showIni = (id: string) => briefPick({ view: "portfolios", money: "", pick: `initiative:${id}` });
 
 const HEALTH_TONE: Record<SpendHealth, Status> = { on_plan: "on_track", watch: "at_risk", at_risk: "off_track" };
 const HEALTH_COLOR: Record<SpendHealth, string> = { on_plan: "var(--st-on-dot)", watch: "var(--st-risk-dot)", at_risk: "var(--st-off-dot)" };
@@ -106,9 +106,9 @@ export function BriefBoard({ vm }: { vm: BriefVM }) {
       <ContentBox boxKey="lab-brief" title={t(`brief.view.${view}`)} sub={t("brief.through", { m: month(vm.through) })}
         actions={<ViewSwitch label={t("brief.views")} value={view} onChange={(v) => setView(v as View)} options={options} />} bar={bar}>
         {view === "brief" ? <BriefView vm={vm} /> : view === "portfolios" ? (
-          <div className={pick ? "grid grid-cols-[minmax(0,1fr)_400px] items-start gap-4" : ""}>
+          <div className={pick ? "grid grid-cols-[minmax(0,1fr)_380px] items-start gap-4" : ""}>
             <Portfolios vm={vm} q={q} money={moneyF} pick={pick} onPick={setPick} />
-            {pick && <BriefSide vm={vm} id={pick} onClose={() => setPick(null)} />}
+            {pick && <BriefSide vm={vm} itemKey={pick} onClose={() => setPick(null)} />}
           </div>
         ) : <Decisions vm={vm} />}
       </ContentBox>
@@ -172,10 +172,10 @@ function Portfolios({ vm, q, money, pick, onPick }: { vm: BriefVM; q: string; mo
     if (!mine.length && (q || money)) continue;
     const used = p.money.planToDate ? Math.round((p.money.actual / p.money.planToDate) * 100) : 0;
     const tone = HEALTH_TONE[p.money.health];
-    nodes.push({ id: p.id, parentId: null, depth: 0,
+    nodes.push({ id: p.id, parentId: null, depth: 0, itemKey: `pillar:${p.id}`,
       label: <span className="flex flex-col"><b className="text-[15.5px]">{p.name}</b><span className="text-[13px] text-t2">{person(p.ownerId)?.name ?? "—"} · {t("brief.nIni", { n: vm.initiatives.filter((i) => i.pillarId === p.id).length })}</span></span>,
       cells: [fig(p.money.actual, p.money.planToDate, true),
-        <span key="b" className="flex flex-col gap-1"><ProgressBar value={Math.min(100, used)} status={tone} width={140} label={t("brief.ofPlan", { p: used })} /><span className="text-[13px] text-t2">{t("brief.ofPlan", { p: used })}</span></span>,
+        <span key="b" className="flex flex-col gap-1"><ProgressBar value={Math.min(100, used)} status={tone} width={105} label={t("brief.ofPlan", { p: used })} /><span className="text-[13px] text-t2">{t("brief.ofPlan", { p: used })}</span></span>,
         <StatusPill key="s" status={tone} dot label={t(`brief.health.${p.money.health}`)} />] });
     for (const i of mine) nodes.push({ id: i.id, parentId: p.id, depth: 1, itemKey: `initiative:${i.id}`,
       label: <span className="flex items-center gap-2.5"><span className="rounded px-1.5 py-px text-[11px] font-bold" style={{ background: "var(--chip-initiative-bg)", color: "var(--chip-initiative-tx)" }}>{t("sb.chip.initiative")}</span>
@@ -184,7 +184,7 @@ function Portfolios({ vm, q, money, pick, onPick }: { vm: BriefVM; q: string; mo
         <span key="v" data-variance={i.money.variance} className="text-[14px]" style={{ color: i.money.health === "at_risk" ? "var(--st-off-tx)" : "var(--t2)" }}>{t("brief.vsPlan", { v: pct(i.money.variance).replace("%", "") })}</span>,
         <StatusPill key="s" status={i.tone} dot label={t(`iniStatus.${i.status}`)} />] });
   }
-  return <div data-testid="brief-portfolios"><OutlineTree label={t("brief.view.portfolios")} nodes={nodes} select={{ value: pick ? `initiative:${pick}` : null, onSelect: (k) => onPick(k.split(":")[1]!) }} headers={[t("brief.col.portfolio"), t("brief.col.money"), t("brief.col.plan"), t("brief.col.status")]}
+  return <div data-testid="brief-portfolios"><OutlineTree label={t("brief.view.portfolios")} nodes={nodes} select={{ value: pick, onSelect: onPick }} grouped={{ widths: ["auto", "150px", "125px", "130px"] }} headers={[t("brief.col.portfolio"), t("brief.col.money"), t("brief.col.plan"), t("brief.col.status")]}
     branches={{ label: t("plan.branches"), expand: t("plan.expandAll"), collapse: t("plan.collapsePillars") }} branchesInHeader /></div>;
 }
 

@@ -1,0 +1,13 @@
+import { chromium } from "playwright";
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1440, height: 1000 } });
+p.on("pageerror", (e) => console.log("ERR", e.message));
+const S = "/tmp/claude-0/s/480942790219/scratchpad/";
+await p.goto("http://localhost:3199/northwind/lab/brief?view=portfolios", { waitUntil: "networkidle" });
+await p.screenshot({ path: S + "g0.png" });
+await p.locator('[data-item^="pillar:"]').first().click();
+await p.getByTestId("drawer-outcomes").waitFor();
+await p.screenshot({ path: S + "g1.png" });
+await p.locator('[data-item^="initiative:"]').nth(1).click();
+await p.waitForTimeout(800);
+await p.screenshot({ path: S + "g2.png" });
+await b.close();

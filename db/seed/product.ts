@@ -472,6 +472,8 @@ export const UI: Record<string, string> = {
   "brief.tab.plan": "Plan",
   "brief.progress": "Progress",
   "brief.openIni": "Open initiative",
+  "brief.openPortfolio": "Open portfolio",
+  "brief.portfolioN": "Portfolio · {n} initiatives",
   "brief.loading": "Loading…",
   "brief.krsMoves": "Key results it moves",
   "brief.krOf": "of {target} · started {base}",

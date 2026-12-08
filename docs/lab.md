@@ -115,7 +115,8 @@ All of it switches on the client and is kept in the URL: `?view= &start= &unit= 
   - On plan: within 10 % of plan to date.
   - At risk: more than 50 % under or 20 % over plan.
   - Watch: anything else.
-- In Portfolios, clicking an initiative highlights it and shows a **side window** beside the list (Tor's mockup). The navy box's "Open the detail" and the read's chips go there too (`?view=portfolios&pick=<id>`). × closes it. It has three tabs: **Outcomes** (also in the item drawer for initiatives), **Money** and **Plan** (details and tasks). "Open initiative" opens the full item drawer. Outcomes shows:
+- Portfolios list: each portfolio (pillar) and its initiatives sit in their own card (OutlineTree `grouped`). The card that holds the selection has a navy border. Clicking a **portfolio row selects the whole group**: the side window sums it up. Outcomes shows all key results under it, Money shows its spend, and Plan shows its owner, progress and initiatives. "Open portfolio" opens the drawer.
+- In Portfolios, clicking an initiative highlights it and shows a **side window** beside the list (Tor's mockup). The navy box's "Open the detail" and the read's chips go there too (`?view=portfolios&pick=initiative:<id>` or `pick=pillar:<id>`). × closes it. It has three tabs: **Outcomes** (also in the item drawer for initiatives), **Money** and **Plan** (details and tasks). "Open initiative" opens the full item drawer. Outcomes shows:
   - the key results it moves, with their trend and the initiative's share of the movement (its share of the year's plan among the initiatives moving that key result);
   - next milestones (from its workspaces, else its next open tasks with a due date);
   - what it needs and what it feeds.

@@ -57,7 +57,28 @@ test.describe("Lab › Executive brief", () => {
     // "What needs a look?" shows its initiative in the side window.
     await page.getByTestId("brief-answers").getByRole("button", { name: /Open the detail/ }).click();
     await expect(page.getByTestId("brief-side")).toBeVisible();
-    await expect(page).toHaveURL(/pick=/);
+    await expect(page).toHaveURL(/pick=initiative/);
+  });
+
+  test("portfolios: each portfolio is a card; picking a portfolio selects the whole group and sums it in the side window", async ({ page }) => {
+    await page.goto("/northwind/lab/brief?view=portfolios", { waitUntil: "networkidle" });
+    const list = page.getByTestId("brief-portfolios");
+    await expect(list.locator("[data-group]")).toHaveCount(4);
+    const group = list.locator("[data-group]").first();
+    await group.locator('[data-item^="pillar:"]').click();
+    await expect(group).toHaveClass(/border-navy/);
+    const side = page.getByTestId("brief-side");
+    await expect(side).toHaveAttribute("data-side", /^pillar:/);
+    await expect(side).toContainText("Win mid-market managed services");
+    await expect(side).toContainText("Portfolio · 4 initiatives");
+    await expect(side.getByTestId("drawer-outcomes")).toContainText("Key results it moves");
+    await side.getByRole("tab", { name: "Money" }).click();
+    await expect(side.getByTestId("drawer-money")).toContainText("€2.11m");
+    await side.getByRole("tab", { name: "Plan" }).click();
+    await expect(side.getByTestId("brief-side-plan")).toContainText("Partner program DACH");
+    await expect(page).toHaveURL(/pick=pillar/);
+    await noSeriousA11y(page);
+    await shot(page, "portfolio-group");
   });
 
   test("decisions: approve one (toast with Undo) and undo it", async ({ page }) => {
