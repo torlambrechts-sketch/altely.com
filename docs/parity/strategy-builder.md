@@ -1,10 +1,10 @@
 # Strategy › Builder
 
-- **App route:** `/[org]/strategy/builder` (cards) and `?view=outliner|columns|storymap|mindmap|timeline|sheet|canvas|xmatrix|board|guided|cascade`
+- **App route:** `/[org]/strategy/builder` (Cascading sheet, the default), `?view=all` (cards) and `?view=outliner|columns|storymap|mindmap|timeline|sheet|canvas|xmatrix|board|guided|cascade`
 - **Source:** artifact "Strategy plan", artboards SB01–SB11 (not in the prototype).
 
 ## Parity check
-- [x] Eleven builder cards (name, what it does, borrowed from, Open); the strategy checks below.
+- [x] Opens on the Cascading sheet; "All builder views" shows the eleven cards; the Plan filter bar (search, Owner, Pillar, Status, KR / Task switches) on the cards and every view; nothing spills outside the box at 1280–1440 px.
 - [x] SB01 Outliner: one outline, rename in place, Enter adds a sibling, + adds a child, zoom into a pillar, collapse.
 - [x] SB02 Columns: pillars → objectives → key results · initiatives → tasks; add in any column.
 - [x] SB03 Story map: objectives as columns under pillars; bands for key results, initiatives, tasks now/done; drag tasks between now and done.

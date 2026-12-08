@@ -132,7 +132,7 @@ export const UI: Record<string, string> = {
   "sb.view.cascade": "Cascading sheet",
   "sb.desc.cascade": "Pillars and objectives with everything beneath them — key results, KPIs, initiatives, tasks — in one sheet.",
   "sb.from.cascade": "Budget workbooks with grouped rows (Excel outline, Anaplan)",
-  "sb.box": "Builder views",
+  "sb.box": "Builder views", "sb.viewsN": "{n} views", "sb.searchViews": "Search the builder views", "sb.backDefault": "Back to the cascading sheet",
   "sb.boxSub": "{n} ways to write and edit the strategy",
   "sb.kicker": "Builder {n}",
   "sb.from": "Borrowed from {from}",

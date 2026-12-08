@@ -9,10 +9,25 @@ const VIEWS = ["outliner", "columns", "storymap", "mindmap", "timeline", "sheet"
 
 // docs/parity/strategy-builder.md: the eleven builder views (artifact "Strategy plan", SB01–SB11).
 test.describe("Strategy › Builder views", () => {
-  test("Builder shows eleven builder cards and the checks", async ({ page }) => {
+  test("Builder opens on the cascading sheet with the Plan filter bar; the cards list every view", async ({ page }) => {
     await page.goto("/northwind/strategy/builder", { waitUntil: "networkidle" });
+    await expect(page.getByTestId("sb-cascade")).toBeVisible();
+    const bar = page.locator('[data-filterset="builder-cascade"]');
+    await expect(bar.getByRole("combobox", { name: /Owner/ })).toBeVisible();
+    await bar.getByPlaceholder("Search the plan").fill("MDR");
+    await expect(page.locator('[data-sheet="Make MDR the default in every deal"]')).toBeVisible();
+    await expect(page.locator('[data-sheet="Cut regretted attrition"]')).toHaveCount(0);
+    // Nothing spills out of the box at 1440 px.
+    const box = await page.locator('[data-box="builder-cascade"]').boundingBox();
+    const table = await page.getByRole("table", { name: "Cascading sheet" }).boundingBox();
+    expect(table!.x + table!.width).toBeLessThanOrEqual(box!.x + box!.width + 1);
+    await page.getByRole("link", { name: "All builder views" }).click();
+    await expect(page).toHaveURL(/view=all/);
     for (const v of VIEWS) await expect(page.locator(`[data-card="${v}"]`)).toBeVisible();
     await expect(page.locator("[data-check]").first()).toBeVisible();
+    await page.locator('[data-filterset="builder-all"]').getByPlaceholder("Search the builder views").fill("matrix");
+    await expect(page.locator("[data-card]")).toHaveCount(1);
+    await page.locator('[data-filterset="builder-all"]').getByPlaceholder("Search the builder views").fill("");
     await page.getByRole("link", { name: "Open Outliner" }).click();
     await expect(page).toHaveURL(/view=outliner/);
   });
