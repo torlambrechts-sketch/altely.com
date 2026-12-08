@@ -24,8 +24,17 @@ test.describe("Lab › Planner", () => {
     await page.goto("/northwind/lab/planner", { waitUntil: "networkidle" });
     await page.evaluate(() => ((window as unknown as { __kept: number }).__kept = 1));
     const cols = page.getByTestId("lab-columns");
-    await expect(cols.locator("section")).toHaveCount(4);
-    await expect(cols.locator("section").first().getByRole("textbox").first()).toHaveValue("Win mid-market managed services");
+    await expect(cols.locator("section")).toHaveCount(5);
+    await expect(cols.locator("section").first()).toContainText("Win mid-market managed services");
+    // Read-only until Edit is switched on: no text fields, no + buttons.
+    await expect(cols.getByRole("textbox")).toHaveCount(0);
+    await expect(cols.getByRole("button", { name: /^\+ / })).toHaveCount(0);
+    await bar(page).getByRole("switch", { name: "Edit" }).click();
+    await expect(page).toHaveURL(/edit=1/);
+    await expect(cols.getByRole("button", { name: "+ Objective" })).toBeVisible();
+    await expect(page.getByTestId("lab-keys")).toBeVisible();
+    await shot(page, "columns-edit");
+    await bar(page).getByRole("switch", { name: "Edit" }).click();
     for (const v of ["Columns", "Outline", "List", "Kanban", "Timeline", "Map"]) {
       await page.getByRole("tab", { name: v, exact: true }).click();
       await expect(page.getByRole("heading", { name: v, exact: true })).toBeVisible();
@@ -38,6 +47,22 @@ test.describe("Lab › Planner", () => {
     }
     expect(await page.evaluate(() => (window as unknown as { __kept?: number }).__kept)).toBe(1);
     await noSeriousA11y(page);
+  });
+
+  test("purpose tiles and the Start-with menu in the first column (PV1)", async ({ page }) => {
+    await page.goto("/northwind/lab/planner", { waitUntil: "networkidle" });
+    await expect(page.getByRole("tab", { name: /I want to plan/ })).toHaveAttribute("aria-selected", "true");
+    await page.getByRole("tab", { name: /I want to execute/ }).click();
+    await expect(page.getByTestId("lab-horizons")).toBeVisible();
+    await page.getByRole("tab", { name: /I want to plan/ }).click();
+    await page.getByTestId("lab-columns").getByRole("button", { name: "Start with" }).click();
+    await page.locator('[data-start="unit"]').click();
+    await expect(page.locator('[data-col="unit"]')).toContainText("Sales & Marketing");
+    await page.locator('[data-card="Sales & Marketing"]').click();
+    await page.locator('[data-card="Build a partner channel in DACH"]').click();
+    const links = page.getByTestId("lab-links");
+    for (const n of ["Grow managed-services revenue in DACH", "MDR in every renewal", "Sign 6 partners in Germany", "One service desk platform"]) await expect(links.locator(`[data-link-card="${n}"]`)).toBeVisible();
+    await shot(page, "pv1");
   });
 
   test("start with pillars, departments, objectives and initiatives", async ({ page }) => {
@@ -53,7 +78,7 @@ test.describe("Lab › Planner", () => {
   });
 
   test("initiatives become week, 90 and 180 day horizons; dragging a task sets its due date", async ({ page }) => {
-    await page.goto("/northwind/lab/planner?start=initiative", { waitUntil: "networkidle" });
+    await page.goto("/northwind/lab/planner?start=initiative&edit=1", { waitUntil: "networkidle" });
     const h = page.getByTestId("lab-horizons");
     for (const [k, l] of [["week", "Next week"], ["d90", "Next 90 days"], ["d180", "Next 180 days"], ["later", "Not scheduled"]] as const) await expect(h.locator(`[data-horizon="${k}"]`)).toContainText(l);
     await expect(page.getByTestId("lab-who")).toBeVisible();
@@ -72,18 +97,25 @@ test.describe("Lab › Planner", () => {
   });
 
   test("inline edits show a toast with Undo: rename, owner, date, + at every level", async ({ page }) => {
-    await page.goto("/northwind/lab/planner", { waitUntil: "networkidle" });
+    await page.goto("/northwind/lab/planner?edit=1", { waitUntil: "networkidle" });
     const cols = page.getByTestId("lab-columns");
+    // Click drills in; double-click renames.
+    await cols.locator('[data-card="Grow managed-services revenue in DACH"]').getByText("Grow managed-services revenue in DACH", { exact: true }).dblclick();
     const name = cols.getByRole("textbox", { name: "Rename Grow managed-services revenue in DACH" });
     await name.fill("Grow managed-services revenue in DACH fast");
     await name.press("Enter");
     await toast(page, "revenue in DACH fast").getByRole("button", { name: "Undo" }).click();
-    await expect(cols.getByRole("textbox", { name: "Rename Grow managed-services revenue in DACH" })).toBeVisible();
+    await expect(cols.locator('[data-card="Grow managed-services revenue in DACH"]')).toBeVisible();
     await cols.getByRole("combobox", { name: "Owner of Grow managed-services revenue in DACH" }).selectOption({ label: "Marta O." });
     await toast(page, "saved").getByRole("button", { name: "Undo" }).click();
+    // + opens a small composer in the column: name, owner, due; Enter saves.
     for (const k of ["Objective", "Key result", "Initiative", "Task"]) {
       await cols.getByRole("button", { name: `+ ${k}` }).first().click();
-      await toast(page, "added").getByRole("button", { name: "Undo" }).click();
+      const c = page.getByTestId("lab-composer");
+      await c.getByRole("textbox", { name: /Name of the new/ }).fill(`Lab ${k}`);
+      await c.getByRole("combobox", { name: "Owner" }).selectOption({ label: "Marta O." });
+      await c.getByRole("textbox", { name: /Name of the new/ }).press("Enter");
+      await toast(page, `Lab ${k}`).getByRole("button", { name: "Undo" }).click();
     }
     await page.getByRole("tab", { name: "Outline", exact: true }).click();
     await page.getByRole("textbox", { name: /Due date of Grow managed-services/ }).first().fill("2027-04-30");
@@ -91,10 +123,10 @@ test.describe("Lab › Planner", () => {
   });
 
   test("Kanban: dragging a card changes its status (an initiative asks for a reason)", async ({ page }) => {
-    await page.goto("/northwind/lab/planner?view=kanban&level=task", { waitUntil: "networkidle" });
+    await page.goto("/northwind/lab/planner?view=kanban&level=task&edit=1", { waitUntil: "networkidle" });
     await page.locator('[data-column="to_do"] [draggable]').first().dragTo(page.locator('[data-column="done"]'));
     await toast(page, "saved").getByRole("button", { name: "Undo" }).click();
-    await page.goto("/northwind/lab/planner?view=kanban&level=initiative", { waitUntil: "networkidle" });
+    await page.goto("/northwind/lab/planner?view=kanban&level=initiative&edit=1", { waitUntil: "networkidle" });
     await page.locator('[data-column="in_progress"] [draggable]').first().dragTo(page.locator('[data-column="under_review"]'));
     const dlg = page.getByRole("dialog");
     await dlg.getByLabel(/Reason/).fill("Waiting for the partner terms");
@@ -103,7 +135,7 @@ test.describe("Lab › Planner", () => {
   });
 
   test("Timeline: dragging a bar moves its dates", async ({ page }) => {
-    await page.goto("/northwind/lab/planner?view=timeline", { waitUntil: "networkidle" });
+    await page.goto("/northwind/lab/planner?view=timeline&edit=1", { waitUntil: "networkidle" });
     const b = (await page.locator("[data-bar]").nth(3).boundingBox())!;
     await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
     await page.mouse.down();

@@ -24,6 +24,13 @@ All of it switches on the client and is kept in the URL: `?view= &start= &unit= 
 
 **Compare** (Filter › Compare with) shows a box above the view. It puts two strategies side by side: the selected unit (or the company) and another unit. Between them are the company objectives both support, and the links between their objectives (`dependencies`).
 
+## PV1 look and the Edit switch
+- **Purpose tiles** above the view (I want to plan · align · execute · review), shared component `PurposeTiles`: plan opens Columns, align opens Compare with another department, execute starts with initiatives (task planner), review opens List with key results.
+- **Columns** follow PV1: one column per level (pillars or departments → objectives → key results → initiatives → tasks), headers with an icon, count and +; the first column's header is the **Start with** menu, each choice showing the chain it leads to; the selected card is navy with a chevron; objectives show ↑ what they support and their link count.
+- **Edit** switch on the filter line, off by default and only for people who may edit (`?edit=1`). Off: read-only (no fields, +, delete or drag). On: the key hints row, + opens a composer (name, owner, due, supports; Enter saves, Esc cancels), double-click renames, N adds in the focused column, ⌥L links the selected objective to another strategy.
+- Under the columns, the selected objective's **links strip**: what it supports in the company strategy and each link to another unit, with + Link a strategy.
+- Level (List, Kanban) moved into the Filter menu; in Columns the Start-with select lives in the first column's header, so the filter line stays one row at 1440 px.
+
 ## Review fixes (Claude, PR #22)
 - Kanban: moving an initiative to a status other than its calculated one asks for a reason (the same override rule as Plan); before, the move failed silently.
 - A new objective lands in the unit picked in **Unit** (or the unit column), always with a pillar, so it is not filed as "run the business" and dropped from the view.
