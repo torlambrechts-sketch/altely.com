@@ -46,7 +46,7 @@ test.describe.serial("wave 5", () => {
   });
 
   test("Map pages and the Strategy builder open", async ({ page }) => {
-    for (const [path, text] of [["map/plans", "Sales & Marketing"], ["map/objectives", "German revenue"], ["map/viewer", "German revenue"], ["map/risks", "SOC automation"], ["map/cascade", "Ambition"], ["map/contributions", "Make MDR the default in every deal"], ["strategy/builder", "Every objective has an initiative moving it"]] as const) {
+    for (const [path, text] of [["map/plans", "Sales & Marketing"], ["map/objectives", "German revenue"], ["map/viewer", "German revenue"], ["map/risks", "SOC automation"], ["map/cascade", "Ambition"], ["map/contributions", "Make MDR the default in every deal"], ["strategy/builder?view=all", "Every objective has an initiative moving it"]] as const) {
       await page.goto(`/northwind/${path}`);
       await expect(page.locator("main")).toContainText(text);
     }

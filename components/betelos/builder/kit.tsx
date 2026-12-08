@@ -60,13 +60,13 @@ export function Editable({ value, onSave, label, onEnter, className, disabled, m
 
 /** Number cell edited in place. */
 export function NumCell({ value, onSave, label, disabled }: { value: number; onSave: (v: number) => void; label: string; disabled?: boolean }) {
-  return <Editable value={String(value)} label={label} disabled={disabled} className="w-[70px] text-right tabular-nums" onSave={(v) => { const n = Number(v.replace(",", ".")); if (!Number.isNaN(n)) onSave(n); }} />;
+  return <Editable value={String(value)} label={label} disabled={disabled} className="w-[58px] text-right tabular-nums" onSave={(v) => { const n = Number(v.replace(",", ".")); if (!Number.isNaN(n)) onSave(n); }} />;
 }
 
 /** Date cell (YYYY-MM-DD) edited in place; empty clears it. */
 export function DateCell({ value, onSave, label, disabled }: { value: string | null; onSave: (v: string | null) => void; label: string; disabled?: boolean }) {
   return <input type="date" aria-label={label} disabled={disabled} value={value ?? ""} onChange={(e) => onSave(e.target.value || null)}
-    className="w-[128px] rounded border border-transparent bg-transparent px-1 py-0.5 text-[13px] text-t2 outline-none hover:border-bd focus:border-navy" />;
+    className="w-[116px] rounded border border-transparent bg-transparent px-0.5 py-0.5 text-[12.5px] text-t2 outline-none hover:border-bd focus:border-navy" />;
 }
 
 /** Owner as an avatar with a person picker over it. */

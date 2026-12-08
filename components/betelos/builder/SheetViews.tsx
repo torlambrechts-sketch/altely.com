@@ -27,7 +27,7 @@ function useCells(d: D) {
   const name: Column<SRow>["cell"] = (r) => r.k === "add"
     ? <button type="button" onClick={() => ops.add(r.addKind!, { name: nn(r.addKind!), ...r.parent })} className="text-[13px] font-semibold text-navy hover:underline" style={{ marginLeft: r.depth * 20 }}>+ {r.name}</button>
     : r.k === "group" ? <span className="kicker" style={{ marginLeft: r.depth * 20 }}>{r.name}</span>
-    : <span className="group flex min-w-0 items-center gap-1.5" style={{ paddingLeft: r.depth * 20 }} data-sheet={r.name}><TypeChip k={r.k} />
+    : <span className="group flex w-full min-w-[260px] items-center gap-1.5" style={{ paddingLeft: r.depth * 20 }} data-sheet={r.name}><TypeChip k={r.k} />
         <Editable value={r.name} disabled={ro} label={t("sb.nameOf", { name: r.name })} className="flex-1" onSave={(v) => (r.k === "kpi" ? ops.kpi(r.id, { name: v }) : ops.set(r.k as Kind, r.id, { name: v }))}
           onEnter={!ro && r.k !== "pillar" && r.k !== "kpi" ? () => ops.add(r.k as Kind, { name: nn(r.k as Kind), ...r.parent }) : undefined} />
         {!ro && r.k !== "kpi" && <DeleteX k={r.k} id={r.id} name={r.name} />}{r.n !== undefined && <span className="whitespace-nowrap text-[12px] text-t2">{t("sb.tasksN", { n: r.n })}</span>}</span>;
@@ -43,8 +43,8 @@ function useCells(d: D) {
   const date = (f: "start" | "due"): Column<SRow>["cell"] => (r) => (f === "start" ? r.k === "initiative" : ["objective", "initiative", "task"].includes(r.k))
     ? <DateCell value={r[f] ?? null} disabled={ro} label={t(`sb.${f}Of`, { name: r.name })} onSave={(v) => ops.set(r.k as Kind, r.id, { [f]: v })} /> : real(r) ? <span className="text-mut">—</span> : null;
   const status: Column<SRow>["cell"] = (r) => r.k === "key_result" && !ro
-    ? <Select aria-label={t("sb.statusOf", { name: r.name })} className="h-8 text-[13px]" value={r.status!} options={STATUSES.map((s) => ({ value: s, label: t(`status.${s}`) }))} onChange={(v) => ops.set("key_result", r.id, { status: v })} />
-    : r.k === "task" && !ro ? <Select aria-label={t("sb.statusOf", { name: r.name })} className="h-8 text-[13px]" value={r.taskStatus!} options={TASK_STATUSES.map((s) => ({ value: s, label: t(`taskStatus.${s}`) }))} onChange={(v) => ops.set("task", r.id, { status: v })} />
+    ? <Select aria-label={t("sb.statusOf", { name: r.name })} className="h-8 w-[118px] text-[13px]" value={r.status!} options={STATUSES.map((s) => ({ value: s, label: t(`status.${s}`) }))} onChange={(v) => ops.set("key_result", r.id, { status: v })} />
+    : r.k === "task" && !ro ? <Select aria-label={t("sb.statusOf", { name: r.name })} className="h-8 w-[118px] text-[13px]" value={r.taskStatus!} options={TASK_STATUSES.map((s) => ({ value: s, label: t(`taskStatus.${s}`) }))} onChange={(v) => ops.set("task", r.id, { status: v })} />
     : r.status ? <Pill s={r.status} /> : null;
   const progress: Column<SRow>["cell"] = (r) => r.progress !== undefined ? <span className="tabular-nums">{r.progress}%</span> : null;
   return { name, owner, num, date, status, progress, t };
@@ -85,28 +85,30 @@ export function SheetView({ d }: { d: D }) {
       { key: "current", header: t("sb.col.current"), cell: c.num("current"), width: "90px", align: "right" as const },
       { key: "target", header: t("sb.col.target"), cell: c.num("target"), width: "90px", align: "right" as const },
     ] : []),
-    ...(tab === "initiative" ? [{ key: "start", header: t("sb.col.start"), cell: c.date("start"), width: "140px" }] : []),
-    ...(tab !== "key_result" ? [{ key: "due", header: t("sb.col.due"), cell: c.date("due"), width: "140px" }] : []),
+    ...(tab === "initiative" ? [{ key: "start", header: t("sb.col.start"), cell: c.date("start"), width: "122px" }] : []),
+    ...(tab !== "key_result" ? [{ key: "due", header: t("sb.col.due"), cell: c.date("due"), width: "122px" }] : []),
     { key: "progress", header: t("sb.col.progress"), cell: c.progress, width: "90px", align: "right" },
-    { key: "status", header: t("sb.col.status"), cell: c.status, width: "150px" },
+    { key: "status", header: t("sb.col.status"), cell: c.status, width: "128px" },
   ];
   const n = { objective: d.objectives.length, key_result: d.krs.length, initiative: d.initiatives.length, task: d.tasks.length };
   return (
     <div data-testid="sb-sheet" className="flex flex-col gap-3 pt-3">
       <Tabs label={t("sb.levels")} value={tab} onChange={setTab} options={(["objective", "key_result", "initiative", "task"] as const).map((v) => ({ value: v, label: `${t(`sb.cols.${v}`)} ${n[v]}` }))} />
-      <DataTable label={t("sb.view.sheet")} columns={cols} rows={rows} rowKey={(r) => r.key} />
+      <div className="overflow-x-auto"><DataTable label={t("sb.view.sheet")} columns={cols} rows={rows} rowKey={(r) => r.key} /></div>
       <p className="m-0 text-[12.5px] text-t2">{t("sb.sheetHint")}</p>
     </div>
   );
 }
 
 /** SB11 · Cascading sheet: pillar → objective → key results, KPIs and initiatives → tasks in one sheet, edited in place. */
-export function CascadeView({ d }: { d: D }) {
+export function CascadeView({ d, krs = true, tasks = true }: { d: D; krs?: boolean; tasks?: boolean }) {
   const K = kids(d);
   const c = useCells(d);
   const t = c.t;
   const ops = useOps();
-  const [show, setShow] = useState<Record<"key_result" | "kpi" | "initiative" | "task", boolean>>({ key_result: true, kpi: true, initiative: true, task: true });
+  const [own, setShow] = useState<Record<"kpi" | "initiative", boolean>>({ kpi: true, initiative: true });
+  // Key results and tasks follow the KR / Task switches on the search line (the Plan filter bar); KPIs and initiatives are switched here.
+  const show = { ...own, key_result: krs, task: tasks };
   const [closed, setClosed] = useState<Set<string>>(new Set());
   const [more, setMore] = useState<Set<string>>(new Set());
   const rows: SRow[] = [];
@@ -146,31 +148,31 @@ export function CascadeView({ d }: { d: D }) {
   }
   const name: Column<SRow>["cell"] = (r) => {
     if (r.k === "group" && r.key.startsWith("m")) return <button type="button" onClick={() => setMore(new Set(more).add(r.id))} className="text-[13px] text-navy hover:underline" style={{ marginLeft: r.depth * 20 }}>{t("sb.showMore", { n: r.n! })}</button>;
-    if (r.k === "objective") return <span className="flex items-center gap-1"><button type="button" aria-label={t(closed.has(r.id) ? "sb.expand" : "sb.collapse", { name: r.name })} onClick={() => { const n = new Set(closed); if (n.has(r.id)) n.delete(r.id); else n.add(r.id); setClosed(n); }} className="w-4 text-[11px] text-navy" style={{ marginLeft: 20 }}>{closed.has(r.id) ? "▸" : "▾"}</button>{c.name({ ...r, depth: 0 })}</span>;
+    if (r.k === "objective") return <span className="flex w-full items-center gap-1"><button type="button" aria-label={t(closed.has(r.id) ? "sb.expand" : "sb.collapse", { name: r.name })} onClick={() => { const n = new Set(closed); if (n.has(r.id)) n.delete(r.id); else n.add(r.id); setClosed(n); }} className="w-4 text-[11px] text-navy" style={{ marginLeft: 20 }}>{closed.has(r.id) ? "▸" : "▾"}</button>{c.name({ ...r, depth: 0 })}</span>;
     return c.name(r);
   };
   const cols: Column<SRow>[] = [
     { key: "name", header: t("sb.col.name"), cell: name },
-    { key: "owner", header: t("sb.col.owner"), cell: c.owner, width: "60px" },
-    { key: "baseline", header: t("sb.col.baseline"), cell: c.num("baseline"), width: "84px", align: "right" },
-    { key: "current", header: t("sb.col.current"), cell: c.num("current"), width: "84px", align: "right" },
-    { key: "target", header: t("sb.col.target"), cell: c.num("target"), width: "84px", align: "right" },
-    { key: "start", header: t("sb.col.start"), cell: c.date("start"), width: "136px" },
-    { key: "due", header: t("sb.col.due"), cell: c.date("due"), width: "136px" },
-    { key: "progress", header: t("sb.col.progress"), cell: c.progress, width: "70px", align: "right" },
-    { key: "status", header: t("sb.col.status"), cell: c.status, width: "140px" },
+    { key: "owner", header: t("sb.col.owner"), cell: c.owner, width: "56px" },
+    { key: "baseline", header: t("sb.col.baseline"), cell: c.num("baseline"), width: "76px", align: "right" },
+    { key: "current", header: t("sb.col.current"), cell: c.num("current"), width: "76px", align: "right" },
+    { key: "target", header: t("sb.col.target"), cell: c.num("target"), width: "76px", align: "right" },
+    // Start dates are edited in the Timeline and the Sheet's initiatives tab; one date column keeps the sheet inside the box.
+    { key: "due", header: t("sb.col.due"), cell: c.date("due"), width: "122px" },
+    { key: "progress", header: t("sb.col.progress"), cell: c.progress, width: "64px", align: "right" },
+    { key: "status", header: t("sb.col.status"), cell: c.status, width: "128px" },
   ];
   const unlinked = d.kpis.filter((k) => !k.objectiveId);
   return (
     <div data-testid="sb-cascade" className="flex flex-col gap-3 pt-3">
       <div className="flex flex-wrap items-center gap-3">
         <span className="kicker">{t("sb.show")}</span>
-        {(["key_result", "kpi", "initiative", "task"] as const).map((k) => (
-          <label key={k} className="flex items-center gap-1.5 text-[13.5px]"><input type="checkbox" checked={show[k]} onChange={(e) => setShow({ ...show, [k]: e.target.checked })} /><TypeChip k={k} />{t(`sb.cols.${k}`)}</label>))}
+        {(["kpi", "initiative"] as const).map((k) => (
+          <label key={k} className="flex items-center gap-1.5 text-[13.5px]"><input type="checkbox" checked={own[k]} onChange={(e) => setShow({ ...own, [k]: e.target.checked })} /><TypeChip k={k} />{t(`sb.cols.${k}`)}</label>))}
         <button type="button" onClick={() => setClosed(new Set())} className="ml-auto text-[13px] font-semibold text-navy hover:underline">{t("sb.expandAll")}</button>
         <button type="button" onClick={() => setClosed(new Set(d.objectives.map((o) => o.id)))} className="text-[13px] font-semibold text-navy hover:underline">{t("sb.collapseAll")}</button>
       </div>
-      <DataTable label={t("sb.view.cascade")} columns={cols} rows={rows} rowKey={(r) => r.key} />
+      <div className="overflow-x-auto"><DataTable label={t("sb.view.cascade")} columns={cols} rows={rows} rowKey={(r) => r.key} /></div>
       {d.canEdit && unlinked.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 text-[13.5px]"><span className="kicker">{t("sb.linkKpi")}</span>
           {unlinked.slice(0, 6).map((k) => <span key={k.id} className="flex items-center gap-1"><TypeChip k="kpi" />{k.name}
