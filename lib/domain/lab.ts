@@ -3,7 +3,7 @@
 import type { Status } from "./enums";
 import { taskTone } from "./progress";
 
-export const LAB_VIEWS = ["columns", "outline", "list", "kanban", "timeline", "map"] as const;
+export const LAB_VIEWS = ["heatmap", "columns", "outline", "list", "kanban", "timeline", "map"] as const;
 export type LabView = (typeof LAB_VIEWS)[number];
 export const LAB_STARTS = ["pillar", "unit", "objective", "initiative"] as const;
 export type LabStart = (typeof LAB_STARTS)[number];

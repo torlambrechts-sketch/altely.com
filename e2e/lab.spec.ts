@@ -115,7 +115,10 @@ test.describe("Lab › Planner", () => {
       await c.getByRole("textbox", { name: /Name of the new/ }).fill(`Lab ${k}`);
       await c.getByRole("combobox", { name: "Owner" }).selectOption({ label: "Marta O." });
       await c.getByRole("textbox", { name: /Name of the new/ }).press("Enter");
-      await toast(page, `Lab ${k}`).getByRole("button", { name: "Undo" }).click();
+      await expect(cols.locator(`[data-card="Lab ${k}"]`)).toBeVisible();
+      await page.getByRole("button", { name: "Undo" }).last().click();
+      // Wait for the undo to land before adding under the (re-selected) parent.
+      await expect(cols.locator(`[data-card="Lab ${k}"]`)).toHaveCount(0);
     }
     await page.getByRole("tab", { name: "Outline", exact: true }).click();
     await page.getByRole("textbox", { name: /Due date of Grow managed-services/ }).first().fill("2027-04-30");
@@ -177,5 +180,68 @@ test.describe("Lab › Planner", () => {
     await expect(page.locator('[data-unit-box="Finance"]')).toContainText("Lab finance objective");
     await toast(page, "Lab finance objective").getByRole("button", { name: "Undo" }).click();
     await expect(page.getByText("Lab finance objective")).toHaveCount(0);
+  });
+
+  test("adding: Enter saves from any field, Esc cancels, and a new initiative is selected so + Task goes under it", async ({ page }) => {
+    await page.goto("/northwind/lab/planner?edit=1", { waitUntil: "networkidle" });
+    await page.locator('[data-card="Grow managed-services revenue in DACH"]').click();
+    const c = page.getByTestId("lab-composer");
+    // Esc from the name, and from the owner field, closes the form.
+    await page.locator('[data-col="initiative"]').getByRole("button", { name: "+ Initiative" }).click();
+    await expect(c).toContainText("under Grow managed-services revenue in DACH");
+    await c.getByRole("textbox", { name: /Name of the new/ }).press("Escape");
+    await expect(c).toHaveCount(0);
+    // A new initiative, saved with Enter from the Owner field.
+    await page.locator('[data-col="initiative"]').getByRole("button", { name: "+ Initiative" }).click();
+    await c.getByRole("textbox", { name: /Name of the new/ }).fill("Lab partner kick-off");
+    await c.getByRole("combobox", { name: "Owner" }).selectOption({ label: "Paul W." });
+    await c.getByRole("combobox", { name: "Owner" }).press("Enter");
+    await expect(c).toHaveCount(0);
+    const ini = page.locator('[data-col="initiative"] [data-card="Lab partner kick-off"]');
+    await expect(ini).toHaveClass(/bg-navy/);
+    // + Task now adds under the new initiative, saved with the Save button.
+    await page.locator('[data-col="task"]').getByRole("button", { name: "+ Task" }).click();
+    await expect(c).toContainText("under Lab partner kick-off");
+    await c.getByRole("textbox", { name: /Name of the new/ }).fill("Book the venue");
+    await c.getByRole("button", { name: "Save" }).click();
+    await expect(page.locator('[data-col="task"] [data-card="Book the venue"]')).toBeVisible();
+    await page.getByRole("button", { name: "Undo" }).last().click();
+    await expect(page.locator('[data-col="task"] [data-card="Book the venue"]')).toHaveCount(0);
+    await page.getByRole("button", { name: "Undo" }).last().click();
+    await expect(ini).toHaveCount(0);
+  });
+
+  test("Heat map: rows pillars → objectives, objectives → initiatives, initiatives → tasks; columns and department filter; + adds in a cell", async ({ page }) => {
+    await page.goto("/northwind/lab/planner?view=heatmap", { waitUntil: "networkidle" });
+    const hm = page.getByTestId("lab-heatmap");
+    for (const c of ["Company", "Sales & Marketing", "Security Operations", "Operations & Delivery", "Finance", "People & Culture"]) await expect(hm.locator(`[data-heat-col="${c}"]`)).toBeVisible();
+    // All six columns fit in the box at 1440 px.
+    const grid = hm.getByRole("table");
+    expect(await grid.evaluate((el) => el.scrollWidth <= (el.parentElement as HTMLElement).clientWidth + 1)).toBe(true);
+    const row = (n: string) => hm.locator(`[role="row"][data-name="${n}"]`);
+    await expect(row("Win mid-market managed services")).toContainText("Build a partner channel in DACH");
+    await expect(row("Win mid-market managed services")).toContainText("objectives");
+    await shot(page, "heatmap");
+    const line = bar(page);
+    await line.getByRole("combobox", { name: /Rows/ }).selectOption({ label: "Objectives" });
+    await expect(row("Grow managed-services revenue in DACH")).toContainText("Germany 90-day plan");
+    await line.getByRole("combobox", { name: /Rows/ }).selectOption({ label: "Initiatives" });
+    await expect(row("Partner program DACH")).toContainText("Draft partner agreement template");
+    await expect(page).toHaveURL(/hrows=initiative/);
+    await shot(page, "heatmap-initiatives");
+    // Department filter: the company and that department only; with Units, its teams too.
+    await line.getByRole("combobox", { name: /Rows/ }).selectOption({ label: "Pillars" });
+    await line.getByRole("combobox", { name: /Columns/ }).selectOption({ label: "Units and teams" });
+    await line.getByRole("combobox", { name: /Department/ }).selectOption({ label: "Sales & Marketing" });
+    await expect(hm.locator("[data-heat-col]")).toHaveText([/Company/, /Sales & Marketing/, /Northwind Germany GmbH/, /Partner channel/, /Growth DACH/]);
+    // Edit on: + in an empty cell adds an objective for that pillar and unit.
+    await line.getByRole("combobox", { name: /Columns/ }).selectOption({ label: "Departments" });
+    await line.getByRole("combobox", { name: /Department/ }).selectOption({ label: "Finance" });
+    await line.getByRole("switch", { name: "Edit" }).click();
+    const cell = row("People who stay").getByRole("cell").last();
+    await cell.getByRole("button", { name: "+ Objective" }).click();
+    await expect(row("People who stay").getByRole("cell").last()).toContainText("New objective");
+    await page.getByRole("button", { name: "Undo" }).last().click();
+    await expect(row("People who stay").getByRole("cell").last()).not.toContainText("New objective");
   });
 });

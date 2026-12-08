@@ -24,6 +24,14 @@ All of it switches on the client and is kept in the URL: `?view= &start= &unit= 
 
 **Compare** (Filter › Compare with) shows a box above the view. It puts two strategies side by side: the selected unit (or the company) and another unit. Between them are the company objectives both support, and the links between their objectives (`dependencies`).
 
+## Heat map
+- A seventh view, **Heat map** (first in the switch; Columns stays the default). Its filter line has **Rows**, **Columns**, **Department** and Edit.
+- Rows: **Pillars** (cells list objectives), **Objectives** (company objectives; cells list the initiatives that ladder up to each, from the company and from the units' supporting objectives) or **Initiatives** (cells list their tasks).
+- Columns: **Departments** (a team's item sits in its department), **Units and teams** (org-chart order) or **Owners**. Tasks sit in their owner's home unit or department (primary membership); with no owner, in the company column.
+- **Department** keeps the company and that department (with Units, its teams too); for objective and initiative rows it keeps rows with something there.
+- Cells are tinted by the worst status among their items, show a count, fold after five items (+ n more), and open an item in the drawer on click. Empty cells are striped. With Edit on, + in a cell adds there: an objective for that pillar and unit (or owner), an initiative under that unit's objective for that company objective, a task for that initiative (owned by the column's person).
+- Rules in `lib/domain/labHeat.ts` (tested in `labHeat.test.ts`); the grid extends the shared heat map (`HeatGrid` template, `HeatRow`, `HeatName`, new `HeatListCell`).
+
 ## All units
 - **All units** switch on the filter line (`?all=1`; not with "Start with: departments", which already lists them). The company's and every unit's objectives — with their key results, initiatives and tasks — show in the same columns, in org-chart order (each department followed by its teams and countries).
 - In Columns and the task planner, cards are boxed by unit; the box is headed by the unit's name and drawn in its department's colour (categorical tokens; the company is navy; teams and countries take their department's colour). A key above the view lists the colours. Outline and Kanban tag objectives with their unit; Map shows the unit in the card's kicker; List already has a Unit column.
