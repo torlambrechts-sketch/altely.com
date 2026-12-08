@@ -11,7 +11,7 @@ const shot = (page: Page, name: string) => page.screenshot({ path: `e2e/screensh
 test.describe("Lab › Executive brief", () => {
   test.use({ viewport: { width: 1440, height: 1000 } });
 
-  test("four answers, spend against plan, health, the agent's read and questions", async ({ page }) => {
+  test("four answers, spend against plan, health and the agent's read", async ({ page }) => {
     await page.goto("/northwind/lab/planner", { waitUntil: "networkidle" });
     await page.getByRole("link", { name: "Executive brief" }).first().click();
     await expect(page).toHaveURL(/\/lab\/brief/);
@@ -24,12 +24,6 @@ test.describe("Lab › Executive brief", () => {
     await expect(page.getByTestId("brief-read")).toContainText("decisions are waiting on you");
     await noSeriousA11y(page);
     await shot(page, "brief");
-    // A ready-made question opens the agent with the answer worked out from the data.
-    await page.getByTestId("brief-ask").locator('[data-question="release"]').click();
-    const agent = page.getByTestId("brief-agent");
-    await expect(agent).toContainText("Where can I release budget?");
-    await expect(agent).toContainText("Customer portal v2");
-    await page.getByRole("button", { name: "Close" }).last().click();
   });
 
   test("portfolios: drill into money at risk; an initiative opens its outcomes and money in the drawer", async ({ page }) => {

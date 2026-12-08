@@ -339,3 +339,4 @@ One line per decision made during the build. Newest first.
   - The mockup's Brief / Portfolios / Decisions switch is the board's view switch.
   - The help icon replaces the description under the title.
   - "Portfolios" are the pillars.
+- Follow-up (Tor): "Ask the portfolio agent" is gone from the Executive brief: no header button, no ready-made questions or answer window. The morning read with its links stays.

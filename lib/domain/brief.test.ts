@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { money, reportedThrough, byMonth, spendHealth, briefAnswers, shareWord, willMiss, eur, yearMonths, type SpendRow, type BriefIni } from "./brief";
+import { money, reportedThrough, byMonth, spendHealth, briefAnswers, shareWord, eur, yearMonths, type SpendRow, type BriefIni } from "./brief";
 
 const rows: SpendRow[] = [
   { initiativeId: "a", month: "2026-10", plan: 100, actual: 50 },
@@ -30,7 +30,6 @@ describe("Executive brief money", () => {
     const a = briefAnswers(inis, [{ id: "p1", name: "Win" }, { id: "p2", name: "Secure" }], 4);
     expect([a.onPlan, a.total, a.riskPillar?.id, a.atRisk, a.under.map((i) => i.id), a.over.map((i) => i.id), a.look?.id]).toEqual([1, 4, "p1", 1330, ["1", "2"], ["3"], "1"]);
     expect(a.health).toEqual([{ health: "on_plan", n: 1 }, { health: "watch", n: 2 }, { health: "at_risk", n: 1 }]);
-    expect(willMiss(inis, "2026-12-08").map((i) => i.id)).toEqual(["2"]);
   });
   it("words a share and money", () => {
     expect([shareWord(1), shareWord(0.7), shareWord(0.5), shareWord(0.33), shareWord(0.1)]).toEqual(["all", "most", "half", "third", "some"]);
