@@ -330,3 +330,4 @@ One line per decision made during the build. Newest first.
 
 ## Lab › Planner: Needs you now
 - Tor asked for the navy box layout from Strategy › Plan on Lab, with the "Needs you now" mockup. It is the PageHeader overview (double size allowed). Check-ins only list key results at risk or off track (the demo has few key-result check-ins, so every key result would otherwise show as "never"). A decision's date is set to a week out by "Agree a date" (the link's review date).
+- Follow-up (Tor, "Plan at a glance" mockup): six level tiles with a + create form replace the six numbers. Overdue, check-in and decision counts now show in the tiles' attention lines and in Needs you now. Milestones are key-result targets at their objective's due date, and + on Milestones creates a key result. There is no milestones table (no migration).

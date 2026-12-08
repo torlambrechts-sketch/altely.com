@@ -24,6 +24,13 @@ All of it switches on the client and is kept in the URL: `?view= &start= &unit= 
 
 **Compare** (Filter › Compare with) shows a box above the view. It puts two strategies side by side: the selected unit (or the company) and another unit. Between them are the company objectives both support, and the links between their objectives (`dependencies`).
 
+## Navy box: plan at a glance
+- Six level tiles: Pillars, Objectives, Key results, Initiatives, Tasks, Milestones. Each has an icon, its count, what needs attention (pillars with objectives, objectives without key results, average key-result progress and how many are at risk or off track, initiatives off track or at risk, overdue and undated tasks, the next milestone) and a status bar.
+- Milestones are key-result targets at their objective's due date (no milestones table yet); the tile counts those due from today on.
+- Clicking a tile shows that level in the view below: Pillars → Columns from pillars, Objectives → Outline, Key results → Kanban of key results, Initiatives → Columns from initiatives, Tasks → Outline of tasks, Milestones → Timeline.
+- A tile's + opens a short form under the tiles (one at a time): Name, where it goes (pillar / objective / initiative), Owner, and Start / Due, or From / Target for key results, or Unit / Due for objectives. Create, or Create and add another; Esc closes. Every create shows a toast with Undo.
+- Below the tiles there are three panels: Needs you now (top three, one action each), Most loaded people (open tasks, late ones marked) and Pillars (progress). Double size adds the full Needs you now list.
+
 ## Needs you now (navy box)
 - The page's navy overview box (the same PageHeader box as Strategy › Plan, with hide/show and double size) is **Needs you now**: what is waiting on someone, grouped by the person who has to act, people with the most blocking items first.
 - Kinds and their one action: **Overdue** task → Move to next week; **Due today** → Open; **Check-in** (key result at risk or off track, no check-in for 14 days) → Check in (opens it); **Decision** (a "depends on" / "needs input" link with no or a past review date, with the owner of the strategy depended on) → Agree a date (review in a week); **No owner** → Assign….
