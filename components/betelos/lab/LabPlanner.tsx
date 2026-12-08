@@ -34,7 +34,7 @@ type P = PlannerData;
 const KIT_KIND = (k: LabKind): Kind => (k === "unit" ? "pillar" : k);
 
 /** Shared helpers for every Lab view: people, editing rights, writes, opening an item. */
-function useLab(d: P, unit = "", editing = false, allUnits = false) {
+function useLab(d: P, unit = "", editing = false, allUnits = false, onNeedEdit: () => void = () => {}) {
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
@@ -71,7 +71,10 @@ function useLab(d: P, unit = "", editing = false, allUnits = false) {
     if (kind === "initiative" && parent) return ops.add("initiative", { name, ownerId, objectiveId: parent.id, status: "not_started", progress: 0, due: due ?? null });
     if (kind === "task" && parent) return ops.add("task", { name, ownerId, initiativeId: parent.id, due: due ?? null });
   };
-  return { t, ops, open, isSelected, allowed, canEdit, kit, may, rename, owner, dates, add, run, slug, allUnits, unitColor, unitName, depts };
+  // People who may edit can always pick things up; with Edit off, a drop asks them to switch Edit on instead of doing nothing.
+  const canDrag = (n: LabNode) => allowed && (!canEdit || may(n));
+  const needEdit = () => { if (allowed && !canEdit) onNeedEdit(); };
+  return { t, ops, open, isSelected, allowed, canEdit, kit, may, rename, owner, dates, add, run, slug, allUnits, unitColor, unitName, depts, canDrag, needEdit };
 }
 type L = ReturnType<typeof useLab>;
 
@@ -100,7 +103,8 @@ export function LabPlanner({ d }: { d: P }) {
     window.history.replaceState(null, "", `${path}?${u}`);
   };
   const allUnits = state.all === "1" && state.start !== "unit";
-  const L = useLab(d, state.unit, state.edit === "1", allUnits);
+  const [hint, setHint] = useState(false);
+  const L = useLab(d, state.unit, state.edit === "1", allUnits, () => setHint(true));
   const nodes = buildTree({ ...d, rootId: d.company.rootId ?? "", objectives: d.objectives, initiatives: d.initiatives.map((i) => ({ ...i, raw: i.raw })) },
     { start: state.start, unitId: state.unit, krs: state.krs === "1" || state.view === "kanban", tasks: state.tasks === "1" || state.view === "kanban", q, allUnits });
   const units = d.units.filter((u) => u.parentId === d.company.rootId || d.units.some((p) => p.id === u.parentId && p.parentId === d.company.rootId));
@@ -142,6 +146,13 @@ export function LabPlanner({ d }: { d: P }) {
           onValues={(v) => set(heat
             ? { hrows: (v.hrows as HeatRowKind) ?? state.hrows, hcols: (v.hcols as HeatColKind) ?? state.hcols, dept: v.dept ?? "", edit: v.edit ?? "" }
             : { start: v.start as LabStart, unit: v.unit ?? "", compare: v.compare ?? "", level: v.level ?? state.level, krs: v.krs ?? state.krs, tasks: v.tasks ?? state.tasks, edit: v.edit ?? "", all: v.all ?? "", scale: (v.scale as PlanScale) ?? state.scale })} />}>
+        {hint && !L.canEdit && (
+          <div role="status" data-testid="lab-need-edit" className="mb-2 flex items-center gap-3 rounded-btn border border-navy bg-[var(--sel)] px-3 py-2 text-[14px] text-ink">
+            <span className="text-navy"><Icon name="pencil" size={16} /></span><span className="flex-1">{t("lab.needEdit")}</span>
+            <Button variant="primary" onClick={() => { set({ edit: "1" }); setHint(false); }}>{t("lab.turnOnEdit")}</Button>
+            <button type="button" aria-label={t("common.close")} onClick={() => setHint(false)} className="grid h-7 w-7 place-items-center rounded-btn text-t2 hover:bg-white"><Icon name="x" size={15} /></button>
+          </div>
+        )}
         {allUnits && !heat && <UnitLegend L={L} />}
         {heat ? <HeatPlanner d={d} L={L} rows={state.hrows} cols={state.hcols} dept={state.dept} q={q} />
           : nodes.length === 0 ? <p className="py-8 text-center text-mut">{t("lab.empty")}</p>
@@ -442,6 +453,7 @@ function Horizons({ d, L, nodes, onStart, scale }: { d: P; L: L; nodes: LabNode[
   const drop = (b: Bucket) => {
     setOver(null);
     const t = drag; setDrag(null);
+    if (t && !L.canEdit) return L.needEdit();
     if (!t || !b.drop || !L.may(t) || b.has(t)) return;
     const patch: Record<string, unknown> = {};
     if (b.drop.due !== undefined) patch.due = b.drop.due;
@@ -482,7 +494,7 @@ function Horizons({ d, L, nodes, onStart, scale }: { d: P; L: L; nodes: LabNode[
               {list.map((x) => (
                 <ColCard key={x.key} L={L} n={x} renaming={renaming} setRenaming={setRenaming} late={x.raw !== "done" && !!x.due && x.due < today}
                   sub={x.raw === "done" ? L.t("taskStatus.done") : x.due ? L.t("lab.dueOn", { d: fmtDay(x.due) }) : L.t("lab.noDate")}
-                  draggable={L.may(x)} onDragStart={(e) => { e.dataTransfer.setData("text/plain", x.key); setDrag(x); }} />
+                  draggable={L.canDrag(x)} onDragStart={(e) => { e.dataTransfer.setData("text/plain", x.key); setDrag(x); }} />
               ))}
               {compose === b.key && ini && <Composer d={d} L={L} kind="task" parent={ini} initialDue={b.drop?.due ?? null} onClose={() => setCompose(null)} />}
               {canAdd && compose !== b.key && <AddButton label={L.t("plan.type.task")} onClick={() => setCompose(b.key)} />}
@@ -544,7 +556,7 @@ function Kanban({ L, nodes, level }: { L: L; nodes: LabNode[]; level: string }) 
     <>
     <KanbanBoard label={L.t("lab.view.kanban")} columns={states.map((s) => ({ value: s, label: label(s) }))} cards={cards} cardKey={(n) => n.key}
       column={(n) => (lv === "key_result" ? n.status : n.raw ?? "")} itemKey={(n) => `${n.kind}:${n.id}`}
-      onMove={L.canEdit ? move : undefined}
+      onMove={L.canEdit ? move : L.allowed ? () => L.needEdit() : undefined}
       renderCard={(n) => (
         <span className="flex flex-col gap-1"><span className="flex items-center gap-1.5">{kindChip(n.kind)}<b className="text-[13.5px] leading-snug">{n.name}</b></span>{L.allUnits && <UnitTag L={L} unitId={n.unitId} />}
           <span className="flex items-center gap-1.5 text-[12px] text-mut"><OwnerPick d={L.kit} value={n.ownerId} label={L.t("lab.owner", { name: n.name })} onSave={(id) => L.owner(n, id)} size={18} />{n.progress != null && `${n.progress}%`}<span className="ml-auto">{fmtDay(n.due)}</span></span></span>
@@ -568,7 +580,7 @@ function TimelineView({ d, L, nodes }: { d: P; L: L; nodes: LabNode[] }) {
     group: n.kind === "pillar" || n.kind === "unit", itemKey: n.kind === "unit" ? undefined : `${n.kind}:${n.id}`,
     marks: n.kind === "key_result" && n.due ? [{ date: n.due, label: n.name }] : undefined,
   }));
-  return <Timeline rows={rows} label={L.t("lab.view.timeline")} today={d.today} onMove={!L.canEdit ? undefined : (key, start, due) => { const n = nodes.find((x) => x.key === key); if (n && L.may(n)) L.dates(n, start, due); }} />;
+  return <Timeline rows={rows} label={L.t("lab.view.timeline")} today={d.today} onMove={!L.allowed ? undefined : !L.canEdit ? () => L.needEdit() : (key, start, due) => { const n = nodes.find((x) => x.key === key); if (n && L.may(n)) L.dates(n, start, due); }} />;
 }
 
 /** Map: the tree left to right as cards; fold any branch; the selected card's line stays bright. */
