@@ -1,0 +1,40 @@
+# Lab › Planner (experimental)
+
+A new main-menu area, **Lab** (sparkles icon), for trying features before they replace existing pages. Its first page is **Planner** (`/[org]/lab/planner`). It is one standard view for the whole strategy, with three jobs: see everything, edit it inline, and compare and plan.
+
+## One view, six ways to show it
+The content box has the shared ViewSwitch with six views: Columns, Outline, List, Kanban, Timeline and Map. The filter line sits under it and contains:
+- search
+- **Start with**: pillars, departments, objectives or initiatives
+- **Unit**: the company, a department or a team (with "Start with: departments", "All departments" shows every department)
+- **Key results** and **Tasks** switches
+- the Filter menu, which holds **Compare with**
+
+All of it switches on the client and is kept in the URL: `?view= &start= &unit= &compare= &level=`.
+
+| View | What it does |
+|---|---|
+| Columns | Pick in one column; its children fill the next one. The first column is whatever "Start with" is. Each column has + buttons for what can go there, names are edited in place, and owners can be changed. |
+| Columns, starting with initiatives | Becomes a task planner: the initiatives on the left, then their tasks in **Next week**, **Next 90 days**, **Next 180 days** and **Not scheduled** (overdue tasks in red). Dragging a task to another horizon sets its due date; + Task in a horizon adds a task with that date. |
+| Outline | The whole tree (OutlineTree) with owner, status, progress and due date, all editable. Every row has + child buttons and delete. |
+| List | One level (objectives, key results, initiatives or tasks) as a sortable DataTable, with the item it sits under and its unit. |
+| Kanban | Key results by status, initiatives by initiative status, tasks by task status. Dragging a card changes its status. |
+| Timeline | The tree against the calendar. Dragging moves objectives, initiatives and tasks; key-result targets show as diamonds. |
+| Map | The tree as cards left to right (MapCanvas). Initiatives start folded; selecting a card keeps its line bright. |
+
+**Compare** (Filter › Compare with) shows a box above the view. It puts two strategies side by side: the selected unit (or the company) and another unit. Between them are the company objectives both support, and the links between their objectives (`dependencies`).
+
+## Code
+- `lib/domain/lab.ts`: the tree for each "Start with", search, what can be added where, and the horizons. Tested in `lib/domain/lab.test.ts`.
+- `components/betelos/lab/LabPlanner.tsx`: the six views on the shared components:
+  - ContentBox, FilterBar, ViewSwitch
+  - OutlineTree, DataTable, KanbanBoard, Timeline, MapCanvas
+  - the builder kit for editing (Editable, OwnerPick, DateCell, useOps)
+- `app/[org]/lab/planner/page.tsx`: the data comes from `plannerVM`, which now also returns each initiative's own status (`raw`) for Kanban.
+- Menu: the `lab` module and the `lab.planner` page in `db/seed/product.ts`. Text is under `lab.*` in `ui_strings`.
+- e2e tests: `e2e/lab.spec.ts`.
+
+## Next, if it works
+1. Replace Strategy › Plan, Builder and Planner with this one view.
+2. Let Compare use any two units on every view, not only above it.
+3. Show links between strategies as lines on Map.
