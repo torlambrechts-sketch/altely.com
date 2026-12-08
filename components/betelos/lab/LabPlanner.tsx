@@ -2,9 +2,8 @@
 import { useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ContentBox } from "../ContentBox";
-import { FilterBar, type FilterValues } from "../FilterBar";
+import { FilterBar, type FilterValues, type InlineFilter } from "../FilterBar";
 import { ViewSwitch } from "../ViewSwitch";
-import { PurposeTiles } from "../PurposeTiles";
 import { DataTable, type Column } from "../DataTable";
 import { KanbanBoard } from "../KanbanBoard";
 import { OutlineTree, type OutlineNode } from "../OutlineTree";
@@ -103,44 +102,38 @@ export function LabPlanner({ d }: { d: P }) {
   const allUnits = state.all === "1" && state.start !== "unit";
   const L = useLab(d, state.unit, state.edit === "1", allUnits);
   const nodes = buildTree({ ...d, rootId: d.company.rootId ?? "", objectives: d.objectives, initiatives: d.initiatives.map((i) => ({ ...i, raw: i.raw })) },
-    { start: state.start, unitId: state.unit, krs: state.krs === "1", tasks: state.tasks === "1", q, allUnits });
+    { start: state.start, unitId: state.unit, krs: state.krs === "1" || state.view === "kanban", tasks: state.tasks === "1" || state.view === "kanban", q, allUnits });
   const units = d.units.filter((u) => u.parentId === d.company.rootId || d.units.some((p) => p.id === u.parentId && p.parentId === d.company.rootId));
   const unitOpts = units.map((u) => ({ value: u.id, label: u.name }));
-  const values: FilterValues = { start: state.start, unit: state.unit, compare: state.compare, level: state.level, krs: state.krs, tasks: state.tasks, edit: state.edit, all: state.all, hrows: state.hrows, hcols: state.hcols, dept: state.dept };
-  // Start with: in Columns it is the first column's header (PV1); in the other views it sits in the Filter menu, so the line stays one row.
-  const inline = [
+  const values: FilterValues = { start: state.start, unit: state.unit, compare: state.compare, level: state.level, krs: state.krs, tasks: state.tasks, edit: state.edit, all: state.all, hrows: state.hrows, hcols: state.hcols, dept: state.dept, scale: state.scale };
+  // The filter line uses dropdown menus (label, value, ▾; each choice described). In Columns, Start with is the first column's header
+  // (PV1) and the task planner's Columns menu comes first; in the other views Start with leads the line.
+  const levels = ["key_result", "initiative", "task"] as const;
+  const inline: InlineFilter[] = [
+    ...(state.view === "columns" && state.start === "initiative" ? [{ key: "scale", label: t("lab.scaleLabel"), title: t("lab.scaleMenu"), icon: "clock", menu: true,
+      options: PLAN_SCALES.map((sc) => ({ value: sc, label: t(`lab.scale.${sc}`), desc: t(`lab.scaleCols.${sc}`) })) }] : []),
+    ...(state.view === "columns" ? [] : [{ key: "start", label: t("lab.startWith"), title: t("lab.startMenu"), menu: true,
+      options: LAB_STARTS.map((st) => ({ value: st, label: t(`lab.startName.${st}`), desc: t(`lab.chain.${st}`) })) }]),
     // With All units on, every unit is shown, so the Unit picker steps aside.
-    ...(allUnits ? [] : [{ key: "unit", label: t("lab.unit"), all: state.start === "unit" ? t("lab.allDepartments") : t("lab.company"), options: unitOpts }]),
+    ...(allUnits ? [] : [{ key: "unit", label: t("lab.unit"), title: t("lab.unitMenu"), menu: true, all: state.start === "unit" ? t("lab.allDepartments") : t("lab.company"), options: unitOpts }]),
+    ...(state.view === "kanban" ? [{ key: "level", label: t("lab.level"), menu: true, options: levels.map((k) => ({ value: k, label: t(`plan.type.${k}`) })) }] : []),
+    { key: "compare", label: t("lab.compare"), title: t("lab.compareMenu"), menu: true, compact: true, all: t("lab.noCompare"), options: unitOpts.filter((u) => u.value !== state.unit) },
   ];
-  // Level (List, Kanban) and Compare sit in the filter menu on the same line, so the line stays one row.
-  const filters = [
-    ...(state.view === "columns" ? [] : [{ key: "start", label: t("lab.startWith"), options: LAB_STARTS.map((s) => ({ value: s, label: t(`lab.start.${s}`) })) }]),
-    ...(state.view === "list" || state.view === "kanban" ? [{ key: "level", label: t("lab.level"), options: (["objective", "key_result", "initiative", "task"] as const).filter((k) => state.view === "list" || k !== "objective").map((k) => ({ value: k, label: t(`plan.type.${k}`) })) }] : []),
-    { key: "compare", label: t("lab.compare"), options: unitOpts.filter((u) => u.value !== state.unit) },
-  ];
+  const filters: { key: string; label: string; options: { value: string; label: string }[] }[] = [];
   // Edit is off by default: the views are read-only until it is switched on (only shown to people who may edit).
-  const toggles = [...(state.start === "unit" ? [] : [{ key: "all", label: t("lab.allUnits"), icon: "layers" }]), ...(state.start === "initiative" ? [] : [{ key: "krs", label: t("lab.showKrs") }, { key: "tasks", label: t("lab.showTasks") }]), ...(L.allowed ? [{ key: "edit", label: t("lab.edit"), icon: "pencil" }] : [])];
+  // Kanban picks one level (Level), so the Key results / Tasks switches only belong to the other views.
+  const flat = state.view === "kanban";
+  const toggles = [...(state.start === "unit" ? [] : [{ key: "all", label: t("lab.allUnits"), icon: "layers" }]), ...(state.start === "initiative" || flat ? [] : [{ key: "krs", label: t("lab.showKrs") }, { key: "tasks", label: t("lab.showTasks") }]), ...(L.allowed ? [{ key: "edit", label: t("lab.edit"), icon: "pencil" }] : [])];
   // Heat map: its own line — rows, columns, department — plus Edit.
   const heat = state.view === "heatmap";
   const depts = d.units.filter((u) => u.parentId === d.company.rootId);
-  const heatInline = [
-    { key: "hrows", label: t("lab.heat.rows"), options: HEAT_ROWS.map((r) => ({ value: r, label: t(`lab.heat.row.${r}`) })) },
-    { key: "hcols", label: t("lab.heat.cols"), options: HEAT_COLS.map((c) => ({ value: c, label: t(`lab.heat.col.${c}`) })) },
-    { key: "dept", label: t("lab.heat.dept"), all: t("lab.allDepartments"), options: depts.map((u) => ({ value: u.id, label: u.name })) },
+  const heatInline: InlineFilter[] = [
+    { key: "hrows", label: t("lab.heat.rows"), menu: true, options: HEAT_ROWS.map((r) => ({ value: r, label: t(`lab.heat.row.${r}`), desc: t(`lab.heat.rowDesc.${r}`) })) },
+    { key: "hcols", label: t("lab.heat.cols"), menu: true, options: HEAT_COLS.map((c) => ({ value: c, label: t(`lab.heat.col.${c}`), desc: t(`lab.heat.colDesc.${c}`) })) },
+    { key: "dept", label: t("lab.heat.dept"), menu: true, all: t("lab.allDepartments"), options: depts.map((u) => ({ value: u.id, label: u.name })) },
   ];
-  // Purpose tiles (PV1): each is a starting point for the same view.
-  const purpose = state.compare ? "align" : state.start === "initiative" ? "execute" : state.view === "list" || state.view === "kanban" ? "review" : "plan";
-  const choose = (p: string) => {
-    const other = units.find((u) => u.id !== state.unit && u.parentId === d.company.rootId)?.id ?? "";
-    if (p === "plan") set({ view: "columns", start: state.start === "initiative" ? "pillar" : state.start, compare: "" });
-    if (p === "align") set({ view: "columns", start: "unit", compare: other });
-    if (p === "execute") set({ view: "columns", start: "initiative", compare: "" });
-    if (p === "review") set({ view: "list", level: "key_result", start: state.start === "initiative" ? "pillar" : state.start, compare: "" });
-  };
   return (
     <>
-      <PurposeTiles label={t("lab.purpose")} value={purpose} onChange={choose}
-        options={(["plan", "align", "execute", "review"] as const).map((p) => ({ value: p, title: t(`lab.purpose.${p}`), sub: t(`lab.purpose.${p}.sub`), icon: { plan: "align-left", align: "link", execute: "play", review: "chart-line" }[p] }))} />
       {state.compare && d.units.some((u) => u.id === state.compare) && <Compare d={d} L={L} a={state.unit} b={state.compare} onClose={() => set({ compare: "" })} />}
       <ContentBox boxKey="lab-planner" title={t(`lab.view.${state.view}`)} sub={t(`lab.sub.${state.view === "columns" && state.start === "initiative" ? "horizons" : state.view}`)}
         actions={<ViewSwitch label={t("lab.views")} value={state.view} onChange={(v) => set({ view: v as LabView })} options={LAB_VIEWS.map((v) => ({ value: v, label: t(`lab.view.${v}`) }))} />}
@@ -148,13 +141,12 @@ export function LabPlanner({ d }: { d: P }) {
           toggles={heat ? toggles.filter((x) => x.key === "edit") : toggles} values={values}
           onValues={(v) => set(heat
             ? { hrows: (v.hrows as HeatRowKind) ?? state.hrows, hcols: (v.hcols as HeatColKind) ?? state.hcols, dept: v.dept ?? "", edit: v.edit ?? "" }
-            : { start: v.start as LabStart, unit: v.unit ?? "", compare: v.compare ?? "", level: v.level ?? state.level, krs: v.krs ?? state.krs, tasks: v.tasks ?? state.tasks, edit: v.edit ?? "", all: v.all ?? "" })} />}>
+            : { start: v.start as LabStart, unit: v.unit ?? "", compare: v.compare ?? "", level: v.level ?? state.level, krs: v.krs ?? state.krs, tasks: v.tasks ?? state.tasks, edit: v.edit ?? "", all: v.all ?? "", scale: (v.scale as PlanScale) ?? state.scale })} />}>
         {allUnits && !heat && <UnitLegend L={L} />}
         {heat ? <HeatPlanner d={d} L={L} rows={state.hrows} cols={state.hcols} dept={state.dept} q={q} />
           : nodes.length === 0 ? <p className="py-8 text-center text-mut">{t("lab.empty")}</p>
-          : state.view === "columns" ? (state.start === "initiative" ? <Horizons d={d} L={L} nodes={nodes} onStart={(st) => set({ start: st })} scale={state.scale} onScale={(sc) => set({ scale: sc })} /> : <Columns d={d} L={L} nodes={nodes} start={state.start} krs={state.krs === "1"} tasks={state.tasks === "1"} onStart={(st) => set({ start: st })} />)
+          : state.view === "columns" ? (state.start === "initiative" ? <Horizons d={d} L={L} nodes={nodes} onStart={(st) => set({ start: st })} scale={state.scale} /> : <Columns d={d} L={L} nodes={nodes} start={state.start} krs={state.krs === "1"} tasks={state.tasks === "1"} onStart={(st) => set({ start: st })} />)
           : state.view === "outline" ? <><Outline L={L} nodes={nodes} />{L.canEdit && <div className="flex gap-2 pt-2">{addable(state.start, null).map((k) => <AddButton key={k} label={t(`plan.type.${k}`)} onClick={() => L.add(k, null)} />)}</div>}</>
-          : state.view === "list" ? <List d={d} L={L} nodes={nodes} level={state.level} />
           : state.view === "kanban" ? <Kanban L={L} nodes={nodes} level={state.level} />
           : state.view === "timeline" ? <TimelineView d={d} L={L} nodes={nodes} />
           : <MapView d={d} L={L} nodes={nodes} />}
@@ -232,10 +224,10 @@ function ColHead({ icon, title, count, onAdd, addLabel, sub }: { icon: string; t
   return (
     <header className="mb-1 flex flex-col gap-0.5">
       <span className="flex items-center gap-2">
-        <span className="flex items-center gap-2 text-[15px] font-bold text-ink"><span className="text-navy"><Icon name={icon} size={17} /></span>{title}<span className="text-[13px] font-normal text-mut">{count}</span></span>
-        {onAdd && <button type="button" aria-label={addLabel} onClick={onAdd} className="ml-auto grid h-7 w-7 place-items-center rounded-btn text-navy hover:bg-sel"><Icon name="plus" size={17} /></button>}
+        <span className="flex min-w-0 items-center gap-2 whitespace-nowrap text-[15px] font-bold text-ink"><span className="shrink-0 text-navy"><Icon name={icon} size={17} /></span><span className="truncate" title={title}>{title}</span><span className="text-[13px] font-normal text-mut">{count}</span></span>
+        {onAdd && <button type="button" aria-label={addLabel} onClick={onAdd} className="ml-auto grid h-7 w-7 shrink-0 place-items-center rounded-btn text-navy hover:bg-sel"><Icon name="plus" size={17} /></button>}
       </span>
-      {sub && <span className="text-[12.5px] text-t2">{sub}</span>}
+      {sub && <span className="truncate text-[12.5px] text-t2">{sub}</span>}
     </header>
   );
 }
@@ -255,6 +247,7 @@ const CHAINS: Record<LabStart, LabKind[]> = {
   unit: ["unit", "objective", "key_result", "initiative", "task"],
   objective: ["objective", "key_result", "initiative", "task"],
   initiative: ["initiative", "task"],
+  task: ["task"],
 };
 
 /**
@@ -430,13 +423,14 @@ function LinksStrip({ d, L, obj, onLink }: { d: P; L: L; obj: LabNode; onLink: (
 }
 
 /** Start with an initiative: its tasks by horizon — next week, next 90 days, next 180 days, not scheduled (PV2). Drag to re-plan. */
-function Horizons({ d, L, nodes, onStart, scale, onScale }: { d: P; L: L; nodes: LabNode[]; onStart: (s: LabStart) => void; scale: PlanScale; onScale: (s: PlanScale) => void }) {
+function Horizons({ d, L, nodes, onStart, scale }: { d: P; L: L; nodes: LabNode[]; onStart: (s: LabStart) => void; scale: PlanScale }) {
   const inis = nodes.filter((n) => n.kind === "initiative");
   const [sel, setSel] = useState<string | null>(null);
   const [drag, setDrag] = useState<LabNode | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
   const [compose, setCompose] = useState<string | null>(null);
+  const [showDone, setShowDone] = useState(false);
   const ini = inis.find((n) => n.key === sel) ?? inis[0];
   const tasks = ini ? childrenOf(nodes, ini.key) : [];
   const today = d.today;
@@ -457,12 +451,9 @@ function Horizons({ d, L, nodes, onStart, scale, onScale }: { d: P; L: L; nodes:
   };
   return (
     <div className="flex flex-col gap-3 pt-1">
-      <div className="flex flex-wrap items-center gap-3">
-        {L.canEdit && <KeyHints L={L} keys={["click", "dbl", "drag", "enter"]} />}
-        <span className="ml-auto"><ScaleMenu L={L} scale={scale} onScale={onScale} /></span>
-      </div>
+      {L.canEdit && <KeyHints L={L} keys={["click", "dbl", "drag", "enter"]} />}
       <div className="flex overflow-x-auto rounded-box border border-bd" data-testid="lab-horizons" data-scale={scale}>
-        <section aria-label={L.t("lab.cols.initiative")} data-col="initiative" className="flex min-w-[200px] flex-[1.15] flex-col gap-2 border-r border-bd bg-[var(--bg)] p-2.5">
+        <section aria-label={L.t("lab.cols.initiative")} data-col="initiative" className="flex min-w-[190px] flex-[1.1] flex-col gap-2 border-r border-bd bg-[var(--bg)] p-2.5">
           <header className="mb-1 flex items-center gap-2"><StartMenu L={L} start="initiative" count={inis.length} onStart={onStart} /></header>
           <UnitGroups L={L} items={inis} render={(n) => (
             <ColCard key={n.key} L={L} n={n} on={ini?.key === n.key} renaming={renaming} setRenaming={setRenaming} onPick={() => setSel(n.key)}
@@ -471,12 +462,23 @@ function Horizons({ d, L, nodes, onStart, scale, onScale }: { d: P; L: L; nodes:
         </section>
         {cols.map((b) => {
           const list = tasks.filter(b.has);
+          // Done folds to a narrow strip (count only) so the date columns get the room; click to open it.
+          if (b.key === "done" && !showDone) return (
+            <section key={b.key} data-horizon={b.key} aria-label={L.t(`lab.b.${b.key}`)} className="flex w-[58px] shrink-0 flex-col items-center gap-2 bg-[var(--bg)] py-3"
+              onDragOver={(e) => { e.preventDefault(); setOver(b.key); }} onDragLeave={() => setOver(null)} onDrop={() => drop(b)}>
+              <button type="button" aria-expanded={false} onClick={() => setShowDone(true)} title={L.t("lab.showDone")} className="flex flex-col items-center gap-1.5 rounded-btn px-1 py-1 text-[13px] font-bold text-ink hover:bg-sel">
+                <span className="text-navy"><Icon name="check" size={17} /></span><span className="[writing-mode:vertical-rl]">{L.t(`lab.b.${b.key}`)}</span><span className="font-normal text-mut">{list.length}</span>
+                <span className="sr-only">{L.t("lab.showDone")}</span>
+              </button>
+            </section>
+          );
           const canAdd = !!ini && L.canEdit && (scale === "status" ? b.key === "to_do" : !!b.drop && b.key !== "done");
           return (
             <section key={b.key} data-horizon={b.key} aria-label={L.t(`lab.b.${b.key}`)} className={cn("flex min-w-[138px] flex-1 flex-col gap-2 border-r border-bd bg-white p-2 last:border-r-0", over === b.key && b.drop && "bg-[var(--sel)]", b.key === "done" && "bg-[var(--bg)]")}
               onDragOver={(e) => { if (b.drop) { e.preventDefault(); setOver(b.key); } }} onDragLeave={() => setOver(null)} onDrop={() => drop(b)}>
+              {b.key === "done" && <button type="button" aria-expanded onClick={() => setShowDone(false)} className="self-end text-[12px] font-semibold text-t2 hover:text-navy">{L.t("lab.hideDone")}</button>}
               <ColHead icon={icon(b)} title={L.t(`lab.b.${b.key}`)} count={list.length} sub={scale === "status" ? undefined : sub(b)}
-                onAdd={canAdd ? () => setCompose(b.key) : undefined} addLabel={L.t("lab.addIn", { what: L.t("plan.type.task") })} />
+ />
               {list.map((x) => (
                 <ColCard key={x.key} L={L} n={x} renaming={renaming} setRenaming={setRenaming} late={x.raw !== "done" && !!x.due && x.due < today}
                   sub={x.raw === "done" ? L.t("taskStatus.done") : x.due ? L.t("lab.dueOn", { d: fmtDay(x.due) }) : L.t("lab.noDate")}
@@ -490,30 +492,6 @@ function Horizons({ d, L, nodes, onStart, scale, onScale }: { d: P; L: L; nodes:
       </div>
       <Who d={d} L={L} tasks={tasks.filter((x) => x.raw !== "done")} cols={cols.filter((b) => b.key !== "done" && b.key !== "nodate" && b.key !== "later")} />
     </div>
-  );
-}
-
-/** What the task planner's columns show: Week · 90 · 180 days, Weeks, 30 days, Quarters or Status — like the Start-with menu. */
-function ScaleMenu({ L, scale, onScale }: { L: L; scale: PlanScale; onScale: (s: PlanScale) => void }) {
-  return (
-    <Popover.Root>
-      <Popover.Trigger className="flex items-center gap-2 rounded-btn border border-ibd bg-white px-3 py-1.5 text-[14.5px] font-bold text-ink hover:border-navy" aria-label={L.t("lab.scale")}>
-        <span className="text-navy"><Icon name="clock" size={16} /></span><span className="font-normal text-t2">{L.t("lab.scale")}</span>{L.t(`lab.scale.${scale}`)}<Icon name="chevron-down" size={15} />
-      </Popover.Trigger>
-      <Popover.Portal>
-        <Popover.Content align="end" sideOffset={6} className="z-50 w-[440px] rounded-box border border-bd bg-white p-2 shadow-box">
-          <p className="kicker m-0 px-2 pb-1 pt-1.5">{L.t("lab.scaleMenu")}</p>
-          {PLAN_SCALES.map((sc) => (
-            <Popover.Close key={sc} asChild>
-              <button type="button" onClick={() => onScale(sc)} data-scale={sc} className={cn("flex w-full items-start gap-2 rounded-btn px-2.5 py-2 text-left hover:bg-soft", sc === scale && "bg-[var(--sel)]")}>
-                <span className="flex-1"><b className="block text-[15px] text-ink">{L.t(`lab.scale.${sc}`)}</b><span className="text-[13px] text-t2">{L.t(`lab.scaleCols.${sc}`)}</span></span>
-                {sc === scale && <span className="text-navy"><Icon name="check" size={16} /></span>}
-              </button>
-            </Popover.Close>
-          ))}
-        </Popover.Content>
-      </Popover.Portal>
-    </Popover.Root>
   );
 }
 
@@ -537,31 +515,16 @@ function Outline({ L, nodes }: { L: L; nodes: LabNode[] }) {
   const rows: OutlineNode[] = nodes.map((n) => ({
     id: n.key, parentId: n.parent, depth: n.depth, itemKey: n.kind === "unit" ? undefined : `${n.kind}:${n.id}`,
     label: <span className="flex min-w-0 items-center gap-1.5">{kindChip(n.kind)}<Name L={L} n={n} className={n.depth === 0 ? "font-semibold" : ""} />{L.allUnits && n.kind === "objective" && <UnitTag L={L} unitId={n.unitId} />}</span>,
+    // The Unit column (from the former List view) says whose strategy each item belongs to.
     cells: [
+      n.kind === "pillar" ? "" : <span key="u" className="flex items-center gap-1.5 truncate text-[13px] text-t2"><i aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: L.unitColor(n.unitId) }} />{L.unitName(n.unitId)}</span>,
       n.kind === "unit" || n.kind === "pillar" ? null : <OwnerPick key="o" d={L.kit} value={n.ownerId} label={L.t("lab.owner", { name: n.name })} onSave={(id) => L.owner(n, id)} />,
       <Pill key="s" s={n.status} />, n.progress == null ? "" : `${n.progress}%`,
       n.kind === "objective" || n.kind === "initiative" || n.kind === "task" ? <DateCell key="d" value={n.due} label={L.t("lab.due", { name: n.name })} disabled={!L.may(n)} onSave={(v) => L.dates(n, n.start, v)} /> : "",
     ],
     actions: L.canEdit ? <span className="flex items-center gap-1">{addable("pillar", n).map((k) => <button key={k} type="button" onClick={() => L.add(k, n)} className="rounded px-1.5 text-[12px] font-semibold text-navy hover:bg-sel">+ {L.t(`plan.type.${k}`)}</button>)}{n.kind !== "unit" && L.may(n) && <DeleteX k={KIT_KIND(n.kind)} id={n.id} name={n.name} />}</span> : undefined,
   }));
-  return <OutlineTree nodes={rows} label={L.t("lab.view.outline")} headers={[L.t("lab.col.name"), L.t("lab.col.owner"), L.t("lab.col.status"), L.t("lab.col.progress"), L.t("lab.col.due")]} branches={{ label: L.t("lab.branches"), expand: L.t("lab.expand"), collapse: L.t("lab.collapse") }} />;
-}
-
-/** List: every item of one level in a flat, sortable table with its parent and unit. */
-function List({ d, L, nodes, level }: { d: P; L: L; nodes: LabNode[]; level: string }) {
-  const rows = nodes.filter((n) => n.kind === level);
-  const by = new Map(nodes.map((n) => [n.key, n]));
-  const unit = (n: LabNode) => d.units.find((u) => u.id === n.unitId)?.name ?? d.company.name;
-  const cols: Column<LabNode>[] = [
-    { key: "name", header: L.t("lab.col.name"), sort: (n) => n.name, cell: (n) => <span className="flex items-center gap-1.5">{kindChip(n.kind)}<Name L={L} n={n} /></span> },
-    { key: "parent", header: L.t("lab.col.parent"), width: "240px", sort: (n) => by.get(n.parent ?? "")?.name ?? "", cell: (n) => <span className="truncate text-t2">{by.get(n.parent ?? "")?.name ?? "—"}</span> },
-    { key: "unit", header: L.t("lab.col.unit"), width: "160px", sort: unit, cell: (n) => <span className="text-t2">{unit(n)}</span> },
-    { key: "owner", header: L.t("lab.col.owner"), width: "70px", cell: (n) => <OwnerPick d={L.kit} value={n.ownerId} label={L.t("lab.owner", { name: n.name })} onSave={(id) => L.owner(n, id)} /> },
-    { key: "status", header: L.t("lab.col.status"), width: "130px", sort: (n) => n.status, cell: (n) => <Pill s={n.status} /> },
-    { key: "progress", header: L.t("lab.col.progress"), width: "90px", align: "right", sort: (n) => n.progress ?? -1, cell: (n) => (n.progress == null ? "" : `${n.progress}%`) },
-    { key: "due", header: L.t("lab.col.due"), width: "130px", sort: (n) => n.due ?? "", cell: (n) => (n.kind === "key_result" ? <span className="text-mut">{fmtDay(n.due)}</span> : <DateCell value={n.due} label={L.t("lab.due", { name: n.name })} disabled={!L.may(n)} onSave={(v) => L.dates(n, n.start, v)} />) },
-  ];
-  return <DataTable label={L.t("lab.view.list")} columns={cols} rows={rows} rowKey={(n) => n.key} itemKey={(n) => `${n.kind}:${n.id}`} />;
+  return <OutlineTree nodes={rows} label={L.t("lab.view.outline")} headers={[L.t("lab.col.name"), L.t("lab.col.unit"), L.t("lab.col.owner"), L.t("lab.col.status"), L.t("lab.col.progress"), L.t("lab.col.due")]} branches={{ label: L.t("lab.branches"), expand: L.t("lab.expand"), collapse: L.t("lab.collapse") }} />;
 }
 
 /** Kanban: key results by status, initiatives by their own status, tasks by task status. Drag a card to change it. */

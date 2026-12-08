@@ -8,6 +8,11 @@ async function noSeriousA11y(page: Page) {
 const shot = (page: Page, name: string) => page.screenshot({ path: `e2e/screenshots/parity/lab-planner-${name}.png`, fullPage: true });
 const toast = (page: Page, text: string | RegExp) => page.getByRole("status").filter({ hasText: text }).last();
 const bar = (page: Page) => page.locator('[data-filterset="lab"]');
+/** Pick a choice in one of the filter line's dropdown menus ("Unit: Company ▾"). */
+const choose = async (page: Page, menu: string, label: string) => {
+  await bar(page).locator(`[data-menu="${menu}"]`).click();
+  await page.getByRole("menu").getByRole("menuitemradio").filter({ has: page.locator("b", { hasText: new RegExp(`^${label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`) }) }).click();
+};
 
 // Lab › Planner (experimental): one view for the whole strategy (docs/lab.md; artifact PV1 and PV2).
 test.describe("Lab › Planner", () => {
@@ -35,26 +40,28 @@ test.describe("Lab › Planner", () => {
     await expect(page.getByTestId("lab-keys")).toBeVisible();
     await shot(page, "columns-edit");
     await bar(page).getByRole("switch", { name: "Edit" }).click();
-    for (const v of ["Columns", "Outline", "List", "Kanban", "Timeline", "Map"]) {
+    for (const v of ["Columns", "Outline", "Kanban", "Timeline", "Map"]) {
       await page.getByRole("tab", { name: v, exact: true }).click();
       await expect(page.getByRole("heading", { name: v, exact: true })).toBeVisible();
       await expect(bar(page).getByPlaceholder(/Search/)).toBeVisible();
-      await expect(bar(page).getByRole("combobox", { name: /Unit/ })).toBeVisible();
-      await expect(bar(page).getByText("Key results", { exact: true })).toBeVisible();
-      await expect(bar(page).getByText("Tasks", { exact: true })).toBeVisible();
+      await expect(bar(page).getByRole("button", { name: /^Unit/ })).toBeVisible();
+      // List and Kanban pick a Level instead of the Key results / Tasks switches.
+      if (v === "Kanban") await expect(bar(page).getByRole("button", { name: /^Level/ })).toBeVisible();
+      else { await expect(bar(page).getByText("Key results", { exact: true })).toBeVisible(); await expect(bar(page).getByText("Tasks", { exact: true })).toBeVisible(); }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(1440);
+      // The filter line stays one row inside its box.
+      expect(await bar(page).evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
       await shot(page, v.toLowerCase());
     }
     expect(await page.evaluate(() => (window as unknown as { __kept?: number }).__kept)).toBe(1);
     await noSeriousA11y(page);
   });
 
-  test("purpose tiles and the Start-with menu in the first column (PV1)", async ({ page }) => {
+  test("the Start-with menu in the first column (PV1); no overview bar or purpose tiles", async ({ page }) => {
     await page.goto("/northwind/lab/planner", { waitUntil: "networkidle" });
-    await expect(page.getByRole("tab", { name: /I want to plan/ })).toHaveAttribute("aria-selected", "true");
-    await page.getByRole("tab", { name: /I want to execute/ }).click();
-    await expect(page.getByTestId("lab-horizons")).toBeVisible();
-    await page.getByRole("tab", { name: /I want to plan/ }).click();
+    await expect(page.locator("[data-purpose]")).toHaveCount(0);
+    await expect(page.getByTestId("overview-stats")).toHaveCount(0);
+    await expect(page.getByRole("tab", { name: "List", exact: true })).toHaveCount(0);
     await page.getByTestId("lab-columns").getByRole("button", { name: "Start with" }).click();
     await page.locator('[data-start="unit"]').click();
     await expect(page.locator('[data-col="unit"]')).toContainText("Sales & Marketing");
@@ -149,14 +156,12 @@ test.describe("Lab › Planner", () => {
 
   test("Filter › Compare with shows two units side by side with shared company objectives and links", async ({ page }) => {
     await page.goto("/northwind/lab/planner?start=unit&unit=", { waitUntil: "networkidle" });
-    await bar(page).getByRole("combobox", { name: /Unit/ }).selectOption({ label: "Sales & Marketing" });
-    await page.getByRole("button", { name: /Filter/ }).click();
-    await page.getByLabel("Compare with").selectOption({ label: "Security Operations" });
+    await choose(page, "unit", "Sales & Marketing");
+    await choose(page, "compare", "Security Operations");
     const c = page.getByTestId("lab-compare");
     await expect(c).toContainText("Make MDR the default in every deal");
     await expect(c).toContainText("Build a partner channel in DACH");
     await expect(c).toContainText("Depends on");
-    await page.keyboard.press("Escape");
     await shot(page, "compare");
   });
 
@@ -223,20 +228,20 @@ test.describe("Lab › Planner", () => {
     await expect(row("Win mid-market managed services")).toContainText("objectives");
     await shot(page, "heatmap");
     const line = bar(page);
-    await line.getByRole("combobox", { name: /Rows/ }).selectOption({ label: "Objectives" });
+    await choose(page, "hrows", "Objectives");
     await expect(row("Grow managed-services revenue in DACH")).toContainText("Germany 90-day plan");
-    await line.getByRole("combobox", { name: /Rows/ }).selectOption({ label: "Initiatives" });
+    await choose(page, "hrows", "Initiatives");
     await expect(row("Partner program DACH")).toContainText("Draft partner agreement template");
     await expect(page).toHaveURL(/hrows=initiative/);
     await shot(page, "heatmap-initiatives");
     // Department filter: the company and that department only; with Units, its teams too.
-    await line.getByRole("combobox", { name: /Rows/ }).selectOption({ label: "Pillars" });
-    await line.getByRole("combobox", { name: /Columns/ }).selectOption({ label: "Units and teams" });
-    await line.getByRole("combobox", { name: /Department/ }).selectOption({ label: "Sales & Marketing" });
+    await choose(page, "hrows", "Pillars");
+    await choose(page, "hcols", "Units and teams");
+    await choose(page, "dept", "Sales & Marketing");
     await expect(hm.locator("[data-heat-col]")).toHaveText([/Company/, /Sales & Marketing/, /Northwind Germany GmbH/, /Partner channel/, /Growth DACH/]);
     // Edit on: + in an empty cell adds an objective for that pillar and unit.
-    await line.getByRole("combobox", { name: /Columns/ }).selectOption({ label: "Departments" });
-    await line.getByRole("combobox", { name: /Department/ }).selectOption({ label: "Finance" });
+    await choose(page, "hcols", "Departments");
+    await choose(page, "dept", "Finance");
     await line.getByRole("switch", { name: "Edit" }).click();
     const cell = row("People who stay").getByRole("cell").last();
     await cell.getByRole("button", { name: "+ Objective" }).click();
@@ -248,12 +253,15 @@ test.describe("Lab › Planner", () => {
   test("task planner: choose what the columns show; every task of the initiative has a column", async ({ page }) => {
     await page.goto("/northwind/lab/planner?start=initiative&edit=1", { waitUntil: "networkidle" });
     const h = page.getByTestId("lab-horizons");
+    // Done is folded to a strip with its count; open it to see the cards.
+    await expect(h.locator('[data-horizon="done"]')).toContainText("4");
+    await h.getByRole("button", { name: /Show done tasks/ }).click();
     // Germany 90-day plan has 12 tasks, all of them in some column (done ones included).
     const total = () => h.locator("[data-horizon] [data-key]").count();
     await expect.poll(total).toBe(12);
     for (const [sc, cols] of [["weeks", ["thisWeek", "nextWeek", "weekAfter", "nodate", "done"]], ["days30", ["d30", "d60", "d90b", "nodate", "done"]], ["quarters", ["thisQuarter", "nextQuarter", "nodate", "done"]], ["status", ["to_do", "in_progress", "in_review", "blocked", "done"]]] as const) {
-      await page.getByRole("button", { name: "Columns:" }).click();
-      await page.locator(`[data-scale="${sc}"]`).click();
+      await bar(page).locator('[data-menu="scale"]').click();
+      await page.getByRole("menu").locator(`[data-choice="${sc}"]`).click();
       await expect(h).toHaveAttribute("data-scale", sc);
       for (const c of cols) await expect(h.locator(`[data-horizon="${c}"]`)).toBeVisible();
       await expect.poll(total).toBe(12);
@@ -271,5 +279,16 @@ test.describe("Lab › Planner", () => {
     await expect(h.locator(`[data-horizon="done"] [data-key="${key}"]`)).toBeVisible();
     await page.getByRole("button", { name: "Undo" }).last().click();
     await expect(h.locator(`[data-horizon="to_do"] [data-key="${key}"]`)).toBeVisible();
+  });
+
+  test("Outline (List merged in): choose the starting point — pillars, departments, objectives, initiatives or tasks — with a Unit column", async ({ page }) => {
+    await page.goto("/northwind/lab/planner?view=outline", { waitUntil: "networkidle" });
+    for (const [st, first] of [["Pillar", "Win mid-market managed services"], ["Objective", "Grow managed-services revenue in DACH"], ["Initiative", "Germany 90-day plan"], ["Task", "Shortlist Hamburg partners"]] as const) {
+      await choose(page, "start", st);
+      await expect(page.getByRole("treegrid").or(page.getByRole("table")).first()).toContainText(first);
+    }
+    await expect(page.getByRole("columnheader", { name: "Unit" })).toBeVisible();
+    expect(await bar(page).evaluate((el) => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    await shot(page, "outline-tasks");
   });
 });

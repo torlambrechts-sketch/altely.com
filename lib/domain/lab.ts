@@ -3,9 +3,9 @@
 import type { Status } from "./enums";
 import { taskTone } from "./progress";
 
-export const LAB_VIEWS = ["heatmap", "columns", "outline", "list", "kanban", "timeline", "map"] as const;
+export const LAB_VIEWS = ["heatmap", "columns", "outline", "kanban", "timeline", "map"] as const;
 export type LabView = (typeof LAB_VIEWS)[number];
-export const LAB_STARTS = ["pillar", "unit", "objective", "initiative"] as const;
+export const LAB_STARTS = ["pillar", "unit", "objective", "initiative", "task"] as const;
 export type LabStart = (typeof LAB_STARTS)[number];
 export type LabKind = "pillar" | "unit" | "objective" | "key_result" | "initiative" | "task";
 
@@ -70,6 +70,15 @@ export function buildTree(d: LabInput, o: LabOptions): LabNode[] {
     }
   } else if (o.start === "objective") {
     for (const x of byUnit(d.objectives.filter(inScope))) below(x, null, 0);
+  } else if (o.start === "task") {
+    // Every task of the initiatives in scope, as one flat list (each keeps its initiative's unit).
+    const objs = byUnit(d.objectives.filter(inScope)).map((x) => x.id);
+    const inis = [...d.initiatives.filter((x) => objs.includes(x.objectiveId))].sort((a, b) => objs.indexOf(a.objectiveId) - objs.indexOf(b.objectiveId));
+    for (const i of inis) {
+      const unitId = d.objectives.find((x) => x.id === i.objectiveId)?.unitId ?? null;
+      for (const t of d.tasks.filter((x) => x.initiativeId === i.id))
+        add({ key: `task:${t.id}`, kind: "task", id: t.id, name: t.name, parent: null, ownerId: t.ownerId, status: taskTone(t.status), progress: null, start: null, due: t.due, unitId, raw: t.status }, 0);
+    }
   } else {
     const objs = byUnit(d.objectives.filter(inScope)).map((x) => x.id);
     for (const i of [...d.initiatives.filter((x) => objs.includes(x.objectiveId))].sort((a, b) => objs.indexOf(a.objectiveId) - objs.indexOf(b.objectiveId))) ini(i, null, 0, d.objectives.find((x) => x.id === i.objectiveId)?.unitId ?? null);
