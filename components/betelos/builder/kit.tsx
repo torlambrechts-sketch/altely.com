@@ -40,7 +40,7 @@ export function useOps() {
 export const useNewName = () => { const t = useT(); return (k: Kind) => t(`sb.new.${k}`); };
 
 /** Text edited in place: saves on blur or Enter (onEnter then runs, e.g. to add a sibling). Escape restores. */
-export function Editable({ value, onSave, label, onEnter, className, disabled, multiline, rows = 2 }: { value: string; onSave: (v: string) => void; label: string; onEnter?: () => void; className?: string; disabled?: boolean; multiline?: boolean; rows?: number }) {
+export function Editable({ value, onSave, label, onEnter, className, disabled, multiline, rows = 2, autoFocus, onDone }: { value: string; onSave: (v: string) => void; label: string; onEnter?: () => void; className?: string; disabled?: boolean; multiline?: boolean; rows?: number; autoFocus?: boolean; onDone?: () => void }) {
   const [v, setV] = useState(value);
   const [prev, setPrev] = useState(value);
   if (prev !== value) { setPrev(value); setV(value); }
@@ -48,7 +48,7 @@ export function Editable({ value, onSave, label, onEnter, className, disabled, m
   const common = {
     "aria-label": label, value: v, disabled, title: v,
     onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setV(e.target.value),
-    onBlur: save,
+    autoFocus, onBlur: () => { save(); onDone?.(); },
     onKeyDown: (e: React.KeyboardEvent) => {
       if (e.key === "Enter" && !(multiline && e.shiftKey)) { e.preventDefault(); save(); (e.target as HTMLElement).blur(); onEnter?.(); }
       if (e.key === "Escape") { setV(value); (e.target as HTMLElement).blur(); }

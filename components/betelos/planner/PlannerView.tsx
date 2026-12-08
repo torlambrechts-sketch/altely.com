@@ -94,7 +94,7 @@ export function PlannerView({ d }: { d: P }) {
 }
 
 /** Link one objective to another strategy's objective. */
-function LinkModal({ d, from, fromUnit, toUnit, onClose }: { d: P; from?: string; fromUnit?: string; toUnit?: string; onClose: () => void }) {
+export function LinkModal({ d, from, fromUnit, toUnit, onClose }: { d: P; from?: string; fromUnit?: string; toUnit?: string; onClose: () => void }) {
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();

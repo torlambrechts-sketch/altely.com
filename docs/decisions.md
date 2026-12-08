@@ -308,3 +308,8 @@ One line per decision made during the build. Newest first.
 - Tor asked for one standard view for as much as possible, in a new experimental main menu. "Lab" is that menu; Planner is its first page.
 - Comparing two units is in the Filter menu on the search line ("Compare with"), so the line stays one row; the comparison shows above the chosen view.
 - Starting the columns with an initiative turns them into horizons (next week, 90 days, 180 days, not scheduled), as in the planner mockup PV2.
+
+## Lab › Planner: PV1 look and Edit switch
+- Tor asked for the PV1 look (purpose tiles, Start-with menu in the first column, navy selected card, composer, links strip) on Lab › Planner, plus an Edit switch. Edit is off by default and kept in the URL (`?edit=1`); it is only shown to people who may edit.
+- In Edit mode a click still drills in (as in PV1); renaming is a double-click. + opens a composer instead of creating "New …" straight away.
+- `PurposeTiles` is a new shared component; icons layers, target, chart-line, play, link, align-left and enter were added to Icon.

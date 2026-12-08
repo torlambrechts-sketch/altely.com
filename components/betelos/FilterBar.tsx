@@ -27,7 +27,7 @@ export function FilterBar({ filterSetId, placeholder, q, onQ, filters = [], inli
         <input value={q} onChange={(e) => onQ(e.target.value)} placeholder={placeholder} className="h-9 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-mut" />
       </label>
       {onValues && inline.map((f) => (
-        <label key={f.key} className="flex items-center gap-2 text-[13.5px] font-semibold text-mut">
+        <label key={f.key} className="flex items-center gap-2 whitespace-nowrap text-[13.5px] font-semibold text-mut">
           {f.label}
           <select value={values[f.key] ?? ""} onChange={(e) => onValues({ ...values, [f.key]: e.target.value })}
             className="h-9 max-w-[240px] rounded-btn border border-ibd bg-white px-2.5 text-[14.5px] font-normal text-ink outline-none focus:border-navy focus:ring-2 focus:ring-sel">
