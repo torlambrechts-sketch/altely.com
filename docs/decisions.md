@@ -288,3 +288,10 @@ One line per decision made during the build. Newest first.
 - Unit objectives support a company objective, an objective of their parent unit, or are marked Run the business (`linkObjective`).
 - The demo seed adds the mockup's unit objectives (uo1–uo15) and unit foundations in each state. Demo data only.
 - Leads edit their own unit; admins edit every unit; the foundation's approver approves or returns.
+
+## Strategy › Builder: eleven builder views (SB01–SB11)
+- Tor asked for all eleven builder artboards of the artifact "Strategy plan" as cards on Strategy › Builder; picking a card opens the view (`?view=`). Tor will review and remove views later. The strategy checks stay below the cards and in the Guided builder's review step.
+- Every view edits the company plan in place through the existing plan actions (updatePlanItem / addPlanItem / deletePlanItem, saveTask, saveFoundation for the ambition) and the new saveKpi; every write shows a toast with Undo, deletes ask to confirm.
+- The Planning board needs a stage: migration 0019 adds `stage` (idea · draft · review · approved; empty = live) to objectives, key results and initiatives. The demo seed puts a few items in earlier stages.
+- The shared Timeline gained `onMove` (drag a bar, drag its end) instead of a second timeline.
+- X-matrix is four link grids side by side rather than a rotated X. Canvas shows the pillar description as its focus (there is no "Not doing" field per pillar).

@@ -82,3 +82,4 @@ export { WorkspacesView, WorkspacesOverview } from "./work/WorkspacesView";
 export { BoardPacksOverview, RisksOverview } from "./governance/GovernanceOverviews";
 export { OrganizationView, OrgStrategyOverview } from "./orgstrategy/OrganizationView";
 export { MyStrategyView, MyStrategyHeader } from "./orgstrategy/MyStrategyView";
+export { BuilderViews } from "./builder/BuilderViews";

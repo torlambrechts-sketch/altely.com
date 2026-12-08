@@ -34,6 +34,10 @@ export type EventKind = (typeof EVENT_KINDS)[number];
 export const PLAN_ENTITIES = ["pillar", "objective", "key_result", "initiative"] as const;
 export type PlanEntity = (typeof PLAN_ENTITIES)[number];
 
+/** Planning board stage of a plan item (Strategy › Builder › Planning board); null in the database = live. */
+export const PLAN_STAGES = ["idea", "draft", "review", "approved", "live"] as const;
+export type PlanStage = (typeof PLAN_STAGES)[number];
+
 export const TASK_STATUSES = ["to_do", "in_progress", "in_review", "blocked", "done"] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 export const PRIORITIES = ["low", "medium", "high", "urgent"] as const;
