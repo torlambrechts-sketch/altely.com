@@ -115,7 +115,7 @@ All of it switches on the client and is kept in the URL: `?view= &start= &unit= 
   - On plan: within 10 % of plan to date.
   - At risk: more than 50 % under or 20 % over plan.
   - Watch: anything else.
-- Clicking an initiative opens the shared item drawer on **Outcomes**:
+- In Portfolios, clicking an initiative highlights it and shows a **side window** beside the list (Tor's mockup). The navy box's "Open the detail" and the read's chips go there too (`?view=portfolios&pick=<id>`). × closes it. It has three tabs: **Outcomes** (also in the item drawer for initiatives), **Money** and **Plan** (details and tasks). "Open initiative" opens the full item drawer. Outcomes shows:
   - the key results it moves, with their trend and the initiative's share of the movement (its share of the year's plan among the initiatives moving that key result);
   - next milestones (from its workspaces, else its next open tasks with a due date);
   - what it needs and what it feeds.

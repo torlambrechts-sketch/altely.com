@@ -3,18 +3,26 @@ import { useState } from "react";
 import * as Popover from "@radix-ui/react-popover";
 import { Icon } from "./Icon";
 import { useT } from "./Strings";
-import { useItemProps } from "./drawer/useItem";
+import { useItemProps, fromControl, selectedStyle } from "./drawer/useItem";
 
 export type OutlineNode = { id: string; parentId: string | null; depth: number; label: React.ReactNode; cells: React.ReactNode[]; actions?: React.ReactNode; itemKey?: string };
 
 /** Foldable tree table (Plan outline). Nodes come in display order with their depth. */
-export function OutlineTree({ nodes, headers, label, branches, branchesInHeader }: { nodes: OutlineNode[]; headers: string[]; label: string;
+export function OutlineTree({ nodes, headers, label, branches, branchesInHeader, select }: { nodes: OutlineNode[]; headers: string[]; label: string;
+  /** Rows pick their item into a panel on the page (value = picked item key) instead of opening the item drawer. */
+  select?: { value: string | null; onSelect: (key: string) => void };
   /** "Branches" menu above the tree: expand all, or collapse to the top level (prototype expand / collapse). */
   branches?: { label: string; expand: string; collapse: string };
   /** Put the expand / collapse-all control in the Name header (over the row chevrons) instead of a row of its own. */
   branchesInHeader?: boolean }) {
   const t = useT();
-  const item = useItemProps();
+  const drawer = useItemProps();
+  const item = (key: string | undefined) => !select || !key ? drawer(key) : {
+    "data-item": key, "data-selected": select.value === key || undefined, tabIndex: 0, "aria-selected": select.value === key,
+    onClick: (e: React.MouseEvent) => { if (!fromControl(e)) select.onSelect(key); },
+    onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" && e.target === e.currentTarget) select.onSelect(key); },
+    style: { cursor: "pointer", ...(select.value === key ? selectedStyle : {}) },
+  };
   const [folded, setFolded] = useState<Set<string>>(new Set());
   const hasKids = new Set(nodes.map((n) => n.parentId).filter(Boolean) as string[]);
   const hidden = new Set<string>();
