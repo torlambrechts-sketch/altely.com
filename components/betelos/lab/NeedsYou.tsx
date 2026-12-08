@@ -4,9 +4,11 @@ import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
 import { useItem } from "../drawer/useItem";
 import { PersonAvatar } from "../PersonAvatar";
-import { LegendItem, OverviewPanel, OverviewRow, OverviewStats, useOverviewBig } from "../overview/OverviewBox";
+import { LegendItem, OverviewPanel, OverviewRow, useOverviewBig } from "../overview/OverviewBox";
+import { Icon } from "../Icon";
+import { useOps } from "../builder/kit";
+import { addDeptObjective } from "@/lib/db/deptActions";
 import { BarList, CountBars } from "../overview/Charts";
-import { addDays } from "@/lib/domain/lab";
 import { cn } from "../cn";
 import { fmtDay } from "../builder/kit";
 import { saveTask } from "@/lib/db/peopleActions";
@@ -112,19 +114,6 @@ export function NeedsYou({ d }: { d: PlannerData }) {
   const big = useOverviewBig();
   const items = needsYou(d);
   const open_ = d.tasks.filter((x) => x.status !== "done");
-  const overdue = items.filter((x) => x.kind === "overdue");
-  const week = open_.filter((x) => x.due && x.due >= d.today && x.due <= addDays(d.today, 6));
-  const oldest = overdue.map((x) => x.date!).sort()[0];
-  const plan = d.pillars.length ? Math.round(d.pillars.reduce((a, p) => a + p.progress, 0) / d.pillars.length) : 0;
-  const count = (k: NeedKind) => items.filter((x) => x.kind === k).length;
-  const stats = [
-    { value: overdue.length, label: t("lab.ov.overdue"), sub: oldest ? t("lab.ov.oldest", { d: fmtDay(oldest) }) : t("lab.ov.noneLate"), tone: overdue.length ? "off" as const : "ok" as const, pick: { view: "columns", start: "initiative", scale: "horizons" } },
-    { value: week.length, label: t("lab.ov.week"), sub: t("lab.ov.weekSub"), pick: { view: "columns", start: "initiative", scale: "weeks" } },
-    { value: count("checkin"), label: t("lab.ov.checkins"), sub: t("lab.ov.checkinsSub"), tone: count("checkin") ? "risk" as const : undefined, pick: { view: "kanban", level: "key_result" } },
-    { value: count("decision"), label: t("lab.ov.decisions"), sub: t("lab.ov.decisionsSub"), tone: count("decision") ? "risk" as const : undefined, pick: { view: "columns", start: "unit" } },
-    { value: count("no_owner"), label: t("lab.ov.unowned"), sub: t("lab.ov.unownedSub"), pick: { view: "outline", start: "task" } },
-    { value: `${plan} %`, label: t("lab.ov.delivered"), sub: t("lab.ov.deliveredSub", { n: d.objectives.filter((o) => !o.unitId).length }), pick: { view: "heatmap" } },
-  ];
   const top = groupNeeds(items).flatMap((g) => g.items).sort((a, b) => NEED_KINDS.indexOf(a.kind) - NEED_KINDS.indexOf(b.kind)).slice(0, 3);
   const person = (id: string | null) => d.people.find((p) => p.id === id);
   const load = d.people.map((p) => ({ id: p.id, name: p.name, n: open_.filter((x) => x.ownerId === p.id).length, late: open_.filter((x) => x.ownerId === p.id && x.due && x.due < d.today).length }))
@@ -138,7 +127,7 @@ export function NeedsYou({ d }: { d: PlannerData }) {
   };
   return (
     <div data-testid="lab-needs" className="flex flex-col gap-4">
-      <OverviewStats divider items={stats.map((x) => ({ value: x.value, label: x.label, sub: x.sub, tone: x.tone }))} onPick={(i) => labPick(stats[i]!.pick as unknown as Record<string, string>)} />
+      <GlanceTiles d={d} />
       <OverviewRow>{[
         <OverviewPanel key="now" title={t("lab.needs.title")} footer={items.length > top.length ? t("lab.ov.moreNeeds", { n: items.length - top.length }) : undefined}>
           {top.length ? top.map((x) => (
@@ -157,5 +146,125 @@ export function NeedsYou({ d }: { d: PlannerData }) {
       ]}</OverviewRow>
       {big && <div className="border-t border-white/15 pt-3"><NeedsList d={d} /></div>}
     </div>
+  );
+}
+
+type Level = "pillar" | "objective" | "key_result" | "initiative" | "task" | "milestone";
+const LEVELS: Level[] = ["pillar", "objective", "key_result", "initiative", "task", "milestone"];
+const LEVEL_ICON: Record<Level, string> = { pillar: "building", objective: "target", key_result: "chart-line", initiative: "flag", task: "square-check", milestone: "diamond" };
+const LEVEL_CHIP: Record<Level, string> = { pillar: "pillar", objective: "objective", key_result: "key_result", initiative: "initiative", task: "ambition", milestone: "kpi" };
+/** The view each tile opens below. */
+const LEVEL_PICK: Record<Level, Record<string, string>> = { pillar: { view: "columns", start: "pillar" }, objective: { view: "outline", start: "objective" }, key_result: { view: "kanban", level: "key_result" }, initiative: { view: "columns", start: "initiative" }, task: { view: "outline", start: "task" }, milestone: { view: "timeline", start: "objective" } };
+const SEG: Record<string, string> = { completed: "var(--ov-on)", on_track: "var(--ov-good)", at_risk: "var(--ov-warn)", off_track: "var(--ov-off)", not_started: "var(--ov-change)", done: "var(--ov-on)", in_progress: "var(--ov-good)", in_review: "var(--ov-warn)", blocked: "var(--ov-off)", to_do: "var(--ov-change)" };
+
+/** A thin bar split by status (counts per status, in the given order). */
+function StatusBar({ counts, label }: { counts: [string, number][]; label: string }) {
+  const total = counts.reduce((a, [, n]) => a + n, 0);
+  if (!total) return null;
+  return (
+    <span role="img" aria-label={label} className="mt-auto flex h-[6px] overflow-hidden rounded-full bg-[var(--ov-track)]">
+      {counts.filter(([, n]) => n).map(([s, n]) => <i key={s} style={{ width: `${(n / total) * 100}%`, background: SEG[s] }} className="h-full" />)}
+    </span>
+  );
+}
+
+/**
+ * "Plan at a glance": one tile per level — pillars, objectives, key results, initiatives, tasks, milestones (key-result targets) —
+ * with its count, what needs attention and a status bar. The tile opens that level in the view below; its + opens a short form
+ * right under the tiles to create one, already placed under a parent.
+ */
+function GlanceTiles({ d }: { d: PlannerData }) {
+  const t = useT();
+  const [form, setForm] = useState<Level | null>(null);
+  const objs = d.objectives;
+  const openTasks = d.tasks.filter((x) => x.status !== "done");
+  const by = <T,>(xs: T[], key: (x: T) => string, order: string[]): [string, number][] => order.map((s) => [s, xs.filter((x) => key(x) === s).length]);
+  const ST = ["completed", "on_track", "at_risk", "off_track", "not_started"];
+  const krAvg = d.krs.length ? Math.round(d.krs.reduce((a, k) => a + k.progress, 0) / d.krs.length) : 0;
+  const due = (k: (typeof d.krs)[number]) => objs.find((o) => o.id === k.objectiveId)?.due ?? null;
+  const upcoming = d.krs.filter((k) => { const x = due(k); return x && x >= d.today; }).sort((a, b) => due(a)!.localeCompare(due(b)!));
+  const tiles: Record<Level, { n: number; sub: string; bar?: [string, number][] }> = {
+    pillar: { n: d.pillars.length, sub: t("lab.gl.pillarSub", { a: d.pillars.filter((p) => objs.some((o) => o.pillarId === p.id)).length, n: d.pillars.length }), bar: by(d.pillars, (p) => p.status, ST) },
+    objective: (() => { const bare = objs.filter((o) => !d.krs.some((k) => k.objectiveId === o.id)).length; return { n: objs.length, sub: bare ? t("lab.gl.objBare", { n: bare }) : t("lab.gl.objOk"), bar: by(objs, (o) => o.status, ST) }; })(),
+    key_result: { n: d.krs.length, sub: t("lab.gl.krSub", { p: krAvg, n: d.krs.filter((k) => k.status === "at_risk" || k.status === "off_track").length }), bar: by(d.krs, (k) => k.status, ST) },
+    initiative: { n: d.initiatives.length, sub: t("lab.gl.iniSub", { n: d.initiatives.filter((i) => i.status === "at_risk" || i.status === "off_track").length }), bar: by(d.initiatives, (i) => i.status, ST) },
+    task: { n: d.tasks.length, sub: t("lab.gl.taskSub", { o: openTasks.filter((x) => x.due && x.due < d.today).length, n: openTasks.filter((x) => !x.due).length }), bar: by(d.tasks, (x) => x.status, ["done", "in_progress", "in_review", "blocked", "to_do"]) },
+    milestone: { n: upcoming.length, sub: upcoming[0] ? t("lab.gl.mileSub", { name: upcoming[0].name, d: fmtDay(due(upcoming[0])) }) : t("lab.gl.mileNone") },
+  };
+  return (
+    <div className="flex flex-col gap-3 border-b border-white/15 pb-4" data-testid="lab-glance">
+      <div className="grid grid-cols-6 gap-2.5">
+        {LEVELS.map((l) => {
+          const x = tiles[l];
+          return (
+            <div key={l} data-tile={l} className={cn("relative flex min-h-[128px] flex-col gap-1 rounded-box border p-3 text-left", form === l ? "border-white bg-white/15" : "border-white/20 bg-white/5")}>
+              <button type="button" onClick={() => labPick(LEVEL_PICK[l])} className="absolute inset-0 rounded-box outline-none hover:bg-white/5 focus-visible:ring-2 focus-visible:ring-white" aria-label={t("lab.gl.show", { what: t(`lab.gl.${l}`) })} />
+              <span className="pointer-events-none flex items-center justify-between">
+                <span className="grid h-8 w-8 place-items-center rounded-btn" style={{ background: `var(--chip-${LEVEL_CHIP[l]}-bg)`, color: `var(--chip-${LEVEL_CHIP[l]}-tx)` }}><Icon name={LEVEL_ICON[l]} size={16} /></span>
+              </span>
+              <button type="button" aria-label={t("lab.gl.new", { what: t(`lab.gl.one.${l}`) })} aria-expanded={form === l} onClick={() => setForm(form === l ? null : l)}
+                className={cn("absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-btn border", form === l ? "border-white bg-white text-navy" : "border-white/30 text-white hover:bg-white/10")}><Icon name="plus" size={15} /></button>
+              <b className="pointer-events-none text-[24px] leading-tight">{x.n}</b>
+              <span className="pointer-events-none text-[14px] font-semibold">{t(`lab.gl.${l}`)}</span>
+              <span className="pointer-events-none text-[12.5px] leading-snug text-on-navy-2">{x.sub}</span>
+              {x.bar && <StatusBar counts={x.bar} label={x.bar.filter(([, n]) => n).map(([s, n]) => `${n} ${s.replace("_", " ")}`).join(", ")} />}
+            </div>
+          );
+        })}
+      </div>
+      {form && <GlanceForm d={d} level={form} onClose={() => setForm(null)} />}
+    </div>
+  );
+}
+
+/** The short create form under the tiles: name, where it goes, owner and dates; Create, or Create and add another. */
+function GlanceForm({ d, level, onClose }: { d: PlannerData; level: Level; onClose: () => void }) {
+  const t = useT();
+  const { slug } = useApp();
+  const { run } = useWrite();
+  const ops = useOps();
+  const kind = level === "milestone" ? "key_result" : level;
+  const parents = kind === "objective" ? d.pillars : kind === "key_result" || kind === "initiative" ? d.objectives : kind === "task" ? d.initiatives : [];
+  const [v, setV] = useState({ name: "", parent: parents[0]?.id ?? "", unit: "", owner: "", start: "", due: "", baseline: "0", target: "100", unitLabel: "%" });
+  const field = "h-9 w-full rounded-btn border border-white/30 bg-white px-2.5 text-[14px] text-ink outline-none focus:ring-2 focus:ring-white";
+  const label = "flex min-w-0 flex-col gap-1 text-[12.5px] text-on-navy-2";
+  const create = async (again: boolean) => {
+    const name = v.name.trim(); if (!name) return;
+    const owner = v.owner || null;
+    let r;
+    if (kind === "pillar") r = await ops.add("pillar", { name, description: "", ownerId: owner });
+    else if (kind === "objective") r = v.unit ? await run(() => addDeptObjective(slug, v.unit, { name, pillarId: v.parent || null, supportsId: null, ownerId: owner })) : await ops.add("objective", { name, pillarId: v.parent || null, ownerId: owner, due: v.due || null });
+    else if (kind === "key_result") r = await ops.add("key_result", { name, objectiveId: v.parent, ownerId: owner, baseline: Number(v.baseline), current: Number(v.baseline), target: Number(v.target), unitLabel: v.unitLabel, status: "not_started" });
+    else if (kind === "initiative") r = await ops.add("initiative", { name, objectiveId: v.parent, ownerId: owner, start: v.start || null, due: v.due || null, status: "not_started", progress: 0 });
+    else r = await ops.add("task", { name, initiativeId: v.parent, ownerId: owner, due: v.due || null });
+    if (r && !r.ok) return;
+    if (again) setV({ ...v, name: "" }); else onClose();
+  };
+  return (
+    <form data-testid="lab-glance-form" className="flex flex-col gap-3 rounded-box border border-white/40 bg-white/10 p-3"
+      onSubmit={(e) => { e.preventDefault(); void create(false); }} onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); onClose(); } }}>
+      <span className="flex items-center gap-2"><Icon name={LEVEL_ICON[level]} size={16} /><b className="text-[15px]">{t("lab.gl.new", { what: t(`lab.gl.one.${level}`) })}</b><span className="ml-auto text-[12.5px] text-on-navy-2">{t("lab.gl.esc")}</span></span>
+      <div className="grid gap-3" style={{ gridTemplateColumns: "minmax(0,2fr) minmax(0,1.6fr) minmax(0,1fr) repeat(2,minmax(0,0.9fr))" }}>
+        <label className={label}>{t("lab.gl.name")}<input autoFocus className={field} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} /></label>
+        {parents.length > 0 ? (
+          <label className={label}>{t(`lab.gl.parent.${kind}`)}<select className={field} value={v.parent} onChange={(e) => setV({ ...v, parent: e.target.value })}>{parents.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+        ) : <span />}
+        <label className={label}>{t("lab.col.owner")}<select className={field} value={v.owner} onChange={(e) => setV({ ...v, owner: e.target.value })}><option value="">—</option>{d.people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+        {kind === "key_result" ? <>
+          <label className={label}>{t("lab.gl.from")}<input type="number" className={field} value={v.baseline} onChange={(e) => setV({ ...v, baseline: e.target.value })} /></label>
+          <label className={label}>{t("lab.gl.to")}<input type="number" className={field} value={v.target} onChange={(e) => setV({ ...v, target: e.target.value })} /></label>
+        </> : kind === "objective" ? <>
+          <label className={label}>{t("lab.unit")}<select className={field} value={v.unit} onChange={(e) => setV({ ...v, unit: e.target.value })}><option value="">{d.company.name}</option>{d.units.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</select></label>
+          <label className={label}>{t("lab.col.due")}<input type="date" className={field} value={v.due} onChange={(e) => setV({ ...v, due: e.target.value })} /></label>
+        </> : kind === "pillar" ? <><span /><span /></> : <>
+          {kind === "initiative" ? <label className={label}>{t("lab.gl.start")}<input type="date" className={field} value={v.start} onChange={(e) => setV({ ...v, start: e.target.value })} /></label> : <span />}
+          <label className={label}>{t("lab.col.due")}<input type="date" className={field} value={v.due} onChange={(e) => setV({ ...v, due: e.target.value })} /></label>
+        </>}
+      </div>
+      <span className="flex justify-end gap-2">
+        <button type="button" onClick={() => void create(true)} className="rounded-btn border border-white/50 px-3 py-1.5 text-[14px] font-semibold text-white hover:bg-white/10">{t("lab.gl.again")}</button>
+        <button type="submit" className="rounded-btn bg-white px-4 py-1.5 text-[14px] font-semibold text-navy hover:bg-sel">{t("lab.gl.create")}</button>
+      </span>
+    </form>
   );
 }

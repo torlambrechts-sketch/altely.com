@@ -335,14 +335,14 @@ test.describe("Lab › Planner", () => {
     await expect(page.getByTestId("lab-need-edit")).toBeVisible();
   });
 
-  test("navy box: six numbers that filter the views, top three needs, loaded people, pillars; double size adds the full list", async ({ page }) => {
+  test("navy box: plan at a glance tiles open a level below and create under a parent, top three needs, loaded people, pillars; double size adds the full list", async ({ page }) => {
     await page.goto("/northwind/lab/planner", { waitUntil: "networkidle" });
     const box = page.getByTestId("lab-needs");
-    for (const l of ["Overdue tasks", "Due this week", "Check-ins needed", "Open decisions", "Unowned tasks", "Plan delivered", "Needs you now", "Most loaded people", "Pillars"]) await expect(box).toContainText(l);
+    for (const l of ["Pillars", "Objectives", "Key results", "Initiatives", "Tasks", "Milestones", "Needs you now", "Most loaded people", "Pillars"]) await expect(box).toContainText(l);
     // Compact: three items, no grouped list.
     await expect(box.locator("[data-need]")).toHaveCount(3);
     await expect(box.locator("[data-need-person]")).toHaveCount(0);
-    expect((await page.locator('[data-box="lab-needs"]').boundingBox())!.height).toBeLessThan(380);
+    expect((await page.locator('[data-box="lab-needs"]').boundingBox())!.height).toBeLessThan(420);
     await shot(page, "needs");
     // A top item's action clears it, Undo brings it back.
     const row = box.locator('[data-need^="overdue:"]').first();
@@ -351,10 +351,21 @@ test.describe("Lab › Planner", () => {
     await expect(box.locator(`[data-need="${key}"]`)).toHaveCount(0);
     await page.getByRole("button", { name: "Undo" }).last().click();
     await expect(box.locator(`[data-need="${key}"]`)).toHaveCount(1);
-    // Clicking a number shows it in the view below.
-    await box.getByRole("button", { name: /Overdue tasks/ }).click();
-    await expect(page.getByTestId("lab-horizons")).toBeVisible();
-    await expect(page).toHaveURL(/start=initiative/);
+    // A tile shows its level in the view below.
+    await box.getByRole("button", { name: "Show Tasks below" }).click();
+    await expect(page).toHaveURL(/view=outline/);
+    await expect(page).toHaveURL(/start=task/);
+    // + opens a short form under the tiles; Create adds the task under the chosen initiative (toast with Undo); Esc closes.
+    await box.getByRole("button", { name: "New task" }).click();
+    const form = box.getByTestId("lab-glance-form");
+    await form.getByLabel("Name").fill("Glance task");
+    await form.getByRole("button", { name: "Create and add another" }).click();
+    await expect(form.getByLabel("Name")).toHaveValue("");
+    await expect(page.getByText("Glance task").first()).toBeVisible();
+    await page.getByRole("button", { name: "Undo" }).last().click();
+    await expect(page.getByText("Glance task")).toHaveCount(0);
+    await form.getByLabel("Name").press("Escape");
+    await expect(form).toHaveCount(0);
     // Double size adds the full list grouped by person.
     await page.locator('[data-overview-controls="lab-needs"]').getByRole("button", { name: /^Double size/ }).click();
     await expect(box.locator("[data-need-person]").first()).toBeVisible();
