@@ -21,17 +21,22 @@ const date = (d: string) => new Date(d).toLocaleDateString("en-GB", { day: "nume
 const ring = "outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2";
 
 /** The heat-map grid: name column, one column per unit, health column; horizontal scroll with a fixed name column. */
-export function HeatGrid({ units, children, label }: { units: number; children: React.ReactNode; label: string }) {
+export function HeatGrid({ units, children, label, template }: { units: number; children: React.ReactNode; label: string;
+  /** Override the column template (default: name, one column per unit, health). */
+  template?: string }) {
   return (
     <div className="overflow-x-auto pb-1">
-      <div role="table" aria-label={label} className="flex min-w-full flex-col" style={{ ["--hm-cols" as string]: `minmax(250px,1.9fr) repeat(${units},minmax(84px,1fr)) minmax(180px,1.3fr)` }}>{children}</div>
+      <div role="table" aria-label={label} className="flex min-w-full flex-col" style={{ ["--hm-cols" as string]: template ?? `minmax(250px,1.9fr) repeat(${units},minmax(84px,1fr)) minmax(180px,1.3fr)` }}>{children}</div>
     </div>
   );
 }
-function Row({ children, kind = "item", name }: { children: React.ReactNode; kind?: "head" | "item" | "task"; name?: string }) {
+/** One row of the heat-map grid. */
+export function HeatRow({ children, kind = "item", name }: { children: React.ReactNode; kind?: "head" | "item" | "task"; name?: string }) {
   return <div role="row" data-kind={kind} data-name={name} className={cn("grid items-stretch gap-2 py-[7px]", kind !== "head" && "border-t border-bd-2")} style={{ gridTemplateColumns: "var(--hm-cols)" }}>{children}</div>;
 }
-const NameCell = ({ children, indent = 0 }: { children: React.ReactNode; indent?: number }) => (
+const Row = HeatRow;
+/** The sticky first cell of a row (the row's name). */
+export const HeatName = ({ children, indent = 0 }: { children: React.ReactNode; indent?: number }) => (
   <div role="rowheader" className="sticky left-0 z-[1] flex min-w-0 items-center gap-1 bg-white" style={{ paddingLeft: indent }}>{children}</div>
 );
 
@@ -48,6 +53,45 @@ export function HeatCell({ status, top, sub, label, onClick, task = false, noPar
         {sub && <span className="flex items-center gap-1 truncate text-[12.5px] text-t2">{sub}</span>}
         <span className="sr-only">, {label}</span>
       </button>
+    </div>
+  );
+}
+
+/**
+ * A cell that lists what sits in it (Lab › Planner heat map): tinted by the worst status of its items, a count on top, then each
+ * item as a line you can open; an empty cell is striped and can offer an add button.
+ */
+export function HeatListCell({ status, count, items, onPick, selected, onAdd, addLabel, emptyLabel, max = 5, moreLabel, lessLabel }: {
+  status: HeatStatus | null; count: string; items: { id: string; name: string; status: HeatStatus; onOpen: () => void; on?: boolean }[];
+  onPick?: () => void; selected?: boolean; onAdd?: () => void; addLabel?: string; emptyLabel: string;
+  /** Show this many items, then a "+ n more" toggle. */
+  max?: number; moreLabel?: (n: number) => string; lessLabel?: string;
+}) {
+  const [all, setAll] = useState(false);
+  const shown = all ? items : items.slice(0, max);
+  if (!items.length) return (
+    <div role="cell" className="min-w-0">
+      <div className="grid h-full min-h-[90px] place-items-center rounded-btn" style={{ background: "repeating-linear-gradient(135deg,var(--hatch-a) 0 6px,var(--hatch-b) 6px 12px)" }}>
+        {onAdd ? <button type="button" onClick={onAdd} className={cn("rounded-btn px-2 py-1 text-[13px] font-semibold text-navy hover:bg-white", ring)}>+ {addLabel}</button> : <span className="sr-only">{emptyLabel}</span>}
+      </div>
+    </div>
+  );
+  const k = tk(status ?? "not_started");
+  return (
+    <div role="cell" className="min-w-0">
+      <div onClick={(e) => { if (!(e.target as HTMLElement).closest("button")) onPick?.(); }} data-status={status} data-selected={selected || undefined}
+        className={cn("flex h-full min-h-[90px] flex-col gap-1 rounded-btn border p-2", onPick && "cursor-pointer", selected && "ring-2 ring-navy")}
+        style={{ background: `var(--st-${k}-bg)`, borderColor: `color-mix(in srgb, var(--st-${k}-dot) 27%, transparent)` }}>
+        <span className="flex items-center gap-1.5 text-[11.5px] font-bold uppercase tracking-[.06em]" style={{ color: `var(--st-${k}-tx)` }}><i aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: `var(--st-${k}-dot)` }} />{count}</span>
+        {shown.map((x) => (
+          <button key={x.id} type="button" onClick={x.onOpen} data-heat-item={x.name}
+            className={cn("flex items-start gap-1.5 rounded px-1.5 py-1 text-left text-[12.5px] leading-snug", x.on ? "bg-navy font-semibold text-white" : "bg-white/70 text-ink hover:bg-white", ring)}>
+            <i aria-hidden className="mt-[5px] h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: `var(--st-${tk(x.status)}-dot)` }} />{x.name}
+          </button>
+        ))}
+        {items.length > max && moreLabel && <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className={cn("self-start rounded px-1 text-[12px] font-semibold text-t2 hover:text-navy", ring)}>{all ? lessLabel : moreLabel(items.length - max)}</button>}
+        {onAdd && <button type="button" onClick={onAdd} className={cn("self-start rounded px-1 text-[12px] font-semibold text-navy hover:underline", ring)}>+ {addLabel}</button>}
+      </div>
     </div>
   );
 }
@@ -96,7 +140,7 @@ export function HeatmapView({ vm, rows, objective, pillar, q, onOpen, onUnit }: 
             <div key={i.id} data-initiative={i.name} data-open={isOpen}>
               {rows !== "tasks" && (
                 <Row>
-                  <NameCell>
+                  <HeatName>
                     {tasks.length && rows !== "ini"
                       ? <button type="button" aria-expanded={isOpen} aria-label={t(isOpen ? "heat.collapse" : "heat.expand", { name: i.name })} onClick={() => setOpen({ ...open, [i.id]: !isOpen })} className={cn("grid h-7 w-7 shrink-0 place-items-center rounded-btn text-mut hover:bg-soft", ring)}><Icon name={isOpen ? "chevron-down" : "chevron-right"} size={15} /></button>
                       : <span className="w-7 shrink-0" />}
@@ -104,7 +148,7 @@ export function HeatmapView({ vm, rows, objective, pillar, q, onOpen, onUnit }: 
                       <button type="button" onClick={() => onOpen("initiative", i.id)} className={cn("truncate text-left text-[14.5px] font-bold text-ink hover:underline", ring)}>{i.name}</button>
                       <span className="flex items-center gap-1.5 truncate text-[12.5px] text-mut">{who(i.ownerId, 20)}{vm.objectives.find((o) => o.id === i.objectiveId) ? ` · ${vm.objectives.find((o) => o.id === i.objectiveId)!.name}` : ""}</span>
                     </span>
-                  </NameCell>
+                  </HeatName>
                   {vm.columns.map((u, n) => {
                     const c = i.cells[n]!;
                     if (!c) return <HeatCell key={u.id} status={null} label="" noPart={noPart} />;
@@ -120,12 +164,12 @@ export function HeatmapView({ vm, rows, objective, pillar, q, onOpen, onUnit }: 
               )}
               {isOpen && rows !== "ini" && tasks.map((x) => (
                 <Row key={x.id} kind="task" name={x.name}>
-                  <NameCell indent={rows === "tasks" ? 8 : 44}>
+                  <HeatName indent={rows === "tasks" ? 8 : 44}>
                     <span className="flex min-w-0 flex-col gap-[3px]">
                       <button type="button" onClick={() => onOpen("task", x.id)} className={cn("truncate text-left text-[14px] font-medium hover:underline", x.done ? "text-mut line-through" : "text-ink", ring)}>{x.name}</button>
                       <span className="flex items-center gap-1.5 truncate text-[12.5px] text-mut">{who(x.ownerId)}{rows === "tasks" ? ` · ${i.name}` : ""}</span>
                     </span>
-                  </NameCell>
+                  </HeatName>
                   {vm.columns.map((u, n) => {
                     const st = x.cells[n]!;
                     const top = st === "late" ? t("heat.late") : st === "completed" ? t("heat.done") : st ? statusLabel(st) : "";
@@ -157,12 +201,12 @@ export function HeatmapView({ vm, rows, objective, pillar, q, onOpen, onUnit }: 
         <div role="row" className="flex items-center gap-2.5 border-t border-bd-2 bg-[var(--bg)] px-1.5 py-2"><span role="rowheader" className="flex items-center gap-2.5">{g.title}</span></div>
         {g.items.map((k) => (
           <Row key={k.id} kind="item" name={k.name}>
-            <NameCell indent={8}>
+            <HeatName indent={8}>
               <span className="flex min-w-0 flex-col gap-[3px]">
                 <span className="flex min-w-0 items-center gap-2"><TypeChip type="kpi" label={t("heat.kpi")} /><button type="button" onClick={() => onOpen("kpi", k.id)} className={cn("truncate text-left text-[14.5px] font-bold text-ink hover:underline", ring)}>{k.name}</button></span>
                 <span className="flex items-center gap-1.5 truncate text-[12.5px] text-mut">{who(k.ownerId, 20)}{k.frequency ? ` · ${k.frequency}` : ""} · {t("heat.target", { v: fmt(k.target, k.unitLabel) })}</span>
               </span>
-            </NameCell>
+            </HeatName>
             {vm.columns.map((u, n) => {
               const c = k.cells[n]!;
               return <HeatCell key={u.id} status={c?.status ?? null} top={c ? fmt(c.value, k.unitLabel) : undefined} sub={c ? t("heat.ofTarget", { n: c.attainment }) : undefined} label={c ? cellLabel(k.name, u.name, c.status) : ""} onClick={() => onOpen("kpi", k.id)} noPart={noPart} />;

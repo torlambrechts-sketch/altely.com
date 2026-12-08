@@ -24,6 +24,8 @@ import { calculatedInitiativeStatus } from "@/lib/domain/progress";
 import { INITIATIVE_STATUSES, STATUSES, TASK_STATUSES } from "@/lib/domain/enums";
 import { HORIZONS, LAB_STARTS, LAB_VIEWS, addable, buildTree, childrenOf, horizonDue, horizonOf, type Horizon, type LabKind, type LabNode, type LabStart, type LabView } from "@/lib/domain/lab";
 import type { PlannerData } from "@/lib/db/planner";
+import { HeatGrid, HeatRow, HeatName, HeatListCell } from "../heat/HeatMap";
+import { HEAT_COLS, HEAT_ITEM, HEAT_ROWS, cellStatus, heatGrid, type HeatColKind, type HeatRowKind } from "@/lib/domain/labHeat";
 import { LinkModal } from "../planner/PlannerView";
 import * as Popover from "@radix-ui/react-popover";
 import { Icon } from "../Icon";
@@ -87,13 +89,14 @@ export function LabPlanner({ d }: { d: P }) {
   const [state, setState] = useState(() => ({
     view: pick<LabView>("view", LAB_VIEWS, "columns"), start: pick<LabStart>("start", LAB_STARTS, "pillar"),
     unit: params.get("unit") ?? "", compare: params.get("compare") ?? "", level: params.get("level") ?? "initiative", krs: "1", tasks: "1", edit: params.get("edit") === "1" ? "1" : "", all: params.get("all") === "1" ? "1" : "",
+    hrows: pick<HeatRowKind>("hrows", HEAT_ROWS, "pillar"), hcols: pick<HeatColKind>("hcols", HEAT_COLS, "department"), dept: params.get("dept") ?? "",
   }));
   const [q, setQ] = useState("");
   const set = (patch: Partial<typeof state>) => {
     const next = { ...state, ...patch };
     setState(next);
     const u = new URLSearchParams(params.toString());
-    for (const k of ["view", "start", "unit", "compare", "level", "edit", "all"] as const) { if (next[k]) u.set(k, next[k]); else u.delete(k); }
+    for (const k of ["view", "start", "unit", "compare", "level", "edit", "all", "hrows", "hcols", "dept"] as const) { if (next[k]) u.set(k, next[k]); else u.delete(k); }
     window.history.replaceState(null, "", `${path}?${u}`);
   };
   const allUnits = state.all === "1" && state.start !== "unit";
@@ -102,7 +105,7 @@ export function LabPlanner({ d }: { d: P }) {
     { start: state.start, unitId: state.unit, krs: state.krs === "1", tasks: state.tasks === "1", q, allUnits });
   const units = d.units.filter((u) => u.parentId === d.company.rootId || d.units.some((p) => p.id === u.parentId && p.parentId === d.company.rootId));
   const unitOpts = units.map((u) => ({ value: u.id, label: u.name }));
-  const values: FilterValues = { start: state.start, unit: state.unit, compare: state.compare, level: state.level, krs: state.krs, tasks: state.tasks, edit: state.edit, all: state.all };
+  const values: FilterValues = { start: state.start, unit: state.unit, compare: state.compare, level: state.level, krs: state.krs, tasks: state.tasks, edit: state.edit, all: state.all, hrows: state.hrows, hcols: state.hcols, dept: state.dept };
   // Start with: in Columns it is the first column's header (PV1); in the other views it sits in the Filter menu, so the line stays one row.
   const inline = [
     // With All units on, every unit is shown, so the Unit picker steps aside.
@@ -116,6 +119,14 @@ export function LabPlanner({ d }: { d: P }) {
   ];
   // Edit is off by default: the views are read-only until it is switched on (only shown to people who may edit).
   const toggles = [...(state.start === "unit" ? [] : [{ key: "all", label: t("lab.allUnits"), icon: "layers" }]), ...(state.start === "initiative" ? [] : [{ key: "krs", label: t("lab.showKrs") }, { key: "tasks", label: t("lab.showTasks") }]), ...(L.allowed ? [{ key: "edit", label: t("lab.edit"), icon: "pencil" }] : [])];
+  // Heat map: its own line — rows, columns, department — plus Edit.
+  const heat = state.view === "heatmap";
+  const depts = d.units.filter((u) => u.parentId === d.company.rootId);
+  const heatInline = [
+    { key: "hrows", label: t("lab.heat.rows"), options: HEAT_ROWS.map((r) => ({ value: r, label: t(`lab.heat.row.${r}`) })) },
+    { key: "hcols", label: t("lab.heat.cols"), options: HEAT_COLS.map((c) => ({ value: c, label: t(`lab.heat.col.${c}`) })) },
+    { key: "dept", label: t("lab.heat.dept"), all: t("lab.allDepartments"), options: depts.map((u) => ({ value: u.id, label: u.name })) },
+  ];
   // Purpose tiles (PV1): each is a starting point for the same view.
   const purpose = state.compare ? "align" : state.start === "initiative" ? "execute" : state.view === "list" || state.view === "kanban" ? "review" : "plan";
   const choose = (p: string) => {
@@ -132,17 +143,21 @@ export function LabPlanner({ d }: { d: P }) {
       {state.compare && d.units.some((u) => u.id === state.compare) && <Compare d={d} L={L} a={state.unit} b={state.compare} onClose={() => set({ compare: "" })} />}
       <ContentBox boxKey="lab-planner" title={t(`lab.view.${state.view}`)} sub={t(`lab.sub.${state.view === "columns" && state.start === "initiative" ? "horizons" : state.view}`)}
         actions={<ViewSwitch label={t("lab.views")} value={state.view} onChange={(v) => set({ view: v as LabView })} options={LAB_VIEWS.map((v) => ({ value: v, label: t(`lab.view.${v}`) }))} />}
-        bar={<FilterBar filterSetId="lab" placeholder={t("lab.search")} q={q} onQ={setQ} inline={inline} filters={filters} toggles={toggles} values={values}
-          onValues={(v) => set({ start: v.start as LabStart, unit: v.unit ?? "", compare: v.compare ?? "", level: v.level ?? state.level, krs: v.krs ?? state.krs, tasks: v.tasks ?? state.tasks, edit: v.edit ?? "", all: v.all ?? "" })} />}>
-        {allUnits && <UnitLegend L={L} />}
-        {nodes.length === 0 ? <p className="py-8 text-center text-mut">{t("lab.empty")}</p>
+        bar={<FilterBar filterSetId="lab" placeholder={t("lab.search")} q={q} onQ={setQ} inline={heat ? heatInline : inline} filters={heat ? [] : filters}
+          toggles={heat ? toggles.filter((x) => x.key === "edit") : toggles} values={values}
+          onValues={(v) => set(heat
+            ? { hrows: (v.hrows as HeatRowKind) ?? state.hrows, hcols: (v.hcols as HeatColKind) ?? state.hcols, dept: v.dept ?? "", edit: v.edit ?? "" }
+            : { start: v.start as LabStart, unit: v.unit ?? "", compare: v.compare ?? "", level: v.level ?? state.level, krs: v.krs ?? state.krs, tasks: v.tasks ?? state.tasks, edit: v.edit ?? "", all: v.all ?? "" })} />}>
+        {allUnits && !heat && <UnitLegend L={L} />}
+        {heat ? <HeatPlanner d={d} L={L} rows={state.hrows} cols={state.hcols} dept={state.dept} q={q} />
+          : nodes.length === 0 ? <p className="py-8 text-center text-mut">{t("lab.empty")}</p>
           : state.view === "columns" ? (state.start === "initiative" ? <Horizons d={d} L={L} nodes={nodes} onStart={(st) => set({ start: st })} /> : <Columns d={d} L={L} nodes={nodes} start={state.start} krs={state.krs === "1"} tasks={state.tasks === "1"} onStart={(st) => set({ start: st })} />)
           : state.view === "outline" ? <><Outline L={L} nodes={nodes} />{L.canEdit && <div className="flex gap-2 pt-2">{addable(state.start, null).map((k) => <AddButton key={k} label={t(`plan.type.${k}`)} onClick={() => L.add(k, null)} />)}</div>}</>
           : state.view === "list" ? <List d={d} L={L} nodes={nodes} level={state.level} />
           : state.view === "kanban" ? <Kanban L={L} nodes={nodes} level={state.level} />
           : state.view === "timeline" ? <TimelineView d={d} L={L} nodes={nodes} />
           : <MapView d={d} L={L} nodes={nodes} />}
-        {nodes.length === 0 && addable(state.start, null).map((k) => <AddButton key={k} label={t(`plan.type.${k}`)} onClick={() => L.add(k, null)} />)}
+        {!heat && nodes.length === 0 && addable(state.start, null).map((k) => <AddButton key={k} label={t(`plan.type.${k}`)} onClick={() => L.add(k, null)} />)}
       </ContentBox>
     </>
   );
@@ -620,3 +635,76 @@ function Compare({ d, L, a, b, onClose }: { d: P; L: L; a: string; b: string; on
   );
 }
 
+/**
+ * Heat map (Lab): rows are pillars, objectives or initiatives; columns are departments, units or owners. Each cell lists the next
+ * level down (objectives, initiatives or tasks), tinted by their worst status; an item opens in the drawer. With Edit on, a cell's
+ * + adds there: an objective for that pillar and unit, an initiative under that unit's objective, a task for that initiative.
+ */
+function HeatPlanner({ d, L, rows: rowKind, cols: colKind, dept, q }: { d: P; L: L; rows: HeatRowKind; cols: HeatColKind; dept: string; q: string }) {
+  const [sel, setSel] = useState<string | null>(null);
+  const g = heatGrid({ ...d, rootId: d.company.rootId ?? "", initiatives: d.initiatives.map((i) => ({ ...i, raw: i.raw })) }, { rows: rowKind, cols: colKind, dept, q });
+  const item = HEAT_ITEM[rowKind];
+  const unit = (id: string | null) => d.units.find((u) => u.id === id);
+  const person = (id: string | null) => d.people.find((p) => p.id === id);
+  const obj = (id: string | null) => d.objectives.find((o) => o.id === id);
+  const topOf = (id: string): string | null => { let x = obj(id); for (let i = 0; x?.unitId && i < 8; i++) x = obj(x.supportsId); return x && !x.unitId ? x.id : null; };
+  // What + adds in a cell, or nothing when there is no clear place for it.
+  const adder = (r: (typeof g.rows)[number], c: (typeof g.cols)[number]) => {
+    if (!L.canEdit) return undefined;
+    const owner = c.personId;
+    if (rowKind === "pillar") {
+      if (colKind === "owner") return () => L.add("objective", { kind: "pillar", id: r.id } as LabNode, null, { ownerId: owner, unitId: null });
+      return () => L.add("objective", { kind: "pillar", id: r.id } as LabNode, null, { unitId: c.unitId });
+    }
+    if (rowKind === "objective") {
+      const target = c.unitId ? d.objectives.find((o) => o.unitId === c.unitId && topOf(o.id) === r.id) : colKind === "owner" || !c.unitId ? obj(r.id) : undefined;
+      return target ? () => L.add("initiative", { kind: "objective", id: target.id } as LabNode, null, { ownerId: owner }) : undefined;
+    }
+    return () => L.add("task", { kind: "initiative", id: r.id } as LabNode, null, { ownerId: owner });
+  };
+  const head = (c: (typeof g.cols)[number]) => {
+    if (c.personId) { const p = person(c.personId); return { name: p?.name ?? "", lead: c.personId, sub: unit(c.unitId)?.name ?? d.company.name }; }
+    const u = unit(c.unitId);
+    return u ? { name: u.name, lead: u.leadId, sub: L.t(`ostr.state.${u.state}`) } : { name: L.t("lab.company"), lead: d.company.leadId, sub: L.t("lab.heat.companyStrategy") };
+  };
+  const tone = (s: string) => ({ on_track: "on", at_risk: "risk", off_track: "off", completed: "done", not_started: "ns" } as Record<string, string>)[s] ?? "ns";
+  return (
+    <div className="flex flex-col gap-3 pt-2" data-testid="lab-heatmap">
+      <HeatGrid units={g.cols.length} label={L.t("lab.view.heatmap")} template={`minmax(190px,1.1fr) repeat(${g.cols.length},minmax(128px,1fr))`}>
+        <HeatRow kind="head">
+          <HeatName><span className="rounded-full bg-[var(--sel)] px-2.5 py-0.5 text-[12px] font-bold uppercase tracking-[.08em] text-navy">{L.t(`lab.startName.${rowKind}`)}</span></HeatName>
+          {g.cols.map((c) => { const h = head(c); return (
+            <div key={c.key} role="columnheader" data-heat-col={h.name} className="flex min-w-0 flex-col gap-0.5 px-1">
+              <b className="truncate text-[14px] text-ink" title={h.name}>{h.name}</b>
+              <span className="flex items-center gap-1.5 truncate text-[12.5px] text-t2"><Person d={L.kit} id={h.lead ?? null} size={18} />{h.sub}</span>
+            </div>); })}
+        </HeatRow>
+        {g.rows.map((r) => (
+          <HeatRow key={r.id} name={r.name}>
+            <HeatName>
+              <span className="flex min-w-0 flex-col gap-1 border-l-4 py-1 pl-3" style={{ borderLeftColor: `var(--st-${tone(r.status)}-dot)` }}>
+                <button type="button" onClick={() => L.open(`${rowKind}:${r.id}`)} className="text-left text-[14.5px] font-semibold leading-snug text-ink hover:text-navy">{r.name}</button>
+                <span className="flex items-center gap-1.5 text-[12.5px] text-t2"><Person d={L.kit} id={r.ownerId} size={18} />{r.progress}% · <Pill s={r.status} /></span>
+              </span>
+            </HeatName>
+            {g.cols.map((c) => {
+              const items = r.cells[c.key] ?? [];
+              const k = `${r.id}|${c.key}`;
+              return (
+                <HeatListCell key={c.key} status={cellStatus(items)} count={L.t(items.length === 1 ? `lab.heat.one.${item}` : `lab.heat.count.${item}`, { n: items.length })}
+                  moreLabel={(n) => L.t("lab.heat.more", { n })} lessLabel={L.t("lab.heat.less")} selected={sel === k} onPick={() => setSel(sel === k ? null : k)}
+                  items={items.map((x) => ({ id: x.id, name: x.name, status: x.status, onOpen: () => L.open(`${item}:${x.id}`) }))}
+                  onAdd={adder(r, c)} addLabel={L.t(`plan.type.${item}`)} emptyLabel={L.t("lab.heat.empty")} />
+              );
+            })}
+          </HeatRow>
+        ))}
+      </HeatGrid>
+      {!g.rows.length && <p className="m-0 py-6 text-center text-mut">{L.t("lab.empty")}</p>}
+      <p className="m-0 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-t2" data-testid="lab-heat-legend">
+        {(["completed", "on_track", "not_started", "at_risk", "off_track"] as const).map((s) => <span key={s} className="flex items-center gap-1.5"><i aria-hidden className="h-3 w-3 rounded-sm border" style={{ background: `var(--st-${tone(s)}-bg)`, borderColor: `var(--st-${tone(s)}-dot)` }} />{L.t(`status.${s}`)}</span>)}
+        <span className="flex items-center gap-1.5"><i aria-hidden className="h-3 w-3 rounded-sm" style={{ background: "repeating-linear-gradient(135deg,var(--hatch-a) 0 3px,var(--hatch-b) 3px 6px)" }} />{L.t(L.canEdit ? "lab.heat.emptyFill" : "lab.heat.empty")}</span>
+      </p>
+    </div>
+  );
+}

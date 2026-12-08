@@ -63,7 +63,7 @@ export { InitiativeProject } from "./work/InitiativeProject";
 export { NotificationsView } from "./settings/NotificationsView";
 export { DataSourcesView } from "./settings/DataSourcesView";
 export { OnboardingView, PlansView } from "./settings/OnboardingView";
-export { HeatmapView, HeatGrid, HeatCell, HealthCell } from "./heat/HeatMap";
+export { HeatmapView, HeatGrid, HeatCell, HealthCell, HeatRow, HeatName, HeatListCell } from "./heat/HeatMap";
 export { ItemDrawerHost } from "./drawer/ItemDrawer";
 export { useItem, selectedStyle, fromControl } from "./drawer/useItem";
 export { OverviewBox, OverviewControls, OverviewPanel, OverviewRow, OverviewMore, OverviewStats, LegendItem } from "./overview/OverviewBox";

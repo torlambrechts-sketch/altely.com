@@ -316,3 +316,7 @@ One line per decision made during the build. Newest first.
 
 ## Lab › Planner: All units
 - Tor asked for a switch to see and edit every unit's elements together, marked by colour or boxed by unit. Both: cards are boxed per unit, and the box is coloured by department (8 categorical tokens cannot give 13 units their own colour; teams inherit their department's). Units are ordered as in the org chart.
+
+## Lab › Planner: heat map
+- Tor asked for the heat map from the "Strategy planner" artifact (just the heat map for now): selectable rows and columns, cells showing the next level down (pillar → objectives, objective → initiatives, initiative → tasks), and a department filter. The cascade of columns under the heat map in the mockup is not built.
+- Objective rows are the company objectives; a unit's initiatives appear under the company objective their objective supports, in that unit's column. Task columns use the owner's primary membership.
