@@ -115,7 +115,10 @@ test.describe("Lab › Planner", () => {
       await c.getByRole("textbox", { name: /Name of the new/ }).fill(`Lab ${k}`);
       await c.getByRole("combobox", { name: "Owner" }).selectOption({ label: "Marta O." });
       await c.getByRole("textbox", { name: /Name of the new/ }).press("Enter");
-      await toast(page, `Lab ${k}`).getByRole("button", { name: "Undo" }).click();
+      await expect(cols.locator(`[data-card="Lab ${k}"]`)).toBeVisible();
+      await page.getByRole("button", { name: "Undo" }).last().click();
+      // Wait for the undo to land before adding under the (re-selected) parent.
+      await expect(cols.locator(`[data-card="Lab ${k}"]`)).toHaveCount(0);
     }
     await page.getByRole("tab", { name: "Outline", exact: true }).click();
     await page.getByRole("textbox", { name: /Due date of Grow managed-services/ }).first().fill("2027-04-30");
@@ -177,5 +180,34 @@ test.describe("Lab › Planner", () => {
     await expect(page.locator('[data-unit-box="Finance"]')).toContainText("Lab finance objective");
     await toast(page, "Lab finance objective").getByRole("button", { name: "Undo" }).click();
     await expect(page.getByText("Lab finance objective")).toHaveCount(0);
+  });
+
+  test("adding: Enter saves from any field, Esc cancels, and a new initiative is selected so + Task goes under it", async ({ page }) => {
+    await page.goto("/northwind/lab/planner?edit=1", { waitUntil: "networkidle" });
+    await page.locator('[data-card="Grow managed-services revenue in DACH"]').click();
+    const c = page.getByTestId("lab-composer");
+    // Esc from the name, and from the owner field, closes the form.
+    await page.locator('[data-col="initiative"]').getByRole("button", { name: "+ Initiative" }).click();
+    await expect(c).toContainText("under Grow managed-services revenue in DACH");
+    await c.getByRole("textbox", { name: /Name of the new/ }).press("Escape");
+    await expect(c).toHaveCount(0);
+    // A new initiative, saved with Enter from the Owner field.
+    await page.locator('[data-col="initiative"]').getByRole("button", { name: "+ Initiative" }).click();
+    await c.getByRole("textbox", { name: /Name of the new/ }).fill("Lab partner kick-off");
+    await c.getByRole("combobox", { name: "Owner" }).selectOption({ label: "Paul W." });
+    await c.getByRole("combobox", { name: "Owner" }).press("Enter");
+    await expect(c).toHaveCount(0);
+    const ini = page.locator('[data-col="initiative"] [data-card="Lab partner kick-off"]');
+    await expect(ini).toHaveClass(/bg-navy/);
+    // + Task now adds under the new initiative, saved with the Save button.
+    await page.locator('[data-col="task"]').getByRole("button", { name: "+ Task" }).click();
+    await expect(c).toContainText("under Lab partner kick-off");
+    await c.getByRole("textbox", { name: /Name of the new/ }).fill("Book the venue");
+    await c.getByRole("button", { name: "Save" }).click();
+    await expect(page.locator('[data-col="task"] [data-card="Book the venue"]')).toBeVisible();
+    await page.getByRole("button", { name: "Undo" }).last().click();
+    await expect(page.locator('[data-col="task"] [data-card="Book the venue"]')).toHaveCount(0);
+    await page.getByRole("button", { name: "Undo" }).last().click();
+    await expect(ini).toHaveCount(0);
   });
 });

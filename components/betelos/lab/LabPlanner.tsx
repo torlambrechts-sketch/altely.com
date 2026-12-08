@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { ContentBox } from "../ContentBox";
 import { FilterBar, type FilterValues } from "../FilterBar";
@@ -251,6 +251,18 @@ function Columns({ d, L, nodes, start, krs, tasks, onStart }: { d: P; L: L; node
   const [compose, setCompose] = useState<LabKind | null>(null);
   const [link, setLink] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
+  // A new item is selected once it appears, so the next column (and its +) works under it.
+  const [pending, setPending] = useState<{ k: LabKind; parent: string | null; name: string } | null>(null);
+  useEffect(() => {
+    if (!pending) return;
+    const n = nodes.find((x) => x.kind === pending.k && x.parent === pending.parent && x.name === pending.name);
+    if (!n) return;
+    setPending(null);
+    if (CHAINS[start].indexOf(pending.k) < CHAINS[start].length - 1 && pending.k !== "key_result") setSel((cur) => {
+      const i = CHAINS[start].indexOf(pending.k);
+      return { ...Object.fromEntries(Object.entries(cur).filter(([k]) => CHAINS[start].indexOf(k as LabKind) < i)), [pending.k]: n.key };
+    });
+  }, [nodes, pending, start]);
   const chain = CHAINS[start].filter((k) => (k !== "key_result" || krs) && (k !== "task" || tasks));
   // Each column's parent is the selected item of the column it hangs from: key results and initiatives both hang from the objective.
   const parentKind = (k: LabKind): LabKind | null => { const i = CHAINS[start].indexOf(k); if (i <= 0) return null; const p = CHAINS[start][i - 1]!; return p === "key_result" ? "objective" : p; };
@@ -295,8 +307,9 @@ function Columns({ d, L, nodes, start, krs, tasks, onStart }: { d: P; L: L; node
               <ColCard key={n.key} L={L} n={n} sub={sub(n)} on={c.drill && c.cur?.key === n.key} links={n.kind === "objective" ? linkN(n.id) : 0} renaming={renaming} setRenaming={setRenaming}
                 onPick={c.drill ? () => setSel({ ...Object.fromEntries(chain.slice(0, i).map((k) => [k, picked[k]?.key])), [c.k]: n.key }) : undefined} />
             )} />
-            {compose === c.k && <Composer d={d} L={L} kind={c.k} parent={c.parent} onClose={() => setCompose(null)} />}
+            {compose === c.k && <Composer d={d} L={L} kind={c.k} parent={c.parent} onClose={() => setCompose(null)} onSaved={(name) => setPending({ k: c.k, parent: c.parent?.key ?? null, name })} />}
             {canAdd(c.k, c.parent) && compose !== c.k && <AddButton label={L.t(`plan.type.${c.k}`)} onClick={() => setCompose(c.k)} />}
+            {L.canEdit && i > 0 && !c.parent && <p className="m-0 px-1 text-[13px] text-t2">{L.t("lab.addParentFirst", { what: L.t(`plan.type.${parentKind(c.k) ?? "objective"}`) })}</p>}
           </section>
         ))}
       </div>
@@ -331,25 +344,46 @@ function StartMenu({ L, start, count, onStart }: { L: L; start: LabStart; count:
 }
 
 /** New item in a column: type the name, pick owner, due date and (for a unit objective) what it supports; Enter saves, Esc cancels. */
-function Composer({ d, L, kind, parent, onClose, initialDue }: { d: P; L: L; kind: LabKind; parent: LabNode | null; onClose: () => void; initialDue?: string | null }) {
+function Composer({ d, L, kind, parent, onClose, onSaved, initialDue }: { d: P; L: L; kind: LabKind; parent: LabNode | null; onClose: () => void; onSaved?: (name: string) => void; initialDue?: string | null }) {
   // With All units on, a new objective asks which unit it belongs to (the company by default).
   const pickUnit = kind === "objective" && L.allUnits && parent?.kind !== "unit";
   const [v, setV] = useState({ name: "", ownerId: "", due: initialDue ?? "", supportsId: "", unitId: "" });
+  const [busy, setBusy] = useState(false);
   const unitObjective = kind === "objective" && (parent?.kind === "unit" || (pickUnit && !!v.unitId));
-  const save = async () => { if (!v.name.trim()) return onClose(); await L.add(kind, parent, v.due || null, { name: v.name, ownerId: v.ownerId || null, supportsId: v.supportsId || null, ...(pickUnit ? { unitId: v.unitId || null } : {}) }); onClose(); };
+  const save = async () => {
+    if (busy) return;
+    const name = v.name.trim();
+    if (!name) return onClose();
+    setBusy(true);
+    const r = await L.add(kind, parent, v.due || null, { name, ownerId: v.ownerId || null, supportsId: v.supportsId || null, ...(pickUnit ? { unitId: v.unitId || null } : {}) });
+    setBusy(false);
+    if (!r || r.ok) { onSaved?.(name); onClose(); }
+  };
   const chip = "h-8 rounded-btn border border-bd bg-white px-2 text-[13px] text-t2";
   return (
-    <div data-testid="lab-composer" className="flex flex-col gap-2 rounded-box border-2 border-navy bg-white p-2.5" onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>
+    // Enter saves from any field (name, owner, due, unit), Esc cancels from any field; clicking away with an empty name closes it.
+    <form data-testid="lab-composer" className="flex flex-col gap-2 rounded-box border-2 border-navy bg-white p-2.5"
+      onSubmit={(e) => { e.preventDefault(); void save(); }}
+      onKeyDownCapture={(e) => {
+        if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); onClose(); }
+        if (e.key === "Enter" && (e.target as HTMLElement).tagName !== "BUTTON") { e.preventDefault(); void save(); }
+      }}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node) && !v.name.trim()) onClose(); }}>
+      <span className="text-[12px] font-semibold text-t2">{parent ? L.t("lab.addingUnder", { what: L.t(`plan.type.${kind}`), name: parent.name }) : L.t("lab.addingTop", { what: L.t(`plan.type.${kind}`) })}</span>
       <input autoFocus aria-label={L.t("lab.newName", { what: L.t(`plan.type.${kind}`) })} placeholder={L.t(`sb.new.${kind}`)} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })}
-        onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void save(); } }} className="w-full bg-transparent text-[14.5px] font-medium text-ink outline-none" />
+        className="w-full rounded border border-bd px-2 py-1 text-[14.5px] font-medium text-ink outline-none focus:border-navy" />
       <span className="flex flex-wrap items-center gap-1.5">
         {pickUnit && <select aria-label={L.t("lab.unit")} value={v.unitId} onChange={(e) => setV({ ...v, unitId: e.target.value })} className={chip}><option value="">{d.company.name}</option>{d.units.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</select>}
         <select aria-label={L.t("lab.col.owner")} value={v.ownerId} onChange={(e) => setV({ ...v, ownerId: e.target.value })} className={chip}><option value="">{L.t("lab.col.owner")}</option>{d.people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
-        {kind !== "key_result" && kind !== "pillar" && <input type="date" aria-label={L.t("lab.col.due")} value={v.due} onChange={(e) => setV({ ...v, due: e.target.value })} className={chip} />}
+        {kind !== "key_result" && kind !== "pillar" && <input type="date" aria-label={L.t("lab.col.due")} value={v.due ?? ""} onChange={(e) => setV({ ...v, due: e.target.value })} className={chip} />}
         {unitObjective && <select aria-label={L.t("lab.supports")} value={v.supportsId} onChange={(e) => setV({ ...v, supportsId: e.target.value })} className={cn(chip, "max-w-[160px]")}><option value="">{L.t("lab.supports")}</option>{d.objectives.filter((o) => !o.unitId).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select>}
       </span>
-      <span className="flex items-center justify-end gap-2 text-[12px] text-mut"><Icon name="enter" size={13} />{L.t("lab.saveEsc")}</span>
-    </div>
+      <span className="flex items-center justify-end gap-2">
+        <span className="mr-auto flex items-center gap-1 text-[12px] text-mut"><Icon name="enter" size={13} />{L.t("lab.saveEsc")}</span>
+        <Button type="button" onClick={onClose}>{L.t("common.cancel")}</Button>
+        <Button type="submit" variant="primary" disabled={busy || !v.name.trim()}>{L.t("common.save")}</Button>
+      </span>
+    </form>
   );
 }
 
