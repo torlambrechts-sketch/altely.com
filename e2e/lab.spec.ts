@@ -80,7 +80,7 @@ test.describe("Lab › Planner", () => {
   test("initiatives become week, 90 and 180 day horizons; dragging a task sets its due date", async ({ page }) => {
     await page.goto("/northwind/lab/planner?start=initiative&edit=1", { waitUntil: "networkidle" });
     const h = page.getByTestId("lab-horizons");
-    for (const [k, l] of [["week", "Next week"], ["d90", "Next 90 days"], ["d180", "Next 180 days"], ["later", "Not scheduled"]] as const) await expect(h.locator(`[data-horizon="${k}"]`)).toContainText(l);
+    for (const [k, l] of [["overdue", "Overdue"], ["week", "Next week"], ["d90", "Next 90 days"], ["d180", "Next 180 days"], ["nodate", "Not scheduled"], ["done", "Done"]] as const) await expect(h.locator(`[data-horizon="${k}"]`)).toContainText(l);
     await expect(page.getByTestId("lab-who")).toBeVisible();
     await shot(page, "horizons");
     const card = h.locator('[data-horizon="week"] [data-key]').first();
@@ -243,5 +243,33 @@ test.describe("Lab › Planner", () => {
     await expect(row("People who stay").getByRole("cell").last()).toContainText("New objective");
     await page.getByRole("button", { name: "Undo" }).last().click();
     await expect(row("People who stay").getByRole("cell").last()).not.toContainText("New objective");
+  });
+
+  test("task planner: choose what the columns show; every task of the initiative has a column", async ({ page }) => {
+    await page.goto("/northwind/lab/planner?start=initiative&edit=1", { waitUntil: "networkidle" });
+    const h = page.getByTestId("lab-horizons");
+    // Germany 90-day plan has 12 tasks, all of them in some column (done ones included).
+    const total = () => h.locator("[data-horizon] [data-key]").count();
+    await expect.poll(total).toBe(12);
+    for (const [sc, cols] of [["weeks", ["thisWeek", "nextWeek", "weekAfter", "nodate", "done"]], ["days30", ["d30", "d60", "d90b", "nodate", "done"]], ["quarters", ["thisQuarter", "nextQuarter", "nodate", "done"]], ["status", ["to_do", "in_progress", "in_review", "blocked", "done"]]] as const) {
+      await page.getByRole("button", { name: "Columns:" }).click();
+      await page.locator(`[data-scale="${sc}"]`).click();
+      await expect(h).toHaveAttribute("data-scale", sc);
+      for (const c of cols) await expect(h.locator(`[data-horizon="${c}"]`)).toBeVisible();
+      await expect.poll(total).toBe(12);
+    }
+    await expect(page).toHaveURL(/scale=status/);
+    await shot(page, "horizons-status");
+    // Status: drag a to-do task to Done, then Undo.
+    const card = h.locator('[data-horizon="to_do"] [data-key]').first();
+    const key = await card.getAttribute("data-key");
+    const a = (await card.boundingBox())!, to = (await h.locator('[data-horizon="done"]').boundingBox())!;
+    await page.mouse.move(a.x + a.width - 6, a.y + a.height - 6);
+    await page.mouse.down();
+    await page.mouse.move(to.x + 40, to.y + 80, { steps: 10 });
+    await page.mouse.up();
+    await expect(h.locator(`[data-horizon="done"] [data-key="${key}"]`)).toBeVisible();
+    await page.getByRole("button", { name: "Undo" }).last().click();
+    await expect(h.locator(`[data-horizon="to_do"] [data-key="${key}"]`)).toBeVisible();
   });
 });

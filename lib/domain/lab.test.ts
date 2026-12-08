@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { addable, buildTree, horizonDue, horizonOf, search, type LabInput } from "./lab";
+import { addable, buildTree, buckets, horizonDue, horizonOf, search, type LabInput } from "./lab";
 
 const d: LabInput = {
   rootId: "u1",
@@ -52,5 +52,28 @@ describe("Lab planner tree", () => {
     expect(horizonOf("2027-05-01", "2026-12-08")).toBe("d180");
     expect(horizonOf(null, "2026-12-08")).toBe("later");
     expect(horizonDue("d90", "2026-12-08")).toBe("2027-01-22");
+  });
+});
+
+describe("task planner columns", () => {
+  const today = "2026-12-08"; // a Tuesday
+  const tasks = [
+    { due: "2026-12-03", raw: "to_do" }, { due: "2026-12-09", raw: "in_progress" }, { due: "2026-12-16", raw: "to_do" },
+    { due: "2027-02-10", raw: "to_do" }, { due: "2027-09-01", raw: "to_do" }, { due: null, raw: "to_do" }, { due: "2026-12-01", raw: "done" },
+  ];
+  const where = (scale: Parameters<typeof buckets>[0]) => tasks.map((t) => buckets(scale, today).filter((b) => b.has(t)).map((b) => b.key).join("+"));
+  it("every task lands in exactly one column, on every scale", () => {
+    for (const sc of ["horizons", "weeks", "days30", "quarters", "status"] as const) for (const w of where(sc)) expect(w.split("+")).toHaveLength(1);
+  });
+  it("weeks run Monday to Sunday; quarters follow the calendar", () => {
+    expect(where("weeks")).toEqual(["overdue", "thisWeek", "nextWeek", "later", "later", "nodate", "done"]);
+    expect(buckets("weeks", today).find((b) => b.key === "thisWeek")!.to).toBe("2026-12-13");
+    expect(where("quarters")).toEqual(["overdue", "thisQuarter", "thisQuarter", "nextQuarter", "later", "nodate", "done"]);
+    expect(where("horizons")).toEqual(["overdue", "week", "d90", "d90", "later", "nodate", "done"]);
+    expect(where("status")).toEqual(["to_do", "in_progress", "to_do", "to_do", "to_do", "to_do", "done"]);
+  });
+  it("dropping into a range sets the due date to its last day", () => {
+    expect(buckets("quarters", today).find((b) => b.key === "nextQuarter")!.drop).toEqual({ due: "2027-03-31", status: "to_do" });
+    expect(buckets("horizons", today).find((b) => b.key === "overdue")!.drop).toBeNull();
   });
 });

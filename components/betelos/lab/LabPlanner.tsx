@@ -22,9 +22,10 @@ import { addDeptObjective } from "@/lib/db/deptActions";
 import { layoutTree } from "@/lib/domain/mapLayout";
 import { calculatedInitiativeStatus } from "@/lib/domain/progress";
 import { INITIATIVE_STATUSES, STATUSES, TASK_STATUSES } from "@/lib/domain/enums";
-import { HORIZONS, LAB_STARTS, LAB_VIEWS, addable, buildTree, childrenOf, horizonDue, horizonOf, type Horizon, type LabKind, type LabNode, type LabStart, type LabView } from "@/lib/domain/lab";
+import { LAB_STARTS, LAB_VIEWS, addable, buildTree, childrenOf, type LabKind, type LabNode, type LabStart, type LabView } from "@/lib/domain/lab";
 import type { PlannerData } from "@/lib/db/planner";
 import { HeatGrid, HeatRow, HeatName, HeatListCell } from "../heat/HeatMap";
+import { addDays, buckets, PLAN_SCALES, type Bucket, type PlanScale } from "@/lib/domain/lab";
 import { HEAT_COLS, HEAT_ITEM, HEAT_ROWS, cellStatus, heatGrid, type HeatColKind, type HeatRowKind } from "@/lib/domain/labHeat";
 import { LinkModal } from "../planner/PlannerView";
 import * as Popover from "@radix-ui/react-popover";
@@ -89,14 +90,14 @@ export function LabPlanner({ d }: { d: P }) {
   const [state, setState] = useState(() => ({
     view: pick<LabView>("view", LAB_VIEWS, "columns"), start: pick<LabStart>("start", LAB_STARTS, "pillar"),
     unit: params.get("unit") ?? "", compare: params.get("compare") ?? "", level: params.get("level") ?? "initiative", krs: "1", tasks: "1", edit: params.get("edit") === "1" ? "1" : "", all: params.get("all") === "1" ? "1" : "",
-    hrows: pick<HeatRowKind>("hrows", HEAT_ROWS, "pillar"), hcols: pick<HeatColKind>("hcols", HEAT_COLS, "department"), dept: params.get("dept") ?? "",
+    scale: pick<PlanScale>("scale", PLAN_SCALES, "horizons"), hrows: pick<HeatRowKind>("hrows", HEAT_ROWS, "pillar"), hcols: pick<HeatColKind>("hcols", HEAT_COLS, "department"), dept: params.get("dept") ?? "",
   }));
   const [q, setQ] = useState("");
   const set = (patch: Partial<typeof state>) => {
     const next = { ...state, ...patch };
     setState(next);
     const u = new URLSearchParams(params.toString());
-    for (const k of ["view", "start", "unit", "compare", "level", "edit", "all", "hrows", "hcols", "dept"] as const) { if (next[k]) u.set(k, next[k]); else u.delete(k); }
+    for (const k of ["view", "start", "unit", "compare", "level", "edit", "all", "hrows", "hcols", "dept", "scale"] as const) { if (next[k]) u.set(k, next[k]); else u.delete(k); }
     window.history.replaceState(null, "", `${path}?${u}`);
   };
   const allUnits = state.all === "1" && state.start !== "unit";
@@ -151,7 +152,7 @@ export function LabPlanner({ d }: { d: P }) {
         {allUnits && !heat && <UnitLegend L={L} />}
         {heat ? <HeatPlanner d={d} L={L} rows={state.hrows} cols={state.hcols} dept={state.dept} q={q} />
           : nodes.length === 0 ? <p className="py-8 text-center text-mut">{t("lab.empty")}</p>
-          : state.view === "columns" ? (state.start === "initiative" ? <Horizons d={d} L={L} nodes={nodes} onStart={(st) => set({ start: st })} /> : <Columns d={d} L={L} nodes={nodes} start={state.start} krs={state.krs === "1"} tasks={state.tasks === "1"} onStart={(st) => set({ start: st })} />)
+          : state.view === "columns" ? (state.start === "initiative" ? <Horizons d={d} L={L} nodes={nodes} onStart={(st) => set({ start: st })} scale={state.scale} onScale={(sc) => set({ scale: sc })} /> : <Columns d={d} L={L} nodes={nodes} start={state.start} krs={state.krs === "1"} tasks={state.tasks === "1"} onStart={(st) => set({ start: st })} />)
           : state.view === "outline" ? <><Outline L={L} nodes={nodes} />{L.canEdit && <div className="flex gap-2 pt-2">{addable(state.start, null).map((k) => <AddButton key={k} label={t(`plan.type.${k}`)} onClick={() => L.add(k, null)} />)}</div>}</>
           : state.view === "list" ? <List d={d} L={L} nodes={nodes} level={state.level} />
           : state.view === "kanban" ? <Kanban L={L} nodes={nodes} level={state.level} />
@@ -429,59 +430,99 @@ function LinksStrip({ d, L, obj, onLink }: { d: P; L: L; obj: LabNode; onLink: (
 }
 
 /** Start with an initiative: its tasks by horizon — next week, next 90 days, next 180 days, not scheduled (PV2). Drag to re-plan. */
-function Horizons({ d, L, nodes, onStart }: { d: P; L: L; nodes: LabNode[]; onStart: (s: LabStart) => void }) {
+function Horizons({ d, L, nodes, onStart, scale, onScale }: { d: P; L: L; nodes: LabNode[]; onStart: (s: LabStart) => void; scale: PlanScale; onScale: (s: PlanScale) => void }) {
   const inis = nodes.filter((n) => n.kind === "initiative");
   const [sel, setSel] = useState<string | null>(null);
   const [drag, setDrag] = useState<LabNode | null>(null);
-  const [over, setOver] = useState<Horizon | null>(null);
+  const [over, setOver] = useState<string | null>(null);
   const [renaming, setRenaming] = useState<string | null>(null);
-  const [compose, setCompose] = useState<Horizon | null>(null);
+  const [compose, setCompose] = useState<string | null>(null);
   const ini = inis.find((n) => n.key === sel) ?? inis[0];
   const tasks = ini ? childrenOf(nodes, ini.key) : [];
   const today = d.today;
   const taskN = (id: string) => d.tasks.filter((x) => x.initiativeId === id).length;
+  // Every task of the initiative has a column: overdue and later only show when they hold something.
+  const cols = buckets(scale, today).filter((b) => !b.optional || tasks.some(b.has));
+  const sub = (b: Bucket) => b.from && b.to ? `${fmtDay(b.from)} – ${fmtDay(b.to)}` : b.from ? L.t("lab.bs.after", { d: fmtDay(addDays(b.from, -1)) }) : L.t(`lab.bs.${b.key}`, { d: fmtDay(today) });
+  const icon = (b: Bucket) => (b.key === "overdue" ? "flag" : b.key === "done" ? "check" : b.key === "nodate" || scale === "status" ? "circle" : "clock");
+  const drop = (b: Bucket) => {
+    setOver(null);
+    const t = drag; setDrag(null);
+    if (!t || !b.drop || !L.may(t) || b.has(t)) return;
+    const patch: Record<string, unknown> = {};
+    if (b.drop.due !== undefined) patch.due = b.drop.due;
+    // A done task moved back onto a date opens again; a task moved to Done keeps its date.
+    if (b.drop.status && (b.drop.status === "done" || t.raw === "done" || scale === "status")) patch.status = b.drop.status;
+    L.ops.set("task", t.id, patch);
+  };
   return (
     <div className="flex flex-col gap-3 pt-1">
-      {L.canEdit && <KeyHints L={L} keys={["click", "dbl", "drag", "enter"]} />}
-      <div className="flex overflow-x-auto rounded-box border border-bd" data-testid="lab-horizons">
-        <section aria-label={L.t("lab.cols.initiative")} data-col="initiative" className="flex min-w-[240px] flex-[1.15] flex-col gap-2 border-r border-bd bg-[var(--bg)] p-3">
+      <div className="flex flex-wrap items-center gap-3">
+        {L.canEdit && <KeyHints L={L} keys={["click", "dbl", "drag", "enter"]} />}
+        <span className="ml-auto"><ScaleMenu L={L} scale={scale} onScale={onScale} /></span>
+      </div>
+      <div className="flex overflow-x-auto rounded-box border border-bd" data-testid="lab-horizons" data-scale={scale}>
+        <section aria-label={L.t("lab.cols.initiative")} data-col="initiative" className="flex min-w-[200px] flex-[1.15] flex-col gap-2 border-r border-bd bg-[var(--bg)] p-2.5">
           <header className="mb-1 flex items-center gap-2"><StartMenu L={L} start="initiative" count={inis.length} onStart={onStart} /></header>
           <UnitGroups L={L} items={inis} render={(n) => (
             <ColCard key={n.key} L={L} n={n} on={ini?.key === n.key} renaming={renaming} setRenaming={setRenaming} onPick={() => setSel(n.key)}
               sub={`${n.progress ?? 0}% · ${fmtDay(n.start)}${n.start ? " – " : ""}${fmtDay(n.due)} · ${L.t("sb.tasksN", { n: taskN(n.id) })}`} />
           )} />
         </section>
-        {HORIZONS.map((h: Horizon) => {
-          const list = tasks.filter((x) => horizonOf(x.due, today) === h && x.raw !== "done");
+        {cols.map((b) => {
+          const list = tasks.filter(b.has);
+          const canAdd = !!ini && L.canEdit && (scale === "status" ? b.key === "to_do" : !!b.drop && b.key !== "done");
           return (
-            <section key={h} data-horizon={h} aria-label={L.t(`lab.h.${h}`)} className={cn("flex min-w-[200px] flex-1 flex-col gap-2 border-r border-bd bg-white p-3 last:border-r-0", over === h && "bg-[var(--sel)]")}
-              onDragOver={(e) => { e.preventDefault(); setOver(h); }} onDragLeave={() => setOver(null)}
-              onDrop={() => { setOver(null); if (drag && L.may(drag) && horizonOf(drag.due, today) !== h) L.dates(drag, null, horizonDue(h, today)); setDrag(null); }}>
-              <ColHead icon={h === "later" ? "circle" : "clock"} title={L.t(`lab.h.${h}`)} count={list.length} sub={L.t(`lab.hsub.${h}`)}
-                onAdd={ini && L.canEdit ? () => setCompose(h) : undefined} addLabel={L.t("lab.addIn", { what: L.t("plan.type.task") })} />
+            <section key={b.key} data-horizon={b.key} aria-label={L.t(`lab.b.${b.key}`)} className={cn("flex min-w-[138px] flex-1 flex-col gap-2 border-r border-bd bg-white p-2 last:border-r-0", over === b.key && b.drop && "bg-[var(--sel)]", b.key === "done" && "bg-[var(--bg)]")}
+              onDragOver={(e) => { if (b.drop) { e.preventDefault(); setOver(b.key); } }} onDragLeave={() => setOver(null)} onDrop={() => drop(b)}>
+              <ColHead icon={icon(b)} title={L.t(`lab.b.${b.key}`)} count={list.length} sub={scale === "status" ? undefined : sub(b)}
+                onAdd={canAdd ? () => setCompose(b.key) : undefined} addLabel={L.t("lab.addIn", { what: L.t("plan.type.task") })} />
               {list.map((x) => (
-                <ColCard key={x.key} L={L} n={x} renaming={renaming} setRenaming={setRenaming} late={!!x.due && x.due < today}
-                  sub={x.due ? L.t("lab.dueOn", { d: fmtDay(x.due) }) : L.t("lab.noDate")}
+                <ColCard key={x.key} L={L} n={x} renaming={renaming} setRenaming={setRenaming} late={x.raw !== "done" && !!x.due && x.due < today}
+                  sub={x.raw === "done" ? L.t("taskStatus.done") : x.due ? L.t("lab.dueOn", { d: fmtDay(x.due) }) : L.t("lab.noDate")}
                   draggable={L.may(x)} onDragStart={(e) => { e.dataTransfer.setData("text/plain", x.key); setDrag(x); }} />
               ))}
-              {compose === h && ini && <Composer d={d} L={L} kind="task" parent={ini} initialDue={horizonDue(h, today)} onClose={() => setCompose(null)} />}
-              {ini && L.canEdit && compose !== h && <AddButton label={L.t("plan.type.task")} onClick={() => setCompose(h)} />}
+              {compose === b.key && ini && <Composer d={d} L={L} kind="task" parent={ini} initialDue={b.drop?.due ?? null} onClose={() => setCompose(null)} />}
+              {canAdd && compose !== b.key && <AddButton label={L.t("plan.type.task")} onClick={() => setCompose(b.key)} />}
             </section>
           );
         })}
       </div>
-      <Who d={d} L={L} tasks={tasks.filter((x) => x.raw !== "done")} />
+      <Who d={d} L={L} tasks={tasks.filter((x) => x.raw !== "done")} cols={cols.filter((b) => b.key !== "done" && b.key !== "nodate" && b.key !== "later")} />
     </div>
   );
 }
 
-/** PV2: who is doing the initiative's open tasks, per horizon (three or more in one horizon is marked). */
-function Who({ d, L, tasks }: { d: P; L: L; tasks: LabNode[] }) {
-  const hz = HORIZONS.filter((h) => h !== "later");
+/** What the task planner's columns show: Week · 90 · 180 days, Weeks, 30 days, Quarters or Status — like the Start-with menu. */
+function ScaleMenu({ L, scale, onScale }: { L: L; scale: PlanScale; onScale: (s: PlanScale) => void }) {
+  return (
+    <Popover.Root>
+      <Popover.Trigger className="flex items-center gap-2 rounded-btn border border-ibd bg-white px-3 py-1.5 text-[14.5px] font-bold text-ink hover:border-navy" aria-label={L.t("lab.scale")}>
+        <span className="text-navy"><Icon name="clock" size={16} /></span><span className="font-normal text-t2">{L.t("lab.scale")}</span>{L.t(`lab.scale.${scale}`)}<Icon name="chevron-down" size={15} />
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content align="end" sideOffset={6} className="z-50 w-[440px] rounded-box border border-bd bg-white p-2 shadow-box">
+          <p className="kicker m-0 px-2 pb-1 pt-1.5">{L.t("lab.scaleMenu")}</p>
+          {PLAN_SCALES.map((sc) => (
+            <Popover.Close key={sc} asChild>
+              <button type="button" onClick={() => onScale(sc)} data-scale={sc} className={cn("flex w-full items-start gap-2 rounded-btn px-2.5 py-2 text-left hover:bg-soft", sc === scale && "bg-[var(--sel)]")}>
+                <span className="flex-1"><b className="block text-[15px] text-ink">{L.t(`lab.scale.${sc}`)}</b><span className="text-[13px] text-t2">{L.t(`lab.scaleCols.${sc}`)}</span></span>
+                {sc === scale && <span className="text-navy"><Icon name="check" size={16} /></span>}
+              </button>
+            </Popover.Close>
+          ))}
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+/** PV2: who is doing the initiative's open tasks, per column (three or more in one column is marked). */
+function Who({ d, L, tasks, cols: buckets_ }: { d: P; L: L; tasks: LabNode[]; cols: Bucket[] }) {
   const people = d.people.filter((p) => tasks.some((x) => x.ownerId === p.id));
   const cols: Column<(typeof people)[number]>[] = [
     { key: "who", header: L.t("lab.col.owner"), cell: (p) => <span className="flex items-center gap-2"><Person d={L.kit} id={p.id} size={20} />{p.name}</span> },
-    ...hz.map((h) => ({ key: h, header: L.t(`lab.h.${h}`), width: "150px", align: "right" as const, cell: (p: (typeof people)[number]) => { const n = tasks.filter((x) => x.ownerId === p.id && horizonOf(x.due, d.today) === h).length; return <span className={cn("tabular-nums", n >= 3 && "font-bold text-[var(--st-off-tx)]")}>{n}</span>; } })),
+    ...buckets_.map((b) => ({ key: b.key, header: L.t(`lab.b.${b.key}`), width: "130px", align: "right" as const, cell: (p: (typeof people)[number]) => { const n = tasks.filter((x) => x.ownerId === p.id && b.has(x)).length; return <span className={cn("tabular-nums", n >= 3 && "font-bold text-[var(--st-off-tx)]")}>{n}</span>; } })),
   ];
   return people.length ? (
     <section aria-label={L.t("lab.who")} data-testid="lab-who" className="mt-3 rounded-box border border-bd p-3">
