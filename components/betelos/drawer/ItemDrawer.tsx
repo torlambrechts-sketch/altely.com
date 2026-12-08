@@ -11,6 +11,9 @@ import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
 import { cn } from "../cn";
 import { useItem, lastOpen } from "./useItem";
+import { StatusPill } from "../StatusPill";
+import { PlanActualBars, Sparkline } from "../charts/SpendCharts";
+import { eur } from "@/lib/domain/brief";
 import { loadItem } from "@/lib/db/itemActions";
 import { saveTask } from "@/lib/db/peopleActions";
 import { TASK_STATUSES, type Status, type TaskStatus } from "@/lib/domain/enums";
@@ -83,7 +86,12 @@ export function ItemDrawerHost() {
   const opener = useRef<HTMLElement | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
-  const fetchVm = useCallback(async (key: string) => setVm(await loadItem(slug, key)), [slug]);
+  const fetchVm = useCallback(async (key: string) => {
+    const x = await loadItem(slug, key);
+    setVm(x);
+    // From the Executive brief an initiative opens on what its money buys.
+    if (x?.brief && window.location.pathname.endsWith("/lab/brief")) setTab((cur) => (cur === "overview" ? "outcomes" : cur));
+  }, [slug]);
   useEffect(() => {
     if (!selected) { setVm(null); return; }
     if (!opener.current) opener.current = document.activeElement as HTMLElement | null;
@@ -112,7 +120,7 @@ export function ItemDrawerHost() {
   }, [selected, shut]);
 
   if (!selected || !vm || vm.key !== selected) return null;
-  const tabs = [{ value: "overview", label: t("drawer.overview") }, ...vm.levels.map((l) => ({ value: l.level, label: t(`drawer.level.${l.level}`), n: l.rows.length }))];
+  const tabs = [...(vm.brief ? [{ value: "outcomes", label: t("brief.tab.outcomes") }, { value: "money", label: t("brief.tab.money") }] : []), { value: "overview", label: t("drawer.overview") }, ...vm.levels.map((l) => ({ value: l.level, label: t(`drawer.level.${l.level}`), n: l.rows.length }))];
   const level = vm.levels.find((l) => l.level === tab);
   const person = (id?: string) => (id ? vm.people[id] : undefined);
 
@@ -188,7 +196,9 @@ export function ItemDrawerHost() {
           {tab === "overview" ? (
             wide ? <div className="grid grid-cols-2 gap-4"><div className="flex flex-col gap-4">{details}{children}</div><div className="flex flex-col gap-4">{pace}{activity}</div></div>
               : <div className="flex flex-col gap-4">{details}{children}{pace}{activity}</div>
-          ) : level && <Card title={`${t(`drawer.level.${level.level}`)} · ${level.rows.length}`}><Rows rows={level.rows} onOpen={open} /></Card>}
+          ) : tab === "outcomes" && vm.brief ? <BriefOutcomes b={vm.brief} onOpen={open} />
+            : tab === "money" && vm.brief ? <BriefMoney m={vm.brief.money} />
+            : level && <Card title={`${t(`drawer.level.${level.level}`)} · ${level.rows.length}`}><Rows rows={level.rows} onOpen={open} /></Card>}
         </div>
       </aside>
       {editing && vm.edit && <PlanItemModal target={{ table: vm.edit.table, id: vm.edit.id, values: vm.edit.values }} onClose={() => setEditing(false)} people={vm.options.people} pillars={vm.options.pillars} />}
@@ -201,4 +211,76 @@ export function ItemDrawerHost() {
 function TaskEdit({ onClose }: { onClose: () => void }) {
   useEffect(() => { document.querySelector<HTMLSelectElement>('[data-drawer] select')?.focus(); onClose(); }, [onClose]);
   return null;
+}
+
+type Brief = NonNullable<ItemDetailVM["brief"]>;
+const day = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+const fmtN = (v: number, u: string) => (/^[€$£]/.test(u) ? `${u[0]}${v}${u.slice(1)}` : u === "%" ? `${v}%` : u ? `${v} ${u}` : `${v}`);
+
+/** Executive brief: what the initiative's money buys — key results it moves (trend, share of the movement), next milestones, what it needs and feeds. */
+function BriefOutcomes({ b, onOpen }: { b: Brief; onOpen: (k: string) => void }) {
+  const t = useT();
+  return (
+    <div className="flex flex-col gap-4" data-testid="drawer-outcomes">
+      <Card title={t("brief.krsMoves")}>
+        {b.krs.length ? <ul className="m-0 flex list-none flex-col gap-3 p-0">
+          {b.krs.map((k) => (
+            <li key={k.key} className="rounded-box border border-bd p-3">
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={() => onOpen(k.key)} className="min-w-0 flex-1 truncate text-left text-[15px] font-semibold text-ink hover:underline">{k.name}</button>
+                <StatusPill status={k.status} dot label={t(`status.${k.status}`)} />
+              </div>
+              <div className="mt-1.5 flex items-center gap-3">
+                <b className="text-[22px] leading-none">{fmtN(k.current, k.unitLabel)}</b>
+                <span className="flex-1 text-[13px] text-t2">{t("brief.krOf", { target: fmtN(k.target, k.unitLabel), base: fmtN(k.baseline, k.unitLabel) })}</span>
+                <Sparkline values={k.trend} color={`var(--st-${tk(k.status)}-dot)`} label={t("brief.trend", { name: k.name })} />
+              </div>
+              <p className="m-0 mt-2 text-[13.5px] text-t2">{t(`brief.share.${k.share}`)}</p>
+            </li>
+          ))}
+        </ul> : <p className="m-0 text-[14px] text-mut">{t("drawer.none")}</p>}
+      </Card>
+      <Card title={t("brief.milestones")}>
+        {b.milestones.length ? <ul className="m-0 flex list-none flex-col p-0">
+          {b.milestones.map((m) => (
+            <li key={m.date + m.name} className="grid grid-cols-[14px_64px_1fr_auto] items-center gap-2 border-t border-bd-2 py-2 text-[14px] first:border-0">
+              <i aria-hidden className="h-2.5 w-2.5 rotate-45" style={{ background: `var(--st-${tk(m.status)}-dot)` }} /><span className="text-t2">{day(m.date)}</span><span className="min-w-0 truncate">{m.name}</span><StatusPill status={m.status} dot label={t(`status.${m.status}`)} />
+            </li>
+          ))}
+        </ul> : <p className="m-0 text-[14px] text-mut">{t("brief.noMilestones")}</p>}
+      </Card>
+      <Card title={t("brief.deps")}>
+        {b.deps.length ? <ul className="m-0 flex list-none flex-col gap-2 p-0">
+          {b.deps.map((d) => (
+            <li key={d.dir + d.key} className="flex gap-2 text-[14px]">
+              <Icon name={d.dir === "needs" ? "arrow-down" : "arrow-up"} size={15} className="mt-0.5 shrink-0 text-t2" />
+              <span>{t(`brief.dep.${d.dir}`)} <button type="button" onClick={() => onOpen(d.key)} className="font-semibold text-navy hover:underline">{d.name}</button>{d.note ? ` — ${d.note}` : ""}</span>
+            </li>
+          ))}
+        </ul> : <p className="m-0 text-[14px] text-mut">{t("brief.noDeps")}</p>}
+      </Card>
+    </div>
+  );
+}
+
+/** Executive brief: the initiative's money — actual against plan to date, the year's plan, and plan vs actual per month. */
+function BriefMoney({ m }: { m: Brief["money"] }) {
+  const t = useT();
+  const tone = m.health === "on_plan" ? "on_track" : m.health === "watch" ? "at_risk" : "off_track";
+  return (
+    <div className="flex flex-col gap-4" data-testid="drawer-money">
+      <Card title={t("brief.moneyTitle")}>
+        <div className="grid grid-cols-3 gap-3">
+          {[[t("brief.actual"), eur(m.actual)], [t("brief.planToDate"), eur(m.planToDate)], [t("brief.planYear"), eur(m.planYear)]].map(([l, v]) => (
+            <div key={l} className="flex flex-col"><span className="text-[12.5px] text-t2">{l}</span><b className="text-[20px]">{v}</b></div>
+          ))}
+        </div>
+        <div className="mt-3 flex items-center gap-2"><StatusPill status={tone} dot label={t(`brief.health.${m.health}`)} /><span className="text-[14px] text-t2">{t("brief.vsPlan", { v: `${m.variance > 0 ? "+" : ""}${m.variance}` })}</span></div>
+      </Card>
+      <Card title={t("brief.byMonth")}>
+        <PlanActualBars height={120} label={t("brief.byMonth")} rows={m.months.map((x) => ({ key: x.month, label: new Date(`${x.month}-15`).toLocaleDateString("en-GB", { month: "narrow" }), plan: x.plan, actual: x.actual,
+          title: t(x.actual == null ? "brief.tipPlan" : "brief.tip", { m: new Date(`${x.month}-15`).toLocaleDateString("en-GB", { month: "short" }), p: eur(x.plan), a: eur(x.actual ?? 0) }) }))} />
+      </Card>
+    </div>
+  );
 }

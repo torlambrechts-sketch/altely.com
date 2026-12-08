@@ -331,3 +331,11 @@ One line per decision made during the build. Newest first.
 ## Lab › Planner: Needs you now
 - Tor asked for the navy box layout from Strategy › Plan on Lab, with the "Needs you now" mockup. It is the PageHeader overview (double size allowed). Check-ins only list key results at risk or off track (the demo has few key-result check-ins, so every key result would otherwise show as "never"). A decision's date is set to a week out by "Agree a date" (the link's review date).
 - Follow-up (Tor, "Plan at a glance" mockup): six level tiles with a + create form replace the six numbers. Overdue, check-in and decision counts now show in the tiles' attention lines and in Needs you now. Milestones are key-result targets at their objective's due date, and + on Milestones creates a key result. There is no milestones table (no migration).
+- Lab › Executive brief (Tor's mockup). Agreed choices:
+  - Money comes from a new `initiative_spend` table, seeded with Northwind figures for 2026 with actuals through November.
+  - The portfolio agent is rule-based. Its questions open a modal with an answer worked out from the data.
+  - The right-hand panel is the shared item drawer, with new Outcomes and Money tabs. They open first from the brief.
+  - The four answers are the navy overview box.
+  - The mockup's Brief / Portfolios / Decisions switch is the board's view switch.
+  - The help icon replaces the description under the title.
+  - "Portfolios" are the pillars.
