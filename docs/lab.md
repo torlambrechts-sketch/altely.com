@@ -24,6 +24,12 @@ All of it switches on the client and is kept in the URL: `?view= &start= &unit= 
 
 **Compare** (Filter › Compare with) shows a box above the view. It puts two strategies side by side: the selected unit (or the company) and another unit. Between them are the company objectives both support, and the links between their objectives (`dependencies`).
 
+## All units
+- **All units** switch on the filter line (`?all=1`; not with "Start with: departments", which already lists them). The company's and every unit's objectives — with their key results, initiatives and tasks — show in the same columns, in org-chart order (each department followed by its teams and countries).
+- In Columns and the task planner, cards are boxed by unit; the box is headed by the unit's name and drawn in its department's colour (categorical tokens; the company is navy; teams and countries take their department's colour). A key above the view lists the colours. Outline and Kanban tag objectives with their unit; Map shows the unit in the card's kicker; List already has a Unit column.
+- While All units is on, the Unit picker steps aside, and + Objective asks which unit the new objective belongs to (the company by default).
+- Start with sits in the Filter menu outside Columns, so the filter line stays one row.
+
 ## PV1 look and the Edit switch
 - **Purpose tiles** above the view (I want to plan · align · execute · review), shared component `PurposeTiles`: plan opens Columns, align opens Compare with another department, execute starts with initiatives (task planner), review opens List with key results.
 - **Columns** follow PV1: one column per level (pillars or departments → objectives → key results → initiatives → tasks), headers with an icon, count and +; the first column's header is the **Start with** menu, each choice showing the chain it leads to; the selected card is navy with a chevron; objectives show ↑ what they support and their link count.

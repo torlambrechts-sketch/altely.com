@@ -32,7 +32,7 @@ type P = PlannerData;
 const KIT_KIND = (k: LabKind): Kind => (k === "unit" ? "pillar" : k);
 
 /** Shared helpers for every Lab view: people, editing rights, writes, opening an item. */
-function useLab(d: P, unit = "", editing = false) {
+function useLab(d: P, unit = "", editing = false, allUnits = false) {
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
@@ -42,20 +42,25 @@ function useLab(d: P, unit = "", editing = false) {
   const allowed = d.isAdmin || d.leadOf.length > 0;
   const canEdit = allowed && editing;
   const kit = { people: d.people, canEdit } as never;
+  // Colour by department (tokens --cat-0..7, in org order): a team or country takes its department's colour; the company is navy.
+  const depts = d.units.filter((x) => x.parentId === d.company.rootId);
+  const deptOf = (u: string | null): string | null => { let x = d.units.find((y) => y.id === u); for (let i = 0; x && x.parentId !== d.company.rootId && i < 6; i++) x = d.units.find((y) => y.id === x!.parentId); return x?.id ?? null; };
+  const unitColor = (u: string | null) => { const dep = deptOf(u); return dep ? `var(--cat-${Math.max(0, depts.findIndex((x) => x.id === dep)) % 8})` : "var(--navy)"; };
+  const unitName = (u: string | null) => d.units.find((x) => x.id === u)?.name ?? d.company.name;
   const may = (n: LabNode) => canEdit && n.kind !== "unit" && (d.isAdmin || n.ownerId === d.me || (!!n.unitId && d.leadOf.includes(n.unitId)));
   const rename = (n: LabNode, name: string) => n.kind !== "unit" && ops.set(KIT_KIND(n.kind), n.id, { name });
   const owner = (n: LabNode, ownerId: string | null) => n.kind !== "unit" && ops.set(KIT_KIND(n.kind), n.id, { ownerId });
   const dates = (n: LabNode, start: string | null, due: string | null) =>
     n.kind === "initiative" ? ops.set("initiative", n.id, { start, due }) : n.kind === "task" || n.kind === "objective" ? ops.set(n.kind, n.id, { due }) : undefined;
   /** Add a child (or a top-level item) with a default name; tasks can get a due date (the planner horizons). */
-  const add = (kind: LabKind, parent: LabNode | null, due?: string | null, extra: { name?: string; ownerId?: string | null; supportsId?: string | null } = {}) => {
+  const add = (kind: LabKind, parent: LabNode | null, due?: string | null, extra: { name?: string; ownerId?: string | null; supportsId?: string | null; unitId?: string | null } = {}) => {
     const name = extra.name?.trim() || t(`sb.new.${kind}`);
     const ownerId = extra.ownerId ?? null;
     if (kind === "pillar") return ops.add("pillar", { name });
     if (kind === "objective") {
       // A new objective lands where the view is looking: under the unit picked in "Unit" (or the unit column), in the pillar it was added under.
       // It always gets a pillar, so it is not filed as "run the business" (which the planner leaves out).
-      const unitId = parent?.kind === "unit" ? parent.id : unit || null;
+      const unitId = parent?.kind === "unit" ? parent.id : extra.unitId !== undefined ? extra.unitId : unit || null;
       const pillarId = parent?.kind === "pillar" ? parent.id : d.pillars[0]?.id ?? null;
       if (unitId) return run(() => addDeptObjective(slug, unitId, { name, pillarId, supportsId: extra.supportsId ?? null, ownerId }));
       return ops.add("objective", { name, pillarId, ownerId, due: due ?? null });
@@ -64,7 +69,7 @@ function useLab(d: P, unit = "", editing = false) {
     if (kind === "initiative" && parent) return ops.add("initiative", { name, ownerId, objectiveId: parent.id, status: "not_started", progress: 0, due: due ?? null });
     if (kind === "task" && parent) return ops.add("task", { name, ownerId, initiativeId: parent.id, due: due ?? null });
   };
-  return { t, ops, open, isSelected, allowed, canEdit, kit, may, rename, owner, dates, add, run, slug };
+  return { t, ops, open, isSelected, allowed, canEdit, kit, may, rename, owner, dates, add, run, slug, allUnits, unitColor, unitName, depts };
 }
 type L = ReturnType<typeof useLab>;
 
@@ -81,34 +86,36 @@ export function LabPlanner({ d }: { d: P }) {
   // Views and filters switch on the client (all data is on the page); the URL keeps them for links and reloads.
   const [state, setState] = useState(() => ({
     view: pick<LabView>("view", LAB_VIEWS, "columns"), start: pick<LabStart>("start", LAB_STARTS, "pillar"),
-    unit: params.get("unit") ?? "", compare: params.get("compare") ?? "", level: params.get("level") ?? "initiative", krs: "1", tasks: "1", edit: params.get("edit") === "1" ? "1" : "",
+    unit: params.get("unit") ?? "", compare: params.get("compare") ?? "", level: params.get("level") ?? "initiative", krs: "1", tasks: "1", edit: params.get("edit") === "1" ? "1" : "", all: params.get("all") === "1" ? "1" : "",
   }));
   const [q, setQ] = useState("");
   const set = (patch: Partial<typeof state>) => {
     const next = { ...state, ...patch };
     setState(next);
     const u = new URLSearchParams(params.toString());
-    for (const k of ["view", "start", "unit", "compare", "level", "edit"] as const) { if (next[k]) u.set(k, next[k]); else u.delete(k); }
+    for (const k of ["view", "start", "unit", "compare", "level", "edit", "all"] as const) { if (next[k]) u.set(k, next[k]); else u.delete(k); }
     window.history.replaceState(null, "", `${path}?${u}`);
   };
-  const L = useLab(d, state.unit, state.edit === "1");
+  const allUnits = state.all === "1" && state.start !== "unit";
+  const L = useLab(d, state.unit, state.edit === "1", allUnits);
   const nodes = buildTree({ ...d, rootId: d.company.rootId ?? "", objectives: d.objectives, initiatives: d.initiatives.map((i) => ({ ...i, raw: i.raw })) },
-    { start: state.start, unitId: state.unit, krs: state.krs === "1", tasks: state.tasks === "1", q });
+    { start: state.start, unitId: state.unit, krs: state.krs === "1", tasks: state.tasks === "1", q, allUnits });
   const units = d.units.filter((u) => u.parentId === d.company.rootId || d.units.some((p) => p.id === u.parentId && p.parentId === d.company.rootId));
   const unitOpts = units.map((u) => ({ value: u.id, label: u.name }));
-  const values: FilterValues = { start: state.start, unit: state.unit, compare: state.compare, level: state.level, krs: state.krs, tasks: state.tasks, edit: state.edit };
-  // In Columns the first column's header is the Start-with menu (PV1), so the line only carries it in the other views.
+  const values: FilterValues = { start: state.start, unit: state.unit, compare: state.compare, level: state.level, krs: state.krs, tasks: state.tasks, edit: state.edit, all: state.all };
+  // Start with: in Columns it is the first column's header (PV1); in the other views it sits in the Filter menu, so the line stays one row.
   const inline = [
-    ...(state.view === "columns" ? [] : [{ key: "start", label: t("lab.startWith"), options: LAB_STARTS.map((s) => ({ value: s, label: t(`lab.start.${s}`) })) }]),
-    { key: "unit", label: t("lab.unit"), all: state.start === "unit" ? t("lab.allDepartments") : t("lab.company"), options: unitOpts },
+    // With All units on, every unit is shown, so the Unit picker steps aside.
+    ...(allUnits ? [] : [{ key: "unit", label: t("lab.unit"), all: state.start === "unit" ? t("lab.allDepartments") : t("lab.company"), options: unitOpts }]),
   ];
   // Level (List, Kanban) and Compare sit in the filter menu on the same line, so the line stays one row.
   const filters = [
+    ...(state.view === "columns" ? [] : [{ key: "start", label: t("lab.startWith"), options: LAB_STARTS.map((s) => ({ value: s, label: t(`lab.start.${s}`) })) }]),
     ...(state.view === "list" || state.view === "kanban" ? [{ key: "level", label: t("lab.level"), options: (["objective", "key_result", "initiative", "task"] as const).filter((k) => state.view === "list" || k !== "objective").map((k) => ({ value: k, label: t(`plan.type.${k}`) })) }] : []),
     { key: "compare", label: t("lab.compare"), options: unitOpts.filter((u) => u.value !== state.unit) },
   ];
   // Edit is off by default: the views are read-only until it is switched on (only shown to people who may edit).
-  const toggles = [...(state.start === "initiative" ? [] : [{ key: "krs", label: t("lab.showKrs") }, { key: "tasks", label: t("lab.showTasks") }]), ...(L.allowed ? [{ key: "edit", label: t("lab.edit"), icon: "pencil" }] : [])];
+  const toggles = [...(state.start === "unit" ? [] : [{ key: "all", label: t("lab.allUnits"), icon: "layers" }]), ...(state.start === "initiative" ? [] : [{ key: "krs", label: t("lab.showKrs") }, { key: "tasks", label: t("lab.showTasks") }]), ...(L.allowed ? [{ key: "edit", label: t("lab.edit"), icon: "pencil" }] : [])];
   // Purpose tiles (PV1): each is a starting point for the same view.
   const purpose = state.compare ? "align" : state.start === "initiative" ? "execute" : state.view === "list" || state.view === "kanban" ? "review" : "plan";
   const choose = (p: string) => {
@@ -126,7 +133,8 @@ export function LabPlanner({ d }: { d: P }) {
       <ContentBox boxKey="lab-planner" title={t(`lab.view.${state.view}`)} sub={t(`lab.sub.${state.view === "columns" && state.start === "initiative" ? "horizons" : state.view}`)}
         actions={<ViewSwitch label={t("lab.views")} value={state.view} onChange={(v) => set({ view: v as LabView })} options={LAB_VIEWS.map((v) => ({ value: v, label: t(`lab.view.${v}`) }))} />}
         bar={<FilterBar filterSetId="lab" placeholder={t("lab.search")} q={q} onQ={setQ} inline={inline} filters={filters} toggles={toggles} values={values}
-          onValues={(v) => set({ start: v.start as LabStart, unit: v.unit ?? "", compare: v.compare ?? "", level: v.level ?? state.level, krs: v.krs ?? state.krs, tasks: v.tasks ?? state.tasks, edit: v.edit ?? "" })} />}>
+          onValues={(v) => set({ start: v.start as LabStart, unit: v.unit ?? "", compare: v.compare ?? "", level: v.level ?? state.level, krs: v.krs ?? state.krs, tasks: v.tasks ?? state.tasks, edit: v.edit ?? "", all: v.all ?? "" })} />}>
+        {allUnits && <UnitLegend L={L} />}
         {nodes.length === 0 ? <p className="py-8 text-center text-mut">{t("lab.empty")}</p>
           : state.view === "columns" ? (state.start === "initiative" ? <Horizons d={d} L={L} nodes={nodes} onStart={(st) => set({ start: st })} /> : <Columns d={d} L={L} nodes={nodes} start={state.start} krs={state.krs === "1"} tasks={state.tasks === "1"} onStart={(st) => set({ start: st })} />)
           : state.view === "outline" ? <><Outline L={L} nodes={nodes} />{L.canEdit && <div className="flex gap-2 pt-2">{addable(state.start, null).map((k) => <AddButton key={k} label={t(`plan.type.${k}`)} onClick={() => L.add(k, null)} />)}</div>}</>
@@ -155,7 +163,8 @@ function ColCard({ L, n, sub, on, links = 0, late, renaming, setRenaming, onPick
   return (
     <div data-key={n.key} data-card={n.name} draggable={draggable} onDragStart={onDragStart}
       onClick={(e) => { if (fromControl(e)) return; if (onPick) onPick(); else if (n.kind !== "unit") L.open(`${n.kind}:${n.id}`); }}
-      className={cn("group flex items-start gap-2 rounded-box border px-3 py-2.5 text-[14px] transition-colors", onPick ? "cursor-pointer" : draggable ? "cursor-grab" : "cursor-pointer", on ? "border-navy bg-navy text-white" : "border-bd-2 bg-white hover:border-bd")}>
+      className={cn("group flex items-start gap-2 rounded-box border px-3 py-2.5 text-[14px] transition-colors", onPick ? "cursor-pointer" : draggable ? "cursor-grab" : "cursor-pointer", on ? "border-navy bg-navy text-white" : "border-bd-2 bg-white hover:border-bd")}
+>
       <Dot s={n.status} />
       <span className="min-w-0 flex-1">
         {/* Click drills in (PV1); double-click renames when Edit is on. */}
@@ -167,6 +176,37 @@ function ColCard({ L, n, sub, on, links = 0, late, renaming, setRenaming, onPick
       {n.kind !== "unit" && n.kind !== "pillar" && <OwnerPick d={L.kit} value={n.ownerId} label={L.t("lab.owner", { name: n.name })} onSave={(id) => L.owner(n, id)} size={22} />}
       {n.kind === "unit" && <Person d={L.kit} id={n.ownerId} size={22} />}
       {on && <Icon name="chevron-right" size={16} />}
+    </div>
+  );
+}
+
+/** With All units on, a column's cards are boxed by unit (consecutive runs), each box headed by the unit's name in its colour. */
+function UnitGroups({ L, items, render }: { L: L; items: LabNode[]; render: (n: LabNode) => React.ReactNode }) {
+  if (!L.allUnits || !items.length || items[0]!.kind === "pillar" || items[0]!.kind === "unit") return <>{items.map(render)}</>;
+  const runs: LabNode[][] = [];
+  for (const n of items) { const last = runs[runs.length - 1]; if (last && last[0]!.unitId === n.unitId) last.push(n); else runs.push([n]); }
+  return (
+    <>
+      {runs.map((r) => (
+        <div key={`${r[0]!.unitId ?? "company"}-${r[0]!.key}`} data-unit-box={L.unitName(r[0]!.unitId)} className="flex flex-col gap-1.5 rounded-box border-2 p-1" style={{ borderColor: L.unitColor(r[0]!.unitId) }}>
+          <UnitTag L={L} unitId={r[0]!.unitId} n={r.length} />
+          {r.map(render)}
+        </div>
+      ))}
+    </>
+  );
+}
+/** A unit's name with its colour dot (and a count). */
+function UnitTag({ L, unitId, n }: { L: L; unitId: string | null; n?: number }) {
+  return <span className="flex items-center gap-1.5 px-1 text-[12px] font-bold uppercase tracking-[.06em] text-t2"><i aria-hidden className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: L.unitColor(unitId) }} />{L.unitName(unitId)}{n !== undefined && <span className="font-normal text-mut">{n}</span>}</span>;
+}
+/** The colour key above the view when All units is on. */
+function UnitLegend({ L }: { L: L }) {
+  return (
+    <div data-testid="lab-legend" className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-btn bg-soft px-3 py-2">
+      <span className="text-[12.5px] font-semibold text-t2">{L.t("lab.unitsKey")}</span>
+      {[null, ...L.depts.map((u) => u.id)].map((u) => <UnitTag key={u ?? "company"} L={L} unitId={u} />)}
+      <span className="text-[12.5px] text-t2">{L.t("lab.unitsKeyNote")}</span>
     </div>
   );
 }
@@ -251,10 +291,10 @@ function Columns({ d, L, nodes, start, krs, tasks, onStart }: { d: P; L: L; node
             {i === 0 ? <header className="mb-1 flex items-center gap-2"><StartMenu L={L} start={start} count={c.items.length} onStart={onStart} />
                 {canAdd(c.k, c.parent) && <button type="button" aria-label={L.t("lab.addIn", { what: L.t(`plan.type.${c.k}`) })} onClick={() => setCompose(c.k)} className="ml-auto grid h-7 w-7 place-items-center rounded-btn text-navy hover:bg-sel"><Icon name="plus" size={17} /></button>}</header>
               : <ColHead icon={COL_ICON[c.k]} title={L.t(`lab.cols.${c.k}`)} count={c.items.length} onAdd={canAdd(c.k, c.parent) ? () => setCompose(c.k) : undefined} addLabel={L.t("lab.addIn", { what: L.t(`plan.type.${c.k}`) })} />}
-            {c.items.map((n) => (
+            <UnitGroups L={L} items={c.items} render={(n) => (
               <ColCard key={n.key} L={L} n={n} sub={sub(n)} on={c.drill && c.cur?.key === n.key} links={n.kind === "objective" ? linkN(n.id) : 0} renaming={renaming} setRenaming={setRenaming}
                 onPick={c.drill ? () => setSel({ ...Object.fromEntries(chain.slice(0, i).map((k) => [k, picked[k]?.key])), [c.k]: n.key }) : undefined} />
-            ))}
+            )} />
             {compose === c.k && <Composer d={d} L={L} kind={c.k} parent={c.parent} onClose={() => setCompose(null)} />}
             {canAdd(c.k, c.parent) && compose !== c.k && <AddButton label={L.t(`plan.type.${c.k}`)} onClick={() => setCompose(c.k)} />}
           </section>
@@ -292,15 +332,18 @@ function StartMenu({ L, start, count, onStart }: { L: L; start: LabStart; count:
 
 /** New item in a column: type the name, pick owner, due date and (for a unit objective) what it supports; Enter saves, Esc cancels. */
 function Composer({ d, L, kind, parent, onClose, initialDue }: { d: P; L: L; kind: LabKind; parent: LabNode | null; onClose: () => void; initialDue?: string | null }) {
-  const [v, setV] = useState({ name: "", ownerId: "", due: initialDue ?? "", supportsId: "" });
-  const unitObjective = kind === "objective" && (parent?.kind === "unit");
-  const save = async () => { if (!v.name.trim()) return onClose(); await L.add(kind, parent, v.due || null, { name: v.name, ownerId: v.ownerId || null, supportsId: v.supportsId || null }); onClose(); };
+  // With All units on, a new objective asks which unit it belongs to (the company by default).
+  const pickUnit = kind === "objective" && L.allUnits && parent?.kind !== "unit";
+  const [v, setV] = useState({ name: "", ownerId: "", due: initialDue ?? "", supportsId: "", unitId: "" });
+  const unitObjective = kind === "objective" && (parent?.kind === "unit" || (pickUnit && !!v.unitId));
+  const save = async () => { if (!v.name.trim()) return onClose(); await L.add(kind, parent, v.due || null, { name: v.name, ownerId: v.ownerId || null, supportsId: v.supportsId || null, ...(pickUnit ? { unitId: v.unitId || null } : {}) }); onClose(); };
   const chip = "h-8 rounded-btn border border-bd bg-white px-2 text-[13px] text-t2";
   return (
     <div data-testid="lab-composer" className="flex flex-col gap-2 rounded-box border-2 border-navy bg-white p-2.5" onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}>
       <input autoFocus aria-label={L.t("lab.newName", { what: L.t(`plan.type.${kind}`) })} placeholder={L.t(`sb.new.${kind}`)} value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })}
         onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); void save(); } }} className="w-full bg-transparent text-[14.5px] font-medium text-ink outline-none" />
       <span className="flex flex-wrap items-center gap-1.5">
+        {pickUnit && <select aria-label={L.t("lab.unit")} value={v.unitId} onChange={(e) => setV({ ...v, unitId: e.target.value })} className={chip}><option value="">{d.company.name}</option>{d.units.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</select>}
         <select aria-label={L.t("lab.col.owner")} value={v.ownerId} onChange={(e) => setV({ ...v, ownerId: e.target.value })} className={chip}><option value="">{L.t("lab.col.owner")}</option>{d.people.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
         {kind !== "key_result" && kind !== "pillar" && <input type="date" aria-label={L.t("lab.col.due")} value={v.due} onChange={(e) => setV({ ...v, due: e.target.value })} className={chip} />}
         {unitObjective && <select aria-label={L.t("lab.supports")} value={v.supportsId} onChange={(e) => setV({ ...v, supportsId: e.target.value })} className={cn(chip, "max-w-[160px]")}><option value="">{L.t("lab.supports")}</option>{d.objectives.filter((o) => !o.unitId).map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select>}
@@ -354,10 +397,10 @@ function Horizons({ d, L, nodes, onStart }: { d: P; L: L; nodes: LabNode[]; onSt
       <div className="flex overflow-x-auto rounded-box border border-bd" data-testid="lab-horizons">
         <section aria-label={L.t("lab.cols.initiative")} data-col="initiative" className="flex min-w-[240px] flex-[1.15] flex-col gap-2 border-r border-bd bg-[var(--bg)] p-3">
           <header className="mb-1 flex items-center gap-2"><StartMenu L={L} start="initiative" count={inis.length} onStart={onStart} /></header>
-          {inis.map((n) => (
+          <UnitGroups L={L} items={inis} render={(n) => (
             <ColCard key={n.key} L={L} n={n} on={ini?.key === n.key} renaming={renaming} setRenaming={setRenaming} onPick={() => setSel(n.key)}
               sub={`${n.progress ?? 0}% · ${fmtDay(n.start)}${n.start ? " – " : ""}${fmtDay(n.due)} · ${L.t("sb.tasksN", { n: taskN(n.id) })}`} />
-          ))}
+          )} />
         </section>
         {HORIZONS.map((h: Horizon) => {
           const list = tasks.filter((x) => horizonOf(x.due, today) === h && x.raw !== "done");
@@ -403,7 +446,7 @@ function Who({ d, L, tasks }: { d: P; L: L; tasks: LabNode[] }) {
 function Outline({ L, nodes }: { L: L; nodes: LabNode[] }) {
   const rows: OutlineNode[] = nodes.map((n) => ({
     id: n.key, parentId: n.parent, depth: n.depth, itemKey: n.kind === "unit" ? undefined : `${n.kind}:${n.id}`,
-    label: <span className="flex min-w-0 items-center gap-1.5">{kindChip(n.kind)}<Name L={L} n={n} className={n.depth === 0 ? "font-semibold" : ""} /></span>,
+    label: <span className="flex min-w-0 items-center gap-1.5">{kindChip(n.kind)}<Name L={L} n={n} className={n.depth === 0 ? "font-semibold" : ""} />{L.allUnits && n.kind === "objective" && <UnitTag L={L} unitId={n.unitId} />}</span>,
     cells: [
       n.kind === "unit" || n.kind === "pillar" ? null : <OwnerPick key="o" d={L.kit} value={n.ownerId} label={L.t("lab.owner", { name: n.name })} onSave={(id) => L.owner(n, id)} />,
       <Pill key="s" s={n.status} />, n.progress == null ? "" : `${n.progress}%`,
@@ -450,7 +493,7 @@ function Kanban({ L, nodes, level }: { L: L; nodes: LabNode[]; level: string }) 
       column={(n) => (lv === "key_result" ? n.status : n.raw ?? "")} itemKey={(n) => `${n.kind}:${n.id}`}
       onMove={L.canEdit ? move : undefined}
       renderCard={(n) => (
-        <span className="flex flex-col gap-1"><span className="flex items-center gap-1.5">{kindChip(n.kind)}<b className="text-[13.5px] leading-snug">{n.name}</b></span>
+        <span className="flex flex-col gap-1"><span className="flex items-center gap-1.5">{kindChip(n.kind)}<b className="text-[13.5px] leading-snug">{n.name}</b></span>{L.allUnits && <UnitTag L={L} unitId={n.unitId} />}
           <span className="flex items-center gap-1.5 text-[12px] text-mut"><OwnerPick d={L.kit} value={n.ownerId} label={L.t("lab.owner", { name: n.name })} onSave={(id) => L.owner(n, id)} size={18} />{n.progress != null && `${n.progress}%`}<span className="ml-auto">{fmtDay(n.due)}</span></span></span>
       )} />
     {why && (
@@ -496,7 +539,7 @@ function MapView({ d, L, nodes }: { d: P; L: L; nodes: LabNode[] }) {
         const p = d.people.find((x) => x.id === n.ownerId);
         const kids = nodes.some((c) => c.parent === n.key);
         return (
-          <MapNode key={n.key} dataKey={n.key} x={pos[n.key]!.x} y={pos[n.key]!.y} w={W} h={H} status={n.status} title={n.name} kicker={L.t(n.kind === "unit" ? "lab.start.unit" : `plan.type.${n.kind}`)}
+          <MapNode key={n.key} dataKey={n.key} x={pos[n.key]!.x} y={pos[n.key]!.y} w={W} h={H} status={n.status} title={n.name} kicker={`${L.t(n.kind === "unit" ? "lab.start.unit" : `plan.type.${n.kind}`)}${L.allUnits && n.kind !== "pillar" && n.kind !== "unit" ? ` · ${L.unitName(n.unitId)}` : ""}`}
             sub={n.due ? fmtDay(n.due) : ""} progress={n.progress ?? undefined} ownerId={n.ownerId} people={p ? [p] : []} label={n.name}
             onOpen={() => n.kind !== "unit" && L.open(`${n.kind}:${n.id}`)} highlight={!!sel && sel.key === n.key} dim={!!sel && !related.has(n.key)}
             onToggle={kids ? () => setShut({ ...shut, [n.key]: isOpen(n.key) }) : undefined} open={isOpen(n.key)} toggleLabel={L.t(isOpen(n.key) ? "map.collapse" : "map.expand", { name: n.name })} />

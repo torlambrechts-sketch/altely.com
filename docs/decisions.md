@@ -313,3 +313,6 @@ One line per decision made during the build. Newest first.
 - Tor asked for the PV1 look (purpose tiles, Start-with menu in the first column, navy selected card, composer, links strip) on Lab › Planner, plus an Edit switch. Edit is off by default and kept in the URL (`?edit=1`); it is only shown to people who may edit.
 - In Edit mode a click still drills in (as in PV1); renaming is a double-click. + opens a composer instead of creating "New …" straight away.
 - `PurposeTiles` is a new shared component; icons layers, target, chart-line, play, link, align-left and enter were added to Icon.
+
+## Lab › Planner: All units
+- Tor asked for a switch to see and edit every unit's elements together, marked by colour or boxed by unit. Both: cards are boxed per unit, and the box is coloured by department (8 categorical tokens cannot give 13 units their own colour; teams inherit their department's). Units are ordered as in the org chart.

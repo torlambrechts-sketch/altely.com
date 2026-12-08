@@ -156,4 +156,26 @@ test.describe("Lab › Planner", () => {
     await page.keyboard.press("Escape");
     await shot(page, "compare");
   });
+
+  test("All units: every unit's objectives in the same columns, boxed and coloured by unit; add to any unit", async ({ page }) => {
+    await page.goto("/northwind/lab/planner?start=objective", { waitUntil: "networkidle" });
+    await expect(page.locator("[data-unit-box]")).toHaveCount(0);
+    await bar(page).getByRole("switch", { name: "All units" }).click();
+    await expect(page).toHaveURL(/all=1/);
+    await expect(page.getByTestId("lab-legend")).toContainText("Sales & Marketing");
+    for (const u of ["Northwind Group", "Sales & Marketing", "Security Operations"]) await expect(page.locator(`[data-col="objective"] [data-unit-box="${u}"]`)).toBeVisible();
+    await expect(page.locator('[data-unit-box="Sales & Marketing"]')).toContainText("Build a partner channel in DACH");
+    for (const v of ["Outline", "Kanban", "Map"]) { await page.getByRole("tab", { name: v, exact: true }).click(); await expect(page.getByRole("heading", { name: v, exact: true })).toBeVisible(); }
+    await page.getByRole("tab", { name: "Columns", exact: true }).click();
+    await shot(page, "all-units");
+    await bar(page).getByRole("switch", { name: "Edit" }).click();
+    await page.locator('[data-col="objective"]').getByRole("button", { name: "+ Objective" }).click();
+    const c = page.getByTestId("lab-composer");
+    await c.getByRole("combobox", { name: "Unit" }).selectOption({ label: "Finance" });
+    await c.getByRole("textbox", { name: /Name of the new/ }).fill("Lab finance objective");
+    await c.getByRole("textbox", { name: /Name of the new/ }).press("Enter");
+    await expect(page.locator('[data-unit-box="Finance"]')).toContainText("Lab finance objective");
+    await toast(page, "Lab finance objective").getByRole("button", { name: "Undo" }).click();
+    await expect(page.getByText("Lab finance objective")).toHaveCount(0);
+  });
 });
