@@ -66,16 +66,5 @@ export function briefAnswers(inis: BriefIni[], pillars: BriefPillar[], decisions
   };
 }
 
-/** Ready-made questions for the portfolio agent, answered from the data (no AI yet). */
-export const AGENT_QUESTIONS = ["miss", "release", "got"] as const;
-export type AgentQuestion = (typeof AGENT_QUESTIONS)[number];
-
-/** Initiatives that will miss the quarter: due by its end, not completed, and delayed, under review or under 70 % done. */
-export function willMiss(inis: BriefIni[], today: string) {
-  const m = Number(today.slice(5, 7));
-  const qEnd = `${today.slice(0, 4)}-${String(Math.ceil(m / 3) * 3).padStart(2, "0")}-31`;
-  return inis.filter((i) => i.status !== "completed" && i.due && i.due <= qEnd && (i.status === "delayed" || i.status === "under_review" || i.progress < 70));
-}
-
 /** Money € k → "€1.84m" or "€420k". */
 export const eur = (k: number) => (Math.abs(k) >= 1000 ? `€${(k / 1000).toFixed(2)}m` : `€${Math.round(k)}k`);

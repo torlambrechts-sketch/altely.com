@@ -108,16 +108,16 @@ All of it switches on the client and is kept in the URL: `?view= &start= &unit= 
   - **What needs a look?** The initiative furthest from plan.
   - Each answer links to the board below or opens the drawer.
 - Board (one ContentBox) with three views:
-  - **Brief:** spend against plan by month (plan, then actual; red when more than 10 % over), initiative health (on plan / watch / at risk), the portfolio agent's read with links, and three ready-made questions.
+  - **Brief:** spend against plan by month (plan, then actual; red when more than 10 % over), initiative health (on plan / watch / at risk), and the portfolio agent's read with links.
   - **Portfolios:** pillars and their initiatives, actual / plan to date, % of plan, status. Money filter: under / over / on plan. Search.
   - **Decisions:** open decisions with votes, Approve / Reject (toast with Undo).
 - Money lives in `initiative_spend` (k€ per initiative per month: plan, and actual once reported). "Actuals through" is the last month with actuals. Rules (tested) are in `lib/domain/brief.ts`:
   - On plan: within 10 % of plan to date.
   - At risk: more than 50 % under or 20 % over plan.
   - Watch: anything else.
-- Clicking an initiative opens the shared item drawer on **Outcomes**:
+- In Portfolios, clicking an initiative highlights it and shows a **side window** beside the list (Tor's mockup). The navy box's "Open the detail" and the read's chips go there too (`?view=portfolios&pick=<id>`). × closes it. It has three tabs: **Outcomes** (also in the item drawer for initiatives), **Money** and **Plan** (details and tasks). "Open initiative" opens the full item drawer. Outcomes shows:
   - the key results it moves, with their trend and the initiative's share of the movement (its share of the year's plan among the initiatives moving that key result);
   - next milestones (from its workspaces, else its next open tasks with a due date);
   - what it needs and what it feeds.
   - **Money** shows actual, plan to date, plan for the year and plan vs actual per month.
-- The agent is rule-based for now. The read and the answers to the three questions are worked out from the data (docs/hardcoded.md).
+- The agent's read is rule-based, worked out from the data (docs/hardcoded.md). Tor dropped "Ask the portfolio agent" (header button and ready-made questions).

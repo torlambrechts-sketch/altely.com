@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
-import { useItem } from "../drawer/useItem";
+import { BriefSide } from "./BriefSide";
 import { ContentBox } from "../ContentBox";
 import { ViewSwitch } from "../ViewSwitch";
 import { FilterBar } from "../FilterBar";
@@ -12,22 +12,21 @@ import { StatusPill } from "../StatusPill";
 import { ProgressBar } from "../ProgressBar";
 import { PersonAvatar } from "../PersonAvatar";
 import { Button } from "../Button";
-import { Modal } from "../Modal";
 import { Icon } from "../Icon";
 import { OverviewPanel, OverviewRow } from "../overview/OverviewBox";
 import { HealthDonut, PlanActualBars } from "../charts/SpendCharts";
 import { decide } from "@/lib/db/strategyActions";
-import { AGENT_QUESTIONS, briefAnswers, eur, willMiss, type AgentQuestion, type SpendHealth } from "@/lib/domain/brief";
+import { briefAnswers, eur, type SpendHealth } from "@/lib/domain/brief";
 import type { BriefVM } from "@/lib/db/brief";
 import type { Status } from "@/lib/domain/enums";
 
 export const BRIEF_VIEWS = ["brief", "portfolios", "decisions"] as const;
 type View = (typeof BRIEF_VIEWS)[number];
-type Pick = { view?: View; money?: string };
+type Pick = { view?: View; money?: string; pick?: string };
 /** The navy box's links drive the board below (same page). */
 export const briefPick = (p: Pick) => window.dispatchEvent(new CustomEvent("brief:pick", { detail: p }));
-/** Opens the portfolio agent with a ready-made question. */
-const ask = (q: AgentQuestion) => window.dispatchEvent(new CustomEvent("brief:ask", { detail: q }));
+/** Show an initiative in the side window beside the Portfolios list. */
+const showIni = (id: string) => briefPick({ view: "portfolios", money: "", pick: id });
 
 const HEALTH_TONE: Record<SpendHealth, Status> = { on_plan: "on_track", watch: "at_risk", at_risk: "off_track" };
 const HEALTH_COLOR: Record<SpendHealth, string> = { on_plan: "var(--st-on-dot)", watch: "var(--st-risk-dot)", at_risk: "var(--st-off-dot)" };
@@ -41,7 +40,6 @@ function useAnswers(vm: BriefVM) {
 /** The navy box: four answers first — are we on track, where is money at risk, what needs me, what needs a look — each with a link to the detail. */
 export function BriefAnswers({ vm }: { vm: BriefVM }) {
   const t = useT();
-  const { open } = useItem();
   const a = useAnswers(vm);
   const link = (label: string, onClick: () => void) => <button type="button" onClick={onClick} className="font-semibold text-white underline-offset-2 hover:underline">{label} →</button>;
   const big = "text-[26px] font-bold leading-tight";
@@ -61,7 +59,7 @@ export function BriefAnswers({ vm }: { vm: BriefVM }) {
           <b className={big}>{t("brief.a.me", { n: a.decisions })}</b>
           <p className={`${text} line-clamp-3`}>{vm.decisions.slice(0, 3).map((d) => d.title).join("; ") || t("brief.a.meNone")}</p>
         </OverviewPanel>
-        <OverviewPanel title={t("brief.q.look")} footer={a.look ? link(t("brief.q.lookGo"), () => open(`initiative:${a.look!.id}`)) : undefined}>
+        <OverviewPanel title={t("brief.q.look")} footer={a.look ? link(t("brief.q.lookGo"), () => showIni(a.look!.id)) : undefined}>
           <b className={big}>{a.look?.name ?? "—"}</b>
           {a.look && <p className={text}>{t("brief.a.lookSub", { m: month(vm.through, "long"), v: pct(a.look.money.variance), a: eur(a.look.money.actual), p: eur(a.look.money.planToDate) })}</p>}
         </OverviewPanel>
@@ -76,26 +74,28 @@ export function BriefBoard({ vm }: { vm: BriefVM }) {
   const [view, setView] = useState<View>("brief");
   const [moneyF, setMoneyF] = useState("");
   const [q, setQ] = useState("");
-  const [asked, setAsked] = useState<AgentQuestion | null>(null);
+  const [pick, setPick] = useState<string | null>(null);
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
     const v = p.get("view") as View | null; if (v && BRIEF_VIEWS.includes(v)) setView(v);
     setMoneyF(p.get("money") ?? "");
+    setPick(p.get("pick"));
     const onPick = (e: Event) => {
       const d = (e as CustomEvent<Pick>).detail;
       if (d.view) setView(d.view);
       if (d.money !== undefined) setMoneyF(d.money);
+      if (d.pick !== undefined) setPick(d.pick || null);
       document.querySelector('[data-box="lab-brief"]')?.scrollIntoView({ behavior: "smooth", block: "start" });
     };
-    const onAsk = (e: Event) => setAsked((e as CustomEvent<AgentQuestion>).detail);
-    window.addEventListener("brief:pick", onPick); window.addEventListener("brief:ask", onAsk);
-    return () => { window.removeEventListener("brief:pick", onPick); window.removeEventListener("brief:ask", onAsk); };
+    window.addEventListener("brief:pick", onPick);
+    return () => window.removeEventListener("brief:pick", onPick);
   }, []);
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
     p.set("view", view); if (moneyF) p.set("money", moneyF); else p.delete("money");
+    if (pick && view === "portfolios") p.set("pick", pick); else p.delete("pick");
     window.history.replaceState(null, "", `${window.location.pathname}?${p}`);
-  }, [view, moneyF]);
+  }, [view, moneyF, pick]);
   const options = BRIEF_VIEWS.map((v) => ({ value: v, label: v === "decisions" ? t("brief.view.decisionsN", { n: vm.decisions.length }) : t(`brief.view.${v}`) }));
   const bar = view === "portfolios" ? (
     <FilterBar filterSetId="brief" placeholder={t("brief.search")} q={q} onQ={setQ} values={{ money: moneyF }} onValues={(v) => setMoneyF(v.money ?? "")}
@@ -105,9 +105,13 @@ export function BriefBoard({ vm }: { vm: BriefVM }) {
     <>
       <ContentBox boxKey="lab-brief" title={t(`brief.view.${view}`)} sub={t("brief.through", { m: month(vm.through) })}
         actions={<ViewSwitch label={t("brief.views")} value={view} onChange={(v) => setView(v as View)} options={options} />} bar={bar}>
-        {view === "brief" ? <BriefView vm={vm} /> : view === "portfolios" ? <Portfolios vm={vm} q={q} money={moneyF} /> : <Decisions vm={vm} />}
+        {view === "brief" ? <BriefView vm={vm} /> : view === "portfolios" ? (
+          <div className={pick ? "grid grid-cols-[minmax(0,1fr)_400px] items-start gap-4" : ""}>
+            <Portfolios vm={vm} q={q} money={moneyF} pick={pick} onPick={setPick} />
+            {pick && <BriefSide vm={vm} id={pick} onClose={() => setPick(null)} />}
+          </div>
+        ) : <Decisions vm={vm} />}
       </ContentBox>
-      <AgentAnswer vm={vm} q={asked} onClose={() => setAsked(null)} />
     </>
   );
 }
@@ -127,7 +131,6 @@ const Legend = ({ items }: { items: [string, string][] }) => (
 
 function BriefView({ vm }: { vm: BriefVM }) {
   const t = useT();
-  const { open } = useItem();
   const a = useAnswers(vm);
   const under = [...a.under].sort((x, y) => x.money.variance - y.money.variance)[0];
   const chip = "inline-flex items-center gap-1.5 rounded-full border border-bd bg-white px-3.5 py-1.5 text-[14px] text-ink hover:border-navy hover:bg-sel";
@@ -147,14 +150,9 @@ function BriefView({ vm }: { vm: BriefVM }) {
       <Panel title={t("brief.agent")} testId="brief-read" aside={<span className="mr-auto rounded-full bg-sel px-2.5 py-0.5 text-[13px] font-semibold text-navy">{t("brief.agentRead")}</span>}>
         <p className="m-0 text-[16px] text-ink">{t("brief.read", { n: a.onPlan, total: a.total, m: month(vm.through, "short"), pillar: a.riskPillar?.name ?? "—", d: a.decisions })}</p>
         <div className="flex flex-wrap gap-2">
-          {under && <button type="button" className={chip} onClick={() => open(`initiative:${under.id}`)}><b>{t("brief.chip.under")}</b>{under.name}<Icon name="arrow-up-right" size={14} /></button>}
-          {a.over[0] && <button type="button" className={chip} onClick={() => open(`initiative:${a.over[0]!.id}`)}><b>{t("brief.chip.over")}</b>{a.over[0].name}<Icon name="arrow-up-right" size={14} /></button>}
+          {under && <button type="button" className={chip} onClick={() => showIni(under.id)}><b>{t("brief.chip.under")}</b>{under.name}<Icon name="arrow-up-right" size={14} /></button>}
+          {a.over[0] && <button type="button" className={chip} onClick={() => showIni(a.over[0]!.id)}><b>{t("brief.chip.over")}</b>{a.over[0].name}<Icon name="arrow-up-right" size={14} /></button>}
           {vm.decisions[0] && <button type="button" className={chip} onClick={() => briefPick({ view: "decisions" })}><b>{t("brief.chip.waiting")}</b>{vm.decisions[0].title}<Icon name="arrow-up-right" size={14} /></button>}
-        </div>
-      </Panel>
-      <Panel title={t("brief.ask")} testId="brief-ask" aside={<span className="mr-auto text-[13.5px] text-t2">{t("brief.askSub")}</span>}>
-        <div className="flex flex-wrap gap-2">
-          {AGENT_QUESTIONS.map((x) => <button key={x} type="button" data-question={x} className={chip} onClick={() => ask(x)}>{t(`brief.question.${x}`)}<Icon name="arrow-up-right" size={14} /></button>)}
         </div>
       </Panel>
     </div>
@@ -162,7 +160,7 @@ function BriefView({ vm }: { vm: BriefVM }) {
 }
 
 /** Every portfolio (pillar) against plan; its initiatives below, each opening the drawer (outcomes, money). */
-function Portfolios({ vm, q, money }: { vm: BriefVM; q: string; money: string }) {
+function Portfolios({ vm, q, money, pick, onPick }: { vm: BriefVM; q: string; money: string; pick: string | null; onPick: (id: string) => void }) {
   const t = useT();
   const person = (id: string | null) => vm.people.find((p) => p.id === id);
   const hit = (i: BriefVM["initiatives"][number]) => (!q || i.name.toLowerCase().includes(q.toLowerCase()))
@@ -174,7 +172,7 @@ function Portfolios({ vm, q, money }: { vm: BriefVM; q: string; money: string })
     if (!mine.length && (q || money)) continue;
     const used = p.money.planToDate ? Math.round((p.money.actual / p.money.planToDate) * 100) : 0;
     const tone = HEALTH_TONE[p.money.health];
-    nodes.push({ id: p.id, parentId: null, depth: 0, itemKey: `pillar:${p.id}`,
+    nodes.push({ id: p.id, parentId: null, depth: 0,
       label: <span className="flex flex-col"><b className="text-[15.5px]">{p.name}</b><span className="text-[13px] text-t2">{person(p.ownerId)?.name ?? "—"} · {t("brief.nIni", { n: vm.initiatives.filter((i) => i.pillarId === p.id).length })}</span></span>,
       cells: [fig(p.money.actual, p.money.planToDate, true),
         <span key="b" className="flex flex-col gap-1"><ProgressBar value={Math.min(100, used)} status={tone} width={140} label={t("brief.ofPlan", { p: used })} /><span className="text-[13px] text-t2">{t("brief.ofPlan", { p: used })}</span></span>,
@@ -186,7 +184,7 @@ function Portfolios({ vm, q, money }: { vm: BriefVM; q: string; money: string })
         <span key="v" data-variance={i.money.variance} className="text-[14px]" style={{ color: i.money.health === "at_risk" ? "var(--st-off-tx)" : "var(--t2)" }}>{t("brief.vsPlan", { v: pct(i.money.variance).replace("%", "") })}</span>,
         <StatusPill key="s" status={i.tone} dot label={t(`iniStatus.${i.status}`)} />] });
   }
-  return <div data-testid="brief-portfolios"><OutlineTree label={t("brief.view.portfolios")} nodes={nodes} headers={[t("brief.col.portfolio"), t("brief.col.money"), t("brief.col.plan"), t("brief.col.status")]}
+  return <div data-testid="brief-portfolios"><OutlineTree label={t("brief.view.portfolios")} nodes={nodes} select={{ value: pick ? `initiative:${pick}` : null, onSelect: (k) => onPick(k.split(":")[1]!) }} headers={[t("brief.col.portfolio"), t("brief.col.money"), t("brief.col.plan"), t("brief.col.status")]}
     branches={{ label: t("plan.branches"), expand: t("plan.expandAll"), collapse: t("plan.collapsePillars") }} branchesInHeader /></div>;
 }
 
@@ -210,40 +208,4 @@ function Decisions({ vm }: { vm: BriefVM }) {
         ]} /> : <p className="m-0 py-6 text-center text-[14.5px] text-mut">{t("brief.noDecisions")}</p>}
     </div>
   );
-}
-
-/** The portfolio agent's answer to a ready-made question, worked out from the data (no AI yet; docs/hardcoded.md). */
-function AgentAnswer({ vm, q, onClose }: { vm: BriefVM; q: AgentQuestion | null; onClose: () => void }) {
-  const t = useT();
-  const { open } = useItem();
-  if (!q) return null;
-  const a = briefAnswers(vm.initiatives, vm.pillars, vm.decisions.length);
-  const rows: { key: string; name: string; meta: string }[] = q === "miss"
-    ? willMiss(vm.initiatives, vm.today).map((i) => ({ key: `initiative:${i.id}`, name: i.name, meta: t("brief.ans.miss", { s: t(`iniStatus.${i.status}`), p: i.progress, d: i.due ?? "—" }) }))
-    : q === "release" ? a.under.map((i) => ({ key: `initiative:${i.id}`, name: i.name, meta: t("brief.ans.release", { v: eur(i.money.shortfall), p: pct(i.money.variance) }) }))
-    : vm.pillars.map((p) => ({ key: `pillar:${p.id}`, name: p.name, meta: t("brief.ans.got", { a: eur(p.money.actual), k: p.krProgress }) }));
-  return (
-    <Modal open onOpenChange={(o) => !o && onClose()} title={t("brief.ask")} actions={<Button onClick={onClose}>{t("common.close")}</Button>}>
-      <div data-testid="brief-agent" className="flex flex-col gap-3">
-        <p className="m-0 rounded-btn bg-sel px-3 py-2 text-[15px] font-semibold text-navy">{t(`brief.question.${q}`)}</p>
-        <p className="m-0 text-[14.5px] text-t2">{t(rows.length ? `brief.ans.${q}Intro` : "brief.ans.none", { n: rows.length })}</p>
-        <ul className="m-0 flex list-none flex-col p-0">
-          {rows.map((r) => (
-            <li key={r.key} className="border-t border-bd-2 first:border-0">
-              <button type="button" onClick={() => { onClose(); open(r.key); }} className="flex w-full items-center justify-between gap-3 py-2.5 text-left hover:bg-[var(--bg)]">
-                <b className="text-[14.5px]">{r.name}</b><span className="text-[13.5px] text-t2">{r.meta}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        <p className="m-0 text-[12.5px] text-mut">{t("brief.ans.note")}</p>
-      </div>
-    </Modal>
-  );
-}
-
-/** "Ask the portfolio agent" in the page header. */
-export function AskAgentButton() {
-  const t = useT();
-  return <Button variant="primary" onClick={() => ask("miss")}><Icon name="sparkles" size={16} />{t("brief.ask")}</Button>;
 }

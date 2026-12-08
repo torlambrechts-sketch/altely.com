@@ -33,7 +33,7 @@ function Card({ title, action, children, testId }: { title: string; action?: Rea
 }
 
 /** Children list rows: status dot, name, progress bar, % (prototype dLevelList). */
-function Rows({ rows, onOpen }: { rows: DrawerRow[]; onOpen: (k: string) => void }) {
+export function Rows({ rows, onOpen }: { rows: DrawerRow[]; onOpen: (k: string) => void }) {
   const t = useT();
   if (!rows.length) return <p className="m-0 text-[14px] text-mut">{t("drawer.none")}</p>;
   return (
@@ -86,12 +86,7 @@ export function ItemDrawerHost() {
   const opener = useRef<HTMLElement | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
 
-  const fetchVm = useCallback(async (key: string) => {
-    const x = await loadItem(slug, key);
-    setVm(x);
-    // From the Executive brief an initiative opens on what its money buys.
-    if (x?.brief && window.location.pathname.endsWith("/lab/brief")) setTab((cur) => (cur === "overview" ? "outcomes" : cur));
-  }, [slug]);
+  const fetchVm = useCallback(async (key: string) => setVm(await loadItem(slug, key)), [slug]);
   useEffect(() => {
     if (!selected) { setVm(null); return; }
     if (!opener.current) opener.current = document.activeElement as HTMLElement | null;
@@ -213,12 +208,12 @@ function TaskEdit({ onClose }: { onClose: () => void }) {
   return null;
 }
 
-type Brief = NonNullable<ItemDetailVM["brief"]>;
+export type Brief = NonNullable<ItemDetailVM["brief"]>;
 const day = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
 const fmtN = (v: number, u: string) => (/^[€$£]/.test(u) ? `${u[0]}${v}${u.slice(1)}` : u === "%" ? `${v}%` : u ? `${v} ${u}` : `${v}`);
 
 /** Executive brief: what the initiative's money buys — key results it moves (trend, share of the movement), next milestones, what it needs and feeds. */
-function BriefOutcomes({ b, onOpen }: { b: Brief; onOpen: (k: string) => void }) {
+export function BriefOutcomes({ b, onOpen }: { b: Brief; onOpen: (k: string) => void }) {
   const t = useT();
   return (
     <div className="flex flex-col gap-4" data-testid="drawer-outcomes">
@@ -264,7 +259,7 @@ function BriefOutcomes({ b, onOpen }: { b: Brief; onOpen: (k: string) => void })
 }
 
 /** Executive brief: the initiative's money — actual against plan to date, the year's plan, and plan vs actual per month. */
-function BriefMoney({ m }: { m: Brief["money"] }) {
+export function BriefMoney({ m }: { m: Brief["money"] }) {
   const t = useT();
   const tone = m.health === "on_plan" ? "on_track" : m.health === "watch" ? "at_risk" : "off_track";
   return (

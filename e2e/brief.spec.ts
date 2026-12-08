@@ -11,7 +11,7 @@ const shot = (page: Page, name: string) => page.screenshot({ path: `e2e/screensh
 test.describe("Lab › Executive brief", () => {
   test.use({ viewport: { width: 1440, height: 1000 } });
 
-  test("four answers, spend against plan, health, the agent's read and questions", async ({ page }) => {
+  test("four answers, spend against plan, health and the agent's read", async ({ page }) => {
     await page.goto("/northwind/lab/planner", { waitUntil: "networkidle" });
     await page.getByRole("link", { name: "Executive brief" }).first().click();
     await expect(page).toHaveURL(/\/lab\/brief/);
@@ -24,29 +24,40 @@ test.describe("Lab › Executive brief", () => {
     await expect(page.getByTestId("brief-read")).toContainText("decisions are waiting on you");
     await noSeriousA11y(page);
     await shot(page, "brief");
-    // A ready-made question opens the agent with the answer worked out from the data.
-    await page.getByTestId("brief-ask").locator('[data-question="release"]').click();
-    const agent = page.getByTestId("brief-agent");
-    await expect(agent).toContainText("Where can I release budget?");
-    await expect(agent).toContainText("Customer portal v2");
-    await page.getByRole("button", { name: "Close" }).last().click();
   });
 
-  test("portfolios: drill into money at risk; an initiative opens its outcomes and money in the drawer", async ({ page }) => {
+  test("portfolios: drill into money at risk; an initiative shows outcomes, money and plan in the side window", async ({ page }) => {
     await page.goto("/northwind/lab/brief", { waitUntil: "networkidle" });
     await page.getByTestId("brief-answers").getByRole("button", { name: /Drill into the 3/ }).click();
     const list = page.getByTestId("brief-portfolios");
     await expect(list.locator('[data-item^="initiative:"]')).toHaveCount(3);
     await expect(page).toHaveURL(/money=under/);
     await list.locator('[data-item^="initiative:"]', { hasText: "Partner program DACH" }).click();
-    const out = page.getByTestId("drawer-outcomes");
+    // The side window sits beside the list (no drawer); the row stays highlighted.
+    const side = page.getByTestId("brief-side");
+    await expect(side).toContainText("Partner program DACH");
+    await expect(page.locator("[data-drawer]")).toHaveCount(0);
+    await expect(list.locator('[data-selected]')).toContainText("Partner program DACH");
+    const out = side.getByTestId("drawer-outcomes");
     await expect(out).toContainText("Key results it moves");
     await expect(out).toContainText("German revenue");
     await expect(out).toContainText("Next milestones");
-    await page.getByRole("tab", { name: "Money" }).click();
-    await expect(page.getByTestId("drawer-money")).toContainText("-65% vs plan");
+    await side.getByRole("tab", { name: "Money" }).click();
+    await expect(side.getByTestId("drawer-money")).toContainText("-65% vs plan");
+    await side.getByRole("tab", { name: "Plan" }).click();
+    await expect(side.getByTestId("brief-side-plan")).toContainText("Progress");
     await noSeriousA11y(page);
     await shot(page, "portfolios");
+    // Open initiative opens the full item drawer; × closes the side window.
+    await side.getByRole("button", { name: "Open initiative" }).click();
+    await expect(page.locator('[data-drawer^="initiative:"]')).toBeVisible();
+    await page.keyboard.press("Escape");
+    await side.getByRole("button", { name: "Close" }).click();
+    await expect(side).toHaveCount(0);
+    // "What needs a look?" shows its initiative in the side window.
+    await page.getByTestId("brief-answers").getByRole("button", { name: /Open the detail/ }).click();
+    await expect(page.getByTestId("brief-side")).toBeVisible();
+    await expect(page).toHaveURL(/pick=/);
   });
 
   test("decisions: approve one (toast with Undo) and undo it", async ({ page }) => {
