@@ -263,6 +263,8 @@ export const UI: Record<string, string> = {
   "sb.everyone": "Everyone",
   "sb.objN": "{n} objectives",
   "sb.new.pillar": "New pillar",
+  "lab.overrideTitle": "Move {name} to {status}",
+  "lab.linksOf": "Links of {name}", "lab.linksToOthers": "links to other strategies", "lab.who": "Who is doing it", "lab.whoSub": "open tasks per person in each horizon",
   "lab.title": "Planner",
   "lab.ov.label": "The whole strategy",
   "lab.ov.summary": "{o} objectives \u00b7 {i} initiatives \u00b7 {t} tasks",
