@@ -1,0 +1,1 @@
+ALTER TABLE `dependencies` ADD `review_on` text;

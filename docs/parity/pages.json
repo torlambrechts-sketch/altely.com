@@ -65,6 +65,11 @@
   "label": "My strategy"
  },
  {
+  "route": "strategy/planner",
+  "name": "strategy-planner",
+  "label": "Planner"
+ },
+ {
   "route": "strategy/plan",
   "name": "strategy-plan",
   "label": "Plan"

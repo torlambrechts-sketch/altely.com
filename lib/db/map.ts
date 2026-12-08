@@ -24,7 +24,7 @@ export async function mapVM(ctx: Ctx) {
     db.select({ id: initiatives.id, krId: initiatives.keyResultId }).from(initiatives).where(eq(initiatives.orgId, ctx.org.id)),
     db.select({ id: keyResults.id, leadId: keyResults.leadId }).from(keyResults).where(eq(keyResults.orgId, ctx.org.id)),
   ]);
-  const d = deps as Dep[];
+  const d = (deps as Dep[]).filter((x) => x.fromType !== "objective");
   // Map › Plans: each unit's plan (its own objectives; company objectives belong to the root), with score, at risk, % aligned and people.
   const root = units.find((u) => !u.parentId);
   const below = (id: string): string[] => [id, ...units.filter((u) => u.parentId === id).flatMap((u) => below(u.id))];
@@ -62,7 +62,7 @@ export async function mapVM(ctx: Ctx) {
     kpis: ks.map((k) => ({ id: k.id, name: k.name, objectiveId: k.objectiveId, ownerId: k.ownerId, value: k.value, target: k.target, unitLabel: k.unitLabel, status: kpiStatus(k) })),
     iniKr: initiativeKrs(plan.initiatives, plan.keyResults, Object.fromEntries(iniKr.filter((x) => x.krId).map((x) => [x.id, x.krId!]))),
     krLead: Object.fromEntries(krLead.filter((x) => x.leadId).map((x) => [x.id, x.leadId!])),
-    deps: deps.map((x) => ({ id: x.id, from: item(x.fromType, x.fromId), to: item(x.toType, x.toId), kind: x.kind, status: x.status, note: x.note, blockers: blockersOf(d, x.toType, x.toId).length })),
+    deps: deps.filter((x) => x.fromType !== "objective").map((x) => ({ id: x.id, from: item(x.fromType, x.fromId), to: item(x.toType, x.toId), kind: x.kind as Dep["kind"], status: x.status, note: x.note, blockers: blockersOf(d, x.toType, x.toId).length })),
     blocked, plans,
   };
 }

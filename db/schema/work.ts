@@ -160,9 +160,12 @@ export const dependencies = sqliteTable("dependencies", {
   fromId: text("from_id").notNull(),
   toType: text("to_type").notNull(),
   toId: text("to_id").notNull(),
-  kind: text("kind", { enum: ["blocks", "depends_on"] }).notNull(),
+  /** blocks / depends_on between work items; between objectives also the planner link kinds (lib/domain/enums LINK_KINDS). */
+  kind: text("kind", { enum: ["blocks", "depends_on", "delivered_with", "shares_kpi", "needs_input", "conflicts"] }).notNull(),
   status: text("status", { enum: ["active", "broken", "resolved"] }).notNull().default("active"),
   note: text("note").notNull().default(""),
+  /** Planner agreements: when the two units review the link. */
+  reviewOn: text("review_on"),
 });
 
 /** Strategy framework packs (product-level): level names, meetings and scorecard per framework. */

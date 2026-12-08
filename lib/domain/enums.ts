@@ -38,6 +38,10 @@ export type PlanEntity = (typeof PLAN_ENTITIES)[number];
 export const PLAN_STAGES = ["idea", "draft", "review", "approved", "live"] as const;
 export type PlanStage = (typeof PLAN_STAGES)[number];
 
+/** Links between objectives of different strategies (Strategy › Planner); stored in dependencies with from/to type "objective". */
+export const LINK_KINDS = ["depends_on", "delivered_with", "shares_kpi", "needs_input", "conflicts"] as const;
+export type LinkKind = (typeof LINK_KINDS)[number];
+
 export const TASK_STATUSES = ["to_do", "in_progress", "in_review", "blocked", "done"] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 export const PRIORITIES = ["low", "medium", "high", "urgent"] as const;
