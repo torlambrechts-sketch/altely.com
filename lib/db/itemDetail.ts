@@ -1,7 +1,9 @@
 import "server-only";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { db } from "@/db/client";
-import { tasks, kpis, events, workspaces, goals, issues, meetingTemplates } from "@/db/schema";
+import { tasks, kpis, events, workspaces, goals, issues, meetingTemplates, checkIns, dependencies } from "@/db/schema";
+import { spendRows } from "./brief";
+import { byMonth, money, reportedThrough, shareWord, yearMonths } from "@/lib/domain/brief";
 import { fill } from "@/lib/domain/format";
 import { getPlan } from "./strategy";
 import { getPeople, getUnits } from "./queries";
@@ -44,6 +46,13 @@ export async function itemDetail(ctx: Ctx, key: string) {
   const levels: { level: "objective" | "key_result" | "initiative" | "task"; rows: DrawerRow[] }[] = [];
   let edit: { table: "pillars" | "objectives" | "keyResults" | "initiatives"; id: string; values: Record<string, string> } | null = null;
   const v = (x: unknown) => (x === null || x === undefined ? "" : String(x));
+  /** Initiatives (Lab › Executive brief): the key results it moves and its share of the movement, next milestones, what it needs and feeds, and its money. */
+  let brief: {
+    krs: { key: string; name: string; status: Status; current: number; target: number; baseline: number; unitLabel: string; share: ReturnType<typeof shareWord>; trend: number[] }[];
+    milestones: { date: string; name: string; status: Status }[];
+    deps: { dir: "needs" | "feeds"; key: string; name: string; note: string }[];
+    money: ReturnType<typeof money> & { through: string | null; months: ReturnType<typeof byMonth> };
+  } | null = null;
   let task: { id: string; status: (typeof ts)[number]["status"]; name: string; ownerId: string | null; due: string | null; context: string } | null = null;
   const owner = (pid: string | null): DrawerDetail => ({ labelKey: "plan.col.owner", value: pid ? `${people[pid]?.name ?? ""}${people[pid]?.title ? ` · ${people[pid]!.title}` : ""}` : "—", personId: pid ?? undefined });
   const pillarOf = (o: (typeof objs)[number] | undefined) => pillars.find((p) => p.id === o?.pillarId);
@@ -92,6 +101,32 @@ export async function itemDetail(ctx: Ctx, key: string) {
     const ws = await db.select({ id: workspaces.id, name: workspaces.name }).from(workspaces).where(and(eq(workspaces.orgId, ctx.org.id), eq(workspaces.initiativeId, id)));
     if (ws[0]) details.push({ labelKey: "work.workspace", value: ws[0].name });
     levels.push({ level: "task", rows: ts.filter((x) => x.initiativeId === id).map(taskRow) });
+    const [rows, cks, deps, wsAll] = await Promise.all([
+      spendRows(ctx),
+      db.select().from(checkIns).where(and(eq(checkIns.orgId, ctx.org.id), eq(checkIns.targetType, "key_result"))),
+      db.select().from(dependencies).where(eq(dependencies.orgId, ctx.org.id)),
+      db.select({ milestones: workspaces.milestones }).from(workspaces).where(and(eq(workspaces.orgId, ctx.org.id), eq(workspaces.initiativeId, id))),
+    ]);
+    const through = reportedThrough(rows);
+    const planYear = (iniId: string) => rows.filter((r) => r.initiativeId === iniId).reduce((a, r) => a + r.plan, 0);
+    const moved = kr ? [kr] : krs.filter((k) => k.objectiveId === i.objectiveId);
+    const movers = (k: (typeof krs)[number]) => inis.filter((x) => x.keyResultId === k.id || (!x.keyResultId && x.objectiveId === k.objectiveId));
+    const nameOf = (type: string, oid: string) => type === "initiative" ? inis.find((x) => x.id === oid)?.name : type === "task" ? ts.find((x) => x.id === oid)?.name : type === "objective" ? objs.find((x) => x.id === oid)?.name : undefined;
+    // Milestones from its workspaces; without any, its next open tasks with a due date.
+    const wsMs = wsAll.flatMap((w) => w.milestones).filter((m) => !m.done);
+    const ms = (wsMs.length ? wsMs : ts.filter((x) => x.initiativeId === id && x.status !== "done" && x.due).map((x) => ({ name: x.name, date: x.due! }))).sort((a, b) => a.date.localeCompare(b.date));
+    brief = {
+      krs: moved.map((k) => {
+        const total = movers(k).reduce((a, x) => a + planYear(x.id), 0);
+        const pts = cks.filter((c) => c.targetId === k.id && c.value != null).sort((a, b) => a.week.localeCompare(b.week)).map((c) => c.value!);
+        return { key: `key_result:${k.id}`, name: k.name, status: k.status, current: k.current, target: k.target, baseline: k.baseline, unitLabel: k.unitLabel,
+          share: shareWord(total ? planYear(id) / total : 1 / Math.max(1, movers(k).length)), trend: [k.baseline, ...pts, k.current] };
+      }),
+      milestones: ms.slice(0, 3).map((m, n) => ({ date: m.date, name: m.name, status: (m.date < today ? "off_track" : n === 0 ? "on_track" : "not_started") as Status })),
+      deps: deps.flatMap((d): { dir: "needs" | "feeds"; key: string; name: string; note: string }[] => d.fromType === "initiative" && d.fromId === id && nameOf(d.toType, d.toId) ? [{ dir: d.kind === "blocks" ? "feeds" : "needs", key: `${d.toType}:${d.toId}`, name: nameOf(d.toType, d.toId)!, note: d.note }]
+        : d.toType === "initiative" && d.toId === id && nameOf(d.fromType, d.fromId) ? [{ dir: d.kind === "blocks" ? "needs" : "feeds", key: `${d.fromType}:${d.fromId}`, name: nameOf(d.fromType, d.fromId)!, note: d.note }] : []),
+      money: { ...money(rows.filter((r) => r.initiativeId === id), through), through, months: byMonth(rows.filter((r) => r.initiativeId === id), yearMonths(through ?? today.slice(0, 7))) },
+    };
     edit = { table: "initiatives", id, values: { name: i.name, ownerId: v(i.ownerId), status: i.status, progress: v(i.progress), start: v(i.start), due: v(i.due), overrideReason: v(i.overrideReason) } };
   } else if (type === "task") {
     const x = ts.find((y) => y.id === id); if (!x) return null;
@@ -149,7 +184,7 @@ export async function itemDetail(ctx: Ctx, key: string) {
 
   const evs = await db.select().from(events).where(and(eq(events.orgId, ctx.org.id), inArray(events.entityId, [id]))).orderBy(desc(events.createdAt)).limit(8);
   return {
-    key, type, id, name, sub, status, statusLabel, progress, trail, details, levels, edit, task,
+    key, type, id, name, sub, status, statusLabel, progress, trail, details, levels, edit, task, brief,
     pace: progress != null && type !== "task" && type !== "kpi" ? pace(progress, today) : null,
     activity: evs.map((e) => ({ id: e.id, at: e.createdAt.toISOString().slice(0, 10), actorId: e.actorId, kind: e.kind, field: e.field })),
     people,

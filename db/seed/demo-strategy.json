@@ -6186,5 +6186,727 @@
    "status": "On track",
    "summary": "Role families agreed; levels draft in progress."
   }
+ ],
+ "spend": [
+  {
+   "initiative": "i1",
+   "month": "2026-01",
+   "plan": 56,
+   "actual": 35
+  },
+  {
+   "initiative": "i1",
+   "month": "2026-02",
+   "plan": 41,
+   "actual": 32
+  },
+  {
+   "initiative": "i1",
+   "month": "2026-03",
+   "plan": 39,
+   "actual": 43
+  },
+  {
+   "initiative": "i1",
+   "month": "2026-04",
+   "plan": 52,
+   "actual": 43
+  },
+  {
+   "initiative": "i1",
+   "month": "2026-05",
+   "plan": 62,
+   "actual": 32
+  },
+  {
+   "initiative": "i1",
+   "month": "2026-06",
+   "plan": 54,
+   "actual": 35
+  },
+  {
+   "initiative": "i1",
+   "month": "2026-07",
+   "plan": 39,
+   "actual": 45
+  },
+  {
+   "initiative": "i1",
+   "month": "2026-08",
+   "plan": 40,
+   "actual": 40
+  },
+  {
+   "initiative": "i1",
+   "month": "2026-09",
+   "plan": 55,
+   "actual": 31
+  },
+  {
+   "initiative": "i1",
+   "month": "2026-10",
+   "plan": 62,
+   "actual": 38
+  },
+  {
+   "initiative": "i1",
+   "month": "2026-11",
+   "plan": 51,
+   "actual": 46
+  },
+  {
+   "initiative": "i1",
+   "month": "2026-12",
+   "plan": 38,
+   "actual": null
+  },
+  {
+   "initiative": "i2",
+   "month": "2026-01",
+   "plan": 92,
+   "actual": 26
+  },
+  {
+   "initiative": "i2",
+   "month": "2026-02",
+   "plan": 67,
+   "actual": 23
+  },
+  {
+   "initiative": "i2",
+   "month": "2026-03",
+   "plan": 63,
+   "actual": 32
+  },
+  {
+   "initiative": "i2",
+   "month": "2026-04",
+   "plan": 85,
+   "actual": 32
+  },
+  {
+   "initiative": "i2",
+   "month": "2026-05",
+   "plan": 101,
+   "actual": 24
+  },
+  {
+   "initiative": "i2",
+   "month": "2026-06",
+   "plan": 88,
+   "actual": 26
+  },
+  {
+   "initiative": "i2",
+   "month": "2026-07",
+   "plan": 64,
+   "actual": 33
+  },
+  {
+   "initiative": "i2",
+   "month": "2026-08",
+   "plan": 66,
+   "actual": 30
+  },
+  {
+   "initiative": "i2",
+   "month": "2026-09",
+   "plan": 90,
+   "actual": 23
+  },
+  {
+   "initiative": "i2",
+   "month": "2026-10",
+   "plan": 101,
+   "actual": 28
+  },
+  {
+   "initiative": "i2",
+   "month": "2026-11",
+   "plan": 83,
+   "actual": 34
+  },
+  {
+   "initiative": "i2",
+   "month": "2026-12",
+   "plan": 62,
+   "actual": null
+  },
+  {
+   "initiative": "i3",
+   "month": "2026-01",
+   "plan": 20,
+   "actual": 15
+  },
+  {
+   "initiative": "i3",
+   "month": "2026-02",
+   "plan": 15,
+   "actual": 14
+  },
+  {
+   "initiative": "i3",
+   "month": "2026-03",
+   "plan": 14,
+   "actual": 18
+  },
+  {
+   "initiative": "i3",
+   "month": "2026-04",
+   "plan": 19,
+   "actual": 19
+  },
+  {
+   "initiative": "i3",
+   "month": "2026-05",
+   "plan": 23,
+   "actual": 14
+  },
+  {
+   "initiative": "i3",
+   "month": "2026-06",
+   "plan": 19,
+   "actual": 15
+  },
+  {
+   "initiative": "i3",
+   "month": "2026-07",
+   "plan": 14,
+   "actual": 19
+  },
+  {
+   "initiative": "i3",
+   "month": "2026-08",
+   "plan": 15,
+   "actual": 17
+  },
+  {
+   "initiative": "i3",
+   "month": "2026-09",
+   "plan": 20,
+   "actual": 13
+  },
+  {
+   "initiative": "i3",
+   "month": "2026-10",
+   "plan": 22,
+   "actual": 16
+  },
+  {
+   "initiative": "i3",
+   "month": "2026-11",
+   "plan": 19,
+   "actual": 20
+  },
+  {
+   "initiative": "i3",
+   "month": "2026-12",
+   "plan": 14,
+   "actual": null
+  },
+  {
+   "initiative": "i4",
+   "month": "2026-01",
+   "plan": 81,
+   "actual": 65
+  },
+  {
+   "initiative": "i4",
+   "month": "2026-02",
+   "plan": 60,
+   "actual": 59
+  },
+  {
+   "initiative": "i4",
+   "month": "2026-03",
+   "plan": 56,
+   "actual": 80
+  },
+  {
+   "initiative": "i4",
+   "month": "2026-04",
+   "plan": 76,
+   "actual": 81
+  },
+  {
+   "initiative": "i4",
+   "month": "2026-05",
+   "plan": 90,
+   "actual": 59
+  },
+  {
+   "initiative": "i4",
+   "month": "2026-06",
+   "plan": 78,
+   "actual": 64
+  },
+  {
+   "initiative": "i4",
+   "month": "2026-07",
+   "plan": 57,
+   "actual": 84
+  },
+  {
+   "initiative": "i4",
+   "month": "2026-08",
+   "plan": 58,
+   "actual": 74
+  },
+  {
+   "initiative": "i4",
+   "month": "2026-09",
+   "plan": 80,
+   "actual": 57
+  },
+  {
+   "initiative": "i4",
+   "month": "2026-10",
+   "plan": 90,
+   "actual": 71
+  },
+  {
+   "initiative": "i4",
+   "month": "2026-11",
+   "plan": 74,
+   "actual": 85
+  },
+  {
+   "initiative": "i4",
+   "month": "2026-12",
+   "plan": 55,
+   "actual": null
+  },
+  {
+   "initiative": "i5",
+   "month": "2026-01",
+   "plan": 112,
+   "actual": 86
+  },
+  {
+   "initiative": "i5",
+   "month": "2026-02",
+   "plan": 82,
+   "actual": 78
+  },
+  {
+   "initiative": "i5",
+   "month": "2026-03",
+   "plan": 77,
+   "actual": 106
+  },
+  {
+   "initiative": "i5",
+   "month": "2026-04",
+   "plan": 104,
+   "actual": 107
+  },
+  {
+   "initiative": "i5",
+   "month": "2026-05",
+   "plan": 124,
+   "actual": 286
+  },
+  {
+   "initiative": "i5",
+   "month": "2026-06",
+   "plan": 107,
+   "actual": 85
+  },
+  {
+   "initiative": "i5",
+   "month": "2026-07",
+   "plan": 79,
+   "actual": 112
+  },
+  {
+   "initiative": "i5",
+   "month": "2026-08",
+   "plan": 80,
+   "actual": 98
+  },
+  {
+   "initiative": "i5",
+   "month": "2026-09",
+   "plan": 110,
+   "actual": 75
+  },
+  {
+   "initiative": "i5",
+   "month": "2026-10",
+   "plan": 124,
+   "actual": 94
+  },
+  {
+   "initiative": "i5",
+   "month": "2026-11",
+   "plan": 102,
+   "actual": 113
+  },
+  {
+   "initiative": "i5",
+   "month": "2026-12",
+   "plan": 76,
+   "actual": null
+  },
+  {
+   "initiative": "i6",
+   "month": "2026-01",
+   "plan": 122,
+   "actual": 96
+  },
+  {
+   "initiative": "i6",
+   "month": "2026-02",
+   "plan": 90,
+   "actual": 87
+  },
+  {
+   "initiative": "i6",
+   "month": "2026-03",
+   "plan": 84,
+   "actual": 118
+  },
+  {
+   "initiative": "i6",
+   "month": "2026-04",
+   "plan": 114,
+   "actual": 119
+  },
+  {
+   "initiative": "i6",
+   "month": "2026-05",
+   "plan": 135,
+   "actual": 88
+  },
+  {
+   "initiative": "i6",
+   "month": "2026-06",
+   "plan": 117,
+   "actual": 95
+  },
+  {
+   "initiative": "i6",
+   "month": "2026-07",
+   "plan": 86,
+   "actual": 124
+  },
+  {
+   "initiative": "i6",
+   "month": "2026-08",
+   "plan": 88,
+   "actual": 110
+  },
+  {
+   "initiative": "i6",
+   "month": "2026-09",
+   "plan": 119,
+   "actual": 84
+  },
+  {
+   "initiative": "i6",
+   "month": "2026-10",
+   "plan": 135,
+   "actual": 105
+  },
+  {
+   "initiative": "i6",
+   "month": "2026-11",
+   "plan": 111,
+   "actual": 125
+  },
+  {
+   "initiative": "i6",
+   "month": "2026-12",
+   "plan": 83,
+   "actual": null
+  },
+  {
+   "initiative": "i7",
+   "month": "2026-01",
+   "plan": 31,
+   "actual": 24
+  },
+  {
+   "initiative": "i7",
+   "month": "2026-02",
+   "plan": 22,
+   "actual": 22
+  },
+  {
+   "initiative": "i7",
+   "month": "2026-03",
+   "plan": 21,
+   "actual": 30
+  },
+  {
+   "initiative": "i7",
+   "month": "2026-04",
+   "plan": 28,
+   "actual": 30
+  },
+  {
+   "initiative": "i7",
+   "month": "2026-05",
+   "plan": 34,
+   "actual": 22
+  },
+  {
+   "initiative": "i7",
+   "month": "2026-06",
+   "plan": 29,
+   "actual": 24
+  },
+  {
+   "initiative": "i7",
+   "month": "2026-07",
+   "plan": 21,
+   "actual": 31
+  },
+  {
+   "initiative": "i7",
+   "month": "2026-08",
+   "plan": 22,
+   "actual": 28
+  },
+  {
+   "initiative": "i7",
+   "month": "2026-09",
+   "plan": 30,
+   "actual": 21
+  },
+  {
+   "initiative": "i7",
+   "month": "2026-10",
+   "plan": 34,
+   "actual": 26
+  },
+  {
+   "initiative": "i7",
+   "month": "2026-11",
+   "plan": 28,
+   "actual": 32
+  },
+  {
+   "initiative": "i7",
+   "month": "2026-12",
+   "plan": 21,
+   "actual": null
+  },
+  {
+   "initiative": "i8",
+   "month": "2026-01",
+   "plan": 46,
+   "actual": 37
+  },
+  {
+   "initiative": "i8",
+   "month": "2026-02",
+   "plan": 34,
+   "actual": 33
+  },
+  {
+   "initiative": "i8",
+   "month": "2026-03",
+   "plan": 32,
+   "actual": 45
+  },
+  {
+   "initiative": "i8",
+   "month": "2026-04",
+   "plan": 43,
+   "actual": 46
+  },
+  {
+   "initiative": "i8",
+   "month": "2026-05",
+   "plan": 51,
+   "actual": 34
+  },
+  {
+   "initiative": "i8",
+   "month": "2026-06",
+   "plan": 44,
+   "actual": 36
+  },
+  {
+   "initiative": "i8",
+   "month": "2026-07",
+   "plan": 32,
+   "actual": 48
+  },
+  {
+   "initiative": "i8",
+   "month": "2026-08",
+   "plan": 33,
+   "actual": 42
+  },
+  {
+   "initiative": "i8",
+   "month": "2026-09",
+   "plan": 45,
+   "actual": 32
+  },
+  {
+   "initiative": "i8",
+   "month": "2026-10",
+   "plan": 51,
+   "actual": 40
+  },
+  {
+   "initiative": "i8",
+   "month": "2026-11",
+   "plan": 42,
+   "actual": 48
+  },
+  {
+   "initiative": "i8",
+   "month": "2026-12",
+   "plan": 31,
+   "actual": null
+  },
+  {
+   "initiative": "i9",
+   "month": "2026-01",
+   "plan": 12,
+   "actual": 10
+  },
+  {
+   "initiative": "i9",
+   "month": "2026-02",
+   "plan": 9,
+   "actual": 9
+  },
+  {
+   "initiative": "i9",
+   "month": "2026-03",
+   "plan": 8,
+   "actual": 12
+  },
+  {
+   "initiative": "i9",
+   "month": "2026-04",
+   "plan": 11,
+   "actual": 12
+  },
+  {
+   "initiative": "i9",
+   "month": "2026-05",
+   "plan": 14,
+   "actual": 9
+  },
+  {
+   "initiative": "i9",
+   "month": "2026-06",
+   "plan": 12,
+   "actual": 10
+  },
+  {
+   "initiative": "i9",
+   "month": "2026-07",
+   "plan": 9,
+   "actual": 13
+  },
+  {
+   "initiative": "i9",
+   "month": "2026-08",
+   "plan": 9,
+   "actual": 11
+  },
+  {
+   "initiative": "i9",
+   "month": "2026-09",
+   "plan": 12,
+   "actual": 9
+  },
+  {
+   "initiative": "i9",
+   "month": "2026-10",
+   "plan": 13,
+   "actual": 11
+  },
+  {
+   "initiative": "i9",
+   "month": "2026-11",
+   "plan": 11,
+   "actual": 13
+  },
+  {
+   "initiative": "i9",
+   "month": "2026-12",
+   "plan": 8,
+   "actual": null
+  },
+  {
+   "initiative": "i10",
+   "month": "2026-01",
+   "plan": 139,
+   "actual": 87
+  },
+  {
+   "initiative": "i10",
+   "month": "2026-02",
+   "plan": 131,
+   "actual": 109
+  },
+  {
+   "initiative": "i10",
+   "month": "2026-03",
+   "plan": 177,
+   "actual": 131
+  },
+  {
+   "initiative": "i10",
+   "month": "2026-04",
+   "plan": 209,
+   "actual": 104
+  },
+  {
+   "initiative": "i10",
+   "month": "2026-05",
+   "plan": 181,
+   "actual": 89
+  },
+  {
+   "initiative": "i10",
+   "month": "2026-06",
+   "plan": 133,
+   "actual": 120
+  },
+  {
+   "initiative": "i10",
+   "month": "2026-07",
+   "plan": 136,
+   "actual": 127
+  },
+  {
+   "initiative": "i10",
+   "month": "2026-08",
+   "plan": 185,
+   "actual": 94
+  },
+  {
+   "initiative": "i10",
+   "month": "2026-09",
+   "plan": 209,
+   "actual": 95
+  },
+  {
+   "initiative": "i10",
+   "month": "2026-10",
+   "plan": 172,
+   "actual": 128
+  },
+  {
+   "initiative": "i10",
+   "month": "2026-11",
+   "plan": 129,
+   "actual": 118
+  },
+  {
+   "initiative": "i10",
+   "month": "2026-12",
+   "plan": 142,
+   "actual": null
+  }
  ]
 }

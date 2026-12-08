@@ -139,6 +139,16 @@ export const initiatives = sqliteTable("initiatives", {
   sort: integer("sort").notNull().default(0),
 }, (t) => [index("ini_objective").on(t.objectiveId)]);
 
+/** Money per initiative per month (Lab › Executive brief): planned and actual spend in k€; actual is null until the month is reported. */
+export const initiativeSpend = sqliteTable("initiative_spend", {
+  ...base(),
+  initiativeId: text("initiative_id").notNull().references(() => initiatives.id, { onDelete: "cascade" }),
+  /** YYYY-MM */
+  month: text("month").notNull(),
+  plan: real("plan").notNull().default(0),
+  actual: real("actual"),
+}, (t) => [index("spend_initiative").on(t.initiativeId)]);
+
 export const planVersions = sqliteTable("plan_versions", {
   ...base(),
   version: integer("version").notNull(),

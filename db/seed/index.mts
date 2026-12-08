@@ -2,7 +2,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { db, client } from "../client";
 import { deriveMarks } from "../../lib/domain/notes";
 import { workspaceUpdates } from "../schema";
-import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, planVersions, checkIns, kpis, goals, comments, shoutouts, templates, workspaces, sprints, tasks, decisions, dependencies, frameworkPacks, meetingTemplates, meetings, actions, issues, risks, committees, boardPacks, investorUpdates, allocations, dataSources, plans, planSnapshots, events, pulseRuns, pulseResponses } from "../schema";
+import { orgs, roles, people, units, members, navItems, uiStrings, foundations, foundationItems, foundationVersions, pillars, objectives, keyResults, initiatives, initiativeSpend, planVersions, checkIns, kpis, goals, comments, shoutouts, templates, workspaces, sprints, tasks, decisions, dependencies, frameworkPacks, meetingTemplates, meetings, actions, issues, risks, committees, boardPacks, investorUpdates, allocations, dataSources, plans, planSnapshots, events, pulseRuns, pulseResponses } from "../schema";
 import packs from "./frameworks.json" with { type: "json" };
 import { takePlanSnapshot } from "../snapshot";
 import strategy from "./demo-strategy.json" with { type: "json" };
@@ -151,6 +151,8 @@ async function seedStrategy(orgId: string, person: Record<string, string>, unit:
     kpiIds[k.key] = (await db.insert(kpis).values({ source: src, orgId, name: k.name, unitLabel: k.unitLabel, baseline: k.baseline, value: k.value, target: k.target, direction: k.direction as never, band: k.band, objectiveId: k.objective ? obj[k.objective] ?? null : null, ownerId: P(k.owner), frequency: k.frequency, history: k.history }).returning())[0]!.id;
   }
   const iniIds = Object.fromEntries((await db.select({ id: initiatives.id, sort: initiatives.sort }).from(initiatives)).map((r) => [strategy.initiatives[r.sort]?.key, r.id]));
+  // Money per initiative per month (Lab › Executive brief), k€.
+  await db.insert(initiativeSpend).values(strategy.spend.filter((x) => iniIds[x.initiative]).map((x) => ({ orgId, initiativeId: iniIds[x.initiative]!, month: x.month, plan: x.plan, actual: x.actual })));
   for (const c of strategy.checkIns) {
     const [type, key] = c.target.split(":");
     const targetId = type === "obj" ? obj[key!] : iniIds[key!];
