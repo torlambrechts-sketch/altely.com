@@ -320,3 +320,6 @@ One line per decision made during the build. Newest first.
 ## Lab › Planner: heat map
 - Tor asked for the heat map from the "Strategy planner" artifact (just the heat map for now): selectable rows and columns, cells showing the next level down (pillar → objectives, objective → initiatives, initiative → tasks), and a department filter. The cascade of columns under the heat map in the mockup is not built.
 - Objective rows are the company objectives; a unit's initiatives appear under the company objective their objective supports, in that unit's column. Task columns use the owner's primary membership.
+
+## Lab › Planner: task planner columns
+- Tor found tasks missing in the week / 90 / 180 day columns (done tasks were hidden) and asked for other scales with a dropdown. The Columns menu offers week · 90 · 180 days, weeks, 30 days, quarters and status; every scale shows every task (Overdue, Later, Not scheduled and Done columns).

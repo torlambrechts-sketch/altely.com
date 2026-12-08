@@ -119,3 +119,42 @@ export function horizonOf(due: string | null, today: string): Horizon {
 }
 /** The due date a task gets when it is dropped into (or added to) a horizon. */
 export const horizonDue = (h: Horizon, today: string): string | null => (h === "week" ? addDays(today, 6) : h === "d90" ? addDays(today, 45) : h === "d180" ? addDays(today, 135) : null);
+
+/**
+ * What the task planner's columns mean (Lab › Planner, Start with: initiatives). A time scale gives date buckets with
+ * Overdue, Later, No date and Done around them, so every task of the initiative has a column; Status gives one column per task status.
+ */
+export const PLAN_SCALES = ["horizons", "weeks", "days30", "quarters", "status"] as const;
+export type PlanScale = (typeof PLAN_SCALES)[number];
+type TaskLike = { due: string | null; raw?: string };
+export type Bucket = {
+  key: string;
+  /** Inclusive date range (YYYY-MM-DD) for time buckets. */
+  from?: string; to?: string;
+  /** What dropping a task here changes; null = not a drop target. */
+  drop: { due?: string | null; status?: string } | null;
+  /** Only shown when it holds something (overdue, later). */
+  optional?: boolean;
+  has: (t: TaskLike) => boolean;
+};
+const monday = (iso: string) => { const d = new Date(`${iso}T12:00:00Z`); const wd = (d.getUTCDay() + 6) % 7; return addDays(iso, -wd); };
+const quarterStart = (iso: string, plus = 0) => { const d = new Date(`${iso}T12:00:00Z`); const q = Math.floor(d.getUTCMonth() / 3) + plus; const y = d.getUTCFullYear() + Math.floor(q / 4); return `${y}-${String(((q % 4) + 4) % 4 * 3 + 1).padStart(2, "0")}-01`; };
+
+export function buckets(scale: PlanScale, today: string): Bucket[] {
+  const open = (t: TaskLike) => t.raw !== "done";
+  if (scale === "status") return (["to_do", "in_progress", "in_review", "blocked", "done"] as const).map((s) => ({ key: s, drop: { status: s }, has: (t: TaskLike) => (t.raw ?? "to_do") === s }));
+  const range = (key: string, from: string, to: string): Bucket => ({ key, from, to, drop: { due: to, status: "to_do" }, has: (t) => open(t) && !!t.due && t.due >= from && t.due <= to });
+  let mid: Bucket[];
+  if (scale === "horizons") mid = [range("week", today, addDays(today, 6)), range("d90", addDays(today, 7), addDays(today, 90)), range("d180", addDays(today, 91), addDays(today, 180))];
+  else if (scale === "weeks") { const m = monday(today); mid = [range("thisWeek", today, addDays(m, 6)), range("nextWeek", addDays(m, 7), addDays(m, 13)), range("weekAfter", addDays(m, 14), addDays(m, 20))]; }
+  else if (scale === "days30") mid = [range("d30", today, addDays(today, 29)), range("d60", addDays(today, 30), addDays(today, 59)), range("d90b", addDays(today, 60), addDays(today, 89))];
+  else mid = [range("thisQuarter", today, addDays(quarterStart(today, 1), -1)), range("nextQuarter", quarterStart(today, 1), addDays(quarterStart(today, 2), -1))];
+  const last = mid[mid.length - 1]!.to!;
+  return [
+    { key: "overdue", drop: null, optional: true, has: (t) => open(t) && !!t.due && t.due < today },
+    ...mid,
+    { key: "later", from: addDays(last, 1), drop: null, optional: true, has: (t) => open(t) && !!t.due && t.due > last },
+    { key: "nodate", drop: { due: null, status: "to_do" }, has: (t) => open(t) && !t.due },
+    { key: "done", drop: { status: "done" }, has: (t) => t.raw === "done" },
+  ];
+}

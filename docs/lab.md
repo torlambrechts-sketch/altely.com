@@ -24,6 +24,12 @@ All of it switches on the client and is kept in the URL: `?view= &start= &unit= 
 
 **Compare** (Filter › Compare with) shows a box above the view. It puts two strategies side by side: the selected unit (or the company) and another unit. Between them are the company objectives both support, and the links between their objectives (`dependencies`).
 
+## Task planner columns
+- Starting with initiatives, a **Columns:** menu (like the Start-with menu) chooses what the columns show: **Week · 90 · 180 days**, **Weeks** (this week, next week, the week after; Monday to Sunday), **30 days** (next 30, 31–60, 61–90), **Quarters** (this and next calendar quarter) or **Status** (to do, in progress, in review, blocked, done). Kept in the URL (`?scale=`).
+- Time scales add **Overdue** and **Later** (only when they hold something), **Not scheduled** and **Done**, so every task of the initiative has a column — before, done tasks were hidden and overdue ones sat in Next week.
+- Dragging a task into a date column sets its due date to the column's last day (a done task opens again); into Done or a status column it sets the status. + Task in a column gets that column's date. "Who is doing it" counts open tasks per person for the date columns shown.
+- Rules in `buckets()` in `lib/domain/lab.ts`, tested in `lab.test.ts`.
+
 ## Heat map
 - A seventh view, **Heat map** (first in the switch; Columns stays the default). Its filter line has **Rows**, **Columns**, **Department** and Edit.
 - Rows: **Pillars** (cells list objectives), **Objectives** (company objectives; cells list the initiatives that ladder up to each, from the company and from the units' supporting objectives) or **Initiatives** (cells list their tasks).
