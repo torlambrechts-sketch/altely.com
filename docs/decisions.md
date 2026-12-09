@@ -345,3 +345,6 @@ One line per decision made during the build. Newest first.
 
 ## The simple app has its own shell (Dec 2026)
 Tor asked for a clean new application, Home only for now. It lives at `/[org]/s` with its own shell (SimpleShell: labelled navy rail and top bar) instead of the main AppShell, so the "one wireframe" rule holds inside each app, not across both. Main app pages moved into the route group `app/[org]/(main)` (URLs unchanged). Its navigation is still `nav_items` (keys `s.*`), hidden from the main app. See docs/simple.md.
+
+## Simple app › Teams data (Dec 2026)
+Teams are units: no separate team table. A unit gets a kind (static or dynamic) and, for dynamic teams, a sponsor, dates, a lifecycle stage and a mission. Charter, standups, commitments and backlog are new tables keyed by unit. The backlog is its own table, not tasks, so team backlog items do not appear in My work or sprints. The demo's dynamic team Partner launch changed counts in three older e2e checks (Lab heat map units, Home department teams, Settings units); those expectations were updated.

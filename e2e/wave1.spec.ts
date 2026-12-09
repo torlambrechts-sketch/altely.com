@@ -24,7 +24,7 @@ test.describe("wave 1", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sales & Marketing");
     await expect(page.getByText("Home · Department")).toBeVisible();
     await page.locator('[data-box="dash-department"]').getByRole("tab", { name: "Teams" }).click();
-    await expect(page.locator('[data-box="dash-department"] table').first().locator("tbody tr")).toHaveCount(3);
+    await expect(page.locator('[data-box="dash-department"] table').first().locator("tbody tr")).toHaveCount(4);
     await expect(page.getByRole("tab", { name: "Department", selected: true })).toBeVisible();
     await expect(page.getByTestId("unit-switch-current")).toHaveText("Sales & Marketing");
     await shot(page, "home-department");
@@ -39,7 +39,7 @@ test.describe("wave 1", () => {
     await page.goto("/northwind/settings/organization");
     const units = page.locator('[data-box="org-structure-units"]');
     const people = page.locator('[data-box="org-structure-people"]');
-    await expect(units.getByText("13 shown")).toBeVisible();
+    await expect(units.getByText("14 shown")).toBeVisible();
     await expect(people.getByText("15 shown")).toBeVisible();
     await shot(page, "settings-structure");
     await noSeriousA11y(page);

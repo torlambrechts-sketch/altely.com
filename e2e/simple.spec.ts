@@ -10,7 +10,7 @@ async function noSeriousA11y(page: Page) {
 test.describe("Simple app › Home", () => {
   test.use({ viewport: { width: 1440, height: 1000 } });
 
-  test("opens in its own shell with only Home in the menu", async ({ page }) => {
+  test("opens in its own shell, without the main app's menus", async ({ page }) => {
     await page.goto("/northwind/s", { waitUntil: "networkidle" });
     await expect(page).toHaveURL(/\/s\/home/);
     const rail = page.getByRole("navigation", { name: "Northwind Group" });

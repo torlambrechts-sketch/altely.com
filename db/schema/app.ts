@@ -1,7 +1,7 @@
 import { sqliteTable, text, integer, real, uniqueIndex, index, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 import { users } from "./auth";
-import { UNIT_TYPES, MEMBER_ROLES, MEMBER_STATUSES, NAV_KINDS, FRAMEWORKS } from "../../lib/domain/enums";
+import { UNIT_TYPES, MEMBER_ROLES, MEMBER_STATUSES, NAV_KINDS, FRAMEWORKS, TEAM_KINDS, TEAM_STAGES } from "../../lib/domain/enums";
 
 const id = () => text("id").primaryKey().$defaultFn(() => crypto.randomUUID());
 const now = () => sql`(unixepoch('subsec') * 1000)`;
@@ -91,6 +91,13 @@ export const units = sqliteTable("units", {
   country: text("country").notNull().default(""),
   headcount: integer("headcount").notNull().default(0),
   sort: integer("sort").notNull().default(0),
+  /** Simple app › Teams: static (default) or dynamic; a dynamic team has a sponsor, dates, a lifecycle stage and a mission. */
+  teamKind: text("team_kind", { enum: TEAM_KINDS }).notNull().default("static"),
+  sponsorId: text("sponsor_id"),
+  startsOn: text("starts_on"),
+  endsOn: text("ends_on"),
+  stage: text("stage", { enum: TEAM_STAGES }),
+  mission: text("mission").notNull().default(""),
 }, (t) => [index("units_org").on(t.orgId), index("units_parent").on(t.parentId)]);
 
 export const members = sqliteTable("members", {
