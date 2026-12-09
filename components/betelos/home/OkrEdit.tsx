@@ -1,0 +1,198 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import { useApp, useT } from "../Strings";
+import { useWrite } from "../useWrite";
+import { Field, Select, TextInput } from "../Field";
+import { Button } from "../Button";
+import { Modal, ConfirmDelete } from "../Modal";
+import { DetailDrawer } from "../templates/DetailDrawer";
+import { PersonAvatar } from "../PersonAvatar";
+import { EmptyState } from "../EmptyState";
+import { useItem } from "../drawer/useItem";
+import { KrStatus } from "./Okr";
+import { createObjective, updateObjective, deleteObjective, createKr, updateKr, deleteKr } from "@/lib/db/okrEditActions";
+import { KR_FORMATS, type KrFormat } from "@/lib/domain/enums";
+import type { KrRow, ObjectiveRow, OkrOptions } from "./types";
+
+function useCounts() {
+  const t = useT();
+  return (krs: KrRow[]) => {
+    const cis = krs.reduce((n, k) => n + k.history.length, 0);
+    return { krs: t(krs.length === 1 ? "home.tree.kr1" : "home.tree.krN", { n: krs.length }), checkIns: t(cis === 1 ? "okrEdit.ci1" : "okrEdit.ciN", { n: cis }) };
+  };
+}
+
+/** Create or edit an objective: team (create only), title, owner, the key result it supports, and a pillar for company objectives. */
+export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId }: { open: boolean; onOpenChange: (o: boolean) => void; options: OkrOptions; obj?: ObjectiveRow; defaultUnitId?: string }) {
+  const t = useT();
+  const { slug, people = [] } = useApp();
+  const { run } = useWrite();
+  const { open: openItem } = useItem();
+  const firstUnit = options.units.find((u) => u.value === defaultUnitId)?.value ?? options.units[0]?.value ?? "";
+  const [unitId, setUnitId] = useState(obj?.unitId ?? firstUnit);
+  const [title, setTitle] = useState(obj?.title ?? "");
+  const [ownerId, setOwnerId] = useState(obj?.ownerId ?? "");
+  const [supportsKrId, setSupports] = useState(obj?.supportsKrId ?? "");
+  const [pillarId, setPillar] = useState(obj?.pillarId ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const isCompany = unitId === options.rootUnitId;
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) { setError(t("okrEdit.err.title")); return; }
+    const input = { unitId, title, ownerId: ownerId || null, supportsKrId: supportsKrId || null, pillarId: isCompany ? pillarId || null : null };
+    const r = obj ? await run(() => updateObjective(slug, obj.id, input)) : await run(() => createObjective(slug, input));
+    if (!r.ok) { setError(r.message); return; }
+    onOpenChange(false);
+    if (!obj && "id" in r && typeof r.id === "string") openItem(`obj:${r.id}`);
+  };
+  return (
+    <Modal open={open} onOpenChange={onOpenChange} title={t(obj ? "okrEdit.editObjective" : "okrEdit.newObjective")}>
+      <form onSubmit={save} className="flex flex-col gap-4" data-objective-form>
+        {!obj && <Field label={t("okrEdit.team")}><Select value={unitId} onChange={setUnitId} options={options.units} /></Field>}
+        <Field label={t("okrEdit.title")}><TextInput maxLength={120} value={title} onChange={(e) => { setTitle(e.target.value); setError(null); }} /></Field>
+        <Field label={t("okr.owner")}><Select value={ownerId} onChange={setOwnerId} placeholder={t("common.none")} options={people.map((p) => ({ value: p.id, label: p.name }))} /></Field>
+        <Field label={t("okrEdit.supports")}><Select value={supportsKrId} onChange={setSupports} placeholder={t("common.none")} options={options.krs.filter((k) => !obj || !obj.krIds.includes(k.value))} /></Field>
+        {isCompany && options.pillars.length > 0 && <Field label={t("strategy.pillar")}><Select value={pillarId} onChange={setPillar} placeholder={t("common.none")} options={options.pillars} /></Field>}
+        {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
+        <div className="flex justify-end gap-2">
+          <Button type="button" onClick={() => onOpenChange(false)}>{t("common.cancel")}</Button>
+          <Button type="submit" variant="primary">{t(obj ? "common.save" : "okrEdit.create")}</Button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+/** Create or edit a key result: title, owner, contributors, format, start and target. */
+export function KrForm({ open, onOpenChange, objectiveId, kr }: { open: boolean; onOpenChange: (o: boolean) => void; objectiveId: string; kr?: KrRow }) {
+  const t = useT();
+  const { slug, people = [] } = useApp();
+  const { run } = useWrite();
+  const e0 = kr?.edit;
+  const [title, setTitle] = useState(kr?.title ?? "");
+  const [ownerId, setOwnerId] = useState(e0?.ownerId ?? "");
+  const [contributors, setContributors] = useState<string[]>(e0?.contributorIds ?? []);
+  const [format, setFormat] = useState<KrFormat>(e0?.format ?? "count");
+  const [start, setStart] = useState(String(e0?.startValue ?? 0));
+  const [target, setTarget] = useState(e0 ? String(e0.target) : "");
+  const [error, setError] = useState<string | null>(null);
+  const name = (id: string) => people.find((p) => p.id === id)?.name ?? "";
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim()) { setError(t("okrEdit.err.title")); return; }
+    if (target.trim() === "" || !Number.isFinite(Number(target)) || !Number.isFinite(Number(start)) || Number(target) === Number(start)) { setError(t("okrEdit.err.target")); return; }
+    const input = { title, ownerId: ownerId || null, contributorIds: contributors, format, startValue: Number(start), target: Number(target) };
+    const r = kr ? await run(() => updateKr(slug, kr.id, input)) : await run(() => createKr(slug, objectiveId, input));
+    if (r.ok) onOpenChange(false); else setError(r.message);
+  };
+  const others = people.filter((p) => p.id !== ownerId && !contributors.includes(p.id));
+  return (
+    <Modal open={open} onOpenChange={onOpenChange} title={t(kr ? "okrEdit.editKr" : "okrEdit.newKr")}>
+      <form onSubmit={save} className="flex flex-col gap-4" data-kr-form>
+        <Field label={t("okrEdit.title")}><TextInput maxLength={120} value={title} onChange={(e) => { setTitle(e.target.value); setError(null); }} /></Field>
+        <Field label={t("okr.owner")}><Select value={ownerId} onChange={(v) => { setOwnerId(v); setContributors((c) => c.filter((x) => x !== v)); }} placeholder={t("common.none")} options={people.map((p) => ({ value: p.id, label: p.name }))} /></Field>
+        <div className="flex flex-col gap-2">
+          <Field label={t("okrEdit.addContributor")}><Select value="" onChange={(v) => v && setContributors((c) => [...c, v])} placeholder={t("okrEdit.pickPerson")} options={others.map((p) => ({ value: p.id, label: p.name }))} /></Field>
+          {contributors.length > 0 && <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label={t("okr.with")}>
+            {contributors.map((id) => <li key={id} className="flex items-center gap-1 rounded-full bg-soft py-1 pl-3 pr-1 text-sm text-fg">{name(id)}
+              <button type="button" className="grid h-6 w-6 place-items-center rounded-full text-fg-muted outline-none hover:bg-line focus-visible:ring-2 focus-visible:ring-accent" aria-label={t("okrEdit.removeContributor", { name: name(id) })} onClick={() => setContributors((c) => c.filter((x) => x !== id))}>×</button></li>)}
+          </ul>}
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          <Field label={t("okrEdit.format")}><Select value={format} onChange={(v) => setFormat(v as KrFormat)} options={KR_FORMATS.map((f) => ({ value: f, label: t(`okrEdit.format.${f}`) }))} /></Field>
+          <Field label={t("okrEdit.start")}><TextInput inputMode="decimal" value={start} onChange={(e) => { setStart(e.target.value); setError(null); }} /></Field>
+          <Field label={t("okrEdit.target")}><TextInput inputMode="decimal" value={target} onChange={(e) => { setTarget(e.target.value); setError(null); }} /></Field>
+        </div>
+        {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
+        <div className="flex justify-end gap-2">
+          <Button type="button" onClick={() => onOpenChange(false)}>{t("common.cancel")}</Button>
+          <Button type="submit" variant="primary">{t(kr ? "common.save" : "okrEdit.create")}</Button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+/** "New objective" for people who may create one (admins and team leads). */
+export function NewObjectiveButton({ options, defaultUnitId }: { options: OkrOptions; defaultUnitId?: string }) {
+  const t = useT();
+  const [open, setOpen] = useState(false);
+  if (!options.units.length) return null;
+  return <>
+    <Button variant="primary" onClick={() => setOpen(true)}>{t("okrEdit.newObjective")}</Button>
+    {open && <ObjectiveForm open onOpenChange={setOpen} options={options} defaultUnitId={defaultUnitId} />}
+  </>;
+}
+
+/** Edit and Delete for a key result (in its drawer). Delete asks first and says what goes with it. */
+export function KrEditActions({ kr }: { kr: KrRow }) {
+  const t = useT();
+  const { slug } = useApp();
+  const { run } = useWrite();
+  const { close } = useItem();
+  const counts = useCounts();
+  const [edit, setEdit] = useState(false);
+  const [del, setDel] = useState(false);
+  if (!kr.canEdit || !kr.edit) return null;
+  return <>
+    <Button variant="ghost" onClick={() => setDel(true)}>{t("common.delete")}</Button>
+    <Button onClick={() => setEdit(true)}>{t("okrEdit.edit")}</Button>
+    {edit && <KrForm open onOpenChange={setEdit} objectiveId={kr.edit.objectiveId} kr={kr} />}
+    <ConfirmDelete open={del} onOpenChange={setDel} title={t("okrEdit.deleteKr", { title: kr.title })} body={t("okrEdit.deleteKrBody", { checkIns: counts([kr]).checkIns })}
+      onConfirm={async () => { const r = await run(() => deleteKr(slug, kr.id)); if (r.ok) close(); }} />
+  </>;
+}
+
+/** The objective drawer (`?open=obj:<id>`): team, owner, what it supports, pillar, its key results; Edit, Add key result and Delete for editors. */
+export function ObjectiveDrawer({ objectives, krs, options }: { objectives: ObjectiveRow[]; krs: KrRow[]; options: OkrOptions }) {
+  const t = useT();
+  const { slug } = useApp();
+  const { run } = useWrite();
+  const { selected, close, open } = useItem();
+  const counts = useCounts();
+  const onClose = useCallback(() => close(), [close]);
+  const i = selected?.startsWith("obj:") ? objectives.findIndex((o) => o.id === selected.slice(4)) : -1;
+  const obj = i >= 0 ? objectives[i] : undefined;
+  const [modal, setModal] = useState<"edit" | "kr" | "delete" | null>(null);
+  useEffect(() => setModal(null), [obj?.id]);
+  const mine = obj ? obj.krIds.flatMap((id) => krs.filter((k) => k.id === id)) : [];
+  const step = (j: number) => (objectives[j] ? () => open(`obj:${objectives[j]!.id}`) : undefined);
+  const pillar = obj?.pillarId ? options.pillars.find((p) => p.value === obj.pillarId)?.label : undefined;
+  const c = counts(mine);
+  return <>
+    <DetailDrawer open={!!obj} onClose={onClose} item={obj ? {
+      kicker: `${t("okrEdit.objective")} · ${obj.unitName ?? ""}`,
+      title: obj.title,
+      nav: { prev: step(i - 1), next: step(i + 1) },
+      fields: [
+        { label: t("okr.owner"), value: obj.owner ? <span className="flex items-center gap-2"><PersonAvatar initials={obj.owner.initials} color={obj.owner.color} size={24} />{obj.owner.name}</span> : null },
+        { label: t("okrEdit.supports"), value: obj.supports ? <button type="button" className="rounded-control text-left text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent" onClick={() => open(`kr:${obj.supports!.krId}`)}>{obj.supports.title} · {obj.supports.unitName}</button> : null },
+        ...(pillar ? [{ label: t("strategy.pillar"), value: pillar }] : []),
+      ],
+      content: (
+        <section className="flex flex-col gap-2" data-objective-krs>
+          <h3 className="m-0 text-base font-bold text-fg">{t("okrEdit.keyResults")}</h3>
+          {mine.length ? <ul className="m-0 flex list-none flex-col p-0">
+            {mine.map((k) => <li key={k.id} className="border-b border-line-subtle last:border-0">
+              <button type="button" className="flex w-full items-center gap-3 rounded-control px-2 py-3 text-left outline-none hover:bg-page focus-visible:ring-2 focus-visible:ring-accent" onClick={() => open(`kr:${k.id}`)}>
+                <span className="min-w-0 flex-1 text-sm text-fg">{k.title}</span>
+                <span className="text-xs text-fg-muted">{k.valueShort ?? k.valueText}</span>
+                <KrStatus status={k.status} />
+              </button>
+            </li>)}
+          </ul> : <EmptyState title={t("okrEdit.noKrs")} />}
+        </section>
+      ),
+      actions: obj.canEdit ? <>
+        <Button variant="ghost" onClick={() => setModal("delete")}>{t("common.delete")}</Button>
+        <Button onClick={() => setModal("edit")}>{t("okrEdit.edit")}</Button>
+        <Button variant="primary" onClick={() => setModal("kr")}>{t("okrEdit.addKr")}</Button>
+      </> : undefined,
+    } : null} />
+    {obj && modal === "edit" && <ObjectiveForm open onOpenChange={(o) => setModal(o ? "edit" : null)} options={options} obj={obj} />}
+    {obj && modal === "kr" && <KrForm open onOpenChange={(o) => setModal(o ? "kr" : null)} objectiveId={obj.id} />}
+    {obj && <ConfirmDelete open={modal === "delete"} onOpenChange={(o) => setModal(o ? "delete" : null)} title={t("okrEdit.deleteObjective", { title: obj.title })}
+      body={t("okrEdit.deleteObjectiveBody", { krs: c.krs, checkIns: c.checkIns })}
+      onConfirm={async () => { const r = await run(() => deleteObjective(slug, obj.id)); if (r.ok) close(); }} />}
+  </>;
+}

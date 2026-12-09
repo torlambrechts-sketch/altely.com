@@ -71,7 +71,7 @@ export function TeamTree({ objectives, krs, teamKrIds, members }: { objectives: 
       {empty ? <EmptyState title={t(view === "okrs" ? "home.team.noOkrs" : "home.tree.noMembers")} /> : (
         <DataTable<Row> key={view} label={t(view === "okrs" ? "home.tree.okrs" : "home.tree.members")} rows={rows} rowKey={(r) => r.key} columns={columns}
           tree={{ parent: (r) => r.parent, collapseLabel: t("common.collapse"), expandLabel: t("common.expand") }}
-          itemKey={(r) => (r.kind === "kr" ? `kr:${r.kr.id}` : null)} />
+          itemKey={(r) => (r.kind === "kr" ? `kr:${r.kr.id}` : r.kind === "obj" ? `obj:${r.obj.id}` : null)} />
       )}
     </ContentBox>
   );

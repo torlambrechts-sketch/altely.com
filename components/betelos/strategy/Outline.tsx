@@ -65,7 +65,7 @@ export function OutlineTree({ objectives, krs }: { objectives: ObjectiveRow[]; k
       sub={[t(objectives.length === 1 ? "home.tree.obj1" : "home.tree.objN", { n: objectives.length }), t(krCount === 1 ? "home.tree.kr1" : "home.tree.krN", { n: krCount })].join(" · ")}
       rows={rows} rowKey={(r) => r.key} columns={columns}
       search={{ placeholder: t("outline.search"), text: (r) => (r.kind === "obj" ? `${r.obj.title} ${r.obj.unitName}` : r.kr.title) }}
-      filters={filters} kind="kr" opens={(r) => r.kind === "kr"}
+      filters={filters} kind={(r) => r.kind}
       tree={{ parent: (r) => r.parent }} />
   );
 }

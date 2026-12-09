@@ -7,7 +7,7 @@ export default async function OrgLayout({ children, params }: { children: React.
   const { org } = await params;
   const d = await shellData(org);
   return (
-    <AppProvider t={d.ctx.t} slug={org} prefs={d.prefs} units={d.units.map((u) => ({ id: u.id, name: u.name }))}>
+    <AppProvider t={d.ctx.t} slug={org} prefs={d.prefs} units={d.units.map((u) => ({ id: u.id, name: u.name }))} people={d.people.map((p) => ({ id: p.id, name: p.name }))}>
       <ToastProvider>
         <WriteProvider>
           <AppShell slug={org} orgName={d.ctx.org.name} nav={d.nav} badges={d.badges} units={d.units} me={d.me} people={d.people} isDemo={d.ctx.org.isDemo}>

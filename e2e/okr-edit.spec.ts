@@ -1,0 +1,89 @@
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+async function noSeriousA11y(page: Page) {
+  const r = await new AxeBuilder({ page: page as never }).analyze();
+  expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
+}
+async function be(page: Page, who: RegExp) {
+  await page.getByRole("button", { name: /signed in as/i }).click();
+  await page.getByRole("menuitem", { name: who }).click();
+}
+
+test("a team lead creates an objective with a key result, edits it, deletes it and undoes the delete", async ({ page }) => {
+  await page.goto("/northwind/execution");
+  await be(page, /Paul W\./);
+  await page.getByRole("button", { name: "New objective" }).click();
+  const of = page.locator("[data-objective-form]");
+  await of.getByLabel("Team").selectOption({ label: "Northwind Germany GmbH" });
+  await of.getByLabel("Title").fill("Make Hamburg our second home");
+  await of.getByLabel("Owner").selectOption({ label: "Paul W." });
+  await noSeriousA11y(page);
+  await of.getByRole("button", { name: "Create" }).click();
+  await expect(page.getByText("Objective added: Make Hamburg our second home")).toBeVisible();
+
+  const drawer = page.getByRole("complementary", { name: "Make Hamburg our second home" });
+  await expect(drawer).toBeVisible();
+  await drawer.getByRole("button", { name: "Add key result" }).click();
+  const kf = page.locator("[data-kr-form]");
+  await kf.getByLabel("Title").fill("Hamburg office open");
+  await kf.getByLabel("Owner").selectOption({ label: "Emma B." });
+  await kf.getByLabel("Add a contributor").selectOption({ label: "Kari N." });
+  await kf.getByLabel("Target").fill("1");
+  await kf.getByRole("button", { name: "Create" }).click();
+  await expect(page.getByText("Key result added: Hamburg office open")).toBeVisible();
+  await expect(drawer.locator("[data-objective-krs]")).toContainText("Hamburg office open");
+
+  await drawer.getByRole("button", { name: /Hamburg office open/ }).click();
+  const kd = page.getByRole("complementary", { name: "Hamburg office open" });
+  await expect(kd).toContainText("Kari N.");
+  await kd.getByRole("button", { name: "Edit" }).click();
+  await kf.getByLabel("Target").fill("2");
+  await kf.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Saved Hamburg office open")).toBeVisible();
+  await expect(kd.locator("[data-kr-summary]")).toContainText("0 of 2");
+
+  await page.getByRole("row", { name: /Make Hamburg our second home/ }).click();
+  await drawer.getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByRole("dialog")).toContainText("1 key result and 0 check-ins");
+  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByText("Deleted Make Hamburg our second home")).toBeVisible();
+  await expect(page.getByRole("row", { name: /Make Hamburg our second home/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).last().click();
+  await expect(page.getByRole("row", { name: /Make Hamburg our second home/ })).toBeVisible();
+  await expect(page.getByRole("row", { name: /Hamburg office open/ })).toBeVisible();
+
+  // Leave the demo data as it was for the other specs.
+  await page.getByRole("row", { name: /Make Hamburg our second home/ }).click();
+  await drawer.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByRole("row", { name: /Make Hamburg our second home/ })).toHaveCount(0);
+});
+
+test("deleting a key result takes its check-ins, and Undo brings them back", async ({ page }) => {
+  await page.goto("/northwind/execution");
+  await be(page, /Paul W\./);
+  await page.getByRole("row", { name: /German-speaking engineers in place/ }).click();
+  const kd = page.getByRole("complementary", { name: "German-speaking engineers in place" });
+  const before = await kd.locator("[data-history] li").count();
+  await kd.getByRole("button", { name: "Delete" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByRole("row", { name: /German-speaking engineers in place/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo" }).last().click();
+  await page.getByRole("row", { name: /German-speaking engineers in place/ }).click();
+  await expect(kd.locator("[data-history] li")).toHaveCount(before);
+  await expect(kd.locator("[data-followups]")).toContainText("Two SOC engineers");
+});
+
+test("people who don't lead the team or own the objective can't edit it", async ({ page }) => {
+  await page.goto("/northwind/execution");
+  await be(page, /Emma B\./);
+  await page.getByRole("button", { name: "New objective" }).click();
+  await expect(page.locator("[data-objective-form]").getByLabel("Team").locator("option")).toHaveText(["Partner channel"]);
+  await page.getByRole("button", { name: "Cancel" }).click();
+  await page.goto("/northwind/execution?scope=all");
+  await page.getByRole("row", { name: /Partner pipeline/ }).click();
+  const kd = page.getByRole("complementary", { name: "Partner pipeline" });
+  await expect(kd.getByRole("button", { name: /Check in|check-in/ })).toBeVisible();
+  await expect(kd.getByRole("button", { name: "Edit" })).toHaveCount(0);
+});

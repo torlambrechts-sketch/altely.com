@@ -18,6 +18,7 @@ import { statusTone, type Tone } from "@/lib/domain/okr";
 import type { KrRow, FeedRow, MemberLine, UnitLine, Tile, P } from "./types";
 import { CheckInForm } from "./CheckInForm";
 import { FollowUpSection } from "./FollowUps";
+import { KrEditActions } from "./OkrEdit";
 import { Button } from "../Button";
 
 const STATUS_OF: Record<Tone, CheckinStatus | null> = { on: "on_track", risk: "at_risk", off: "off_track", ns: null };
@@ -196,7 +197,10 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
         { label: t("okr.with"), value: kr.contributors.length ? <span className="flex items-center gap-2"><Avatars people={kr.contributors} size={24} />{kr.contributors.map((c) => c.name).join(", ")}</span> : null },
         { label: t("okr.objective"), value: kr.objective },
       ],
-      actions: kr.canCheckIn && !form ? <Button variant="primary" onClick={() => setForm(true)}>{kr.checkedInThisWeek ? t("checkin.update") : t("checkin.open")}</Button> : undefined,
+      actions: (kr.canCheckIn && !form) || kr.canEdit ? <>
+        <KrEditActions kr={kr} />
+        {kr.canCheckIn && !form && <Button variant="primary" onClick={() => setForm(true)}>{kr.checkedInThisWeek ? t("checkin.update") : t("checkin.open")}</Button>}
+      </> : undefined,
       content: (<>
         <section className="flex items-center gap-4 rounded-box bg-page p-4" data-kr-summary>
           <span className="flex min-w-0 flex-1 flex-col gap-2">
