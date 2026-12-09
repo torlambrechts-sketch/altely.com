@@ -33,13 +33,13 @@ export function DataTable<R>({ columns, rows, rowKey, groupPill, indent, label, 
     });
   }, [rows, sort, columns]);
   return (
-    <table className="w-full border-collapse text-[14.5px]" aria-label={label}>
+    <table className="w-full border-collapse text-sm" aria-label={label}>
       <thead>
         <tr>
           {columns.map((c) => (
-            <th key={c.key} style={{ width: c.width }} className={cn("border-b border-bd px-2.5 py-3 text-left text-[13.5px] font-semibold text-mut", c.align === "right" && "text-right", c.align === "center" && "text-center")}>
+            <th key={c.key} style={{ width: c.width }} className={cn("border-b border-line px-3 py-3 whitespace-nowrap text-left text-sm font-semibold text-fg-muted", c.align === "right" && "text-right", c.align === "center" && "text-center")}>
               {c.sort ? (
-                <button className="hover:text-navy" onClick={() => setSort((s) => ({ key: c.key, dir: s?.key === c.key ? (s.dir === 1 ? -1 : 1) : 1 }))}>
+                <button className="hover:text-accent" onClick={() => setSort((s) => ({ key: c.key, dir: s?.key === c.key ? (s.dir === 1 ? -1 : 1) : 1 }))}>
                   {c.header}{sort?.key === c.key ? (sort.dir === 1 ? " ↑" : " ↓") : ""}
                 </button>
               ) : c.header}
@@ -49,16 +49,16 @@ export function DataTable<R>({ columns, rows, rowKey, groupPill, indent, label, 
       </thead>
       <tbody>
         {sorted.map((r) => (
-          <tr key={rowKey(r)} {...item(itemKey?.(r))} {...(onRowClick && !itemKey ? { tabIndex: 0, style: { cursor: "pointer" }, onClick: (e: React.MouseEvent) => { if (!fromControl(e)) onRowClick(r); }, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" && e.target === e.currentTarget) onRowClick(r); } } : {})} className="border-b border-bd-2 last:border-0 outline-none hover:bg-[var(--bg)] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-navy">
+          <tr key={rowKey(r)} {...item(itemKey?.(r))} {...(onRowClick && !itemKey ? { tabIndex: 0, style: { cursor: "pointer" }, onClick: (e: React.MouseEvent) => { if (!fromControl(e)) onRowClick(r); }, onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" && e.target === e.currentTarget) onRowClick(r); } } : {})} className="border-b border-line-subtle last:border-0 outline-none hover:bg-page focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent">
             {columns.map((c, i) => (
-              <td key={c.key} className={cn("px-2.5 py-2.5 align-middle text-ink", c.align === "right" && "text-right", c.align === "center" && "text-center")} style={i === 0 && indent && !sort ? { paddingLeft: 10 + indent(r) * 22 } : undefined}>
+              <td key={c.key} className={cn("px-3 py-3 align-middle text-fg", c.align === "right" && "text-right", c.align === "center" && "text-center")} style={i === 0 && indent && !sort ? { paddingLeft: 10 + indent(r) * 22 } : undefined}>
                 {i === 0 && groupPill ? <span className="flex items-center gap-2">{groupPill(r)}{c.cell(r)}</span> : c.cell(r)}
               </td>
             ))}
           </tr>
         ))}
         {sorted.length === 0 && (
-          <tr><td colSpan={columns.length} className="px-2.5 py-8 text-center text-mut">{t("common.noResults")}</td></tr>
+          <tr><td colSpan={columns.length} className="px-3 py-8 text-center text-fg-muted">{t("common.noResults")}</td></tr>
         )}
       </tbody>
     </table>

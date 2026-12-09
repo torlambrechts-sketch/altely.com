@@ -1,58 +1,79 @@
-/* Betelos design tokens (handover §7). The only place colours are written. */
+/* Betelos design tokens: the only place raw values are written.
+   Layer 1 = primitives (palette). Layer 2 = semantic tokens, the only ones components use.
+   Tailwind utilities are generated from the semantic layer in globals.css (@theme). */
 :root {
-  --navy: #0000a0;
-  --navy-2: #1a1ab8;
-  --ink: #14142b;
-  --t2: #2e2e45;
-  --mut: #46465a;
-  --bd: #e3e5ec;
-  --bd-2: #edeff4;
-  --ibd: #bfc3d1;
-  --bg: #f6f7fa;
-  --sel: #e5e8ff;
-  --soft: #edeff4;
-  --white: #ffffff;
-  --on-navy: #a9cbf2;
-  --on-navy-2: #d6dbff;
+  /* ── Primitives ───────────────────────────── */
+  --navy-900: #00005e;
+  --navy-700: #0000a0;
+  --navy-600: #1a1ab8;
+  --navy-500: #1f3fd1;
+  --navy-100: #e5e8ff;
+  --navy-50:  #f1f3ff;
+  --sky-300:  #a9cbf2;
+  --sky-100:  #d6dbff;
+  --gray-900: #14142b;
+  --gray-800: #2e2e45;
+  --gray-600: #46465a;
+  --gray-400: #94a3b8;
+  --gray-300: #bfc3d1;
+  --gray-200: #e3e5ec;
+  --gray-100: #edeff4;
+  --gray-50:  #f6f7fa;
+  --white:    #ffffff;
+  --green-700: #0e5e39; --green-600: #15803d; --green-100: #e3f5ec;
+  --amber-700: #8a4b07; --amber-600: #d97706; --amber-100: #fff3dc;
+  --red-700:   #9f1d33; --red-600:   #dc2645; --red-100:   #fde7ea;
+  --slate-700: #4a5272; --slate-100: #eef1f7;
+
+  /* ── Semantic: surfaces, text, lines ──────── */
+  --page: var(--gray-50);
+  --surface: var(--white);
+  --soft: var(--gray-100);
+  --selected: var(--navy-100);
+  --fg: var(--gray-900);
+  --fg-2: var(--gray-800);
+  --fg-muted: var(--gray-600);
+  --line: var(--gray-200);
+  --line-subtle: var(--gray-100);
+  --line-input: var(--gray-300);
+  --accent: var(--navy-700);
+  --accent-hover: var(--navy-600);
+  --on-accent: var(--white);
+  --on-accent-muted: var(--sky-300);
+  --on-accent-soft: var(--sky-100);
+  --danger: var(--red-600);
+  --danger-fg: var(--red-700);
+  --danger-bg: var(--red-100);
+  --track: var(--gray-200);
+  --track-on-accent: rgb(255 255 255 / 0.22);
   --scrim: rgb(11 16 53 / 0.45);
+
+  /* ── Semantic: status (StatusPill, ProgressBar, Kanban; key = on|risk|off|done|ns) ── */
+  --st-on-bg: var(--green-100);   --st-on-tx: var(--green-700);   --st-on-dot: var(--green-600);
+  --st-risk-bg: var(--amber-100); --st-risk-tx: var(--amber-700); --st-risk-dot: var(--amber-600);
+  --st-off-bg: var(--red-100);    --st-off-tx: var(--red-700);    --st-off-dot: var(--red-600);
+  --st-done-bg: #e6eeff;          --st-done-tx: var(--navy-900);  --st-done-dot: var(--navy-500);
+  --st-ns-bg: var(--slate-100);   --st-ns-tx: var(--slate-700);   --st-ns-dot: var(--gray-400);
+  /* Status tones on the navy overview box. */
+  --ov-ok: #86efac; --ov-warn: #facc15; --ov-off: #f59e9e;
+
+  /* ── Semantic: unit types (UnitTag) ───────── */
+  --unit-team-bg: var(--green-100);   --unit-team-tx: var(--green-700);
+  --unit-company-bg: var(--amber-100); --unit-company-tx: var(--amber-700);
+  --unit-department-bg: var(--navy-100); --unit-department-tx: var(--navy-700);
+  --unit-group-bg: var(--gray-100);   --unit-group-tx: var(--gray-600);
+
+  /* ── Elevation ─────────────────────────────── */
   --shadow-box: 0 1px 2px rgb(20 20 43 / 0.04);
   --shadow-pop: 0 12px 32px rgb(20 20 43 / 0.16);
 
-  --st-on-bg: #e3f5ec; --st-on-tx: #0e5e39; --st-on-dot: #15803d;
-  /* Categorical colours for meeting types, in template order (validated categorical palette: CVD-safe adjacent order). */
-  --cat-0: #257de0; --cat-1: #f47230; --cat-2: #00b894; --cat-3: #f2a600; --cat-4: #ee7fac; --cat-5: #008a17; --cat-6: #6a4ce2; --cat-7: #ec4647;
-  --st-risk-bg: #fff3dc; --st-risk-tx: #8a4b07; --st-risk-dot: #d97706;
-  --st-off-bg: #fde7ea; --st-off-tx: #9f1d33; --st-off-dot: #dc2645;
-  --st-done-bg: #e6eeff; --st-done-tx: #00005e; --st-done-dot: #1f3fd1;
-  --st-ns-bg: #eef1f7; --st-ns-tx: #4a5272; --st-ns-dot: #94a3b8;
-  --badge: #dc2645;
-  /* Plan item type chips */
-  --chip-ambition-bg: #edeff4; --chip-ambition-tx: #46465a;
-  --chip-pillar-bg: #e5e8ff; --chip-pillar-tx: #0000a0;
-  --chip-objective-bg: #fff3dc; --chip-objective-tx: #8a4b07;
-  --chip-key_result-bg: #fde7ea; --chip-key_result-tx: #9f1d33;
-  --chip-initiative-bg: #e3f5ec; --chip-initiative-tx: #0e5e39;
-  --chip-kpi-bg: #e6eeff; --chip-kpi-tx: #00005e;
-  /* Overview charts on navy (prototype ovWeekBars / planOverview) */
-  --ov-on: #3b82d6; --ov-risk: #a9cbf2; --ov-off: #f59e9e; --ov-line: #ffffff; --ov-pace: #a9cbf2; --ov-grid: rgb(255 255 255 / 0.12);
-  --ov-tile: rgb(255 255 255 / 0.08); --ov-track: rgb(255 255 255 / 0.18);
-  --ov-ini-not_started: #e3e5ec; --ov-ini-in_progress: #3b82d6; --ov-ini-under_review: #facc15; --ov-ini-delayed: #f59e9e; --ov-ini-completed: #4ade80;
-  --ov-good: #86efac; --ov-warn: #fcd34d; --ov-effort: #facc15; --ov-change: #c4b5fd; --road: #3d3dc4; --road-done: #7b83d9; --summit: #fcd34d; --flow-same: #a3abc4;
-  /* Goal kinds (prototype GKP) */
-  --gk-performance-bg: #fff3dc; --gk-performance-tx: #8a4b07; --gk-development-bg: #fdecef; --gk-development-tx: #b4234f; --gk-behaviour-bg: #e6f4ec; --gk-behaviour-tx: #12733a;
-  /* Inbox kinds (prototype IBK) */
-  --ib-mention: #0000a0; --ib-reply: #0e7490; --ib-follow: #46465a; --ib-assigned: #b45309; --ib-action: #1f3fd1; --ib-vote: #6d28d9;
-  /* Map canvas */
-  --map-dot: #d4d8e3; --map-line: #9aa3b8;
-  /* Heat map: striped "no part" cell */
-  --hatch-a: #f7f8fb; --hatch-b: #eef1f7;
-  /* Strategy (foundation) chips */
-  --sc-draft-bg: #fff6dd; --sc-draft-tx: #8a5a00;
-  --sc-sent-bg: #e5e8ff; --sc-sent-tx: #0000a0;
-  --sc-approved-bg: #e6f4ec; --sc-approved-tx: #12733a;
-  --sc-none-bg: #eef1f7; --sc-none-tx: #4a5272;
-  --sc-bad-bg: #fde7ea; --sc-bad-tx: #9f1d33;
-  --ctx-bg: #f1f3ff; --ctx-bd: #dce0ff;
-  --track: #e3e5ec;
-  --track-on-navy: rgb(255 255 255 / 0.22);
+  /* ── Layout sizes (the fixed wireframe) ───── */
+  --size-rail: 72px;
+  --size-sidebar: 224px;
+  --size-topbar: 72px;
+  --size-content: 1200px;
+  --size-drawer: 440px;
+  --size-modal: 560px;
+  --size-card: 440px;
+  --size-popover: 320px;
 }

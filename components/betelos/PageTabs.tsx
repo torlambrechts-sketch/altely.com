@@ -12,11 +12,11 @@ export function PageTabs({ items, activeId }: { items: TabItem[]; activeId: stri
   const { slug } = useApp();
   const unit = useSearchParams().get("unit");
   return (
-    <div role="tablist" className="mb-6 flex gap-2 border-b border-bd">
+    <div role="tablist" className="mb-6 flex gap-2 border-b border-line">
       {items.map((x) => (
         <Link prefetch={false} key={x.id} role="tab" aria-selected={x.id === activeId} href={href(slug, x.route, unit)}
-          className={cn("-mb-px flex items-baseline gap-1.5 border-b-[3px] border-transparent px-3.5 pb-3 text-[16px] font-semibold text-t2 hover:text-navy", x.id === activeId && "border-navy text-navy")}>
-          {x.label}{x.count !== undefined && <span className="text-[12.5px] font-normal text-mut">{x.count}</span>}
+          className={cn("-mb-px flex items-baseline gap-2 border-b-3 border-transparent px-4 pb-3 text-base font-semibold text-fg-2 hover:text-accent", x.id === activeId && "border-accent text-accent")}>
+          {x.label}{x.count !== undefined && <span className="text-xs font-normal text-fg-muted">{x.count}</span>}
         </Link>
       ))}
     </div>

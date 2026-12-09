@@ -1,4 +1,4 @@
-import { PageHeader, PageTabs, UnitsList, PeopleList, AddUnitButton, InvitePersonButton, ImportPeopleButton } from "@/components/betelos";
+import { ListPage, UnitsList, PeopleList, AddUnitButton, InvitePersonButton, ImportPeopleButton } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { orgLists, pageInfo } from "@/lib/db/views";
 import { getBadges } from "@/lib/db/queries";
@@ -27,15 +27,15 @@ export default async function Organization({ params, searchParams }: { params: P
     : d.units;
 
   return (
-    <div data-tab={tab}>
-      <PageHeader
-        kicker={`${info.module?.label ?? ""} · ${info.page?.label ?? ""}`}
-        title={ctx.org.name}
-        help={info.page?.help}
-        helpLabel={t("app.help")}
-        actions={tab === "users" ? invite : addUnit}
-      />
-      <PageTabs items={tabs} activeId={info.item?.kind === "tab" ? info.item.id : (tabs[0]?.id ?? null)} />
+    <ListPage
+      kicker={`${info.module?.label ?? ""} · ${info.page?.label ?? ""}`}
+      title={ctx.org.name}
+      help={info.page?.help}
+      helpLabel={t("app.help")}
+      actions={tab === "users" ? invite : addUnit}
+      tabs={tabs}
+      activeTab={info.item?.kind === "tab" ? info.item.id : null}
+    >
       {tab !== "users" && (
         <UnitsList boxKey={`org-${tab}-units`} title={tab === "structure" ? t("org.units") : tabLabel} units={units} parents={d.parents} editable={edit}
           types={tab === "teams" ? ["team", "company"] : tab === "departments" ? ["department"] : undefined} />
@@ -43,6 +43,6 @@ export default async function Organization({ params, searchParams }: { params: P
       {(tab === "users" || tab === "structure") && (
         <PeopleList boxKey={`org-${tab}-people`} title={tab === "users" ? tabLabel : t("org.people")} people={d.people} units={d.unitOptions} roles={d.roleOptions} editable={edit} now={Date.now()} />
       )}
-    </div>
+    </ListPage>
   );
 }

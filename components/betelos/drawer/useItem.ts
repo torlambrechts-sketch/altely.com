@@ -20,7 +20,7 @@ export function useItem() {
 }
 
 /** Row/card highlight for the selected item (prototype: light blue with a navy left edge). */
-export const selectedStyle = { background: "var(--sel)", boxShadow: "inset 3px 0 0 var(--navy)" } as const;
+export const selectedStyle = { background: "var(--selected)", boxShadow: "inset 3px 0 0 var(--accent)" } as const;
 
 /** Clicks on controls inside a row (buttons, links, inputs) do not open the row's item. */
 export const fromControl = (e: React.MouseEvent) => !!(e.target as HTMLElement).closest("button,a,input,select,textarea,label");

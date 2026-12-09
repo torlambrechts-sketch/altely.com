@@ -23,13 +23,13 @@ export function KanbanBoard<C>({ columns, cards, column, cardKey, renderCard, on
             onDragOver={(e) => { if (onMove) { e.preventDefault(); setOver(col.value); } }}
             onDragLeave={() => setOver(null)}
             onDrop={() => { if (drag && onMove && column(drag) !== col.value) onMove(drag, col.value); setDrag(null); setOver(null); }}
-            className={cn("flex min-h-[200px] flex-col gap-2 rounded-box bg-[var(--bg)] p-2.5", over === col.value && "ring-2 ring-navy")}>
-            <h3 className="m-0 flex items-center justify-between px-1 text-[13.5px] font-bold text-t2">
+            className={cn("flex min-h-50 flex-col gap-2 rounded-box bg-page p-3", over === col.value && "ring-2 ring-accent")}>
+            <h3 className="m-0 flex items-center justify-between px-1 text-sm font-bold text-fg-2">
               <span className="flex items-center gap-2">{col.tone && <i className="h-2 w-2 rounded-full" style={{ background: `var(--st-${col.tone}-dot)` }} />}{col.label}</span>
-              <span className="font-normal text-mut">{list.length}</span>
+              <span className="font-normal text-fg-muted">{list.length}</span>
             </h3>
             {list.map((c) => (
-              <article key={cardKey(c)} draggable={!!onMove} onDragStart={() => setDrag(c)} {...item(itemKey?.(c))} className="cursor-grab rounded-btn border border-bd bg-white p-3 shadow-box outline-none focus-visible:ring-2 focus-visible:ring-navy">
+              <article key={cardKey(c)} draggable={!!onMove} onDragStart={() => setDrag(c)} {...item(itemKey?.(c))} className="cursor-grab rounded-control border border-line bg-surface p-3 shadow-box outline-none focus-visible:ring-2 focus-visible:ring-accent">
                 {renderCard(c)}
               </article>
             ))}

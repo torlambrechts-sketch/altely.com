@@ -12,7 +12,7 @@ export default async function Verify({ params }: { params: Promise<{ token: stri
     <>
       <SiteHeader t={t} appHref={null} />
       <AuthCard t={t} title={t[ok ? "auth.verified" : "auth.inviteTitleBad"] ?? ""} sub={t[ok ? "auth.verifiedSub" : "auth.err.link"] ?? ""}
-        footer={<Link href="/sign-in" className="font-semibold text-navy hover:underline">{t["auth.signIn"]}</Link>}>{null}</AuthCard>
+        footer={<Link href="/sign-in" className="font-semibold text-accent hover:underline">{t["auth.signIn"]}</Link>}>{null}</AuthCard>
     </>
   );
 }

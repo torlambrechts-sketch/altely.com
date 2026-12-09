@@ -42,36 +42,36 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo
 
   const railBtn = (m: NavItem) => (
     <Link prefetch={false} key={m.id} href={href(slug, m.route, unit)} title={m.label} aria-label={alertOf(m.children) > 0 ? `${m.label}, ${t("app.unread", { n: alertOf(m.children) })}` : m.label} aria-current={mod?.id === m.id ? "page" : undefined}
-      className={cn("relative grid h-11 w-11 place-items-center rounded-xl text-white hover:bg-navy-2", mod?.id === m.id && "bg-white text-navy hover:bg-white")}>
+      className={cn("relative grid h-11 w-11 place-items-center rounded-box text-on-accent hover:bg-accent-hover", mod?.id === m.id && "bg-surface text-accent hover:bg-surface")}>
       <Icon name={m.icon} size={21} />
-      {alertOf(m.children) > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-[var(--badge)] px-1 text-[11px] font-bold text-white ring-2 ring-navy" aria-hidden>{alertOf(m.children)}</span>}
+      {alertOf(m.children) > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-danger px-1 text-xs font-bold text-on-accent ring-2 ring-accent" aria-hidden>{alertOf(m.children)}</span>}
     </Link>
   );
 
   return (
     <div className="flex min-h-screen">
       <nav className="sticky top-0 flex h-screen shrink-0" aria-label={orgName}>
-        <div className="flex w-[72px] flex-col items-center gap-1.5 bg-navy py-4">
-          <Link prefetch={false} href={`/${slug}/home`} className="mb-3 grid h-10 w-10 place-items-center rounded-xl bg-white text-[17px] font-extrabold text-navy" aria-label={orgName}>
+        <div className="flex w-(--size-rail) flex-col items-center gap-2 bg-accent py-4">
+          <Link prefetch={false} href={`/${slug}/home`} className="mb-3 grid h-10 w-10 place-items-center rounded-box bg-surface text-base font-extrabold text-accent" aria-label={orgName}>
             {APP_NAME.slice(0, 1)}
           </Link>
           {main.map(railBtn)}
           <div className="mt-auto">{bottom.map(railBtn)}</div>
         </div>
         {!collapsed && mod && (
-          <div className="w-[224px] overflow-y-auto border-r border-bd bg-white px-3.5 py-5">
-            <div className="flex items-start justify-between px-2.5">
+          <div className="w-(--size-sidebar) overflow-y-auto border-r border-line bg-surface px-4 py-5">
+            <div className="flex items-start justify-between px-3">
               <div>
-                <div className="text-[12px] font-semibold uppercase tracking-[.1em] text-mut">{orgName}</div>
-                <div className="mt-1 text-[20px] font-bold text-navy">{mod.label}</div>
+                <div className="text-xs font-semibold uppercase tracking-caps text-fg-muted">{orgName}</div>
+                <div className="mt-1 text-lg font-bold text-accent">{mod.label}</div>
               </div>
-              <button onClick={() => setCollapsed(true)} aria-label={t("app.collapseMenu")} className="mt-1 text-mut hover:text-navy"><Icon name="chevron-left" size={18} /></button>
+              <button onClick={() => setCollapsed(true)} aria-label={t("app.collapseMenu")} className="mt-1 text-fg-muted hover:text-accent"><Icon name="chevron-left" size={18} /></button>
             </div>
             <ul className="mt-5 flex list-none flex-col gap-1 p-0">
               {mod.children.map((c) =>
                 c.kind === "section" ? (
                   <li key={c.id} className="mt-3">
-                    <div className="kicker px-3 pb-1.5">{c.label}</div>
+                    <div className="kicker px-3 pb-2">{c.label}</div>
                     <ul className="flex list-none flex-col gap-1 p-0">{c.children.map((p) => <SideLink key={p.id} item={p} />)}</ul>
                   </li>
                 ) : (
@@ -84,12 +84,12 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo
       </nav>
 
       <div className="min-w-0 flex-1">
-        <header className="flex h-[72px] items-center gap-4 border-b border-bd bg-white px-6">
-          <button onClick={() => setCollapsed((c) => !c)} aria-label={t("app.collapseMenu")} className="grid h-10 w-10 place-items-center rounded-btn border border-ibd text-ink hover:bg-soft">
+        <header className="flex h-(--size-topbar) items-center gap-4 border-b border-line bg-surface px-6">
+          <button onClick={() => setCollapsed((c) => !c)} aria-label={t("app.collapseMenu")} className="grid h-10 w-10 place-items-center rounded-control border border-line-input text-fg hover:bg-soft">
             <Icon name="panel-left-close" size={18} />
           </button>
-          <div className="flex-1 text-[15px] text-t2">
-            {mod?.label}{here?.page && <> / <b className="font-semibold text-ink">{here.page.label}</b></>}
+          <div className="flex-1 text-base text-fg-2">
+            {mod?.label}{here?.page && <> / <b className="font-semibold text-fg">{here.page.label}</b></>}
           </div>
           <UnitSwitch units={units} selectedId={unitId} />
           <PersonMenu me={me} people={people} isDemo={isDemo} />
@@ -97,12 +97,12 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo
 
         <div className="px-8 pb-16">
           {pages.length > 1 && (
-            <div role="tablist" className="flex gap-9 border-b border-bd pt-6" aria-label={mod?.label}>
+            <div role="tablist" className="flex gap-9 border-b border-line pt-6" aria-label={mod?.label}>
               {pages.map((p) => (
                 <Link prefetch={false} key={p.id} role="tab" aria-selected={tabOn(p)} href={href(slug, p.route, unit)}
-                  className={cn("-mb-px border-b-[3px] border-transparent pb-3 text-[14.5px] font-bold uppercase tracking-[.03em] text-ink hover:text-navy", tabOn(p) && "border-navy text-navy")}>
+                  className={cn("-mb-px border-b-3 border-transparent pb-3 text-sm font-bold uppercase tracking-caps text-fg hover:text-accent", tabOn(p) && "border-accent text-accent")}>
                   {p.label}
-                  {p.badge?.startsWith("!") && (badge(p.badge) ?? 0) > 0 && <span className="ml-1.5 inline-grid h-5 min-w-5 place-items-center rounded-full bg-[var(--badge)] px-1 align-middle text-[11px] font-bold text-white">{badge(p.badge)}</span>}
+                  {p.badge?.startsWith("!") && (badge(p.badge) ?? 0) > 0 && <span className="ml-2 inline-grid h-5 min-w-5 place-items-center rounded-full bg-danger px-1 align-middle text-xs font-bold text-on-accent">{badge(p.badge)}</span>}
                 </Link>
               ))}
             </div>
@@ -111,11 +111,11 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo
             <div role="tablist" aria-label={pages.find((p) => p.kind === "section" && tabOn(p))?.label} className="mt-5 inline-flex gap-1 rounded-box bg-soft p-1">
               {subs.map((p) => (
                 <Link prefetch={false} key={p.id} role="tab" aria-selected={isOn(p)} href={href(slug, p.route, unit)}
-                  className={cn("rounded-btn px-3 py-1.5 text-[14px] text-t2 hover:text-navy", isOn(p) && "bg-white font-semibold text-navy shadow-box")}>{p.label}</Link>
+                  className={cn("rounded-control px-3 py-2 text-sm text-fg-2 hover:text-accent", isOn(p) && "bg-surface font-semibold text-accent shadow-box")}>{p.label}</Link>
               ))}
             </div>
           )}
-          <main className="pt-8">{children}</main>
+          <main className="mx-auto max-w-(--size-content) pt-8">{children}</main>
         </div>
       </div>
     </div>
@@ -130,15 +130,15 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo
     return (
       <li>
         <Link prefetch={false} href={href(slug, item.route, unit)} aria-current={here?.item.id === item.id ? "page" : undefined}
-          className={cn("flex items-center justify-between rounded-btn px-3 py-2 text-[15px] text-ink hover:bg-soft", open && "bg-sel font-semibold text-navy")}>
-          {sub ? <span className="flex flex-col"><span>{item.label}</span><span className="text-[12.5px] font-normal text-t2">{sub}</span></span> : item.label}
-          {n !== undefined && (!item.badge?.startsWith("!") || n > 0) && <span className="text-[13px] font-normal text-mut">{badgeText(item.badge!, n)}</span>}
+          className={cn("flex items-center justify-between rounded-control px-3 py-2 text-base text-fg hover:bg-soft", open && "bg-selected font-semibold text-accent")}>
+          {sub ? <span className="flex flex-col"><span>{item.label}</span><span className="text-xs font-normal text-fg-2">{sub}</span></span> : item.label}
+          {n !== undefined && (!item.badge?.startsWith("!") || n > 0) && <span className="text-sm font-normal text-fg-muted">{badgeText(item.badge!, n)}</span>}
         </Link>
         {open && tabs.length > 0 && (
           <ul className="mt-1 flex list-none flex-col gap-0.5 p-0 pl-4">
             {tabs.slice(1).map((tb) => (
               <li key={tb.id}>
-                <Link prefetch={false} href={href(slug, tb.route, unit)} className={cn("block rounded-btn px-3 py-1.5 text-[14.5px] text-t2 hover:bg-soft", here?.item.id === tb.id && "bg-sel font-semibold text-navy")}>{tb.label}</Link>
+                <Link prefetch={false} href={href(slug, tb.route, unit)} className={cn("block rounded-control px-3 py-2 text-sm text-fg-2 hover:bg-soft", here?.item.id === tb.id && "bg-selected font-semibold text-accent")}>{tb.label}</Link>
               </li>
             ))}
           </ul>

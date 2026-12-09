@@ -4,7 +4,7 @@ import { openDemo } from "@/lib/db/authActions";
 export function DemoButton({ label, onNavy = true }: { label: string; onNavy?: boolean }) {
   return (
     <form action={openDemo}>
-      <button type="submit" className={`inline-flex h-11 items-center justify-center rounded-btn border px-5 text-[15px] font-semibold ${onNavy ? "border-white/60 text-white hover:bg-white/10" : "border-navy text-navy hover:bg-sel"}`}>{label}</button>
+      <button type="submit" className={`inline-flex h-11 items-center justify-center rounded-control border px-5 text-base font-semibold ${onNavy ? "border-white/60 text-on-accent hover:bg-surface/10" : "border-accent text-accent hover:bg-selected"}`}>{label}</button>
     </form>
   );
 }

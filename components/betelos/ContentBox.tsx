@@ -17,24 +17,24 @@ export function ContentBox({ boxKey, title, sub, actions, bar, children }: { box
     start(() => setPref(slug, `box:${boxKey}`, next ? "min" : "open"));
   };
   return (
-    <section data-box={boxKey} className={"mb-5 rounded-box border border-bd bg-white shadow-box"}>
-      <header className={cn("flex items-center gap-3 py-3 pl-[18px] pr-3.5", !min && "border-b border-bd-2")}>
-        <div className="flex min-w-[160px] flex-1 items-baseline gap-2.5">
-          <h2 className={"m-0 text-[18px] font-bold text-ink"}>{title}</h2>
-          {sub && <span className={"text-[13px] text-mut"}>{sub}</span>}
+    <section data-box={boxKey} className={"rounded-box border border-line bg-surface shadow-box"}>
+      <header className={cn("flex items-center gap-3 py-3 pl-4.5 pr-4", !min && "border-b border-line-subtle")}>
+        <div className="flex min-w-40 flex-1 items-baseline gap-3">
+          <h2 className={"m-0 text-lg font-bold text-fg"}>{title}</h2>
+          {sub && <span className={"text-sm text-fg-muted"}>{sub}</span>}
         </div>
-        {!min && actions && <div className="flex items-center gap-2.5">{actions}</div>}
+        {!min && actions && <div className="flex items-center gap-3">{actions}</div>}
         <button
           onClick={toggle}
           aria-expanded={!min}
           aria-label={min ? t("common.expand") : t("common.collapse")}
-          className={"grid h-9 w-9 place-items-center rounded border border-ibd bg-white text-navy hover:bg-soft"}
+          className={"grid h-9 w-9 place-items-center rounded-control border border-line-input bg-surface text-accent hover:bg-soft"}
         >
           <Icon name={min ? "chevron-down" : "chevron-up"} size={18} />
         </button>
       </header>
-      {!min && bar && <div className={cn("border-b border-bd-2 bg-[var(--bg)]/40 px-3.5 py-1")}>{bar}</div>}
-      {!min && <div className="px-3.5 pb-3.5 pt-1.5">{children}</div>}
+      {!min && bar && <div className={cn("border-b border-line-subtle bg-page/40 px-4 py-1")}>{bar}</div>}
+      {!min && <div className="px-4 pb-4 pt-2">{children}</div>}
     </section>
   );
 }
