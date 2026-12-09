@@ -42,3 +42,9 @@ The product is rebuilt one feature at a time. Each entry: date, what it does, wh
 - Several teams: My team gets a team picker (`?team=`) when the viewer is a member of more than one unit; home unit first.
 - UI system: TrendLine and PillarCard in the catalogue; pillar and ideal-path colour tokens; ListBox takes `tree` (and `opens` for which rows open the drawer); UnitPicker can drive any query key; the drawer body is keyboard-scrollable.
 - Left out: follow-ups, asks, conversation, check-in / ask / add follow-up buttons, editing, Share, Discussion, History and Company OKRs tabs, readers, saved views, quarters, other Execution views, drawer prev / next, a Teams settings screen (next feature).
+
+## 5. Teams v1: who is in a team (2026-12-09)
+- Units are teams for now (no new tables). Settings › Organization › Teams lists every unit with members (plus teams and companies), in org-chart order, with member avatars.
+- A team opens in the drawer with two tabs. Overview: type, part of, lead, headcount, the company key results its objectives support (each opens that key result) and its OKR counts. Members: lead, members and contributors (people who own or help on the team's key results without being members), with owns / with counts and the other units they are in.
+- Rules in `lib/domain/teams.ts` (unit-tested). Existing unit editing and delete stay as they were.
+- Left out: cross-team and project teams with end dates, badges, role dropdowns, Add people, New team, team round, channel, visibility, a left-list / right-panel layout, new rail modules and renamed Settings tabs, "About this screen".

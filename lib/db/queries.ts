@@ -52,7 +52,7 @@ export async function getBadges(ctx: Ctx): Promise<Record<string, number>> {
   return {
     units: u.length,
     departments: u.filter((x) => x.type === "department").length,
-    teams: u.filter((x) => x.type === "team" || x.type === "company").length,
+    teams: u.filter((x) => x.memberCount > 0 || x.type === "team" || x.type === "company").length,
     people: p.length,
   };
 }
