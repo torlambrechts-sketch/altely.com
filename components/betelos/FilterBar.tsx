@@ -26,28 +26,28 @@ export function FilterBar({ filterSetId, placeholder, q, onQ, filters = [], inli
   const active = filters.filter((f) => values[f.key]).length;
   return (
     <div className="flex h-12 items-center gap-3" data-filterset={filterSetId}>
-      <label className="flex min-w-[150px] flex-1 items-center gap-2 text-mut">
+      <label className="flex min-w-40 flex-1 items-center gap-2 text-fg-muted">
         <Icon name="search" size={17} />
         <span className="sr-only">{t("common.search")}</span>
-        <input value={q} onChange={(e) => onQ(e.target.value)} placeholder={placeholder} className="h-9 w-full min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-mut" />
+        <input value={q} onChange={(e) => onQ(e.target.value)} placeholder={placeholder} className="h-9 w-full min-w-0 flex-1 bg-transparent text-base text-fg outline-none placeholder:text-fg-muted" />
       </label>
       {onValues && inline.map((f) => f.menu ? <InlineMenu key={f.key} f={f} value={values[f.key] ?? ""} onChange={(v) => onValues({ ...values, [f.key]: v })} /> : (
-        <label key={f.key} className="flex items-center gap-2 whitespace-nowrap text-[13.5px] font-semibold text-mut">
+        <label key={f.key} className="flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-fg-muted">
           {f.label}
           <select value={values[f.key] ?? ""} onChange={(e) => onValues({ ...values, [f.key]: e.target.value })}
-            className="h-9 max-w-[240px] rounded-btn border border-ibd bg-white px-2.5 text-[14.5px] font-normal text-ink outline-none focus:border-navy focus:ring-2 focus:ring-sel">
+            className="h-9 max-w-60 rounded-control border border-line-input bg-surface px-3 text-sm font-normal text-fg outline-none focus:border-accent focus:ring-2 focus:ring-selected">
             {f.all !== undefined && <option value="">{f.all}</option>}
             {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
         </label>
       ))}
       {onValues && toggles.map((x) => { const on = values[x.key] === "1"; return (
-        <button key={x.key} type="button" role="switch" aria-checked={on} onClick={() => onValues({ ...values, [x.key]: on ? "" : "1" })} className="flex items-center gap-2 whitespace-nowrap text-[13.5px] font-semibold text-t2 hover:text-navy">
+        <button key={x.key} type="button" role="switch" aria-checked={on} onClick={() => onValues({ ...values, [x.key]: on ? "" : "1" })} className="flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-fg-2 hover:text-accent">
           {x.icon && <Icon name={x.icon} size={15} />}{x.label}
-          <span aria-hidden className={cn("relative h-[18px] w-8 rounded-full transition-colors", on ? "bg-navy" : "bg-[var(--track)]")}><i className={cn("absolute top-[2px] h-[14px] w-[14px] rounded-full bg-white transition-all", on ? "left-[16px]" : "left-[2px]")} /></span>
+          <span aria-hidden className={cn("relative h-4.5 w-8 rounded-full transition-colors", on ? "bg-accent" : "bg-track")}><i className={cn("absolute top-0.5 h-3.5 w-3.5 rounded-full bg-surface transition-all", on ? "left-4" : "left-0.5")} /></span>
         </button>); })}
       {filters.length > 0 && onValues && <FilterMenu filters={filters} values={values} onValues={onValues} active={active} />}
-      {count && <span className="whitespace-nowrap text-[13px] text-mut">{count}</span>}
+      {count && <span className="whitespace-nowrap text-sm text-fg-muted">{count}</span>}
       {action}
     </div>
   );
@@ -59,20 +59,20 @@ function InlineMenu({ f, value, onChange }: { f: InlineFilter; value: string; on
   const cur = choices.find((o) => o.value === value) ?? choices[0];
   return (
     <Popover.Root>
-      <Popover.Trigger data-menu={f.key} className="flex h-9 max-w-[260px] items-center gap-1.5 whitespace-nowrap rounded-btn border border-ibd bg-white px-2.5 text-[14px] font-semibold text-ink outline-none hover:border-navy focus-visible:ring-2 focus-visible:ring-sel">
-        {f.icon && <span className="text-navy"><Icon name={f.icon} size={15} /></span>}
-        <span className={cn(f.compact && !value ? "text-ink" : "font-normal text-t2")}>{f.label}</span>{!(f.compact && !value) && <span className="truncate">{cur?.label}</span>}<Icon name="chevron-down" size={15} />
+      <Popover.Trigger data-menu={f.key} className="flex h-9 max-w-65 items-center gap-2 whitespace-nowrap rounded-control border border-line-input bg-surface px-3 text-sm font-semibold text-fg outline-none hover:border-accent focus-visible:ring-2 focus-visible:ring-selected">
+        {f.icon && <span className="text-accent"><Icon name={f.icon} size={15} /></span>}
+        <span className={cn(f.compact && !value ? "text-fg" : "font-normal text-fg-2")}>{f.label}</span>{!(f.compact && !value) && <span className="truncate">{cur?.label}</span>}<Icon name="chevron-down" size={15} />
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content align="start" sideOffset={6} className={cn("z-50 max-h-[70vh] overflow-y-auto rounded-box border border-bd bg-white p-2 shadow-pop", choices.some((o) => o.desc) ? "w-[420px]" : "min-w-[220px]")}>
-          <p className="kicker m-0 px-2 pb-1 pt-1.5">{f.title ?? f.label}</p>
+        <Popover.Content align="start" sideOffset={6} className={cn("z-50 max-h-[70vh] overflow-y-auto rounded-box border border-line bg-surface p-2 shadow-pop", choices.some((o) => o.desc) ? "w-(--size-drawer)" : "min-w-56")}>
+          <p className="kicker m-0 px-2 pb-1 pt-2">{f.title ?? f.label}</p>
           <div role="menu" aria-label={f.label}>
             {choices.map((o) => (
               <Popover.Close key={o.value || "all"} asChild>
                 <button type="button" role="menuitemradio" aria-checked={o.value === value} onClick={() => onChange(o.value)} data-choice={o.value}
-                  className={cn("flex w-full items-start gap-2 rounded-btn px-2.5 py-2 text-left hover:bg-soft", o.value === value && "bg-[var(--sel)]")}>
-                  <span className="flex-1"><b className="block text-[14.5px] text-ink">{o.label}</b>{o.desc && <span className="text-[13px] text-t2">{o.desc}</span>}</span>
-                  {o.value === value && <span className="text-navy"><Icon name="check" size={16} /></span>}
+                  className={cn("flex w-full items-start gap-2 rounded-control px-3 py-2 text-left hover:bg-soft", o.value === value && "bg-selected")}>
+                  <span className="flex-1"><b className="block text-sm text-fg">{o.label}</b>{o.desc && <span className="text-sm text-fg-2">{o.desc}</span>}</span>
+                  {o.value === value && <span className="text-accent"><Icon name="check" size={16} /></span>}
                 </button>
               </Popover.Close>
             ))}
@@ -88,29 +88,29 @@ export function FilterMenu({ filters, values, onValues, active }: { filters: Fil
   const t = useT();
   return (
     <Popover.Root>
-      <Popover.Trigger className={cn("flex h-9 items-center gap-2 border-l border-bd pl-4 pr-1 text-[15px] font-semibold text-ink hover:text-navy", active > 0 && "text-navy")}>
+      <Popover.Trigger className={cn("flex h-9 items-center gap-2 border-l border-line pl-4 pr-1 text-base font-semibold text-fg hover:text-accent", active > 0 && "text-accent")}>
         <Icon name="filter" size={16} />
         {t("common.filter")}
-        {active > 0 && <span className="rounded-full bg-navy px-1.5 text-[12px] text-white">{active}</span>}
+        {active > 0 && <span className="rounded-full bg-accent px-2 text-xs text-on-accent">{active}</span>}
         <Icon name="chevron-down" size={15} />
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Content align="end" sideOffset={6} className="z-50 flex w-[280px] flex-col gap-3 rounded-box border border-bd bg-white p-4 shadow-pop">
+        <Popover.Content align="end" sideOffset={6} className="z-50 flex w-70 flex-col gap-3 rounded-box border border-line bg-surface p-4 shadow-pop">
           {filters.map((f) => (
-            <label key={f.key} className="flex flex-col gap-1 text-[13px] font-semibold text-mut">
+            <label key={f.key} className="flex flex-col gap-1 text-sm font-semibold text-fg-muted">
               {f.label}
               <select
                 aria-label={f.label}
                 value={values[f.key] ?? ""}
                 onChange={(e) => onValues({ ...values, [f.key]: e.target.value })}
-                className="h-9 rounded-btn border border-ibd bg-white px-2 text-[14.5px] font-normal text-ink"
+                className="h-9 rounded-control border border-line-input bg-surface px-2 text-sm font-normal text-fg"
               >
                 <option value="">{t("common.all")}</option>
                 {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
               </select>
             </label>
           ))}
-          <button className="self-start text-[14px] font-semibold text-navy hover:underline" onClick={() => onValues({})}>{t("common.clearAll")}</button>
+          <button className="self-start text-sm font-semibold text-accent hover:underline" onClick={() => onValues({})}>{t("common.clearAll")}</button>
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>

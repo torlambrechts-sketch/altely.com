@@ -33,7 +33,7 @@ export function AddUnitButton({ units, people, variant = "primary" }: { units: O
           <Field label={t("org.form.lead")}><Select options={people} value={v.leadId} placeholder={t("common.none")} onChange={(x) => setV({ ...v, leadId: x })} /></Field>
           <Field label={t("org.form.headcount")}><TextInput type="number" min={0} value={v.headcount} onChange={(e) => setV({ ...v, headcount: e.target.value })} /></Field>
         </div>
-        {err && <p role="alert" className="m-0 text-[14px] text-[var(--st-off-tx)]">{err}</p>}
+        {err && <p role="alert" className="m-0 text-sm text-danger-fg">{err}</p>}
       </Modal>
     </>
   );

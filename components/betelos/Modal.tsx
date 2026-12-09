@@ -9,14 +9,14 @@ export function Modal({ open, onOpenChange, title, children, actions }: { open: 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-[60] bg-[var(--scrim)]" />
-        <Dialog.Content className="fixed left-1/2 top-16 z-[61] w-[min(560px,92vw)] -translate-x-1/2 rounded-[18px] bg-white shadow-pop" aria-describedby={undefined}>
-          <div className="flex items-center justify-between border-b border-bd px-6 py-4">
-            <Dialog.Title className="text-[20px] font-bold text-ink">{title}</Dialog.Title>
-            <Dialog.Close className="grid h-8 w-8 place-items-center rounded-btn text-mut hover:bg-soft" aria-label={t("common.close")}>×</Dialog.Close>
+        <Dialog.Overlay className="fixed inset-0 z-60 bg-scrim" />
+        <Dialog.Content className="fixed left-1/2 top-16 z-61 w-(--size-modal) -translate-x-1/2 rounded-panel bg-surface shadow-pop" aria-describedby={undefined}>
+          <div className="flex items-center justify-between border-b border-line px-6 py-4">
+            <Dialog.Title className="text-lg font-bold text-fg">{title}</Dialog.Title>
+            <Dialog.Close className="grid h-8 w-8 place-items-center rounded-control text-fg-muted hover:bg-soft" aria-label={t("common.close")}>×</Dialog.Close>
           </div>
-          {children && <div className="flex flex-col gap-4 px-6 py-5 text-[15px] text-t2">{children}</div>}
-          {actions && <div className="flex justify-end gap-2 border-t border-bd px-6 py-4">{actions}</div>}
+          {children && <div className="flex flex-col gap-4 px-6 py-5 text-base text-fg-2">{children}</div>}
+          {actions && <div className="flex justify-end gap-2 border-t border-line px-6 py-4">{actions}</div>}
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>

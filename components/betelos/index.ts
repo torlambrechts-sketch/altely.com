@@ -13,7 +13,6 @@ export { DataTable } from "./DataTable";
 export { KanbanBoard } from "./KanbanBoard";
 export { CardGrid, CardKicker, CardTitle, CardText, CardFooter } from "./CardGrid";
 export { StatusPill } from "./StatusPill";
-export { TypeChip } from "./TypeChip";
 export { ProgressBar } from "./ProgressBar";
 export { EmptyState } from "./EmptyState";
 export { Modal, ConfirmDelete } from "./Modal";
@@ -32,3 +31,8 @@ export { OverviewBox, OverviewControls, OverviewPanel, OverviewRow, OverviewMore
 export { SiteHeader, Hero, FeatureGrid, Steps, CtaBand, SiteFooter } from "./marketing/Site";
 export { SignInForm, SignUpForm, ForgotForm, ResetForm, InviteForm, AuthCard } from "./marketing/AuthForms";
 export { DemoButton } from "./marketing/DemoButton";
+// Templates: the fixed page wireframes.
+export { ListPage } from "./templates/ListPage";
+export { ListBox, type ListFilter } from "./templates/ListBox";
+export { DetailDrawer, type DrawerContent, type DrawerField, type DrawerTab } from "./templates/DetailDrawer";
+export { Catalogue } from "./dev/Catalogue";

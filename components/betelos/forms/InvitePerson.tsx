@@ -33,7 +33,7 @@ export function InvitePersonButton({ units, roles, variant = "primary" }: { unit
           <Field label={t("org.col.role")}><Select options={roles} value={v.roleId} onChange={(x) => setV({ ...v, roleId: x })} /></Field>
           <Field label={t("org.col.unit")}><Select options={units} value={v.unitId} onChange={(x) => setV({ ...v, unitId: x })} /></Field>
         </div>
-        {err && <p role="alert" className="m-0 text-[14px] text-[var(--st-off-tx)]">{err}</p>}
+        {err && <p role="alert" className="m-0 text-sm text-danger-fg">{err}</p>}
       </Modal>
     </>
   );
@@ -59,16 +59,16 @@ export function ImportPeopleButton() {
         {!res ? (
           <>
             <p className="m-0">{t("csv.help")}</p>
-            <Field label={t("csv.file")}><input type="file" accept=".csv,text/csv" className="text-[14px]" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setCsv(await f.text()); }} /></Field>
-            <Field label={t("csv.paste")}><TextArea rows={6} value={csv} placeholder={t("csv.placeholder")} onChange={(e) => setCsv(e.target.value)} className="font-mono text-[13px]" /></Field>
+            <Field label={t("csv.file")}><input type="file" accept=".csv,text/csv" className="text-sm" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setCsv(await f.text()); }} /></Field>
+            <Field label={t("csv.paste")}><TextArea rows={6} value={csv} placeholder={t("csv.placeholder")} onChange={(e) => setCsv(e.target.value)} mono /></Field>
           </>
         ) : (
           <div className="flex flex-col gap-3" data-testid="csv-result">
-            <p className="m-0 font-semibold text-ink">{t("csv.result", { n: res.created.length, e: res.errors.length })}</p>
+            <p className="m-0 font-semibold text-fg">{t("csv.result", { n: res.created.length, e: res.errors.length })}</p>
             {res.created.length > 0 && <ul className="m-0 pl-5" aria-label={t("csv.created")}>{res.created.map((c) => <li key={c.line} data-created={c.name}>{c.name}</li>)}</ul>}
             {res.errors.length > 0 && (
               <ul className="m-0 flex list-none flex-col gap-1 p-0" aria-label={t("csv.errors")}>
-                {res.errors.map((e) => <li key={e.line} data-error-line={e.line} className="rounded-btn px-3 py-1.5" style={{ background: "var(--st-off-bg)", color: "var(--st-off-tx)" }}>{t("csv.line", { n: e.line })}: {e.text}</li>)}
+                {res.errors.map((e) => <li key={e.line} data-error-line={e.line} className="rounded-control px-3 py-2" style={{ background: "var(--st-off-bg)", color: "var(--st-off-tx)" }}>{t("csv.line", { n: e.line })}: {e.text}</li>)}
               </ul>
             )}
           </div>

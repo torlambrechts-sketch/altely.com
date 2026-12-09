@@ -36,7 +36,7 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   const [o] = await db.insert(orgs).values({ slug, name: org, settings: { language: "English" }, createdBy: user!.id }).returning();
   const roleRows = await db.insert(roles).values(DEFAULT_ROLES.map((r, i) => ({ ...r, orgId: o!.id, isSystem: true, sort: i }))).returning();
   const initials = name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
-  const [me] = await db.insert(people).values({ orgId: o!.id, userId: user!.id, name, initials, email, title: "", color: "var(--navy)", roleId: roleRows.find((r) => r.isAdmin)!.id, status: "active", lastActiveAt: new Date() }).returning();
+  const [me] = await db.insert(people).values({ orgId: o!.id, userId: user!.id, name, initials, email, title: "", color: "var(--accent)", roleId: roleRows.find((r) => r.isAdmin)!.id, status: "active", lastActiveAt: new Date() }).returning();
   const [root] = await db.insert(units).values({ orgId: o!.id, name: org, type: "group", leadId: me!.id, headcount: 1 }).returning();
   await db.insert(members).values({ orgId: o!.id, personId: me!.id, unitId: root!.id, role: "admin", isPrimary: true });
   await sendVerifyEmail(user!);

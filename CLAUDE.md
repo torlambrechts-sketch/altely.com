@@ -27,6 +27,24 @@ Env: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `UNDO_SECRET`, `BREVO_API_KEY`, `
 - **A test per feature**: a unit test for its `lib/domain` logic and an e2e spec for its happy path, including Undo.
 - English only. Desktop only for now (min width 1280).
 
+## UI system (enforced by lint)
+Three layers. Change a lower layer only on purpose, and update the catalogue (`/<org>/dev/ui`) in the same PR.
+1. **Tokens** (`app/tokens.css`: primitives → semantic; `app/globals.css` @theme exposes only these):
+   - colours by role: `page surface soft selected fg fg-2 fg-muted line line-subtle line-input accent accent-hover on-accent* danger danger-fg danger-bg track`, status `--st-<on|risk|off|done|ns>-*`, unit types `--unit-<type>-*`;
+   - type: `text-xs 12 · sm 14 · base 16 · lg 20 · xl 28 · 2xl 40`. Body and controls 14, page titles xl;
+   - spacing: 4 px grid, whole steps only (1 2 3 4 6 8 12); radius: `rounded-control` 8, `rounded-box` 12, `rounded-panel` 16, `rounded-full`;
+   - elevation: `shadow-box`, `shadow-pop`; layout sizes: `--size-rail sidebar topbar content drawer modal card popover`.
+2. **Components** (`components/betelos`): fixed variants, no `className`/`style` overrides (Button `variant`/`size`, Select `width`, TextArea `mono`). Each owns its empty, loading, disabled and error states.
+3. **Templates** (`components/betelos/templates`):
+   - `ListPage`: PageHeader (kicker, help, title, actions, optional navy overview) → PageTabs → list sections;
+   - `ListBox`: ContentBox + FilterBar (search, filters, count, view switch) + table / board / cards, with the item's `DetailDrawer`;
+   - `DetailDrawer`: right-hand panel (`?open=<kind>:<id>`), title, tabs, fields, actions, loading and empty states. Escape, X or a click outside closes it.
+   Pages fill template slots; they never lay out boxes themselves. New page types (form, overview) become templates when the first feature needs them.
+
+The `design/tokens` lint rule rejects one-off sizes (`text-[13px]`, `w-[420px]`), arbitrary `var()` classes, half spacing steps, default Tailwind radii, shadows and palette colours. Pages may import only from `@/components/betelos`. The catalogue has a Playwright screenshot baseline (`e2e/shell.spec.ts-snapshots`); after an intended visual change, run e2e with `--update-snapshots` and review the image.
+
+Accessibility bar: WCAG 2.1 AA. Every e2e page check runs axe (no serious or critical issues), everything works by keyboard with a visible focus ring, and text contrast is at least 4.5:1.
+
 ## Done means
 - `npm run check` (typecheck, lint, unit) and `npx playwright test --trace off` pass. Rebuild (`npm run build`) before e2e: the e2e server runs `next start`.
 - Screenshots at 1440 x 1000 of changed pages, shown to Tor.

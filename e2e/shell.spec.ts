@@ -45,3 +45,30 @@ test.describe.serial("demo shell and organization settings", () => {
     await expect(page.getByRole("row", { name: /^Data Platform/ })).toBeVisible();
   });
 });
+
+test.describe("templates", () => {
+  test("a row opens the detail drawer; Escape closes it", async ({ page }) => {
+    await page.goto("/northwind/settings/organization?tab=users");
+    await page.getByRole("row", { name: /^Marta O\./ }).getByText("marta@northwind.example").click();
+    const drawer = page.locator("[data-drawer]");
+    await expect(drawer.getByRole("heading", { name: "Marta O." })).toBeVisible();
+    await expect(drawer).toContainText("Sales & Marketing");
+    await expect(page).toHaveURL(/open=person%3A/);
+    await expect(page.getByRole("row", { name: /^Marta O\./ })).toHaveAttribute("data-selected", "true");
+    await shot(page, "drawer-person");
+    await noSeriousA11y(page);
+    await page.keyboard.press("Escape");
+    await expect(drawer).toHaveCount(0);
+    await expect(page).not.toHaveURL(/open=/);
+  });
+
+  test("the UI catalogue matches its baseline", async ({ page }) => {
+    await page.goto("/northwind/dev/ui");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("UI catalogue");
+    await noSeriousA11y(page);
+    await expect(page.locator("main")).toHaveScreenshot("catalogue.png", { maxDiffPixelRatio: 0.01 });
+    await page.getByRole("tab", { name: "Board" }).last().click();
+    await page.getByText("Data platform").click();
+    await expect(page.locator("[data-drawer]").getByRole("heading", { name: "Data platform" })).toBeVisible();
+  });
+});
