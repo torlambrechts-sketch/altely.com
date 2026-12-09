@@ -1,10 +1,10 @@
 # The new, simpler Betelos (/[org]/s)
 
-A clean new app next to the existing one, built from the design canvas (WS, WT and HP mockups, Betelos theme). Rail: **Home** and **Teams**.
+A clean new app next to the existing one, built from the design canvas (WS, WT and HP mockups, Betelos theme). Rail: **Home**, **Strategy** and **Teams**.
 
 ## Shell
 - `app/[org]/s/layout.tsx` with `components/betelos/simple/SimpleShell.tsx`: a navy rail with labelled icons and a top bar (path, search, organisation, person menu). None of the main app's menus, sidebar or tabs.
-- Its menu is database driven like the rest: `nav_items` whose keys start with `s.` (`s.home`, `s.teams`). A module with more than one page gets a tab row. The rail marks the module whose route is the longest prefix of the path, so a team space under `s/teams/…` stays in Teams. The main app's shell leaves those out, and the simple shell shows only those (`lib/db/views.ts` `simpleShellData`).
+- Its menu is database driven like the rest: `nav_items` whose keys start with `s.` (`s.home`, `s.strategy`, `s.teams`). A module with more than one page gets a tab row. The rail marks the module whose route is the longest prefix of the path, so a team space under `s/teams/…` stays in Teams. The main app's shell leaves those out, and the simple shell shows only those (`lib/db/views.ts` `simpleShellData`).
 - To make this possible the main app's pages moved into the route group `app/[org]/(main)/` with the AppShell in `(main)/layout.tsx`. URLs do not change. `app/[org]/layout.tsx` now only holds the providers and the item drawer, which both apps share.
 
 ## Home (`/[org]/s/home`, mockup WS01)
@@ -34,5 +34,15 @@ Data: `units` got `team_kind`, `sponsor_id`, `starts_on`, `ends_on`, `stage`, `m
 - Kept share = (kept + renegotiated) / closed commitments; open ones are left out.
 - Backlog Now limit: 3.
 
+## Strategy (`/[org]/s/strategy/…`)
+Three tabs in the simple shell:
+- **Foundation** (`foundation`, mockup WS02): the same foundation page as the main app (journey, pillars, where to play, how we win, horizons, values and guardrails, its own History tab).
+- **Company OKRs** (`okrs`, mockups WS03–WS07, WS14, WS15): the plan with its execution views: Outline, List, Kanban, Timeline, Columns, Map and Heat map (`?view=`). Items open in the drawer.
+- **History** (`history`): every change in the organisation (foundation, plan and teams) as a timeline with search and filters, and Compare for two foundation versions.
+
+Foundation and Company OKRs share their server code with the main app: `app/[org]/_shared/FoundationPage.tsx` and `PlanPage.tsx` take the route they live at. Links inside shared components go through `inApp()` in `components/betelos/nav.ts`, so a link to the plan stays in the simple app.
+
+Not the same as the mockups yet: the WS "Canvas" (live whiteboard) and "Plan map" (Tability-style cards) views are not built; the plan's Map and Columns views stand in for them.
+
 ## Next
-Strategy (Foundation, company OKRs with the execution views, History), then My team and Me.
+My team and Me.

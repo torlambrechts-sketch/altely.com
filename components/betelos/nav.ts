@@ -65,3 +65,9 @@ export function href(slug: string, route: string | null, unit: string | null) {
   const qs = r.query.toString();
   return `/${slug}/${r.path}${qs ? `?${qs}` : ""}`;
 }
+
+/** Main-app routes that the simple app (/[org]/s) has its own page for; components shared by both apps link through this. */
+const SIMPLE: Record<string, string> = { "strategy/plan": "s/strategy/okrs", "strategy/foundation": "s/strategy/foundation", home: "s/home" };
+export function inApp(path: string, slug: string, to: string) {
+  return path.startsWith(`/${slug}/s/`) || path === `/${slug}/s` ? SIMPLE[to.split("?")[0]!] ? to.replace(to.split("?")[0]!, SIMPLE[to.split("?")[0]!]!) : to : to;
+}

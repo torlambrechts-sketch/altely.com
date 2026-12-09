@@ -1,4 +1,5 @@
 "use client";
+import { inApp } from "../nav";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useApp, useT } from "../Strings";
 import { cn } from "../cn";
@@ -19,7 +20,7 @@ export function FoundationJourney({ vision, purpose, horizons, ambition, values,
   const { slug } = useApp();
   const router = useRouter(); const path = usePathname(); const params = useSearchParams();
   const tab = (v: string) => { const q = new URLSearchParams(params); q.set("tab", v); router.replace(`${path}?${q}`, { scroll: false }); };
-  const go = (to: string) => router.push(`/${slug}/${to}`);
+  const go = (to: string) => router.push(`/${slug}/${inApp(path, slug, to)}`);
   const now = j.nowIndex + 1; // stop index on the road: 0 = past baseline
   const lower = (s: string) => (s && !/^[A-Z]{2}/.test(s) ? s[0]!.toLowerCase() + s.slice(1) : s);
   return (

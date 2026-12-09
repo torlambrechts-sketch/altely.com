@@ -15,7 +15,7 @@ test.describe("Simple app › Home", () => {
     await expect(page).toHaveURL(/\/s\/home/);
     const rail = page.getByRole("navigation", { name: "Northwind Group" });
     await expect(rail.getByRole("link", { name: "Home" })).toHaveAttribute("aria-current", "page");
-    for (const old of ["Strategy", "Map", "Lab", "Settings"]) await expect(rail.getByRole("link", { name: old })).toHaveCount(0);
+    for (const old of ["Map", "Lab", "Meetings", "Work", "Settings"]) await expect(rail.getByRole("link", { name: old })).toHaveCount(0);
   });
 
   test("answers four questions, lists every team and opens the worst key result in the drawer", async ({ page }) => {
