@@ -11,11 +11,13 @@ test.describe.serial("Home: company, my team, me", () => {
   test("Company answers the four questions and opens a key result", async ({ page }) => {
     await page.goto("/northwind");
     await expect(page).toHaveURL(/\/northwind\/home/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome, Tor");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Company");
+    await expect(page.locator(".kicker").first()).toContainText("Tor L.");
+    await expect(page.locator("[data-tile=on-track]")).toContainText("of 10 on track");
     await expect(page.locator("[data-tile]")).toHaveCount(4);
     await expect(page.getByText("Are we on track?")).toBeVisible();
     await expect(page.locator("[data-chart=week-bars] tbody tr")).toHaveCount(8);
-    await expect(page.getByRole("row", { name: /^Security Operations/ })).toBeVisible();
+    await expect(page.locator("[data-unit-line]", { hasText: "Security Operations" })).toBeVisible();
     await shot(page, "home-company");
     await noSeriousA11y(page);
 
@@ -49,10 +51,11 @@ test.describe.serial("Home: company, my team, me", () => {
     await page.goto("/northwind/home?tab=team");
     await page.getByRole("button", { name: /signed in as/i }).click();
     await page.getByRole("menuitem", { name: /Paul W\./ }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome, Paul");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("My team");
+    await expect(page.locator(".kicker").first()).toContainText("Paul W.");
     await expect(page.locator("[data-team-header]")).toContainText("Northwind Germany GmbH");
     await expect(page.getByText("Win our first German partners")).toBeVisible();
-    await expect(page.getByText(/Supports German revenue/)).toBeVisible();
+    await expect(page.locator("[data-objective]").first()).toContainText("supportsGerman revenue");
     await expect(page.locator("[data-member]").first()).toContainText("Paul W.");
     await expect(page.locator("[data-feed]").first()).toBeVisible();
     await shot(page, "home-team");

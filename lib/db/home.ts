@@ -8,7 +8,7 @@ import { fill } from "@/lib/domain/format";
 import { descendantIds } from "@/lib/domain/units";
 import {
   type Kr, type CheckIn, weekOf, lastWeeks, isoWeek, krState, health, confidenceOf, avgProgress, confidenceSeries,
-  dueFor, biggestMove, worst, formatValue, confidenceTone, statusTone, addWeeks,
+  dueFor, biggestMove, worst, formatValue, history, confidenceTone, statusTone, addWeeks,
 } from "@/lib/domain/okr";
 import type { P, KrRow, ObjectiveRow, FeedRow, MemberLine, UnitLine, Tile, CheckInRow } from "@/components/betelos/home/types";
 
@@ -51,43 +51,64 @@ async function load(ctx: Ctx) {
     const ids = new Set(ks.map((k) => k.id));
     return ci.filter((c) => c.week === week && ids.has(c.keyResultId)).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).map((c) => {
       const k = krById.get(c.keyResultId)!;
-      return { id: c.id, krId: k.id, krTitle: k.title, author: p(c.authorId), atLabel: day(c.createdAt), valueText: valueText(k, c.value), status: c.status, note: c.note };
+      return { id: c.id, krId: k.id, krTitle: k.title, author: p(c.authorId), atLabel: c.createdAt.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" }), valueText: valueText(k, c.value), status: c.status, note: c.note };
     });
   };
   return { krs, ci, objs, people, units, week, t, p, row, under, feed, unitById, krById };
 }
 
-const pts = (n: number) => `${n > 0 ? "+" : n < 0 ? "−" : "±"}${Math.abs(n)}`;
 
-/** Company tab: answer tiles, confidence over 8 weeks, health, departments, all key results. */
+/** Kicker for Home: who is looking, today and the week number ("Paul W. · Tue 8 Dec · Week 50"). */
+export function homeKicker(ctx: Ctx) {
+  const now = new Date();
+  return fill(ctx.t["home.kicker"] ?? "", { name: ctx.me.name, date: day(now), week: isoWeek(weekOf(now)) });
+}
+
+/** Company tab: the top unit's key results (answer tiles, confidence over 8 weeks, health), every department and company on one line. */
 export async function companyHome(ctx: Ctx) {
   const d = await load(ctx);
-  const { krs, ci, week, t } = d;
+  const { ci, week, t } = d;
+  const root = d.units.find((u) => !u.parentId) ?? null;
+  const krs = root ? d.krs.filter((k) => k.unitId === root.id) : [];
   const conf = confidenceOf(krs, ci, week);
   const prev = confidenceOf(krs, ci, addWeeks(week, -1));
   const h = health(krs, ci, week);
-  const due = dueFor(ctx.me.id, krs, ci, week);
+  const due = dueFor(ctx.me.id, d.krs, ci, week);
   const move = biggestMove(krs, ci, week);
   const bad = worst(krs, ci, week);
-  const badState = bad ? d.row(bad) : null;
+  const badRow = bad ? d.row(bad) : null;
+  const moveRow = move ? d.row(move.kr) : null;
+  // The move in the key result's own unit: "−3 min", "+€200k".
+  const moveText = (() => {
+    if (!move) return "";
+    const [now, before] = history(move.kr.id, ci, week);
+    const diff = (now?.value ?? 0) - (before?.value ?? move.kr.startValue);
+    return `${diff < 0 ? "−" : "+"}${formatValue(Math.abs(diff), move.kr.format)}`;
+  })();
+  const updated = krs.filter((k) => ci.some((c) => c.keyResultId === k.id && c.week === week)).length;
+
+  const lines: UnitLine[] = d.units.filter((u) => u.type === "department" || u.type === "company").map((u) => {
+    const ids = new Set(descendantIds(d.units, u.id)); const ks = d.krs.filter((k) => ids.has(k.unitId)); const c = confidenceOf(ks, ci, week);
+    const folks = d.people.filter((p) => p.homeUnitId && ids.has(p.homeUnitId));
+    return { id: u.id, name: u.name, lead: d.p(u.leadId), people: folks.slice(0, 3).map((p) => d.p(p.id)!), members: folks.length, confidence: c, tone: confidenceTone(c), progress: avgProgress(ks, ci, week), krs: ks.length };
+  }).filter((l) => l.krs > 0);
+  // The unit with the lowest confidence "carries the risk" (only said when it is below zero).
+  const risk = [...lines].filter((l) => l.confidence !== null).sort((a, b) => a.confidence! - b.confidence!)[0];
+  const trend = prev === null || conf === null || conf === prev ? t("home.a.unchanged") : conf > prev ? t("home.a.up", { n: conf - prev }) : t("home.a.down", { n: prev - conf });
+
   const tiles: Tile[] = [
-    { id: "on-track", question: t("home.q.onTrack"), answer: conf === null ? "—" : pts(conf), tone: confidenceTone(conf),
-      detail: t("home.a.onTrack", { on: h.on, all: h.total, delta: prev === null || conf === null ? "—" : pts(conf - prev) }) },
+    { id: "on-track", question: t("home.q.onTrack"), answer: t("home.a.onOf", { on: h.on, all: h.total }), tone: confidenceTone(conf),
+      detail: [t("home.a.onTrackDetail", { c: conf === null ? "—" : conf, trend }), risk && risk.confidence! < 0 ? t("home.a.carries", { unit: risk.name }) : ""].filter(Boolean).join(" "),
+      action: t("home.a.seeAll"), href: "home?tab=company#home-krs" },
     { id: "needs-me", question: t("home.q.needsMe"), answer: due.length === 1 ? t("home.a.due1") : due.length ? t("home.a.due", { n: due.length }) : t("home.a.nothingDue"), tone: due.length ? "risk" : "on",
-      detail: due[0]?.title ?? t("home.a.allDone"), href: "home?tab=me" },
-    { id: "moved", question: t("home.q.moved"), answer: move ? t("home.a.points", { n: pts(move.delta) }) : "—", tone: !move ? "ns" : move.delta >= 0 ? "on" : "off",
-      detail: move?.kr.title ?? t("home.a.noMoves"), openKr: move?.kr.id },
-    { id: "look", question: t("home.q.look"), answer: badState ? t(`okr.status.${badState.status ?? "none"}`) : "—", tone: badState?.tone ?? "ns",
-      detail: bad?.title ?? "", openKr: bad?.id },
+      detail: due.length ? due.map((k) => k.title).join(", ") : t("home.a.allDone"), action: t("home.a.openMe"), href: "home?tab=me" },
+    { id: "moved", question: t("home.q.moved"), answer: moveRow ? `${moveRow.title} ${moveText}` : "—", tone: !move ? "ns" : move.delta >= 0 ? "on" : "off",
+      detail: t("home.a.movedDetail", { n: updated, m: krs.length - updated }), action: move ? t("home.a.openKr") : undefined, openKr: move?.kr.id },
+    { id: "look", question: t("home.q.look"), answer: badRow?.title ?? "—", tone: badRow?.tone ?? "ns",
+      detail: badRow ? `${t(`okr.status.${badRow.status ?? "none"}`)}: ${badRow.valueText}.` : "", action: bad ? t("home.a.openDetail") : undefined, openKr: bad?.id },
   ];
-  const weeks = lastWeeks(week, 8);
-  const series = confidenceSeries(krs, ci, weeks).map((x) => ({ label: t("okr.week", { n: isoWeek(x.week) }), value: x.value }));
-  const depts: UnitLine[] = d.units.filter((u) => u.type === "department").map((u) => {
-    const ks = d.under(u.id); const c = confidenceOf(ks, ci, week);
-    const members = d.units.filter((x) => descendantIds(d.units, u.id).includes(x.id)).reduce((s, x) => s + x.memberCount, 0);
-    return { id: u.id, name: u.name, members, confidence: c, tone: confidenceTone(c), progress: avgProgress(ks, ci, week), krs: ks.length };
-  });
-  return { tiles, series, health: h, depts, krs: krs.map(d.row), confidence: conf };
+  const series = confidenceSeries(krs, ci, lastWeeks(week, 8)).map((x) => ({ label: t("okr.week", { n: isoWeek(x.week) }), value: x.value }));
+  return { tiles, series, health: h, lines, krs: krs.map(d.row), confidence: conf };
 }
 
 /** My team tab: the viewer's home unit with its OKRs, members and this week's check-ins. */
