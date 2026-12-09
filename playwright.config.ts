@@ -23,6 +23,6 @@ export default defineConfig({
     timeout: 120_000,
     stdout: "pipe",
     stderr: "pipe",
-    env: { TURSO_DATABASE_URL: "file:./e2e.db", EMAIL_OUTBOX: "./e2e-outbox.jsonl", BREVO_API_KEY: "", EMAIL_FROM: "" },
+    env: { TURSO_DATABASE_URL: "file:./e2e.db", EMAIL_OUTBOX: "./e2e-outbox.jsonl", BREVO_API_KEY: "", EMAIL_FROM: "", CRON_SECRET: "e2e-cron" },
   },
 });
