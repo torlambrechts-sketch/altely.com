@@ -54,3 +54,13 @@ export const DEMO_OKRS: DemoObjective[] = [
     { key: "onb-nps", title: "Onboarding NPS", owner: "IL", format: "count", start: 20, target: 60, now: 44, weeks: "ooooooo-" },
   ] },
 ];
+
+/** Follow-ups on the German key results. `dueIn` is days from today (negative = overdue); `to` is the asked unit. */
+export const DEMO_FOLLOW_UPS: { kr: string; kind: "action" | "ask"; text: string; owner: string; to?: string; dueIn: number; status: "open" | "accepted" | "done" }[] = [
+  { kr: "hamburg", kind: "ask", text: "MDR partner offer we can show HanseNet", owner: "PW", to: "u3", dueIn: -2, status: "open" },
+  { kr: "hamburg", kind: "action", text: "Send HanseNet the signed MDR plan", owner: "PW", dueIn: 2, status: "open" },
+  { kr: "de-pipe", kind: "action", text: "Book partner days in Munich and Hamburg", owner: "EB", dueIn: 5, status: "open" },
+  { kr: "de-pipe", kind: "action", text: "Partner deck in German", owner: "EB", dueIn: -3, status: "done" },
+  { kr: "refs", kind: "ask", text: "A bundle customer in Germany willing to be named", owner: "EB", to: "u4", dueIn: 4, status: "accepted" },
+  { kr: "de-eng", kind: "ask", text: "Two SOC engineers for German-speaking on-call", owner: "KN", to: "u8", dueIn: 6, status: "open" },
+];

@@ -15,6 +15,7 @@ export type KrRow = {
   canCheckIn?: boolean; value?: number; targetText?: string;
   /** "€0.5m / €1.2m" */
   valueShort?: string;
+  followUps?: FollowUpRow[]; follow?: { asks: number; actions: number; overdue: boolean }; canAddFollowUp?: boolean;
 };
 export type TrendPoint = { n: number; label: string; actual: number | null; ideal: number; actualText: string | null; idealText: string };
 export type Trend = { points: TrendPoint[]; week: number; startText: string; targetText: string };
@@ -28,3 +29,7 @@ export type Tile = { id: string; question: string; answer: string; detail: strin
 export type RosterRow = { person: P; title: string; role: "lead" | "member" | "contributor"; owns: number; with: number; alsoIn: string[] };
 /** A unit seen as a team (Settings › Organization › Teams). */
 export type TeamInfo = { people: P[]; supports: { krId: string; title: string }[]; objectives: number; krs: number; roster: RosterRow[] };
+export type FollowUpRow = {
+  id: string; kind: "action" | "ask"; text: string; owner: P | null; toUnit: string | null; dueLabel: string; overdue: boolean;
+  status: "open" | "accepted" | "done"; canAccept: boolean; canFinish: boolean; krId: string; krTitle: string;
+};

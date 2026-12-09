@@ -62,3 +62,11 @@ The product is rebuilt one feature at a time. Each entry: date, what it does, wh
 - Outline: the views tab row shows even with one view (ListPage `keepTabs`); progress reads "€0.5m / €1.2m".
 - Key result drawer: previous / next buttons (DetailDrawer `nav`), owner / with / objective fields, and a summary with the value, bar, status and last check-in above the trend.
 - Left out: Group: team, quarters, saved views, Share view, the Follow-up column, asks, conversation, Discussion and the readers line.
+
+## 8. Follow-ups and asks v1 (2026-12-09)
+- One `follow_ups` table (migration `0003_follow_ups`): per key result, an action (someone does it) or an ask (another team helps), with text (max 200), owner (doer or asker), asked team, due day and status (actions open / done; asks open / accepted / done).
+- Key result drawer: a Follow-up section lists actions (checkbox, owner, due) and asks (team, status chip, Accept / Done). The owner and contributors get Add follow-up and Ask for help (inline forms). Every write has a toast with Undo.
+- Rules in `lib/domain/followUps.ts` (unit-tested): owner and contributors add; the action's owner or the KR owner ticks an action done; a member or lead of the asked team accepts an ask and marks it done; overdue = past its due day and not done.
+- Outline gets a Follow-up column ("1 ask · 1 action", red with "Overdue"). Home › My team gets an "Asks to us" box with Accept, each ask linking to its key result.
+- Demo seed: follow-ups on the German key results, including one overdue ask to Security Operations.
+- Left out: notifications and email, comments on asks, decline / reassign, edit / delete, a Follow-up rail module, reminders, conversation.
