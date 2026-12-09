@@ -1,0 +1,56 @@
+// Northwind demo OKRs and 8 weeks of check-ins. Demo data only.
+// Each key result's `weeks` is its status over the last 8 weeks, oldest first:
+// o = on track, r = at risk, x = off track, - = no check-in that week. The last letter is this week.
+// Values rise in a straight line from `start` to `now`; `note` is this week's (or the latest) check-in note.
+import type { KrFormat } from "../../lib/domain/enums";
+
+export type DemoKr = { key: string; title: string; owner: string; contributors?: string[]; format: KrFormat; start: number; target: number; now: number; weeks: string; note?: string };
+export type DemoObjective = { unit: string; title: string; owner: string; supports?: string; krs: DemoKr[] };
+
+export const DEMO_OKRS: DemoObjective[] = [
+  // ── Company (Northwind Group) ──
+  { unit: "u1", title: "Grow in DACH", owner: "TL", krs: [
+    { key: "rev-de", title: "German revenue", owner: "MO", contributors: ["PW"], format: "currency", start: 0, target: 4_200_000, now: 2_900_000, weeks: "rrrrrrxx", note: "Two of three German key results wait on the MDR partner offer." },
+    { key: "pipe", title: "Partner-sourced pipeline", owner: "EB", format: "currency", start: 0, target: 3_000_000, now: 1_700_000, weeks: "ooorrrrr" },
+    { key: "logos", title: "New logos in DACH", owner: "TL", contributors: ["PW"], format: "count", start: 0, target: 12, now: 7, weeks: "rrooooo-" },
+  ] },
+  { unit: "u1", title: "Best-in-class security operations", owner: "SO", krs: [
+    { key: "mttr", title: "Median response time", owner: "SO", contributors: ["ES", "RA"], format: "minutes", start: 60, target: 30, now: 38, weeks: "rroooo-o", note: "Down 3 minutes; new triage playbook live for P1 alerts." },
+    { key: "auto", title: "Alerts handled automatically", owner: "ES", format: "percent", start: 20, target: 70, now: 62, weeks: "rroooooo" },
+    { key: "bundles", title: "Customers on managed bundles", owner: "LV", contributors: ["KN"], format: "count", start: 0, target: 40, now: 30, weeks: "ooooooo-" },
+  ] },
+  { unit: "u1", title: "A great place to work", owner: "IL", krs: [
+    { key: "hires", title: "Hiring plan filled", owner: "IL", format: "count", start: 0, target: 25, now: 14, weeks: "rrrooooo" },
+    { key: "attrition", title: "Regretted attrition", owner: "IL", format: "percent", start: 12, target: 6, now: 8, weeks: "ooooorrr" },
+  ] },
+  { unit: "u1", title: "Healthy margins", owner: "JH", krs: [
+    { key: "margin", title: "Gross margin", owner: "JH", format: "percent", start: 38, target: 45, now: 42, weeks: "rrrroooo" },
+    { key: "cash", title: "Cash conversion", owner: "HS", format: "percent", start: 70, target: 90, now: 78, weeks: "oorrrrr-" },
+  ] },
+
+  // ── Departments and teams ──
+  { unit: "u2", title: "Build the DACH sales engine", owner: "MO", supports: "rev-de", krs: [
+    { key: "dach-pipe", title: "Qualified pipeline in DACH", owner: "MO", format: "currency", start: 0, target: 6_000_000, now: 3_100_000, weeks: "ooorrrrr" },
+    { key: "refs", title: "German customer references", owner: "EB", format: "count", start: 0, target: 4, now: 1, weeks: "rrrrrxxx", note: "Still no German bundle reference we can name." },
+  ] },
+  { unit: "u7", title: "Win our first German partners", owner: "PW", supports: "rev-de", krs: [
+    { key: "hamburg", title: "Hamburg partners signed", owner: "PW", contributors: ["EB"], format: "count", start: 0, target: 3, now: 1, weeks: "oooorrr-", note: "HanseNet waits for the MDR plan before signing." },
+    { key: "de-pipe", title: "Partner pipeline", owner: "EB", contributors: ["PW"], format: "currency", start: 0, target: 1_200_000, now: 500_000, weeks: "ooorrrrr", note: "Two new partner deals in the pipe; HanseNet waits for the MDR plan." },
+    { key: "de-eng", title: "German-speaking engineers in place", owner: "KN", contributors: ["HS"], format: "count", start: 0, target: 5, now: 3, weeks: "rrrooooo", note: "Two offers out; both start in January." },
+  ] },
+  { unit: "u3", title: "A faster, calmer SOC", owner: "SO", supports: "mttr", krs: [
+    { key: "p1", title: "P1 alerts triaged within 15 minutes", owner: "RA", format: "percent", start: 60, target: 95, now: 88, weeks: "rooooooo", note: "Best week yet: 91% on the night shift." },
+    { key: "playbooks", title: "Automation playbooks live", owner: "ES", format: "count", start: 0, target: 20, now: 15, weeks: "oooooooo" },
+  ] },
+  { unit: "u4", title: "Deliver bundles on time", owner: "LV", supports: "bundles", krs: [
+    { key: "onboard", title: "Onboarding on time", owner: "LV", format: "percent", start: 70, target: 95, now: 84, weeks: "rrrrrooo" },
+    { key: "csat", title: "Service desk satisfaction", owner: "KN", format: "percent", start: 80, target: 92, now: 86, weeks: "ooorrrr-" },
+  ] },
+  { unit: "u5", title: "Margin discipline", owner: "JH", supports: "margin", krs: [
+    { key: "forecast", title: "Forecast accuracy", owner: "HS", format: "percent", start: 85, target: 97, now: 93, weeks: "oooooooo" },
+  ] },
+  { unit: "u6", title: "Hire and keep the best", owner: "IL", supports: "hires", krs: [
+    { key: "offers", title: "Offers accepted", owner: "IL", format: "count", start: 0, target: 25, now: 13, weeks: "rrrrrooo" },
+    { key: "onb-nps", title: "Onboarding NPS", owner: "IL", format: "count", start: 20, target: 60, now: 44, weeks: "ooooooo-" },
+  ] },
+];

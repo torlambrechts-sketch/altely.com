@@ -15,3 +15,13 @@ The product is rebuilt one feature at a time. Each entry: date, what it does, wh
 - Templates: ListPage, ListBox (table / board / cards + search, filters) and DetailDrawer. Settings › Organization uses them; people and units open in the drawer.
 - Enforced by the `design/tokens` lint rule. A `/<org>/dev/ui` catalogue with a screenshot baseline.
 - Left out: FormPage and OverviewPage templates (built with the first feature that needs them), a restyle, Storybook and Figma, dark mode, mobile.
+
+## 2. Home v1: Company, My team, Me (2026-12-09)
+- Data: objectives (per unit, can support a key result above), key results (owner, contributors, start, target, format) and weekly check-ins (value, status, note). Read-only; the Northwind seed has 10 objectives, 22 key results and 8 weeks of check-ins ending this week.
+- Rules in `lib/domain/okr.ts` (unit-tested): progress = (current − start) / (target − start), capped 0–100; net confidence = (on track − off track) / all × 100 from each key result's latest check-in; rollups include sub-units; "due" = an owned key result with no check-in this week.
+- Company: four answer tiles (are we on track, what needs me, what moved, what needs a look), confidence over 8 weeks, key result health (each status filters the key result list), departments with members, confidence and progress.
+- My team (the viewer's home unit): header with people, lead, confidence and progress; our OKRs with what they support; members with owns / contributes and done / due; this week's check-ins.
+- Me: check-ins due this week and my key results (owned or contributing).
+- Any key result opens in the drawer with its check-in history.
+- UI system: OverviewPage template; AnswerTile, WeekBars, HealthDonut, ConfidenceRing, MemberRow, FeedItem in the catalogue; chart tokens. ListBox can start with filters and leave the drawer to the page.
+- Left out: editing OKRs and check-ins, asks between teams, replies / reactions / mentions / wins, the written read, Ask Betelos and search, the team round button, the Updates / Asks / Wins switch, the new rail labels.

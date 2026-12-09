@@ -1,0 +1,44 @@
+import { sqliteTable, text, real, integer, index, uniqueIndex, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
+import { base, units, people } from "./app";
+import { CHECKIN_STATUSES, KR_FORMATS } from "../../lib/domain/enums";
+
+/** An objective of one unit. A team objective can support a company (or parent unit) key result. */
+export const objectives = sqliteTable("objectives", {
+  ...base(),
+  unitId: text("unit_id").notNull().references(() => units.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  ownerId: text("owner_id").references(() => people.id, { onDelete: "set null" }),
+  supportsKrId: text("supports_kr_id").references((): AnySQLiteColumn => keyResults.id, { onDelete: "set null" }),
+  sort: integer("sort").notNull().default(0),
+}, (t) => [index("objectives_unit").on(t.unitId)]);
+
+/** A measurable result under an objective, from start to target. Its current value and status are its latest check-in. */
+export const keyResults = sqliteTable("key_results", {
+  ...base(),
+  objectiveId: text("objective_id").notNull().references(() => objectives.id, { onDelete: "cascade" }),
+  unitId: text("unit_id").notNull().references(() => units.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  ownerId: text("owner_id").references(() => people.id, { onDelete: "set null" }),
+  format: text("format", { enum: KR_FORMATS }).notNull().default("count"),
+  startValue: real("start_value").notNull().default(0),
+  target: real("target").notNull(),
+  sort: integer("sort").notNull().default(0),
+}, (t) => [index("key_results_objective").on(t.objectiveId), index("key_results_unit").on(t.unitId)]);
+
+/** People who contribute to a key result besides its owner. */
+export const krContributors = sqliteTable("kr_contributors", {
+  ...base(),
+  keyResultId: text("key_result_id").notNull().references(() => keyResults.id, { onDelete: "cascade" }),
+  personId: text("person_id").notNull().references(() => people.id, { onDelete: "cascade" }),
+}, (t) => [uniqueIndex("kr_contributors_kr_person").on(t.keyResultId, t.personId)]);
+
+/** A weekly update on a key result: value, status and a note. `week` is the Monday (YYYY-MM-DD). */
+export const checkIns = sqliteTable("check_ins", {
+  ...base(),
+  keyResultId: text("key_result_id").notNull().references(() => keyResults.id, { onDelete: "cascade" }),
+  authorId: text("author_id").references(() => people.id, { onDelete: "set null" }),
+  week: text("week").notNull(),
+  value: real("value").notNull(),
+  status: text("status", { enum: CHECKIN_STATUSES }).notNull(),
+  note: text("note").notNull().default(""),
+}, (t) => [index("check_ins_kr_week").on(t.keyResultId, t.week)]);

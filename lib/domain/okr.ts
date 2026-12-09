@@ -1,0 +1,109 @@
+// OKR rules: progress, confidence, health, rollups and what is due. Pure functions over plain rows.
+import type { CheckinStatus, KrFormat } from "./enums";
+
+export type Kr = {
+  id: string; objectiveId: string; unitId: string; title: string; ownerId: string | null; contributorIds: string[];
+  format: KrFormat; startValue: number; target: number;
+};
+export type CheckIn = { id: string; keyResultId: string; authorId: string | null; week: string; value: number; status: CheckinStatus; note: string; createdAt: Date };
+export type Health = { on: number; risk: number; off: number; none: number; total: number };
+
+const DAY = 86_400_000;
+
+/** The Monday (UTC) of the week a date falls in, as YYYY-MM-DD. */
+export function weekOf(d: Date): string {
+  const day = (d.getUTCDay() + 6) % 7; // Monday = 0
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - day * DAY).toISOString().slice(0, 10);
+}
+export const addWeeks = (week: string, n: number) => new Date(Date.parse(`${week}T00:00:00Z`) + n * 7 * DAY).toISOString().slice(0, 10);
+/** The last `n` weeks ending with `week`, oldest first. */
+export const lastWeeks = (week: string, n: number) => Array.from({ length: n }, (_, i) => addWeeks(week, i - n + 1));
+/** ISO week number (1–53) of a week's Monday. */
+export function isoWeek(week: string): number {
+  const d = new Date(`${week}T00:00:00Z`);
+  const thu = new Date(d.getTime() + 3 * DAY);
+  const jan1 = Date.UTC(thu.getUTCFullYear(), 0, 1);
+  return Math.floor((thu.getTime() - jan1) / DAY / 7) + 1;
+}
+
+const clamp = (n: number) => Math.max(0, Math.min(100, n));
+/** Progress from start to target, 0–100. Works for targets below the start (e.g. response time down). */
+export function progress(kr: Pick<Kr, "startValue" | "target">, value: number): number {
+  if (kr.target === kr.startValue) return value === kr.target ? 100 : 0;
+  return Math.round(clamp(((value - kr.startValue) / (kr.target - kr.startValue)) * 100));
+}
+
+/** Net confidence: (on track − off track) / all × 100, −100 to 100; null when nothing has a status. */
+export function confidence(statuses: (CheckinStatus | null)[]): number | null {
+  const s = statuses.filter((x): x is CheckinStatus => !!x);
+  if (!s.length) return null;
+  return Math.round(((s.filter((x) => x === "on_track").length - s.filter((x) => x === "off_track").length) / s.length) * 100);
+}
+
+/** Check-ins of one key result up to and including `week`, newest first. */
+export function history(krId: string, checkIns: CheckIn[], week: string): CheckIn[] {
+  return checkIns.filter((c) => c.keyResultId === krId && c.week <= week).sort((a, b) => (a.week === b.week ? b.createdAt.getTime() - a.createdAt.getTime() : a.week < b.week ? 1 : -1));
+}
+export const latest = (krId: string, checkIns: CheckIn[], week: string): CheckIn | null => history(krId, checkIns, week)[0] ?? null;
+
+/** Status, value and progress of a key result as of a week. */
+export function krState(kr: Kr, checkIns: CheckIn[], week: string) {
+  const last = latest(kr.id, checkIns, week);
+  const value = last?.value ?? kr.startValue;
+  return { status: last?.status ?? null, value, progress: progress(kr, value), lastCheckIn: last, checkedInThisWeek: last?.week === week };
+}
+
+export function health(krs: Kr[], checkIns: CheckIn[], week: string): Health {
+  const h: Health = { on: 0, risk: 0, off: 0, none: 0, total: krs.length };
+  for (const k of krs) {
+    const s = krState(k, checkIns, week).status;
+    if (s === "on_track") h.on++; else if (s === "at_risk") h.risk++; else if (s === "off_track") h.off++; else h.none++;
+  }
+  return h;
+}
+
+export const confidenceOf = (krs: Kr[], checkIns: CheckIn[], week: string) => confidence(krs.map((k) => krState(k, checkIns, week).status));
+export const avgProgress = (krs: Kr[], checkIns: CheckIn[], week: string) =>
+  krs.length ? Math.round(krs.reduce((s, k) => s + krState(k, checkIns, week).progress, 0) / krs.length) : 0;
+
+/** Confidence for each of the given weeks. */
+export const confidenceSeries = (krs: Kr[], checkIns: CheckIn[], weeks: string[]) => weeks.map((w) => ({ week: w, value: confidenceOf(krs, checkIns, w) }));
+
+/** Key results a person owns that have no check-in yet this week. */
+export const dueFor = (personId: string, krs: Kr[], checkIns: CheckIn[], week: string) =>
+  krs.filter((k) => k.ownerId === personId && !checkIns.some((c) => c.keyResultId === k.id && c.week === week));
+
+/** The key result whose progress moved most this week (compared with its previous check-in). */
+export function biggestMove(krs: Kr[], checkIns: CheckIn[], week: string): { kr: Kr; delta: number } | null {
+  let best: { kr: Kr; delta: number } | null = null;
+  for (const k of krs) {
+    const [now, before] = history(k.id, checkIns, week);
+    if (!now || now.week !== week) continue;
+    const delta = progress(k, now.value) - progress(k, before?.value ?? k.startValue);
+    if (!best || Math.abs(delta) > Math.abs(best.delta)) best = { kr: k, delta };
+  }
+  return best;
+}
+
+const RANK: Record<string, number> = { off_track: 0, at_risk: 1, null: 2, on_track: 3 };
+/** The key result that most needs a look: worst status first, then least progress. */
+export function worst(krs: Kr[], checkIns: CheckIn[], week: string): Kr | null {
+  const scored = krs.map((k) => ({ k, s: krState(k, checkIns, week) }));
+  scored.sort((a, b) => RANK[String(a.s.status)]! - RANK[String(b.s.status)]! || a.s.progress - b.s.progress);
+  return scored[0]?.k ?? null;
+}
+
+/** A number in a key result's format: 3 · €1.2m · €450k · 46% · 38 min. */
+export function formatValue(n: number, format: KrFormat): string {
+  const r = (x: number) => (Math.round(x * 10) / 10).toString();
+  if (format === "currency") return Math.abs(n) >= 1_000_000 ? `€${r(n / 1_000_000)}m` : Math.abs(n) >= 1000 ? `€${r(n / 1000)}k` : `€${r(n)}`;
+  if (format === "percent") return `${r(n)}%`;
+  if (format === "minutes") return `${r(n)} min`;
+  return r(n);
+}
+
+export type Tone = "on" | "risk" | "off" | "ns";
+/** Colour of a confidence score: 40 or more on track, 0–39 at risk, below 0 off track, none not started. */
+export const confidenceTone = (v: number | null): Tone => (v === null ? "ns" : v >= 40 ? "on" : v >= 0 ? "risk" : "off");
+/** Status key for colour tokens (--st-<key>-*). */
+export const statusTone = (s: CheckinStatus | null): Tone => (s === "on_track" ? "on" : s === "at_risk" ? "risk" : s === "off_track" ? "off" : "ns");

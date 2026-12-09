@@ -1,7 +1,9 @@
 import { eq } from "drizzle-orm";
 import { db, client } from "../client";
-import { orgs, roles, people, units, members } from "../schema";
+import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns } from "../schema";
 import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT } from "./demo";
+import { DEMO_OKRS } from "./demo-okr";
+import { weekOf, addWeeks } from "../../lib/domain/okr";
 
 const DAY = 86_400_000;
 
@@ -50,7 +52,38 @@ async function seedDemo() {
       });
     }
   }
+  await seedOkrs(orgId, personIds, unitIds);
   console.log("demo org", DEMO_ORG.slug, orgId);
+}
+
+/** Objectives, key results and 8 weeks of check-ins, ending this week (so the demo is always current). */
+async function seedOkrs(orgId: string, person: Record<string, string>, unit: Record<string, string>) {
+  const thisWeek = weekOf(new Date());
+  const krIds: Record<string, string> = {};
+  const STATUS = { o: "on_track", r: "at_risk", x: "off_track" } as const;
+  // Company objectives first, so team objectives can point at the company key result they support.
+  const ordered = [...DEMO_OKRS].sort((a, b) => (a.supports ? 1 : 0) - (b.supports ? 1 : 0));
+  for (const [i, o] of ordered.entries()) {
+    const [obj] = await db.insert(objectives).values({ orgId, unitId: unit[o.unit]!, title: o.title, ownerId: person[o.owner]!, supportsKrId: o.supports ? krIds[o.supports]! : null, sort: i }).returning();
+    for (const [j, k] of o.krs.entries()) {
+      const [kr] = await db.insert(keyResults).values({ orgId, objectiveId: obj!.id, unitId: unit[o.unit]!, title: k.title, ownerId: person[k.owner]!, format: k.format, startValue: k.start, target: k.target, sort: j }).returning();
+      krIds[k.key] = kr!.id;
+      if (k.contributors?.length) await db.insert(krContributors).values(k.contributors.map((p) => ({ orgId, keyResultId: kr!.id, personId: person[p]! })));
+      const weeks = [...k.weeks];
+      const lastIdx = weeks.map((c) => c !== "-").lastIndexOf(true);
+      const rows = weeks.flatMap((c, w) => {
+        if (c === "-") return [];
+        const week = addWeeks(thisWeek, w - (weeks.length - 1));
+        const raw = k.start + ((k.now - k.start) * (w + 1)) / weeks.length;
+        // Counts are whole numbers; money is rounded to thousands.
+        const value = k.format === "count" ? Math.round(raw) : k.format === "currency" ? Math.round(raw / 1000) * 1000 : Math.round(raw * 10) / 10;
+        // Check-ins land on a weekday; this week's never later than now.
+        const at = new Date(Math.min(Date.parse(`${week}T09:00:00Z`) + ((w * 3 + j) % 5) * 86_400_000, Date.now() - 60_000));
+        return [{ orgId, keyResultId: kr!.id, authorId: person[k.owner]!, week, value, status: STATUS[c as keyof typeof STATUS], note: w === lastIdx ? (k.note ?? "") : "", createdAt: at }];
+      });
+      if (rows.length) await db.insert(checkIns).values(rows);
+    }
+  }
 }
 
 await seedDemo();

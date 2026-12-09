@@ -6,7 +6,7 @@ import { UNIT_TYPES, MEMBER_ROLES, MEMBER_STATUSES, EVENT_KINDS } from "../../li
 const id = () => text("id").primaryKey().$defaultFn(() => crypto.randomUUID());
 const now = () => sql`(unixepoch('subsec') * 1000)`;
 /** Columns every tenant table carries (handover §5). */
-const base = () => ({
+export const base = () => ({
   id: id(),
   orgId: text("org_id").notNull().references(() => orgs.id, { onDelete: "cascade" }),
   createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().default(now()),

@@ -5,7 +5,11 @@ type NavSeed = { key: string; kind: "module" | "section" | "page" | "tab" | "lin
 
 const NAV_SEED: NavSeed[] = [
   { key: "home", kind: "module", label: "Home", icon: "home", route: "home", children: [
-    { key: "home.start", kind: "page", label: "Home", route: "home", help: "Where the product starts. Features are added here one by one." },
+    { key: "home.start", kind: "page", label: "Home", route: "home", help: "How the company, your team and you are doing on this quarter's OKRs. Confidence is the share of key results on track minus the share off track.", children: [
+      { key: "home.company", kind: "tab", label: "Company", route: "home?tab=company" },
+      { key: "home.team", kind: "tab", label: "My team", route: "home?tab=team" },
+      { key: "home.me", kind: "tab", label: "Me", route: "home?tab=me" },
+    ] },
   ] },
   { key: "settings", kind: "module", label: "Settings", icon: "settings", route: "settings/organization", children: [
     { key: "settings.organization", kind: "page", label: "Organization", route: "settings/organization", badge: "units", help: "Your organisation's structure: units (company, departments, teams) and the people in them.", children: [

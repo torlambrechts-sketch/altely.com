@@ -43,7 +43,7 @@ export const DEMO_UNITS: [string, string, "group" | "department" | "company" | "
   ["u4", "Operations & Delivery", "department", "u1", "LV", 720, "", ["LV", "KN"]],
   ["u5", "Finance", "department", "u1", "JH", 60, "", ["JH", "HS"]],
   ["u6", "People & Culture", "department", "u1", "IL", 40, "", ["IL"]],
-  ["u7", "Northwind Germany GmbH", "company", "u2", "PW", 95, "DE", ["PW"]],
+  ["u7", "Northwind Germany GmbH", "company", "u2", "PW", 95, "DE", ["PW", "EB", "KN", "HS"]],
   ["u11", "Partner channel", "team", "u2", "EB", 12, "", ["EB"]],
   ["u13", "Growth DACH", "team", "u2", "PW", 9, "DE", ["PW", "EB", "MO", "HS", "IL", "JH"]],
   ["u8", "SOC Engineering", "team", "u3", "ES", 38, "", ["ES", "SO", "RA", "KN"]],
