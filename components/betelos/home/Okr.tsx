@@ -177,9 +177,11 @@ export function KrList({ boxKey, title, krs, status, lastCheckIn = false }: { bo
 /** The key result drawer for a page (?open=kr:<id>): objective, owner, contributors, progress and check-in history. */
 export function KrDrawer({ krs }: { krs: KrRow[] }) {
   const t = useT();
-  const { selected, close } = useItem();
+  const { selected, close, open } = useItem();
   const onClose = useCallback(() => close(), [close]);
-  const kr = selected?.startsWith("kr:") ? krs.find((k) => k.id === selected.slice(3)) : undefined;
+  const i = selected?.startsWith("kr:") ? krs.findIndex((k) => k.id === selected.slice(3)) : -1;
+  const kr = i >= 0 ? krs[i] : undefined;
+  const step = (j: number) => (krs[j] ? () => open(`kr:${krs[j]!.id}`) : undefined);
   const [form, setForm] = useState(false);
   useEffect(() => setForm(false), [kr?.id]);
   return (
@@ -187,15 +189,21 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
       kicker: `${t("okr.kicker")} · ${kr.unitName}`,
       title: kr.title,
       subtitle: kr.objective,
+      nav: { prev: step(i - 1), next: step(i + 1) },
       fields: [
-        { label: t("okr.objective"), value: kr.objective },
         { label: t("okr.owner"), value: kr.owner ? <span className="flex items-center gap-2"><PersonAvatar initials={kr.owner.initials} color={kr.owner.color} size={24} />{kr.owner.name}</span> : null },
-        { label: t("okr.contributors"), value: kr.contributors.length ? kr.contributors.map((c) => c.name).join(", ") : null },
-        { label: t("okr.col.status"), value: <KrStatus status={kr.status} /> },
-        { label: t("okr.progress"), value: <span className="flex items-center gap-3"><ProgressBar value={kr.progress} status={barStatus(kr.status)} width={120} label={t("okr.progressOf", { n: kr.progress })} />{kr.progress}% · {kr.valueText}</span> },
+        { label: t("okr.with"), value: kr.contributors.length ? <span className="flex items-center gap-2"><Avatars people={kr.contributors} size={24} />{kr.contributors.map((c) => c.name).join(", ")}</span> : null },
+        { label: t("okr.objective"), value: kr.objective },
       ],
       actions: kr.canCheckIn && !form ? <Button variant="primary" onClick={() => setForm(true)}>{kr.checkedInThisWeek ? t("checkin.update") : t("checkin.open")}</Button> : undefined,
       content: (<>
+        <section className="flex items-center gap-4 rounded-box bg-page p-4" data-kr-summary>
+          <span className="flex min-w-0 flex-1 flex-col gap-2">
+            <b className="text-lg leading-tight" style={{ color: `var(--st-${kr.tone}-tx)` }}>{kr.valueText}</b>
+            <ProgressBar value={kr.progress} status={barStatus(kr.status)} width={240} label={t("okr.progressOf", { n: kr.progress })} />
+          </span>
+          <span className="flex flex-col items-end gap-1"><KrStatus status={kr.status} /><span className="text-xs text-fg-muted">{kr.progress}% · {kr.lastCheckIn ?? "—"}</span></span>
+        </section>
         {form && <CheckInForm kr={kr} onDone={() => setForm(false)} />}
         {kr.trend && (
           <section className="flex flex-col gap-2" data-trend>

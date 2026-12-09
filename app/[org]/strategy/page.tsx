@@ -16,8 +16,8 @@ export default async function Strategy({ params }: { params: Promise<{ org: stri
   if (!d) return <OverviewPage {...shell} main={<ContentBox boxKey="strategy.empty" title={t("strategy.pillars")}><EmptyState title={t("strategy.empty")} sub={t("strategy.emptySub")} /></ContentBox>} />;
   return (
     <OverviewPage {...shell}
-      header={<StrategyStatement purpose={d.purpose} ambition={d.ambition} horizon={d.horizon} />}
-      main={<><PillarGrid pillars={d.pillars} /><HowWeWork items={d.howWeWork} /></>}
+      header={<><StrategyStatement purpose={d.purpose} ambition={d.ambition} horizon={d.horizon} /><PillarGrid pillars={d.pillars} /></>}
+      main={<HowWeWork items={d.howWeWork} />}
       side={<StrategyPeriod period={d.period} />}>
       <KrDrawer krs={d.krs} />
     </OverviewPage>

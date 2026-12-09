@@ -38,7 +38,7 @@ export function OutlineTree({ objectives, krs }: { objectives: ObjectiveRow[]; k
     { key: "progress", header: t("outline.col.progress"), cell: (r) => r.kind === "obj"
       ? (r.obj.progress !== undefined ? <span className="flex items-center gap-2 whitespace-nowrap text-xs text-fg-muted"><ProgressBar value={r.obj.progress} status="not_started" width={96} label={t("okr.progressOf", { n: r.obj.progress })} />{r.obj.progress}%</span> : null)
       : <span className="flex flex-col gap-1 whitespace-nowrap">
-          <span className="text-xs font-bold" style={{ color: `var(--st-${r.kr.tone}-tx)` }}>{r.kr.valueText}</span>
+          <span className="text-xs font-bold" style={{ color: `var(--st-${r.kr.tone}-tx)` }}>{r.kr.valueShort ?? r.kr.valueText}</span>
           <ProgressBar value={r.kr.progress} status={bar(r.kr.status)} width={120} label={t("okr.progressOf", { n: r.kr.progress })} />
         </span> },
     { key: "people", header: t("outline.col.people"), cell: (r) => {

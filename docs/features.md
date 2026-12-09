@@ -56,3 +56,9 @@ The product is rebuilt one feature at a time. Each entry: date, what it does, wh
 - The drawer no longer closes when you click in a toast (so Undo keeps the drawer open).
 - In the demo, check-ins made by visitors stay until the weekly re-seed.
 - Left out: editing or deleting past check-ins, confidence as a separate number, comments and reactions, asks, reminders and notifications, check-ins by admins on behalf of others, bulk check-in.
+
+## 7. Polish to the Strategy and Outline mockups (2026-12-09)
+- Foundation: the four pillars side by side under purpose and ambition (with a PILLAR kicker); How we work and the strategy period below. Key result titles wrap in the narrower cards.
+- Outline: the views tab row shows even with one view (ListPage `keepTabs`); progress reads "€0.5m / €1.2m".
+- Key result drawer: previous / next buttons (DetailDrawer `nav`), owner / with / objective fields, and a summary with the value, bar, status and last check-in above the trend.
+- Left out: Group: team, quarters, saved views, Share view, the Follow-up column, asks, conversation, Discussion and the readers line.
