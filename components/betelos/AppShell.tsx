@@ -4,8 +4,6 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "./Icon";
-import { SidebarWidget } from "./SidebarWidget";
-import type { SidebarWidgets } from "@/lib/db/homeDash";
 import { useApp, useT } from "./Strings";
 import { cn } from "./cn";
 import { href, locate, tabPages, subTabs, type NavItem } from "./nav";
@@ -13,12 +11,12 @@ import { UnitSwitch, type SwitchUnit } from "./UnitSwitch";
 import { PersonMenu, type MenuPerson } from "./PersonMenu";
 
 export type ShellProps = {
-  slug: string; orgName: string; nav: NavItem[]; badges: Record<string, number>; widgets: SidebarWidgets;
+  slug: string; orgName: string; nav: NavItem[]; badges: Record<string, number>;
   units: SwitchUnit[]; me: MenuPerson; people: MenuPerson[]; isDemo: boolean; children: React.ReactNode;
 };
 
-/** Icon rail (modules) + section sidebar (pages) + top bar + top tabs. Everything comes from nav_items. */
-export function AppShell({ slug, orgName, nav, badges, widgets, units, me, people, isDemo, children }: ShellProps) {
+/** Icon rail (modules) + section sidebar (pages) + top bar + top tabs. Everything comes from lib/nav.ts. */
+export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo, children }: ShellProps) {
   const t = useT();
   const { t: strings } = useApp();
   const path = usePathname().replace(`/${slug}/`, "").replace(`/${slug}`, "");
@@ -71,7 +69,6 @@ export function AppShell({ slug, orgName, nav, badges, widgets, units, me, peopl
             </div>
             <ul className="mt-5 flex list-none flex-col gap-1 p-0">
               {mod.children.map((c) =>
-                c.kind === "list" || c.kind === "card" ? <SidebarWidget key={c.id} item={c} data={widgets} slug={slug} href={(r) => href(slug, r, unit)} /> :
                 c.kind === "section" ? (
                   <li key={c.id} className="mt-3">
                     <div className="kicker px-3 pb-1.5">{c.label}</div>
@@ -94,7 +91,6 @@ export function AppShell({ slug, orgName, nav, badges, widgets, units, me, peopl
           <div className="flex-1 text-[15px] text-t2">
             {mod?.label}{here?.page && <> / <b className="font-semibold text-ink">{here.page.label}</b></>}
           </div>
-          <input aria-label={t("common.search")} placeholder={t("app.search")} className="h-10 w-[200px] rounded-btn border border-ibd px-3 text-[15px] outline-none focus:border-navy" />
           <UnitSwitch units={units} selectedId={unitId} />
           <PersonMenu me={me} people={people} isDemo={isDemo} />
         </header>
@@ -120,10 +116,6 @@ export function AppShell({ slug, orgName, nav, badges, widgets, units, me, peopl
             </div>
           )}
           <main className="pt-8">{children}</main>
-          {/* Visual placeholder: Ask Betelos is not built yet (docs/hardcoded.md). */}
-          <button type="button" tabIndex={-1} aria-hidden title={t("app.soon")} className="pointer-events-none fixed bottom-6 right-6 z-30 flex items-center gap-2 rounded-full bg-navy px-5 py-3.5 text-[15px] font-semibold text-white shadow-box">
-            <Icon name="sparkles" size={18} />{t("app.ask")}
-          </button>
         </div>
       </div>
     </div>

@@ -9,7 +9,7 @@ import { sendEmail } from "@/lib/email/send";
 import { APP_NAME } from "@/lib/config";
 
 async function send(kind: "invite" | "reset" | "verify", to: string, name: string, path: string, vars: Record<string, string>) {
-  const t = await getStrings("");
+  const t = await getStrings();
   const link = `${await appUrl()}${path}`;
   const m = renderEmail(t, kind, { name, ...vars }, link, APP_NAME);
   return sendEmail({ to, toName: name, ...m });

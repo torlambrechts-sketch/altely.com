@@ -1,24 +1,10 @@
 import "server-only";
 import { cache } from "react";
-import { and, asc, eq, isNull, or, sql } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { db } from "@/db/client";
-import { navItems, units, people, members, roles, orgs, risks, boardPacks, committees } from "@/db/schema";
+import { units, people, members, roles, orgs } from "@/db/schema";
 import type { Ctx } from "./context";
-
-export type NavNode = typeof navItems.$inferSelect & { children: NavNode[] };
-
-/** Navigation tree (product default, org rows override by key). */
-export const getNav = cache(async (orgId: string): Promise<NavNode[]> => {
-  const rows = await db.select().from(navItems).where(or(isNull(navItems.orgId), eq(navItems.orgId, orgId))).orderBy(asc(navItems.sort));
-  const byKey = new Map<string, typeof rows[number]>();
-  for (const r of rows.filter((r) => !r.orgId)) byKey.set(r.key, r);
-  for (const r of rows.filter((r) => r.orgId)) byKey.set(r.key, r);
-  const list = [...byKey.values()];
-  const build = (parentId: string | null): NavNode[] =>
-    list.filter((r) => r.parentId === parentId).sort((a, b) => a.sort - b.sort).map((r) => ({ ...r, children: build(r.id) }));
-  return build(null);
-});
 
 const lead = alias(people, "lead");
 
@@ -56,14 +42,8 @@ export async function getMembers(orgId: string, unitIds: string[]) {
 
 /** Named counters for navigation badges. */
 export async function getBadges(ctx: Ctx): Promise<Record<string, number>> {
-  const [u, p, rs, ps, cs] = await Promise.all([getUnits(ctx.org.id), getPeople(ctx.org.id),
-    db.select({ l: risks.likelihood, i: risks.impact, s: risks.status }).from(risks).where(eq(risks.orgId, ctx.org.id)),
-    db.select({ s: boardPacks.status }).from(boardPacks).where(eq(boardPacks.orgId, ctx.org.id)),
-    db.select({ id: committees.id }).from(committees).where(eq(committees.orgId, ctx.org.id))]);
+  const [u, p] = await Promise.all([getUnits(ctx.org.id), getPeople(ctx.org.id)]);
   return {
-    highRisks: rs.filter((r) => r.s === "open" && r.l * r.i >= 15).length,
-    draftPacks: ps.filter((x) => x.s === "draft").length,
-    committees: cs.length,
     units: u.length,
     departments: u.filter((x) => x.type === "department").length,
     teams: u.filter((x) => x.type === "team" || x.type === "company").length,

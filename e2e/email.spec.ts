@@ -8,7 +8,7 @@ async function lastMailTo(to: string, subject: RegExp): Promise<Mail> {
   return outbox().filter((m) => m.to === to && subject.test(m.subject)).pop()!;
 }
 const linkPath = (m: Mail) => new URL(m.text.match(/https?:\/\/\S+/)![0]).pathname;
-const shot = (page: Page, name: string) => page.screenshot({ path: `e2e/screenshots/${name}.png` });
+const shot = (page: Page, name: string) => page.screenshot({ path: `test-results/screens/${name}.png` });
 
 const stamp = Date.now();
 const owner = `owner.${stamp}@fjord.example`;
@@ -23,7 +23,7 @@ test.describe.serial("email: verify, reset, invite, rate limit", () => {
     await page.getByLabel("Password").fill("fjord-pass-1");
     await page.getByLabel("Organisation name").fill("Fjord Logistics");
     await page.getByRole("button", { name: "Create account" }).click();
-    await expect(page).toHaveURL(/\/onboarding/);
+    await expect(page).toHaveURL(/\/home/);
     slug = new URL(page.url()).pathname.split("/")[1]!;
     const m = await lastMailTo(owner, /Confirm your email/);
     expect(m.html).toContain("Confirm email");

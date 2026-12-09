@@ -1,17 +1,14 @@
 import "server-only";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { events, workspaceUpdates, sprints, pillars, objectives, keyResults, initiatives, foundations, foundationItems, units, people, members, goals, comments, shoutouts, templates, tasks, decisions, meetings, meetingTemplates, actions, issues, risks, committees, boardPacks, investorUpdates, workspaces, allocations, dataSources, kpis, checkIns, pulseResponses, retrospectives, dependencies } from "@/db/schema";
-import { diffFields } from "@/lib/domain/planVersion";
+import { events, units, people, members } from "@/db/schema";
+import { diffFields } from "@/lib/domain/diff";
 import type { Ctx } from "./context";
 
 /** Tables that writes (and undo) may touch, by name. */
-export const TABLES = { pillars, objectives, keyResults, initiatives, foundations, foundationItems, units, people, members, goals, comments, shoutouts, templates, tasks, decisions, meetings, meetingTemplates, actions, issues, risks, committees, boardPacks, investorUpdates, workspaces, allocations, dataSources, kpis, checkIns, pulseResponses, retrospectives, workspaceUpdates, sprints, dependencies } as const;
+export const TABLES = { units, people, members } as const;
 export type TableName = keyof typeof TABLES;
-const ENTITY: Record<TableName, string> = {
-  pillars: "pillar", objectives: "objective", keyResults: "key_result", initiatives: "initiative",
-  foundations: "foundation", foundationItems: "foundation_item", units: "unit", people: "person", members: "member", goals: "goal", comments: "comment", shoutouts: "shoutout", templates: "template", tasks: "task", decisions: "decision", meetings: "meeting", meetingTemplates: "meeting_template", actions: "action", issues: "issue", risks: "risk", committees: "committee", boardPacks: "board_pack", investorUpdates: "investor_update", workspaces: "workspace", allocations: "allocation", dataSources: "data_source", kpis: "kpi", checkIns: "check_in", pulseResponses: "pulse_response", retrospectives: "retrospective", workspaceUpdates: "workspace_update", sprints: "sprint", dependencies: "dependency",
-};
+const ENTITY: Record<TableName, string> = { units: "unit", people: "person", members: "member" };
 
 export type Meta = { section?: string; unitId?: string | null };
 const label = (r: Record<string, unknown>) => ((r.name ?? r.key ?? null) as string | null);
@@ -38,7 +35,7 @@ async function getRow(ctx: Ctx, table: TableName, id: string): Promise<Row | und
   return r as Row | undefined;
 }
 
-/** The single way to change strategy tables: write, diff before/after, append events rows, return the undo. */
+/** The single way to change tracked tables: write, diff before/after, append events rows, return the undo. */
 export const writeWithEvents = {
   async update(ctx: Ctx, table: TableName, id: string, patch: Record<string, unknown>, meta: Meta = {}): Promise<UndoOp[]> {
     const before = await getRow(ctx, table, id);

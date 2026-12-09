@@ -10,7 +10,7 @@ const C = createContext<Run>(async (p) => p());
 
 /**
  * Serialises writes: each write waits for the previous write and its page refresh to finish.
- * Without this, a refresh started before a write could land after it and show stale data (docs/decisions.md).
+ * Without this, a refresh started before a write could land after it and show stale data.
  */
 export function WriteProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
