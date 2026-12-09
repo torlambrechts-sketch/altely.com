@@ -1,5 +1,6 @@
 import { sqliteTable, text, real, integer, index, uniqueIndex, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { base, units, people } from "./app";
+import { pillars } from "./strategy";
 import { CHECKIN_STATUSES, KR_FORMATS } from "../../lib/domain/enums";
 
 /** An objective of one unit. A team objective can support a company (or parent unit) key result. */
@@ -9,6 +10,8 @@ export const objectives = sqliteTable("objectives", {
   title: text("title").notNull(),
   ownerId: text("owner_id").references(() => people.id, { onDelete: "set null" }),
   supportsKrId: text("supports_kr_id").references((): AnySQLiteColumn => keyResults.id, { onDelete: "set null" }),
+  /** The strategic pillar a company objective serves. */
+  pillarId: text("pillar_id").references(() => pillars.id, { onDelete: "set null" }),
   sort: integer("sort").notNull().default(0),
 }, (t) => [index("objectives_unit").on(t.unitId)]);
 

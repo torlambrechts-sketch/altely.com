@@ -5,25 +5,25 @@
 import type { KrFormat } from "../../lib/domain/enums";
 
 export type DemoKr = { key: string; title: string; owner: string; contributors?: string[]; format: KrFormat; start: number; target: number; now: number; weeks: string; note?: string };
-export type DemoObjective = { unit: string; title: string; owner: string; supports?: string; krs: DemoKr[] };
+export type DemoObjective = { unit: string; title: string; owner: string; supports?: string; pillar?: string; krs: DemoKr[] };
 
 export const DEMO_OKRS: DemoObjective[] = [
   // ── Company (Northwind Group) ──
-  { unit: "u1", title: "Grow in DACH", owner: "TL", krs: [
+  { unit: "u1", title: "Grow in DACH", owner: "TL", pillar: "grow", krs: [
     { key: "rev-de", title: "German revenue", owner: "MO", contributors: ["PW"], format: "currency", start: 0, target: 4_200_000, now: 2_900_000, weeks: "rrrrrrxx", note: "Two of three German key results wait on the MDR partner offer." },
     { key: "pipe", title: "Partner-sourced pipeline", owner: "EB", format: "currency", start: 0, target: 3_000_000, now: 1_700_000, weeks: "ooorrrrr" },
     { key: "logos", title: "New logos in DACH", owner: "TL", contributors: ["PW"], format: "count", start: 0, target: 12, now: 7, weeks: "rrooooo-" },
   ] },
-  { unit: "u1", title: "Best-in-class security operations", owner: "SO", krs: [
+  { unit: "u1", title: "Best-in-class security operations", owner: "SO", pillar: "secure", krs: [
     { key: "mttr", title: "Median response time", owner: "SO", contributors: ["ES", "RA"], format: "minutes", start: 60, target: 30, now: 38, weeks: "rroooo-o", note: "Down 3 minutes; new triage playbook live for P1 alerts." },
     { key: "auto", title: "Alerts handled automatically", owner: "ES", format: "percent", start: 20, target: 70, now: 62, weeks: "rroooooo" },
     { key: "bundles", title: "Customers on managed bundles", owner: "LV", contributors: ["KN"], format: "count", start: 0, target: 40, now: 30, weeks: "ooooooo-" },
   ] },
-  { unit: "u1", title: "A great place to work", owner: "IL", krs: [
+  { unit: "u1", title: "A great place to work", owner: "IL", pillar: "people", krs: [
     { key: "hires", title: "Hiring plan filled", owner: "IL", format: "count", start: 0, target: 25, now: 14, weeks: "rrrooooo" },
     { key: "attrition", title: "Regretted attrition", owner: "IL", format: "percent", start: 12, target: 6, now: 8, weeks: "ooooorrr" },
   ] },
-  { unit: "u1", title: "Healthy margins", owner: "JH", krs: [
+  { unit: "u1", title: "Healthy margins", owner: "JH", pillar: "ops", krs: [
     { key: "margin", title: "Gross margin", owner: "JH", format: "percent", start: 38, target: 45, now: 42, weeks: "rrrroooo" },
     { key: "cash", title: "Cash conversion", owner: "HS", format: "percent", start: 70, target: 90, now: 78, weeks: "oorrrrr-" },
   ] },

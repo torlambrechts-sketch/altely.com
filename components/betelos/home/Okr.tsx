@@ -12,7 +12,7 @@ import { EmptyState } from "../EmptyState";
 import { ListBox } from "../templates/ListBox";
 import { DetailDrawer } from "../templates/DetailDrawer";
 import { useItem, useItemProps } from "../drawer/useItem";
-import { ConfidenceRing } from "../overview/Charts";
+import { ConfidenceRing, TrendLine } from "../overview/Charts";
 import type { CheckinStatus } from "@/lib/domain/enums";
 import { statusTone, type Tone } from "@/lib/domain/okr";
 import type { KrRow, FeedRow, MemberLine, UnitLine, Tile, P } from "./types";
@@ -190,7 +190,16 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
         { label: t("okr.col.status"), value: <KrStatus status={kr.status} /> },
         { label: t("okr.progress"), value: <span className="flex items-center gap-3"><ProgressBar value={kr.progress} status={barStatus(kr.status)} width={120} label={t("okr.progressOf", { n: kr.progress })} />{kr.progress}% · {kr.valueText}</span> },
       ],
-      content: (
+      content: (<>
+        {kr.trend && (
+          <section className="flex flex-col gap-2" data-trend>
+            <div className="flex items-baseline justify-between gap-3">
+              <h3 className="m-0 text-base font-bold text-fg">{t("okr.trend")}</h3>
+              <span className="text-xs text-fg-muted">{t("okr.trendSub", { n: kr.trend.week, of: kr.trend.points.length, start: kr.trend.startText, target: kr.trend.targetText })}</span>
+            </div>
+            <TrendLine label={`${t("okr.trend")}: ${kr.title}`} points={kr.trend.points} />
+          </section>
+        )}
         <section className="flex flex-col gap-2">
           <h3 className="m-0 text-base font-bold text-fg">{t("okr.history")}</h3>
           {!kr.history.length ? <EmptyState title={t("okr.noHistory")} /> : (
@@ -208,7 +217,7 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
             </ol>
           )}
         </section>
-      ),
+      </>),
     } : null} />
   );
 }

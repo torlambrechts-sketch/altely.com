@@ -102,3 +102,50 @@ export function ConfidenceRing({ value, tone, size = "md", label }: { value: num
     </span>
   );
 }
+
+export type TrendPoint = { n: number; label: string; actual: number | null; ideal: number; actualText: string | null; idealText: string };
+
+/**
+ * A key result's value by week of the period (solid line, accent) against the ideal path from start to target (dashed, grey).
+ * The latest value is labelled; every point has a hover title; a hidden table carries the numbers for screen readers.
+ */
+export function TrendLine({ label, points, height = 160 }: { label: string; points: TrendPoint[]; height?: number }) {
+  const t = useT();
+  const vals = points.flatMap((p) => (p.actual === null ? [p.ideal] : [p.ideal, p.actual]));
+  const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
+  const W = 520, padX = 8, padTop = 24, padBottom = 24, plotH = height - padTop - padBottom;
+  const x = (n: number) => padX + ((n - 1) / Math.max(1, points.length - 1)) * (W - padX * 2);
+  const y = (v: number) => padTop + ((hi - v) / span) * plotH;
+  const actual = points.filter((p) => p.actual !== null);
+  const last = actual[actual.length - 1];
+  const ideal = points.map((p) => `${x(p.n)},${y(p.ideal)}`).join(" ");
+  const line = actual.map((p) => `${x(p.n)},${y(p.actual!)}`).join(" ");
+  const ticks = [points[0], last, points[points.length - 1]].filter((p, i, a): p is TrendPoint => !!p && a.findIndex((q) => q?.n === p.n) === i);
+  return (
+    <figure className="m-0 flex flex-col gap-2" data-chart="trend-line">
+      <svg viewBox={`0 0 ${W} ${height}`} width="100%" height={height} aria-hidden className="block overflow-visible">
+        <line x1={padX} x2={W - padX} y1={height - padBottom} y2={height - padBottom} stroke="var(--chart-axis)" strokeWidth={1} />
+        <polyline points={ideal} fill="none" stroke="var(--chart-ideal)" strokeWidth={2} strokeDasharray="6 5" />
+        {line && <polyline points={line} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" />}
+        {actual.map((p) => (
+          <g key={p.n}>
+            <title>{`${p.label}: ${p.actualText} (${t("okr.trendIdeal")} ${p.idealText})`}</title>
+            <circle cx={x(p.n)} cy={y(p.actual!)} r={12} fill="transparent" />
+            <circle cx={x(p.n)} cy={y(p.actual!)} r={p === last ? 5 : 3.5} fill="var(--accent)" stroke="var(--surface)" strokeWidth={2} />
+          </g>
+        ))}
+        {last && <text x={x(last.n)} y={y(last.actual!) - 10} textAnchor="middle" fontSize={13} fontWeight={700} fill="var(--fg)">{last.actualText}</text>}
+        {ticks.map((p) => <text key={p.n} x={x(p.n)} y={height - 4} textAnchor={p.n === 1 ? "start" : p.n === points.length ? "end" : "middle"} fontSize={12} fill={p === last ? "var(--fg)" : "var(--fg-muted)"} fontWeight={p === last ? 700 : 400}>{p.label}</text>)}
+      </svg>
+      <figcaption className="flex gap-4 text-xs text-fg-muted">
+        <span className="flex items-center gap-2"><svg width="20" height="8" aria-hidden><line x1="0" x2="20" y1="4" y2="4" stroke="var(--accent)" strokeWidth="2" /></svg>{t("okr.trendActual")}</span>
+        <span className="flex items-center gap-2"><svg width="20" height="8" aria-hidden><line x1="0" x2="20" y1="4" y2="4" stroke="var(--chart-ideal)" strokeWidth="2" strokeDasharray="6 5" /></svg>{t("okr.trendIdeal")}</span>
+      </figcaption>
+      <table className="sr-only">
+        <caption>{label}</caption>
+        <thead><tr><th>{t("chart.week")}</th><th>{t("okr.trendActual")}</th><th>{t("okr.trendIdeal")}</th></tr></thead>
+        <tbody>{points.map((p) => <tr key={p.n}><td>{p.label}</td><td>{p.actualText ?? "—"}</td><td>{p.idealText}</td></tr>)}</tbody>
+      </table>
+    </figure>
+  );
+}

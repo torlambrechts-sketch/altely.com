@@ -1,7 +1,8 @@
 // The demo seed, shared by `npm run db:seed` and the weekly re-seed job (app/api/cron/reseed-demo).
 import { eq } from "drizzle-orm";
 import { db } from "../client";
-import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns } from "../schema";
+import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars } from "../schema";
+import { DEMO_STRATEGY, DEMO_PILLARS } from "./demo-strategy";
 import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT } from "./demo";
 import { DEMO_OKRS } from "./demo-okr";
 import { weekOf, addWeeks } from "../../lib/domain/okr";
@@ -53,19 +54,37 @@ export async function seedDemo() {
       });
     }
   }
-  await seedOkrs(orgId, personIds, unitIds);
+  const pillarIds = await seedStrategy(orgId, personIds);
+  await seedOkrs(orgId, personIds, unitIds, pillarIds);
   console.log("demo org", DEMO_ORG.slug, orgId);
 }
 
+/** Strategy foundation and pillars. The current period is placed so that this week is week 10 of 13. */
+async function seedStrategy(orgId: string, person: Record<string, string>) {
+  const s = DEMO_STRATEGY;
+  const periodStart = addWeeks(weekOf(new Date()), -s.periodWeeksAgo);
+  await db.insert(strategies).values({
+    orgId, purpose: s.purpose, ambition: s.ambition, horizon: s.horizon, horizonStart: s.horizonStart, horizonEnd: s.horizonEnd,
+    periodLabel: s.periodLabel, periodStart, periodWeeks: s.periodWeeks, nextReview: s.nextReview, nextReviewOn: addWeeks(periodStart, s.periodWeeks - 1),
+    ownerId: person[s.owner]!, ownerNote: s.ownerNote, publishedOn: s.publishedOn, howWeWork: s.howWeWork,
+  });
+  const ids: Record<string, string> = {};
+  for (const [i, p] of DEMO_PILLARS.entries()) {
+    const [row] = await db.insert(pillars).values({ orgId, title: p.title, ownerId: person[p.owner]!, tone: p.tone, sort: i }).returning();
+    ids[p.key] = row!.id;
+  }
+  return ids;
+}
+
 /** Objectives, key results and 8 weeks of check-ins, ending this week (so the demo is always current). */
-async function seedOkrs(orgId: string, person: Record<string, string>, unit: Record<string, string>) {
+async function seedOkrs(orgId: string, person: Record<string, string>, unit: Record<string, string>, pillar: Record<string, string>) {
   const thisWeek = weekOf(new Date());
   const krIds: Record<string, string> = {};
   const STATUS = { o: "on_track", r: "at_risk", x: "off_track" } as const;
   // Company objectives first, so team objectives can point at the company key result they support.
   const ordered = [...DEMO_OKRS].sort((a, b) => (a.supports ? 1 : 0) - (b.supports ? 1 : 0));
   for (const [i, o] of ordered.entries()) {
-    const [obj] = await db.insert(objectives).values({ orgId, unitId: unit[o.unit]!, title: o.title, ownerId: person[o.owner]!, supportsKrId: o.supports ? krIds[o.supports]! : null, sort: i }).returning();
+    const [obj] = await db.insert(objectives).values({ orgId, unitId: unit[o.unit]!, title: o.title, ownerId: person[o.owner]!, supportsKrId: o.supports ? krIds[o.supports]! : null, pillarId: o.pillar ? pillar[o.pillar]! : null, sort: i }).returning();
     for (const [j, k] of o.krs.entries()) {
       const [kr] = await db.insert(keyResults).values({ orgId, objectiveId: obj!.id, unitId: unit[o.unit]!, title: k.title, ownerId: person[k.owner]!, format: k.format, startValue: k.start, target: k.target, sort: j }).returning();
       krIds[k.key] = kr!.id;

@@ -39,7 +39,7 @@ Three layers. Change a lower layer only on purpose, and update the catalogue (`/
    - `ListPage`: PageHeader (kicker, help, title, actions, optional navy overview) → PageTabs → list sections;
    - `ListBox`: ContentBox + FilterBar (search, filters, count, view switch) + table / board / cards, with the item's `DetailDrawer`;
    - `DetailDrawer`: right-hand panel (`?open=<kind>:<id>`), title, tabs, fields, actions, loading and empty states. Escape, X or a click outside closes it.
-   - `OverviewPage`: PageHeader → PageTabs → optional header card → row of answer tiles → main (two thirds) and side (one third) columns.
+   - `OverviewPage`: PageHeader → PageTabs → optional header card → row of answer tiles → main (two thirds) and side (one third) columns (Home, Strategy › Foundation).
    Pages fill template slots; they never lay out boxes themselves. New page types (form) become templates when the first feature needs them.
 
 The `design/tokens` lint rule rejects one-off sizes (`text-[13px]`, `w-[420px]`), arbitrary `var()` classes, half spacing steps, default Tailwind radii, shadows and palette colours. Pages may import only from `@/components/betelos`. The catalogue has a Playwright screenshot baseline (`e2e/shell.spec.ts-snapshots`); after an intended visual change, run e2e with `--update-snapshots` and review the image.
