@@ -19,6 +19,8 @@ export type DrawerContent = {
   content?: React.ReactNode;
   /** Buttons in the footer. */
   actions?: React.ReactNode;
+  /** Step to the previous / next item of the list without closing. */
+  nav?: { prev?: () => void; next?: () => void };
 };
 
 /**
@@ -59,6 +61,10 @@ export function DetailDrawer({ open, onClose, loading = false, item }: { open: b
           <h2 className="m-0 truncate text-lg font-bold text-fg">{loading ? t("common.loading") : (item?.title ?? "")}</h2>
           {item?.subtitle && <p className="m-0 text-sm text-fg-muted">{item.subtitle}</p>}
         </div>
+        {item?.nav && <>
+          <button type="button" onClick={item.nav.prev} disabled={!item.nav.prev} aria-label={t("drawer.prev")} className="grid h-9 w-9 shrink-0 place-items-center rounded-control text-fg-muted hover:bg-soft hover:text-accent disabled:opacity-40"><Icon name="chevron-up" size={18} /></button>
+          <button type="button" onClick={item.nav.next} disabled={!item.nav.next} aria-label={t("drawer.next")} className="grid h-9 w-9 shrink-0 place-items-center rounded-control text-fg-muted hover:bg-soft hover:text-accent disabled:opacity-40"><Icon name="chevron-down" size={18} /></button>
+        </>}
         <button type="button" onClick={onClose} aria-label={t("common.close")} className="grid h-9 w-9 shrink-0 place-items-center rounded-control text-fg-muted hover:bg-soft hover:text-accent">
           <Icon name="x" size={18} />
         </button>

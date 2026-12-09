@@ -22,9 +22,9 @@ function PillarKr({ kr }: { kr: KrRow }) {
   const props = useItemProps()(`kr:${kr.id}`);
   return (
     <li>
-      <div {...props} role="button" className="flex items-center gap-2 rounded-control px-2 py-1 text-sm outline-none hover:bg-page focus-visible:ring-2 focus-visible:ring-accent">
+      <div {...props} role="button" className="flex items-start gap-2 rounded-control px-2 py-1 text-sm outline-none hover:bg-page focus-visible:ring-2 focus-visible:ring-accent">
         <StatusMark status={kr.status} />
-        <span className="min-w-0 flex-1 truncate text-fg-2">{kr.title}</span>
+        <span className="min-w-0 flex-1 text-fg-2">{kr.title}</span>
         <span className="shrink-0 whitespace-nowrap text-xs font-semibold" style={{ color: `var(--st-${kr.tone}-tx)` }}>{kr.valueText}</span>
       </div>
     </li>
@@ -43,6 +43,7 @@ export function PillarCard({ pillar }: { pillar: Pillar }) {
   return (
     <article className="flex flex-col gap-4 rounded-box border border-t-4 border-line bg-surface p-6 shadow-box" style={{ borderTopColor: `var(--pillar-${pillar.tone})` }} data-pillar>
       <header className="flex flex-col gap-1">
+        <span className="kicker">{t("strategy.pillar")}</span>
         <h3 className="m-0 text-base font-bold text-fg">{pillar.title}</h3>
         <Owner p={pillar.owner} />
       </header>
@@ -56,13 +57,13 @@ export function PillarCard({ pillar }: { pillar: Pillar }) {
   );
 }
 
-/** The pillars, two by two. */
+/** The pillars, side by side. */
 export function PillarGrid({ pillars }: { pillars: Pillar[] }) {
   const t = useT();
   return (
-    <ContentBox boxKey="strategy.pillars" title={t("strategy.pillars")} sub={t("strategy.pillarsSub")}>
-      <div className="grid grid-cols-2 gap-4">{pillars.map((p) => <PillarCard key={p.id} pillar={p} />)}</div>
-    </ContentBox>
+    <section aria-label={t("strategy.pillars")} className="grid gap-4" style={{ gridTemplateColumns: `repeat(${Math.max(1, Math.min(4, pillars.length))}, minmax(0,1fr))` }} data-pillars>
+      {pillars.map((p) => <PillarCard key={p.id} pillar={p} />)}
+    </section>
   );
 }
 

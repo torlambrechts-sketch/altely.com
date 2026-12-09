@@ -444,4 +444,8 @@ export const UI: Record<string, string> = {
   "checkin.err.invalid": "Check the value and status.",
   "checkin.err.notFound": "This key result no longer exists.",
   "checkin.err.notAllowed": "Only the owner and contributors can check in.",
+  "drawer.prev": "Previous",
+  "drawer.next": "Next",
+  "okr.with": "With",
+  "strategy.pillar": "Pillar",
 };
