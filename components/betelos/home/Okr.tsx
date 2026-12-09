@@ -15,7 +15,7 @@ import { useItem, useItemProps } from "../drawer/useItem";
 import { ConfidenceRing } from "../overview/Charts";
 import type { CheckinStatus } from "@/lib/domain/enums";
 import { statusTone, type Tone } from "@/lib/domain/okr";
-import type { KrRow, ObjectiveRow, FeedRow, MemberLine, UnitLine, Tile, P } from "./types";
+import type { KrRow, FeedRow, MemberLine, UnitLine, Tile, P } from "./types";
 
 const STATUS_OF: Record<Tone, CheckinStatus | null> = { on: "on_track", risk: "at_risk", off: "off_track", ns: null };
 const pillStatus = (s: CheckinStatus | null) => s ?? "not_started";
@@ -81,27 +81,6 @@ export function KrLine({ kr }: { kr: KrRow }) {
         <Icon name={kr.checkedInThisWeek ? "check" : "clock"} size={14} />{kr.checkedInThisWeek ? t("home.checkedIn") : t("home.notCheckedIn")}
       </span>
     </div>
-  );
-}
-
-/** An objective: an OBJ chip, its title, the key result it supports (opens it) and its own key results. */
-export function ObjectiveCard({ objective, krs }: { objective: ObjectiveRow; krs: KrRow[] }) {
-  const t = useT();
-  const supportProps = useItemProps()(objective.supports ? `kr:${objective.supports.krId}` : null);
-  return (
-    <article className="flex flex-col" data-objective={objective.id}>
-      <header className="flex flex-wrap items-center gap-2 border-b border-line-subtle pb-3">
-        <span className="rounded-control px-2 text-xs font-bold uppercase tracking-caps" style={{ background: "var(--unit-company-bg)", color: "var(--unit-company-tx)" }}>{t("home.objective")}</span>
-        <h3 className="m-0 text-base font-bold text-fg">{objective.title}</h3>
-        {objective.supports && (
-          <>
-            <span className="text-sm text-fg-muted">{t("home.team.supportsLabel")}</span>
-            <span {...supportProps} role="button" title={objective.supports.unitName} className="rounded-full bg-selected px-3 text-xs font-bold text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent">{objective.supports.title}</span>
-          </>
-        )}
-      </header>
-      <div className="flex flex-col">{krs.map((k) => <KrLine key={k.id} kr={k} />)}</div>
-    </article>
   );
 }
 

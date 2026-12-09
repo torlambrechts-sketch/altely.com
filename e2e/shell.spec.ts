@@ -59,7 +59,7 @@ test.describe("templates", () => {
     await noSeriousA11y(page);
     await expect(page.locator("main")).toHaveScreenshot("catalogue.png", { maxDiffPixelRatio: 0.01 });
     await page.getByRole("tab", { name: "Board" }).last().click();
-    await page.getByText("Data platform").click();
+    await page.locator("[data-box='dev.listbox']").getByText("Data platform").click();
     await expect(page.locator("[data-drawer]").getByRole("heading", { name: "Data platform" })).toBeVisible();
   });
 });
