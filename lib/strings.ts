@@ -70,6 +70,7 @@ export const UI: Record<string, string> = {
   "home.a.onTrack": "{on} of {all} key results on track · {delta} vs last week",
   "home.q.needsMe": "What needs me?",
   "home.a.due": "{n} check-ins due",
+  "home.a.due1": "1 check-in due",
   "home.a.nothingDue": "Nothing due",
   "home.a.allDone": "You are up to date this week",
   "home.q.moved": "What moved?",

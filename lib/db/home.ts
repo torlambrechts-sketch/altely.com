@@ -73,7 +73,7 @@ export async function companyHome(ctx: Ctx) {
   const tiles: Tile[] = [
     { id: "on-track", question: t("home.q.onTrack"), answer: conf === null ? "—" : pts(conf), tone: confidenceTone(conf),
       detail: t("home.a.onTrack", { on: h.on, all: h.total, delta: prev === null || conf === null ? "—" : pts(conf - prev) }) },
-    { id: "needs-me", question: t("home.q.needsMe"), answer: due.length ? t("home.a.due", { n: due.length }) : t("home.a.nothingDue"), tone: due.length ? "risk" : "on",
+    { id: "needs-me", question: t("home.q.needsMe"), answer: due.length === 1 ? t("home.a.due1") : due.length ? t("home.a.due", { n: due.length }) : t("home.a.nothingDue"), tone: due.length ? "risk" : "on",
       detail: due[0]?.title ?? t("home.a.allDone"), href: "home?tab=me" },
     { id: "moved", question: t("home.q.moved"), answer: move ? t("home.a.points", { n: pts(move.delta) }) : "—", tone: !move ? "ns" : move.delta >= 0 ? "on" : "off",
       detail: move?.kr.title ?? t("home.a.noMoves"), openKr: move?.kr.id },
