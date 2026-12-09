@@ -1,19 +1,20 @@
 import "server-only";
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { objectives, keyResults, krContributors, checkIns, strategies, followUps } from "@/db/schema";
+import { objectives, keyResults, krContributors, checkIns, strategies, followUps, pillars } from "@/db/schema";
 import type { Ctx } from "./context";
 import { getPeople, getUnits, getMembers, getMemberships } from "./queries";
 import { trend, periodWeek, type Period } from "@/lib/domain/strategy";
 import { canCheckIn } from "@/lib/domain/permissions";
+import { canEditObjective, creatableUnits } from "@/lib/domain/okrEdit";
+import { treeOrder, descendantIds } from "@/lib/domain/units";
 import { canAddFollowUp, canAccept, canFinish, isOverdue, followUpSummary } from "@/lib/domain/followUps";
 import { fill } from "@/lib/domain/format";
-import { descendantIds } from "@/lib/domain/units";
 import {
   type Kr, type CheckIn, weekOf, lastWeeks, isoWeek, krState, health, confidenceOf, avgProgress, confidenceSeries,
   dueFor, biggestMove, worst, formatValue, history, confidenceTone, statusTone, addWeeks,
 } from "@/lib/domain/okr";
-import type { FollowUpRow, Trend, P, KrRow, ObjectiveRow, FeedRow, MemberLine, UnitLine, Tile, CheckInRow } from "@/components/betelos/home/types";
+import type { FollowUpRow, Trend, P, KrRow, ObjectiveRow, OkrOptions, FeedRow, MemberLine, UnitLine, Tile, CheckInRow } from "@/components/betelos/home/types";
 
 const day = (d: Date) => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
@@ -73,6 +74,17 @@ export async function load(ctx: Ctx) {
       owner: p(k.ownerId), contributors: k.contributorIds.map(p).filter((x): x is P => !!x),
       status: s.status, tone: statusTone(s.status), valueText: valueText(k, s.value), progress: s.progress,
       lastCheckIn: s.lastCheckIn ? day(s.lastCheckIn.createdAt) : null, checkedInThisWeek: s.checkedInThisWeek, history: hist, trend: trendOf(k), canCheckIn: canCheckIn(ctx.actor, k), value: s.value, targetText: formatValue(k.target, k.format), valueShort: `${formatValue(s.value, k.format)} / ${formatValue(k.target, k.format)}`, followUps: followOf(k).map(followRow), follow: followUpSummary(followOf(k), today), canAddFollowUp: canAddFollowUp(ctx.actor, k),
+      canEdit: objById.has(k.objectiveId) && canEditObjective(ctx.actor, objById.get(k.objectiveId)!),
+      edit: { objectiveId: k.objectiveId, ownerId: k.ownerId, contributorIds: k.contributorIds, format: k.format, startValue: k.startValue, target: k.target },
+    };
+  };
+  /** An objective row with what the edit forms need. */
+  const objRow = (o: (typeof objs)[number], krIds: string[]): ObjectiveRow => {
+    const sup = o.supportsKrId ? krById.get(o.supportsKrId) : undefined;
+    return {
+      id: o.id, title: o.title, owner: p(o.ownerId), unitId: o.unitId, unitName: unitById.get(o.unitId)?.name ?? "", krIds,
+      supports: sup ? { krId: sup.id, title: sup.title, unitName: unitById.get(sup.unitId)?.name ?? "" } : null,
+      ownerId: o.ownerId, supportsKrId: o.supportsKrId, pillarId: o.pillarId, canEdit: canEditObjective(ctx.actor, o),
     };
   };
   const under = (unitId: string) => { const ids = new Set(descendantIds(units, unitId)); return krs.filter((k) => ids.has(k.unitId)); };
@@ -83,7 +95,7 @@ export async function load(ctx: Ctx) {
       return { id: c.id, krId: k.id, krTitle: k.title, author: p(c.authorId), atLabel: c.createdAt.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" }), valueText: valueText(k, c.value), status: c.status, note: c.note };
     });
   };
-  return { krs, ci, objs, people, units, week, t, p, row, under, feed, unitById, krById, strategy: strategy ?? null, period, asksTo };
+  return { krs, ci, objs, people, units, week, t, p, row, objRow, under, feed, unitById, krById, strategy: strategy ?? null, period, asksTo };
 }
 
 
@@ -159,10 +171,7 @@ export async function teamHome(ctx: Ctx, teamId?: string) {
   const ks = d.under(unit.id);
   const own = d.krs.filter((k) => k.unitId === unit.id);
   const conf = confidenceOf(ks, ci, week);
-  const objs: ObjectiveRow[] = d.objs.filter((o) => o.unitId === unit.id).map((o) => {
-    const sup = o.supportsKrId ? d.krById.get(o.supportsKrId) : undefined;
-    return { id: o.id, title: o.title, owner: d.p(o.ownerId), supports: sup ? { krId: sup.id, title: sup.title, unitName: d.unitById.get(sup.unitId)?.name ?? "" } : null, krIds: own.filter((k) => k.objectiveId === o.id).map((k) => k.id) };
-  });
+  const objs: ObjectiveRow[] = d.objs.filter((o) => o.unitId === unit.id).map((o) => d.objRow(o, own.filter((k) => k.objectiveId === o.id).map((k) => k.id)));
   // Members of the unit and the units under it, each person once.
   const memberRows = [...new Map((await getMembers(ctx.org.id, descendantIds(d.units, unit.id))).map((m) => [m.personId, m])).values()];
   const members: MemberLine[] = memberRows.map((m) => {
@@ -178,6 +187,7 @@ export async function teamHome(ctx: Ctx, teamId?: string) {
     teams: mine,
     unit: { id: unit.id, name: unit.name, type: unit.type, people: memberRows.length, lead, confidence: conf, tone: confidenceTone(conf), progress: avgProgress(ks, ci, week), krCount: ks.length },
     asks,
+    edit: await okrOptions(ctx, d),
     objectives: objs, teamKrIds: ks.map((k) => k.id), members, feed: d.feed(ks).slice(0, 8), feedTotal: d.feed(ks).length, krs: d.krs.filter((k) => shown.has(k.id)).map(d.row),
   };
 }
@@ -189,4 +199,16 @@ export async function meHome(ctx: Ctx) {
   const due = new Set(dueFor(ctx.me.id, d.krs, d.ci, d.week).map((k) => k.id));
   const rows = mine.map(d.row);
   return { krs: rows, due: rows.filter((r) => due.has(r.id)) };
+}
+
+/** Choices for the objective and key result forms: units the viewer may create objectives in, key results to support, pillars (company objectives). */
+export async function okrOptions(ctx: Ctx, d: Awaited<ReturnType<typeof load>>): Promise<OkrOptions> {
+  const ps = await db.select().from(pillars).where(eq(pillars.orgId, ctx.org.id)).orderBy(asc(pillars.sort));
+  const ordered = treeOrder(d.units);
+  return {
+    units: creatableUnits(ctx.actor, ordered).map((u) => ({ value: u.id, label: u.name })),
+    krs: ordered.flatMap((u) => d.krs.filter((k) => k.unitId === u.id).map((k) => ({ value: k.id, label: `${u.name} · ${k.title}` }))),
+    pillars: ps.map((x) => ({ value: x.id, label: x.title })),
+    rootUnitId: d.units.find((u) => !u.parentId)?.id ?? null,
+  };
 }

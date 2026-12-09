@@ -1,10 +1,10 @@
-import { ListPage, OutlineTree, UnitPicker, KrDrawer, ContentBox, EmptyState } from "@/components/betelos";
+import { ListPage, OutlineTree, UnitPicker, KrDrawer, ContentBox, EmptyState, NewObjectiveButton, ObjectiveDrawer } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { outline } from "@/lib/db/strategy";
 import { fill } from "@/lib/domain/format";
 
-/** Execution › Outline: objectives → key results for my teams, the whole organisation or one unit (read-only). More views come as tabs. */
+/** Execution › Outline: objectives → key results for my teams, the whole organisation or one unit . More views come as tabs. */
 export default async function Execution({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ scope?: string }> }) {
   const { org } = await params;
   const sp = await searchParams;
@@ -15,10 +15,11 @@ export default async function Execution({ params, searchParams }: { params: Prom
   const d = await outline(ctx, sp.scope ?? "mine");
   return (
     <ListPage kicker={d.kicker} title={info.item?.label ?? info.page?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")} tabs={tabs} keepTabs activeTab={info.item?.id ?? null}
-      actions={<UnitPicker label={t("outline.scope")} options={d.options} value={d.scope} param="scope" />}>
+      actions={<><UnitPicker label={t("outline.scope")} options={d.options} value={d.scope} param="scope" /><NewObjectiveButton options={d.edit} /></>}>
       {d.objectives.length ? <OutlineTree objectives={d.objectives} krs={d.krs} />
         : <ContentBox boxKey="execution.outline" title={t("outline.title")}><EmptyState title={t("outline.empty")} /></ContentBox>}
       <KrDrawer krs={d.krs} />
+      <ObjectiveDrawer objectives={d.objectives} krs={d.krs} options={d.edit} />
     </ListPage>
   );
 }

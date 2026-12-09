@@ -1,5 +1,5 @@
 // View models for Home (built on the server in lib/db/home.ts, shown by the home components). Plain data only.
-import type { CheckinStatus } from "@/lib/domain/enums";
+import type { CheckinStatus, KrFormat } from "@/lib/domain/enums";
 import type { Tone } from "@/lib/domain/okr";
 
 export type P = { id: string; name: string; initials: string; color: string };
@@ -16,10 +16,17 @@ export type KrRow = {
   /** "€0.5m / €1.2m" */
   valueShort?: string;
   followUps?: FollowUpRow[]; follow?: { asks: number; actions: number; overdue: boolean }; canAddFollowUp?: boolean;
+  /** Whether the viewer may edit or delete it, and its raw fields for the edit form. */
+  canEdit?: boolean; edit?: KrEdit;
 };
+export type KrEdit = { objectiveId: string; ownerId: string | null; contributorIds: string[]; format: KrFormat; startValue: number; target: number };
+export type Option = { value: string; label: string };
+/** Choices for the OKR forms. */
+export type OkrOptions = { units: Option[]; krs: Option[]; pillars: Option[]; rootUnitId: string | null };
 export type TrendPoint = { n: number; label: string; actual: number | null; ideal: number; actualText: string | null; idealText: string };
 export type Trend = { points: TrendPoint[]; week: number; startText: string; targetText: string };
-export type ObjectiveRow = { id: string; title: string; owner: P | null; supports: { krId: string; title: string; unitName: string } | null; krIds: string[]; unitName?: string; progress?: number };
+export type ObjectiveRow = { id: string; title: string; owner: P | null; supports: { krId: string; title: string; unitName: string } | null; krIds: string[]; unitName?: string; progress?: number;
+  unitId?: string; ownerId?: string | null; supportsKrId?: string | null; pillarId?: string | null; canEdit?: boolean };
 export type PillarCard = { id: string; title: string; tone: number; owner: P | null; objectives: { id: string; title: string; krs: KrRow[] }[] };
 export type FeedRow = { id: string; krId: string; krTitle: string; author: P | null; atLabel: string; valueText: string; status: CheckinStatus; note: string };
 export type MemberLine = { person: P; title: string; owns: number; contributes: number; due: number; lead: boolean };

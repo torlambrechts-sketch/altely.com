@@ -24,8 +24,8 @@ export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, 
   filters?: ListFilter<R>[];
   /** Filter values to start with (e.g. from a link). */
   initialFilters?: FilterValues;
-  /** Item kind for the drawer URL, e.g. "person". Without `detail`, rows still open `kind:id` and the page shows the drawer. */
-  kind?: string;
+  /** Item kind for the drawer URL, e.g. "person" (or per row, e.g. objectives and key results in one tree). Without `detail`, rows still open `kind:id` and the page shows the drawer. */
+  kind?: string | ((r: R) => string);
   /** Which rows open the drawer (default: all). */
   opens?: (r: R) => boolean;
   detail?: (r: R) => DrawerContent;
@@ -58,10 +58,11 @@ export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, 
   const views = [{ value: "table", label: t("view.table") }, ...(board ? [{ value: "board", label: t("view.board") }] : []), ...(cards ? [{ value: "cards", label: t("view.cards") }] : [])];
 
   const { selected, close } = useItem();
-  const prefix = kind ? `${kind}:` : null;
+  const prefix = typeof kind === "string" ? `${kind}:` : null;
   const open = prefix && selected?.startsWith(prefix) ? rows.find((r) => rowKey(r) === selected.slice(prefix.length)) : undefined;
   const onClose = useCallback(() => close(), [close]);
-  const itemKey = prefix ? (r: R) => (!opens || opens(r) ? prefix + rowKey(r) : null) : undefined;
+  const kindOf = typeof kind === "function" ? kind : kind ? () => kind : null;
+  const itemKey = kindOf ? (r: R) => (!opens || opens(r) ? `${kindOf(r)}:${rowKey(r)}` : null) : undefined;
 
   return (
     <ContentBox boxKey={boxKey} title={title} sub={sub}

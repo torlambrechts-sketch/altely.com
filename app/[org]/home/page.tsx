@@ -1,4 +1,4 @@
-import { OverviewPage, UnitPicker, ContentBox, EmptyState, AnswerTile, WeekBars, HealthDonut, UnitLines, KrList, KrDrawer, TeamHeader, TeamTree, AsksToUs, FeedItem, KrLine } from "@/components/betelos";
+import { OverviewPage, UnitPicker, ContentBox, EmptyState, AnswerTile, WeekBars, HealthDonut, UnitLines, KrList, KrDrawer, TeamHeader, TeamTree, AsksToUs, NewObjectiveButton, ObjectiveDrawer, FeedItem, KrLine } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { companyHome, teamHome, meHome, homeKicker } from "@/lib/db/home";
@@ -48,7 +48,7 @@ export default async function Home({ params, searchParams }: { params: Promise<{
     if (!d) return <OverviewPage {...shell} main={<ContentBox boxKey="home.team" title={t("home.team.okrs")}><EmptyState title={t("home.team.noUnit")} sub={t("home.team.noUnitSub")} /></ContentBox>} />;
     return (
       <OverviewPage {...shell}
-        actions={d.teams.length > 1 ? <UnitPicker label={t("home.team.pick")} options={d.teams.map((u) => ({ value: u.id, label: u.name }))} value={d.unit.id} param="team" /> : undefined}
+        actions={<>{d.teams.length > 1 && <UnitPicker label={t("home.team.pick")} options={d.teams.map((u) => ({ value: u.id, label: u.name }))} value={d.unit.id} param="team" />}<NewObjectiveButton options={d.edit} defaultUnitId={d.unit.id} /></>}
         header={<TeamHeader unit={d.unit} people={d.members.map((m) => m.person)} />}
         main={<>
           <TeamTree objectives={d.objectives} krs={d.krs} teamKrIds={d.teamKrIds} members={d.members} />
@@ -58,6 +58,7 @@ export default async function Home({ params, searchParams }: { params: Promise<{
           </ContentBox>
         </>}>
         <KrDrawer krs={d.krs} />
+        <ObjectiveDrawer objectives={d.objectives} krs={d.krs} options={d.edit} />
       </OverviewPage>
     );
   }

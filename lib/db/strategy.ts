@@ -3,7 +3,7 @@ import { eq, asc } from "drizzle-orm";
 import { db } from "@/db/client";
 import { pillars } from "@/db/schema";
 import type { Ctx } from "./context";
-import { load, myTeams } from "./home";
+import { load, myTeams, okrOptions } from "./home";
 import { treeOrder, descendantIds } from "@/lib/domain/units";
 import { avgProgress } from "@/lib/domain/okr";
 import { periodWeek } from "@/lib/domain/strategy";
@@ -60,17 +60,14 @@ export async function outline(ctx: Ctx, scope: OutlineScope) {
   const objs = d.objs.filter((o) => unitIds.has(o.unitId)).sort((a, b) => rank.get(a.unitId)! - rank.get(b.unitId)! || a.sort - b.sort);
   const objectives: ObjectiveRow[] = objs.map((o) => {
     const ks = d.krs.filter((k) => k.objectiveId === o.id);
-    const sup = o.supportsKrId ? d.krById.get(o.supportsKrId) : undefined;
-    return {
-      id: o.id, title: o.title, owner: d.p(o.ownerId), unitName: d.unitById.get(o.unitId)?.name ?? "", progress: avgProgress(ks, d.ci, d.week),
-      supports: sup ? { krId: sup.id, title: sup.title, unitName: d.unitById.get(sup.unitId)?.name ?? "" } : null, krIds: ks.map((k) => k.id),
-    };
+    return { ...d.objRow(o, ks.map((k) => k.id)), progress: avgProgress(ks, d.ci, d.week) };
   });
   // Rows for the drawer: the shown key results plus the ones they support.
   const ids = new Set([...objectives.flatMap((o) => o.krIds), ...objectives.flatMap((o) => (o.supports ? [o.supports.krId] : []))]);
   const scopeName = scope === "all" ? d.t("outline.all") : scope !== "mine" && d.unitById.has(scope) ? d.unitById.get(scope)!.name : mine.map((u) => u.name).join(" + ");
   const p = d.period;
   return {
+    edit: await okrOptions(ctx, d),
     objectives, krs: d.krs.filter((k) => ids.has(k.id)).map(d.row),
     kicker: [scopeName, d.strategy?.periodLabel, p ? d.t("strategy.weekOf", { n: periodWeek(p, d.week), of: p.weeks }) : ""].filter(Boolean).join(" · "),
     scope: scope === "all" || (scope !== "mine" && d.unitById.has(scope)) ? scope : "mine",

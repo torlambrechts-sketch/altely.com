@@ -2,12 +2,12 @@
 import { createContext, useContext, useMemo } from "react";
 import { fill } from "@/lib/domain/format";
 
-type Ctx = { t: Record<string, string>; slug: string; prefs: Record<string, unknown>; units?: { id: string; name: string }[] };
-const C = createContext<Ctx>({ t: {}, slug: "", prefs: {}, units: [] });
+type Ctx = { t: Record<string, string>; slug: string; prefs: Record<string, unknown>; units?: { id: string; name: string }[]; people?: { id: string; name: string }[] };
+const C = createContext<Ctx>({ t: {}, slug: "", prefs: {}, units: [], people: [] });
 
 /** Gives client components the org's UI text, slug, the person's saved preferences and the org's units (all from the database). */
-export function AppProvider({ t, slug, prefs, units = [], children }: Ctx & { children: React.ReactNode }) {
-  const v = useMemo(() => ({ t, slug, prefs, units }), [t, slug, prefs, units]);
+export function AppProvider({ t, slug, prefs, units = [], people = [], children }: Ctx & { children: React.ReactNode }) {
+  const v = useMemo(() => ({ t, slug, prefs, units, people }), [t, slug, prefs, units, people]);
   return <C.Provider value={v}>{children}</C.Provider>;
 }
 

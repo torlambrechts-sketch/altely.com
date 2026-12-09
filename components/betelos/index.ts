@@ -42,5 +42,6 @@ export { WeekBars, HealthDonut, ConfidenceRing, TrendLine, type DonutSlice } fro
 export { AnswerTile, KrLine, KrStatus, Avatars, FeedItem, MemberRow, TeamHeader, UnitLines, KrList, KrDrawer } from "./home/Okr";
 export { TeamTree } from "./home/TeamTree";
 export { AsksToUs } from "./home/FollowUps";
+export { NewObjectiveButton, ObjectiveDrawer } from "./home/OkrEdit";
 export { StrategyStatement, PillarCard, PillarGrid, HowWeWork, StrategyPeriod, type PeriodInfo } from "./strategy/Foundation";
 export { OutlineTree } from "./strategy/Outline";

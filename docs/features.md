@@ -70,3 +70,12 @@ The product is rebuilt one feature at a time. Each entry: date, what it does, wh
 - Outline gets a Follow-up column ("1 ask · 1 action", red with "Overdue"). Home › My team gets an "Asks to us" box with Accept, each ask linking to its key result.
 - Demo seed: follow-ups on the German key results, including one overdue ask to Security Operations.
 - Left out: notifications and email, comments on asks, decline / reassign, edit / delete, a Follow-up rail module, reminders, conversation.
+
+## 9. Create and edit OKRs v1 (2026-12-09)
+- New objective (Outline header and Home › My team): team, title (max 120), owner, the key result it supports, and a pillar for company objectives. The new objective opens in its drawer.
+- Objective drawer (`?open=obj:<id>`; objective rows in the Outline and My team open it): owner, what it supports (opens that key result), pillar, its key results; Edit, Add key result and Delete.
+- Key result form (Add key result, and Edit in the key result drawer): title, owner, contributors, format (number / € / % / minutes), start and target. Past check-ins stay when the target changes; progress follows.
+- Delete asks first and says what goes with it ("1 key result and 7 check-ins"); Undo brings back the key results, check-ins, contributors, follow-ups and links from objectives that supported them.
+- Rules in `lib/domain/okrEdit.ts` (unit-tested): admins and the team's leads create objectives in that team; they and the objective's owner edit and delete it and its key results. Server actions in `lib/db/okrEditActions.ts` check again, with Zod and `writeWithEvents`.
+- UI system: ListBox `kind` can be per row (objectives and key results in one tree).
+- Left out: reordering, moving to another team, drafts or approval, periods and quarters, templates and suggestions, bulk import, editing past check-ins.
