@@ -16,7 +16,7 @@ Database: Turso (libSQL, EU). Drizzle ORM; schema in `db/schema/`, migrations in
 
 Auth: email + password (scrypt hashes in `users`), sessions in `sessions` (only a hash of the token is stored; cookie `bt_session`). Private orgs need a signed-in user who is a person in that org (`people.user_id`). The demo org (`orgs.is_demo`, Northwind Group) is open to everyone; there the avatar menu switches demo person (cookie `bt_person`). Email goes through Brevo (`lib/email`); without a key, e2e writes mails to `EMAIL_OUTBOX`.
 
-Env: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `UNDO_SECRET`, `BREVO_API_KEY`, `EMAIL_FROM`, `APP_URL` (see `.env.example`). Local dev and e2e use SQLite files (`file:./local.db`, `file:./e2e.db`). In cloud sessions the proxy injects the Turso token: use the https:// URL, `TURSO_AUTH_TOKEN=proxy-injected` and `NODE_USE_ENV_PROXY=1`.
+Env: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `UNDO_SECRET`, `BREVO_API_KEY`, `EMAIL_FROM`, `APP_URL`, `CRON_SECRET` (weekly demo re-seed; see `.env.example`). Local dev and e2e use SQLite files (`file:./local.db`, `file:./e2e.db`). In cloud sessions the proxy injects the Turso token: use the https:// URL, `TURSO_AUTH_TOKEN=proxy-injected` and `NODE_USE_ENV_PROXY=1`.
 
 ## Rules
 - **Shared components only.** Pages compose from `components/betelos` (AppShell → PageHeader → ContentBox with FilterBar / ViewSwitch / DataTable / KanbanBoard / CardGrid). Never build a second table, search bar, view switch or modal; extend the shared one.

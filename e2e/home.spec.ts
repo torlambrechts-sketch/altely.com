@@ -60,4 +60,12 @@ test.describe.serial("Home: company, my team, me", () => {
     await page.locator("[data-feed]").first().click();
     await expect(page.locator("aside[data-drawer]")).toBeVisible();
   });
+
+  test("the weekly job re-seeds the demo, and only with the secret", async ({ page, request }) => {
+    expect((await request.get("/api/cron/reseed-demo")).status()).toBe(401);
+    const ok = await request.get("/api/cron/reseed-demo", { headers: { authorization: "Bearer e2e-cron" } });
+    expect(ok.status()).toBe(200);
+    await page.goto("/northwind/home");
+    await expect(page.locator("[data-tile]")).toHaveCount(4);
+  });
 });
