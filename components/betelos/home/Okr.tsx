@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useApp, useT } from "../Strings";
 import { href } from "../nav";
 import { cn } from "../cn";
@@ -16,6 +16,8 @@ import { ConfidenceRing, TrendLine } from "../overview/Charts";
 import type { CheckinStatus } from "@/lib/domain/enums";
 import { statusTone, type Tone } from "@/lib/domain/okr";
 import type { KrRow, FeedRow, MemberLine, UnitLine, Tile, P } from "./types";
+import { CheckInForm } from "./CheckInForm";
+import { Button } from "../Button";
 
 const STATUS_OF: Record<Tone, CheckinStatus | null> = { on: "on_track", risk: "at_risk", off: "off_track", ns: null };
 const pillStatus = (s: CheckinStatus | null) => s ?? "not_started";
@@ -178,6 +180,8 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
   const { selected, close } = useItem();
   const onClose = useCallback(() => close(), [close]);
   const kr = selected?.startsWith("kr:") ? krs.find((k) => k.id === selected.slice(3)) : undefined;
+  const [form, setForm] = useState(false);
+  useEffect(() => setForm(false), [kr?.id]);
   return (
     <DetailDrawer open={!!kr} onClose={onClose} item={kr ? {
       kicker: `${t("okr.kicker")} · ${kr.unitName}`,
@@ -190,7 +194,9 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
         { label: t("okr.col.status"), value: <KrStatus status={kr.status} /> },
         { label: t("okr.progress"), value: <span className="flex items-center gap-3"><ProgressBar value={kr.progress} status={barStatus(kr.status)} width={120} label={t("okr.progressOf", { n: kr.progress })} />{kr.progress}% · {kr.valueText}</span> },
       ],
+      actions: kr.canCheckIn && !form ? <Button variant="primary" onClick={() => setForm(true)}>{kr.checkedInThisWeek ? t("checkin.update") : t("checkin.open")}</Button> : undefined,
       content: (<>
+        {form && <CheckInForm kr={kr} onDone={() => setForm(false)} />}
         {kr.trend && (
           <section className="flex flex-col gap-2" data-trend>
             <div className="flex items-baseline justify-between gap-3">

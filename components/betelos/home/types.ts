@@ -11,6 +11,8 @@ export type KrRow = {
   lastCheckIn: string | null; checkedInThisWeek: boolean; history: CheckInRow[];
   /** Value by week of the current period against the ideal path (when the org has a strategy period). */
   trend?: Trend;
+  /** For the check-in form: whether the viewer may check in, the current value and the target as text. */
+  canCheckIn?: boolean; value?: number; targetText?: string;
 };
 export type TrendPoint = { n: number; label: string; actual: number | null; ideal: number; actualText: string | null; idealText: string };
 export type Trend = { points: TrendPoint[]; week: number; startText: string; targetText: string };

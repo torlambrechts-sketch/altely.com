@@ -40,7 +40,7 @@ export function DetailDrawer({ open, onClose, loading = false, item }: { open: b
     const click = (e: MouseEvent) => {
       const el = e.target as HTMLElement;
       // A click that just opened (another) item, or one inside a dialog or menu, must not close the drawer.
-      if (performance.now() - lastOpen.at < 300 || ref.current?.contains(el) || el.closest("[role=dialog],[role=menu],[data-item]")) return;
+      if (performance.now() - lastOpen.at < 300 || ref.current?.contains(el) || el.closest("[role=dialog],[role=menu],[data-item],[data-toasts]")) return;
       onClose();
     };
     document.addEventListener("keydown", key);

@@ -48,3 +48,11 @@ The product is rebuilt one feature at a time. Each entry: date, what it does, wh
 - A team opens in the drawer with two tabs. Overview: type, part of, lead, headcount, the company key results its objectives support (each opens that key result) and its OKR counts. Members: lead, members and contributors (people who own or help on the team's key results without being members), with owns / with counts and the other units they are in.
 - Rules in `lib/domain/teams.ts` (unit-tested). Existing unit editing and delete stay as they were.
 - Left out: cross-team and project teams with end dates, badges, role dropdowns, Add people, New team, team round, channel, visibility, a left-list / right-panel layout, new rail modules and renamed Settings tabs, "About this screen".
+
+## 6. Check-ins: the first OKR write (2026-12-09)
+- The owner and contributors of a key result can check in from its drawer (Home, Outline, Strategy, Teams): value, status and one sentence (max 280 characters). Others don't see the button (`canCheckIn` in `lib/domain/permissions.ts`, unit-tested; checked again by the server action).
+- One check-in per key result per week: a second one in the same week replaces the first ("Update this week's check-in"). Writes go through `writeWithEvents` (check-ins are a tracked table), with a toast and Undo. Zod validates the input.
+- Everything that reads check-ins moves with it: due lists, status, progress, the trend, confidence, the feed.
+- The drawer no longer closes when you click in a toast (so Undo keeps the drawer open).
+- In the demo, check-ins made by visitors stay until the weekly re-seed.
+- Left out: editing or deleting past check-ins, confidence as a separate number, comments and reactions, asks, reminders and notifications, check-ins by admins on behalf of others, bulk check-in.
