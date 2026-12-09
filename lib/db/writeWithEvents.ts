@@ -1,14 +1,14 @@
 import "server-only";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { events, units, people, members } from "@/db/schema";
+import { events, units, people, members, checkIns } from "@/db/schema";
 import { diffFields } from "@/lib/domain/diff";
 import type { Ctx } from "./context";
 
 /** Tables that writes (and undo) may touch, by name. */
-export const TABLES = { units, people, members } as const;
+export const TABLES = { units, people, members, checkIns } as const;
 export type TableName = keyof typeof TABLES;
-const ENTITY: Record<TableName, string> = { units: "unit", people: "person", members: "member" };
+const ENTITY: Record<TableName, string> = { units: "unit", people: "person", members: "member", checkIns: "check_in" };
 
 export type Meta = { section?: string; unitId?: string | null };
 const label = (r: Record<string, unknown>) => ((r.name ?? r.key ?? null) as string | null);

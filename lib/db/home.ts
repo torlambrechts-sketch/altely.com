@@ -5,6 +5,7 @@ import { objectives, keyResults, krContributors, checkIns, strategies } from "@/
 import type { Ctx } from "./context";
 import { getPeople, getUnits, getMembers, getMemberships } from "./queries";
 import { trend, periodWeek, type Period } from "@/lib/domain/strategy";
+import { canCheckIn } from "@/lib/domain/permissions";
 import { fill } from "@/lib/domain/format";
 import { descendantIds } from "@/lib/domain/units";
 import {
@@ -54,7 +55,7 @@ export async function load(ctx: Ctx) {
       id: k.id, title: k.title, objective: objById.get(k.objectiveId)?.title ?? "", unitId: k.unitId, unitName: unitById.get(k.unitId)?.name ?? "",
       owner: p(k.ownerId), contributors: k.contributorIds.map(p).filter((x): x is P => !!x),
       status: s.status, tone: statusTone(s.status), valueText: valueText(k, s.value), progress: s.progress,
-      lastCheckIn: s.lastCheckIn ? day(s.lastCheckIn.createdAt) : null, checkedInThisWeek: s.checkedInThisWeek, history: hist, trend: trendOf(k),
+      lastCheckIn: s.lastCheckIn ? day(s.lastCheckIn.createdAt) : null, checkedInThisWeek: s.checkedInThisWeek, history: hist, trend: trendOf(k), canCheckIn: canCheckIn(ctx.actor, k), value: s.value, targetText: formatValue(k.target, k.format),
     };
   };
   const under = (unitId: string) => { const ids = new Set(descendantIds(units, unitId)); return krs.filter((k) => ids.has(k.unitId)); };

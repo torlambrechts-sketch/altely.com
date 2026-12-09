@@ -21,7 +21,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <C.Provider value={push}>
       {children}
-      <div className="fixed bottom-6 left-1/2 z-80 flex -translate-x-1/2 flex-col gap-2" role="status" aria-live="polite">
+      <div className="fixed bottom-6 left-1/2 z-80 flex -translate-x-1/2 flex-col gap-2" role="status" aria-live="polite" data-toasts>
         {list.map((x) => (
           <div key={x.id} className="flex min-w-80 items-center gap-4 rounded-box bg-fg px-4 py-3 text-sm text-on-accent shadow-pop">
             <span className="flex-1">{x.text}</span>

@@ -5,3 +5,6 @@ export type Actor = { personId: string; isAdmin: boolean; leadOf: string[] };
 export const canManageOrg = (a: Actor) => a.isAdmin;
 /** A unit's own details: admins and that unit's leaders. */
 export const canEditUnit = (a: Actor, unitId: string) => a.isAdmin || a.leadOf.includes(unitId);
+
+/** Who may check in on a key result: its owner and its contributors. */
+export const canCheckIn = (a: Actor, kr: { ownerId: string | null; contributorIds: string[] }) => kr.ownerId === a.personId || kr.contributorIds.includes(a.personId);
