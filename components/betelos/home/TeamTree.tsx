@@ -18,11 +18,13 @@ type Row =
   | { key: string; parent: string; kind: "kr"; kr: KrRow; role?: "owner" | "contributor" };
 
 const CHIP = { obj: ["var(--unit-company-bg)", "var(--unit-company-tx)"], kr: ["var(--selected)", "var(--accent)"] } as const;
-function Chip({ kind, label }: { kind: "obj" | "kr"; label: string }) {
+/** OBJ / KR chip in front of a tree row. */
+export function Chip({ kind, label }: { kind: "obj" | "kr"; label: string }) {
   return <span className="shrink-0 rounded-control px-2 text-xs font-bold uppercase tracking-caps" style={{ background: CHIP[kind][0], color: CHIP[kind][1] }}>{label}</span>;
 }
 
-function Supports({ obj }: { obj: ObjectiveRow }) {
+/** "supports <company key result>", opening that key result. */
+export function Supports({ obj }: { obj: ObjectiveRow }) {
   const t = useT();
   const props = useItemProps()(obj.supports ? `kr:${obj.supports.krId}` : null);
   if (!obj.supports) return null;

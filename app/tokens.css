@@ -24,6 +24,7 @@
   --amber-700: #8a4b07; --amber-600: #d97706; --amber-100: #fff3dc;
   --red-700:   #9f1d33; --red-600:   #dc2645; --red-100:   #fde7ea;
   --slate-700: #4a5272; --slate-100: #eef1f7;
+  --violet-600: #7c3aed; --teal-600: #0f766e;
 
   /* ── Semantic: surfaces, text, lines ──────── */
   --page: var(--gray-50);
@@ -61,6 +62,9 @@
   --chart-bar: var(--sky-300);
   --chart-bar-now: var(--accent);
   --chart-axis: var(--line);
+  --chart-ideal: var(--gray-400);
+  /* Strategy pillars: top edge of the pillar cards, in pillar order. */
+  --pillar-1: var(--navy-500); --pillar-2: var(--violet-600); --pillar-3: var(--teal-600); --pillar-4: var(--amber-600);
 
   /* ── Semantic: unit types (UnitTag) ───────── */
   --unit-team-bg: var(--green-100);   --unit-team-tx: var(--green-700);

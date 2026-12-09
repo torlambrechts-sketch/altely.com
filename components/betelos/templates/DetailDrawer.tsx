@@ -63,7 +63,8 @@ export function DetailDrawer({ open, onClose, loading = false, item }: { open: b
           <Icon name="x" size={18} />
         </button>
       </header>
-      <div className="flex-1 overflow-y-auto px-6 py-5">
+      {/* Focusable so keyboard users can scroll long content (axe: scrollable-region-focusable). */}
+      <div tabIndex={0} className="flex-1 overflow-y-auto px-6 py-5 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent">
         {loading ? <Skeleton /> : !item ? <EmptyState title={t("drawer.empty")} /> : (
           <div className="flex flex-col gap-6">
             {tabs.length > 0 && <SectionTabs label={item.title} tabs={tabs.map((x) => ({ value: x.id, label: x.label }))} value={cur?.id ?? ""} onChange={setTab} />}

@@ -11,6 +11,16 @@ const NAV_SEED: NavSeed[] = [
       { key: "home.me", kind: "tab", label: "Me", route: "home?tab=me" },
     ] },
   ] },
+  { key: "strategy", kind: "module", label: "Strategy", icon: "star", route: "strategy", children: [
+    { key: "strategy.main", kind: "page", label: "Strategy", route: "strategy", help: "Why we exist, where we are going and the pillars our company objectives sit under. Read-only for now.", children: [
+      { key: "strategy.foundation", kind: "tab", label: "Foundation", route: "strategy?tab=foundation" },
+    ] },
+  ] },
+  { key: "execution", kind: "module", label: "Execution", icon: "align-left", route: "execution", children: [
+    { key: "execution.main", kind: "page", label: "Execution", route: "execution", help: "Every objective and key result, in several views. Outline is the tree: objectives with their key results, progress, people and the latest check-in.", children: [
+      { key: "execution.outline", kind: "tab", label: "Outline", route: "execution?tab=outline" },
+    ] },
+  ] },
   { key: "settings", kind: "module", label: "Settings", icon: "settings", route: "settings/organization", children: [
     { key: "settings.organization", kind: "page", label: "Organization", route: "settings/organization", badge: "units", help: "Your organisation's structure: units (company, departments, teams) and the people in them.", children: [
       { key: "settings.organization.structure", kind: "tab", label: "Structure", route: "settings/organization?tab=structure" },

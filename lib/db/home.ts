@@ -1,28 +1,30 @@
 import "server-only";
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { objectives, keyResults, krContributors, checkIns } from "@/db/schema";
+import { objectives, keyResults, krContributors, checkIns, strategies } from "@/db/schema";
 import type { Ctx } from "./context";
-import { getPeople, getUnits, getMembers } from "./queries";
+import { getPeople, getUnits, getMembers, getMemberships } from "./queries";
+import { trend, periodWeek, type Period } from "@/lib/domain/strategy";
 import { fill } from "@/lib/domain/format";
 import { descendantIds } from "@/lib/domain/units";
 import {
   type Kr, type CheckIn, weekOf, lastWeeks, isoWeek, krState, health, confidenceOf, avgProgress, confidenceSeries,
   dueFor, biggestMove, worst, formatValue, history, confidenceTone, statusTone, addWeeks,
 } from "@/lib/domain/okr";
-import type { P, KrRow, ObjectiveRow, FeedRow, MemberLine, UnitLine, Tile, CheckInRow } from "@/components/betelos/home/types";
+import type { Trend, P, KrRow, ObjectiveRow, FeedRow, MemberLine, UnitLine, Tile, CheckInRow } from "@/components/betelos/home/types";
 
 const day = (d: Date) => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
 /** All OKR data of the org (read-only for now), plus lookups. Small orgs only: everything is loaded once per request. */
-async function load(ctx: Ctx) {
+export async function load(ctx: Ctx) {
   const org = ctx.org.id;
-  const [objs, krRows, contribs, cis, people, units] = await Promise.all([
+  const [objs, krRows, contribs, cis, people, units, [strategy]] = await Promise.all([
     db.select().from(objectives).where(eq(objectives.orgId, org)).orderBy(asc(objectives.sort)),
     db.select().from(keyResults).where(eq(keyResults.orgId, org)).orderBy(asc(keyResults.sort)),
     db.select().from(krContributors).where(eq(krContributors.orgId, org)),
     db.select().from(checkIns).where(and(eq(checkIns.orgId, org))),
     getPeople(org), getUnits(org),
+    db.select().from(strategies).where(eq(strategies.orgId, org)).limit(1),
   ]);
   const krs: Kr[] = krRows.map((k) => ({ id: k.id, objectiveId: k.objectiveId, unitId: k.unitId, title: k.title, ownerId: k.ownerId, contributorIds: contribs.filter((c) => c.keyResultId === k.id).map((c) => c.personId), format: k.format, startValue: k.startValue, target: k.target }));
   const ci: CheckIn[] = cis.map((c) => ({ id: c.id, keyResultId: c.keyResultId, authorId: c.authorId, week: c.week, value: c.value, status: c.status, note: c.note, createdAt: c.createdAt }));
@@ -34,6 +36,15 @@ async function load(ctx: Ctx) {
   const unitById = new Map(units.map((u) => [u.id, u]));
   const krById = new Map(krs.map((k) => [k.id, k]));
 
+  const period: Period | null = strategy?.periodStart ? { start: strategy.periodStart, weeks: strategy.periodWeeks } : null;
+  const trendOf = (k: Kr): Trend | undefined => {
+    if (!period) return undefined;
+    const f = (v: number) => formatValue(Math.round(v * 10) / 10, k.format);
+    return {
+      week: periodWeek(period, week), startText: f(k.startValue), targetText: f(k.target),
+      points: trend(k, ci, period, week).map((x) => ({ n: x.n, label: t("okr.week", { n: isoWeek(x.week) }), actual: x.actual, ideal: x.ideal, actualText: x.actual === null ? null : f(x.actual), idealText: f(x.ideal) })),
+    };
+  };
   const valueText = (k: Kr, v: number) => t("okr.valueOf", { value: formatValue(v, k.format), target: formatValue(k.target, k.format) });
   const row = (k: Kr): KrRow => {
     const s = krState(k, ci, week);
@@ -43,7 +54,7 @@ async function load(ctx: Ctx) {
       id: k.id, title: k.title, objective: objById.get(k.objectiveId)?.title ?? "", unitId: k.unitId, unitName: unitById.get(k.unitId)?.name ?? "",
       owner: p(k.ownerId), contributors: k.contributorIds.map(p).filter((x): x is P => !!x),
       status: s.status, tone: statusTone(s.status), valueText: valueText(k, s.value), progress: s.progress,
-      lastCheckIn: s.lastCheckIn ? day(s.lastCheckIn.createdAt) : null, checkedInThisWeek: s.checkedInThisWeek, history: hist,
+      lastCheckIn: s.lastCheckIn ? day(s.lastCheckIn.createdAt) : null, checkedInThisWeek: s.checkedInThisWeek, history: hist, trend: trendOf(k),
     };
   };
   const under = (unitId: string) => { const ids = new Set(descendantIds(units, unitId)); return krs.filter((k) => ids.has(k.unitId)); };
@@ -54,7 +65,7 @@ async function load(ctx: Ctx) {
       return { id: c.id, krId: k.id, krTitle: k.title, author: p(c.authorId), atLabel: c.createdAt.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" }), valueText: valueText(k, c.value), status: c.status, note: c.note };
     });
   };
-  return { krs, ci, objs, people, units, week, t, p, row, under, feed, unitById, krById };
+  return { krs, ci, objs, people, units, week, t, p, row, under, feed, unitById, krById, strategy: strategy ?? null, period };
 }
 
 
@@ -111,12 +122,21 @@ export async function companyHome(ctx: Ctx) {
   return { tiles, series, health: h, lines, krs: krs.map(d.row), confidence: conf };
 }
 
-/** My team tab: the viewer's home unit with its OKRs, members and this week's check-ins. */
-export async function teamHome(ctx: Ctx) {
+/** The units the viewer is a member of, home unit first. */
+export async function myTeams(ctx: Ctx) {
+  const [units, ms] = await Promise.all([getUnits(ctx.org.id), getMemberships(ctx.org.id, ctx.me.id)]);
+  const homeUnitId = (await getPeople(ctx.org.id)).find((x) => x.id === ctx.me.id)?.homeUnitId ?? null;
+  const ids = [...new Set([homeUnitId, ...ms.map((m) => m.unitId)].filter((x): x is string => !!x))];
+  return ids.map((id) => units.find((u) => u.id === id)).filter((u): u is (typeof units)[number] => !!u).map((u) => ({ id: u.id, name: u.name }));
+}
+
+/** My team tab: one of the viewer's teams (`teamId`, else the home unit) with its OKRs, members and this week's check-ins. */
+export async function teamHome(ctx: Ctx, teamId?: string) {
   const d = await load(ctx);
   const { ci, week } = d;
-  const homeUnitId = d.people.find((x) => x.id === ctx.me.id)?.homeUnitId ?? null;
-  const unit = homeUnitId ? d.unitById.get(homeUnitId) ?? null : null;
+  const mine = await myTeams(ctx);
+  const pick = mine.find((u) => u.id === teamId) ?? mine[0];
+  const unit = pick ? d.unitById.get(pick.id) ?? null : null;
   if (!unit) return null;
   const ks = d.under(unit.id);
   const own = d.krs.filter((k) => k.unitId === unit.id);
@@ -136,6 +156,7 @@ export async function teamHome(ctx: Ctx) {
   // Key results shown on the tab: the team's own plus the ones they support (for the drawer).
   const shown = new Set([...own.map((k) => k.id), ...objs.flatMap((o) => (o.supports ? [o.supports.krId] : [])), ...ks.map((k) => k.id)]);
   return {
+    teams: mine,
     unit: { id: unit.id, name: unit.name, type: unit.type, people: memberRows.length, lead, confidence: conf, tone: confidenceTone(conf), progress: avgProgress(ks, ci, week), krCount: ks.length },
     objectives: objs, teamKrIds: ks.map((k) => k.id), members, feed: d.feed(ks).slice(0, 8), feedTotal: d.feed(ks).length, krs: d.krs.filter((k) => shown.has(k.id)).map(d.row),
   };

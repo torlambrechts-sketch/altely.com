@@ -1,6 +1,6 @@
 import "server-only";
 import { cache } from "react";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { db } from "@/db/client";
 import { units, people, members, roles, orgs } from "@/db/schema";
@@ -38,6 +38,12 @@ export async function getMembers(orgId: string, unitIds: string[]) {
   const rows = await db.select({ personId: members.personId, unitId: members.unitId, role: members.role })
     .from(members).where(and(eq(members.orgId, orgId), sql`${members.unitId} in ${unitIds}`));
   return rows;
+}
+
+/** The units a person is a member of (home unit first). */
+export async function getMemberships(orgId: string, personId: string) {
+  return db.select({ unitId: members.unitId, isPrimary: members.isPrimary }).from(members)
+    .where(and(eq(members.orgId, orgId), eq(members.personId, personId))).orderBy(desc(members.isPrimary));
 }
 
 /** Named counters for navigation badges. */

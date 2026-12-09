@@ -9,8 +9,13 @@ export type KrRow = {
   owner: P | null; contributors: P[];
   status: CheckinStatus | null; tone: Tone; valueText: string; progress: number;
   lastCheckIn: string | null; checkedInThisWeek: boolean; history: CheckInRow[];
+  /** Value by week of the current period against the ideal path (when the org has a strategy period). */
+  trend?: Trend;
 };
-export type ObjectiveRow = { id: string; title: string; owner: P | null; supports: { krId: string; title: string; unitName: string } | null; krIds: string[] };
+export type TrendPoint = { n: number; label: string; actual: number | null; ideal: number; actualText: string | null; idealText: string };
+export type Trend = { points: TrendPoint[]; week: number; startText: string; targetText: string };
+export type ObjectiveRow = { id: string; title: string; owner: P | null; supports: { krId: string; title: string; unitName: string } | null; krIds: string[]; unitName?: string; progress?: number };
+export type PillarCard = { id: string; title: string; tone: number; owner: P | null; objectives: { id: string; title: string; krs: KrRow[] }[] };
 export type FeedRow = { id: string; krId: string; krTitle: string; author: P | null; atLabel: string; valueText: string; status: CheckinStatus; note: string };
 export type MemberLine = { person: P; title: string; owns: number; contributes: number; due: number; lead: boolean };
 export type UnitLine = { id: string; name: string; lead: P | null; people: P[]; members: number; confidence: number | null; tone: Tone; progress: number; krs: number };

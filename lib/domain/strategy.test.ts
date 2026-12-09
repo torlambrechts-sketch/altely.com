@@ -1,0 +1,29 @@
+import { describe, it, expect } from "vitest";
+import { periodWeek, idealAt, trend } from "./strategy";
+import type { Kr, CheckIn } from "./okr";
+
+const p = { start: "2026-10-05", weeks: 13 };
+const kr: Kr = { id: "k", objectiveId: "o", unitId: "u", title: "k", ownerId: null, contributorIds: [], format: "count", startValue: 0, target: 13 };
+const ci = (week: string, value: number, hour = 9): CheckIn => ({ id: `${week}${hour}`, keyResultId: "k", authorId: null, week, value, status: "on_track", note: "", createdAt: new Date(`${week}T${String(hour).padStart(2, "0")}:00:00Z`) });
+
+describe("strategy period", () => {
+  it("numbers the weeks of the period and clamps", () => {
+    expect(periodWeek(p, "2026-10-05")).toBe(1);
+    expect(periodWeek(p, "2026-12-07")).toBe(10);
+    expect(periodWeek(p, "2026-09-01")).toBe(1);
+    expect(periodWeek(p, "2027-06-07")).toBe(13);
+  });
+  it("ideal path runs from start to target, also downwards", () => {
+    expect(idealAt(kr, p, 0)).toBe(0);
+    expect(idealAt(kr, p, 10)).toBe(10);
+    expect(idealAt(kr, p, 20)).toBe(13);
+    expect(idealAt({ startValue: 60, target: 34 }, p, 13 / 2)).toBe(47);
+  });
+  it("trend takes the latest check-in per week and none in the future", () => {
+    const t = trend(kr, [ci("2026-10-05", 1), ci("2026-10-05", 2, 15), ci("2026-10-19", 3), ci("2026-12-14", 9)], p, "2026-12-07");
+    expect(t).toHaveLength(13);
+    expect(t.slice(0, 3).map((x) => x.actual)).toEqual([2, null, 3]);
+    expect(t[10]!.actual).toBeNull();
+    expect(t[12]!.ideal).toBe(13);
+  });
+});

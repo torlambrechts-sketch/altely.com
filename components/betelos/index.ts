@@ -38,6 +38,8 @@ export { DetailDrawer, type DrawerContent, type DrawerField, type DrawerTab } fr
 export { Catalogue } from "./dev/Catalogue";
 export { OverviewPage } from "./templates/OverviewPage";
 // Charts and Home (OKR overview) pieces.
-export { WeekBars, HealthDonut, ConfidenceRing, type DonutSlice } from "./overview/Charts";
+export { WeekBars, HealthDonut, ConfidenceRing, TrendLine, type DonutSlice } from "./overview/Charts";
 export { AnswerTile, KrLine, KrStatus, Avatars, FeedItem, MemberRow, TeamHeader, UnitLines, KrList, KrDrawer } from "./home/Okr";
 export { TeamTree } from "./home/TeamTree";
+export { StrategyStatement, PillarCard, PillarGrid, HowWeWork, StrategyPeriod, type PeriodInfo } from "./strategy/Foundation";
+export { OutlineTree } from "./strategy/Outline";

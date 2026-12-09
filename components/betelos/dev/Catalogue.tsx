@@ -19,7 +19,8 @@ import { ListBox } from "../templates/ListBox";
 import { DetailDrawer } from "../templates/DetailDrawer";
 import { DataTable, type Column } from "../DataTable";
 import { STATUSES, UNIT_TYPES, type Status } from "@/lib/domain/enums";
-import { WeekBars, HealthDonut, ConfidenceRing } from "../overview/Charts";
+import { WeekBars, HealthDonut, ConfidenceRing, TrendLine } from "../overview/Charts";
+import { PillarCard } from "../strategy/Foundation";
 import { AnswerTile, FeedItem, MemberRow } from "../home/Okr";
 import type { Tile } from "../home/types";
 
@@ -31,10 +32,15 @@ const TILES: Tile[] = [
   { id: "t3", question: "What moved?", answer: "−12 pts", detail: "German revenue", tone: "off" },
   { id: "t4", question: "What needs a look?", answer: "No check-in", detail: "Nothing yet", tone: "ns" },
 ];
+const TREND = Array.from({ length: 13 }, (_, i) => {
+  const actual = i < 10 ? Math.round(((i + 1) * 290) / 10) / 100 : null;
+  const ideal = ((i + 1) * 4.2) / 13;
+  return { n: i + 1, label: `W${41 + i}`, actual, ideal, actualText: actual === null ? null : `€${actual.toFixed(1)}m`, idealText: `€${ideal.toFixed(1)}m` };
+});
 const WEEKS = [12, 20, 31, 25, -8, 14, 30, 38].map((v, i) => ({ label: `W${43 + i}`, value: v }));
 
 /** Semantic colour tokens shown as swatches (names only; values live in app/tokens.css). */
-const COLOURS = ["page", "surface", "soft", "selected", "fg", "fg-2", "fg-muted", "line", "line-subtle", "line-input", "accent", "accent-hover", "on-accent-muted", "on-accent-soft", "danger", "danger-fg", "danger-bg", "track", "chart-bar", "chart-bar-now", "chart-axis"];
+const COLOURS = ["page", "surface", "soft", "selected", "fg", "fg-2", "fg-muted", "line", "line-subtle", "line-input", "accent", "accent-hover", "on-accent-muted", "on-accent-soft", "danger", "danger-fg", "danger-bg", "track", "chart-bar", "chart-bar-now", "chart-axis", "chart-ideal", "pillar-1", "pillar-2", "pillar-3", "pillar-4"];
 const TYPE = [["text-2xl", "40 / 48"], ["text-xl", "28 / 36"], ["text-lg", "20 / 28"], ["text-base", "16 / 24"], ["text-sm", "14 / 20"], ["text-xs", "12 / 16"]] as const;
 const SPACE = [["w-1", 4], ["w-2", 8], ["w-3", 12], ["w-4", 16], ["w-6", 24], ["w-8", 32], ["w-12", 48]] as const;
 const RADIUS = ["rounded-control", "rounded-box", "rounded-panel", "rounded-full"] as const;
@@ -155,6 +161,10 @@ export function Catalogue() {
             <HealthDonut label={t("home.health")} total={t("home.healthTotal")} slices={[{ key: "on", label: t("okr.status.on_track"), value: 13, tone: "on" }, { key: "risk", label: t("okr.status.at_risk"), value: 6, tone: "risk" }, { key: "off", label: t("okr.status.off_track"), value: 2, tone: "off" }, { key: "ns", label: t("okr.status.none"), value: 1, tone: "ns" }]} />
           </div>
           <Row label="ConfidenceRing"><ConfidenceRing value={100} tone="on" size="sm" label={t("home.confidence")} /><ConfidenceRing value={20} tone="risk" label={t("home.confidence")} /><ConfidenceRing value={-40} tone="off" size="lg" label={t("home.confidence")} /><ConfidenceRing value={null} tone="ns" label={t("home.confidence")} /></Row>
+          <div className="grid grid-cols-2 items-start gap-6">
+            <TrendLine label={t("okr.trend")} points={TREND} />
+            <PillarCard pillar={{ id: "pl", title: "Win mid-market managed services", tone: 1, owner: P1, objectives: [{ id: "o", title: "Grow in DACH", krs: [] }] }} />
+          </div>
           <div className="grid grid-cols-2 gap-6">
             <MemberRow m={{ person: P1, title: "Sales lead", owns: 2, contributes: 1, due: 1, lead: true }} />
             <FeedItem item={{ id: "f1", krId: "sample", krTitle: "German revenue", author: P1, atLabel: "Wed 9 Dec", valueText: "€2.9m of €4.2m", status: "at_risk", note: "Two deals wait on the partner offer." }} />
