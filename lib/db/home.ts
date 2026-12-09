@@ -137,7 +137,7 @@ export async function teamHome(ctx: Ctx) {
   const shown = new Set([...own.map((k) => k.id), ...objs.flatMap((o) => (o.supports ? [o.supports.krId] : [])), ...ks.map((k) => k.id)]);
   return {
     unit: { id: unit.id, name: unit.name, type: unit.type, people: memberRows.length, lead, confidence: conf, tone: confidenceTone(conf), progress: avgProgress(ks, ci, week), krCount: ks.length },
-    objectives: objs, members, feed: d.feed(ks).slice(0, 8), feedTotal: d.feed(ks).length, krs: d.krs.filter((k) => shown.has(k.id)).map(d.row),
+    objectives: objs, teamKrIds: ks.map((k) => k.id), members, feed: d.feed(ks).slice(0, 8), feedTotal: d.feed(ks).length, krs: d.krs.filter((k) => shown.has(k.id)).map(d.row),
   };
 }
 

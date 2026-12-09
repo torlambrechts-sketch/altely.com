@@ -55,13 +55,27 @@ test.describe.serial("Home: company, my team, me", () => {
     await expect(page.locator(".kicker").first()).toContainText("Paul W.");
     await expect(page.locator("[data-team-header]")).toContainText("Northwind Germany GmbH");
     await expect(page.getByText("Win our first German partners")).toBeVisible();
-    await expect(page.locator("[data-objective]").first()).toContainText("supportsGerman revenue");
-    await expect(page.locator("[data-member]").first()).toContainText("Paul W.");
+    await expect(page.locator("[data-box='home.team.okrs']")).toContainText("1 objective · 3 key results · 4 people");
+    const tree = page.getByRole("treegrid", { name: "OKRs" });
+    await expect(tree.getByRole("row", { name: /Win our first German partners/ })).toContainText("German revenue");
+    await expect(tree.getByRole("row", { name: /Hamburg partners signed/ })).toBeVisible();
+    // Fold the objective with the keyboard, then unfold it.
+    await tree.getByRole("row", { name: /Win our first German partners/ }).focus();
+    await page.keyboard.press("ArrowLeft");
+    await expect(tree.getByRole("row", { name: /Hamburg partners signed/ })).toHaveCount(0);
+    await page.keyboard.press("ArrowRight");
+    await expect(tree.getByRole("row", { name: /Hamburg partners signed/ })).toBeVisible();
     await expect(page.locator("[data-feed]").first()).toBeVisible();
     await shot(page, "home-team");
     await noSeriousA11y(page);
-    await page.locator("[data-feed]").first().click();
-    await expect(page.locator("aside[data-drawer]")).toBeVisible();
+    // Group by members: Emma's key results sit under her row and open in the drawer.
+    await page.getByRole("tab", { name: "Members" }).click();
+    const byPerson = page.getByRole("treegrid", { name: "Members" });
+    await expect(byPerson.locator("tr[aria-level='1']", { hasText: "Emma B." })).toBeVisible();
+    await byPerson.getByRole("row", { name: /Partner pipeline owner/ }).click();
+    await expect(page.locator("aside[data-drawer]").getByRole("heading", { name: "Partner pipeline" })).toBeVisible();
+    await shot(page, "home-team-members");
+    await noSeriousA11y(page);
   });
 
   test("the weekly job re-seeds the demo, and only with the secret", async ({ page, request }) => {

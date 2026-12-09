@@ -17,7 +17,7 @@ import { useToast } from "../Toast";
 import { useT } from "../Strings";
 import { ListBox } from "../templates/ListBox";
 import { DetailDrawer } from "../templates/DetailDrawer";
-import type { Column } from "../DataTable";
+import { DataTable, type Column } from "../DataTable";
 import { STATUSES, UNIT_TYPES, type Status } from "@/lib/domain/enums";
 import { WeekBars, HealthDonut, ConfidenceRing } from "../overview/Charts";
 import { AnswerTile, FeedItem, MemberRow } from "../home/Okr";
@@ -160,6 +160,11 @@ export function Catalogue() {
             <FeedItem item={{ id: "f1", krId: "sample", krTitle: "German revenue", author: P1, atLabel: "Wed 9 Dec", valueText: "€2.9m of €4.2m", status: "at_risk", note: "Two deals wait on the partner offer." }} />
           </div>
         </div>
+      </ContentBox>
+
+      <ContentBox boxKey="dev.tree" title={t("dev.tree")} sub={t("dev.treeSub")}>
+        <DataTable<Sample> label={t("dev.tree")} rows={SAMPLES} rowKey={(r) => r.id} columns={columns}
+          tree={{ parent: (r) => (r.id === "s1" || r.id === "s4" ? null : r.id === "s5" ? "s4" : "s1"), collapseLabel: t("common.collapse"), expandLabel: t("common.expand") }} />
       </ContentBox>
 
       <ListBox boxKey="dev.listbox" title={t("dev.listbox")} sub={t("dev.listboxSub")}
