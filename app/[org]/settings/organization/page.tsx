@@ -1,7 +1,8 @@
-import { ListPage, UnitsList, PeopleList, AddUnitButton, InvitePersonButton, ImportPeopleButton } from "@/components/betelos";
+import { ListPage, KrDrawer, UnitsList, PeopleList, AddUnitButton, InvitePersonButton, ImportPeopleButton } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { orgLists, pageInfo } from "@/lib/db/views";
 import { getBadges } from "@/lib/db/queries";
+import { teamInfo } from "@/lib/db/teams";
 import { canManageOrg } from "@/lib/domain/permissions";
 import { fill } from "@/lib/domain/format";
 
@@ -22,8 +23,9 @@ export default async function Organization({ params, searchParams }: { params: P
   const tabs = (info.page?.children ?? []).filter((c) => c.kind === "tab").map((c) => ({ id: c.id, label: c.label, route: c.route, count: c.badge ? badges[c.badge] : undefined }));
   const tabLabel = info.item?.kind === "tab" ? info.item.label : "";
 
+  const team = tab === "teams" ? await teamInfo(ctx) : null;
   const units = tab === "departments" ? d.units.filter((u) => u.type === "department").map((u) => ({ ...u, depth: 0 }))
-    : tab === "teams" ? d.units.filter((u) => u.type === "team" || u.type === "company").map((u) => ({ ...u, depth: 0 }))
+    : tab === "teams" ? d.units.filter((u) => u.memberCount > 0 || u.type === "team" || u.type === "company")
     : d.units;
 
   return (
@@ -38,8 +40,9 @@ export default async function Organization({ params, searchParams }: { params: P
     >
       {tab !== "users" && (
         <UnitsList boxKey={`org-${tab}-units`} title={tab === "structure" ? t("org.units") : tabLabel} units={units} parents={d.parents} editable={edit}
-          types={tab === "teams" ? ["team", "company"] : tab === "departments" ? ["department"] : undefined} />
+          types={tab === "departments" ? ["department"] : undefined} teams={team?.teams} />
       )}
+      {team && <KrDrawer krs={team.krs} />}
       {(tab === "users" || tab === "structure") && (
         <PeopleList boxKey={`org-${tab}-people`} title={tab === "users" ? tabLabel : t("org.people")} people={d.people} units={d.unitOptions} roles={d.roleOptions} editable={edit} now={Date.now()} />
       )}
