@@ -72,6 +72,10 @@ export const NAV: NavSeed[] = [
     ] },
     { key: "meetings.comingUp", kind: "list", label: "Coming up", badge: "comingUp", route: "meetings" },
   ] },
+  // The new, simpler app (/[org]/s, docs/simple.md): its own rail; keys start with "s." and the main app leaves them out.
+  { key: "s.home", kind: "module", label: "Home", icon: "home", route: "s/home", children: [
+    { key: "s.home.page", kind: "page", label: "Home", route: "s/home", help: "The new, simpler Betelos. Four answers first: are we on track, what needs me, what moved and what needs a look. Then check-ins by week, key-result health, every team on one line and what moved recently." },
+  ] },
   { key: "lab", kind: "module", label: "Lab", icon: "sparkles", route: "lab/planner", children: [
     { key: "lab.planner", kind: "page", label: "Planner", route: "lab/planner", badge: "beta", help: "Experimental: one view for the whole strategy. Start with a pillar, department, objective or initiative; show it as columns, outline, list, kanban, timeline or map; edit inline, compare two units and plan tasks by horizon." },
     { key: "lab.brief", kind: "page", label: "Executive brief", route: "lab/brief", badge: "beta", help: "Every portfolio against plan. Four answers first (are we on track, where is money at risk, what needs me, what needs a look), then spend against plan by month, initiative health, the portfolio agent's read and ready-made questions. Pick an initiative to see the outcomes it is paid to deliver." },
@@ -103,6 +107,40 @@ export const DEFAULT_ROLES = [
 ];
 
 export const UI: Record<string, string> = {
+  // Simple app (/[org]/s): Home
+  "sx.home": "Home",
+  "sx.thisWeek": "This week",
+  "sx.companySummary": "{n} of {total} on track · confidence {c}",
+  "sx.q.track": "Are we on track?",
+  "sx.q.needs": "What needs me?",
+  "sx.q.moved": "What moved?",
+  "sx.q.look": "What needs a look?",
+  "sx.ofOnTrack": "{n} of {total} on track",
+  "sx.trackText": "Company key results on track. Confidence {c} ({d} since last week).",
+  "sx.nNeeds": "{n} waiting",
+  "sx.nUpdated": "{n} updated",
+  "sx.movedText": "{first}. {m} key results still miss this week's check-in.",
+  "sx.nothingMoved": "Nothing moved yet",
+  "sx.lookText": "{s} at {p} % · {o}",
+  "sx.allGood": "Nothing off track",
+  "sx.allGoodText": "Every company key result is on track or not started.",
+  "sx.seeFeed": "See the feed",
+  "sx.openDetail": "Open the detail",
+  "sx.checkinsByWeek": "Check-ins by week",
+  "sx.weekTitle": "{on} on track · {risk} at risk · {off} off track",
+  "sx.krHealth": "Company key results",
+  "sx.confidence": "Confidence",
+  "sx.teams": "Teams",
+  "sx.teamsSub": "{n} departments and teams",
+  "sx.noKrs": "No key results yet",
+  "sx.recently": "Recently",
+  "sx.col.team": "Team",
+  "sx.col.lead": "Lead",
+  "sx.col.members": "Members",
+  "sx.col.krs": "Key results",
+  "sx.col.health": "Health",
+  "sx.col.confidence": "Confidence",
+  "sx.col.checkedIn": "Checked in",
   // Strategy › Planner (PV1–PV5)
   "pl.title": "Strategy planner",
   "pl.ov.label": "Planner overview",

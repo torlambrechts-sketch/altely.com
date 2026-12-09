@@ -1,19 +1,17 @@
-import { AppProvider, ToastProvider, WriteProvider, AppShell, ItemDrawerHost } from "@/components/betelos";
-import { shellData } from "@/lib/db/views";
-import type { NavItem } from "@/components/betelos/nav";
+import { AppProvider, ToastProvider, WriteProvider, ItemDrawerHost } from "@/components/betelos";
+import { providerData } from "@/lib/db/views";
 
 export const dynamic = "force-dynamic";
 
+/** Providers shared by the Betelos app (main) and the new simple app (s/). Each area brings its own shell. */
 export default async function OrgLayout({ children, params }: { children: React.ReactNode; params: Promise<{ org: string }> }) {
   const { org } = await params;
-  const d = await shellData(org);
+  const d = await providerData(org);
   return (
     <AppProvider t={d.ctx.t} slug={org} prefs={d.prefs}>
       <ToastProvider>
         <WriteProvider>
-          <AppShell slug={org} orgName={d.ctx.org.name} nav={d.nav as unknown as NavItem[]} badges={d.badges} widgets={d.widgets} units={d.units} me={d.me} people={d.people} isDemo={d.ctx.org.isDemo}>
-            {children}
-          </AppShell>
+          {children}
           <ItemDrawerHost />
         </WriteProvider>
       </ToastProvider>
