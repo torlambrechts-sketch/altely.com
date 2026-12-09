@@ -1,4 +1,4 @@
-import { OverviewPage, UnitPicker, ContentBox, EmptyState, AnswerTile, WeekBars, HealthDonut, UnitLines, KrList, KrDrawer, TeamHeader, TeamTree, FeedItem, KrLine } from "@/components/betelos";
+import { OverviewPage, UnitPicker, ContentBox, EmptyState, AnswerTile, WeekBars, HealthDonut, UnitLines, KrList, KrDrawer, TeamHeader, TeamTree, AsksToUs, FeedItem, KrLine } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { companyHome, teamHome, meHome, homeKicker } from "@/lib/db/home";
@@ -52,6 +52,7 @@ export default async function Home({ params, searchParams }: { params: Promise<{
         header={<TeamHeader unit={d.unit} people={d.members.map((m) => m.person)} />}
         main={<>
           <TeamTree objectives={d.objectives} krs={d.krs} teamKrIds={d.teamKrIds} members={d.members} />
+          <AsksToUs asks={d.asks} />
           <ContentBox boxKey="home.team.week" title={t("home.team.week")} sub={d.feedTotal > d.feed.length ? t("home.team.latest", { n: d.feed.length, all: d.feedTotal }) : String(d.feedTotal)}>
             {d.feed.length ? <div className="grid grid-cols-2 gap-x-6">{d.feed.map((f) => <FeedItem key={f.id} item={f} />)}</div> : <EmptyState title={t("home.team.noFeed")} />}
           </ContentBox>

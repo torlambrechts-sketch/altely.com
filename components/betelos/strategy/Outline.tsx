@@ -6,6 +6,7 @@ import type { Column } from "../DataTable";
 import { ProgressBar } from "../ProgressBar";
 import { Chip, Supports } from "../home/TeamTree";
 import { Avatars } from "../home/Okr";
+import { FollowUpCount } from "../home/FollowUps";
 import type { KrRow, ObjectiveRow } from "../home/types";
 
 type Row =
@@ -45,11 +46,12 @@ export function OutlineTree({ objectives, krs }: { objectives: ObjectiveRow[]; k
       const ps = r.kind === "kr" ? [...(r.kr.owner ? [r.kr.owner] : []), ...r.kr.contributors] : r.obj.owner ? [r.obj.owner] : [];
       return ps.length ? <Avatars people={ps} size={24} /> : null;
     } },
+    { key: "follow", header: t("follow.column"), cell: (r) => r.kind === "kr" ? <FollowUpCount kr={r.kr} /> : null },
     { key: "last", header: t("outline.col.last"), cell: (r) => {
       if (r.kind !== "kr") return null;
       const c = r.kr.history[0];
       if (!c) return <span className="text-fg-muted">—</span>;
-      return <span className="block max-w-80 truncate text-sm text-fg-2" title={c.note || undefined}><b className="font-semibold text-fg">{c.atLabel.split(" ")[0]}</b>{c.note ? ` · ${c.note}` : ` · ${c.valueText}`}</span>;
+      return <span className="block max-w-48 truncate text-sm text-fg-2" title={c.note || undefined}><b className="font-semibold text-fg">{c.atLabel.split(" ")[0]}</b>{c.note ? ` · ${c.note}` : ` · ${c.valueText}`}</span>;
     } },
   ];
 

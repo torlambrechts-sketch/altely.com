@@ -1,31 +1,34 @@
 import "server-only";
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { objectives, keyResults, krContributors, checkIns, strategies } from "@/db/schema";
+import { objectives, keyResults, krContributors, checkIns, strategies, followUps } from "@/db/schema";
 import type { Ctx } from "./context";
 import { getPeople, getUnits, getMembers, getMemberships } from "./queries";
 import { trend, periodWeek, type Period } from "@/lib/domain/strategy";
 import { canCheckIn } from "@/lib/domain/permissions";
+import { canAddFollowUp, canAccept, canFinish, isOverdue, followUpSummary } from "@/lib/domain/followUps";
 import { fill } from "@/lib/domain/format";
 import { descendantIds } from "@/lib/domain/units";
 import {
   type Kr, type CheckIn, weekOf, lastWeeks, isoWeek, krState, health, confidenceOf, avgProgress, confidenceSeries,
   dueFor, biggestMove, worst, formatValue, history, confidenceTone, statusTone, addWeeks,
 } from "@/lib/domain/okr";
-import type { Trend, P, KrRow, ObjectiveRow, FeedRow, MemberLine, UnitLine, Tile, CheckInRow } from "@/components/betelos/home/types";
+import type { FollowUpRow, Trend, P, KrRow, ObjectiveRow, FeedRow, MemberLine, UnitLine, Tile, CheckInRow } from "@/components/betelos/home/types";
 
 const day = (d: Date) => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
 /** All OKR data of the org (read-only for now), plus lookups. Small orgs only: everything is loaded once per request. */
 export async function load(ctx: Ctx) {
   const org = ctx.org.id;
-  const [objs, krRows, contribs, cis, people, units, [strategy]] = await Promise.all([
+  const [objs, krRows, contribs, cis, people, units, [strategy], fus, mine] = await Promise.all([
     db.select().from(objectives).where(eq(objectives.orgId, org)).orderBy(asc(objectives.sort)),
     db.select().from(keyResults).where(eq(keyResults.orgId, org)).orderBy(asc(keyResults.sort)),
     db.select().from(krContributors).where(eq(krContributors.orgId, org)),
     db.select().from(checkIns).where(and(eq(checkIns.orgId, org))),
     getPeople(org), getUnits(org),
     db.select().from(strategies).where(eq(strategies.orgId, org)).limit(1),
+    db.select().from(followUps).where(eq(followUps.orgId, org)).orderBy(asc(followUps.dueOn)),
+    getMemberships(org, ctx.me.id),
   ]);
   const krs: Kr[] = krRows.map((k) => ({ id: k.id, objectiveId: k.objectiveId, unitId: k.unitId, title: k.title, ownerId: k.ownerId, contributorIds: contribs.filter((c) => c.keyResultId === k.id).map((c) => c.personId), format: k.format, startValue: k.startValue, target: k.target }));
   const ci: CheckIn[] = cis.map((c) => ({ id: c.id, keyResultId: c.keyResultId, authorId: c.authorId, week: c.week, value: c.value, status: c.status, note: c.note, createdAt: c.createdAt }));
@@ -46,6 +49,20 @@ export async function load(ctx: Ctx) {
       points: trend(k, ci, period, week).map((x) => ({ n: x.n, label: t("okr.week", { n: isoWeek(x.week) }), actual: x.actual, ideal: x.ideal, actualText: x.actual === null ? null : f(x.actual), idealText: f(x.ideal) })),
     };
   };
+  const today = new Date().toISOString().slice(0, 10);
+  const myUnits = [...new Set([...mine.map((m) => m.unitId), ...ctx.actor.leadOf])];
+  const dueLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  const followRow = (f: (typeof fus)[number]): FollowUpRow => {
+    const k = krById.get(f.keyResultId)!;
+    return {
+      id: f.id, kind: f.kind, text: f.text, owner: p(f.ownerId), toUnit: f.toUnitId ? unitById.get(f.toUnitId)?.name ?? null : null,
+      dueLabel: dueLabel(f.dueOn), overdue: isOverdue(f, today), status: f.status, krId: k.id, krTitle: k.title,
+      canAccept: canAccept(f, myUnits), canFinish: canFinish(ctx.actor, f, k, myUnits),
+    };
+  };
+  const followOf = (k: Kr) => fus.filter((f) => f.keyResultId === k.id);
+  /** Open asks to these units, for "Asks to us". */
+  const asksTo = (unitIds: string[]) => fus.filter((f) => f.kind === "ask" && f.status !== "done" && f.toUnitId && unitIds.includes(f.toUnitId) && krById.has(f.keyResultId)).map(followRow);
   const valueText = (k: Kr, v: number) => t("okr.valueOf", { value: formatValue(v, k.format), target: formatValue(k.target, k.format) });
   const row = (k: Kr): KrRow => {
     const s = krState(k, ci, week);
@@ -55,7 +72,7 @@ export async function load(ctx: Ctx) {
       id: k.id, title: k.title, objective: objById.get(k.objectiveId)?.title ?? "", unitId: k.unitId, unitName: unitById.get(k.unitId)?.name ?? "",
       owner: p(k.ownerId), contributors: k.contributorIds.map(p).filter((x): x is P => !!x),
       status: s.status, tone: statusTone(s.status), valueText: valueText(k, s.value), progress: s.progress,
-      lastCheckIn: s.lastCheckIn ? day(s.lastCheckIn.createdAt) : null, checkedInThisWeek: s.checkedInThisWeek, history: hist, trend: trendOf(k), canCheckIn: canCheckIn(ctx.actor, k), value: s.value, targetText: formatValue(k.target, k.format), valueShort: `${formatValue(s.value, k.format)} / ${formatValue(k.target, k.format)}`,
+      lastCheckIn: s.lastCheckIn ? day(s.lastCheckIn.createdAt) : null, checkedInThisWeek: s.checkedInThisWeek, history: hist, trend: trendOf(k), canCheckIn: canCheckIn(ctx.actor, k), value: s.value, targetText: formatValue(k.target, k.format), valueShort: `${formatValue(s.value, k.format)} / ${formatValue(k.target, k.format)}`, followUps: followOf(k).map(followRow), follow: followUpSummary(followOf(k), today), canAddFollowUp: canAddFollowUp(ctx.actor, k),
     };
   };
   const under = (unitId: string) => { const ids = new Set(descendantIds(units, unitId)); return krs.filter((k) => ids.has(k.unitId)); };
@@ -66,7 +83,7 @@ export async function load(ctx: Ctx) {
       return { id: c.id, krId: k.id, krTitle: k.title, author: p(c.authorId), atLabel: c.createdAt.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" }), valueText: valueText(k, c.value), status: c.status, note: c.note };
     });
   };
-  return { krs, ci, objs, people, units, week, t, p, row, under, feed, unitById, krById, strategy: strategy ?? null, period };
+  return { krs, ci, objs, people, units, week, t, p, row, under, feed, unitById, krById, strategy: strategy ?? null, period, asksTo };
 }
 
 
@@ -155,10 +172,12 @@ export async function teamHome(ctx: Ctx, teamId?: string) {
   }).sort((a, b) => Number(b.lead) - Number(a.lead) || b.owns - a.owns);
   const lead = d.p(unit.leadId);
   // Key results shown on the tab: the team's own plus the ones they support (for the drawer).
-  const shown = new Set([...own.map((k) => k.id), ...objs.flatMap((o) => (o.supports ? [o.supports.krId] : [])), ...ks.map((k) => k.id)]);
+  const asks = d.asksTo([unit.id]);
+  const shown = new Set([...asks.map((a) => a.krId), ...own.map((k) => k.id), ...objs.flatMap((o) => (o.supports ? [o.supports.krId] : [])), ...ks.map((k) => k.id)]);
   return {
     teams: mine,
     unit: { id: unit.id, name: unit.name, type: unit.type, people: memberRows.length, lead, confidence: conf, tone: confidenceTone(conf), progress: avgProgress(ks, ci, week), krCount: ks.length },
+    asks,
     objectives: objs, teamKrIds: ks.map((k) => k.id), members, feed: d.feed(ks).slice(0, 8), feedTotal: d.feed(ks).length, krs: d.krs.filter((k) => shown.has(k.id)).map(d.row),
   };
 }

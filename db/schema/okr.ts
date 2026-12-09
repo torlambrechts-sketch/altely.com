@@ -1,7 +1,7 @@
 import { sqliteTable, text, real, integer, index, uniqueIndex, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { base, units, people } from "./app";
 import { pillars } from "./strategy";
-import { CHECKIN_STATUSES, KR_FORMATS } from "../../lib/domain/enums";
+import { CHECKIN_STATUSES, KR_FORMATS, FOLLOW_UP_KINDS, FOLLOW_UP_STATUSES } from "../../lib/domain/enums";
 
 /** An objective of one unit. A team objective can support a company (or parent unit) key result. */
 export const objectives = sqliteTable("objectives", {
@@ -45,3 +45,17 @@ export const checkIns = sqliteTable("check_ins", {
   status: text("status", { enum: CHECKIN_STATUSES }).notNull(),
   note: text("note").notNull().default(""),
 }, (t) => [index("check_ins_kr_week").on(t.keyResultId, t.week)]);
+
+/** Follow-up on a key result: an action we do ourselves, or an ask to another team. `due_on` is YYYY-MM-DD. */
+export const followUps = sqliteTable("follow_ups", {
+  ...base(),
+  keyResultId: text("key_result_id").notNull().references(() => keyResults.id, { onDelete: "cascade" }),
+  kind: text("kind", { enum: FOLLOW_UP_KINDS }).notNull(),
+  text: text("text").notNull(),
+  /** Who does it (action) or who asked (ask). */
+  ownerId: text("owner_id").references(() => people.id, { onDelete: "set null" }),
+  /** The team asked (asks only). */
+  toUnitId: text("to_unit_id").references(() => units.id, { onDelete: "cascade" }),
+  dueOn: text("due_on").notNull(),
+  status: text("status", { enum: FOLLOW_UP_STATUSES }).notNull().default("open"),
+}, (t) => [index("follow_ups_kr").on(t.keyResultId), index("follow_ups_to_unit").on(t.toUnitId)]);

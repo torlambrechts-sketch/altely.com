@@ -1,10 +1,10 @@
 // The demo seed, shared by `npm run db:seed` and the weekly re-seed job (app/api/cron/reseed-demo).
 import { eq } from "drizzle-orm";
 import { db } from "../client";
-import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars } from "../schema";
+import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps } from "../schema";
 import { DEMO_STRATEGY, DEMO_PILLARS } from "./demo-strategy";
 import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT } from "./demo";
-import { DEMO_OKRS } from "./demo-okr";
+import { DEMO_OKRS, DEMO_FOLLOW_UPS } from "./demo-okr";
 import { weekOf, addWeeks } from "../../lib/domain/okr";
 
 const DAY = 86_400_000;
@@ -104,5 +104,10 @@ async function seedOkrs(orgId: string, person: Record<string, string>, unit: Rec
       if (rows.length) await db.insert(checkIns).values(rows);
     }
   }
+  const today = Date.now();
+  await db.insert(followUps).values(DEMO_FOLLOW_UPS.map((f) => ({
+    orgId, keyResultId: krIds[f.kr]!, kind: f.kind, text: f.text, ownerId: person[f.owner]!, toUnitId: f.to ? unit[f.to]! : null,
+    dueOn: new Date(today + f.dueIn * DAY).toISOString().slice(0, 10), status: f.status, createdBy: person[f.owner]!,
+  })));
 }
 

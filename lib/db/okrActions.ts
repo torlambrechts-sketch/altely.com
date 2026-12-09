@@ -2,13 +2,16 @@
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
-import { keyResults, krContributors, checkIns, objectives } from "@/db/schema";
+import { keyResults, krContributors, checkIns, objectives, followUps, units } from "@/db/schema";
+import { getMemberships } from "./queries";
+import { canAddFollowUp, canAccept, canFinish } from "@/lib/domain/followUps";
 import { getCtx } from "./context";
 import { signUndo } from "./undoToken";
 import { writeWithEvents } from "./writeWithEvents";
 import { canCheckIn } from "@/lib/domain/permissions";
 import { weekOf } from "@/lib/domain/okr";
-import { CHECKIN_STATUSES } from "@/lib/domain/enums";
+import { CHECKIN_STATUSES, FOLLOW_UP_KINDS } from "@/lib/domain/enums";
+import type { Ctx } from "./context";
 import { fill } from "@/lib/domain/format";
 import type { Result } from "./actions";
 
@@ -37,4 +40,50 @@ export async function checkIn(slug: string, krId: string, input: z.input<typeof 
     ? await writeWithEvents.update(ctx, "checkIns", existing.id, { ...values, createdAt: new Date() }, meta)
     : (await writeWithEvents.insert(ctx, "checkIns", { ...values, keyResultId: krId, week }, meta)).undo;
   return { ok: true, message: t("checkin.toast", { title: kr.title }), undo: signUndo({ kind: "ops", ops }) };
+}
+
+async function krPeople(ctx: Ctx, krId: string) {
+  const [kr] = await db.select().from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
+  if (!kr) return null;
+  const contributorIds = (await db.select({ id: krContributors.personId }).from(krContributors).where(and(eq(krContributors.orgId, ctx.org.id), eq(krContributors.keyResultId, krId)))).map((c) => c.id);
+  return { ...kr, contributorIds };
+}
+
+const FollowUpInput = z.object({
+  kind: z.enum(FOLLOW_UP_KINDS),
+  text: z.string().trim().min(1).max(200),
+  toUnitId: z.string().nullable().default(null),
+  dueOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+}).refine((v) => v.kind === "action" || !!v.toUnitId, { path: ["toUnitId"] });
+
+/** Add an action (owned by me) or an ask to another team on a key result. Owner and contributors only. */
+export async function addFollowUp(slug: string, krId: string, input: z.input<typeof FollowUpInput>): Promise<Result> {
+  const ctx = await getCtx(slug);
+  const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
+  const v = FollowUpInput.safeParse(input);
+  if (!v.success) return { ok: false, message: t(v.error.issues.some((i) => i.path[0] === "toUnitId") ? "follow.err.team" : "follow.err.text") };
+  const kr = await krPeople(ctx, krId);
+  if (!kr) return { ok: false, message: t("checkin.err.notFound") };
+  if (!canAddFollowUp(ctx.actor, kr)) return { ok: false, message: t("follow.err.notAllowed") };
+  if (v.data.toUnitId) {
+    const [u] = await db.select({ id: units.id }).from(units).where(and(eq(units.orgId, ctx.org.id), eq(units.id, v.data.toUnitId)));
+    if (!u) return { ok: false, message: t("follow.err.team") };
+  }
+  const { undo } = await writeWithEvents.insert(ctx, "followUps", { keyResultId: krId, kind: v.data.kind, text: v.data.text, ownerId: ctx.me.id, toUnitId: v.data.kind === "ask" ? v.data.toUnitId : null, dueOn: v.data.dueOn, status: "open" }, { section: "follow-up", unitId: kr.unitId });
+  return { ok: true, message: t(v.data.kind === "ask" ? "follow.toast.ask" : "follow.toast.action"), undo: signUndo({ kind: "ops", ops: undo }) };
+}
+
+/** Accept an ask (someone in the asked team) or mark a follow-up done (see canFinish). */
+export async function setFollowUpStatus(slug: string, id: string, status: "accepted" | "done"): Promise<Result> {
+  const ctx = await getCtx(slug);
+  const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
+  if (status !== "accepted" && status !== "done") return { ok: false, message: t("follow.err.notAllowed") };
+  const [f] = await db.select().from(followUps).where(and(eq(followUps.orgId, ctx.org.id), eq(followUps.id, id)));
+  if (!f) return { ok: false, message: t("checkin.err.notFound") };
+  const kr = await krPeople(ctx, f.keyResultId);
+  const mine = [...new Set([...(await getMemberships(ctx.org.id, ctx.me.id)).map((m) => m.unitId), ...ctx.actor.leadOf])];
+  const ok = status === "accepted" ? canAccept(f, mine) : !!kr && canFinish(ctx.actor, f, kr, mine);
+  if (!ok) return { ok: false, message: t("follow.err.notAllowed") };
+  const ops = await writeWithEvents.update(ctx, "followUps", id, { status }, { section: "follow-up", unitId: kr?.unitId ?? null });
+  return { ok: true, message: t(status === "accepted" ? "follow.toast.accepted" : "follow.toast.done", { text: f.text }), undo: signUndo({ kind: "ops", ops }) };
 }

@@ -17,6 +17,7 @@ import type { CheckinStatus } from "@/lib/domain/enums";
 import { statusTone, type Tone } from "@/lib/domain/okr";
 import type { KrRow, FeedRow, MemberLine, UnitLine, Tile, P } from "./types";
 import { CheckInForm } from "./CheckInForm";
+import { FollowUpSection } from "./FollowUps";
 import { Button } from "../Button";
 
 const STATUS_OF: Record<Tone, CheckinStatus | null> = { on: "on_track", risk: "at_risk", off: "off_track", ns: null };
@@ -205,6 +206,7 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
           <span className="flex flex-col items-end gap-1"><KrStatus status={kr.status} /><span className="text-xs text-fg-muted">{kr.progress}% · {kr.lastCheckIn ?? "—"}</span></span>
         </section>
         {form && <CheckInForm kr={kr} onDone={() => setForm(false)} />}
+        <FollowUpSection key={kr.id} kr={kr} />
         {kr.trend && (
           <section className="flex flex-col gap-2" data-trend>
             <div className="flex items-baseline justify-between gap-3">
