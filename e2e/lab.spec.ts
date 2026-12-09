@@ -239,7 +239,7 @@ test.describe("Lab › Planner", () => {
     await choose(page, "hrows", "Pillars");
     await choose(page, "hcols", "Units and teams");
     await choose(page, "dept", "Sales & Marketing");
-    await expect(hm.locator("[data-heat-col]")).toHaveText([/Company/, /Sales & Marketing/, /Northwind Germany GmbH/, /Partner channel/, /Growth DACH/]);
+    await expect(hm.locator("[data-heat-col]")).toHaveText([/Company/, /Sales & Marketing/, /Northwind Germany GmbH/, /Partner channel/, /Growth DACH/, /Partner launch/]);
     // Edit on: + in an empty cell adds an objective for that pillar and unit.
     await choose(page, "hcols", "Departments");
     await choose(page, "dept", "Finance");

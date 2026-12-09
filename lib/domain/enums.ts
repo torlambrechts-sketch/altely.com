@@ -67,3 +67,16 @@ export const DATA_SOURCE_TYPES = ["sql", "snowflake", "powerbi", "salesforce", "
 export const DATA_SOURCE_STATUSES = ["connected", "attention"] as const;
 export const NOTIFY_CHANNELS = ["email", "slack", "teams"] as const;
 export type NotifyChannel = (typeof NOTIFY_CHANNELS)[number];
+
+/** Simple app › Teams: a static team (unit or function, long-lived) or a dynamic team (one strategic bet, with a start, an end and a sponsor). */
+export const TEAM_KINDS = ["static", "dynamic"] as const;
+export type TeamKind = (typeof TEAM_KINDS)[number];
+/** Lifecycle of a dynamic team. */
+export const TEAM_STAGES = ["proposed", "chartered", "staffed", "running", "review", "closed"] as const;
+export type TeamStage = (typeof TEAM_STAGES)[number];
+/** Weekly commitments: made Monday, closed Friday. Renegotiated before the deadline counts as healthy. */
+export const COMMITMENT_STATUSES = ["open", "kept", "renegotiated", "missed", "blocked"] as const;
+export type CommitmentStatus = (typeof COMMITMENT_STATUSES)[number];
+/** Team backlog lanes. */
+export const BACKLOG_LANES = ["now", "next", "later", "done"] as const;
+export type BacklogLane = (typeof BACKLOG_LANES)[number];

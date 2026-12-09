@@ -8,6 +8,7 @@ import { takePlanSnapshot } from "../snapshot";
 import strategy from "./demo-strategy.json" with { type: "json" };
 import { NAV, UI, PLANS, type NavSeed } from "./product";
 import { lastWeeks, mondayOf } from "../../lib/domain/overview";
+import { seedTeams } from "./teams";
 import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT, DEMO_CAPACITY } from "./demo";
 
 const DAY = 86_400_000;
@@ -348,6 +349,7 @@ async function seedStrategy(orgId: string, person: Record<string, string>, unit:
     { orgId, version: 2, status: "live", snapshot: snap, publishedBy: P("TL") },
   ]);
   await db.insert(foundationVersions).values({ orgId, foundationId: fnd!.id, version: f.version, snapshot: { foundation: fnd, items: strategy.items }, approvedBy: P(f.approver), approvedAt: new Date(f.approvedAt) });
+  await seedTeams(orgId, DEMO_ORG.settings.asOf, person, unit, krIds);
 }
 
 await seedProduct();
