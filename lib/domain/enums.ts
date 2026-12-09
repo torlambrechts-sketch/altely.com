@@ -13,3 +13,11 @@ export type Status = (typeof STATUSES)[number];
 
 export const EVENT_KINDS = ["edited", "added", "removed"] as const;
 export type EventKind = (typeof EVENT_KINDS)[number];
+
+/** A check-in's status; a key result's health is its latest check-in's status. */
+export const CHECKIN_STATUSES = ["on_track", "at_risk", "off_track"] as const;
+export type CheckinStatus = (typeof CHECKIN_STATUSES)[number];
+
+/** How a key result's numbers are shown. */
+export const KR_FORMATS = ["count", "currency", "percent", "minutes"] as const;
+export type KrFormat = (typeof KR_FORMATS)[number];

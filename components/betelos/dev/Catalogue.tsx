@@ -19,9 +19,22 @@ import { ListBox } from "../templates/ListBox";
 import { DetailDrawer } from "../templates/DetailDrawer";
 import type { Column } from "../DataTable";
 import { STATUSES, UNIT_TYPES, type Status } from "@/lib/domain/enums";
+import { WeekBars, HealthDonut, ConfidenceRing } from "../overview/Charts";
+import { AnswerTile, FeedItem, MemberRow } from "../home/Okr";
+import type { Tile } from "../home/types";
+
+/** Sample data for the overview components (catalogue only). */
+const P1 = { id: "p1", name: "Marta O.", initials: "MO", color: "var(--accent)" };
+const TILES: Tile[] = [
+  { id: "t1", question: "Are we on track?", answer: "+38", detail: "13 of 22 key results on track", tone: "on" },
+  { id: "t2", question: "What needs me?", answer: "2 check-ins due", detail: "Partner pipeline", tone: "risk" },
+  { id: "t3", question: "What moved?", answer: "−12 pts", detail: "German revenue", tone: "off" },
+  { id: "t4", question: "What needs a look?", answer: "No check-in", detail: "Nothing yet", tone: "ns" },
+];
+const WEEKS = [12, 20, 31, 25, -8, 14, 30, 38].map((v, i) => ({ label: `W${43 + i}`, value: v }));
 
 /** Semantic colour tokens shown as swatches (names only; values live in app/tokens.css). */
-const COLOURS = ["page", "surface", "soft", "selected", "fg", "fg-2", "fg-muted", "line", "line-subtle", "line-input", "accent", "accent-hover", "on-accent-muted", "on-accent-soft", "danger", "danger-fg", "danger-bg", "track"];
+const COLOURS = ["page", "surface", "soft", "selected", "fg", "fg-2", "fg-muted", "line", "line-subtle", "line-input", "accent", "accent-hover", "on-accent-muted", "on-accent-soft", "danger", "danger-fg", "danger-bg", "track", "chart-bar", "chart-bar-now", "chart-axis"];
 const TYPE = [["text-2xl", "40 / 48"], ["text-xl", "28 / 36"], ["text-lg", "20 / 28"], ["text-base", "16 / 24"], ["text-sm", "14 / 20"], ["text-xs", "12 / 16"]] as const;
 const SPACE = [["w-1", 4], ["w-2", 8], ["w-3", 12], ["w-4", 16], ["w-6", 24], ["w-8", 32], ["w-12", 48]] as const;
 const RADIUS = ["rounded-control", "rounded-box", "rounded-panel", "rounded-full"] as const;
@@ -132,6 +145,21 @@ export function Catalogue() {
         </Row>
         <ConfirmDelete open={confirm} onOpenChange={setConfirm} title={t("dev.confirmTitle")} body={t("dev.confirmBody")} onConfirm={() => toast({ text: t("dev.deleted") })} />
         <DetailDrawer open={!!drawer} onClose={() => setDrawer(null)} loading={drawer === "loading"} item={null} />
+      </ContentBox>
+
+      <ContentBox boxKey="dev.overview" title={t("dev.overview")} sub={t("dev.overviewSub")}>
+        <div className="flex flex-col gap-6 py-2">
+          <div className="grid grid-cols-4 gap-4">{TILES.map((x) => <AnswerTile key={x.id} tile={x} />)}</div>
+          <div className="grid grid-cols-2 items-center gap-6">
+            <WeekBars label={t("home.confidence")} points={WEEKS} />
+            <HealthDonut label={t("home.health")} total={t("home.healthTotal")} slices={[{ key: "on", label: t("okr.status.on_track"), value: 13, tone: "on" }, { key: "risk", label: t("okr.status.at_risk"), value: 6, tone: "risk" }, { key: "off", label: t("okr.status.off_track"), value: 2, tone: "off" }, { key: "ns", label: t("okr.status.none"), value: 1, tone: "ns" }]} />
+          </div>
+          <Row label="ConfidenceRing"><ConfidenceRing value={100} tone="on" size="sm" label={t("home.confidence")} /><ConfidenceRing value={20} tone="risk" label={t("home.confidence")} /><ConfidenceRing value={-40} tone="off" size="lg" label={t("home.confidence")} /><ConfidenceRing value={null} tone="ns" label={t("home.confidence")} /></Row>
+          <div className="grid grid-cols-2 gap-6">
+            <MemberRow m={{ person: P1, title: "Sales lead", owns: 2, contributes: 1, due: 1, lead: true }} />
+            <FeedItem item={{ id: "f1", krId: "sample", krTitle: "German revenue", author: P1, atLabel: "Wed 9 Dec", valueText: "€2.9m of €4.2m", status: "at_risk", note: "Two deals wait on the partner offer." }} />
+          </div>
+        </div>
       </ContentBox>
 
       <ListBox boxKey="dev.listbox" title={t("dev.listbox")} sub={t("dev.listboxSub")}

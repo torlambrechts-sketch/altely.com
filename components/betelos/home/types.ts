@@ -1,0 +1,18 @@
+// View models for Home (built on the server in lib/db/home.ts, shown by the home components). Plain data only.
+import type { CheckinStatus } from "@/lib/domain/enums";
+import type { Tone } from "@/lib/domain/okr";
+
+export type P = { id: string; name: string; initials: string; color: string };
+export type CheckInRow = { id: string; week: string; weekLabel: string; at: string; atLabel: string; valueText: string; status: CheckinStatus; note: string; author: P | null };
+export type KrRow = {
+  id: string; title: string; objective: string; unitId: string; unitName: string;
+  owner: P | null; contributors: P[];
+  status: CheckinStatus | null; tone: Tone; valueText: string; progress: number;
+  lastCheckIn: string | null; checkedInThisWeek: boolean; history: CheckInRow[];
+};
+export type ObjectiveRow = { id: string; title: string; owner: P | null; supports: { krId: string; title: string; unitName: string } | null; krIds: string[] };
+export type FeedRow = { id: string; krId: string; krTitle: string; author: P | null; atLabel: string; valueText: string; status: CheckinStatus; note: string };
+export type MemberLine = { person: P; title: string; owns: number; contributes: number; due: number; lead: boolean };
+export type UnitLine = { id: string; name: string; members: number; confidence: number | null; tone: Tone; progress: number; krs: number };
+export type WeekPoint = { label: string; value: number | null };
+export type Tile = { id: string; question: string; answer: string; detail: string; tone: Tone; openKr?: string; href?: string };

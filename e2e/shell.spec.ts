@@ -8,15 +8,6 @@ async function noSeriousA11y(page: Page) {
 }
 
 test.describe.serial("demo shell and organization settings", () => {
-  test("the demo opens on an empty Home", async ({ page }) => {
-    await page.goto("/northwind");
-    await expect(page).toHaveURL(/\/northwind\/home/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome, Tor");
-    await expect(page.getByText("Nothing is built here yet")).toBeVisible();
-    await shot(page, "home");
-    await noSeriousA11y(page);
-  });
-
   test("Settings lists the demo units and people", async ({ page }) => {
     await page.goto("/northwind/settings/organization");
     await expect(page.getByRole("row", { name: /^Security Operations Department/ })).toBeVisible();

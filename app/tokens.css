@@ -57,6 +57,11 @@
   /* Status tones on the navy overview box. */
   --ov-ok: #86efac; --ov-warn: #facc15; --ov-off: #f59e9e;
 
+  /* ── Semantic: charts (WeekBars, HealthDonut, ConfidenceRing) ── */
+  --chart-bar: var(--sky-300);
+  --chart-bar-now: var(--accent);
+  --chart-axis: var(--line);
+
   /* ── Semantic: unit types (UnitTag) ───────── */
   --unit-team-bg: var(--green-100);   --unit-team-tx: var(--green-700);
   --unit-company-bg: var(--amber-100); --unit-company-tx: var(--amber-700);

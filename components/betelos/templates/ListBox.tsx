@@ -17,12 +17,14 @@ export type ListFilter<R> = { key: string; label: string; options: Option[]; tes
  * The one list section: ContentBox + FilterBar (search, filters, count, view switch) + table / board / cards, and the item's DetailDrawer.
  * Give it rows, columns and how to search and filter; give it `detail` and rows open in the drawer (?open=<kind>:<id>).
  */
-export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, filters = [], kind, detail, indent, board, cards, action, children }: {
+export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, filters = [], initialFilters, kind, detail, indent, board, cards, action, children }: {
   boxKey: string; title: string; sub?: string;
   rows: R[]; columns: Column<R>[]; rowKey: (r: R) => string;
   search: { placeholder: string; text: (r: R) => string };
   filters?: ListFilter<R>[];
-  /** Item kind for the drawer URL, e.g. "person". */
+  /** Filter values to start with (e.g. from a link). */
+  initialFilters?: FilterValues;
+  /** Item kind for the drawer URL, e.g. "person". Without `detail`, rows still open `kind:id` and the page shows the drawer. */
   kind?: string;
   detail?: (r: R) => DrawerContent;
   /** Tree indent; ignored while searching or filtering. */
@@ -37,7 +39,7 @@ export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, 
 }) {
   const t = useT();
   const [q, setQ] = useState("");
-  const [f, setF] = useState<FilterValues>({});
+  const [f, setF] = useState<FilterValues>(initialFilters ?? {});
   const shown = useMemo(() => rows.filter((r) =>
     (!q || search.text(r).toLowerCase().includes(q.toLowerCase())) && filters.every((x) => !f[x.key] || x.test(r, f[x.key]!))), [rows, q, f, search, filters]);
   const filtered = !!q || Object.values(f).some(Boolean);
@@ -49,7 +51,7 @@ export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, 
   const prefix = kind ? `${kind}:` : null;
   const open = prefix && selected?.startsWith(prefix) ? rows.find((r) => rowKey(r) === selected.slice(prefix.length)) : undefined;
   const onClose = useCallback(() => close(), [close]);
-  const itemKey = prefix && detail ? (r: R) => prefix + rowKey(r) : undefined;
+  const itemKey = prefix ? (r: R) => prefix + rowKey(r) : undefined;
 
   return (
     <ContentBox boxKey={boxKey} title={title} sub={sub}
