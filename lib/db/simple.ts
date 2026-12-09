@@ -1,7 +1,8 @@
 import "server-only";
 import { and, desc, eq, gte } from "drizzle-orm";
 import { db } from "@/db/client";
-import { checkIns, members, units } from "@/db/schema";
+import { checkIns, events, members, people, units } from "@/db/schema";
+import { getCompanyFoundation, getPlan } from "./strategy";
 import { homeData, myDashboardVM } from "./homeDash";
 import { checkInsPerWeek } from "@/lib/domain/overview";
 import { netConfidence, statusCounts, unitKrIds } from "@/lib/domain/simple";
@@ -21,7 +22,7 @@ async function base(ctx: Ctx) {
   const since = new Date(new Date(`${d.today}T23:59:59Z`).getTime() - 70 * DAY);
   const cks = await db.select({ id: checkIns.id, targetId: checkIns.targetId, authorId: checkIns.authorId, status: checkIns.status, note: checkIns.note, next: checkIns.next, at: checkIns.createdAt, value: checkIns.value })
     .from(checkIns).where(and(eq(checkIns.orgId, org), eq(checkIns.targetType, "key_result"), gte(checkIns.createdAt, since))).orderBy(desc(checkIns.createdAt));
-  const people = Object.fromEntries(d.ppl.map((p) => [p.id, { name: p.name, initials: p.initials, color: p.color, title: p.title }]));
+  const pmap = Object.fromEntries(d.ppl.map((p) => [p.id, { name: p.name, initials: p.initials, color: p.color, title: p.title }]));
   const objName = (id: string) => d.plan.objectives.find((o) => o.id === id)?.name ?? "";
   const krRow = (id: string) => {
     const k = d.krs.find((x) => x.id === id)!;
@@ -29,7 +30,7 @@ async function base(ctx: Ctx) {
     return { ...k, ...det, objective: objName(k.objectiveId) };
   };
   const memberIds = (unitId: string) => [...new Set(ms.filter((m) => m.unitId === unitId).map((m) => m.personId))];
-  return { d, us, ms, cks, people, krRow, memberIds };
+  return { d, us, ms, cks, people: pmap, krRow, memberIds };
 }
 
 const weekAgo = (today: string) => new Date(new Date(`${today}T23:59:59Z`).getTime() - 7 * DAY);
@@ -74,3 +75,20 @@ export async function simpleHomeVM(ctx: Ctx) {
 }
 export type SimpleHomeVM = Awaited<ReturnType<typeof simpleHomeVM>>;
 
+
+/** Simple app › Strategy › History: every change in the organisation (strategy, plan, teams), newest first, and the foundation versions to compare. */
+export async function orgHistoryVM(ctx: Ctx) {
+  const [rows, plan, f, us] = await Promise.all([
+    db.select({ e: events, actor: people.name, initials: people.initials, color: people.color }).from(events).leftJoin(people, eq(people.id, events.actorId)).where(eq(events.orgId, ctx.org.id)).orderBy(desc(events.createdAt)).limit(500),
+    getPlan(ctx), getCompanyFoundation(ctx),
+    db.select({ id: units.id, name: units.name }).from(units).where(eq(units.orgId, ctx.org.id)),
+  ]);
+  const ppl = await db.select({ id: people.id, name: people.name }).from(people).where(eq(people.orgId, ctx.org.id));
+  const names = { ...Object.fromEntries(plan.objectives.map((o) => [o.id, o.name])), ...Object.fromEntries(plan.keyResults.map((k) => [k.id, k.name])), ...Object.fromEntries(plan.pillars.map((p) => [p.id, p.name])), ...Object.fromEntries(plan.initiatives.map((i) => [i.id, i.name])), ...Object.fromEntries(ppl.map((p) => [p.id, p.name])), ...Object.fromEntries(us.map((u) => [u.id, u.name])) };
+  const list = rows.map(({ e, actor, initials, color }) => ({ id: e.id, at: e.createdAt.getTime(), actor: actor ?? "", initials: initials ?? "", color: color ?? "", actorId: e.actorId, kind: e.kind, entityType: e.entityType, name: e.note ?? names[e.entityId] ?? null, section: e.section, field: e.field, before: e.before, after: e.after, version: e.version }));
+  const versions = f ? [
+    { value: "current", label: ctx.t["hist.current"] ?? "Current", snapshot: { foundation: { vision: f.vision, purpose: f.purpose, mission: f.mission }, items: f.items } },
+    ...(f.approvedVersion ? [{ value: String(f.approvedVersion.version), label: (ctx.t["hist.approvedVersion"] ?? "v{v}").replace("{v}", String(f.approvedVersion.version)), snapshot: f.approvedVersion.snapshot }] : []),
+  ] : [];
+  return { events: list, versions, names };
+}

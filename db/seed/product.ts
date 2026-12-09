@@ -76,6 +76,11 @@ export const NAV: NavSeed[] = [
   { key: "s.home", kind: "module", label: "Home", icon: "home", route: "s/home", children: [
     { key: "s.home.page", kind: "page", label: "Home", route: "s/home", help: "The new, simpler Betelos. Four answers first: are we on track, what needs me, what moved and what needs a look. Then check-ins by week, key-result health, every team on one line and what moved recently." },
   ] },
+  { key: "s.strategy", kind: "module", label: "Strategy", icon: "compass", route: "s/strategy/foundation", children: [
+    { key: "s.strategy.foundation", kind: "page", label: "Foundation", route: "s/strategy/foundation", help: "Purpose and ambition, the pillars with their objectives and key results, the working agreements and values. This is what every team's OKRs point back to." },
+    { key: "s.strategy.okrs", kind: "page", label: "Company OKRs", route: "s/strategy/okrs", help: "The company objectives and key results with their initiatives, in the execution views: outline, list, kanban, timeline, columns, map and heat map. Click an item to open it." },
+    { key: "s.strategy.history", kind: "page", label: "History", route: "s/strategy/history", help: "Every change to the foundation, the plan and the teams: who changed what, when, from what to what. Compare shows two foundation versions side by side." },
+  ] },
   { key: "s.teams", kind: "module", label: "Teams", icon: "users", route: "s/teams", children: [
     { key: "s.teams.all", kind: "page", label: "All teams", route: "s/teams", help: "Static teams (units and functions that stay) and dynamic teams (one strategic bet, with a sponsor, an end date and a lifecycle). Coverage shows which team owns or helps with each company key result, and what no team carries. Open a team for its team space." },
   ] },
@@ -110,6 +115,10 @@ export const DEFAULT_ROLES = [
 ];
 
 export const UI: Record<string, string> = {
+  // Simple app › Strategy › History
+  "sh.title": "History",
+  "sh.changes": "Changes",
+  "sh.sub": "{n} changes, newest first",
   // Simple app › Teams
   "tm.teams": "Teams",
   "sx.col.kr": "Key result",
