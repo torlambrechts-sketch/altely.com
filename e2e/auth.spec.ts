@@ -36,7 +36,7 @@ test.describe.serial("landing, sign up, sign in", () => {
     await page.getByLabel("Password").fill("nordlys-2026");
     await page.getByRole("button", { name: "Create account" }).click();
     await expect(page).toHaveURL(/\/nordlys-energi(-\d+)?\/home/);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Welcome, Kari");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Company");
     const slug = new URL(page.url()).pathname.split("/")[1];
     await page.goto(`/${slug}/settings/organization?tab=users`);
     await expect(page.locator("tr", { hasText: "Kari Nordmann" })).toContainText("Admin");

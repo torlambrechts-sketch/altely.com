@@ -32,7 +32,7 @@ export function WeekBars({ label, points, height = 160 }: { label: string; point
               {/* Wide invisible hit area so the hover value is easy to reach. */}
               <rect x={i * 100 + 4} y={0} width={92} height={height} fill="transparent" />
               <rect x={i * 100 + 30} y={y0} width={40} height={h} rx={4} fill={now ? "var(--chart-bar-now)" : "var(--chart-bar)"} />
-              {now && p.value !== null && <text x={i * 100 + 50} y={v >= 0 ? y0 - 6 : y0 + h + 14} textAnchor="middle" fontSize={14} fontWeight={700} fill="var(--fg)">{signed(p.value)}</text>}
+              {p.value !== null && <text x={i * 100 + 50} y={v >= 0 ? y0 - 6 : y0 + h + 14} textAnchor="middle" fontSize={now ? 14 : 12} fontWeight={now ? 700 : 400} fill={now ? "var(--fg)" : "var(--fg-2)"}>{signed(p.value)}</text>}
               <text x={i * 100 + 50} y={height - 2} textAnchor="middle" fontSize={12} fill={now ? "var(--fg)" : "var(--fg-muted)"} fontWeight={now ? 700 : 400}>{p.label}</text>
             </g>
           );
