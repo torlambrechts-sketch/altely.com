@@ -2,11 +2,10 @@
 export const DEMO_ORG = {
   slug: "northwind",
   name: "Northwind Group",
-  framework: "betelos" as const,
   settings: {
     legalName: "Northwind Group AS", orgNumber: "912 345 678", country: "Norway", currency: "EUR",
     fiscalYearStart: "January", timeZone: "Europe/Oslo", language: "English", weekStart: "Monday",
-    cycle: "Quarter", period: "2026–2029", domain: "northwind.example", seats: 40, plan: "business", onboarded: true, asOf: "2026-12-06",
+    cycle: "Quarter", period: "2026–2029", domain: "northwind.example", seats: 40,
   },
 };
 
@@ -52,9 +51,6 @@ export const DEMO_UNITS: [string, string, "group" | "department" | "company" | "
   ["u9", "Service Desk", "team", "u4", "KN", 160, "", ["KN"]],
   ["u10", "FP&A", "team", "u5", "HS", 14, "", ["HS"]],
 ];
-
-/** Hours per working day for My week (others use the default, 6). */
-export const DEMO_CAPACITY: Record<string, number> = { TL: 4 };
 
 /** Each person's home unit (Users list). */
 export const DEMO_HOME_UNIT: Record<string, string> = {

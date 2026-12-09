@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
-import { users, orgs, roles, people, units, members, foundations, sessions } from "@/db/schema";
+import { users, orgs, roles, people, units, members, sessions } from "@/db/schema";
 import { getStrings } from "./context";
 import { startSession, endSession, userOrgs } from "./auth";
 import { hashPassword, verifyPassword, safeNext, slugify } from "@/lib/auth/password";
@@ -22,7 +22,7 @@ const SignUp = z.object({
 
 /** Create an account and a new organisation; the person who signs up is its admin. */
 export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
-  const t = await getStrings("");
+  const t = await getStrings();
   const raw = Object.fromEntries(["name", "email", "password", "org"].map((k) => [k, String(form.get(k) ?? "")]));
   const values = { name: raw.name!, email: raw.email!, org: raw.org! };
   const v = SignUp.safeParse(raw);
@@ -33,23 +33,21 @@ export async function signUp(_: AuthState, form: FormData): Promise<AuthState> {
   const [user] = await db.insert(users).values({ email, name, passwordHash: await hashPassword(password) }).returning();
   let slug = slugify(org);
   for (let i = 2; (await db.select({ id: orgs.id }).from(orgs).where(eq(orgs.slug, slug))).length; i++) slug = `${slugify(org)}-${i}`;
-  const year = new Date().getFullYear();
-  const [o] = await db.insert(orgs).values({ slug, name: org, framework: "okr", settings: { period: `${year}–${year + 3}`, language: "English" }, createdBy: user!.id }).returning();
+  const [o] = await db.insert(orgs).values({ slug, name: org, settings: { language: "English" }, createdBy: user!.id }).returning();
   const roleRows = await db.insert(roles).values(DEFAULT_ROLES.map((r, i) => ({ ...r, orgId: o!.id, isSystem: true, sort: i }))).returning();
   const initials = name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
   const [me] = await db.insert(people).values({ orgId: o!.id, userId: user!.id, name, initials, email, title: "", color: "var(--navy)", roleId: roleRows.find((r) => r.isAdmin)!.id, status: "active", lastActiveAt: new Date() }).returning();
   const [root] = await db.insert(units).values({ orgId: o!.id, name: org, type: "group", leadId: me!.id, headcount: 1 }).returning();
   await db.insert(members).values({ orgId: o!.id, personId: me!.id, unitId: root!.id, role: "admin", isPrimary: true });
-  await db.insert(foundations).values({ orgId: o!.id, title: `${org} ${t["auth.strategyWord"] ?? ""}`.trim(), status: "draft", version: 1, approverId: me!.id });
   await sendVerifyEmail(user!);
   await startSession(user!.id);
-  redirect(`/${slug}/onboarding`);
+  redirect(`/${slug}/home`);
 }
 
 const SignIn = z.object({ email: z.string().trim().toLowerCase().email(), password: z.string().min(1) });
 
 export async function signIn(_: AuthState, form: FormData): Promise<AuthState> {
-  const t = await getStrings("");
+  const t = await getStrings();
   const email = String(form.get("email") ?? "");
   const v = SignIn.safeParse({ email, password: String(form.get("password") ?? "") });
   const wrong = { error: t["auth.err.wrong"] ?? "", values: { email } };
@@ -79,7 +77,7 @@ export async function openDemo() {
 
 /** Forgot password: always answers the same, so it does not reveal which emails have accounts. */
 export async function requestReset(_: AuthState, form: FormData): Promise<AuthState> {
-  const t = await getStrings("");
+  const t = await getStrings();
   const email = String(form.get("email") ?? "").trim().toLowerCase();
   if (!z.string().email().safeParse(email).success) return { error: t["auth.err.email"] ?? "", values: { email } };
   const ip = await clientIp();
@@ -92,7 +90,7 @@ export async function requestReset(_: AuthState, form: FormData): Promise<AuthSt
 
 /** Set a new password from a reset link; signs out every other session. */
 export async function resetPassword(_: AuthState, form: FormData): Promise<AuthState> {
-  const t = await getStrings("");
+  const t = await getStrings();
   const password = String(form.get("password") ?? "");
   if (password.length < 8) return { error: t["auth.err.password"] ?? "" };
   const tok = await findToken("reset", String(form.get("token") ?? ""));
@@ -116,7 +114,7 @@ export async function verifyEmail(token: string): Promise<boolean> {
 
 /** Accept an invitation: create the login (or confirm an existing one) and join the organisation. */
 export async function acceptInvite(_: AuthState, form: FormData): Promise<AuthState> {
-  const t = await getStrings("");
+  const t = await getStrings();
   const tok = await findToken("invite", String(form.get("token") ?? ""));
   if (!tok?.personId) return { error: t["auth.err.link"] ?? "" };
   const password = String(form.get("password") ?? "");

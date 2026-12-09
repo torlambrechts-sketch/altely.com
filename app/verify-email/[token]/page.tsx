@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default async function Verify({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const [t, ok] = await Promise.all([getStrings(""), verifyEmail(token)]);
+  const [t, ok] = await Promise.all([getStrings(), verifyEmail(token)]);
   return (
     <>
       <SiteHeader t={t} appHref={null} />

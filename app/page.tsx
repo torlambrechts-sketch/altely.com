@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 /** Public landing page. All text comes from ui_strings. */
 export default async function Landing() {
-  const [t, user] = await Promise.all([getStrings(""), currentUser()]);
+  const [t, user] = await Promise.all([getStrings(), currentUser()]);
   const first = user ? (await userOrgs(user.id))[0] : null;
   const demo = <DemoButton label={t["landing.demo"] ?? ""} />;
   return (

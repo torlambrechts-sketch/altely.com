@@ -1,4 +1,4 @@
-// Email layout. Emails cannot use CSS variables, so colours are inlined here (see docs/hardcoded.md).
+// Email layout. Emails cannot use CSS variables, so colours are inlined here.
 import { fill } from "@/lib/domain/format";
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);

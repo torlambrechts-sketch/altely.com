@@ -9,9 +9,7 @@ import { parseCsv, validateImport } from "@/lib/domain/csvImport";
 import { getCtx, PERSON_COOKIE } from "./context";
 import { getUnits } from "./queries";
 import { writeWithEvents } from "./writeWithEvents";
-import { undoPlan } from "./planUndo";
 import { sendInvite } from "./mail";
-import { setFramework } from "./framework";
 import { canManageOrg } from "@/lib/domain/permissions";
 import { descendantIds } from "@/lib/domain/units";
 import { fill } from "@/lib/domain/format";
@@ -134,21 +132,15 @@ export async function undo(slug: string, token: string): Promise<void> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const u = readUndo(token) as any;
   if (!u) return;
-  if (u.kind === "framework") {
-    const ctx = await getCtx(slug);
-    if (ctx.actor.isAdmin) await setFramework(ctx, u.key);
-    return;
-  }
   if (u.kind === "pref") {
     const ctx = await getCtx(slug);
     await db.insert(userPrefs).values({ orgId: ctx.org.id, personId: ctx.me.id, key: u.key, value: u.value })
       .onConflictDoUpdate({ target: [userPrefs.orgId, userPrefs.personId, userPrefs.key], set: { value: u.value, updatedAt: new Date() } });
     return;
   }
-  if (u.kind === "ops" || u.kind === "unpublish" || u.kind === "restore-draft") {
+  if (u.kind === "ops") {
     const ctx = await getCtx(slug);
-    if (u.kind === "ops") await writeWithEvents.undo(ctx, u.ops);
-    else await undoPlan(ctx, u);
+    await writeWithEvents.undo(ctx, u.ops);
     return;
   }
   const ctx = await admin(slug);
@@ -171,7 +163,6 @@ export async function undo(slug: string, token: string): Promise<void> {
       break;
     case "person-delete": await db.delete(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, u.id))); break;
     case "org-name": await db.update(orgs).set({ name: u.name }).where(eq(orgs.id, ctx.org.id)); break;
-    case "org-plan": await db.update(orgs).set({ settings: { ...ctx.org.settings, plan: u.plan ?? undefined } }).where(eq(orgs.id, ctx.org.id)); break;
     case "people-delete": for (const id of u.ids as string[]) await db.delete(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, id))); break;
     case "person-restore":
       await db.insert(people).values(revive(u.person));
