@@ -17,7 +17,7 @@ import type { Ctx } from "./context";
 const DAY = 864e5;
 
 /** Everything the home dashboards read, for the whole org; scoping happens in lib/domain/homeDash. */
-async function homeData(ctx: Ctx) {
+export async function homeData(ctx: Ctx) {
   const org = ctx.org.id;
   const today = asOfDate(ctx.org.settings);
   const [plan, cks, ks, ts, ds, as, ms, tpls, deps, evs, al, sps, wss, ppl] = await Promise.all([

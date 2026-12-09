@@ -6,10 +6,28 @@ import { inboxUnread } from "./inbox";
 import { treeOrder, descendantIds, unitTypesForView, type HomeView } from "@/lib/domain/units";
 import { locate, flatten, type NavItem } from "@/components/betelos/nav";
 
+/** What every area needs for its providers: strings and the person's preferences. */
+export async function providerData(slug: string) {
+  const ctx = await getCtx(slug);
+  return { ctx, prefs: await getPrefs(ctx) };
+}
+
+/** Modules of the simple app (nav_items keys starting with "s."); the main app leaves them out. */
+const isSimple = (m: { key: string }) => m.key.startsWith("s.");
+
+/** The simple app's shell: its own modules, me and the people to switch to in the demo. */
+export async function simpleShellData(slug: string) {
+  const ctx = await getCtx(slug);
+  const [nav, people] = await Promise.all([getNav(ctx.org.id), getPeople(ctx.org.id)]);
+  const person = (p: { id: string; name: string; initials: string; color: string; title: string }) => ({ id: p.id, name: p.name, initials: p.initials, color: p.color, title: p.title });
+  return { ctx, nav: nav.filter(isSimple), me: person(ctx.me), people: people.map(person) };
+}
+
 /** Everything the shell needs (all from the database). */
 export async function shellData(slug: string) {
   const ctx = await getCtx(slug);
-  const [nav, base, units, people, prefs, inbox, widgets] = await Promise.all([getNav(ctx.org.id), getBadges(ctx), getUnits(ctx.org.id), getPeople(ctx.org.id), getPrefs(ctx), inboxUnread(ctx), sidebarWidgets(ctx)]);
+  const [allNav, base, units, people, prefs, inbox, widgets] = await Promise.all([getNav(ctx.org.id), getBadges(ctx), getUnits(ctx.org.id), getPeople(ctx.org.id), getPrefs(ctx), inboxUnread(ctx), sidebarWidgets(ctx)]);
+  const nav = allNav.filter((m) => !isSimple(m));
   const badges = { ...base, inbox, ...(await homeBadges(ctx)) };
   const person = (p: { id: string; name: string; initials: string; color: string; title: string }) => ({ id: p.id, name: p.name, initials: p.initials, color: p.color, title: p.title });
   return { ctx, nav, badges, prefs, widgets, units: units.map((u) => ({ id: u.id, name: u.name, type: u.type, parentId: u.parentId, sort: u.sort, memberCount: u.memberCount })), me: person(ctx.me), people: people.map(person) };
