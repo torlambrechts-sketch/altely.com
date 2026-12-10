@@ -389,3 +389,13 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
   - objectives added 2 or more weeks into an active period show "Added late" in their side window (demo: Deliver bundles on time).
 - **Data:** `orgs.settings.checkInDay`; no migration. Demo objectives are now dated in the planning week before their period. Rules in `lib/domain/cycle.ts` (unit-tested).
 - **Left out:** a separate annual cycle, editing a period's dates, a Closing state with a grading window, cycle kickoff notes and announcements, countdown chips, team readiness on the cycle, and department champions.
+
+## 2026-12-10 — Team planning session (slice 36, spec F9 P14, UF11)
+- **What it does:**
+  - Execution › Session, per team (Team picker), for the next period;
+  - step 1, look back: last period's objectives with score, decision and learning, and the retro's "change";
+  - steps 2–3: everyone in the team adds ideas and dot-votes (3 votes each, one per idea); the top 3 are marked, and a lead turns one into a draft objective with an owner chosen in the room;
+  - step 4, confidence poll: everyone votes 1–10 on each draft key result's target; the average and range show, and a spread over 4 points says "Wide spread: discuss";
+  - step 5: a link to the planning board to send the set to review. Every step has Undo.
+- **Data:** `session_ideas`, `session_votes`, `confidence_votes` (migration 0019); rules in `lib/domain/session.ts` (unit-tested). Demo: Security Operations has 4 ideas with votes and a poll with a wide spread.
+- **Left out:** live presence, the timer and facilitator/scribe roles (need a realtime service), grouping duplicate ideas, template packs beside the board, and the capacity bar.

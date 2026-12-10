@@ -163,3 +163,28 @@ export const healthCheckIns = sqliteTable("health_checkins", {
   value: real("value").notNull(),
   authorId: text("author_id").references(() => people.id, { onDelete: "set null" }),
 }, (t) => [uniqueIndex("health_checkins_week").on(t.metricId, t.week)]);
+
+/** Team planning session (F9, P14): a candidate objective on the ideas board for a unit and period; becomes a draft objective when chosen. */
+export const sessionIdeas = sqliteTable("session_ideas", {
+  ...base(),
+  periodId: text("period_id").notNull().references(() => periods.id, { onDelete: "cascade" }),
+  unitId: text("unit_id").notNull().references(() => units.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  authorId: text("author_id").references(() => people.id, { onDelete: "set null" }),
+  objectiveId: text("objective_id").references(() => objectives.id, { onDelete: "set null" }),
+}, (t) => [index("session_ideas_period_unit").on(t.periodId, t.unitId)]);
+
+/** One dot vote on an idea (3 per person per session). */
+export const sessionVotes = sqliteTable("session_votes", {
+  ...base(),
+  ideaId: text("idea_id").notNull().references(() => sessionIdeas.id, { onDelete: "cascade" }),
+  personId: text("person_id").notNull().references(() => people.id, { onDelete: "cascade" }),
+}, (t) => [uniqueIndex("session_votes_idea_person").on(t.ideaId, t.personId)]);
+
+/** Confidence poll (F3/F8): each person's 1–10 vote on a draft key result's target. */
+export const confidenceVotes = sqliteTable("confidence_votes", {
+  ...base(),
+  keyResultId: text("key_result_id").notNull().references(() => keyResults.id, { onDelete: "cascade" }),
+  personId: text("person_id").notNull().references(() => people.id, { onDelete: "cascade" }),
+  value: integer("value").notNull(),
+}, (t) => [uniqueIndex("confidence_votes_kr_person").on(t.keyResultId, t.personId)]);
