@@ -24,6 +24,7 @@ import { FollowUpSection } from "./FollowUps";
 import { KrEditActions } from "./OkrEdit";
 import { Button } from "../Button";
 import { ChangeTargetButton, ChangeList } from "./Changes";
+import { SuggestButton, SuggestionList } from "./Suggestions";
 
 const STATUS_OF: Record<Tone, CheckinStatus | null> = { on: "on_track", risk: "at_risk", off: "off_track", ns: null };
 const pillStatus = (s: CheckinStatus | null) => s ?? "not_started";
@@ -198,7 +199,8 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
       title: kr.title,
       subtitle: kr.objective,
       nav: { prev: step(i - 1), next: step(i + 1) },
-      actions: (kr.canCheckIn && !form) || kr.canEdit || kr.canRequestChange ? <>
+      actions: (kr.canCheckIn && !form) || kr.canEdit || kr.canRequestChange || kr.canSuggest ? <>
+        {kr.canSuggest && <SuggestButton on="kr" id={kr.id} title={kr.title} />}
         <KrEditActions kr={kr} />
         <ChangeTargetButton kr={kr} />
         {kr.canCheckIn && !form && <Button variant="primary" onClick={() => setForm(true)}>{kr.checkedInThisWeek ? t("checkin.update") : t("checkin.open")}</Button>}
@@ -221,6 +223,7 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
         </section>
         {form && <CheckInForm kr={kr} onDone={() => setForm(false)} />}
         <ChangeList kr={kr} />
+        <SuggestionList rows={kr.suggestions} />
         <FollowUpSection key={kr.id} kr={kr} />
         {kr.trend && (
           <section className="flex flex-col gap-2" data-trend>

@@ -344,3 +344,11 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
   - counting private objectives in reports as "private";
   - trash for single key results (they are still deleted at once, with Undo);
   - delegated edit rights and the commenter role.
+
+## 2026-12-10 — Suggested edits (slice 31, spec F2, AC21)
+- **What it does:**
+  - anyone who sees an objective or key result but cannot edit it (not board viewers) clicks "Suggest a title", gives a new title and an optional reason;
+  - the owner is notified; the drawer shows "Suggested titles" with Accept and Decline for whoever may edit;
+  - Accept renames the item; Decline keeps it; the suggester is notified, and the decision is in the item's History; every step has Undo.
+- **Data:** `suggestions` (on, entity, field, value, note, suggested by, status, decided by and when), migration `0017_suggestions`. Rules `canSuggest`, `canDecide`, `suggestionError` are unit-tested.
+- **Left out:** suggestions on fields other than the title (targets go through change requests), inline tracked-changes view, and suggestions on comments or check-ins.

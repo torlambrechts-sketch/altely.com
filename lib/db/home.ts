@@ -1,12 +1,13 @@
 import "server-only";
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { objectives, keyResults, krContributors, checkIns, strategies, followUps, pillars, comments, changeRequests } from "@/db/schema";
+import { objectives, keyResults, krContributors, checkIns, strategies, followUps, pillars, comments, changeRequests, suggestions } from "@/db/schema";
 import { threads, reactionCounts, canKudos } from "@/lib/domain/discussion";
 import { krHints, objectiveHints, grade } from "@/lib/domain/quality";
 import { sendBlockers, canReview } from "@/lib/domain/approval";
 import { canApproveChange } from "@/lib/domain/changes";
 import { canSeeObjective } from "@/lib/domain/visibility";
+import { canSuggest } from "@/lib/domain/suggestions";
 import type { Ctx } from "./context";
 import { getPeople, getUnits, getMembers, getMemberships } from "./queries";
 import { getPeriods } from "./periods";
@@ -23,7 +24,7 @@ import {
   type Kr, type CheckIn, weekOf, lastWeeks, isoWeek, krState, health, confidenceOf, avgProgress, confidenceSeries,
   dueFor, biggestMove, worst, formatValue, history, confidenceTone, statusTone, addWeeks, confidenceDrop, confidenceBand, expectedPct,
 } from "@/lib/domain/okr";
-import type { ThreadRow, Reaction, FollowUpRow, Trend, P, KrRow, ObjectiveRow, OkrOptions, FeedRow, MemberLine, UnitLine, Tile, CheckInRow } from "@/components/betelos/home/types";
+import type { ThreadRow, Reaction, FollowUpRow, Trend, P, KrRow, ObjectiveRow, OkrOptions, FeedRow, MemberLine, UnitLine, Tile, CheckInRow, SuggestionRow } from "@/components/betelos/home/types";
 
 const day = (d: Date) => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
@@ -36,7 +37,7 @@ export const periodOptions = (ps: { id: string; label: string; state: string }[]
  */
 export async function load(ctx: Ctx, periodId?: string | null) {
   const org = ctx.org.id;
-  const [allObjs, krRows, contribs, cis, people, units, [strategy], fus, mine, ps, cms, chs] = await Promise.all([
+  const [allObjs, krRows, contribs, cis, people, units, [strategy], fus, mine, ps, cms, chs, sgs] = await Promise.all([
     db.select().from(objectives).where(eq(objectives.orgId, org)).orderBy(asc(objectives.sort)),
     db.select().from(keyResults).where(eq(keyResults.orgId, org)).orderBy(asc(keyResults.sort)),
     db.select().from(krContributors).where(eq(krContributors.orgId, org)),
@@ -48,6 +49,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
     getPeriods(org),
     db.select().from(comments).where(eq(comments.orgId, org)),
     db.select().from(changeRequests).where(eq(changeRequests.orgId, org)),
+    db.select().from(suggestions).where(eq(suggestions.orgId, org)),
   ]);
   const per = pickPeriod(ps, periodId);
   const open = isOpen(per);
@@ -72,6 +74,9 @@ export async function load(ctx: Ctx, periodId?: string | null) {
   const krById = new Map(krs.map((k) => [k.id, k]));
 
   const period: Period | null = per ? { start: per.startOn, weeks: per.weeks } : null;
+  /** Suggested titles on an item, newest first (AC21); editors decide pending ones. */
+  const suggestionsOf = (id: string, canEdit: boolean): SuggestionRow[] => sgs.filter((x) => x.entityId === id).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).slice(0, 5)
+    .map((x) => ({ id: x.id, value: x.value, note: x.note, status: x.status, by: p(x.suggestedBy), atLabel: day(x.createdAt), canDecide: open && x.status === "pending" && canEdit }));
   const changesOf = (k: Kr) => chs.filter((c) => c.keyResultId === k.id).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   const trendOf = (k: Kr): Trend | undefined => {
     if (!period) return undefined;
@@ -127,6 +132,8 @@ export async function load(ctx: Ctx, periodId?: string | null) {
       scoreReason: krScore.get(k.id)?.reason ?? "", adjusted: krScore.get(k.id)?.score != null,
       lastCheckIn: s.lastCheckIn ? day(s.lastCheckIn.createdAt) : null, checkedInThisWeek: s.checkedInThisWeek, history: hist, trend: trendOf(k), canCheckIn: takesCheckIns(per) && canCheckIn(ctx.actor, k), value: s.value, targetText: formatValue(k.target, k.format), valueShort: `${formatValue(s.value, k.format)} / ${formatValue(k.target, k.format)}`, followUps: followOf(k).map(followRow), follow: followUpSummary(followOf(k), today), canAddFollowUp: open && canAddFollowUp(ctx.actor, k),
       canEdit: open && objById.has(k.objectiveId) && canEditObjective(ctx.actor, objById.get(k.objectiveId)!),
+      suggestions: suggestionsOf(k.id, objById.has(k.objectiveId) && canEditObjective(ctx.actor, objById.get(k.objectiveId)!)),
+      canSuggest: open && objById.has(k.objectiveId) && canSuggest(ctx.actor, canEditObjective(ctx.actor, objById.get(k.objectiveId)!)),
       edit: { objectiveId: k.objectiveId, ownerId: k.ownerId, contributorIds: k.contributorIds, format: k.format, startValue: k.startValue, target: k.target, direction: k.direction ?? "increase", weight: k.weight ?? 1, baselineLockedOn: hist.length ? hist[hist.length - 1]!.atLabel : null },
     };
   };
@@ -147,6 +154,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
       id: o.id, title: o.title, owner: p(o.ownerId), unitId: o.unitId, unitName: unitById.get(o.unitId)?.name ?? "", krIds,
       supports: sup ? { krId: sup.id, title: sup.title, unitName: unitById.get(sup.unitId)?.name ?? "" } : null,
       ownerId: o.ownerId, supportsKrId: o.supportsKrId, pillarId: o.pillarId, canEdit: open && canEditObjective(ctx.actor, o),
+      suggestions: suggestionsOf(o.id, canEditObjective(ctx.actor, o)), canSuggest: open && canSuggest(ctx.actor, canEditObjective(ctx.actor, o)),
       carryTo: next && canCarry({ periodState: per?.state ?? "current", hasNext: true, carried: carriedTo.has(o.id), canEdit: canEditObjective(ctx.actor, o) }) ? next.label : null,
       decision: o.decision, learning: o.learning, kind: o.kind, discussion: discussion("objective", o.id), canGrade: canGrade(ctx.actor, o, per?.state ?? null),
       score: objectiveScore(krs.filter((k) => k.objectiveId === o.id).map((k) => effectiveScore({ score: krScore.get(k.id)?.score ?? null, progress: krState(k, ci, week).progress }))),

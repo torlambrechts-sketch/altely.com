@@ -126,3 +126,17 @@ export const retros = sqliteTable("retros", {
   change: text("change").notNull().default(""),
   authorId: text("author_id").references(() => people.id, { onDelete: "set null" }),
 }, (t) => [uniqueIndex("retros_period_unit").on(t.periodId, t.unitId)]);
+
+/** A suggested edit (F2, AC21): someone without edit rights proposes a new title; the owner accepts or declines. */
+export const suggestions = sqliteTable("suggestions", {
+  ...base(),
+  on: text("on", { enum: ["objective", "kr"] }).notNull(),
+  entityId: text("entity_id").notNull(),
+  field: text("field").notNull().default("title"),
+  value: text("value").notNull(),
+  note: text("note").notNull().default(""),
+  suggestedBy: text("suggested_by").references(() => people.id, { onDelete: "set null" }),
+  status: text("status", { enum: ["pending", "accepted", "declined"] }).notNull().default("pending"),
+  decidedBy: text("decided_by").references(() => people.id, { onDelete: "set null" }),
+  decidedAt: integer("decided_at", { mode: "timestamp_ms" }),
+}, (t) => [index("suggestions_entity").on(t.entityId)]);
