@@ -17,6 +17,8 @@ import type { CheckinStatus } from "@/lib/domain/enums";
 import { statusTone, confidenceBand, type Tone } from "@/lib/domain/okr";
 import type { KrRow, FeedRow, MemberLine, UnitLine, Tile, P } from "./types";
 import { CheckInForm } from "./CheckInForm";
+import { Discussion, Reactions, KudosButton } from "./Discussion";
+import type { CheckInRow } from "./types";
 import { FollowUpSection } from "./FollowUps";
 import { KrEditActions } from "./OkrEdit";
 import { Button } from "../Button";
@@ -98,8 +100,8 @@ export function FeedItem({ item }: { item: FeedRow }) {
     <div {...props} role="button" className="flex gap-3 border-b border-line-subtle py-3 outline-none last:border-0 hover:bg-page focus-visible:ring-2 focus-visible:ring-accent" data-feed={item.id}>
       {item.author && <PersonAvatar initials={item.author.initials} color={item.author.color} size={32} />}
       <div className="min-w-0 flex-1 text-sm">
-        <div className="text-fg-2"><b className="text-fg">{item.author?.name}</b> {t("home.checkedInFeed")} <b className="text-fg">{item.krTitle}</b> · {item.atLabel}</div>
-        <div className="mt-1 flex items-center gap-2 font-bold text-fg"><StatusMark status={item.status} />{item.valueText}</div>
+        <div className="text-fg-2"><b className="text-fg">{item.author?.name}</b> {t(item.kudos ? "discuss.kudosFeed" : "home.checkedInFeed")} <b className="text-fg">{item.krTitle}</b> · {item.atLabel}</div>
+        {!item.kudos && <div className="mt-1 flex items-center gap-2 font-bold text-fg"><StatusMark status={item.status} />{item.valueText}</div>}
         {item.note && <p className="m-0 mt-1 text-fg-2">{item.note}</p>}
       </div>
     </div>
@@ -236,13 +238,32 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
                     <div className="flex items-center gap-2 text-sm">{c.skipped ? <StatusPill status="not_started" label={t("checkin.skipped")} /> : <KrStatus status={c.status} override={c.overrideReason} />}<span className="text-fg-2">{c.valueText}</span>{c.confidence ? <span className="text-xs text-fg-muted">{t("checkin.confidenceOf", { n: c.confidence, band: t(`checkin.band.${confidenceBand(c.confidence)}`) })}</span> : null}</div>
                     {c.note && <p className="m-0 mt-1 text-sm text-fg-2">{c.note}</p>}
                     <div className="mt-1 text-xs text-fg-muted">{[c.author?.name, c.atLabel].filter(Boolean).join(" · ")}</div>
+                    <CheckInTalk c={c} />
                   </div>
                 </li>
               ))}
             </ol>
           )}
         </section>
+        {kr.canKudos && <div className="flex justify-end" data-kudos><KudosButton krId={kr.id} /></div>}
+        <Discussion key={`d-${kr.id}`} on="kr" entityId={kr.id} threads={kr.discussion ?? []} />
       </>),
     } : null} />
+  );
+}
+
+/** Under a check-in: reactions, and its own small discussion (folded until opened). */
+function CheckInTalk({ c }: { c: CheckInRow }) {
+  const t = useT();
+  const n = c.discussion?.length ?? 0;
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="mt-2 flex flex-col gap-2">
+      <span className="flex items-center gap-2">
+        <Reactions checkInId={c.id} reactions={c.reactions ?? []} />
+        <Button variant="ghost" aria-expanded={open} onClick={() => setOpen(!open)}>{n ? t("discuss.commentsN", { n }) : t("discuss.comment")}</Button>
+      </span>
+      {open && <Discussion on="check_in" entityId={c.id} threads={c.discussion ?? []} title={false} />}
+    </div>
   );
 }

@@ -1,7 +1,7 @@
 // The demo seed, shared by `npm run db:seed` and the weekly re-seed job (app/api/cron/reseed-demo).
 import { eq } from "drizzle-orm";
 import { db } from "../client";
-import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods, notifications } from "../schema";
+import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods, notifications, comments } from "../schema";
 import { DEMO_STRATEGY, DEMO_PILLARS } from "./demo-strategy";
 import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT } from "./demo";
 import { DEMO_OKRS, DEMO_FOLLOW_UPS, DEMO_HISTORY, type DemoObjective } from "./demo-okr";
@@ -60,6 +60,7 @@ export async function seedDemo() {
   const krIds = await seedOkrs(orgId, personIds, unitIds, pillarIds, DEMO_OKRS, periodIds.current, weekOf(new Date()));
   await seedFollowUps(orgId, personIds, unitIds, krIds);
   await seedInbox(orgId, personIds, krIds);
+  await seedDiscussion(orgId, personIds, krIds);
   console.log("demo org", DEMO_ORG.slug, orgId);
 }
 
@@ -129,6 +130,16 @@ async function seedInbox(orgId: string, person: Record<string, string>, krIds: R
     n("TL", "confidence_drop", "Confidence dropped on Partner-sourced pipeline (8 → 6)", "", `home?tab=company&open=kr:${krIds["pipe"]}`, 50, true),
     n("PW", "ask", "Marta O. asked for help on German revenue", "MDR partner offer we can show HanseNet", "follow-up?tab=mine", 5, false),
     n("PW", "checkin_due", "1 check-in due this week", "Hamburg partners signed", "home?tab=me", 20, false),
+  ]);
+}
+
+/** A short discussion on Hamburg partners signed: an open thread with a reply, and a resolved one (F18). */
+async function seedDiscussion(orgId: string, person: Record<string, string>, krIds: Record<string, string>) {
+  const now = Date.now(), H = 3_600_000, kr = krIds["hamburg"]!;
+  const [a] = await db.insert(comments).values({ orgId, on: "kr", entityId: kr, authorId: person["MO"]!, body: "@Paul W. what would make HanseNet sign this month?", createdAt: new Date(now - 30 * H) }).returning();
+  await db.insert(comments).values([
+    { orgId, on: "kr", entityId: kr, authorId: person["PW"]!, parentId: a!.id, body: "The MDR partner offer. Security Operations has the ask.", createdAt: new Date(now - 28 * H) },
+    { orgId, on: "kr", entityId: kr, authorId: person["EB"]!, body: "Partner deck in German is ready.", createdAt: new Date(now - 90 * H), resolvedAt: new Date(now - 80 * H) },
   ]);
 }
 

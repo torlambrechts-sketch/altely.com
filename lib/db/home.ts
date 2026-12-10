@@ -1,7 +1,8 @@
 import "server-only";
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { objectives, keyResults, krContributors, checkIns, strategies, followUps, pillars } from "@/db/schema";
+import { objectives, keyResults, krContributors, checkIns, strategies, followUps, pillars, comments } from "@/db/schema";
+import { threads, reactionCounts, canKudos } from "@/lib/domain/discussion";
 import type { Ctx } from "./context";
 import { getPeople, getUnits, getMembers, getMemberships } from "./queries";
 import { getPeriods } from "./periods";
@@ -18,7 +19,7 @@ import {
   type Kr, type CheckIn, weekOf, lastWeeks, isoWeek, krState, health, confidenceOf, avgProgress, confidenceSeries,
   dueFor, biggestMove, worst, formatValue, history, confidenceTone, statusTone, addWeeks, confidenceDrop, confidenceBand, expectedPct,
 } from "@/lib/domain/okr";
-import type { FollowUpRow, Trend, P, KrRow, ObjectiveRow, OkrOptions, FeedRow, MemberLine, UnitLine, Tile, CheckInRow } from "@/components/betelos/home/types";
+import type { ThreadRow, Reaction, FollowUpRow, Trend, P, KrRow, ObjectiveRow, OkrOptions, FeedRow, MemberLine, UnitLine, Tile, CheckInRow } from "@/components/betelos/home/types";
 
 const day = (d: Date) => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
@@ -31,7 +32,7 @@ export const periodOptions = (ps: { id: string; label: string; state: string }[]
  */
 export async function load(ctx: Ctx, periodId?: string | null) {
   const org = ctx.org.id;
-  const [allObjs, krRows, contribs, cis, people, units, [strategy], fus, mine, ps] = await Promise.all([
+  const [allObjs, krRows, contribs, cis, people, units, [strategy], fus, mine, ps, cms] = await Promise.all([
     db.select().from(objectives).where(eq(objectives.orgId, org)).orderBy(asc(objectives.sort)),
     db.select().from(keyResults).where(eq(keyResults.orgId, org)).orderBy(asc(keyResults.sort)),
     db.select().from(krContributors).where(eq(krContributors.orgId, org)),
@@ -41,6 +42,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
     db.select().from(followUps).where(eq(followUps.orgId, org)).orderBy(asc(followUps.dueOn)),
     getMemberships(org, ctx.me.id),
     getPeriods(org),
+    db.select().from(comments).where(eq(comments.orgId, org)),
   ]);
   const per = pickPeriod(ps, periodId);
   const open = isOpen(per);
@@ -88,11 +90,16 @@ export async function load(ctx: Ctx, periodId?: string | null) {
   const asksTo = (unitIds: string[]) => fus.filter((f) => f.kind === "ask" && f.status !== "done" && f.toUnitId && unitIds.includes(f.toUnitId) && krById.has(f.keyResultId)).map(followRow);
   /** Every follow-up in the period, in list order (open, overdue first, by due day). */
   const followUpRows = () => fus.filter((f) => krById.has(f.keyResultId)).sort(followOrder(today)).map(followRow);
+  /** Threads and reactions on one object (F18). */
+  const on = (kind: "objective" | "kr" | "check_in", id: string) => cms.filter((c) => c.on === kind && c.entityId === id);
+  const reply = (c: (typeof cms)[number]) => ({ id: c.id, author: p(c.authorId), body: c.body, atLabel: day(c.createdAt) });
+  const discussion = (kind: "objective" | "kr" | "check_in", id: string): ThreadRow[] => threads(on(kind, id)).map((c) => ({ ...reply(c), kind: c.kind, resolved: !!c.resolvedAt, replies: c.replies.map(reply) }));
+  const reactions = (ciId: string): Reaction[] => [...reactionCounts(on("check_in", ciId), ctx.me.id)].map(([emoji, r]) => ({ emoji, ...r }));
   const valueText = (k: Kr, v: number) => t("okr.valueOf", { value: formatValue(v, k.format), target: formatValue(k.target, k.format) });
   const row = (k: Kr): KrRow => {
     const s = krState(k, ci, week);
     const hist: CheckInRow[] = ci.filter((c) => c.keyResultId === k.id).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-      .map((c) => ({ id: c.id, week: c.week, weekLabel: t("okr.week", { n: isoWeek(c.week) }), at: c.createdAt.toISOString(), atLabel: day(c.createdAt), valueText: valueText(k, c.value), status: c.status, note: c.note, author: p(c.authorId), confidence: c.confidence ?? null, skipped: !!c.skipped, overrideReason: cis.find((x) => x.id === c.id)?.overrideReason ?? "" }));
+      .map((c) => ({ id: c.id, week: c.week, weekLabel: t("okr.week", { n: isoWeek(c.week) }), at: c.createdAt.toISOString(), atLabel: day(c.createdAt), valueText: valueText(k, c.value), status: c.status, note: c.note, author: p(c.authorId), confidence: c.confidence ?? null, skipped: !!c.skipped, overrideReason: cis.find((x) => x.id === c.id)?.overrideReason ?? "", reactions: reactions(c.id), discussion: discussion("check_in", c.id) }));
     const conf = hist.find((c) => c.confidence !== null)?.confidence ?? null;
     const fmt = (v: number) => formatValue(Math.round(v * 10) / 10, k.format);
     return {
@@ -100,6 +107,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
       expectedText: period ? fmt(idealAt(k, period, periodWeek(period, week))) : undefined,
       expectedPct: period ? expectedPct(periodWeek(period, week), period.weeks) : undefined,
       override: hist[0]?.overrideReason || null,
+      discussion: discussion("kr", k.id), canKudos: open && canKudos(s.progress),
       id: k.id, title: k.title, objective: objById.get(k.objectiveId)?.title ?? "", unitId: k.unitId, unitName: unitById.get(k.unitId)?.name ?? "",
       owner: p(k.ownerId), contributors: k.contributorIds.map(p).filter((x): x is P => !!x),
       status: s.status, tone: statusTone(s.status), valueText: valueText(k, s.value), progress: s.progress,
@@ -118,18 +126,25 @@ export async function load(ctx: Ctx, periodId?: string | null) {
       supports: sup ? { krId: sup.id, title: sup.title, unitName: unitById.get(sup.unitId)?.name ?? "" } : null,
       ownerId: o.ownerId, supportsKrId: o.supportsKrId, pillarId: o.pillarId, canEdit: open && canEditObjective(ctx.actor, o),
       carryTo: next && canCarry({ periodState: per?.state ?? "current", hasNext: true, carried: carriedTo.has(o.id), canEdit: canEditObjective(ctx.actor, o) }) ? next.label : null,
-      decision: o.decision, learning: o.learning, kind: o.kind, canGrade: canGrade(ctx.actor, o, per?.state ?? null),
+      decision: o.decision, learning: o.learning, kind: o.kind, discussion: discussion("objective", o.id), canGrade: canGrade(ctx.actor, o, per?.state ?? null),
       score: objectiveScore(krs.filter((k) => k.objectiveId === o.id).map((k) => effectiveScore({ score: krScore.get(k.id)?.score ?? null, progress: krState(k, ci, week).progress }))),
       carriedTo: carriedTo.get(o.id) ?? null, carriedFrom: o.carriedFromId ? fromPeriod.get(o.carriedFromId) ?? null : null,
     };
   };
   const under = (unitId: string) => { const ids = new Set(descendantIds(units, unitId)); return krs.filter((k) => ids.has(k.unitId)); };
+  /** This week's check-ins and kudos on these key results, newest first. */
   const feed = (ks: Kr[]): FeedRow[] => {
     const ids = new Set(ks.map((k) => k.id));
-    return ci.filter((c) => c.week === week && ids.has(c.keyResultId)).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).map((c) => {
+    const wk = (d: Date) => d.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" });
+    const checks = ci.filter((c) => c.week === week && ids.has(c.keyResultId)).map((c) => {
       const k = krById.get(c.keyResultId)!;
-      return { id: c.id, krId: k.id, krTitle: k.title, author: p(c.authorId), atLabel: c.createdAt.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" }), valueText: valueText(k, c.value), status: c.status, note: c.note };
+      return { at: c.createdAt.getTime(), row: { id: c.id, krId: k.id, krTitle: k.title, author: p(c.authorId), atLabel: wk(c.createdAt), valueText: valueText(k, c.value), status: c.status, note: c.note } satisfies FeedRow };
     });
+    const kudos = cms.filter((c) => c.kind === "kudos" && c.on === "kr" && ids.has(c.entityId) && weekOf(c.createdAt) === week).map((c) => {
+      const k = krById.get(c.entityId)!;
+      return { at: c.createdAt.getTime(), row: { id: c.id, krId: k.id, krTitle: k.title, author: p(c.authorId), atLabel: wk(c.createdAt), valueText: "", status: "on_track" as const, note: c.body, kudos: true } satisfies FeedRow };
+    });
+    return [...checks, ...kudos].sort((x, y) => y.at - x.at).map((x) => x.row);
   };
   return { krs, ci, objs, people, units, week, t, p, row, objRow, under, feed, unitById, krById, strategy: strategy ?? null, period, asksTo, followUpRows, nextLabel: next?.label ?? null,
     /** The period shown, whether it is open, and the picker's choices. */

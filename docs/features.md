@@ -182,3 +182,22 @@ Slice 21 of `docs/plan.md` (spec F12, AC9, AC18).
   - Slack / Teams;
   - mention and review notifications (they come with discussion, slice 22, and approval, slice 26);
   - grouping by object.
+
+## 22. Discussion and kudos v1 (2026-12-10)
+Slice 22 of `docs/plan.md` (spec F18; collaboration part of every feature).
+- **Discussion on objectives and key results** (in their drawers):
+  - threads with replies; Resolve / Reopen; resolved threads fold to one line;
+  - an open-thread count;
+  - anyone in the org can comment;
+  - `@Name` mentions notify the person (inbox, "Mention"), and the owner is told of new comments.
+- **Check-ins:** reactions 👍 🎉 👀 with counts (mine pressed), and a small thread per check-in ("Comment").
+- **Kudos:** "Give kudos" on a key result that reached its target. It posts to the discussion and to the team's "This week" feed, and tells the owner.
+- Every post, reply, resolve, reaction and kudos shows a toast with Undo.
+- **Data:** table `comments` (kind comment / kudos / reaction, on objective / kr / check_in, reply parent, resolved; migration `0011_comments`). The demo has a thread on Hamburg partners signed. Rules `mentions`, `threads`, `reactionCounts`, `canKudos` are unit-tested.
+- **Left out:**
+  - suggested edits (slice 31);
+  - editing or deleting a comment (Undo covers mistakes);
+  - mention autocomplete;
+  - an unanswered-questions count per team;
+  - Slack / Teams posting;
+  - live presence.

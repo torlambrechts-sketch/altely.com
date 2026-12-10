@@ -78,6 +78,13 @@
       "when": 1796913217900,
       "tag": "0010_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1796913689362,
+      "tag": "0011_comments",
+      "breakpoints": true
     }
   ]
 }
