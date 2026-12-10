@@ -110,3 +110,14 @@ export const changeRequests = sqliteTable("change_requests", {
   decidedAt: integer("decided_at", { mode: "timestamp_ms" }),
   decisionNote: text("decision_note").notNull().default(""),
 }, (t) => [index("change_requests_kr").on(t.keyResultId)]);
+
+/** Team retrospective at close (F10): three answers per unit and period. */
+export const retros = sqliteTable("retros", {
+  ...base(),
+  periodId: text("period_id").notNull().references(() => periods.id, { onDelete: "cascade" }),
+  unitId: text("unit_id").notNull().references(() => units.id, { onDelete: "cascade" }),
+  worked: text("worked").notNull().default(""),
+  notWorked: text("not_worked").notNull().default(""),
+  change: text("change").notNull().default(""),
+  authorId: text("author_id").references(() => people.id, { onDelete: "set null" }),
+}, (t) => [uniqueIndex("retros_period_unit").on(t.periodId, t.unitId)]);

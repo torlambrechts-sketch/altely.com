@@ -1,7 +1,7 @@
 // The demo seed, shared by `npm run db:seed` and the weekly re-seed job (app/api/cron/reseed-demo).
 import { eq } from "drizzle-orm";
 import { db } from "../client";
-import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods, notifications, comments, events, changeRequests } from "../schema";
+import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods, notifications, comments, events, changeRequests, retros } from "../schema";
 import { DEMO_STRATEGY, DEMO_PILLARS } from "./demo-strategy";
 import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT } from "./demo";
 import { DEMO_OKRS, DEMO_FOLLOW_UPS, DEMO_HISTORY, type DemoObjective } from "./demo-okr";
@@ -63,6 +63,9 @@ export async function seedDemo() {
   await seedDiscussion(orgId, personIds, krIds);
   await seedEvents(orgId, personIds, krIds);
   await seedPlanning(orgId, personIds, unitIds, periodIds.next, krIds);
+  // Last quarter's retrospective for Security Operations (F10).
+  await db.insert(retros).values({ orgId, periodId: periodIds.closed, unitId: unitIds["u3"]!, authorId: personIds["SO"]!,
+    worked: "Hiring from our own service desk filled the night shift in six weeks.", notWorked: "MFA for the last three legacy accounts slipped twice.", change: "Agree MFA dates with account owners in week 1." });
   console.log("demo org", DEMO_ORG.slug, orgId);
 }
 

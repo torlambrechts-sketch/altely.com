@@ -38,7 +38,7 @@ export { DetailDrawer, type DrawerContent, type DrawerField, type DrawerTab } fr
 export { Catalogue } from "./dev/Catalogue";
 export { OverviewPage } from "./templates/OverviewPage";
 // Charts and Home (OKR overview) pieces.
-export { WeekBars, HealthDonut, ConfidenceRing, TrendLine, HeatMap, type DonutSlice } from "./overview/Charts";
+export { WeekBars, HealthDonut, ConfidenceRing, TrendLine, HeatMap, AccuracyScatter, type DonutSlice } from "./overview/Charts";
 export { ReportTable, ExportButton, ReviewObjectives, AttentionList } from "./lists/Reports";
 export { AnswerTile, KrLine, KrStatus, Avatars, FeedItem, MemberRow, TeamHeader, UnitLines, KrList, KrDrawer } from "./home/Okr";
 export { TeamTree } from "./home/TeamTree";
@@ -55,3 +55,4 @@ export { CompareDates } from "./lists/Compare";
 export { InboxList, NotifySettings, type InboxRow } from "./lists/Inbox";
 export { Logo } from "./Logo";
 export { CloseList, ScoreChip } from "./strategy/Close";
+export { RetroList, AccuracyBox } from "./strategy/Retro";

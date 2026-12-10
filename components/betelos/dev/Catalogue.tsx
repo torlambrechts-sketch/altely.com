@@ -21,7 +21,7 @@ import { APP_NAME } from "@/lib/config";
 import { DetailDrawer } from "../templates/DetailDrawer";
 import { DataTable, type Column } from "../DataTable";
 import { STATUSES, UNIT_TYPES, type Status } from "@/lib/domain/enums";
-import { WeekBars, HealthDonut, ConfidenceRing, TrendLine, HeatMap } from "../overview/Charts";
+import { WeekBars, HealthDonut, ConfidenceRing, TrendLine, HeatMap, AccuracyScatter } from "../overview/Charts";
 import { PillarCard } from "../strategy/Foundation";
 import { AnswerTile, FeedItem, MemberRow } from "../home/Okr";
 import type { Tile } from "../home/types";
@@ -173,8 +173,11 @@ export function Catalogue() {
           <Row label="ConfidenceRing"><ConfidenceRing value={100} tone="on" size="sm" label={t("home.confidence")} /><ConfidenceRing value={20} tone="risk" label={t("home.confidence")} /><ConfidenceRing value={-40} tone="off" size="lg" label={t("home.confidence")} /><ConfidenceRing value={null} tone="ns" label={t("home.confidence")} /></Row>
           <HeatMap label={t("reports.discipline")} cols={["W47", "W48", "W49", "W50"]} rows={[{ id: "a", label: "Sales & Marketing", cells: [100, 75, 50, 100] }, { id: "b", label: "Finance", cells: [40, null, 100, 80] }]} />
           <div className="grid grid-cols-2 items-start gap-6">
-            <TrendLine label={t("okr.trend")} points={TREND} />
+            <TrendLine label={t("okr.trend")} points={TREND} markers={[{ n: 6, label: "Target changed from 75% to 70%" }]} />
             <PillarCard pillar={{ id: "pl", title: "Win mid-market managed services", tone: 1, owner: P1, objectives: [{ id: "o", title: "Grow in DACH", krs: [] }] }} />
+          </div>
+          <div className="grid grid-cols-2 gap-6">
+            <AccuracyScatter label={t("retro.accuracy")} points={[{ id: "a", label: "German revenue", confidence: 7, score: 0.6 }, { id: "b", label: "Median response time", confidence: 8, score: 0.9 }, { id: "c", label: "Regretted attrition", confidence: 6, score: 0.3 }]} />
           </div>
           <div className="grid grid-cols-2 gap-6">
             <MemberRow m={{ person: P1, title: "Sales lead", owns: 2, contributes: 1, due: 1, lead: true }} />
