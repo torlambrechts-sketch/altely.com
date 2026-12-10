@@ -49,3 +49,4 @@ export { PeriodPicker, ClosedNote, PeriodHistory, PeriodsList, StartNextPeriodBu
 export { KrKanban } from "./strategy/Kanban";
 export { FollowUpList } from "./lists/FollowUpList";
 export { Logo } from "./Logo";
+export { CloseList, ScoreChip } from "./strategy/Close";

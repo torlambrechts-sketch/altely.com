@@ -36,12 +36,12 @@ const endOf = (p: { startOn: string; weeks: number }) => new Date(Date.parse(`${
 
 /** Settings › Periods: every period, newest first, and what "Start next period" would do (labels for the confirm). */
 export async function periodList(ctx: Ctx) {
-  const [ps, objs] = await Promise.all([getPeriods(ctx.org.id), db.select({ periodId: objectives.periodId }).from(objectives).where(eq(objectives.orgId, ctx.org.id))]);
+  const [ps, objs] = await Promise.all([getPeriods(ctx.org.id), db.select({ periodId: objectives.periodId, decision: objectives.decision }).from(objectives).where(eq(objectives.orgId, ctx.org.id))]);
   const plan = startNext(ps);
   const cur = ps.find((p) => p.id === plan.close);
   const becomes = plan.promote ? ps.find((p) => p.id === plan.promote)?.label : plan.create.find((c) => c.state === "current")?.label;
   return {
     rows: [...ps].reverse().map((p) => ({ id: p.id, label: p.label, state: p.state, dates: `${fmt(p.startOn)} – ${fmt(endOf(p), true)}`, objectives: objs.filter((o) => o.periodId === p.id).length })),
-    start: cur && becomes ? { current: cur.label, next: becomes } : null,
+    start: cur && becomes ? { current: cur.label, next: becomes, ungraded: objs.filter((o) => o.periodId === cur.id && !o.decision).length } : null,
   };
 }
