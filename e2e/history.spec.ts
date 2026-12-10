@@ -42,7 +42,7 @@ test("History tab: changes, check-ins and comments, a type filter, and a new com
 });
 
 test("Reports › Compare two dates: values, statuses, changes, and the dates in the link", async ({ page }) => {
-  await page.goto("/northwind/reports");
+  await page.goto("/northwind/reports?tab=compare");
   await be(page, /Tor L\./);
   const krs = page.locator("[data-box='reports.compare.krs']");
   await expect(krs.getByRole("row", { name: /Hamburg partners signed/ })).toBeVisible();

@@ -5,14 +5,15 @@ import { href } from "../nav";
 import type { Tone } from "@/lib/domain/okr";
 
 const dot = (tone: Tone) => `var(--st-${tone}-dot)`;
-const signed = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v)}`;
+const signedNum = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v)}`;
 
 /**
  * Weekly bars around a zero line (e.g. net confidence, −100 to 100). The last bar is the current week, highlighted and labelled.
  * Each bar shows its value on hover; a hidden table carries the same numbers for screen readers.
  */
-export function WeekBars({ label, points, height = 160 }: { label: string; points: { label: string; value: number | null }[]; height?: number }) {
+export function WeekBars({ label, points, height = 160, percent = false }: { label: string; points: { label: string; value: number | null }[]; height?: number; /** Values are 0–100 %, shown as "56%". */ percent?: boolean }) {
   const t = useT();
+  const signed = (v: number) => (percent ? `${v}%` : signedNum(v));
   const vals = points.map((p) => p.value ?? 0);
   const top = Math.max(50, Math.ceil(Math.max(...vals, 0) / 25) * 25);
   const bottom = Math.min(0, Math.floor(Math.min(...vals, 0) / 25) * 25);
@@ -93,12 +94,12 @@ export function ConfidenceRing({ value, tone, size = "md", label }: { value: num
   const px = { sm: 44, md: 56, lg: 80 }[size];
   const r = 15.9155, len = value === null ? 0 : Math.max(Math.abs(value), 2);
   return (
-    <span role="img" aria-label={`${label}: ${value === null ? "—" : signed(value)}`} className="relative inline-grid shrink-0 place-items-center" style={{ width: px, height: px }} data-chart="confidence-ring">
+    <span role="img" aria-label={`${label}: ${value === null ? "—" : signedNum(value)}`} className="relative inline-grid shrink-0 place-items-center" style={{ width: px, height: px }} data-chart="confidence-ring">
       <svg viewBox="0 0 42 42" width={px} height={px} aria-hidden className="absolute inset-0">
         <circle cx={21} cy={21} r={r} fill="none" stroke="var(--track)" strokeWidth={4} />
         {len > 0 && <circle cx={21} cy={21} r={r} fill="none" stroke={dot(tone)} strokeWidth={4} strokeLinecap="round" strokeDasharray={`${len} ${100 - len}`} strokeDashoffset={25} />}
       </svg>
-      <span aria-hidden className={size === "sm" ? "text-xs font-bold text-fg" : size === "md" ? "text-sm font-bold text-fg" : "text-lg font-bold text-fg"}>{value === null ? "—" : signed(value)}</span>
+      <span aria-hidden className={size === "sm" ? "text-xs font-bold text-fg" : size === "md" ? "text-sm font-bold text-fg" : "text-lg font-bold text-fg"}>{value === null ? "—" : signedNum(value)}</span>
     </span>
   );
 }
@@ -147,5 +148,22 @@ export function TrendLine({ label, points, height = 160 }: { label: string; poin
         <tbody>{points.map((p) => <tr key={p.n}><td>{p.label}</td><td>{p.actualText ?? "—"}</td><td>{p.idealText}</td></tr>)}</tbody>
       </table>
     </figure>
+  );
+}
+
+/** Teams by week, each cell a share (0–100) coloured good / watch / poor (80+, 50+, below); a real table, so screen readers read it as one. */
+export function HeatMap({ label, cols, rows }: { label: string; cols: string[]; rows: { id: string; label: string; cells: (number | null)[] }[] }) {
+  const tone = (v: number | null) => (v === null ? "ns" : v >= 80 ? "on" : v >= 50 ? "risk" : "off");
+  return (
+    <table className="w-full border-separate border-spacing-1 text-xs" data-chart="heat-map">
+      <caption className="sr-only">{label}</caption>
+      <thead><tr><th scope="col" className="sr-only">{label}</th>{cols.map((c) => <th key={c} scope="col" className="px-1 py-1 text-center font-semibold text-fg-muted">{c}</th>)}</tr></thead>
+      <tbody>{rows.map((r) => (
+        <tr key={r.id}>
+          <th scope="row" className="whitespace-nowrap pr-3 text-left text-sm font-normal text-fg">{r.label}</th>
+          {r.cells.map((v, i) => <td key={i} data-heat={tone(v)} className="h-8 min-w-12 rounded-control text-center font-semibold" style={{ background: `var(--st-${tone(v)}-bg)`, color: `var(--st-${tone(v)}-tx)` }}>{v === null ? "—" : `${v}%`}</td>)}
+        </tr>
+      ))}</tbody>
+    </table>
   );
 }

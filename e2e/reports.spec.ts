@@ -1,0 +1,32 @@
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+async function noSeriousA11y(page: Page) {
+  const r = await new AxeBuilder({ page: page as never }).analyze();
+  expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
+}
+
+test("Reports: overview by week and pillar, teams with the heat map, cycles, and CSV export", async ({ page }) => {
+  await page.goto("/northwind/reports");
+  await expect(page.getByRole("heading", { name: "Overview", level: 1 })).toBeVisible();
+  await expect(page.locator("[data-box='reports.progress'] [data-chart='week-bars']")).toBeVisible();
+  const pillars = page.locator("[data-box='reports.pillars']");
+  await expect(pillars.getByRole("row")).not.toHaveCount(1);
+  await noSeriousA11y(page);
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Key results (CSV)" }).click();
+  const file = await download;
+  const csv = await (await file.createReadStream()).toArray().then((b) => Buffer.concat(b).toString("utf8"));
+  expect(csv).toContain("Team,Objective,Key result,Owner");
+  expect(csv).toContain("Hamburg partners signed");
+
+  await page.getByRole("link", { name: "Teams" }).click();
+  await expect(page.locator("[data-box='reports.teams']").getByRole("row", { name: /Sales & Marketing/ })).toBeVisible();
+  await expect(page.locator("[data-chart='heat-map'] [data-heat]").first()).toBeVisible();
+  await noSeriousA11y(page);
+
+  await page.getByRole("link", { name: "Cycles" }).click();
+  const cycles = page.locator("[data-box='reports.cycles']");
+  await expect(cycles.getByRole("row", { name: /current/ })).toBeVisible();
+  await expect(cycles.getByRole("row", { name: /closed/ }).locator("[data-report-score]")).not.toHaveText("—");
+});

@@ -38,7 +38,10 @@ const NAV_SEED: NavSeed[] = [
     ] },
   ] },
   { key: "reports", kind: "module", label: "Reports", icon: "chart-line", route: "reports", children: [
-    { key: "reports.main", kind: "page", label: "Reports", route: "reports", help: "How the period is going, in numbers. Compare shows every key result on two dates (value, status and the change) and the edits made in between; the dates are in the link, so you can share a comparison.", children: [
+    { key: "reports.main", kind: "page", label: "Reports", route: "reports", help: "How the period is going, in numbers. Overview: progress, health and check-in rate by week, and the period by strategic pillar, with CSV export. Teams: each team's key results and a heat map of check-ins by week. Cycles: periods side by side. Compare: every key result on two dates and the edits in between; the dates are in the link, so you can share a comparison.", children: [
+      { key: "reports.overview", kind: "tab", label: "Overview", route: "reports?tab=overview" },
+      { key: "reports.teams", kind: "tab", label: "Teams", route: "reports?tab=teams" },
+      { key: "reports.cycles", kind: "tab", label: "Cycles", route: "reports?tab=cycles" },
       { key: "reports.compare", kind: "tab", label: "Compare", route: "reports?tab=compare" },
     ] },
   ] },

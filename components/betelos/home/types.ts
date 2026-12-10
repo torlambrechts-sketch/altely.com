@@ -64,3 +64,7 @@ export type FollowUpRow = {
 export type TimelineRow = { id: string; type: "checkin" | "change" | "comment"; at: number; atLabel: string; actor: P | null; title: string; detail: string; subject: string | null; note?: string; status?: CheckinStatus | null };
 /** A key result on two dates (Reports › Compare). */
 export type CompareRow = { id: string; title: string; unitName: string; objective: string; fromText: string; toText: string; fromStatus: CheckinStatus | null; toStatus: CheckinStatus | null; delta: number; checkIns: number };
+/** One line of a report table: a pillar, a team or a period, with progress, health and check-in discipline (F11). */
+export type ReportGroup = { id: string; name: string; sub: string; krs: number; progress: number; on: number; risk: number; off: number; none: number; onShare: number | null; rate: number | null; avgRate: number | null; score?: number | null };
+/** The check-in heat map: teams by week, each cell the share of key results checked in. */
+export type HeatRow = { id: string; label: string; cells: (number | null)[] };
