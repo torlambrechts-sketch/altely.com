@@ -85,7 +85,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <article class="doc">
 <h1>Altely OKR feature specification</h1>
 
-<p class="byline">Version 10 · 10 December 2026 · Tor</p>
+<p class="byline">Version 11 · 10 December 2026 · Tor</p>
 <p>Web version: <a href="https://altely.com/specs/okr-feature-spec.html">altely.com/specs/okr-feature-spec.html</a></p>
 <section class="part" id="sec-changelog"><h2 id="changelog">Changelog</h2>
 <p>Newest first. Each change to this document gets a line here; references point to the section changed and the commit of the web version.</p>
@@ -100,10 +100,16 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </thead>
 <tbody>
 <tr>
+<td>11</td>
+<td>10 Dec 2026</td>
+<td>Content scales to the full window width with room on the sides (no 1200 px cap); icon rail text updated to the peak mark</td>
+<td>Visual style › Layout (Content, Icon rail)</td>
+</tr>
+<tr>
 <td>10</td>
 <td>10 Dec 2026</td>
 <td>Changelog added at the top of the document</td>
-<td>Changelog</td>
+<td>Changelog; <a href="https://github.com/torlambrechts-sketch/betelos/commit/237ea85">237ea85</a></td>
 </tr>
 <tr>
 <td>9</td>
@@ -1176,7 +1182,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <tr>
 <td>Icon rail</td>
 <td>72 px</td>
-<td>Navy; white “B” tile; 44 px icon buttons; active module = white tile with navy icon; Settings at the bottom; red alert badges</td>
+<td>Navy; white tile with the peak mark; 44 px icon buttons; active module = white tile with navy icon; Settings at the bottom; red alert badges</td>
 </tr>
 <tr>
 <td>Section sidebar</td>
@@ -1195,8 +1201,8 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </tr>
 <tr>
 <td>Content</td>
-<td>max 1200 px</td>
-<td>32 px side padding; PageHeader (kicker, title, help, actions) then ListBox</td>
+<td>Full width, with side room</td>
+<td>Scales to fill the window right of the sidebar at every screen size, with room kept on both sides: 48 px side padding from 1440 px wide, 32 px from 1024 px, 16 px below. No fixed maximum width: tables, boards and timelines stretch with the window; running text (descriptions, comments) keeps a readable line of about 80 characters. PageHeader (kicker, title, help, actions) then ListBox.</td>
 </tr>
 <tr>
 <td>Drawer</td>
