@@ -2,10 +2,12 @@
 // metrics (start at 0: the team sets its own baseline) and suggested initiatives. Product data; no editing in the MVP.
 import type { KrFormat, KrDirection } from "./enums";
 
-export const TEMPLATE_FUNCTIONS = ["sales", "product", "engineering", "success", "people", "finance", "operations"] as const;
+/** "ours" = templates the organisation saved from its own objectives (F17). */
+export const TEMPLATE_FUNCTIONS = ["sales", "product", "engineering", "success", "people", "finance", "operations", "ours"] as const;
 export const TEMPLATE_PRIORITIES = ["revenue", "market", "retention", "certification"] as const;
 export type TemplateKr = { title: string; format: KrFormat; target: number; start?: number; direction?: KrDirection };
-export type OkrTemplate = { id: string; title: string; fn: (typeof TEMPLATE_FUNCTIONS)[number]; priority: (typeof TEMPLATE_PRIORITIES)[number] | null; krs: TemplateKr[]; initiatives: string[] };
+export type OkrTemplate = { id: string; title: string; fn: (typeof TEMPLATE_FUNCTIONS)[number]; priority: (typeof TEMPLATE_PRIORITIES)[number] | null; krs: TemplateKr[]; initiatives: string[];
+  /** Org templates: published to everyone, or a draft only its owner and admins see. */ published?: boolean; canPublish?: boolean };
 
 export const TEMPLATES: OkrTemplate[] = [
   { id: "sales-pipeline", title: "Build a predictable sales pipeline", fn: "sales", priority: "revenue", krs: [

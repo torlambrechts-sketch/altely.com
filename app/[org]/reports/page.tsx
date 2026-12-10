@@ -1,17 +1,17 @@
-import { ListPage, OverviewPage, ContentBox, AnswerTile, WeekBars, HealthDonut, HeatMap, ReportTable, ExportButton, KrDrawer, CompareDates, PeriodPicker, ReviewObjectives, ReviewDraftBox, AttentionList, EmptyState, PrintButton } from "@/components/betelos";
+import { ListPage, OverviewPage, ContentBox, AnswerTile, WeekBars, HealthDonut, HeatMap, ReportTable, ExportButton, KrDrawer, CompareDates, PeriodPicker, ReviewObjectives, ReviewDraftBox, AttentionList, EmptyState, PrintButton, UnitPicker, SaveReportButton, SavedReports } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { compare } from "@/lib/db/history";
-import { reportOverview, reportTeams, reportCycles, reportReview } from "@/lib/db/reports";
+import { reportOverview, reportTeams, reportCycles, reportReview, savedReportsOf } from "@/lib/db/reports";
 import { fill } from "@/lib/domain/format";
 
-type SP = { tab?: string; from?: string; to?: string; period?: string };
+type SP = { tab?: string; from?: string; to?: string; period?: string; unit?: string };
 
 /** Reports (F11, F14): Overview, Teams (with the check-in heat map), Cycles, and Compare two dates. */
 export default async function Reports({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<SP> }) {
   const { org } = await params;
   const sp = await searchParams;
-  const tab = ["teams", "cycles", "compare", "review", "board"].includes(sp.tab ?? "") ? sp.tab! : "overview";
+  const tab = ["teams", "cycles", "compare", "review", "board", "saved"].includes(sp.tab ?? "") ? sp.tab! : "overview";
   const ctx = await getCtx(org);
   const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
   const info = await pageInfo(ctx, "reports", { tab });
@@ -19,11 +19,14 @@ export default async function Reports({ params, searchParams }: { params: Promis
   const head = { title: info.item?.label ?? info.page?.label ?? "", help: info.page?.help, helpLabel: t("app.help"), tabs, activeTab: info.item?.id ?? null };
   const picker = (p: { id: string; label: string; open: boolean; options: { value: string; label: string }[] } | null) => (p ? <PeriodPicker period={{ value: p.id, options: p.options, open: p.open, label: p.label }} /> : undefined);
 
+  const unitPick = (u: { value: string; options: { value: string; label: string }[] }) => <UnitPicker label={t("reports.unit")} options={u.options} value={u.value} />;
+  const save = <SaveReportButton />;
+  if (tab === "saved") return <ListPage kicker={ctx.org.name} {...head}><SavedReports rows={await savedReportsOf(ctx)} /></ListPage>;
   if (tab === "overview") {
-    const d = await reportOverview(ctx, sp.period);
+    const d = await reportOverview(ctx, sp.period, sp.unit);
     const slice = (key: string, value: number, tone: "on" | "risk" | "off" | "ns") => ({ key, value, tone, label: t(`okr.status.${key}`) });
     return (
-      <OverviewPage kicker={d.period?.label ?? ""} {...head} actions={picker(d.period)}
+      <OverviewPage kicker={d.period?.label ?? ""} {...head} actions={<>{unitPick(d.unit)}{picker(d.period)}{save}</>}
         tiles={d.tiles.map((x) => <AnswerTile key={x.id} tile={x} />)}
         main={<>
           <ContentBox boxKey="reports.progress" title={t("reports.progressByWeek")} sub={t("reports.progressSub")}><WeekBars percent label={t("reports.progressByWeek")} points={d.progress} /></ContentBox>
@@ -43,9 +46,9 @@ export default async function Reports({ params, searchParams }: { params: Promis
     );
   }
   if (tab === "teams") {
-    const d = await reportTeams(ctx, sp.period);
+    const d = await reportTeams(ctx, sp.period, sp.unit);
     return (
-      <ListPage kicker={d.period?.label ?? ""} {...head} actions={picker(d.period)}>
+      <ListPage kicker={d.period?.label ?? ""} {...head} actions={<>{unitPick(d.unit)}{picker(d.period)}{save}</>}>
         <ReportTable boxKey="reports.teams" title={t("reports.byTeam")} sub={t("reports.byTeamSub")} first={t("reports.col.team")} rows={d.rows} action={<ExportButton what="teams" period={d.period?.id} label={t("reports.exportCsv")} />} />
         <ContentBox boxKey="reports.heat" title={t("reports.discipline")} sub={t("reports.disciplineSub")}>
           <div className="overflow-x-auto p-6"><HeatMap label={t("reports.discipline")} cols={d.weeks} rows={d.heat} /></div>
@@ -68,7 +71,7 @@ export default async function Reports({ params, searchParams }: { params: Promis
     const lastConf = d.confidence[d.confidence.length - 1]?.value ?? null;
     return (
       <OverviewPage kicker={board ? t("board.kicker", { org: ctx.org.name, period: d.period?.label ?? "", date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) }) : d.period?.label ?? ""} {...head}
-        actions={board ? <>{picker(d.period)}<PrintButton label={t("board.print")} /></> : picker(d.period)}
+        actions={board ? <>{picker(d.period)}<PrintButton label={t("board.print")} />{save}</> : <>{picker(d.period)}{save}</>}
         tiles={d.weeks ? [
           <AnswerTile key="week" tile={{ id: "week", question: t("review.q.where"), answer: t("review.week", { week: d.week, weeks: d.weeks }), tone: "ns", detail: t("review.a.left", { n: d.weeks - d.week }) }} />,
           <AnswerTile key="expected" tile={{ id: "expected", question: t("review.expected"), answer: `${d.expected}%`, tone: "ns", detail: t("review.expectedHelp") }} />,

@@ -1,11 +1,12 @@
 // OKR rules: progress, confidence, health, rollups and what is due. Pure functions over plain rows.
-import type { CheckinStatus, KrFormat, KrDirection } from "./enums";
+import type { CheckinStatus, KrFormat, KrDirection, Cadence } from "./enums";
 
 export type Kr = {
   id: string; objectiveId: string; unitId: string; title: string; ownerId: string | null; contributorIds: string[];
   format: KrFormat; startValue: number; target: number;
   /** Default: increase (or decrease when the target is below the start). */ direction?: KrDirection;
   /** 1–3, default 1. */ weight?: number;
+  /** Check-in rhythm; default weekly. Due date: null = the period end. */ cadence?: Cadence; dueOn?: string | null;
 };
 export type CheckIn = { id: string; keyResultId: string; authorId: string | null; week: string; value: number; status: CheckinStatus; note: string; createdAt: Date; confidence?: number | null; skipped?: boolean };
 export type Health = { on: number; risk: number; off: number; none: number; total: number };
@@ -34,6 +35,8 @@ export function progress(kr: Pick<Kr, "startValue" | "target" | "direction">, va
   // Stay above / below a threshold: 100 while on the right side, else 0.
   if (kr.direction === "above") return value >= kr.target ? 100 : 0;
   if (kr.direction === "below") return value <= kr.target ? 100 : 0;
+  // A range: 100 inside the band from the start value (low) to the target (high), else 0.
+  if (kr.direction === "between") return value >= kr.startValue && value <= kr.target ? 100 : 0;
   if (kr.target === kr.startValue) return value === kr.target ? 100 : 0;
   return Math.round(clamp(((value - kr.startValue) / (kr.target - kr.startValue)) * 100));
 }
@@ -79,7 +82,14 @@ export const confidenceSeries = (krs: Kr[], checkIns: CheckIn[], weeks: string[]
 
 /** Key results a person owns that have no check-in yet this week. */
 export const dueFor = (personId: string, krs: Kr[], checkIns: CheckIn[], week: string) =>
-  krs.filter((k) => k.ownerId === personId && !checkIns.some((c) => c.keyResultId === k.id && c.week === week));
+  krs.filter((k) => k.ownerId === personId && cadenceDue(k.cadence, checkIns.filter((c) => c.keyResultId === k.id && c.week <= week).map((c) => c.week).sort().pop() ?? null, week));
+
+const CADENCE_WEEKS = { weekly: 1, biweekly: 2, monthly: 4 } as const;
+/** Is a check-in due this week? Weekly: none yet this week. Every two weeks / monthly: none in the last 2 / 4 weeks. */
+export function cadenceDue(cadence: Cadence | undefined, lastWeek: string | null, week: string): boolean {
+  if (!lastWeek) return true;
+  return lastWeek <= addWeeks(week, -CADENCE_WEEKS[cadence ?? "weekly"]);
+}
 
 /** The key result whose progress moved most this week (compared with its previous check-in). */
 export function biggestMove(krs: Kr[], checkIns: CheckIn[], week: string): { kr: Kr; delta: number } | null {
@@ -107,6 +117,7 @@ export function formatValue(n: number, format: KrFormat): string {
   if (format === "currency") return Math.abs(n) >= 1_000_000 ? `€${r(n / 1_000_000)}m` : Math.abs(n) >= 1000 ? `€${r(n / 1000)}k` : `€${r(n)}`;
   if (format === "percent") return `${r(n)}%`;
   if (format === "minutes") return `${r(n)} min`;
+  if (format === "milestone") return n >= 1 ? "Done" : "Not done";
   return r(n);
 }
 
@@ -146,10 +157,10 @@ export const expectedPct = (n: number, weeks: number) => Math.round(Math.max(0, 
  * Calculated status (F7): gap = progress − expected. On track when gap ≥ −10, at risk when −25 ≤ gap < −10 or confidence ≤ 4, off track below −25.
  * A met target is on track.
  */
-export function calcStatus(o: { progress: number; expected: number; confidence?: number | null }): CheckinStatus {
+export function calcStatus(o: { progress: number; expected: number; confidence?: number | null }, th: { risk?: number; off?: number } = {}): CheckinStatus {
   if (o.progress >= 100) return "on_track";
   const gap = o.progress - o.expected;
-  if (gap < -25) return "off_track";
-  if (gap < -10 || (o.confidence != null && o.confidence <= 4)) return "at_risk";
+  if (gap < -(th.off ?? 25)) return "off_track";
+  if (gap < -(th.risk ?? 10) || (o.confidence != null && o.confidence <= 4)) return "at_risk";
   return "on_track";
 }

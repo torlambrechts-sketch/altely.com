@@ -17,7 +17,7 @@ const plusDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOStrin
 function StatusChip({ f }: { f: FollowUpRow }) {
   const t = useT();
   const tone = f.status === "done" ? "on" : f.status === "declined" || f.overdue ? "off" : f.status === "accepted" ? "done" : "ns";
-  return <span className="shrink-0 rounded-full px-2 text-xs font-bold" style={{ background: `var(--st-${tone}-bg)`, color: `var(--st-${tone}-tx)` }}>{f.overdue && f.status !== "done" && f.status !== "declined" ? t("follow.overdue") : t(`follow.status.${f.status}`)}</span>;
+  return <span className="shrink-0 rounded-full px-2 text-xs font-bold" style={{ background: `var(--st-${tone}-bg)`, color: `var(--st-${tone}-tx)` }}>{f.overdue && f.status !== "done" && f.status !== "declined" ? t("follow.overdue") : t(`follow.status.${f.kind === "ask" && f.status === "done" ? "delivered" : f.status}`)}</span>;
 }
 
 /** Decline an ask with a reason (AC10): the asking key result gets a risk flag. */
@@ -65,7 +65,7 @@ export function FollowUpItem({ f, showKr = false }: { f: FollowUpRow; showKr?: b
         {f.kind === "ask" && <StatusChip f={f} />}
         {f.kind === "action" && f.overdue && <StatusChip f={f} />}
         {f.canAccept && <Button size="sm" variant="outline" onClick={() => set("accepted")}>{t("follow.accept")}</Button>}
-        {f.kind === "ask" && f.canFinish && f.status === "accepted" && <Button size="sm" variant="outline" onClick={() => set("done")}>{t("follow.done")}</Button>}
+        {f.kind === "ask" && f.canFinish && f.status === "accepted" && <Button size="sm" variant="outline" onClick={() => set("done")}>{t("follow.deliver")}</Button>}
         <DeclineButton f={f} />
       </span>
     </li>

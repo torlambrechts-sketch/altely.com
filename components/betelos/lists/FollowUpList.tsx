@@ -16,7 +16,7 @@ function Status({ f }: { f: FollowUpRow }) {
   const t = useT();
   const late = f.overdue && f.status !== "done";
   const tone = f.status === "done" ? "on" : f.status === "declined" || late ? "off" : f.status === "accepted" ? "done" : "ns";
-  return <span className="whitespace-nowrap rounded-full px-2 text-xs font-bold" style={{ background: `var(--st-${tone}-bg)`, color: `var(--st-${tone}-tx)` }}>{late ? t("follow.status.overdue") : t(`follow.status.${f.status}`)}</span>;
+  return <span className="whitespace-nowrap rounded-full px-2 text-xs font-bold" style={{ background: `var(--st-${tone}-bg)`, color: `var(--st-${tone}-tx)` }}>{late ? t("follow.status.overdue") : t(`follow.status.${f.kind === "ask" && f.status === "done" ? "delivered" : f.status}`)}</span>;
 }
 
 function Actions({ f }: { f: FollowUpRow }) {
@@ -28,7 +28,7 @@ function Actions({ f }: { f: FollowUpRow }) {
     <span className="flex justify-end gap-2">
       {f.canAccept && <Button size="sm" variant="outline" onClick={() => set("accepted")} aria-label={`${t("follow.accept")}: ${f.text}`}>{t("follow.accept")}</Button>}
       <DeclineButton f={f} />
-      {f.canFinish && (f.kind === "action" || f.status === "accepted") && <Button size="sm" variant="outline" onClick={() => set("done")} aria-label={`${t("follow.done")}: ${f.text}`}>{t("follow.done")}</Button>}
+      {f.canFinish && (f.kind === "action" || f.status === "accepted") && <Button size="sm" variant="outline" onClick={() => set("done")} aria-label={`${t(f.kind === "ask" ? "follow.deliver" : "follow.done")}: ${f.text}`}>{t(f.kind === "ask" ? "follow.deliver" : "follow.done")}</Button>}
     </span>
   );
 }

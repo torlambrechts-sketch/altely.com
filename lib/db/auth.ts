@@ -36,3 +36,9 @@ export const currentUser = cache(async () => {
 export async function userOrgs(userId: string) {
   return db.select({ slug: orgs.slug, name: orgs.name }).from(people).innerJoin(orgs, eq(orgs.id, people.orgId)).where(eq(people.userId, userId)).orderBy(asc(people.createdAt));
 }
+
+/** The user with this email, for single sign-on (only existing logins get in). */
+export async function userIdByEmail(email: string) {
+  const [u] = await db.select({ id: users.id }).from(users).where(eq(users.email, email.toLowerCase()));
+  return u?.id ?? null;
+}

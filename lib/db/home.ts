@@ -66,7 +66,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
   const periodLabel = new Map(ps.map((x) => [x.id, x.label]));
   const carriedTo = new Map(allObjs.filter((o) => o.carriedFromId).map((o) => [o.carriedFromId!, periodLabel.get(o.periodId ?? "") ?? ""]));
   const fromPeriod = new Map(allObjs.map((o) => [o.id, periodLabel.get(o.periodId ?? "") ?? ""]));
-  const krs: Kr[] = krRows.filter((k) => objIds.has(k.objectiveId)).map((k) => ({ id: k.id, objectiveId: k.objectiveId, unitId: k.unitId, title: k.title, ownerId: k.ownerId, contributorIds: contribs.filter((c) => c.keyResultId === k.id).map((c) => c.personId), format: k.format, startValue: k.startValue, target: k.target, direction: k.direction, weight: k.weight }));
+  const krs: Kr[] = krRows.filter((k) => objIds.has(k.objectiveId)).map((k) => ({ id: k.id, objectiveId: k.objectiveId, unitId: k.unitId, title: k.title, ownerId: k.ownerId, contributorIds: contribs.filter((c) => c.keyResultId === k.id).map((c) => c.personId), format: k.format, startValue: k.startValue, target: k.target, direction: k.direction, weight: k.weight, cadence: k.cadence, dueOn: k.dueOn }));
   const ci: CheckIn[] = cis.map((c) => ({ id: c.id, keyResultId: c.keyResultId, authorId: c.authorId, week: c.week, value: c.value, status: c.status, note: c.note, createdAt: c.createdAt, confidence: c.confidence, skipped: c.skipped }));
   const person = new Map(people.map((p) => [p.id, { id: p.id, name: p.name, initials: p.initials, color: p.color } satisfies P]));
   const p = (id: string | null) => (id ? person.get(id) ?? null : null);
@@ -137,7 +137,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
       canEdit: open && objById.has(k.objectiveId) && canEditObjective(ctx.actor, objById.get(k.objectiveId)!),
       suggestions: suggestionsOf(k.id, objById.has(k.objectiveId) && canEditObjective(ctx.actor, objById.get(k.objectiveId)!)),
       canSuggest: open && objById.has(k.objectiveId) && canSuggest(ctx.actor, canEditObjective(ctx.actor, objById.get(k.objectiveId)!)),
-      edit: { objectiveId: k.objectiveId, ownerId: k.ownerId, contributorIds: k.contributorIds, format: k.format, startValue: k.startValue, target: k.target, direction: k.direction ?? "increase", weight: k.weight ?? 1, baselineLockedOn: hist.length ? hist[hist.length - 1]!.atLabel : null },
+      edit: { objectiveId: k.objectiveId, ownerId: k.ownerId, contributorIds: k.contributorIds, format: k.format, startValue: k.startValue, target: k.target, direction: k.direction ?? "increase", weight: k.weight ?? 1, dueOn: k.dueOn ?? null, cadence: k.cadence ?? "weekly", baselineLockedOn: hist.length ? hist[hist.length - 1]!.atLabel : null },
     };
   };
   /** An objective row with what the edit forms need. */
@@ -151,7 +151,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
     const top = !unitById.get(o.unitId)?.parentId;
     return {
       visibility: o.visibility, privateReason: o.privateReason, addedLate: addedLate(o.createdAt, ps.find((x) => x.id === o.periodId)), version: o.updatedAt.getTime(),
-      approval: o.approval, reviewNote: o.reviewNote, blockers: sendBlockers({ top, supportsKrId: o.supportsKrId, pillarId: o.pillarId, krs: own.map((k) => ({ ...k, linked: linkedKrs.has(k.id) })) }),
+      approval: o.approval, reviewNote: o.reviewNote, peerFeedback: o.peerFeedback, coOwnerIds: o.coOwnerIds, tags: o.tags, level: unitById.get(o.unitId)?.type, blockers: sendBlockers({ top, supportsKrId: o.supportsKrId, pillarId: o.pillarId, krs: own.map((k) => ({ ...k, linked: linkedKrs.has(k.id) })) }),
       canSubmit: open && o.approval === "draft" && canEditObjective(ctx.actor, o), canReview: open && o.approval === "in_review" && canReview(ctx.actor, o, units),
       quality: { grade: grade(hints.length), hints },
       ...(() => { const op = ps.find((x) => x.id === o.periodId) ?? per; if (!op) return {}; const end = periodEnd(op.startOn, op.weeks); return { startOn: op.startOn, endOn: end, dueOn: o.dueOn ?? end }; })(),

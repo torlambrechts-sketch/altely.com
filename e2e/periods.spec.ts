@@ -49,3 +49,20 @@ test("Settings › Periods: start the next period, then Undo", async ({ page }) 
   await expect(table.getByRole("row", { name: /Q2 FY27.*current/ })).toBeVisible();
   await expect(table.getByRole("row", { name: /Q4 FY27/ })).toHaveCount(0);
 });
+
+test("Settings › Periods: start closing (check-ins lock, grading stays) and add an annual cycle, each with Undo (F1)", async ({ page }) => {
+  await page.goto("/northwind/settings/organization?tab=periods");
+  const table = page.locator("[data-box='org-periods']");
+  await page.getByRole("button", { name: "Start closing Q2 FY27" }).click();
+  await expect(page.getByText("Q2 FY27 is closing: grading is open, check-ins are locked")).toBeVisible();
+  await expect(table.getByRole("row", { name: /Q2 FY27.*Closing/ })).toBeVisible();
+  await axe(page);
+  await page.locator("[data-toasts] > *", { hasText: "is closing" }).getByRole("button", { name: "Undo" }).click();
+  await expect(table.getByRole("row", { name: /Q2 FY27.*current/ })).toBeVisible();
+
+  await page.getByRole("button", { name: "Add annual cycle FY27" }).click();
+  await expect(page.getByText("Annual cycle FY27 added")).toBeVisible();
+  await expect(table.getByRole("row", { name: /FY27 \(annual\)/ })).toBeVisible();
+  await page.locator("[data-toasts] > *", { hasText: "Annual cycle" }).getByRole("button", { name: "Undo" }).click();
+  await expect(table.getByRole("row", { name: /FY27 \(annual\)/ })).toHaveCount(0);
+});

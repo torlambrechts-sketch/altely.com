@@ -21,9 +21,14 @@ const NAV_SEED: NavSeed[] = [
     ] },
   ] },
   { key: "execution", kind: "module", label: "Execution", icon: "align-left", route: "execution", children: [
-    { key: "execution.main", kind: "page", label: "Execution", route: "execution", help: "Every objective and key result, in several views. Outline is the tree: objectives with their key results, progress, people and the latest check-in. Kanban shows the key results by status. Planning is the next period's board: drafts are sent to review, approved or sent back with a note, and admins publish what is approved. Session is a team's planning session: look back, add ideas, dot-vote (3 votes each), turn the top ideas into draft objectives and run a confidence poll on each target. Close is where each objective gets its final scores, a decision (Done, Carry over, Drop) and what we learned. Pick a period to see past quarters (read-only) or plan the next one. Library has OKR templates by function and priority type; use one to start an objective with its key results. Trash keeps deleted objectives for 30 days; restore them from there.", children: [
+    { key: "execution.main", kind: "page", label: "Execution", route: "execution", help: "Every objective and key result, in several views. Outline is the tree: objectives with their key results, progress, people, the latest check-in and open follow-up; switch it to Timeline or Columns, or group it by team. Strategy groups the same objectives under the strategic pillar they serve. Kanban shows the key results by status. Heat map shows each team against each pillar: the share of key results on track. Map is the company map: company objectives with the team objectives that support them. Pick a period to see past quarters (read-only).", children: [
       { key: "execution.outline", kind: "tab", label: "Outline", route: "execution?tab=outline" },
+      { key: "execution.strategy", kind: "tab", label: "Strategy", route: "execution?tab=strategy" },
       { key: "execution.kanban", kind: "tab", label: "Kanban", route: "execution?tab=kanban" },
+      { key: "execution.heatmap", kind: "tab", label: "Heat map", route: "execution?tab=heatmap" },
+      { key: "execution.map", kind: "tab", label: "Map", route: "execution?tab=map" },
+    ] },
+    { key: "execution.cycle", kind: "page", label: "Cycle", route: "execution?tab=planning", help: "Running the OKR cycle. Planning is the next period's board: drafts are sent to review, approved or sent back with a note, and admins publish what is approved. Session is a team's planning session: look back, add ideas, dot-vote (3 votes each), turn the top ideas into draft objectives and run a confidence poll on each target. Close is where each objective gets its final scores, a decision (Done, Carry over, Drop) and what we learned. Library has OKR templates by function and priority type; use one to start an objective with its key results. Trash keeps deleted objectives for 30 days; restore them from there.", children: [
       { key: "execution.planning", kind: "tab", label: "Planning", route: "execution?tab=planning" },
       { key: "execution.session", kind: "tab", label: "Session", route: "execution?tab=session" },
       { key: "execution.close", kind: "tab", label: "Close", route: "execution?tab=close" },
@@ -44,13 +49,14 @@ const NAV_SEED: NavSeed[] = [
     ] },
   ] },
   { key: "reports", kind: "module", label: "Reports", icon: "chart-line", route: "reports", children: [
-    { key: "reports.main", kind: "page", label: "Reports", route: "reports", help: "How the period is going, in numbers. Overview: progress, health and check-in rate by week, and the period by strategic pillar, with CSV export. Teams: each team's key results and a heat map of check-ins by week. Cycles: periods side by side. Compare: every key result on two dates and the edits in between; the dates are in the link, so you can share a comparison. Mid-cycle review: objectives against the expected pace, the key results that need attention and why, and confidence by week. Board pack: the same for company OKRs only, laid out to print or save as PDF for the board.", children: [
+    { key: "reports.main", kind: "page", label: "Reports", route: "reports", help: "How the period is going, in numbers. Overview: progress, health and check-in rate by week, and the period by strategic pillar, with CSV export. Teams: each team's key results and a heat map of check-ins by week. Cycles: periods side by side. Compare: every key result on two dates and the edits in between; the dates are in the link, so you can share a comparison. Mid-cycle review: objectives against the expected pace, the key results that need attention and why, and confidence by week. Board pack: the same for company OKRs only, laid out to print or save as PDF for the board. Filter Overview and Teams by team, and Save report to keep a view for yourself or share it; Saved lists them.", children: [
       { key: "reports.overview", kind: "tab", label: "Overview", route: "reports?tab=overview" },
       { key: "reports.teams", kind: "tab", label: "Teams", route: "reports?tab=teams" },
       { key: "reports.cycles", kind: "tab", label: "Cycles", route: "reports?tab=cycles" },
       { key: "reports.compare", kind: "tab", label: "Compare", route: "reports?tab=compare" },
       { key: "reports.review", kind: "tab", label: "Mid-cycle review", route: "reports?tab=review" },
       { key: "reports.board", kind: "tab", label: "Board pack", route: "reports?tab=board" },
+      { key: "reports.saved", kind: "tab", label: "Saved", route: "reports?tab=saved" },
     ] },
   ] },
   { key: "settings", kind: "module", label: "Settings", icon: "settings", route: "settings/organization", children: [

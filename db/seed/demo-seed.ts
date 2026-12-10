@@ -1,7 +1,7 @@
 // The demo seed, shared by `npm run db:seed` and the weekly re-seed job (app/api/cron/reseed-demo).
 import { and, eq } from "drizzle-orm";
 import { db } from "../client";
-import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods, notifications, comments, events, changeRequests, retros, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes, krSources, initiatives, krInitiatives } from "../schema";
+import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods, notifications, comments, events, changeRequests, retros, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes, krSources, initiatives, krInitiatives, krShares, shareCheckIns, savedReports, follows } from "../schema";
 import { DEMO_STRATEGY, DEMO_PILLARS } from "./demo-strategy";
 import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT } from "./demo";
 import { DEMO_OKRS, DEMO_FOLLOW_UPS, DEMO_HISTORY, type DemoObjective } from "./demo-okr";
@@ -63,6 +63,17 @@ export async function seedDemo() {
   await seedDiscussion(orgId, personIds, krIds);
   await seedEvents(orgId, personIds, krIds);
   await seedInitiatives(orgId, personIds, krIds);
+  // A shared key result (AC22): Partner-sourced pipeline split between the Partner channel and Northwind Germany; the KR's latest value is their sum.
+  const shareRows = await db.insert(krShares).values([{ orgId, keyResultId: krIds["pipe"]!, unitId: unitIds["u11"]!, target: 2_000_000 }, { orgId, keyResultId: krIds["pipe"]!, unitId: unitIds["u7"]!, target: 1_000_000 }]).returning();
+  await db.insert(shareCheckIns).values([{ orgId, shareId: shareRows[0]!.id, authorId: personIds["EB"]!, week: weekOf(new Date()), value: 1_200_000, confidence: 6, note: "Two partner deals moved to proposal." },
+    { orgId, shareId: shareRows[1]!.id, authorId: personIds["PW"]!, week: weekOf(new Date()), value: 500_000, confidence: 5, note: "HanseNet waits for the MDR plan." }]);
+  // A shared saved report and a followed objective (F11, F12).
+  await db.insert(savedReports).values({ orgId, ownerId: personIds["TL"]!, name: "Sales & Marketing this quarter", query: `tab=overview&unit=${unitIds["u2"]}`, shared: true });
+  const [dachObj] = await db.select({ id: objectives.id }).from(objectives).where(and(eq(objectives.orgId, orgId), eq(objectives.title, "Grow in DACH")));
+  await db.insert(follows).values({ orgId, personId: personIds["SO"]!, objectiveId: dachObj!.id });
+  // Objective details (F2): a co-owner and tags on the company's growth objective; a due date on one key result.
+  await db.update(objectives).set({ coOwnerIds: [personIds["MO"]!], tags: ["DACH", "Growth"] }).where(and(eq(objectives.orgId, orgId), eq(objectives.title, "Grow in DACH")));
+  await db.update(keyResults).set({ dueOn: addWeeks(weekOf(new Date()), 3) }).where(eq(keyResults.id, krIds["de-pipe"]!));
   await db.update(objectives).set({ description: "Customers notice when an alert sits for an hour.\nDone means P1 alerts are triaged in 15 minutes and half of all alerts never need a person." }).where(and(eq(objectives.orgId, orgId), eq(objectives.title, "A faster, calmer SOC")));
   await seedPlanning(orgId, personIds, unitIds, periodIds.next, krIds);
   // Last quarter's retrospective for Security Operations (F10).
@@ -171,6 +182,11 @@ async function seedDiscussion(orgId: string, person: Record<string, string>, krI
     { orgId, on: "kr", entityId: kr, authorId: person["PW"]!, parentId: a!.id, body: "The MDR partner offer. Security Operations has the ask.", createdAt: new Date(now - 28 * H) },
     { orgId, on: "kr", entityId: kr, authorId: person["EB"]!, body: "Partner deck in German is ready.", createdAt: new Date(now - 90 * H), resolvedAt: new Date(now - 80 * H) },
   ]);
+  // Company key results get a word too, so Strategy › Foundation has a discussion.
+  await db.insert(comments).values([
+    { orgId, on: "kr", entityId: krIds["rev-de"]!, authorId: person["PW"]!, body: "Should Berlin be a pillar-level bet this year? Two of the three German deals came from there.", createdAt: new Date(now - 20 * H) },
+    { orgId, on: "kr", entityId: krIds["hires"]!, authorId: person["IL"]!, body: "Career paths need a pilot team first. Security Operations volunteered.", createdAt: new Date(now - 44 * H) },
+  ]);
 }
 
 /** A few past edits so History and Reports › Compare have changes to show (F14). */
@@ -219,7 +235,8 @@ async function seedPlanning(orgId: string, person: Record<string, string>, unit:
     { unit: "u3", owner: "SO", title: "Automate tier-1 triage", approval: "approved" as const, supports: "mttr", krs: [{ title: "Alerts closed without a person", owner: "SO", start: 62, target: 80, format: "percent" as const }] },
   ];
   for (const [i, o] of plan.entries()) {
-    const [obj] = await db.insert(objectives).values({ orgId, unitId: unit[o.unit]!, title: o.title, ownerId: person[o.owner]!, supportsKrId: o.supports ? krIds[o.supports]! : null, periodId, approval: o.approval, sort: i }).returning();
+    const [obj] = await db.insert(objectives).values({ orgId, unitId: unit[o.unit]!, title: o.title, ownerId: person[o.owner]!, supportsKrId: o.supports ? krIds[o.supports]! : null, periodId, approval: o.approval, peerFeedback: o.approval === "draft", sort: i }).returning();
+    if (o.approval === "draft") await db.insert(comments).values({ orgId, on: "objective", entityId: obj!.id, authorId: person["EB"]!, body: "Peer feedback: can the Hamburg team also cover partner onboarding? Then it supports Partner-sourced pipeline.", createdAt: new Date(Date.now() - 3 * 3_600_000) });
     await db.insert(keyResults).values(o.krs.map((k, j) => ({ orgId, objectiveId: obj!.id, unitId: unit[o.unit]!, title: k.title, ownerId: person[k.owner]!, format: ("format" in k ? k.format : "count") as "count" | "currency" | "percent", startValue: k.start, target: k.target, sort: j })));
   }
 }

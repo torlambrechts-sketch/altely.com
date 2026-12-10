@@ -10,6 +10,7 @@ import { lastWeek } from "@/lib/domain/periods";
 import { treeOrder, descendantIds } from "@/lib/domain/units";
 import { avgProgress, health } from "@/lib/domain/okr";
 import { objectiveScore } from "@/lib/domain/grading";
+import { onTrackShare, sumCounts } from "@/lib/domain/heat";
 import { periodWeek, supportCount, byPillar, alignment as align } from "@/lib/domain/strategy";
 import type { KrRow, ObjectiveRow, PillarCard, P } from "@/components/betelos/home/types";
 
@@ -37,6 +38,10 @@ export async function foundation(ctx: Ctx) {
   const owner: P | null = d.p(s.ownerId);
   return {
     purpose: s.purpose, ambition: s.ambition, horizon: s.horizon, pillars: cards, howWeWork: s.howWeWork, krs: [...rows.values()],
+    discussion: cards.flatMap((c) => c.objectives.flatMap((o) => [
+      ...(d.objRow(d.objs.find((x) => x.id === o.id)!, []).discussion ?? []).map((th) => ({ ...th, on: c.title, item: `kr:${o.krs[0]?.id ?? ""}` })),
+      ...o.krs.flatMap((k) => (k.discussion ?? []).map((th) => ({ ...th, on: k.title, item: `kr:${k.id}` }))),
+    ])).filter((th) => th.kind === "comment"),
     period: {
       horizon: [s.horizon, s.horizonStart && s.horizonEnd ? `${my(s.horizonStart)} – ${my(s.horizonEnd)}` : ""].filter(Boolean).join(" · "),
       current: period && d.per ? d.t("strategy.currentPeriod", { label: d.per.label, from: dm(period.start), to: dm(plusDays(period.start, period.weeks * 7 - 1)), n: periodWeek(period, d.week), of: period.weeks }) : "",
@@ -167,5 +172,23 @@ export async function alignmentMatrix(ctx: Ctx, periodId?: string) {
     cols: cols.map((c) => ({ ...c, coverage: a.coverage[c.id] ?? 0 })),
     rows: units.map((u) => ({ id: u.id, name: u.name, depth: u.depth, cells: cols.map((c) => a.cell(u.id, c.id).map((o) => ({ id: o.id, title: o.title, status: health(d.krs.filter((k) => k.objectiveId === o.id), d.ci, d.week) }))) })),
     objectives: [...objRows.values()], krs: d.krs.map(d.row), edit: await okrOptions(ctx, d), period: periodPick(d),
+  };
+}
+
+/** Execution › Strategy: the given objectives grouped under the pillar they serve (directly or through what they support); the rest last. */
+export async function pillarGroups(ctx: Ctx, objectives: ObjectiveRow[], periodId?: string) {
+  const a = await alignmentMatrix(ctx, periodId);
+  const pillarOf = new Map<string, string>();
+  for (const r of a.rows) r.cells.forEach((cell, i) => cell.forEach((o) => { if (!pillarOf.has(o.id)) pillarOf.set(o.id, a.cols[i]!.id); }));
+  return a.cols.map((c) => ({ id: c.id, title: c.id === "none" ? ctx.t["align.none"] ?? "Not linked" : c.title, objectives: objectives.filter((o) => (pillarOf.get(o.id) ?? "none") === c.id) }))
+    .filter((g) => g.objectives.length);
+}
+
+/** Execution › Heat map: each unit with OKRs against each pillar, as the share of key results on track (null = no rated key results). */
+export async function okrHeatMap(ctx: Ctx, periodId?: string) {
+  const a = await alignmentMatrix(ctx, periodId);
+  return {
+    cols: a.cols.map((c) => c.title),
+    rows: a.rows.map((r) => ({ id: r.id, label: `${"  ".repeat(r.depth)}${r.name}`, cells: r.cells.map((cell) => (cell.length ? onTrackShare(sumCounts(cell.map((o) => o.status))) : null)) })),
   };
 }

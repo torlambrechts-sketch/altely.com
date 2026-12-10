@@ -40,7 +40,7 @@ export function CompanyViews({ rows, map, objectives, krs }: { rows: React.React
   </>;
 }
 
-function CompanyMap({ map, objectives, krs }: { map: CompanyMapData; objectives: ObjectiveRow[]; krs: KrRow[] }) {
+export function CompanyMap({ map, objectives, krs }: { map: CompanyMapData; objectives: ObjectiveRow[]; krs: KrRow[] }) {
   const t = useT();
   const { slug, prefs } = useApp();
   const { open } = useItem();

@@ -9,6 +9,7 @@ import { writeWithEvents, type UndoOp } from "./writeWithEvents";
 import { getPeriods } from "./periods";
 import { canManageOrg } from "@/lib/domain/permissions";
 import { cycleError, checkInDayOf } from "@/lib/domain/cycle";
+import { OBJECTIVE_TERMS, KR_TERMS } from "@/lib/domain/terms";
 import { fill } from "@/lib/domain/format";
 import type { Result } from "./actions";
 
@@ -29,4 +30,19 @@ export async function saveCycle(slug: string, input: z.input<typeof CycleInput>)
   if (next && v.data.weeks !== null && v.data.weeks !== next.weeks) ops = await writeWithEvents.update(ctx, "periods", next.id, { weeks: v.data.weeks }, { section: "periods" });
   if (checkInDayOf(before) !== v.data.checkInDay) await db.update(orgs).set({ settings: { ...before, checkInDay: v.data.checkInDay }, updatedAt: new Date() }).where(eq(orgs.id, ctx.org.id));
   return { ok: true, message: t("cycle.toast"), undo: signUndo({ kind: "cycle", settings: before, ops }) };
+}
+
+const WordingInput = z.object({ objective: z.enum(OBJECTIVE_TERMS), keyResult: z.enum(KR_TERMS), risk: z.coerce.number().int().min(1).max(50), off: z.coerce.number().int().min(2).max(90) });
+
+/** Settings › OKRs › Wording and status (F19, F7): what objectives and key results are called, and how far behind expected progress a key result turns at risk / off track. Admins; Undo. */
+export async function saveWording(slug: string, input: z.input<typeof WordingInput>): Promise<Result> {
+  const ctx = await getCtx(slug);
+  const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
+  if (!canManageOrg(ctx.actor)) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  const v = WordingInput.safeParse(input);
+  if (!v.success || v.data.off <= v.data.risk) return { ok: false, message: t("wording.err") };
+  const [o] = await db.select({ settings: orgs.settings }).from(orgs).where(eq(orgs.id, ctx.org.id));
+  const before = o?.settings ?? {};
+  await db.update(orgs).set({ settings: { ...before, terms: { objective: v.data.objective, keyResult: v.data.keyResult }, thresholds: { risk: v.data.risk, off: v.data.off } }, updatedAt: new Date() }).where(eq(orgs.id, ctx.org.id));
+  return { ok: true, message: t("wording.toast"), undo: signUndo({ kind: "cycle", settings: before, ops: [] }) };
 }

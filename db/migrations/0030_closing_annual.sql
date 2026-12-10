@@ -1,0 +1,1 @@
+ALTER TABLE `periods` ADD `annual` integer DEFAULT false NOT NULL;

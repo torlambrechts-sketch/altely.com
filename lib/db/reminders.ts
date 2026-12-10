@@ -1,7 +1,7 @@
 import "server-only";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
-import { orgs, objectives, keyResults, checkIns, units } from "@/db/schema";
+import { orgs, objectives, keyResults, checkIns, units, follows, people } from "@/db/schema";
 import { getStrings } from "./context";
 import { getPeriods } from "./periods";
 import { notify, emailReminder } from "./notify";
@@ -9,6 +9,7 @@ import { dueReminders, missedReminders, isWeekday } from "@/lib/domain/notify";
 import { checkInDayOf, missedDayOf } from "@/lib/domain/cycle";
 import { weekOf, type Kr, type CheckIn } from "@/lib/domain/okr";
 import { fill } from "@/lib/domain/format";
+import { digestFor, digestLines } from "@/lib/domain/digest";
 
 /**
  * The daily reminder job (F12). On the org's check-in day (Friday unless set in Settings › OKRs › Cycle): "check-in due" to owners with key results not checked in this week.
@@ -26,7 +27,7 @@ export async function runReminders(now = new Date(), day = now.getUTCDay()) {
     if (day !== due && day !== missedDayOf(due)) continue;
     const cur = (await getPeriods(org.id)).find((p) => p.state === "current");
     if (!cur) continue;
-    const objs = await db.select({ id: objectives.id }).from(objectives).where(and(eq(objectives.orgId, org.id), eq(objectives.periodId, cur.id), isNull(objectives.deletedAt)));
+    const objs = await db.select({ id: objectives.id, title: objectives.title }).from(objectives).where(and(eq(objectives.orgId, org.id), eq(objectives.periodId, cur.id), isNull(objectives.deletedAt)));
     if (!objs.length) continue;
     const krRows = await db.select().from(keyResults).where(and(eq(keyResults.orgId, org.id), inArray(keyResults.objectiveId, objs.map((o) => o.id))));
     const cis: CheckIn[] = (await db.select().from(checkIns).where(and(eq(checkIns.orgId, org.id), inArray(checkIns.keyResultId, krRows.map((k) => k.id)))))
@@ -50,6 +51,16 @@ export async function runReminders(now = new Date(), day = now.getUTCDay()) {
           const toLead = lead && lead !== m.kr.ownerId ? await notify(org.id, [lead], "team_missed", { title: tr("notify.teamMissed", { kr: m.kr.title }), link: `home?tab=team&open=kr:${m.kr.id}` }) : [];
           sent += toLead.length + (await emailReminder(org.id, toLead, t, "teamMissed", { kr: m.kr.title }, `home?tab=team&open=kr:${m.kr.id}`));
         }
+      }
+      // The weekly digest (F12): own key results by status and followed objectives, to everyone who has either.
+      const fs = await db.select().from(follows).where(eq(follows.orgId, org.id));
+      for (const p of await db.select({ id: people.id }).from(people).where(eq(people.orgId, org.id))) {
+        const followed = objs.filter((o) => fs.some((f) => f.personId === p.id && f.objectiveId === o.id));
+        const d = digestFor(p.id, krs, cis, week, followed);
+        if (!d) continue;
+        const l = digestLines(d);
+        const to = await notify(org.id, [p.id], "digest", { title: tr("notify.digest"), body: tr("notify.digestBody", { mine: l.mine, followed: l.followed }), link: "home?tab=me" });
+        sent += to.length + (await emailReminder(org.id, to, t, "digest", { mine: l.mine, followed: l.followed }, "home?tab=me"));
       }
     }
   }

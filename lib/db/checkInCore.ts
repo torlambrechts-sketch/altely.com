@@ -35,14 +35,15 @@ export const CheckInInput = z.object({
 });
 
 /** Check in on a key result for this week: value, status, one sentence. A second check-in in the same week replaces the first. Owner and contributors only. */
-export async function checkInWith(ctx: Ctx, krId: string, input: z.input<typeof CheckInInput>): Promise<Result & { ops?: unknown[]; last?: number | null; value?: number }> {
+export async function checkInWith(ctx: Ctx, krId: string, input: z.input<typeof CheckInInput>, opts: { rollUp?: boolean } = {}): Promise<Result & { ops?: unknown[]; last?: number | null; value?: number }> {
   const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
   const v = CheckInInput.safeParse(input);
   if (!v.success) return { ok: false, message: t("checkin.err.invalid") };
   const [kr] = await db.select().from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
   if (!kr) return { ok: false, message: t("checkin.err.notFound") };
   const contributorIds = (await db.select({ id: krContributors.personId }).from(krContributors).where(and(eq(krContributors.orgId, ctx.org.id), eq(krContributors.keyResultId, krId)))).map((c) => c.id);
-  if (!canCheckIn(ctx.actor, { ownerId: kr.ownerId, contributorIds })) return { ok: false, message: t("checkin.err.notAllowed") };
+  // A shared key result's roll-up is written for the team that checked in its share (permission checked on the share).
+  if (!opts.rollUp && !canCheckIn(ctx.actor, { ownerId: kr.ownerId, contributorIds })) return { ok: false, message: t("checkin.err.notAllowed") };
   const per = await krPeriod(ctx, krId);
   if (!takesCheckIns(per)) return { ok: false, message: t("period.err.checkIn") };
   if (v.data.override && v.data.overrideReason.length < 3) return { ok: false, message: t("checkin.err.overrideReason") };
@@ -59,7 +60,7 @@ export async function checkInWith(ctx: Ctx, krId: string, input: z.input<typeof 
   const values = v.data.skipped
     ? { value: last?.value ?? kr.startValue, status: last?.status ?? "on_track", confidence: null, skipped: true, note: v.data.note, authorId: ctx.me.id, overrideReason: "", effectiveOn: back }
     : { value: v.data.value, effectiveOn: back, note: v.data.note, confidence: v.data.confidence, skipped: false, authorId: ctx.me.id,
-        status: v.data.override ?? calcStatus({ progress: progress(kr, v.data.value), expected: per ? expectedPct(periodWeek({ start: per.startOn, weeks: per.weeks }, week), per.weeks) : 0, confidence: v.data.confidence }),
+        status: v.data.override ?? calcStatus({ progress: progress(kr, v.data.value), expected: per ? expectedPct(periodWeek({ start: per.startOn, weeks: per.weeks }, week), per.weeks) : 0, confidence: v.data.confidence }, ctx.org.settings?.thresholds),
         overrideReason: v.data.override ? v.data.overrideReason : "" };
   const meta = { section: "check-in", unitId: obj?.unitId ?? kr.unitId };
   const ops = existing

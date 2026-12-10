@@ -83,3 +83,25 @@ test("cycle calendar: Google and Outlook subscribe to a signed feed; a wrong key
   expect(await ok.text()).toContain("BEGIN:VCALENDAR");
   expect((await page.request.get(feed.pathname + "?key=wrong")).status()).toBe(404);
 });
+
+test("a key result takes its value from a Google Sheets cell; HubSpot and Salesforce wait for a connection (F15)", async ({ page }) => {
+  const d = await openPlaybooks(page);
+  await d.locator("[data-kr-source='jira']").getByRole("button", { name: "Edit" }).click();
+  const f = d.locator("[data-source-form]");
+  const from = f.getByLabel("Value comes from");
+  await expect(from.locator("option[value='hubspot']")).toBeDisabled();
+  await expect(from.locator("option[value='salesforce']")).toBeDisabled();
+  await from.selectOption("sheets");
+  await f.getByLabel(/Google Sheets link/).fill("https://docs.google.com/spreadsheets/d/1AbcDEFghijKLMnop/edit#gid=0");
+  await f.getByLabel("Cell").fill("b4");
+  await f.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Data source saved: Google Sheets")).toBeVisible();
+  const src = d.locator("[data-kr-source='sheets']");
+  await expect(src).toContainText("B4");
+  await src.getByRole("button", { name: "Sync now" }).click();
+  await expect(page.getByText("Synced: this week's check-in is recorded")).toBeVisible();
+  await expect(d.locator("[data-history] li").first()).toContainText("Synced from Google Sheets");
+  await undo(page, "Synced");
+  await undo(page, "Data source saved");
+  await expect(d.locator("[data-kr-source='jira']")).toBeVisible();
+});

@@ -1,4 +1,4 @@
-import { OverviewPage, ListPage, ContentBox, EmptyState, StrategyStatement, PillarGrid, HowWeWork, StrategyPeriod, KrDrawer, ObjectiveDrawer, OutlineTree, NewObjectiveButton, PeriodPicker, ClosedNote, PeriodHistory, AlignmentMatrix, Initiatives, CompanyViews } from "@/components/betelos";
+import { OverviewPage, ListPage, ContentBox, EmptyState, StrategyStatement, PillarGrid, HowWeWork, StrategyPeriod, FoundationDiscussion, ShareLinkButton, KrDrawer, ObjectiveDrawer, OutlineTree, NewObjectiveButton, PeriodPicker, ClosedNote, PeriodHistory, AlignmentMatrix, Initiatives, CompanyViews } from "@/components/betelos";
 import { initiativesPage } from "@/lib/db/initiatives";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
@@ -63,13 +63,12 @@ export default async function Strategy({ params, searchParams }: { params: Promi
     );
   }
   const d = await foundation(ctx);
-  const shell = { kicker: [ctx.org.name, d?.horizon].filter(Boolean).join(" · "), title: info.item?.label ?? info.page?.label ?? "", help: info.page?.help, helpLabel: t("app.help"), tabs, activeTab: info.item?.id ?? null };
+  const shell = { kicker: [ctx.org.name, d?.horizon].filter(Boolean).join(" · "), title: info.item?.label ?? info.page?.label ?? "", help: info.page?.help, helpLabel: t("app.help"), tabs, activeTab: info.item?.id ?? null, actions: <ShareLinkButton /> };
   if (!d) return <OverviewPage {...shell} main={<ContentBox boxKey="strategy.empty" title={t("strategy.pillars")}><EmptyState title={t("strategy.empty")} sub={t("strategy.emptySub")} /></ContentBox>} />;
   return (
     <OverviewPage {...shell}
       header={<><StrategyStatement purpose={d.purpose} ambition={d.ambition} horizon={d.horizon} /><PillarGrid pillars={d.pillars} /></>}
-      main={<HowWeWork items={d.howWeWork} />}
-      side={<StrategyPeriod period={d.period} />}>
+      row={[<HowWeWork key="how" items={d.howWeWork} />, <StrategyPeriod key="period" period={d.period} />, <FoundationDiscussion key="talk" threads={d.discussion} />]}>
       <KrDrawer krs={d.krs} />
     </OverviewPage>
   );

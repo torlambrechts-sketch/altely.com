@@ -1,7 +1,7 @@
 import "server-only";
-import { eq } from "drizzle-orm";
+import { and, eq, or } from "drizzle-orm";
 import { db } from "@/db/client";
-import { pillars } from "@/db/schema";
+import { pillars, savedReports, people } from "@/db/schema";
 import type { Ctx } from "./context";
 import { load } from "./home";
 import { getPeriods } from "./periods";
@@ -20,9 +20,21 @@ const group = (d: D, id: string, name: string, sub: string, ks: Kr[], weeks: str
   return { id, name, sub, krs: r.krs, progress: r.progress, on: r.health.on, risk: r.health.risk, off: r.health.off, none: r.health.none, onShare: r.onShare, rate: r.rate, avgRate: r.avgRate };
 };
 
+/** The report's team filter (F11): a unit and everything under it; null = the whole organisation. Also the picker options. */
+function scope(d: D, unitId?: string | null) {
+  const options = [{ value: "", label: d.t("reports.allTeams") }, ...d.units.map((u) => ({ value: u.id, label: u.name }))];
+  const root = unitId && d.units.some((u) => u.id === unitId) ? unitId : null;
+  if (!root) return { krs: d.krs, unit: "", options };
+  const ids = new Set([root]);
+  for (let grew = true; grew;) { grew = false; for (const u of d.units) if (u.parentId && ids.has(u.parentId) && !ids.has(u.id)) { ids.add(u.id); grew = true; } }
+  return { krs: d.krs.filter((k) => ids.has(k.unitId)), unit: root, options };
+}
+
 /** Reports › Overview: answer tiles, progress and check-in rate by week, health, and the period by strategic pillar. */
-export async function reportOverview(ctx: Ctx, periodId?: string) {
-  const d = await load(ctx, periodId);
+export async function reportOverview(ctx: Ctx, periodId?: string, unitId?: string | null) {
+  const d0 = await load(ctx, periodId);
+  const sc = scope(d0, unitId);
+  const d = { ...d0, krs: sc.krs };
   const { t, ci, week } = d;
   const weeks = weeksOf(d);
   const all = rollup(d.krs, ci, week, weeks);
@@ -50,17 +62,19 @@ export async function reportOverview(ctx: Ctx, periodId?: string) {
   const pillarRows = [...ps.sort((a, b) => a.sort - b.sort).map((p) => ({ id: p.id, name: p.title })), { id: "none", name: t("reports.noPillar") }]
     .map((p) => { const ks = byPillar(p.id === "none" ? null : p.id); return group(d, p.id, p.name, t("reports.objectivesN", { n: new Set(ks.map((k) => k.objectiveId)).size }), ks, weeks); })
     .filter((g) => g.krs > 0);
-  return { tiles, progress, rates, health: all.health, pillars: pillarRows, krs: d.krs.map(d.row), period: d.per, weeks: weeks.length };
+  return { tiles, progress, rates, health: all.health, pillars: pillarRows, krs: d.krs.map(d.row), period: d.per, weeks: weeks.length, unit: { value: sc.unit, options: sc.options } };
 }
 
 /** Reports › Teams: each unit's own key results (progress, health, check-in rate) and the check-in heat map by week. */
-export async function reportTeams(ctx: Ctx, periodId?: string) {
-  const d = await load(ctx, periodId);
+export async function reportTeams(ctx: Ctx, periodId?: string, unitId?: string | null) {
+  const d0 = await load(ctx, periodId);
+  const sc = scope(d0, unitId);
+  const d = { ...d0, krs: sc.krs };
   const weeks = weeksOf(d);
   const units = d.units.filter((u) => d.krs.some((k) => k.unitId === u.id));
   const rows = units.map((u) => group(d, u.id, u.name, d.t(`unitType.${u.type}`), d.krs.filter((k) => k.unitId === u.id), weeks));
   const heat: HeatRow[] = units.map((u) => ({ id: u.id, label: u.name, cells: weeks.map((w) => checkInRate(d.krs.filter((k) => k.unitId === u.id), d.ci, w)) }));
-  return { rows, heat, weeks: weeks.map((w) => d.t("okr.week", { n: isoWeek(w) })), period: d.per, krs: d.krs.map(d.row) };
+  return { rows, heat, weeks: weeks.map((w) => d.t("okr.week", { n: isoWeek(w) })), period: d.per, krs: d.krs.map(d.row), unit: { value: sc.unit, options: sc.options } };
 }
 
 /** Reports › Cycles: every period that has OKRs side by side (as of its last week, or now for the current one). */
@@ -118,3 +132,15 @@ export async function reportReview(ctx: Ctx, periodId?: string, opts: { company?
   const moved = d.krs.map((k) => ({ title: k.title, from: krState(k, ci, prev).progress, to: krState(k, ci, week).progress }));
   return { period: d.per, week: n, weeks: d.period.weeks, expected, objectives, attention: att, confidence, krs: d.krs.map(d.row), moved };
 }
+
+export type SavedReport = { id: string; name: string; query: string; shared: boolean; owner: string; mine: boolean };
+
+/** My saved reports and those shared with everyone, by name. */
+export async function savedReportsOf(ctx: Ctx): Promise<SavedReport[]> {
+  const [rows, ps] = await Promise.all([
+    db.select().from(savedReports).where(and(eq(savedReports.orgId, ctx.org.id), or(eq(savedReports.ownerId, ctx.me.id), eq(savedReports.shared, true)))),
+    db.select({ id: people.id, name: people.name }).from(people).where(eq(people.orgId, ctx.org.id)),
+  ]);
+  return rows.map((r) => ({ id: r.id, name: r.name, query: r.query, shared: r.shared, owner: ps.find((p) => p.id === r.ownerId)?.name ?? "", mine: r.ownerId === ctx.me.id })).sort((a, b) => a.name.localeCompare(b.name));
+}
+

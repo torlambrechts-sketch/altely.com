@@ -23,7 +23,9 @@ export async function saveConnection(slug: string, input: z.input<typeof ConnInp
   if (!canManageOrg(ctx.actor)) return { ok: false, message: t("okrEdit.err.notAllowed") };
   const v = ConnInput.safeParse(input); if (!v.success) return { ok: false, message: t("connectors.err.token") };
   if (v.data.kind === "jira" && (siteError(v.data.site) || !v.data.account.includes("@"))) return { ok: false, message: t("connectors.err.site") };
-  const values = { kind: v.data.kind, site: v.data.kind === "jira" ? v.data.site.replace(/\/$/, "") : "", account: v.data.kind === "jira" ? v.data.account : "", tokenEnc: encrypt(v.data.token) };
+  if (v.data.kind === "salesforce" && siteError(v.data.site)) return { ok: false, message: t("connectors.err.sfSite") };
+  if (v.data.kind === "slack" && (!/^T[A-Z0-9]{6,}$/.test(v.data.site) || !v.data.token.startsWith("xoxb-"))) return { ok: false, message: t("connectors.err.slack") };
+  const values = { kind: v.data.kind, site: v.data.kind === "jira" || v.data.kind === "salesforce" || v.data.kind === "slack" ? v.data.site.replace(/\/$/, "") : "", account: v.data.kind === "jira" ? v.data.account : "", tokenEnc: encrypt(v.data.token) };
   const [old] = await db.select().from(connections).where(and(eq(connections.orgId, ctx.org.id), eq(connections.kind, v.data.kind)));
   const ops = old ? await writeWithEvents.update(ctx, "connections", old.id, values, { section: "settings" }) : (await writeWithEvents.insert(ctx, "connections", values, { section: "settings" })).undo;
   return { ok: true, message: t("connectors.toast.connected", { kind: t(`connectors.kind.${v.data.kind}`) }), undo: signUndo({ kind: "ops", ops }) };

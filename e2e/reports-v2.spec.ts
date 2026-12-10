@@ -1,0 +1,62 @@
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+async function noSeriousA11y(page: Page) {
+  const r = await new AxeBuilder({ page: page as never }).analyze();
+  expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
+}
+async function be(page: Page, who: RegExp) {
+  await page.getByRole("button", { name: /signed in as/i }).click();
+  await page.getByRole("menuitem", { name: who }).click();
+  await expect(page.getByRole("button", { name: new RegExp(`signed in as ${who.source}`, "i") })).toBeVisible();
+}
+const undo = (page: Page, text: string) => page.locator("[data-toasts] > *", { hasText: text }).last().getByRole("button", { name: "Undo" }).click();
+
+test("Reports: filter by team, save the report, share it, delete it with Undo; shared reports show in Saved (F11)", async ({ page }) => {
+  await page.goto("/northwind/reports");
+  await page.getByRole("combobox", { name: "Team" }).selectOption({ label: "Security Operations" });
+  await expect(page).toHaveURL(/unit=/);
+  await page.getByRole("button", { name: "Save report" }).click();
+  const f = page.locator("[data-save-report]");
+  await f.getByLabel("Name").fill("SOC weekly");
+  await f.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Report “SOC weekly” saved")).toBeVisible();
+
+  await page.goto("/northwind/reports?tab=saved");
+  const box = page.locator("[data-box='reports.saved']");
+  await expect(box.getByRole("link", { name: "Sales & Marketing this quarter" })).toBeVisible();
+  const row = box.getByRole("row", { name: /SOC weekly/ });
+  await expect(row).toContainText("Only me");
+  await noSeriousA11y(page);
+  await row.getByRole("button", { name: "Share" }).click();
+  await expect(page.getByText("“SOC weekly” is shared with everyone")).toBeVisible();
+  await expect(row).toContainText("Shared");
+  await row.getByRole("button", { name: "Delete report: SOC weekly" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
+  await expect(page.getByText("Report “SOC weekly” deleted")).toBeVisible();
+  await expect(box.getByRole("row", { name: /SOC weekly/ })).toHaveCount(0);
+  await undo(page, "SOC weekly");
+  await expect(box.getByRole("row", { name: /SOC weekly/ })).toBeVisible();
+  await box.getByRole("link", { name: "SOC weekly" }).click();
+  await expect(page).toHaveURL(/unit=/);
+  await expect(page.getByRole("combobox", { name: "Team" })).toHaveValue(/.+/);
+});
+
+test("follow an objective, then Undo; the Monday digest lands in the follower's inbox (F12)", async ({ page, request }) => {
+  await page.goto("/northwind/execution");
+  await page.getByRole("combobox", { name: "Units" }).selectOption({ label: "Northwind Group" });
+  await page.getByRole("row", { name: /Grow in DACH/ }).first().click();
+  const d = page.getByRole("complementary", { name: "Grow in DACH" });
+  await d.getByRole("button", { name: "Follow" }).click();
+  await expect(page.getByText("Following “Grow in DACH”: it is in your weekly digest")).toBeVisible();
+  await expect(d.getByRole("button", { name: "Following" })).toHaveAttribute("aria-pressed", "true");
+  await undo(page, "Following “Grow in DACH”");
+  await expect(d.getByRole("button", { name: "Follow" })).toBeVisible();
+
+  const r = await request.get("/api/cron/reminders?day=1", { headers: { authorization: "Bearer e2e-cron" } });
+  expect((await r.json()).sent).toBeGreaterThan(0);
+  await page.goto("/northwind/inbox");
+  await be(page, /Samuel O\./);
+  await expect(page.getByText("Your weekly digest").first()).toBeVisible();
+  await expect(page.getByText(/Following: Grow in DACH \d+%/).first()).toBeVisible();
+});

@@ -3,7 +3,8 @@ import { cache } from "react";
 import { and, asc, desc, eq, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/sqlite-core";
 import { db } from "@/db/client";
-import { units, people, members, roles, orgs } from "@/db/schema";
+import { units, people, members, roles, orgs, orgTemplates } from "@/db/schema";
+import type { OkrTemplate } from "@/lib/domain/templates";
 import type { Ctx } from "./context";
 
 const lead = alias(people, "lead");
@@ -67,4 +68,11 @@ export async function getPrefs(ctx: Ctx): Promise<Record<string, unknown>> {
   const { userPrefs } = await import("@/db/schema");
   const rows = await db.select().from(userPrefs).where(and(eq(userPrefs.orgId, ctx.org.id), eq(userPrefs.personId, ctx.me.id)));
   return Object.fromEntries(rows.map((r) => [r.key, r.value]));
+}
+
+/** The organisation's own templates as library entries (F17): published ones for everyone, drafts for their owner and admins. */
+export async function orgTemplatesFor(ctx: Ctx): Promise<OkrTemplate[]> {
+  const rows = await db.select().from(orgTemplates).where(eq(orgTemplates.orgId, ctx.org.id));
+  return rows.filter((r) => r.published || r.ownerId === ctx.me.id || ctx.actor.isAdmin)
+    .map((r) => ({ id: `org:${r.id}`, title: r.title, fn: "ours" as const, priority: null, krs: r.krs, initiatives: [], published: r.published, canPublish: ctx.actor.isAdmin }));
 }

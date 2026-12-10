@@ -7,7 +7,7 @@ import { getCtx, type Ctx } from "./context";
 import { signUndo } from "./undoToken";
 import { writeWithEvents, type UndoOp } from "./writeWithEvents";
 import { canCreateObjective, canEditObjective, cleanContributors, contributorDiff, targetError, baselineLocked } from "@/lib/domain/okrEdit";
-import { KR_FORMATS, DECISIONS, KR_DIRECTIONS, OBJECTIVE_KINDS } from "@/lib/domain/enums";
+import { KR_FORMATS, DECISIONS, KR_DIRECTIONS, OBJECTIVE_KINDS, CADENCES } from "@/lib/domain/enums";
 import { fill } from "@/lib/domain/format";
 import type { Result } from "./actions";
 import { objectiveOpen, periodForNew, objectivePeriod, getPeriods } from "./periods";
@@ -20,17 +20,19 @@ import { privateError, canRestore, inTrash } from "@/lib/domain/visibility";
 import { VISIBILITIES } from "@/lib/domain/enums";
 import { TEMPLATES, templateKrs } from "@/lib/domain/templates";
 import { DraftKr } from "@/lib/domain/drafts";
-import { getUnits } from "./queries";
+import { getUnits, orgTemplatesFor } from "./queries";
 import { dueError, periodEnd } from "@/lib/domain/timeline";
 import { mergeText } from "@/lib/domain/merge";
 
 const id = z.string().min(1);
 const optId = z.string().nullable().transform((v) => v || null);
-const ObjectiveInput = z.object({ unitId: id, title: z.string().trim().min(1).max(120), ownerId: optId, supportsKrId: optId, pillarId: optId, periodId: optId.optional(), kind: z.enum(OBJECTIVE_KINDS).default("committed"), visibility: z.enum(VISIBILITIES).default("public"), privateReason: z.string().trim().max(300).default("") });
+const ObjectiveInput = z.object({ unitId: id, title: z.string().trim().min(1).max(120), ownerId: optId, supportsKrId: optId, pillarId: optId, periodId: optId.optional(), kind: z.enum(OBJECTIVE_KINDS).default("committed"), visibility: z.enum(VISIBILITIES).default("public"), privateReason: z.string().trim().max(300).default(""),
+  coOwnerIds: z.array(id).max(5).default([]), tags: z.array(z.string().trim().min(1).max(24)).max(6).default([]) });
 const KrInput = z.object({
   title: z.string().trim().min(1).max(120), ownerId: optId, contributorIds: z.array(id).max(20).default([]),
   format: z.enum(KR_FORMATS), startValue: z.coerce.number().finite(), target: z.coerce.number().finite(),
   direction: z.enum(KR_DIRECTIONS).default("increase"), weight: z.coerce.number().int().min(1).max(3).default(1),
+  dueOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional().or(z.literal("")).transform((v) => v || null), cadence: z.enum(CADENCES).default("weekly"),
 });
 
 const tr = (ctx: Ctx) => (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
@@ -70,7 +72,7 @@ export async function createObjective(slug: string, input: z.input<typeof Object
   const state = periodId ? (await getPeriods(ctx.org.id)).find((p) => p.id === periodId)?.state : null;
   const r = await writeWithEvents.insert(ctx, "objectives", { ...v.data, privateReason: v.data.visibility === "private" ? v.data.privateReason : "", periodId, approval: newState(state), sort: (m?.n ?? 0) + 1 }, { section: "okrs", unitId: v.data.unitId });
   // Started from a template (F17): its key results come along, owned by the objective's owner, start at the suggested baseline.
-  const tpl = templateId ? TEMPLATES.find((x) => x.id === templateId) : undefined;
+  const tpl = !templateId ? undefined : templateId.startsWith("org:") ? (await orgTemplatesFor(ctx)).find((x) => x.id === templateId) : TEMPLATES.find((x) => x.id === templateId);
   // Or from an accepted draft (F8): the drafted key results, baselines left at their suggested start.
   const dk = z.array(DraftKr).max(4).safeParse(drafted ?? []);
   const extra = tpl ? templateKrs(tpl) : dk.success ? templateKrs({ krs: dk.data }) : [];
@@ -95,7 +97,7 @@ export async function updateObjective(slug: string, objId: string, input: z.inpu
   // AC20: never overwrite someone else's change silently.
   if (version && o.updatedAt.getTime() > version) return { ok: false, message: t("okrEdit.err.stale") };
   if (!(await inOrg(ctx, people, v.data.ownerId)) || !(await inOrg(ctx, keyResults, v.data.supportsKrId)) || !(await inOrg(ctx, pillars, v.data.pillarId))) return { ok: false, message: t("okrEdit.err.invalid") };
-  const ops = await writeWithEvents.update(ctx, "objectives", objId, { title: v.data.title, ownerId: v.data.ownerId, supportsKrId: v.data.supportsKrId, pillarId: v.data.pillarId, kind: v.data.kind, visibility: v.data.visibility, privateReason: v.data.visibility === "private" ? v.data.privateReason : "" }, { section: "okrs" });
+  const ops = await writeWithEvents.update(ctx, "objectives", objId, { title: v.data.title, ownerId: v.data.ownerId, supportsKrId: v.data.supportsKrId, pillarId: v.data.pillarId, kind: v.data.kind, visibility: v.data.visibility, privateReason: v.data.visibility === "private" ? v.data.privateReason : "", coOwnerIds: v.data.coOwnerIds.filter((x) => x !== v.data.ownerId), tags: [...new Set(v.data.tags)] }, { section: "okrs" });
   return { ok: true, message: t("okrEdit.toast.saved", { title: v.data.title }), undo: signUndo({ kind: "ops", ops }) };
 }
 
@@ -175,8 +177,8 @@ export async function createKr(slug: string, objId: string, input: z.input<typeo
   const contributors = cleanContributors(v.data.contributorIds, v.data.ownerId);
   for (const pid of [v.data.ownerId, ...contributors]) if (!(await inOrg(ctx, people, pid))) return { ok: false, message: t("okrEdit.err.invalid") };
   const [m] = await db.select({ n: max(keyResults.sort) }).from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.objectiveId, objId)));
-  const { title, ownerId, format, startValue, target, direction, weight } = v.data;
-  const kr = { title, ownerId, format, startValue, target, direction, weight };
+  const { title, ownerId, format, startValue, target, direction, weight, dueOn, cadence } = v.data;
+  const kr = { title, ownerId, format, startValue, target, direction, weight, dueOn, cadence };
   const r = await writeWithEvents.insert(ctx, "keyResults", { ...kr, objectiveId: objId, unitId: o.unitId, sort: (m?.n ?? 0) + 1 }, { section: "okrs", unitId: o.unitId });
   for (const pid of contributors) await writeWithEvents.insert(ctx, "krContributors", { keyResultId: r.id, personId: pid }, { section: "okrs", unitId: o.unitId });
   // Deleting the key result takes its contributors with it.
@@ -205,8 +207,8 @@ export async function updateKr(slug: string, krId: string, input: z.input<typeof
   }
   const contributors = cleanContributors(v.data.contributorIds, v.data.ownerId);
   for (const pid of [v.data.ownerId, ...contributors]) if (!(await inOrg(ctx, people, pid))) return { ok: false, message: t("okrEdit.err.invalid") };
-  const { title, ownerId, format, startValue, target, direction, weight } = v.data;
-  const patch = { title, ownerId, format, startValue, target, direction, weight };
+  const { title, ownerId, format, startValue, target, direction, weight, dueOn, cadence } = v.data;
+  const patch = { title, ownerId, format, startValue, target, direction, weight, dueOn, cadence };
   const meta = { section: "okrs", unitId: k.unitId };
   const ops: UndoOp[] = await writeWithEvents.update(ctx, "keyResults", krId, patch, meta);
   const current = await db.select().from(krContributors).where(and(eq(krContributors.orgId, ctx.org.id), eq(krContributors.keyResultId, krId)));

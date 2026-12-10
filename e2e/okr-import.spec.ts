@@ -59,3 +59,10 @@ test("non-admins cannot import OKRs", async ({ page }) => {
   await page.goto("/northwind/settings/okrs?tab=import");
   await expect(page.getByText("Only admins can import OKRs.")).toBeVisible();
 });
+
+test("import OKRs from an Excel file (.xlsx, first sheet) (F15)", async ({ page }) => {
+  await page.goto("/northwind/settings/okrs?tab=import");
+  await page.getByLabel("CSV or Excel file").setInputFiles("e2e/fixtures/okrs.xlsx");
+  await expect(page.getByLabel("Or paste the rows")).toHaveValue(/Harden the SOC\tPlaybooks tested quarterly/);
+  await expect(page.locator("[data-box='settings.okrs.preview']")).toContainText("Ready: 1 objective with 1 key result");
+});

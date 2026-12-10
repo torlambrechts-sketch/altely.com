@@ -22,6 +22,10 @@ export type OrgSettings = {
   asOf?: string;
   /** Cycle settings (F1): the weekday check-ins are due, 1 = Monday … 5 = Friday (default). */
   checkInDay?: number;
+  /** Wording (F19): what objectives and key results are called. */
+  terms?: { objective?: string; keyResult?: string };
+  /** Status thresholds (F7): points behind the expected progress before a key result is at risk / off track (default 10 / 25). */
+  thresholds?: { risk?: number; off?: number };
 };
 
 export const orgs = sqliteTable("orgs", {
@@ -152,7 +156,7 @@ export const presence = sqliteTable("presence", {
 /** A connection to Jira or Linear (F15 data connectors): the site and an API token, encrypted at rest. One per kind per org. */
 export const connections = sqliteTable("connections", {
   ...base(),
-  kind: text("kind", { enum: ["jira", "linear"] }).notNull(),
+  kind: text("kind", { enum: ["jira", "linear", "hubspot", "salesforce", "slack"] }).notNull(),
   /** Jira: https://<site>.atlassian.net; Linear: empty. */
   site: text("site").notNull().default(""),
   /** Jira: the account email the token belongs to. */

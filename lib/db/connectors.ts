@@ -7,7 +7,7 @@ import { db } from "@/db/client";
 import { connections, krSources, keyResults, checkIns, orgs, initiatives, krInitiatives } from "@/db/schema";
 import { ctxForPerson, type Ctx } from "./context";
 import { checkInWith } from "./checkInCore";
-import { readValue, issueValue, parseLinear, demoNext, valueFromWork } from "@/lib/domain/connectors";
+import { readValue, issueValue, parseLinear, demoNext, valueFromWork, sheetsCsvUrl, cellValue, parseHubspot, salesforceValue } from "@/lib/domain/connectors";
 import { workDone } from "@/lib/domain/initiatives";
 import { fill } from "@/lib/domain/format";
 
@@ -24,8 +24,9 @@ export function decrypt(s: string) {
 }
 
 type Source = typeof krSources.$inferSelect;
+const NAMES: Record<string, string> = { url: "a URL", sheets: "Google Sheets", jira: "Jira", linear: "Linear", hubspot: "HubSpot", salesforce: "Salesforce", initiatives: "initiatives" };
 const get = async (url: string, init: RequestInit = {}) => {
-  const r = await fetch(url, { ...init, signal: AbortSignal.timeout(8000), redirect: "error" });
+  const r = await fetch(url, { ...init, signal: AbortSignal.timeout(8000), redirect: init.redirect ?? "error" });
   if (!r.ok) throw new Error(`HTTP ${r.status}`);
   return r;
 };
@@ -61,8 +62,24 @@ export async function fetchValue(orgId: string, isDemo: boolean, s: Source, targ
     if (v === null) throw new Error("No number found at that path");
     return v;
   }
-  const [c] = await db.select().from(connections).where(and(eq(connections.orgId, orgId), eq(connections.kind, s.kind)));
-  if (!c) throw new Error(`Connect ${s.kind === "jira" ? "Jira" : "Linear"} in Settings › Integrations first`);
+  if (s.kind === "sheets") {
+    const v = cellValue(await (await get(sheetsCsvUrl(s.query)!, { redirect: "follow" })).text(), s.measure);
+    if (v === null) throw new Error(`No number in cell ${s.measure.toUpperCase()}`);
+    return v;
+  }
+  const [c] = await db.select().from(connections).where(and(eq(connections.orgId, orgId), eq(connections.kind, s.kind as "jira")));
+  if (!c) throw new Error(`Connect ${NAMES[s.kind] ?? s.kind} in Settings › Integrations first`);
+  if (s.kind === "hubspot") {
+    const filters = parseHubspot(s.query); if (!filters) throw new Error("Bad HubSpot filter");
+    const r = await get("https://api.hubapi.com/crm/v3/objects/deals/search", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${decrypt(c.tokenEnc)}` },
+      body: JSON.stringify({ filterGroups: [{ filters }], properties: ["amount"], limit: 100 }) });
+    const j = (await r.json()) as { total?: number; results?: { properties?: { amount?: string | null } }[] };
+    return s.measure === "sum" ? (j.results ?? []).reduce((n, d) => n + (Number(d.properties?.amount) || 0), 0) : j.total ?? 0;
+  }
+  if (s.kind === "salesforce") {
+    const r = await get(`${c.site}/services/data/v60.0/query?q=${encodeURIComponent(s.query)}`, { headers: { authorization: `Bearer ${decrypt(c.tokenEnc)}`, accept: "application/json" } });
+    return salesforceValue((await r.json()) as { totalSize?: number; records?: Record<string, unknown>[] });
+  }
   if (s.kind === "jira") {
     const total = await jiraCount(c, s.query);
     const done = await jiraCount(c, `(${s.query}) AND statusCategory = Done`);
@@ -88,7 +105,7 @@ export async function syncSource(s: Source): Promise<{ ok: boolean; message: str
   }
   const ctx: Ctx | null = kr.ownerId ? await ctxForPerson(org.id, kr.ownerId) : null;
   if (!ctx) { await db.update(krSources).set({ lastError: "The key result needs an owner", lastAt: new Date() }).where(eq(krSources.id, s.id)); return { ok: false, message: "The key result needs an owner" }; }
-  const label = s.kind === "url" ? "a URL" : s.kind === "jira" ? "Jira" : s.kind === "linear" ? "Linear" : "initiatives";
+  const label = NAMES[s.kind] ?? s.kind;
   const r = await checkInWith(ctx, kr.id, { value, confidence: last?.confidence ?? 5, note: fill(ctx.t["connectors.note"] ?? "Synced from {source}", { source: label }) });
   await db.update(krSources).set({ lastValue: value, lastAt: new Date(), lastError: r.ok ? "" : r.message }).where(eq(krSources.id, s.id));
   return r.ok ? { ok: true, message: r.message, undo: r.undo } : { ok: false, message: r.message };

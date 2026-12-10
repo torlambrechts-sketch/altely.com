@@ -2,10 +2,17 @@
 // Pure rules here; fetching, tokens and the check-in live in lib/db/connectors.ts.
 import { webhookError } from "./integrations";
 
-export const SOURCE_KINDS = ["url", "jira", "linear", "initiatives"] as const;
+export const SOURCE_KINDS = ["url", "sheets", "jira", "linear", "hubspot", "salesforce", "initiatives"] as const;
 export type SourceKind = (typeof SOURCE_KINDS)[number];
 export const ISSUE_MEASURES = ["done", "percent"] as const;
-export const CONNECTION_KINDS = ["jira", "linear"] as const;
+/** HubSpot deals: how many match, or the sum of their amount. */
+export const DEAL_MEASURES = ["count", "sum"] as const;
+/** slack = the bot for /checkin (site holds the Slack team id). */
+export const CONNECTION_KINDS = ["jira", "linear", "hubspot", "salesforce", "slack"] as const;
+/** Source kinds that need a connection in Settings › Integrations. */
+export const NEEDS_CONNECTION: readonly SourceKind[] = ["jira", "linear", "hubspot", "salesforce"];
+/** What the measure field holds per kind: a JSON path / CSV column, a cell, a pick list, or nothing. */
+export const measureKind = (k: SourceKind) => (k === "url" ? "path" : k === "sheets" ? "cell" : k === "hubspot" ? "deals" : k === "jira" || k === "linear" ? "issues" : "none");
 
 /** What is wrong with a source, as a strings key, or null. */
 export function sourceError(kind: SourceKind, query: string, measure: string): string | null {
@@ -13,6 +20,9 @@ export function sourceError(kind: SourceKind, query: string, measure: string): s
   if (kind === "initiatives") return null;
   if (!q || q.length > 500) return "connectors.err.query";
   if (kind === "url") return webhookError("generic", q) ? "connectors.err.url" : measure.length > 100 ? "connectors.err.path" : null;
+  if (kind === "sheets") return !sheetsCsvUrl(q) ? "connectors.err.sheets" : !/^[A-Z]{1,3}[1-9]\d{0,5}$/.test(measure.trim().toUpperCase()) ? "connectors.err.cell" : null;
+  if (kind === "salesforce") return /^select\s/i.test(q) ? null : "connectors.err.soql";
+  if (kind === "hubspot") return !parseHubspot(q) ? "connectors.err.hubspot" : (DEAL_MEASURES as readonly string[]).includes(measure) ? null : "connectors.err.measure";
   if (!(ISSUE_MEASURES as readonly string[]).includes(measure)) return "connectors.err.measure";
   if (kind === "linear" && !parseLinear(q)) return "connectors.err.linear";
   return null;
@@ -66,3 +76,36 @@ export const demoNext = (last: number, target: number) => {
 
 /** Progress source "initiatives" (F4): the value sits where the weighted share of linked work done puts it between start and target. */
 export const valueFromWork = (start: number, target: number, done: number) => Math.round((start + ((target - start) * done) / 100) * 100) / 100;
+
+/** A Google Sheets link → its CSV export (the tab in gid=, else the first). The sheet must be shared "anyone with the link". */
+export function sheetsCsvUrl(url: string): string | null {
+  const m = /^https:\/\/docs\.google\.com\/spreadsheets\/d\/([\w-]{10,})/.exec(url.trim());
+  if (!m) return null;
+  const gid = /[#&?]gid=(\d+)/.exec(url)?.[1];
+  return `https://docs.google.com/spreadsheets/d/${m[1]}/export?format=csv${gid ? `&gid=${gid}` : ""}`;
+}
+
+/** The number in a cell ("B2") of CSV text, or null. */
+export function cellValue(csv: string, ref: string): number | null {
+  const m = /^([A-Z]+)(\d+)$/.exec(ref.trim().toUpperCase()); if (!m) return null;
+  const col = [...m[1]!].reduce((n, c) => n * 26 + c.charCodeAt(0) - 64, 0) - 1;
+  const row = csv.split(/\r?\n/)[Number(m[2]) - 1]; if (row === undefined) return null;
+  const cells: string[] = []; let cell = "", q = false;
+  for (const ch of row) { if (ch === '"') q = !q; else if (ch === "," && !q) { cells.push(cell); cell = ""; } else cell += ch; }
+  cells.push(cell);
+  const n = Number((cells[col] ?? "").replace(/[\s,%€$£]/g, ""));
+  return cells[col] !== undefined && cells[col]!.trim() !== "" && Number.isFinite(n) ? n : null;
+}
+
+/** A HubSpot deal filter "dealstage:closedwon pipeline:default" → search filters (all must match). */
+export function parseHubspot(q: string): { propertyName: string; operator: "EQ"; value: string }[] | null {
+  const f = [...q.matchAll(/([a-z_][a-z0-9_]*):("([^"]+)"|\S+)/gi)].map((m) => ({ propertyName: m[1]!.toLowerCase(), operator: "EQ" as const, value: m[3] ?? m[2]! }));
+  return f.length ? f : null;
+}
+
+/** A Salesforce query result → a number: the first number in the first record (an aggregate such as SUM(Amount)), else the record count. */
+export function salesforceValue(j: { totalSize?: number; records?: Record<string, unknown>[] }): number {
+  const r = j.records?.[0];
+  if (r) for (const [k, v] of Object.entries(r)) if (k !== "attributes" && typeof v === "number") return v;
+  return j.totalSize ?? 0;
+}
