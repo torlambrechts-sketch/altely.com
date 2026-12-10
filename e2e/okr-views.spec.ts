@@ -100,8 +100,7 @@ test("Table: selecting key results shows the selection bar with Bulk edit, Esc c
   await form.getByRole("button", { name: "Apply" }).click();
   await expect(page.getByText("Updated 2 key results")).toBeVisible();
   await expect.poll(async () => (await page.getByRole("row", { name: /Cash conversion/ }).first().textContent()) ?? "").toContain("PW");
-  await page.locator("[data-toasts] > *", { hasText: "Updated 2 key results" }).getByRole("button", { name: "Undo" }).click();
-  await page.waitForLoadState("networkidle");
+  await Promise.all([page.waitForResponse((r) => r.request().method() === "POST"), page.locator("[data-toasts] > *", { hasText: "Updated 2 key results" }).getByRole("button", { name: "Undo" }).click()]);
   await expect.poll(async () => { await page.reload(); return page.getByRole("row", { name: /Cash conversion/ }).first().textContent(); }).toContain("HS");
 
   await page.locator("[data-view-switch]").getByRole("tab", { name: "Cards" }).click();

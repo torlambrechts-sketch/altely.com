@@ -51,8 +51,7 @@ test("the asked team accepts an ask from My team, and the owner ticks an action 
   await ask.getByRole("button", { name: "Mark delivered" }).click();
   const doneToast = page.locator("[data-toasts] > *", { hasText: "Done: MDR partner offer" });
   await expect(doneToast).toBeVisible();
-  await doneToast.getByRole("button", { name: "Undo" }).click();
-  await page.waitForLoadState("networkidle");
+  await Promise.all([page.waitForResponse((r) => r.request().method() === "POST"), doneToast.getByRole("button", { name: "Undo" }).click()]);
   await expect.poll(async () => { await page.reload(); return ask.getByRole("button", { name: "Mark delivered" }).count(); }).toBe(1);
 
   await page.goto("/northwind/home?tab=me");

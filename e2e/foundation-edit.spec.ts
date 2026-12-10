@@ -15,8 +15,7 @@ test("an admin edits the foundation's purpose and how we work; Readers shows; Un
   await dlg.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Foundation updated")).toBeVisible();
   await expect(page.getByText("Keep European companies safe.")).toBeVisible();
-  await page.getByRole("button", { name: "Undo" }).last().click();
-  await page.waitForLoadState("networkidle");
+  await Promise.all([page.waitForResponse((r) => r.request().method() === "POST"), page.getByRole("button", { name: "Undo" }).last().click()]);
   await page.reload();
   await expect(page.getByText("Keep European companies safe.")).toHaveCount(0);
 });
