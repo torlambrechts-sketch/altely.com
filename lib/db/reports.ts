@@ -1,0 +1,88 @@
+import "server-only";
+import { eq } from "drizzle-orm";
+import { db } from "@/db/client";
+import { pillars } from "@/db/schema";
+import type { Ctx } from "./context";
+import { load } from "./home";
+import { getPeriods } from "./periods";
+import { addWeeks, isoWeek, avgProgress, confidenceOf, confidenceTone, formatValue, type Kr } from "@/lib/domain/okr";
+import { rollup, checkInRate, rateTone } from "@/lib/domain/reports";
+import type { ReportGroup, HeatRow, Tile, WeekPoint } from "@/components/betelos/home/types";
+
+type D = Awaited<ReturnType<typeof load>>;
+/** The weeks of the shown period up to the week it is judged at. */
+const weeksOf = (d: D) => (d.period ? Array.from({ length: d.period.weeks }, (_, i) => addWeeks(d.period!.start, i)).filter((w) => w <= d.week) : [d.week]);
+const group = (d: D, id: string, name: string, sub: string, ks: Kr[], weeks: string[]): ReportGroup => {
+  const r = rollup(ks, d.ci, d.week, weeks);
+  return { id, name, sub, krs: r.krs, progress: r.progress, on: r.health.on, risk: r.health.risk, off: r.health.off, none: r.health.none, onShare: r.onShare, rate: r.rate, avgRate: r.avgRate };
+};
+
+/** Reports › Overview: answer tiles, progress and check-in rate by week, health, and the period by strategic pillar. */
+export async function reportOverview(ctx: Ctx, periodId?: string) {
+  const d = await load(ctx, periodId);
+  const { t, ci, week } = d;
+  const weeks = weeksOf(d);
+  const all = rollup(d.krs, ci, week, weeks);
+  const conf = confidenceOf(d.krs, ci, week);
+  const pct = (n: number | null) => (n === null ? "—" : `${n}%`);
+  const tiles: Tile[] = [
+    { id: "progress", question: t("reports.q.progress"), answer: pct(all.progress), tone: all.progress >= 50 ? "on" : all.progress >= 25 ? "risk" : "off", detail: t("reports.a.progress", { n: d.krs.length }) },
+    { id: "on", question: t("reports.q.on"), answer: t("home.a.onOf", { on: all.health.on, all: all.health.total }), tone: confidenceTone(conf), detail: t("reports.a.on", { risk: all.health.risk, off: all.health.off, none: all.health.none }) },
+    { id: "rate", question: t("reports.q.rate"), answer: pct(all.rate), tone: rateTone(all.rate), detail: t("reports.a.rate", { n: pct(all.avgRate) }) },
+    { id: "confidence", question: t("reports.q.confidence"), answer: conf === null ? "—" : String(conf), tone: confidenceTone(conf), detail: t("reports.a.confidence") },
+  ];
+  const label = (w: string) => t("okr.week", { n: isoWeek(w) });
+  const progress: WeekPoint[] = weeks.map((w) => ({ label: label(w), value: d.krs.length ? avgProgress(d.krs, ci, w) : null }));
+  const rates: WeekPoint[] = weeks.map((w) => ({ label: label(w), value: checkInRate(d.krs, ci, w) }));
+  // Pillar of an objective: its own, else the pillar of the objective it supports (up the chain).
+  const ps = await db.select().from(pillars).where(eq(pillars.orgId, ctx.org.id));
+  const pillarOf = (objId: string, seen = new Set<string>()): string | null => {
+    const o = d.objs.find((x) => x.id === objId);
+    if (!o || seen.has(o.id)) return null;
+    if (o.pillarId) return o.pillarId;
+    const up = o.supportsKrId ? d.krById.get(o.supportsKrId) : undefined;
+    return up ? pillarOf(up.objectiveId, seen.add(o.id)) : null;
+  };
+  const byPillar = (pid: string | null) => d.krs.filter((k) => pillarOf(k.objectiveId) === pid);
+  const pillarRows = [...ps.sort((a, b) => a.sort - b.sort).map((p) => ({ id: p.id, name: p.title })), { id: "none", name: t("reports.noPillar") }]
+    .map((p) => { const ks = byPillar(p.id === "none" ? null : p.id); return group(d, p.id, p.name, t("reports.objectivesN", { n: new Set(ks.map((k) => k.objectiveId)).size }), ks, weeks); })
+    .filter((g) => g.krs > 0);
+  return { tiles, progress, rates, health: all.health, pillars: pillarRows, krs: d.krs.map(d.row), period: d.per, weeks: weeks.length };
+}
+
+/** Reports › Teams: each unit's own key results (progress, health, check-in rate) and the check-in heat map by week. */
+export async function reportTeams(ctx: Ctx, periodId?: string) {
+  const d = await load(ctx, periodId);
+  const weeks = weeksOf(d);
+  const units = d.units.filter((u) => d.krs.some((k) => k.unitId === u.id));
+  const rows = units.map((u) => group(d, u.id, u.name, d.t(`unitType.${u.type}`), d.krs.filter((k) => k.unitId === u.id), weeks));
+  const heat: HeatRow[] = units.map((u) => ({ id: u.id, label: u.name, cells: weeks.map((w) => checkInRate(d.krs.filter((k) => k.unitId === u.id), d.ci, w)) }));
+  return { rows, heat, weeks: weeks.map((w) => d.t("okr.week", { n: isoWeek(w) })), period: d.per, krs: d.krs.map(d.row) };
+}
+
+/** Reports › Cycles: every period that has OKRs side by side (as of its last week, or now for the current one). */
+export async function reportCycles(ctx: Ctx) {
+  const ps = await getPeriods(ctx.org.id);
+  const out: ReportGroup[] = [];
+  for (const p of [...ps].reverse()) {
+    const d = await load(ctx, p.id);
+    if (!d.krs.length) continue;
+    const g = group(d, p.id, p.label, d.t(`period.state.${p.state}`), d.krs, weeksOf(d));
+    const scores = d.krs.map((k) => d.row(k).score).filter((s): s is number => typeof s === "number");
+    out.push({ ...g, score: p.state === "closed" && scores.length ? Math.round((scores.reduce((s, x) => s + x, 0) / scores.length) * 10) / 10 : null });
+  }
+  return out;
+}
+
+/** CSV rows: every key result of the period, or the team lines. */
+export async function reportCsv(ctx: Ctx, what: "krs" | "teams", periodId?: string): Promise<(string | number | null)[][]> {
+  if (what === "teams") {
+    const r = await reportTeams(ctx, periodId);
+    return [["Team", "Type", "Key results", "Progress %", "On track", "At risk", "Off track", "No check-in", "Checked in this week %", "Average check-in rate %"],
+      ...r.rows.map((g) => [g.name, g.sub, g.krs, g.progress, g.on, g.risk, g.off, g.none, g.rate, g.avgRate])];
+  }
+  const d = await load(ctx, periodId);
+  return [["Team", "Objective", "Key result", "Owner", "Start", "Current", "Target", "Progress %", "Status", "Confidence", "Last check-in"],
+    ...d.krs.map((k) => { const r = d.row(k); return [r.unitName, r.objective, r.title, r.owner?.name ?? "", formatValue(k.startValue, k.format), formatValue(r.value ?? k.startValue, k.format), formatValue(k.target, k.format), r.progress, d.t(`okr.status.${r.status ?? "none"}`), r.confidence ?? "", r.lastCheckIn ?? ""]; })];
+}
+

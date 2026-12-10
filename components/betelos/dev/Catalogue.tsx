@@ -21,7 +21,7 @@ import { APP_NAME } from "@/lib/config";
 import { DetailDrawer } from "../templates/DetailDrawer";
 import { DataTable, type Column } from "../DataTable";
 import { STATUSES, UNIT_TYPES, type Status } from "@/lib/domain/enums";
-import { WeekBars, HealthDonut, ConfidenceRing, TrendLine } from "../overview/Charts";
+import { WeekBars, HealthDonut, ConfidenceRing, TrendLine, HeatMap } from "../overview/Charts";
 import { PillarCard } from "../strategy/Foundation";
 import { AnswerTile, FeedItem, MemberRow } from "../home/Okr";
 import type { Tile } from "../home/types";
@@ -171,6 +171,7 @@ export function Catalogue() {
             <HealthDonut label={t("home.health")} total={t("home.healthTotal")} slices={[{ key: "on", label: t("okr.status.on_track"), value: 13, tone: "on" }, { key: "risk", label: t("okr.status.at_risk"), value: 6, tone: "risk" }, { key: "off", label: t("okr.status.off_track"), value: 2, tone: "off" }, { key: "ns", label: t("okr.status.none"), value: 1, tone: "ns" }]} />
           </div>
           <Row label="ConfidenceRing"><ConfidenceRing value={100} tone="on" size="sm" label={t("home.confidence")} /><ConfidenceRing value={20} tone="risk" label={t("home.confidence")} /><ConfidenceRing value={-40} tone="off" size="lg" label={t("home.confidence")} /><ConfidenceRing value={null} tone="ns" label={t("home.confidence")} /></Row>
+          <HeatMap label={t("reports.discipline")} cols={["W47", "W48", "W49", "W50"]} rows={[{ id: "a", label: "Sales & Marketing", cells: [100, 75, 50, 100] }, { id: "b", label: "Finance", cells: [40, null, 100, 80] }]} />
           <div className="grid grid-cols-2 items-start gap-6">
             <TrendLine label={t("okr.trend")} points={TREND} />
             <PillarCard pillar={{ id: "pl", title: "Win mid-market managed services", tone: 1, owner: P1, objectives: [{ id: "o", title: "Grow in DACH", krs: [] }] }} />

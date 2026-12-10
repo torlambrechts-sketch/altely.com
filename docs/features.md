@@ -219,3 +219,21 @@ Slice 23 of `docs/plan.md` (spec F14, AC14).
   - comparing past periods (current period only);
   - history for units, people and follow-ups;
   - exporting the comparison.
+
+## 24. Reports (2026-12-10)
+Slice 24 of `docs/plan.md` (spec F11). Reports now has four tabs: Overview, Teams, Cycles, Compare.
+- **Overview** (with a period picker):
+  - tiles for average progress (weighted), on track, checked in this week, and net confidence;
+  - progress by week and check-in rate by week;
+  - key result health;
+  - **By strategic pillar**: key results grouped by the pillar their objective serves, directly or through the objective it supports.
+- **Teams:** each team's own key results (progress, on / risk / off / none, this week's and the average check-in rate), plus the **check-in discipline heat map** (teams × weeks; green 80%+, amber 50%+, red below).
+- **Cycles:** every period with OKRs side by side, including the average key result score of closed periods.
+- **CSV export:** key results (team, objective, owner, start / current / target, progress, status, confidence, last check-in) and teams. UTF-8 with a BOM; cells starting with = + − @ are escaped.
+- **Shared:** a new `HeatMap` chart (in the catalogue), and a `percent` option on `WeekBars`. Rules `checkInRate`, `rateTone`, `rollup`, `toCsv` are unit-tested. No migration.
+- **Left out:**
+  - "By priority" (the spec's priorities are covered by strategic pillars);
+  - scheduled or emailed reports;
+  - PDF board pack;
+  - custom report builder;
+  - filters by person.
