@@ -3,6 +3,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { objectives, keyResults, krContributors, checkIns, strategies, followUps, pillars, comments } from "@/db/schema";
 import { threads, reactionCounts, canKudos } from "@/lib/domain/discussion";
+import { krHints, objectiveHints, grade } from "@/lib/domain/quality";
 import type { Ctx } from "./context";
 import { getPeople, getUnits, getMembers, getMemberships } from "./queries";
 import { getPeriods } from "./periods";
@@ -121,7 +122,13 @@ export async function load(ctx: Ctx, periodId?: string | null) {
   /** An objective row with what the edit forms need. */
   const objRow = (o: (typeof objs)[number], krIds: string[]): ObjectiveRow => {
     const sup = o.supportsKrId ? krById.get(o.supportsKrId) : undefined;
+    const own = krs.filter((k) => k.objectiveId === o.id);
+    const hints = [
+      ...objectiveHints({ title: o.title, top: !unitById.get(o.unitId)?.parentId, supports: o.supportsKrId, krs: own.length, siblings: objs.filter((x) => x.unitId === o.unitId).length }).map((h) => ({ key: h, on: null })),
+      ...own.flatMap((k) => krHints(k).map((h) => ({ key: h, on: k.title }))),
+    ];
     return {
+      quality: { grade: grade(hints.length), hints },
       id: o.id, title: o.title, owner: p(o.ownerId), unitId: o.unitId, unitName: unitById.get(o.unitId)?.name ?? "", krIds,
       supports: sup ? { krId: sup.id, title: sup.title, unitName: unitById.get(sup.unitId)?.name ?? "" } : null,
       ownerId: o.ownerId, supportsKrId: o.supportsKrId, pillarId: o.pillarId, canEdit: open && canEditObjective(ctx.actor, o),

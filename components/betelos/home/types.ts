@@ -40,6 +40,8 @@ export type ObjectiveRow = { id: string; title: string; owner: P | null; support
   unitId?: string; ownerId?: string | null; supportsKrId?: string | null; pillarId?: string | null; canEdit?: boolean;
   /** Company OKRs: how many objectives support one of its key results. */
   supportedBy?: number;
+  /** Quality checker (F8): grade A–D and the hints behind it (a hint on a key result names it). */
+  quality?: { grade: "A" | "B" | "C" | "D"; hints: { key: string; on: string | null }[] };
   /** Carry-over: the next period's label when it can be carried now; where it went, or where it came from. */
   carryTo?: string | null; carriedTo?: string | null; carriedFrom?: string | null;
   /** Close: decision, learning, objective score and whether the viewer may grade it now. */
