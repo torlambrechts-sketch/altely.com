@@ -1,0 +1,1 @@
+ALTER TABLE `objectives` ADD `due_on` text;

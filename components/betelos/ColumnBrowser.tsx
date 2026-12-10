@@ -1,0 +1,28 @@
+"use client";
+import { cn } from "./cn";
+
+export type BrowserItem = { key: string; label: string; sub?: string; count?: number };
+export type BrowserColumn = { title: string; items: BrowserItem[]; selected: string | null; onSelect: (key: string) => void; empty: string };
+
+/** The one column browser (like Finder columns): pick in one column, the next column lists what is under it. */
+export function ColumnBrowser({ label, columns }: { label: string; columns: BrowserColumn[] }) {
+  return (
+    <div aria-label={label} className="grid grid-cols-3 divide-x divide-line border-t border-line" data-columns>
+      {columns.map((c) => (
+        <section key={c.title} aria-label={c.title} className="flex min-w-0 flex-col" data-column={c.title}>
+          <h3 className="m-0 border-b border-line-subtle px-4 py-2 text-xs font-semibold text-fg-muted">{c.title}</h3>
+          {c.items.length ? <ul role="listbox" aria-label={c.title} className="m-0 flex list-none flex-col p-2">
+            {c.items.map((i) => (
+              <li key={i.key} role="option" aria-selected={i.key === c.selected} tabIndex={0}
+                onClick={() => c.onSelect(i.key)} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); c.onSelect(i.key); } }}
+                className={cn("flex cursor-pointer items-center gap-2 rounded-control px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-accent", i.key === c.selected ? "bg-selected text-fg" : "text-fg-2 hover:bg-page")}>
+                <span className="flex min-w-0 flex-1 flex-col"><span className="truncate">{i.label}</span>{i.sub && <span className="truncate text-xs text-fg-muted">{i.sub}</span>}</span>
+                {i.count !== undefined && <span className="text-xs text-fg-muted">{i.count}</span>}
+              </li>
+            ))}
+          </ul> : <p className="m-0 px-4 py-3 text-sm text-fg-muted">{c.empty}</p>}
+        </section>
+      ))}
+    </div>
+  );
+}

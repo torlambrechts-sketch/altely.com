@@ -42,6 +42,8 @@ export { OverviewPage } from "./templates/OverviewPage";
 // Charts and Home (OKR overview) pieces.
 export { WeekBars, HealthDonut, ConfidenceRing, TrendLine, HeatMap, AccuracyScatter, type DonutSlice } from "./overview/Charts";
 export { ReportTable, ExportButton, PrintButton, ReviewObjectives, AttentionList, ReviewDraftBox } from "./lists/Reports";
+export { Timeline, type TimelineBar } from "./Timeline";
+export { ColumnBrowser, type BrowserColumn, type BrowserItem } from "./ColumnBrowser";
 export { CheckInAll } from "./home/CheckInAll";
 export { AnswerTile, KrLine, KrStatus, Avatars, FeedItem, MemberRow, TeamHeader, UnitLines, KrList, KrDrawer } from "./home/Okr";
 export { TeamTree } from "./home/TeamTree";

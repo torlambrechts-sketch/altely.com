@@ -1,0 +1,1 @@
+ALTER TABLE `objectives` ADD `description` text DEFAULT '' NOT NULL;

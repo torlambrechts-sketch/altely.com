@@ -20,6 +20,10 @@ export const objectives = sqliteTable("objectives", {
   decision: text("decision", { enum: DECISIONS }),
   learning: text("learning").notNull().default(""),
   kind: text("kind", { enum: OBJECTIVE_KINDS }).notNull().default("committed"),
+  /** Why it matters and what done looks like (AC20: concurrent edits are merged). */
+  description: text("description").notNull().default(""),
+  /** Due date (YYYY-MM-DD) inside its period; null = the period's last day (Timeline, AC28). */
+  dueOn: text("due_on"),
   /** Planning (F9): Draft → In review → Approved → Published, and the reviewer's note when changes were requested. */
   approval: text("approval", { enum: APPROVAL_STATES }).notNull().default("published"),
   reviewNote: text("review_note").notNull().default(""),

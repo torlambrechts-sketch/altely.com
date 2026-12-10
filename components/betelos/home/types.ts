@@ -45,6 +45,8 @@ export type ObjectiveRow = { id: string; title: string; owner: P | null; support
   unitId?: string; ownerId?: string | null; supportsKrId?: string | null; pillarId?: string | null; canEdit?: boolean;
   /** Company OKRs: how many objectives support one of its key results. */
   supportedBy?: number;
+  /** Why it matters (AC20). */ description?: string;
+  /** Timeline (AC28): the period's first and last day and the objective's due date. */ startOn?: string; endOn?: string; dueOn?: string;
   /** Planning (F9): approval state, the reviewer's note, why it cannot be sent to review, and what the viewer may do. */
   /** Suggested titles (AC21) and whether the viewer may suggest one. */ suggestions?: SuggestionRow[]; canSuggest?: boolean;
   /** Visibility (F13) and why it is private. */ visibility?: "public" | "private"; privateReason?: string;

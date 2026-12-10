@@ -1,0 +1,120 @@
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+async function noSeriousA11y(page: Page) {
+  const r = await new AxeBuilder({ page: page as never }).analyze();
+  expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
+}
+const undo = (page: Page, text: string) => page.locator("[data-toasts] > *", { hasText: text }).getByRole("button", { name: "Undo" }).click();
+const box = (page: Page) => page.locator("[data-box='execution.outline']");
+
+test("the List view is kept for the person, and a shared link opens the same view and filter (AC26, AC30)", async ({ page, browser }) => {
+  await page.goto("/northwind/execution?scope=all");
+  await box(page).getByRole("tab", { name: "Timeline" }).click();
+  await expect(box(page).locator("[data-timeline]")).toBeVisible();
+  await expect(page).toHaveURL(/view=timeline/);
+  await noSeriousA11y(page);
+  // Next visit without the parameter: the person's view is kept.
+  await page.goto("/northwind/execution?scope=all");
+  await expect(box(page).getByRole("tab", { name: "Timeline" })).toHaveAttribute("aria-selected", "true");
+  // Back to Table for this person; a shared link still opens Timeline with its search.
+  await box(page).getByRole("tab", { name: "Table" }).click();
+  await box(page).getByRole("textbox").first().fill("SOC");
+  await expect(page).toHaveURL(/q=SOC/);
+  const other = await (await browser.newContext()).newPage();
+  await other.goto("/northwind/execution?scope=all&view=timeline&q=SOC");
+  await expect(box(other).getByRole("tab", { name: "Timeline" })).toHaveAttribute("aria-selected", "true");
+  await expect(box(other).getByRole("textbox").first()).toHaveValue("SOC");
+  await expect(box(other).locator("[data-timeline-row]")).toHaveCount(1);
+  await other.context().close();
+});
+
+test("moving a Timeline bar's end changes the objective's due date, logged in History, with Undo (AC28)", async ({ page }) => {
+  await page.goto("/northwind/execution?scope=all&view=timeline&q=SOC");
+  const row = box(page).locator("[data-timeline-row]").first();
+  const before = await row.locator("[data-bar-due]").getAttribute("data-bar-due");
+  const handle = row.getByRole("slider");
+  await handle.focus();
+  await handle.press("Shift+ArrowLeft");
+  await handle.press("Shift+ArrowLeft");
+  await handle.press("Enter");
+  await expect(page.getByText(/now due \d{4}-\d{2}-\d{2}/)).toBeVisible();
+  await expect(row.locator("[data-bar-due]")).not.toHaveAttribute("data-bar-due", before!);
+  await row.click({ position: { x: 20, y: 10 } });
+  const d = page.getByRole("complementary");
+  await d.getByRole("tab", { name: "History" }).click();
+  await expect(d.getByText("Due date changed").or(d.getByText(/Due date/)).first()).toBeVisible();
+  await undo(page, "now due");
+  await expect(row.locator("[data-bar-due]")).toHaveAttribute("data-bar-due", before!);
+});
+
+test("Columns: Team, then a team's objectives, then the chosen objective's key results (AC29)", async ({ page }) => {
+  await page.goto("/northwind/execution?scope=all");
+  await box(page).getByRole("tab", { name: "Columns" }).click();
+  const cols = box(page).locator("[data-columns]");
+  await cols.getByRole("option", { name: /Sales & Marketing/ }).click();
+  const objs = cols.locator("[data-column='Objectives'] [role=option]");
+  await expect(objs.first()).toBeVisible();
+  const n = await objs.count();
+  await objs.first().click();
+  await expect(cols.locator("[data-column='Key results'] [role=option]").first()).toBeVisible();
+  // Another team lists other objectives.
+  await cols.getByRole("option", { name: /Security Operations/ }).click();
+  await expect(cols.locator("[data-column='Key results']")).toContainText("Choose an objective.");
+  await noSeriousA11y(page);
+  expect(n).toBeGreaterThan(0);
+  await box(page).getByRole("tab", { name: "Table" }).click();
+});
+
+test("dropping a Kanban card in another status column asks for a reason; Cancel changes nothing; Undo (AC27)", async ({ page }) => {
+  await page.goto("/northwind/execution?tab=kanban");
+  await page.getByRole("button", { name: /signed in as/i }).click();
+  await page.getByRole("menuitem", { name: /Paul W\./ }).click();
+  await expect(page.getByRole("button", { name: /signed in as Paul W\./i })).toBeVisible();
+  await page.goto("/northwind/execution?tab=kanban");
+  const card = () => page.locator("article", { has: page.locator("[data-card='Hamburg partners signed']") });
+  const col = (s: string) => page.locator(`section[data-column='${s}']`);
+  await expect(col("at_risk").locator("[data-card='Hamburg partners signed']")).toBeVisible();
+  await card().dragTo(col("off_track"));
+  const f = page.locator("[data-override-form]");
+  await expect(f).toBeVisible();
+  await f.getByRole("button", { name: "Cancel" }).click();
+  await expect(col("at_risk").locator("[data-card='Hamburg partners signed']")).toBeVisible();
+
+  await card().dragTo(col("off_track"));
+  await f.getByRole("button", { name: "Override status" }).click();
+  await expect(f.getByRole("alert")).toBeVisible();
+  await f.getByLabel(/Why override/).fill("HanseNet paused all partner contracts until March.");
+  await f.getByRole("button", { name: "Override status" }).click();
+  await expect(col("off_track").locator("[data-card='Hamburg partners signed']")).toBeVisible();
+  await undo(page, "Hamburg partners signed");
+  await expect(col("at_risk").locator("[data-card='Hamburg partners signed']")).toBeVisible();
+});
+
+test("two people edit the description at the same time: both changes are kept (AC20)", async ({ page, browser }) => {
+  const openObj = async (p: Page) => {
+    await p.goto("/northwind/execution?scope=all&q=SOC");
+    await p.getByText("A faster, calmer SOC").first().click();
+    const d = p.getByRole("complementary", { name: "A faster, calmer SOC" });
+    await d.locator("[data-description]").getByRole("button", { name: "Edit description" }).click();
+    return d.locator("[data-description]");
+  };
+  const other = await (await browser.newContext()).newPage();
+  const a = await openObj(page);
+  const b = await openObj(other);
+  const add = async (box: ReturnType<Page["locator"]>, line: string) => {
+    const area = box.getByLabel("Why it matters and what done looks like");
+    await area.fill(`${await area.inputValue()}\n${line}`);
+    await box.getByRole("button", { name: "Save" }).click();
+  };
+  await add(a, "Owner of the triage rota: Rui A.");
+  await expect(page.getByText('Description of "A faster, calmer SOC" saved')).toBeVisible();
+  await add(b, "Review in week 6.");
+  await expect(other.getByText("someone else's changes were kept too")).toBeVisible();
+  await expect(b.locator("[data-description-text]")).toContainText("Owner of the triage rota: Rui A.");
+  await expect(b.locator("[data-description-text]")).toContainText("Review in week 6.");
+  await undo(other, "kept too");
+  await expect(b.locator("[data-description-text]")).not.toContainText("Review in week 6.");
+  await other.context().close();
+  await undo(page, 'Description of "A faster, calmer SOC" saved');
+});

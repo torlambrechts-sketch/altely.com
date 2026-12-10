@@ -4,7 +4,7 @@ import { SuggestButton, SuggestionList } from "./Suggestions";
 import { useCallback, useEffect, useState } from "react";
 import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
-import { Field, Select, TextInput } from "../Field";
+import { Field, Select, TextInput, TextArea } from "../Field";
 import { Button } from "../Button";
 import { Modal, ConfirmDelete } from "../Modal";
 import { DetailDrawer } from "../templates/DetailDrawer";
@@ -19,6 +19,7 @@ import { ApprovalField, ApprovalActions } from "./Approval";
 import { krHints, objectiveHints } from "@/lib/domain/quality";
 import { draftObjective } from "@/lib/db/draftActions";
 import type { OkrDraftT } from "@/lib/domain/drafts";
+import { saveDescription } from "@/lib/db/okrEditActions";
 import { createObjective, updateObjective, deleteObjective, createKr, updateKr, deleteKr, carryOver } from "@/lib/db/okrEditActions";
 import { KR_FORMATS, KR_DIRECTIONS, OBJECTIVE_KINDS, type KrFormat, type KrDirection, type ObjectiveKind } from "@/lib/domain/enums";
 import { Icon } from "../Icon";
@@ -228,6 +229,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
         ...(obj.carriedFrom ? [{ label: t("carry.field"), value: <span data-carried>{t("carried.from", { label: obj.carriedFrom })}</span> }] : []),
       ],
       content: (<>
+        <DescriptionBox key={obj.id} obj={obj} />
         <section className="flex flex-col gap-2" data-objective-krs>
           <h3 className="m-0 text-base font-bold text-fg">{t("okrEdit.keyResults")}</h3>
           {mine.length ? <ul className="m-0 flex list-none flex-col p-0">
@@ -261,4 +263,32 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
       body={t("carry.confirmBody", { title: obj.title, label: obj.carryTo, n: mine.filter((k) => k.progress < 100).length })} confirmLabel={t("carry.confirm")}
       onConfirm={() => run(() => carryOver(slug, obj.id))} />}
   </>;
+}
+
+/** The objective's description, edited on its own (AC20): the editor remembers the text it started from, and the server merges concurrent edits. */
+function DescriptionBox({ obj }: { obj: ObjectiveRow }) {
+  const t = useT();
+  const { slug } = useApp();
+  const { run } = useWrite();
+  const [edit, setEdit] = useState<{ base: string; text: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const text = obj.description ?? "";
+  if (!text && !obj.canEdit) return null;
+  const save = async () => {
+    const r = await run(() => saveDescription(slug, obj.id, edit!.text, edit!.base));
+    if (r.ok) setEdit(null); else setError(r.message);
+  };
+  return (
+    <section className="flex flex-col gap-2" data-description>
+      <div className="flex items-center gap-3">
+        <h3 className="m-0 flex-1 text-base font-bold text-fg">{t("desc.title")}</h3>
+        {obj.canEdit && !edit && <Button variant="ghost" onClick={() => setEdit({ base: text, text })}>{t(text ? "desc.edit" : "desc.add")}</Button>}
+      </div>
+      {edit ? <>
+        <Field label={t("desc.label")}><TextArea rows={4} maxLength={4000} value={edit.text} onChange={(e) => { setEdit({ ...edit, text: e.target.value }); setError(null); }} /></Field>
+        {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
+        <span className="flex justify-end gap-2"><Button onClick={() => setEdit(null)}>{t("common.cancel")}</Button><Button variant="primary" onClick={save}>{t("common.save")}</Button></span>
+      </> : <p className="m-0 whitespace-pre-line text-sm text-fg-2" data-description-text>{text || t("desc.empty")}</p>}
+    </section>
+  );
 }

@@ -17,6 +17,7 @@ import { canCarry } from "@/lib/domain/carryOver";
 import { calcScore, effectiveScore, objectiveScore, canGrade } from "@/lib/domain/grading";
 import { trend, periodWeek, idealAt, type Period } from "@/lib/domain/strategy";
 import { canCheckIn } from "@/lib/domain/permissions";
+import { periodEnd } from "@/lib/domain/timeline";
 import { canEditObjective, creatableUnits } from "@/lib/domain/okrEdit";
 import { treeOrder, descendantIds } from "@/lib/domain/units";
 import { canAddFollowUp, canAccept, canFinish, canDecline, riskFlag, isOverdue, followUpSummary, whyMine, followOrder } from "@/lib/domain/followUps";
@@ -153,6 +154,8 @@ export async function load(ctx: Ctx, periodId?: string | null) {
       approval: o.approval, reviewNote: o.reviewNote, blockers: sendBlockers({ top, supportsKrId: o.supportsKrId, pillarId: o.pillarId, krs: own.map((k) => ({ ...k, linked: linkedKrs.has(k.id) })) }),
       canSubmit: open && o.approval === "draft" && canEditObjective(ctx.actor, o), canReview: open && o.approval === "in_review" && canReview(ctx.actor, o, units),
       quality: { grade: grade(hints.length), hints },
+      ...(() => { const op = ps.find((x) => x.id === o.periodId) ?? per; if (!op) return {}; const end = periodEnd(op.startOn, op.weeks); return { startOn: op.startOn, endOn: end, dueOn: o.dueOn ?? end }; })(),
+      description: o.description,
       id: o.id, title: o.title, owner: p(o.ownerId), unitId: o.unitId, unitName: unitById.get(o.unitId)?.name ?? "", krIds,
       supports: sup ? { krId: sup.id, title: sup.title, unitName: unitById.get(sup.unitId)?.name ?? "" } : null,
       ownerId: o.ownerId, supportsKrId: o.supportsKrId, pillarId: o.pillarId, canEdit: open && canEditObjective(ctx.actor, o),
