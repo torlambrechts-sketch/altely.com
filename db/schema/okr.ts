@@ -128,6 +128,8 @@ export const changeRequests = sqliteTable("change_requests", {
   decidedBy: text("decided_by").references(() => people.id, { onDelete: "set null" }),
   decidedAt: integer("decided_at", { mode: "timestamp_ms" }),
   decisionNote: text("decision_note").notNull().default(""),
+  /** The date the new target applies from (AC12); the chart marker sits there. Empty = the approval date. */
+  effectiveOn: text("effective_on"),
 }, (t) => [index("change_requests_kr").on(t.keyResultId)]);
 
 /** Team retrospective at close (F10): three answers per unit and period. */

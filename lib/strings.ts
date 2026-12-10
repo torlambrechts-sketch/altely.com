@@ -635,7 +635,7 @@ export const UI: Record<string, string> = {
   "grade.carryNote": "Carry over copies it to {label} with its unfinished key results.",
   "grade.noNext": "There is no next period yet, so Carry over only records the decision.",
   "history.score": "Score {score}",
-  "period.ungraded": "{n} objectives in {current} are not graded yet. Once it closes, grades can no longer change.",
+  "period.ungraded": "{n} objectives in {current} are not graded yet; each needs a decision before the period can close.",
   "checkin.confidence": "Confidence",
   "checkin.confidencePick": "Pick 1–10",
   "checkin.band.high": "High",
@@ -1748,4 +1748,8 @@ export const UI: Record<string, string> = {
   "foundation.how": "How we work (one per line)",
   "foundation.err": "Purpose and ambition need text; keep each rule under 200 characters.",
   "foundation.toast": "Foundation updated",
+  "compare.col.by": "Last change by",
+  "cycle.timeZone": "Time zone (reminders at 09:00)",
+  "change.effective": "Applies from",
+  "period.err.ungraded": "{label} can close once each objective has a decision: {n} still need one in Execution › Cycle › Close.",
 };

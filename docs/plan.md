@@ -55,6 +55,7 @@ Every slice is the smallest version that meets the spec's acceptance criteria (A
 | 53 | ✅ **List and alignment views** (spec P2, P3): Outline first among the OKR views, group by team / owner / status, Cards view, CSV export, bulk owner edit; Alignment Tree and Chart views beside the Matrix; Foundation discussion | P2, P3, F5 | — | — |
 | 54 | ✅ **Page anatomy** (spec v15): page tabs are pages, one toolbar view switch, Display (group by strategic priority / team / owner / status, sort, fields), Export in ⋯, selection bar with Bulk edit, no section sidebar; spec listener Action | AC39–AC42, P2 | — | — |
 | 55 | ✅ **Ask Altely + one toolbar**: Ask Altely (search and questions, Ctrl+K), inbox in the top bar, page toolbar on Follow-up, Inbox, Reports, Initiatives, Cycle stages; Off track between check-ins, publish activates the cycle, key-result overwrite guard | AC1, AC7, AC20, AC39, AC40 | — | — |
+| 56 | ✅ **Spec audit, second pass**: target change effective date and approver inbox, close needs every decision, Compare actors and check-ins, reminders at 09:00 local, live Timeline | AC12, AC13, AC14, AC18, AC28 | 0033 | — |
 
 ## Not in this MVP
 The spec marks these as later: mobile layouts, guest access, performance reviews. Configuration Tor sets in Vercel:

@@ -17,7 +17,7 @@ import { fill } from "@/lib/domain/format";
 import type { Result } from "./actions";
 
 const tr = (ctx: Ctx) => (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
-const Input = z.object({ target: z.coerce.number().finite(), reason: z.string().trim().min(1).max(500) });
+const Input = z.object({ target: z.coerce.number().finite(), reason: z.string().trim().min(1).max(500), effectiveOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullish() });
 
 async function krContext(ctx: Ctx, krId: string) {
   const [k] = await db.select().from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
@@ -44,7 +44,7 @@ export async function requestTargetChange(slug: string, krId: string, input: z.i
   if (bad) return { ok: false, message: t(bad) };
   const pending = needsApproval({ committed: c.o.kind !== "aspirational", running: c.running, approver: c.approver });
   const fmt = (n: number) => formatValue(n, c.k.format);
-  const r = await writeWithEvents.insert(ctx, "changeRequests", { keyResultId: c.k.id, before: c.k.target, after: v.data.target, reason: v.data.reason, requestedBy: ctx.me.id,
+  const r = await writeWithEvents.insert(ctx, "changeRequests", { keyResultId: c.k.id, before: c.k.target, after: v.data.target, reason: v.data.reason, effectiveOn: v.data.effectiveOn ?? null, requestedBy: ctx.me.id,
     status: pending ? "pending" : "approved", decidedBy: pending ? null : ctx.me.id, decidedAt: pending ? null : new Date() }, { section: "change", unitId: c.k.unitId });
   const ops: UndoOp[] = [...r.undo];
   if (!pending) ops.unshift(...(await writeWithEvents.update(ctx, "keyResults", c.k.id, { target: v.data.target }, { section: "change", unitId: c.k.unitId })));

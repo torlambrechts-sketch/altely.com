@@ -15,6 +15,19 @@ export const checkInDayOf = (settings: { checkInDay?: number } | null | undefine
   const d = settings?.checkInDay;
   return d && d >= 1 && d <= 5 ? d : DEFAULT_CHECKIN_DAY;
 };
+/** Time zones offered in Settings › OKRs › Cycle; reminders go out at REMINDER_HOUR there (AC18). */
+export const TIME_ZONES = ["Europe/Lisbon", "Europe/London", "Europe/Dublin", "Europe/Paris", "Europe/Berlin", "Europe/Amsterdam", "Europe/Oslo", "Europe/Stockholm", "Europe/Copenhagen", "Europe/Helsinki", "Europe/Warsaw", "Europe/Athens", "UTC"] as const;
+export const DEFAULT_TIME_ZONE = "Europe/Berlin";
+export const REMINDER_HOUR = 9;
+export const timeZoneOf = (settings: { timeZone?: string } | null | undefined) =>
+  settings?.timeZone && (TIME_ZONES as readonly string[]).includes(settings.timeZone) ? settings.timeZone : DEFAULT_TIME_ZONE;
+/** Weekday (0 = Sunday) and hour of `now` in a time zone. */
+export function localClock(now: Date, tz: string): { day: number; hour: number } {
+  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "short", hour: "2-digit", hourCycle: "h23" }).formatToParts(now);
+  const wd = parts.find((p) => p.type === "weekday")?.value ?? "Mon";
+  return { day: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(wd), hour: Number(parts.find((p) => p.type === "hour")?.value ?? 0) };
+}
+
 /** The weekday "missed" reminders go out: the next working day after the check-in day. */
 export const missedDayOf = (checkInDay: number) => (checkInDay >= 5 ? 1 : checkInDay + 1);
 

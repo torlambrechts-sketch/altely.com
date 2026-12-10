@@ -19,13 +19,15 @@ export function ChangeTargetButton({ kr }: { kr: KrRow }) {
   const [open, setOpen] = useState(false);
   const [target, setTarget] = useState("");
   const [reason, setReason] = useState("");
+  const [from, setFrom] = useState("");
   if (!kr.canRequestChange || kr.pendingChange) return null;
   return <>
-    <Button onClick={() => { setTarget(""); setReason(""); setOpen(true); }}>{t("change.button")}</Button>
+    <Button onClick={() => { setTarget(""); setReason(""); setFrom(new Date().toISOString().slice(0, 10)); setOpen(true); }}>{t("change.button")}</Button>
     {open && <Modal open onOpenChange={setOpen} title={t("change.title")}>
-      <form className="flex flex-col gap-4" onSubmit={async (e) => { e.preventDefault(); const r = await run(() => requestTargetChange(slug, kr.id, { target: Number(target.replace(",", ".")), reason })); if (r.ok) setOpen(false); }}>
+      <form className="flex flex-col gap-4" onSubmit={async (e) => { e.preventDefault(); const r = await run(() => requestTargetChange(slug, kr.id, { target: Number(target.replace(",", ".")), reason, effectiveOn: from || null })); if (r.ok) setOpen(false); }}>
         <p className="m-0 text-sm text-fg-2">{t("change.help", { target: kr.targetText ?? kr.trend?.targetText ?? "—" })}</p>
         <Field label={t("change.newTarget")}><TextInput inputMode="decimal" required value={target} onChange={(e) => setTarget(e.target.value)} /></Field>
+        <Field label={t("change.effective")}><TextInput type="date" value={from} onChange={(e) => setFrom(e.target.value)} /></Field>
         <Field label={t("change.reason")}><TextArea required maxLength={500} value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
         <div className="flex justify-end gap-2"><Button type="button" onClick={() => setOpen(false)}>{t("common.cancel")}</Button><Button type="submit" variant="primary">{t("change.send")}</Button></div>
       </form>

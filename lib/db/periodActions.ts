@@ -4,7 +4,10 @@ import { getPeriods } from "./periods";
 import { signUndo } from "./undoToken";
 import { writeWithEvents, type UndoOp } from "./writeWithEvents";
 import { canManageOrg } from "@/lib/domain/permissions";
-import { startNext, closingCandidate, annualCycle } from "@/lib/domain/periods";
+import { startNext, closingCandidate, annualCycle, ungradedCount } from "@/lib/domain/periods";
+import { and, eq } from "drizzle-orm";
+import { db } from "@/db/client";
+import { objectives } from "@/db/schema";
 import { fill } from "@/lib/domain/format";
 import type { Result } from "./actions";
 
@@ -16,6 +19,10 @@ export async function startNextPeriod(slug: string): Promise<Result> {
   const ps = await getPeriods(ctx.org.id);
   const plan = startNext(ps);
   if (!plan.close && !plan.promote) return { ok: false, message: t("period.err.none") };
+  if (plan.close) {
+    const left = ungradedCount(await db.select({ decision: objectives.decision, deletedAt: objectives.deletedAt }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.periodId, plan.close))));
+    if (left) return { ok: false, message: t("period.err.ungraded", { n: left, label: ps.find((p) => p.id === plan.close)?.label ?? "" }) };
+  }
   const meta = { section: "periods" };
   const ops: UndoOp[] = [];
   if (plan.close) ops.push(...(await writeWithEvents.update(ctx, "periods", plan.close, { state: "closed" }, meta)));

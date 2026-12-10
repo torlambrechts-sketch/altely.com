@@ -85,7 +85,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
     if (!period) return undefined;
     const f = (v: number) => formatValue(Math.round(v * 10) / 10, k.format);
     return {
-      markers: changesOf(k).filter((c) => c.status === "approved" && c.decidedAt).map((c) => ({ n: periodWeek(period, weekOf(c.decidedAt!)), label: t("change.marker", { from: f(c.before), to: f(c.after) }) })),
+      markers: changesOf(k).filter((c) => c.status === "approved" && c.decidedAt).map((c) => ({ n: periodWeek(period, c.effectiveOn ? weekOf(new Date(`${c.effectiveOn}T00:00:00Z`)) : weekOf(c.decidedAt!)), label: t("change.marker", { from: f(c.before), to: f(c.after) }) })),
       week: periodWeek(period, week), startText: f(k.startValue), targetText: f(k.target),
       points: trend(k, ci, period, week).map((x) => ({ n: x.n, label: t("okr.week", { n: isoWeek(x.week) }), actual: x.actual, ideal: x.ideal, actualText: x.actual === null ? null : f(x.actual), idealText: f(x.ideal) })),
     };

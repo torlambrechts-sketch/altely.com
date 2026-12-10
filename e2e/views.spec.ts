@@ -31,7 +31,9 @@ test("the List view is kept for the person, and a shared link opens the same vie
   await other.context().close();
 });
 
-test("moving a Timeline bar's end changes the objective's due date, logged in History, with Undo (AC28)", async ({ page }) => {
+test("moving a Timeline bar's end changes the objective's due date, logged in History, other viewers see it, with Undo (AC28)", async ({ page, browser }) => {
+  const other = await (await browser.newContext()).newPage();
+  await other.goto("/northwind/execution?scope=all&view=timeline&q=SOC");
   await page.goto("/northwind/execution?scope=all&view=timeline&q=SOC");
   const row = box(page).locator("[data-timeline-row]").first();
   const before = await row.locator("[data-bar-due]").getAttribute("data-bar-due");
@@ -42,6 +44,9 @@ test("moving a Timeline bar's end changes the objective's due date, logged in Hi
   await handle.press("Enter");
   await expect(page.getByText(/now due \d{4}-\d{2}-\d{2}/)).toBeVisible();
   await expect(row.locator("[data-bar-due]")).not.toHaveAttribute("data-bar-due", before!);
+  // The other viewer's Timeline follows without a reload.
+  await expect(box(other).locator("[data-timeline-row]").first().locator("[data-bar-due]")).not.toHaveAttribute("data-bar-due", before!, { timeout: 15000 });
+  await other.context().close();
   await row.click({ position: { x: 20, y: 10 } });
   const d = page.getByRole("complementary");
   await d.getByRole("tab", { name: "History" }).click();

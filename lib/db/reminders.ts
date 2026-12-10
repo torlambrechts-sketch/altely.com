@@ -6,7 +6,7 @@ import { getStrings } from "./context";
 import { getPeriods } from "./periods";
 import { notify, emailReminder } from "./notify";
 import { dueReminders, missedReminders, isWeekday } from "@/lib/domain/notify";
-import { checkInDayOf, missedDayOf } from "@/lib/domain/cycle";
+import { checkInDayOf, missedDayOf, localClock, timeZoneOf, REMINDER_HOUR } from "@/lib/domain/cycle";
 import { weekOf, type Kr, type CheckIn } from "@/lib/domain/okr";
 import { fill } from "@/lib/domain/format";
 import { digestFor, digestLines } from "@/lib/domain/digest";
@@ -16,14 +16,18 @@ import { digestFor, digestLines } from "@/lib/domain/digest";
  * The next working day: "check-in missed" to owners who missed last week; after two misses in a row, the unit's lead is told.
  * In-app always; email too, except in the demo organisation. Weekends: nothing. `day` (0–6) overrides today for tests.
  */
-export async function runReminders(now = new Date(), day = now.getUTCDay()) {
-  if (!isWeekday(day)) return { day, sent: 0 };
+export async function runReminders(now = new Date(), forceDay?: number) {
+  const day = forceDay ?? now.getUTCDay();
   const t = await getStrings();
   const tr = (k: string, v?: Record<string, string | number>) => fill(t[k] ?? k, v);
   const week = weekOf(now);
   let sent = 0;
   for (const org of await db.select().from(orgs)) {
     const due = checkInDayOf(org.settings);
+    // AC18: the job runs at several UTC hours; each org gets its reminders at 09:00 in its own time zone. Tests force the day.
+    const local = forceDay === undefined ? localClock(now, timeZoneOf(org.settings)) : { day: forceDay, hour: REMINDER_HOUR };
+    if (local.hour !== REMINDER_HOUR || !isWeekday(local.day)) continue;
+    const day = local.day;
     if (day !== due && day !== missedDayOf(due)) continue;
     const cur = (await getPeriods(org.id)).find((p) => p.state === "current");
     if (!cur) continue;

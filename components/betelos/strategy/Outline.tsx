@@ -12,6 +12,8 @@ import { CardGrid, CardKicker, CardTitle } from "../CardGrid";
 import { StatusPill } from "../StatusPill";
 import { OUTLINE_GROUPS, groupObjectives, cardOrder, type OutlineGroup } from "@/lib/domain/outline";
 import { setPref } from "@/lib/db/actions";
+import { objectivesVersion } from "@/lib/db/presenceActions";
+import { useRouter } from "next/navigation";
 import { DisplayMenu, DisplaySection } from "../PageToolbar";
 import { setObjectiveDue, bulkUpdateKrs } from "@/lib/db/okrEditActions";
 import { CADENCES } from "@/lib/domain/enums";
@@ -181,6 +183,15 @@ function OkrTimeline({ objectives, byId }: { objectives: ObjectiveRow[]; byId: M
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
+  const router = useRouter();
+  // AC28: someone else moving a bar shows here too: poll the objectives' stamp and refresh when it moves.
+  useEffect(() => {
+    let seen = "", alive = true;
+    const tick = async () => { const v = await objectivesVersion(slug).catch(() => ""); if (!alive || !v) return; if (seen && v !== seen) router.refresh(); seen = v; };
+    void tick();
+    const id = setInterval(tick, 4000);
+    return () => { alive = false; clearInterval(id); };
+  }, [slug, router]);
   const first = objectives.find((o) => o.startOn && o.endOn);
   if (!first) return <p className="m-0 px-6 py-4 text-sm text-fg-muted">{t("timeline.empty")}</p>;
   const range = { start: first.startOn!, end: first.endOn! };

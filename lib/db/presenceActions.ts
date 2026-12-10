@@ -72,3 +72,10 @@ async function versionOf(orgId: string, kind: "objective" | "kr" | "session", id
     db.select(agg(comments.updatedAt)).from(comments).where(and(eq(comments.orgId, orgId), inArray(comments.entityId, [id, ...krIds]))).then((r) => r[0]!),
   ]));
 }
+
+/** Live views (AC28): a stamp of the org's objectives that changes whenever anyone saves one (due dates, titles, deletes). */
+export async function objectivesVersion(slug: string): Promise<string> {
+  const ctx = await getCtx(slug);
+  const [r] = await db.select({ m: max(objectives.updatedAt), n: count() }).from(objectives).where(eq(objectives.orgId, ctx.org.id));
+  return `${r?.m instanceof Date ? r.m.getTime() : r?.m ?? 0}/${r?.n ?? 0}`;
+}

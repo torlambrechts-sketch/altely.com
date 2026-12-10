@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { checkInDayOf, missedDayOf, cycleError, addedLate, cycleEvents, toIcs } from "./cycle";
+import { checkInDayOf, missedDayOf, cycleError, addedLate, cycleEvents, toIcs, localClock, timeZoneOf } from "./cycle";
 
 const P = { id: "q2", label: "Q2 FY27", startOn: "2026-09-28", weeks: 13, state: "current" as const };
 const W = { planning: "Planning week", checkIn: "Check-in", review: "Mid-cycle review", close: "Close" };
@@ -36,5 +36,15 @@ describe("cycle settings", () => {
     expect(ics).toContain("RRULE:FREQ=WEEKLY;COUNT=13");
     expect(ics).toContain("X-WR-CALNAME:Northwind\\, OKRs");
     expect(ics.split("\r\n").filter((l) => l === "BEGIN:VEVENT")).toHaveLength(4);
+  });
+});
+
+describe("localClock (AC18: reminders at 09:00 local)", () => {
+  it("reads weekday and hour in the org's time zone", () => {
+    const mon7utc = new Date("2026-12-07T07:00:00Z");
+    expect(localClock(mon7utc, "Europe/Helsinki")).toEqual({ day: 1, hour: 9 });
+    expect(localClock(mon7utc, "Europe/Berlin")).toEqual({ day: 1, hour: 8 });
+    expect(localClock(new Date("2026-12-07T09:00:00Z"), "Europe/London")).toEqual({ day: 1, hour: 9 });
+    expect(timeZoneOf({ timeZone: "Mars/Base" })).toBe("Europe/Berlin");
   });
 });

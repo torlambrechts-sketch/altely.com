@@ -10,12 +10,20 @@
       "schedule": "0 3 * * 1"
     },
     {
-      "path": "/api/cron/reminders",
+      "path": "/api/cron/sync",
+      "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/reminders?utc=7",
+      "schedule": "0 7 * * 1-5"
+    },
+    {
+      "path": "/api/cron/reminders?utc=8",
       "schedule": "0 8 * * 1-5"
     },
     {
-      "path": "/api/cron/sync",
-      "schedule": "0 6 * * *"
+      "path": "/api/cron/reminders?utc=9",
+      "schedule": "0 9 * * 1-5"
     }
   ]
 }
