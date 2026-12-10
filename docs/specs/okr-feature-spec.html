@@ -1,0 +1,1722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Betelos OKR feature specification · Betelos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #0f2a4a; --navy-2: #173a63; --navy-ink: #e8eef6; --navy-muted: #9fb3cc;
+    --page: #f5f7fa; --surface: #ffffff; --fg: #1b2430; --fg-2: #4a5566; --line: #dde3ea; --soft: #eef2f7;
+    --accent: #2563eb; --on: #15803d; --on-bg: #e8f5ec; --risk: #b45309; --risk-bg: #fdf3e1; --off: #b91c1c; --off-bg: #fdecec;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font-family: "Source Sans 3", "Source Sans Pro", system-ui, sans-serif; font-size: 15px; line-height: 1.55; color: var(--fg); background: var(--page); }
+  .rail { position: fixed; inset: 0 auto 0 0; width: 280px; background: var(--navy); color: var(--navy-ink); overflow-y: auto; padding: 20px 0 32px; }
+  .brand { font-weight: 700; font-size: 18px; padding: 0 20px 4px; }
+  .brand small { display: block; font-weight: 400; font-size: 13px; color: var(--navy-muted); }
+  .rail nav { margin-top: 16px; }
+  .rail a { display: block; color: var(--navy-ink); text-decoration: none; padding: 5px 20px; border-left: 3px solid transparent; }
+  .rail a.t2 { font-weight: 600; margin-top: 6px; }
+  .rail a.t3 { padding-left: 34px; font-size: 13.5px; color: var(--navy-muted); }
+  .rail a:hover { background: var(--navy-2); }
+  .rail a.active { border-left-color: #7fb0ff; background: var(--navy-2); color: #fff; }
+  .topbar { position: sticky; top: 0; z-index: 2; margin-left: 280px; height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 32px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .topbar .crumb { color: var(--fg-2); }
+  .topbar .chip-org { margin-left: auto; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font-size: 13px; color: var(--fg-2); }
+  main { margin-left: 280px; padding: 28px 32px 80px; }
+  .doc { max-width: 1080px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 32px 40px 48px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  .byline { color: var(--fg-2); margin: 0 0 8px; }
+  h2 { font-size: 22px; margin: 40px 0 10px; padding-top: 16px; border-top: 1px solid var(--line); scroll-margin-top: 64px; }
+  h3 { font-size: 17px; margin: 26px 0 8px; scroll-margin-top: 64px; }
+  p, li { max-width: 860px; }
+  a { color: var(--accent); }
+  code { background: var(--soft); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+  .tbl { overflow-x: auto; margin: 12px 0 18px; border: 1px solid var(--line); border-radius: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th { text-align: left; background: var(--soft); font-weight: 600; white-space: nowrap; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  tbody tr:hover { background: #fafbfd; }
+  .chip { display: inline-block; border-radius: 6px; padding: 0 8px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .chip.on { color: var(--on); background: var(--on-bg); }
+  .chip.risk { color: var(--risk); background: var(--risk-bg); }
+  .chip.off { color: var(--off); background: var(--off-bg); }
+  .formula { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 17px; background: var(--soft); border-left: 3px solid var(--navy); padding: 10px 16px; margin: 10px 0 14px; border-radius: 0 8px 8px 0; display: inline-block; }
+  figure { margin: 18px 0 24px; }
+  figure img { display: block; width: 100%; max-width: 900px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+  figcaption { color: var(--fg-2); font-size: 13px; margin-top: 6px; }
+  @media (max-width: 900px) { .rail { display: none; } .topbar, main { margin-left: 0; } main { padding: 16px; } .doc { padding: 20px; } }
+  @media print { .rail, .topbar { display: none; } main { margin: 0; padding: 0; } .doc { border: 0; } }
+</style>
+</head>
+<body>
+<aside class="rail">
+  <div class="brand">Betelos<small>OKR feature specification</small></div>
+  <nav id="toc">
+    <a class="t2" href="#summary">Summary</a><a class="t2" href="#research-foundations">Research foundations</a><a class="t3" href="#where-okrs-come-from">Where OKRs come from</a><a class="t3" href="#goal-setting-theory-what-the-evidence-supports">Goal-setting theory: what the evidence supports</a><a class="t3" href="#strategy-execution-research">Strategy execution research</a><a class="t3" href="#design-implications-for-betelos">Design implications for Betelos</a><a class="t2" href="#benchmark-of-20-platforms">Benchmark of 20 platforms</a><a class="t3" href="#feature-matrix">Feature matrix</a><a class="t3" href="#what-the-best-ones-do-well">What the best ones do well</a><a class="t3" href="#common-gaps-betelos-closes">Common gaps Betelos closes</a><a class="t2" href="#information-architecture">Information architecture</a><a class="t3" href="#pages">Pages</a><a class="t3" href="#shared-components-reused-not-rebuilt">Shared components (reused, not rebuilt)</a><a class="t2" href="#feature-specifications">Feature specifications</a><a class="t3" href="#f1-cycles">F1 Cycles</a><a class="t3" href="#f2-objectives">F2 Objectives</a><a class="t3" href="#f3-key-results">F3 Key results</a><a class="t3" href="#f4-initiatives-and-linked-work">F4 Initiatives and linked work</a><a class="t3" href="#f5-alignment-and-dependencies">F5 Alignment and dependencies</a><a class="t2" href="#user-flows">User flows</a><a class="t3" href="#uf1-first-time-setup-and-import-admin-20-minutes">UF1 First-time setup and import (admin, 20 minutes)</a><a class="t3" href="#uf2-draft-a-team-okr-team-lead-10-minutes-per-objective">UF2 Draft a team OKR (team lead, 10 minutes per objective)</a><a class="t3" href="#uf3-review-and-approve-an-okr-set-department-lead-or-ceo">UF3 Review and approve an OKR set (department lead or CEO)</a><a class="t3" href="#uf4-friday-check-in-kr-owner-2-minutes">UF4 Friday check-in (KR owner, 2 minutes)</a><a class="t3" href="#uf5-change-a-target-mid-cycle-kr-owner-approver">UF5 Change a target mid-cycle (KR owner + approver)</a><a class="t3" href="#uf6-ask-another-team-for-help-dependency">UF6 Ask another team for help (dependency)</a><a class="t3" href="#uf7-mid-cycle-review-leadership-60-minutes">UF7 Mid-cycle review (leadership, 60 minutes)</a><a class="t3" href="#uf8-close-grade-and-retrospect-owners-team-lead-30-minutes-per-team">UF8 Close, grade and retrospect (owners, team lead, 30 minutes per team)</a><a class="t3" href="#uf9-board-report-ceo-10-minutes">UF9 Board report (CEO, 10 minutes)</a><a class="t3" href="#uf10-contributors-day-1">UF10 Contributor's day 1</a><a class="t3" href="#how-the-flows-connect">How the flows connect</a><a class="t2" href="#mockups">Mockups</a><a class="t3" href="#p1-okrs-overview">P1 OKRs › Overview</a><a class="t3" href="#p8-key-result-side-window">P8 Key result side window</a><a class="t3" href="#p4-friday-check-in">P4 Friday check-in</a><a class="t3" href="#p3-alignment-tree">P3 Alignment tree</a><a class="t3" href="#p11-cycle-planning-board">P11 Cycle planning board</a><a class="t2" href="#data-model-and-rules">Data model and rules</a><a class="t3" href="#objects">Objects</a><a class="t3" href="#progress-formulas">Progress formulas</a><a class="t3" href="#expected-progress-and-status">Expected progress and status</a><a class="t3" href="#scoring-at-close">Scoring at close</a><a class="t3" href="#business-rules">Business rules</a><a class="t3" href="#history-queries-the-event-log-must-answer">History queries the event log must answer</a><a class="t2" href="#acceptance-criteria-and-delivery">Acceptance criteria and delivery</a><a class="t3" href="#acceptance-criteria">Acceptance criteria</a><a class="t3" href="#non-functional-requirements">Non-functional requirements</a><a class="t3" href="#delivery-roadmap">Delivery roadmap</a><a class="t3" href="#open-questions">Open questions</a><a class="t3" href="#f6-weekly-check-ins">F6 Weekly check-ins</a><a class="t3" href="#f7-progress-status-and-confidence">F7 Progress, status and confidence</a><a class="t3" href="#f8-quality-checker-and-ai-assistance">F8 Quality checker and AI assistance</a><a class="t3" href="#f9-planning-and-approval">F9 Planning and approval</a><a class="t3" href="#f10-reviews-mid-cycle-close-and-retrospective">F10 Reviews: mid-cycle, close and retrospective</a><a class="t3" href="#f11-dashboards-and-reports">F11 Dashboards and reports</a><a class="t3" href="#f12-notifications-and-digests">F12 Notifications and digests</a><a class="t3" href="#f13-permissions-and-visibility">F13 Permissions and visibility</a><a class="t3" href="#f14-history-and-audit">F14 History and audit</a><a class="t3" href="#f15-integrations">F15 Integrations</a><a class="t3" href="#f16-health-metrics">F16 Health metrics</a><a class="t3" href="#f17-okr-library-and-templates">F17 OKR library and templates</a><a class="t3" href="#f18-discussion-and-recognition">F18 Discussion and recognition</a><a class="t2" href="#sources">Sources</a>
+  </nav>
+</aside>
+<div class="topbar"><span class="crumb">Specs › OKRs</span><span class="chip-org">Northwind (sample data)</span></div>
+<main>
+<article class="doc">
+<h1>Betelos OKR feature specification</h1>
+
+<p class="byline">Version 1 · 10 December 2026 · Tor</p>
+<h2 id="summary">Summary</h2>
+<p>The Betelos OKR feature turns the company strategy into team-owned objectives and key results, tracked through a weekly Friday check-in and closed with a graded retrospective every quarter. It is built team-first: teams own most OKRs, company OKRs set direction, and every key result links back to a strategic priority or initiative, so the line from strategy to daily work is never broken.</p>
+<p><strong>Scope of this specification</strong></p>
+<ul>
+<li>All OKR pages, objects, flows, rules and calculations in the simplified Betelos app (<code>/[org]/s</code>).</li>
+<li>Links into the rest of Betelos: Strategy (foundation, priorities, initiatives), Teams, Work (workspaces, sprints, tasks), Meetings and Insights.</li>
+<li>Out of scope for this document: performance reviews, compensation, and the business-case and portfolio approval flow.</li>
+</ul>
+<p><strong>Design principles</strong></p>
+<ol>
+<li><strong>Few and focused.</strong> At most 3 objectives per team and 2–5 key results per objective. The product warns above these limits; it never blocks.</li>
+<li><strong>Outcomes, not tasks.</strong> A key result measures a change in a number from a baseline to a target by a date. Tasks and initiatives sit under it, not in it.</li>
+<li><strong>Linked, not cascaded.</strong> Teams link their OKRs to company OKRs or priorities ("supports"). Nothing is copied down the hierarchy.</li>
+<li><strong>Weekly rhythm.</strong> One check-in per key result per week: value, confidence and a short note. Progress is the number; confidence is the human judgement.</li>
+<li><strong>Status is calculated, owners can override.</strong> Status comes from progress against the expected pace. The owner can override it, and every override needs a reason and is logged.</li>
+<li><strong>Full history.</strong> Every change stores who, when, the value before and the value after. Any date range can be replayed.</li>
+<li><strong>Transparent by default.</strong> Everyone sees every OKR unless it is marked private.</li>
+<li><strong>Learning is part of the cycle.</strong> Each cycle ends with a score, a reflection and a decision for each OKR: carry over, drop or done.</li>
+<li><strong>The Betelos layout.</strong> A labelled navy rail, a top bar with Ask Betelos and the org chip, underline tabs, a page header and Source Sans. Filters sit on the same line as search. Items open in a side window. Existing components are reused.</li>
+</ol>
+<p><strong>Personas</strong></p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Persona</th>
+<th>Main need</th>
+<th>Key moments</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CEO / strategy lead</td>
+<td>See whether the strategy is on track, and where to step in</td>
+<td>Cycle planning, mid-cycle review, close</td>
+</tr>
+<tr>
+<td>Team lead</td>
+<td>Set team OKRs that support the company, and run the weekly rhythm</td>
+<td>Planning week, Friday check-in, team review</td>
+</tr>
+<tr>
+<td>Key-result owner</td>
+<td>Update the number and the confidence quickly, and flag blockers</td>
+<td>Every Friday</td>
+</tr>
+<tr>
+<td>Contributor</td>
+<td>Know what matters and how their work moves it</td>
+<td>Day 1, daily work</td>
+</tr>
+<tr>
+<td>Board member / investor</td>
+<td>A short, trustworthy view of progress and risk</td>
+<td>Board meeting, quarter close</td>
+</tr>
+<tr>
+<td>Admin / OKR champion</td>
+<td>Set up cycles, rules and permissions, and coach quality</td>
+<td>Before the cycle, planning week</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="research-foundations">Research foundations</h2>
+<p>The evidence says goals work when they are specific, hard, accepted and paired with frequent feedback. Strategy fails less on alignment than on understanding, coordination across teams and adapting mid-course. Betelos is designed around those findings rather than around OKR ritual.</p>
+<h3 id="where-okrs-come-from">Where OKRs come from</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Year</th>
+<th>Milestone</th>
+<th>What it added</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1954</td>
+<td>Peter Drucker, <em>The Practice of Management</em>: management by objectives (MBO)</td>
+<td>Goals agreed between manager and employee</td>
+</tr>
+<tr>
+<td>1968–1990</td>
+<td>Locke and Latham build goal-setting theory</td>
+<td>The evidence base for specific, difficult goals plus feedback</td>
+</tr>
+<tr>
+<td>1970s–1983</td>
+<td>Andy Grove runs "iMBOs" at Intel and describes them in <em>High Output Management</em></td>
+<td>The objective + measurable key results format, short cycles</td>
+</tr>
+<tr>
+<td>1999</td>
+<td>John Doerr introduces OKRs at Google</td>
+<td>Public OKRs, 0–1.0 scoring, committed vs aspirational goals</td>
+</tr>
+<tr>
+<td>2018</td>
+<td>Doerr, <em>Measure What Matters</em></td>
+<td>Mainstream adoption and the CFR habit (conversations, feedback, recognition)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="goal-setting-theory-what-the-evidence-supports">Goal-setting theory: what the evidence supports</h3>
+<ul>
+<li><strong>Specific, difficult goals beat "do your best".</strong> Locke and Latham's review reports meta-analytic effect sizes of d = 0.52–0.82 for difficulty and 0.42–0.80 for specific hard goals over "do your best" goals (<a href="https://goal-lab.psych.umn.edu/orgpsych/2020/readings/5.%20Motivation/Locke%20&amp;%20Latham%20(2002).pdf">Locke &amp; Latham 2002</a>).</li>
+<li><strong>Performance only drops when ability or commitment runs out.</strong> Very hard goals help until people lack the skill or stop believing in them (same source).</li>
+<li><strong>Feedback is a multiplier.</strong> Specific hard goals combined with feedback outperform the same goals without feedback (<a href="https://zenodo.org/records/1258559/files/article.pdf">Mento, Steel &amp; Karren 1987 meta-analysis</a>).</li>
+<li><strong>Overload cancels the effect.</strong> Goals improved performance only when role overload was low (<a href="https://home.ubalt.edu/tmitch/642/Articles%20syllabus/locke%20latham%20new%20dir%20GS%20curr%20dir%20psy%20sci%202006.pdf">Locke &amp; Latham 2006</a>). That is the scientific case for a hard cap on the number of OKRs.</li>
+<li><strong>Known side effects</strong> (from the wider literature, cited from memory): narrow goals can crowd out unmeasured work, invite gaming, and push risk-taking when tied to pay (Ordóñez et al., <em>Goals Gone Wild</em>, 2009). Mitigations: health metrics beside key results, separating OKR scores from compensation, and reflection at close.</li>
+</ul>
+<h3 id="strategy-execution-research">Strategy execution research</h3>
+<ul>
+<li><strong>Most strategies lose value in delivery.</strong> Companies realise on average only 63% of the financial value their strategies promise (<a href="https://www.bain.com/ja/insights/turning-great-strategy-into-great-performance">Mankins &amp; Steele, HBR 2005</a>). Their fixes: make priorities explicit, decide resources early, monitor performance continuously.</li>
+<li><strong>People do not know the priorities.</strong> In a survey of 11,000+ managers in 400+ companies, only a third could name their firm's top three priorities (<a href="https://www.london.edu/news-and-events/news/two-thirds-of-senior-managers-cant-name-their-firms-top-priorities">London Business School</a>). Even among managers who helped set the goals, only about half could name them (<a href="https://fortune.com/2015/12/08/company-priorities-communication-strategy/">Fortune</a>).</li>
+<li><strong>Execution is not alignment.</strong> Sull, Homkes and Sull found that execution depends more on coordination across units and adapting to change than on cascading goals down the hierarchy (<a href="https://library.au.int/fr/node/425701">HBR 2015 abstract</a>). Cross-team commitments break down because people take on more than they can deliver and feel they cannot say no (<a href="https://london.edu/news/two-thirds-of-senior-managers-cant-name-their-firms-top-priorities">LBS</a>).</li>
+<li><strong>A rhythm keeps strategy alive.</strong> Practitioner data and the OKR vendors agree that weekly check-ins and regular reviews separate working programmes from dead spreadsheets; Doerr's CFR habit is the same idea.</li>
+</ul>
+<h3 id="design-implications-for-betelos">Design implications for Betelos</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Finding</th>
+<th>What Betelos does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Specific, measurable goals work</td>
+<td>Key results require a metric, a baseline, a target and a date; the quality checker flags vague wording</td>
+</tr>
+<tr>
+<td>Hard but credible goals work; overload kills them</td>
+<td>Committed vs aspirational type; a soft cap of 3 objectives and 5 key results per team; a workload warning per owner</td>
+</tr>
+<tr>
+<td>Feedback multiplies the effect</td>
+<td>Weekly Friday check-in with value, confidence and a note; progress charts; comments and reactions</td>
+</tr>
+<tr>
+<td>People cannot name the priorities</td>
+<td>Company priorities pinned on Home and on every team page; each OKR shows the priority it supports</td>
+</tr>
+<tr>
+<td>Coordination across teams fails</td>
+<td>Dependencies and shared key results with a contributing team that must accept; blocked items surface in the review</td>
+</tr>
+<tr>
+<td>Adapting beats sticking to plan</td>
+<td>Mid-cycle review with logged changes (target change, drop, add) and a reason</td>
+</tr>
+<tr>
+<td>Side effects of narrow goals</td>
+<td>Health metrics beside OKRs; OKR scores are never fed into pay; a reflection at close</td>
+</tr>
+<tr>
+<td>Strategies leak value in delivery</td>
+<td>Every key result links to initiatives and work items, so progress and effort can be compared</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="benchmark-of-20-platforms">Benchmark of 20 platforms</h2>
+<p>No platform joins strategy, team OKRs, weekly check-ins and the actual work in one place for companies of 100–1,000 people. Enterprise suites (WorkBoard, Workpath, Cascade) are heavy and quote-only. Light tools (Tability, Perdoo, Weekdone) stop at goals. Work tools (Asana, Atlassian, ClickUp, monday.com) treat goals as a side feature. That gap is Betelos's position.</p>
+<p><strong>Market changes to note:</strong> Microsoft retired Viva Goals on 31 December 2025 (<a href="https://learn.microsoft.com/en-gb/viva/goals/goals-retirement">Microsoft Learn</a>). WorkBoard bought Quantive on 28 May 2025, and Quantive is no longer sold on its own (<a href="https://resources.rework.com/ja/tools/performance-management/best-okr-software-2026">Rework</a>, <a href="https://hackceleration.com/labs/best/okr-software">Hackceleration</a>). Both leave customers looking for a new home.</p>
+<h3 id="feature-matrix">Feature matrix</h3>
+<p>Yes = core feature, Part = limited or add-on, — = not offered. Ratings come from vendor pages, reviews and comparison sites read in December 2026; feature details are partly from general product knowledge and should be checked against each vendor before use in sales material.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Platform</th>
+<th>Category</th>
+<th>Strategy layer</th>
+<th>Alignment tree</th>
+<th>Check-ins + confidence</th>
+<th>Auto-updated KRs</th>
+<th>Linked to work</th>
+<th>Reviews / meetings</th>
+<th>AI assistance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>WorkBoard (incl. Quantive)</td>
+<td>Enterprise strategy execution</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Part</td>
+<td>Yes (business reviews)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Perdoo</td>
+<td>OKR + KPI</td>
+<td>Yes (strategy map)</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Part</td>
+<td>Part (initiatives)</td>
+<td>Part</td>
+<td>Part</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Tability</td>
+<td>Light OKR, check-in focus</td>
+<td>Part</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Part</td>
+<td>Part</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Profit.co</td>
+<td>OKR suite + tasks + performance</td>
+<td>Yes (BSC, Hoshin)</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Part</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Mooncamp</td>
+<td>OKR + strategy, mid-market</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Part</td>
+<td>Part</td>
+<td>Part</td>
+<td>Part</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Workpath</td>
+<td>Enterprise strategy execution</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Part</td>
+<td>Part</td>
+<td>Yes</td>
+<td>Part</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Weekdone</td>
+<td>Weekly plans + OKRs</td>
+<td>—</td>
+<td>Yes</td>
+<td>Yes (weekly PPP)</td>
+<td>—</td>
+<td>Part</td>
+<td>Part</td>
+<td>—</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Lattice Goals</td>
+<td>Goals inside HR suite</td>
+<td>—</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Part</td>
+<td>—</td>
+<td>Part (1:1s)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>9</td>
+<td>15Five</td>
+<td>Goals inside HR suite</td>
+<td>—</td>
+<td>Part</td>
+<td>Yes (weekly check-in)</td>
+<td>—</td>
+<td>—</td>
+<td>Part (1:1s)</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>10</td>
+<td>Betterworks</td>
+<td>Enterprise performance + goals</td>
+<td>Part</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Part</td>
+<td>—</td>
+<td>Part</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>11</td>
+<td>Leapsome</td>
+<td>Goals inside people platform</td>
+<td>—</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Part</td>
+<td>—</td>
+<td>Part</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Peoplebox</td>
+<td>OKR + performance</td>
+<td>Part</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Part</td>
+<td>Yes</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>13</td>
+<td>Cascade</td>
+<td>Strategy planning + execution</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Part</td>
+<td>Part</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>14</td>
+<td>ClearPoint Strategy</td>
+<td>Strategy and scorecard reporting</td>
+<td>Yes (BSC)</td>
+<td>Yes</td>
+<td>Part</td>
+<td>Part</td>
+<td>Part</td>
+<td>Yes (report books)</td>
+<td>Part</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Asana Goals</td>
+<td>Work management</td>
+<td>Part</td>
+<td>Yes</td>
+<td>Part</td>
+<td>Yes (from projects)</td>
+<td>Yes</td>
+<td>—</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>16</td>
+<td>Atlassian Goals / Jira Align</td>
+<td>Work management</td>
+<td>Part (Jira Align)</td>
+<td>Yes</td>
+<td>Yes (weekly updates)</td>
+<td>Part</td>
+<td>Yes (Jira)</td>
+<td>—</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>17</td>
+<td>monday.com</td>
+<td>Work management</td>
+<td>Part</td>
+<td>Part</td>
+<td>Part</td>
+<td>Yes (from boards)</td>
+<td>Yes</td>
+<td>—</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>18</td>
+<td>ClickUp Goals</td>
+<td>Work management</td>
+<td>—</td>
+<td>Part</td>
+<td>—</td>
+<td>Yes (from tasks)</td>
+<td>Yes</td>
+<td>—</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>19</td>
+<td>Ninety</td>
+<td>Operating system (rocks, scorecard)</td>
+<td>Yes (vision page)</td>
+<td>Part</td>
+<td>Yes (weekly scorecard)</td>
+<td>Part</td>
+<td>Part (to-dos)</td>
+<td>Yes (weekly meeting)</td>
+<td>Part</td>
+</tr>
+<tr>
+<td>20</td>
+<td>Teamflect</td>
+<td>Goals inside Microsoft Teams</td>
+<td>—</td>
+<td>Part</td>
+<td>Yes</td>
+<td>—</td>
+<td>Part</td>
+<td>Part (1:1s)</td>
+<td>Part</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="what-the-best-ones-do-well">What the best ones do well</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>Best example</th>
+<th>How they do it</th>
+<th>Betelos adopts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Executive business review</td>
+<td>WorkBoard</td>
+<td>AI drafts a review of what moved, what is at risk and why, before the meeting</td>
+<td>Auto-drafted cycle review and weekly digest</td>
+</tr>
+<tr>
+<td>Data-driven key results</td>
+<td>Quantive, Tability</td>
+<td>Key results connect to a data source and update without a manual check-in</td>
+<td>Data connectors in wave 3; manual first</td>
+</tr>
+<tr>
+<td>Check-in habit</td>
+<td>Tability, Weekdone</td>
+<td>Short weekly prompts in Slack/Teams, confidence plus a one-line note</td>
+<td>Friday check-in from inbox, Slack or Teams</td>
+</tr>
+<tr>
+<td>Strategy map</td>
+<td>Perdoo, Cascade</td>
+<td>A visual of vision, priorities and goals with live status</td>
+<td>Strategy tree page with OKR status overlay</td>
+</tr>
+<tr>
+<td>OKRs separate from KPIs</td>
+<td>Perdoo</td>
+<td>Health metrics are tracked beside OKRs, not as OKRs</td>
+<td>Health metrics on team pages and in reviews</td>
+</tr>
+<tr>
+<td>Goals linked to work</td>
+<td>Asana, Atlassian</td>
+<td>Progress rolls up from projects and issues</td>
+<td>Initiatives and workspaces under key results, with effort vs progress</td>
+</tr>
+<tr>
+<td>Weekly operating meeting</td>
+<td>Ninety</td>
+<td>Scorecard, rocks, issues, to-dos in one agenda</td>
+<td>OKR block in the Betelos weekly meeting template</td>
+</tr>
+<tr>
+<td>Templates and coaching</td>
+<td>Profit.co, Mooncamp</td>
+<td>OKR libraries and quality hints while writing</td>
+<td>OKR library by function + a quality checker</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="common-gaps-betelos-closes">Common gaps Betelos closes</h3>
+<ol>
+<li>Strategy and OKRs live in one tool and the work in another, so effort and progress are never compared.</li>
+<li>History is thin: few tools can show what changed between two dates, and who changed it.</li>
+<li>Cross-team dependencies are comments, not objects with an accepting owner.</li>
+<li>Mid-market buyers get either a toy or an enterprise project with quote-only pricing.</li>
+</ol>
+<h2 id="information-architecture">Information architecture</h2>
+<p>OKRs get their own rail item with six tabs, plus an OKR tab on every team page, a My OKRs block on Home and an OKR section in Settings. Every objective and key result opens in the same side window from any page.</p>
+<p><strong>Rail (labelled, navy):</strong> Home · Strategy · <strong>OKRs</strong> · Teams · Work · Meetings · Insights · Settings. The top bar keeps Ask Betelos, the cycle picker (for example "Q1 2027") and the org chip. The unit picker in the top bar switches all OKR pages to a department or team.</p>
+<h3 id="pages">Pages</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Page</th>
+<th>Route</th>
+<th>Main users</th>
+<th>What it shows</th>
+<th>Main actions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P1</td>
+<td>OKRs › Overview</td>
+<td><code>/s/okrs</code></td>
+<td>CEO, leaders</td>
+<td>Navy overview box: cycle progress, status split, confidence trend, check-in rate; then company objectives as expandable scoreboard rows</td>
+<td>Filter by status, open an OKR, start review</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>OKRs › List</td>
+<td><code>/s/okrs/list</code></td>
+<td>Everyone</td>
+<td>All OKRs in the cycle as an outliner: objective › key results › initiatives; columns owner, team, progress, status, confidence, last check-in</td>
+<td>Search + filters on one line, group by team/priority/owner, bulk edit, export</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>OKRs › Alignment</td>
+<td><code>/s/okrs/alignment</code></td>
+<td>Leaders, team leads</td>
+<td>Tree from strategy priorities to company OKRs to team OKRs, with status colour per node; views Tree, Chart, Matrix</td>
+<td>Zoom, expand, find unlinked OKRs, link by drag</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>OKRs › Check-ins</td>
+<td><code>/s/okrs/checkins</code></td>
+<td>KR owners</td>
+<td>My key results due this week as a fast-entry list; team completion; recent updates feed</td>
+<td>Submit all, skip with reason, nudge others</td>
+</tr>
+<tr>
+<td>P5</td>
+<td>OKRs › Reviews</td>
+<td><code>/s/okrs/reviews</code></td>
+<td>Leaders, team leads</td>
+<td>Mid-cycle review and close: AI-drafted summary, at-risk list, change requests, grading and retrospective</td>
+<td>Approve changes, grade, carry over, publish review</td>
+</tr>
+<tr>
+<td>P6</td>
+<td>OKRs › Reports</td>
+<td><code>/s/okrs/reports</code></td>
+<td>CEO, board</td>
+<td>Progress by team and priority, trend lines, check-in discipline, history compare between two dates</td>
+<td>Pick report, date range, export PDF, share link</td>
+</tr>
+<tr>
+<td>P7</td>
+<td>Objective side window</td>
+<td>any page</td>
+<td>Everyone</td>
+<td>Header, owner, team, type, status, progress; tabs Overview · Key results · Initiatives · Check-ins · History · Discussion</td>
+<td>Edit, add KR, link, follow, delete</td>
+</tr>
+<tr>
+<td>P8</td>
+<td>Key result side window</td>
+<td>any page</td>
+<td>Owner, contributors</td>
+<td>Progress chart against the expected line, current value, confidence history, linked work, dependencies</td>
+<td>Check in, edit target (logged), add initiative</td>
+</tr>
+<tr>
+<td>P9</td>
+<td>Team › OKRs tab</td>
+<td><code>/s/teams/[team]/okrs</code></td>
+<td>Team</td>
+<td>The team's OKRs, the company OKRs and priorities they support, health metrics, rhythm</td>
+<td>Draft OKRs, run team check-in</td>
+</tr>
+<tr>
+<td>P10</td>
+<td>Home › My OKRs</td>
+<td><code>/s/home</code></td>
+<td>Everyone</td>
+<td>Key results I own, check-ins due, OKRs I follow, items needing me</td>
+<td>Check in, open</td>
+</tr>
+<tr>
+<td>P11</td>
+<td>Cycle planning</td>
+<td><code>/s/okrs/planning</code></td>
+<td>Admin, leaders, team leads</td>
+<td>Planning board: each team's draft OKRs by state (draft, in review, approved), dependency requests, coverage of priorities</td>
+<td>Draft, request review, approve, publish cycle</td>
+</tr>
+<tr>
+<td>P12</td>
+<td>OKR library</td>
+<td><code>/s/templates?type=okr</code></td>
+<td>Team leads</td>
+<td>Templates by function and priority type</td>
+<td>Use template, save as template</td>
+</tr>
+<tr>
+<td>P13</td>
+<td>Settings › OKRs</td>
+<td><code>/s/settings/okrs</code></td>
+<td>Admin</td>
+<td>Cycles, terminology, limits, scoring, status rules, check-in day, permissions, notifications</td>
+<td>Configure, preview, save</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="shared-components-reused-not-rebuilt">Shared components (reused, not rebuilt)</h3>
+<ul>
+<li>Page header with title, help icon and actions on one line; no description line under the title.</li>
+<li>Navy overview box (fixed height, double-size option, status links filter the list), shown on first visit and then remembered per person.</li>
+<li>Collapsible content box with heading, view switch dropdown, search and filters on one line.</li>
+<li>Outliner rows (as in SB01) and expandable scoreboard rows (as in C1).</li>
+<li>Side window for item detail; no right-hand sidebar on pages.</li>
+<li>Square buttons in one size; searchable dropdowns wherever there are more than three options.</li>
+</ul>
+<h2 id="feature-specifications">Feature specifications</h2>
+<p>Eighteen features make up the OKR module. Each spec gives the purpose, the behaviour, the rules and the edge cases; the calculations are in <em>Data model and rules</em> and the testable statements in <em>Acceptance criteria</em>.</p>
+<h3 id="f1-cycles">F1 Cycles</h3>
+<p><strong>Purpose:</strong> a shared time box for setting, tracking and closing OKRs.</p>
+<ul>
+<li>Default: quarterly cycles inside a yearly cycle. Admins can add custom lengths (4–26 weeks) and a separate annual cycle for company objectives.</li>
+<li>States: <strong>Planning</strong> (drafts allowed, not visible in reports) → <strong>Active</strong> (check-ins open) → <strong>Closing</strong> (grading open, check-ins locked after the close date + 7 days) → <strong>Closed</strong> (read-only, stays in history).</li>
+<li>Planning opens 3 weeks before the start date by default; the admin sets the dates.</li>
+<li>An objective can span cycles (annual) while its key results belong to a quarter.</li>
+<li>Carry over at close copies an OKR into the next cycle with a link to its origin; the history of the original is kept.</li>
+<li>Edge cases: a team created mid-cycle can add OKRs in an Active cycle (flagged "added late"); a cycle cannot be deleted once it has check-ins, only archived.</li>
+</ul>
+<h3 id="f2-objectives">F2 Objectives</h3>
+<p><strong>Purpose:</strong> a qualitative, motivating statement of what to achieve this cycle.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Rules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Title</td>
+<td>Text, 10–120 characters</td>
+<td>Yes</td>
+<td>Quality checker runs on save</td>
+</tr>
+<tr>
+<td>Level</td>
+<td>Company / department / team / individual</td>
+<td>Yes</td>
+<td>Individual OKRs are off by default (setting)</td>
+</tr>
+<tr>
+<td>Owner</td>
+<td>One person</td>
+<td>Yes</td>
+<td>Must be a member of the owning unit</td>
+</tr>
+<tr>
+<td>Owning unit</td>
+<td>Company, department or team</td>
+<td>Yes</td>
+<td>Set by level</td>
+</tr>
+<tr>
+<td>Contributors</td>
+<td>People and teams</td>
+<td>No</td>
+<td>Contributors can check in on key results they are assigned</td>
+</tr>
+<tr>
+<td>Type</td>
+<td>Committed / Aspirational</td>
+<td>Yes, default Committed</td>
+<td>Committed is expected at 1.0; aspirational at about 0.7</td>
+</tr>
+<tr>
+<td>Supports</td>
+<td>Company OKR, strategic priority or must-win battle</td>
+<td>Yes for team and department OKRs</td>
+<td>At least one link; several allowed</td>
+</tr>
+<tr>
+<td>Cycle</td>
+<td>Cycle</td>
+<td>Yes</td>
+<td>Annual or quarterly</td>
+</tr>
+<tr>
+<td>Visibility</td>
+<td>Public / unit only / private</td>
+<td>Yes, default Public</td>
+<td>Private needs a reason; admins always see</td>
+</tr>
+<tr>
+<td>Tags</td>
+<td>Labels</td>
+<td>No</td>
+<td>Free tags, admin can lock the tag list</td>
+</tr>
+<tr>
+<td>Description</td>
+<td>Rich text</td>
+<td>No</td>
+<td>Why it matters, what success looks like</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Soft limits: 3 objectives per unit per cycle (warning at 4, admin setting for the hard cap).</li>
+<li>Delete: allowed for everyone with edit rights; an objective with check-ins is moved to trash for 30 days and logged.</li>
+</ul>
+<h3 id="f3-key-results">F3 Key results</h3>
+<p><strong>Purpose:</strong> the measurable outcomes that prove the objective is met.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Type</th>
+<th>Required</th>
+<th>Rules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Title</td>
+<td>Text</td>
+<td>Yes</td>
+<td>Must describe an outcome; the checker flags task verbs ("launch", "build", "hold")</td>
+</tr>
+<tr>
+<td>Metric type</td>
+<td>Number / percentage / currency / milestone (done or not)</td>
+<td>Yes</td>
+<td>Milestone KRs are allowed but limited to 1 per objective (warning)</td>
+</tr>
+<tr>
+<td>Direction</td>
+<td>Increase / decrease / stay above / stay below / within range</td>
+<td>Yes</td>
+<td>Sets the progress formula</td>
+</tr>
+<tr>
+<td>Baseline (start value)</td>
+<td>Number</td>
+<td>Yes</td>
+<td>Locked after the first check-in; changes are logged</td>
+</tr>
+<tr>
+<td>Target</td>
+<td>Number</td>
+<td>Yes</td>
+<td>Changes after Active need a reason and are logged</td>
+</tr>
+<tr>
+<td>Unit</td>
+<td>Text or currency code</td>
+<td>Yes for number/currency</td>
+<td></td>
+</tr>
+<tr>
+<td>Owner</td>
+<td>One person</td>
+<td>Yes</td>
+<td></td>
+</tr>
+<tr>
+<td>Due date</td>
+<td>Date</td>
+<td>Default cycle end</td>
+<td></td>
+</tr>
+<tr>
+<td>Weight</td>
+<td>1–3</td>
+<td>Default 1</td>
+<td>Used in objective progress</td>
+</tr>
+<tr>
+<td>Progress source</td>
+<td>Manual / child key results / initiatives / data connector</td>
+<td>Default Manual</td>
+<td>Only one source per KR</td>
+</tr>
+<tr>
+<td>Linked initiative or priority</td>
+<td>Link</td>
+<td><strong>Yes</strong></td>
+<td>A key result must always be tied to a priority or an initiative</td>
+</tr>
+<tr>
+<td>Check-in cadence</td>
+<td>Weekly / bi-weekly / monthly</td>
+<td>Default weekly</td>
+<td>Due day = organisation check-in day (Friday)</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Soft limit: 2–5 key results per objective.</li>
+<li>A KR can be <strong>shared</strong>: one owner team, other teams listed as contributors with the share they deliver.</li>
+<li>Edge cases: a target that is already met at creation is flagged; a decrease KR with baseline below target is refused with a hint.</li>
+</ul>
+<h3 id="f4-initiatives-and-linked-work">F4 Initiatives and linked work</h3>
+<p><strong>Purpose:</strong> connect outcomes to the effort that should move them.</p>
+<ul>
+<li>Initiatives are the existing Betelos Strategy object; a key result links to one or more initiatives, and an initiative can serve several key results.</li>
+<li>From a key result, "Add work" offers: link an existing initiative, create a new initiative, link a workspace, link tasks or a sprint.</li>
+<li>Linked work shows open/done counts, effort (planned vs spent hours where timesheets exist) and the next milestone.</li>
+<li><strong>Effort vs progress signal:</strong> when more than 50% of the linked work is done but the key result is below 25% progress, the KR shows "Work done, outcome not moving".</li>
+<li>Initiatives keep their own status; they never set the KR progress unless the KR progress source is "initiatives" (then progress = weighted share of initiative milestones done).</li>
+</ul>
+<h3 id="f5-alignment-and-dependencies">F5 Alignment and dependencies</h3>
+<p><strong>Purpose:</strong> show how every OKR supports the strategy, and make cross-team needs explicit.</p>
+<ul>
+<li><strong>Supports link:</strong> team and department objectives link to a company objective, a strategic priority or a must-win battle. Links are many-to-many.</li>
+<li><strong>Alignment views:</strong> Tree (left to right from the strategy), Chart (org chart with OKR counts and status), Matrix (teams × priorities, cells show linked OKRs), Cascade (top-down list).</li>
+<li><strong>Coverage check:</strong> each priority shows how many OKRs support it; a priority with none shows "No OKRs support this" on P3 and in planning.</li>
+<li><strong>Orphans:</strong> an OKR with no supports link is listed under "Not linked" and blocks approval of a team's OKR set (setting, on by default).</li>
+<li><strong>Dependencies:</strong> a key result can request help from another team. The request has a description, a due date and a requested owner. States: Requested → Accepted / Declined (reason required) → Delivered. Accepted requests appear in the other team's OKRs tab and in both teams' check-ins.</li>
+<li>A declined dependency sets the requesting KR's risk flag and is surfaced in the next review.</li>
+</ul>
+<h2 id="user-flows">User flows</h2>
+<p>Ten flows cover the whole cycle, from first import to the board report. Each step names the page and the result; the cycle diagram at the end of this section shows how they connect.</p>
+<h3 id="uf1-first-time-setup-and-import-admin-20-minutes">UF1 First-time setup and import (admin, 20 minutes)</h3>
+<ol>
+<li>Settings › OKRs: pick the cycle model (quarterly in a year), the check-in day (Friday), terminology (OKR or ORBIT terms) and limits.</li>
+<li>Confirm departments and teams from Settings › Organization (they already exist in Betelos).</li>
+<li>Import existing OKRs: upload CSV or a Viva Goals, Perdoo or Tability export → map columns → preview with errors per row → import as Draft into the planning cycle.</li>
+<li>Invite owners; each gets a "Your OKRs are waiting" email with a link to P10.</li>
+<li>Result: a Planning cycle with drafts, owners invited, nothing visible in reports yet.</li>
+</ol>
+<h3 id="uf2-draft-a-team-okr-team-lead-10-minutes-per-objective">UF2 Draft a team OKR (team lead, 10 minutes per objective)</h3>
+<ol>
+<li>Team › OKRs → New objective. The side window opens on the Overview step.</li>
+<li>Pick what it supports (company OKR or priority) from a searchable dropdown; the priority's description shows for context.</li>
+<li>Write the title; the quality checker scores it live. Optional: "Suggest with Ask Betelos" or "Start from template".</li>
+<li>Add 2–5 key results: metric type, direction, baseline, target, unit, owner, linked initiative or priority. Hints flag task verbs and missing numbers.</li>
+<li>Add work: link initiatives or workspaces, or create a new initiative.</li>
+<li>Save as Draft. The planning board shows the team column with 1 draft.</li>
+</ol>
+<h3 id="uf3-review-and-approve-an-okr-set-department-lead-or-ceo">UF3 Review and approve an OKR set (department lead or CEO)</h3>
+<ol>
+<li>P11 Planning board → filter "In review" → open a team column.</li>
+<li>Read each objective with its checks (green ticks or warnings) and its coverage of priorities.</li>
+<li>Comment on a KR, then choose Approve, Approve with comments or Request changes.</li>
+<li>When every set is approved and dependencies are settled, the admin clicks Publish cycle on the cycle start date.</li>
+<li>Result: the cycle is Active; everyone gets the launch email; Home shows My OKRs.</li>
+</ol>
+<h3 id="uf4-friday-check-in-kr-owner-2-minutes">UF4 Friday check-in (KR owner, 2 minutes)</h3>
+<ol>
+<li>Friday 09:00: reminder in-app and email (Slack/Teams in wave 2) with "Check in now".</li>
+<li>P4 opens with all my due key results in one form: last value, expected value today, input, confidence slider, note.</li>
+<li>Enter values; status updates live. Mark one KR "No change" with one click.</li>
+<li>If the status turns At risk, the note field asks for the blocker and an optional dependency request.</li>
+<li>Submit all. A short summary confirms: 4 updated, 1 no change, team completion 6 of 8.</li>
+<li>Result: events logged, charts updated, team lead sees the update in the team feed.</li>
+</ol>
+<h3 id="uf5-change-a-target-mid-cycle-kr-owner-approver">UF5 Change a target mid-cycle (KR owner + approver)</h3>
+<ol>
+<li>KR side window → Edit target → a change request form opens: new value, reason, effective date.</li>
+<li>Aspirational OKRs: the change applies at once and is logged. Committed OKRs: the approver gets a request.</li>
+<li>Approver accepts or declines with a comment.</li>
+<li>Result: the progress chart shows a marker on the date; history keeps the old and new target.</li>
+</ol>
+<h3 id="uf6-ask-another-team-for-help-dependency">UF6 Ask another team for help (dependency)</h3>
+<ol>
+<li>KR side window → Dependencies → Request help: team, what is needed, due date.</li>
+<li>The other team lead gets a request in P4 and on their team page: Accept (with an owner) or Decline (reason).</li>
+<li>Accepted: the item appears in both teams' OKRs tab and check-ins until Delivered. Declined: the requesting KR gets a risk flag and the item goes into the next review.</li>
+</ol>
+<h3 id="uf7-mid-cycle-review-leadership-60-minutes">UF7 Mid-cycle review (leadership, 60 minutes)</h3>
+<ol>
+<li>Week 6: the review page (P5) is auto-drafted on Monday and added to the leadership meeting agenda.</li>
+<li>Leaders read the summary, then go through the at-risk list in order of impact on priorities.</li>
+<li>For each item: keep, change target, drop or add support. Decisions are recorded as change requests and approved in the meeting.</li>
+<li>Publish the review; it appears in Reports and the team feeds.</li>
+</ol>
+<h3 id="uf8-close-grade-and-retrospect-owners-team-lead-30-minutes-per-team">UF8 Close, grade and retrospect (owners, team lead, 30 minutes per team)</h3>
+<ol>
+<li>Last week of the cycle: owners enter final values; scores are calculated.</li>
+<li>Owners adjust a score only with a reason; team lead confirms.</li>
+<li>Each OKR gets a retrospective (worked, did not, learned) and a decision: Done, Carry over or Drop.</li>
+<li>Team retrospective: three questions and confidence accuracy.</li>
+<li>Carry-overs are copied as drafts into the next planning cycle with a link back.</li>
+<li>Result: the cycle moves to Closed after the close date; reports show final scores.</li>
+</ol>
+<h3 id="uf9-board-report-ceo-10-minutes">UF9 Board report (CEO, 10 minutes)</h3>
+<ol>
+<li>Reports → Cycle overview → scope Company → export "Board pack" PDF.</li>
+<li>Or share the published review with the board viewer role; board members see company OKRs and reviews only.</li>
+</ol>
+<h3 id="uf10-contributors-day-1">UF10 Contributor's day 1</h3>
+<ol>
+<li>Log in → Home shows the company priorities, my team's OKRs and the KRs I contribute to.</li>
+<li>Opening a KR shows why it matters (the supports chain) and the work linked to it, so the contributor can see how their tasks move the number.</li>
+</ol>
+<h3 id="how-the-flows-connect">How the flows connect</h3>
+<figure><a href="okr/cycle.png"><img src="okr/cycle.png" alt="How the ten flows connect" loading="lazy"></a><figcaption>How the ten flows connect</figcaption></figure>
+
+<p>The Friday check-in runs every week; the mid-cycle review changes it through approved requests, and the close feeds carry-overs and lessons into the next plan.</p>
+<h2 id="mockups">Mockups</h2>
+<p>Five wireframes show the key pages in the Betelos layout: labelled rail, top bar with Ask Betelos, the cycle picker and the org chip, underline tabs, the navy overview box and the content box with search and filters on one line. Colours here are the document's theme tokens; the build uses the Betelos navy palette. All names and numbers are Northwind sample data.</p>
+<h3 id="p1-okrs-overview">P1 OKRs › Overview</h3>
+<figure><a href="okr/p1-overview.png"><img src="okr/p1-overview.png" alt="P1 OKRs › Overview, wireframe with sample data" loading="lazy"></a><figcaption>P1 OKRs › Overview, wireframe with sample data</figcaption></figure>
+
+<p>The overview box answers "are we on track" in four numbers; the scoreboard rows expand to key results, and clicking any row opens the side window.</p>
+<h3 id="p8-key-result-side-window">P8 Key result side window</h3>
+<figure><a href="okr/p8-key-result.png"><img src="okr/p8-key-result.png" alt="P8 Key result side window, wireframe with sample data" loading="lazy"></a><figcaption>P8 Key result side window, wireframe with sample data</figcaption></figure>
+
+<p>The side window opens over any list and keeps the row highlighted. The chart shows the gap to the expected line and a marker where the target changed; baseline is locked after the first check-in.</p>
+<h3 id="p4-friday-check-in">P4 Friday check-in</h3>
+<figure><a href="okr/p4-checkin.png"><img src="okr/p4-checkin.png" alt="P4 Friday check-in form, wireframe with sample data" loading="lazy"></a><figcaption>P4 Friday check-in form, wireframe with sample data</figcaption></figure>
+
+<p>One form for all due key results: the last and expected values sit beside the input, the status updates live, and an At risk result asks for the blocker and offers Request help.</p>
+<h3 id="p3-alignment-tree">P3 Alignment tree</h3>
+<figure><a href="okr/p3-alignment.png"><img src="okr/p3-alignment.png" alt="P3 Alignment tree, wireframe with sample data" loading="lazy"></a><figcaption>P3 Alignment tree, wireframe with sample data</figcaption></figure>
+
+<p>The tree reads left to right from strategy to teams; each priority shows how many team OKRs support it, and unlinked OKRs are listed apart until someone links them.</p>
+<h3 id="p11-cycle-planning-board">P11 Cycle planning board</h3>
+<figure><a href="okr/p11-planning.png"><img src="okr/p11-planning.png" alt="P11 Cycle planning board, wireframe with sample data" loading="lazy"></a><figcaption>P11 Cycle planning board, wireframe with sample data</figcaption></figure>
+
+<p>Each team's set moves Draft → In review → Approved; quality issues, open dependencies and uncovered priorities are visible before anyone can publish the cycle.</p>
+<h2 id="data-model-and-rules">Data model and rules</h2>
+<p>Nine tables hold the OKR module, and one append-only event table records every change; progress, status and scores are always derived from the stored values, never typed in.</p>
+<h3 id="objects">Objects</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Key fields</th>
+<th>Relations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>okr_cycle</code></td>
+<td>id, org_id, name, type (annual/quarter/custom), start_date, end_date, planning_opens, close_date, state</td>
+<td>has many objectives</td>
+</tr>
+<tr>
+<td><code>objective</code></td>
+<td>id, cycle_id, unit_type, unit_id, owner_id, title, description, type (committed/aspirational), visibility, approval_state, weight, tags, origin_objective_id, deleted_at</td>
+<td>belongs to cycle and unit; has many key results</td>
+</tr>
+<tr>
+<td><code>objective_link</code></td>
+<td>objective_id, target_type (objective/priority/must_win), target_id</td>
+<td>many-to-many "supports"</td>
+</tr>
+<tr>
+<td><code>key_result</code></td>
+<td>id, objective_id, owner_id, title, metric_type, direction, baseline, target, range_low, range_high, unit, weight, due_date, progress_source, cadence, current_value, current_confidence, status_override, override_reason, override_until</td>
+<td>belongs to objective</td>
+</tr>
+<tr>
+<td><code>kr_link</code></td>
+<td>key_result_id, target_type (initiative/priority/workspace/sprint/task), target_id</td>
+<td>at least one initiative or priority link required</td>
+</tr>
+<tr>
+<td><code>kr_contributor</code></td>
+<td>key_result_id, user_id or team_id, share_pct</td>
+<td>shared key results</td>
+</tr>
+<tr>
+<td><code>checkin</code></td>
+<td>id, key_result_id, author_id, value, confidence, note, blocker, effective_date, entered_at, source, skipped_reason</td>
+<td>belongs to key result</td>
+</tr>
+<tr>
+<td><code>dependency</code></td>
+<td>id, from_kr_id, to_unit_id, owner_id, description, due_date, state, decline_reason</td>
+<td>between teams</td>
+</tr>
+<tr>
+<td><code>review</code></td>
+<td>id, cycle_id, scope_type, scope_id, kind (mid/close), summary, state, published_at; child rows per OKR: score, worked, not_worked, learned, decision</td>
+<td>per scope</td>
+</tr>
+<tr>
+<td><code>okr_event</code></td>
+<td>id, org_id, actor_id, occurred_at, object_type, object_id, field, value_before, value_after, source, reason</td>
+<td>append-only</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="progress-formulas">Progress formulas</h3>
+<p>Increase or decrease key results (clamped to 0–1):</p>
+<div class="formula">p = min(1, max(0, (<i>v</i> − <i>b</i>) ÷ (<i>t</i> − <i>b</i>)))</div>
+
+<p>where <em>v</em> is the current value, <em>b</em> the baseline and <em>t</em> the target; the same formula works for decrease because <em>t − b</em> is negative.</p>
+<ul>
+<li><strong>Stay above / stay below:</strong> progress is 1 while the latest value is on the right side of the threshold, else 0; status follows the last 2 check-ins.</li>
+<li><strong>Within range:</strong> 1 inside the range; outside it, progress falls off linearly to 0 at a distance equal to the range width.</li>
+<li><strong>Milestone:</strong> 0 or 1.</li>
+<li><strong>Child key results:</strong> weighted average of the children's progress.</li>
+<li><strong>Initiatives source:</strong> share of linked initiative milestones done, weighted by milestone weight.</li>
+</ul>
+<p>Objective progress is the weighted average of its key results:</p>
+<div class="formula"><i>P</i> = Σ (<i>w<sub>i</sub></i> × <i>p<sub>i</sub></i>) ÷ Σ <i>w<sub>i</sub></i></div>
+
+<h3 id="expected-progress-and-status">Expected progress and status</h3>
+<div class="formula"><i>E</i>(<i>d</i>) = (<i>d</i> − <i>d</i><sub>start</sub>) ÷ (<i>d</i><sub>due</sub> − <i>d</i><sub>start</sub>)</div>
+
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Rule (gap = progress − expected, in points)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Not started</td>
+<td>No check-in yet and the cycle is under 2 weeks old</td>
+</tr>
+<tr>
+<td><span class="chip on">On track</span></td>
+<td>gap ≥ −10</td>
+</tr>
+<tr>
+<td><span class="chip risk">At risk</span></td>
+<td>−25 ≤ gap &lt; −10, or confidence ≤ 4</td>
+</tr>
+<tr>
+<td><span class="chip off">Off track</span></td>
+<td>gap &lt; −25</td>
+</tr>
+<tr>
+<td>Done</td>
+<td>progress = 100%</td>
+</tr>
+<tr>
+<td>Stale (flag)</td>
+<td>No check-in in 14 days</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>An owner override replaces the calculated status until the next check-in; the reason is required and stored as an event.</li>
+<li>Objective status = the worst status among its committed key results, unless overridden.</li>
+<li>Thresholds (10 and 25 points) are organisation settings.</li>
+</ul>
+<h3 id="scoring-at-close">Scoring at close</h3>
+<ul>
+<li>Default score = final progress, rounded to one decimal (0.0–1.0).</li>
+<li>Display bands: 0.0–0.3 red, 0.4–0.6 amber, 0.7–1.0 green. For aspirational OKRs 0.7 counts as success; for committed OKRs 1.0 is expected.</li>
+<li><strong>Confidence accuracy</strong> per team = 1 minus the mean absolute difference between mid-cycle confidence / 10 and the final score.</li>
+</ul>
+<h3 id="business-rules">Business rules</h3>
+<ol>
+<li>A key result must link to at least one initiative or priority before its objective can leave Draft.</li>
+<li>Team and department objectives must have a supports link (setting, on by default).</li>
+<li>Baseline locks at the first check-in; target, due date, owner and weight changes after Active are logged with a reason; for committed OKRs they need approval.</li>
+<li>Check-ins are append-only; a correction is a new check-in with the same effective date and "correction" source.</li>
+<li>Everything is deletable by its editors; deletions are soft for 30 days and logged.</li>
+<li>A closed cycle is read-only; only admins can reopen it, and the reopening is logged.</li>
+<li>OKR scores are never exported to compensation or performance-review modules.</li>
+</ol>
+<h3 id="history-queries-the-event-log-must-answer">History queries the event log must answer</h3>
+<ul>
+<li>What was the value, status and confidence of any KR on any date?</li>
+<li>What changed between date A and date B, and who changed it?</li>
+<li>Which targets were changed in the cycle, by how much, and why?</li>
+<li>How many check-ins were due vs entered, per team and week?</li>
+</ul>
+<h2 id="acceptance-criteria-and-delivery">Acceptance criteria and delivery</h2>
+<p>The module ships in three waves: wave 1 is the core loop (cycle, OKRs, check-ins, status, history), wave 2 adds planning approval, reviews, AI and chat tools, and wave 3 adds data connectors and the API. The statements below become the tests.</p>
+<h3 id="acceptance-criteria">Acceptance criteria</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>When …</th>
+<th>Then …</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC1</td>
+<td>F1</td>
+<td>an admin publishes a cycle</td>
+<td>its state becomes Active, every OKR in it is Published and each owner is notified within 1 minute</td>
+</tr>
+<tr>
+<td>AC2</td>
+<td>F2</td>
+<td>a team objective has no supports link</td>
+<td>Send to review is disabled and the reason is shown</td>
+</tr>
+<tr>
+<td>AC3</td>
+<td>F3</td>
+<td>a KR has no linked initiative or priority</td>
+<td>the objective cannot leave Draft</td>
+</tr>
+<tr>
+<td>AC4</td>
+<td>F3</td>
+<td>the first check-in is saved</td>
+<td>the baseline field is locked and shows a lock icon with the date</td>
+</tr>
+<tr>
+<td>AC5</td>
+<td>F6</td>
+<td>an owner submits 5 check-ins with Submit all</td>
+<td>5 check-in rows and 5+ events are stored, statuses update on every page in the same session, and the team feed shows the update with who and when</td>
+</tr>
+<tr>
+<td>AC6</td>
+<td>F6</td>
+<td>a check-in is back-dated 10 days</td>
+<td>it is stored with effective date and entry time, and the chart places it on the effective date</td>
+</tr>
+<tr>
+<td>AC7</td>
+<td>F7</td>
+<td>progress is 30 points below expected</td>
+<td>status shows Off track on P1, P2, P7 and Home</td>
+</tr>
+<tr>
+<td>AC8</td>
+<td>F7</td>
+<td>an owner overrides status</td>
+<td>a reason is required, a marker shows on the status chip, and the override clears at the next check-in</td>
+</tr>
+<tr>
+<td>AC9</td>
+<td>F7</td>
+<td>confidence drops by 3+ points in a week</td>
+<td>the team lead gets an in-app alert</td>
+</tr>
+<tr>
+<td>AC10</td>
+<td>F5</td>
+<td>a dependency is declined</td>
+<td>a reason is required and the requesting KR shows a risk flag</td>
+</tr>
+<tr>
+<td>AC11</td>
+<td>F8</td>
+<td>a KR title starts with "Launch"</td>
+<td>the quality hint "This reads like a task" appears before saving</td>
+</tr>
+<tr>
+<td>AC12</td>
+<td>F10</td>
+<td>a target change is requested on a committed OKR</td>
+<td>the approver receives a request; on approval the chart shows a marker on the effective date</td>
+</tr>
+<tr>
+<td>AC13</td>
+<td>F10</td>
+<td>the cycle is closed</td>
+<td>every KR has a score, each OKR has a decision, and carry-overs exist as drafts in the next cycle with an origin link</td>
+</tr>
+<tr>
+<td>AC14</td>
+<td>F14</td>
+<td>a user picks two dates in Compare</td>
+<td>the page lists every changed value, status and OKR with before, after, actor and time</td>
+</tr>
+<tr>
+<td>AC15</td>
+<td>F13</td>
+<td>a viewer opens a private OKR link</td>
+<td>access is denied and nothing about the OKR is shown</td>
+</tr>
+<tr>
+<td>AC16</td>
+<td>F2</td>
+<td>an objective with check-ins is deleted</td>
+<td>it moves to trash for 30 days, a delete event is logged, and it can be restored</td>
+</tr>
+<tr>
+<td>AC17</td>
+<td>F15</td>
+<td>a CSV import has 3 bad rows</td>
+<td>the preview lists the 3 rows with the error per row and imports the rest only on confirm</td>
+</tr>
+<tr>
+<td>AC18</td>
+<td>F12</td>
+<td>a KR owner misses Friday</td>
+<td>a reminder goes out Monday 09:00 local time; after a second miss the team lead is told</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="non-functional-requirements">Non-functional requirements</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Area</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Performance</td>
+<td>P1–P4 load in under 1.5 s for 500 OKRs and 2,000 KRs; check-in save under 300 ms</td>
+</tr>
+<tr>
+<td>Scale</td>
+<td>2,000 users, 200 teams, 10 years of history per organisation</td>
+</tr>
+<tr>
+<td>History</td>
+<td>Events are append-only and kept for the life of the account; compare queries return in under 3 s</td>
+</tr>
+<tr>
+<td>Security</td>
+<td>Row-level access by organisation and visibility; SSO (SAML/OIDC) on business plans; audit export for admins</td>
+</tr>
+<tr>
+<td>Privacy</td>
+<td>GDPR: data in the EU by default, deletion pseudonymises events, OKR data is never used to train models</td>
+</tr>
+<tr>
+<td>Accessibility</td>
+<td>WCAG 2.1 AA; status is never shown by colour alone (icon + word)</td>
+</tr>
+<tr>
+<td>Localisation</td>
+<td>English first; terminology settings (OKR or ORBIT terms); dates and numbers follow the user's locale</td>
+</tr>
+<tr>
+<td>Desktop first</td>
+<td>Mobile views come later, as decided for the whole product</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="delivery-roadmap">Delivery roadmap</h3>
+<figure><a href="okr/roadmap.png"><img src="okr/roadmap.png" alt="Delivery roadmap: three waves with proposed gates" loading="lazy"></a><figcaption>Delivery roadmap: three waves with proposed gates</figcaption></figure>
+
+<p>Each wave ends with a proposed gate; no dates are set yet, so the bands show order, not time.</p>
+<h3 id="open-questions">Open questions</h3>
+<ul>
+<li>Should individual OKRs be offered at all, or only team OKRs with personal contributions?</li>
+<li>Which approver applies when a team sits under two departments?</li>
+<li>Are back-loaded expected-progress curves needed in wave 1, or only the straight line?</li>
+</ul>
+<h3 id="f6-weekly-check-ins">F6 Weekly check-ins</h3>
+<p><strong>Purpose:</strong> keep the feedback loop short, so goals keep working.</p>
+<ul>
+<li>Check-in day is set per organisation (default Friday). Key results due show on Home, on P4 and in the Friday reminder.</li>
+<li>A check-in captures: <strong>current value</strong> (or done/not done), <strong>confidence</strong> (1–10, shown as High 8–10, Medium 5–7, Low 1–4), <strong>note</strong> (what moved, what is next, optional blocker) and an optional status override with reason.</li>
+<li>Fast entry: P4 lists all my due key results in one form; Tab moves between fields; "Submit all" saves them in one action. Target: a five-KR check-in in under 2 minutes.</li>
+<li>Each check-in shows the previous value, the change and the expected value today, so the owner sees the gap while typing.</li>
+<li>"No change" check-in: one click, keeps the value, asks for confidence.</li>
+<li>Skipped check-in: allowed with a reason (holiday, data not ready). Missed check-ins are counted in the check-in rate.</li>
+<li>Back-dated check-ins: allowed up to 14 days with the effective date; stored with both the effective date and the entry time.</li>
+<li>Contributors on a shared KR can check in; the owner sees who entered each value.</li>
+<li>Slack and Teams: a Friday message with the due KRs and inline fields (wave 2).</li>
+</ul>
+<h3 id="f7-progress-status-and-confidence">F7 Progress, status and confidence</h3>
+<p><strong>Purpose:</strong> one honest signal per OKR that everyone reads the same way.</p>
+<ul>
+<li><strong>Progress</strong> (0–100%) comes from the KR value against baseline and target; objective progress is the weighted average of its KRs (formulas in <em>Data model and rules</em>).</li>
+<li><strong>Expected progress</strong> is a straight line from 0% at cycle start to 100% at the due date (setting: back-loaded curve for aspirational OKRs).</li>
+<li><strong>Calculated status:</strong> On track (progress ≥ expected − 10 points), At risk (between expected − 25 and − 10), Off track (below expected − 25), Not started (no check-in yet), Done (target met), Closed (graded).</li>
+<li><strong>Owner override:</strong> the owner can set another status with a reason; the override shows a small marker and expires at the next check-in unless renewed.</li>
+<li><strong>Confidence</strong> is never averaged into progress. It is shown beside it, and a drop of 3 or more points in one week raises a "Confidence drop" flag for the team lead.</li>
+<li>Status rolls up to objectives as the worst status of committed KRs, unless the owner overrides.</li>
+</ul>
+<h3 id="f8-quality-checker-and-ai-assistance">F8 Quality checker and AI assistance</h3>
+<p><strong>Purpose:</strong> help people write good OKRs and save time on reporting, without writing the OKRs for them.</p>
+<ul>
+<li><strong>Rule-based checks (wave 1),</strong> shown as hints while typing and as a score A–D on the draft:</li>
+<li>objective title over 120 characters or under 10;</li>
+<li>key result without a number, baseline or target;</li>
+<li>task verbs in a key result (launch, build, hold, create, implement);</li>
+<li>more than 5 KRs or more than 3 objectives;</li>
+<li>no supports link;</li>
+<li>target equal to baseline;</li>
+<li>all KRs milestone type.</li>
+<li><strong>AI drafts (wave 2):</strong> from a strategic priority or a free-text goal, Ask Betelos suggests an objective and 3–4 key results with baselines left blank for the user. Nothing is saved until the user accepts.</li>
+<li><strong>AI summaries (wave 2):</strong> weekly team digest and the review draft: what moved, what is at risk and why (from check-in notes), decisions needed. Every sentence links to the check-ins it came from.</li>
+<li><strong>AI never</strong> changes values, statuses or targets on its own.</li>
+</ul>
+<h3 id="f9-planning-and-approval">F9 Planning and approval</h3>
+<p><strong>Purpose:</strong> a short, structured planning week that ends with a published, linked set of OKRs.</p>
+<ul>
+<li>Planning board (P11) shows every unit as a column with its OKR set and a state: <strong>Draft → In review → Approved → Published</strong>.</li>
+<li>Company OKRs are approved by the CEO (or the strategy lead role); team OKRs by the department lead or the CEO (setting).</li>
+<li>Review comments sit on the objective or key result; the reviewer can approve, request changes or approve with comments.</li>
+<li>Checks before a set can be sent to review: every objective has a supports link, every KR has baseline, target and a linked initiative or priority, and limits are respected (warnings are allowed through with a note).</li>
+<li>Dependencies raised in planning must be accepted or declined before the cycle starts; open requests are listed on the board.</li>
+<li>"Publish cycle" moves the cycle to Active and notifies everyone. OKRs approved later are published one by one.</li>
+</ul>
+<h3 id="f10-reviews-mid-cycle-close-and-retrospective">F10 Reviews: mid-cycle, close and retrospective</h3>
+<p><strong>Purpose:</strong> adapt in the middle, learn at the end.</p>
+<ul>
+<li><strong>Mid-cycle review</strong> (default week 6 of 13): auto-drafted page with progress vs expected for each OKR, confidence trend, at-risk list, declined dependencies and stale KRs (no check-in in 14 days).</li>
+<li><strong>Change requests</strong> during Active: change target, change due date, drop KR, add KR, change owner. Each needs a reason; committed OKR changes need approval from the approver role. Approved changes are logged and shown as markers on the progress chart.</li>
+<li><strong>Close:</strong> each KR gets a final value and a score 0.0–1.0 (calculated, owner can adjust with a reason). Objective score = weighted average.</li>
+<li><strong>Retrospective per OKR:</strong> what worked, what did not, what we learned (short text each) and a decision: Done · Carry over · Drop.</li>
+<li><strong>Team retrospective:</strong> three questions plus the team's average confidence accuracy (how well confidence predicted the final score).</li>
+<li>Published review becomes a read-only page under Reviews and can be added to a Meetings agenda or the board pack.</li>
+</ul>
+<h3 id="f11-dashboards-and-reports">F11 Dashboards and reports</h3>
+<p><strong>Purpose:</strong> answer the leadership questions without a spreadsheet.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Report</th>
+<th>Answers</th>
+<th>Default view</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cycle overview</td>
+<td>Are we on track overall?</td>
+<td>Progress vs expected, status split, top risks</td>
+</tr>
+<tr>
+<td>By priority</td>
+<td>Is each strategic priority being moved?</td>
+<td>Priorities with linked OKRs and their progress</td>
+</tr>
+<tr>
+<td>By team</td>
+<td>Which teams need help?</td>
+<td>Team rows with progress, status, check-in rate</td>
+</tr>
+<tr>
+<td>Trend</td>
+<td>Is progress accelerating or stalling?</td>
+<td>Weekly progress line per objective</td>
+</tr>
+<tr>
+<td>What changed</td>
+<td>What moved between two dates, and who moved it?</td>
+<td>Change list with before/after values</td>
+</tr>
+<tr>
+<td>Check-in discipline</td>
+<td>Is the rhythm alive?</td>
+<td>Check-in rate per team and week</td>
+</tr>
+<tr>
+<td>Confidence accuracy</td>
+<td>Are our forecasts honest?</td>
+<td>Final score vs confidence at mid-cycle</td>
+</tr>
+<tr>
+<td>Cycle comparison</td>
+<td>Are we getting better at OKRs?</td>
+<td>Score, completion and check-in rate per cycle</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Every report filters by cycle, unit, owner, priority, status and type on the line with search.</li>
+<li>Exports: PDF (board pack layout), CSV and a share link with the viewer's permissions.</li>
+</ul>
+<h3 id="f12-notifications-and-digests">F12 Notifications and digests</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Trigger</th>
+<th>Who</th>
+<th>Channel</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Check-in due (Friday 09:00 local)</td>
+<td>KR owners</td>
+<td>In-app, email; Slack/Teams in wave 2</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Check-in still missing (Monday 09:00)</td>
+<td>KR owner; team lead after 2 misses</td>
+<td>In-app, email</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Status turned At risk or Off track</td>
+<td>Objective owner, team lead, followers</td>
+<td>In-app</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Confidence drop of 3+ points</td>
+<td>Team lead</td>
+<td>In-app</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Dependency requested / declined</td>
+<td>Receiving team lead / requester</td>
+<td>In-app, email</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Review requested or approved</td>
+<td>Approver / owner</td>
+<td>In-app, email</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Comment or mention</td>
+<td>Mentioned person, owner</td>
+<td>In-app, email</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Weekly digest (Monday)</td>
+<td>Everyone, scoped to my teams and follows</td>
+<td>Email</td>
+<td>On</td>
+</tr>
+<tr>
+<td>Leadership digest (Monday)</td>
+<td>CEO, leaders</td>
+<td>Email</td>
+<td>On</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Each person can mute any trigger except dependency requests addressed to them.</li>
+<li>Quiet hours follow the user's time zone; reminders never go out at weekends.</li>
+</ul>
+<h3 id="f13-permissions-and-visibility">F13 Permissions and visibility</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Action</th>
+<th>Admin</th>
+<th>CEO / strategy lead</th>
+<th>Unit lead</th>
+<th>KR owner</th>
+<th>Member</th>
+<th>Viewer / board</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Configure cycles and settings</td>
+<td>Yes</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Create company OKRs</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Create unit OKRs</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Own unit</td>
+<td>—</td>
+<td>Draft only (setting)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Approve OKR sets</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Child units</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Edit objective / KR</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Own unit</td>
+<td>Own KR</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Check in</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Own unit</td>
+<td>Own and shared KRs</td>
+<td>If contributor</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Override status</td>
+<td>—</td>
+<td>Yes</td>
+<td>Own unit</td>
+<td>Own KR</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td>Yes</td>
+<td>Yes</td>
+<td>Own unit</td>
+<td>Own KR</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>View</td>
+<td>All</td>
+<td>All</td>
+<td>Public + own unit</td>
+<td>Public + own</td>
+<td>Public + own</td>
+<td>Public, or as shared</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Private OKRs are visible to the owner, the owning unit's lead, the approver and admins, and are left out of public reports (counted as "private").</li>
+<li>Board viewers get a read-only role limited to company OKRs and published reviews.</li>
+</ul>
+<h3 id="f14-history-and-audit">F14 History and audit</h3>
+<p><strong>Purpose:</strong> answer "what changed, when, and who changed it" for any date range.</p>
+<ul>
+<li>Every create, edit, delete, check-in, status override, link change and approval writes an event: actor, time, object, field, value before, value after, source (web, Slack, API, AI-accepted) and reason where required.</li>
+<li>History tab on each objective and KR: a timeline with filters by event type.</li>
+<li>Progress charts show markers for target changes, owner changes and overrides.</li>
+<li>"Compare two dates" (P6, and the History tab): values, statuses and the OKR set on date A vs date B, with the change list between them.</li>
+<li>Events are append-only. Deletions are soft for 30 days, then the object is removed but its events are kept, pseudonymised if the user is deleted.</li>
+</ul>
+<h3 id="f15-integrations">F15 Integrations</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Integration</th>
+<th>What it does</th>
+<th>Wave</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CSV / Excel import</td>
+<td>Import OKRs with baselines and owners; map columns; preview before saving</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Import from Viva Goals, Perdoo, Tability exports</td>
+<td>Mapped templates for the common export files</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Microsoft 365 calendar</td>
+<td>Review and planning meetings with the OKR agenda link</td>
+<td>1</td>
+</tr>
+<tr>
+<td>Slack, Microsoft Teams</td>
+<td>Check-in prompts with inline entry, digest, status-change alerts</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Jira, Linear</td>
+<td>Link epics/issues to KRs; progress from issue completion if chosen</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Data connectors (Google Sheets, HubSpot, Salesforce, SQL)</td>
+<td>Auto-update KR values on a schedule, with the last sync time shown</td>
+<td>3</td>
+</tr>
+<tr>
+<td>Public API and webhooks</td>
+<td>Read/write OKRs and check-ins; events for every change</td>
+<td>3</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>A KR fed by a connector still accepts a confidence and a note each week; a failed sync shows the KR as stale after 7 days.</li>
+</ul>
+<h3 id="f16-health-metrics">F16 Health metrics</h3>
+<p><strong>Purpose:</strong> keep watching what must not break while the OKRs push for change (the OKR vs KPI separation).</p>
+<ul>
+<li>A unit can track up to 8 health metrics with a green/amber/red threshold (for example churn below 2%, uptime above 99.9%).</li>
+<li>Health metrics are checked in on the same Friday form but are not OKRs and have no score.</li>
+<li>A health metric in red for 2 weeks suggests creating a key result for it next cycle.</li>
+</ul>
+<h3 id="f17-okr-library-and-templates">F17 OKR library and templates</h3>
+<ul>
+<li>Templates by function (sales, product, engineering, customer success, people, finance, operations) and by priority type (grow revenue, enter a market, improve retention, ISO certification).</li>
+<li>Each template holds an objective, 3–4 key results with suggested metrics (baselines blank) and suggested initiatives.</li>
+<li>Company templates: anyone can draft, admins publish, in the central Templates library.</li>
+</ul>
+<h3 id="f18-discussion-and-recognition">F18 Discussion and recognition</h3>
+<ul>
+<li>Comment threads on objectives, KRs and single check-ins; mentions notify; resolved threads collapse.</li>
+<li>Reactions on check-ins (a small set) to make progress visible without a meeting.</li>
+<li>"Kudos" on a done KR posts to the team feed and the weekly digest.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://goal-lab.psych.umn.edu/orgpsych/2020/readings/5.%20Motivation/Locke%20&amp;%20Latham%20(2002).pdf">Locke &amp; Latham (2002), Building a practically useful theory of goal setting, American Psychologist</a></li>
+<li><a href="https://home.ubalt.edu/tmitch/642/Articles%20syllabus/locke%20latham%20new%20dir%20GS%20curr%20dir%20psy%20sci%202006.pdf">Locke &amp; Latham (2006), New directions in goal-setting theory</a></li>
+<li><a href="https://zenodo.org/records/1258559/files/article.pdf">Mento, Steel &amp; Karren (1987), goal-setting meta-analysis</a></li>
+<li><a href="https://www.bain.com/ja/insights/turning-great-strategy-into-great-performance">Mankins &amp; Steele (2005), Turning great strategy into great performance, Bain / HBR</a></li>
+<li><a href="https://www.london.edu/news-and-events/news/two-thirds-of-senior-managers-cant-name-their-firms-top-priorities">London Business School: two-thirds of senior managers can't name their firm's top priorities</a></li>
+<li><a href="https://fortune.com/2015/12/08/company-priorities-communication-strategy/">Fortune (2015): your boss probably has no clue what your company's top priorities are</a></li>
+<li><a href="https://library.au.int/fr/node/425701">Sull, Homkes &amp; Sull (2015), Why strategy execution unravels, HBR (abstract)</a></li>
+<li><a href="https://learn.microsoft.com/en-gb/viva/goals/goals-retirement">Microsoft Learn: Viva Goals retirement</a></li>
+<li><a href="https://resources.rework.com/ja/tools/performance-management/best-okr-software-2026">Rework: Best OKR software 2026 (WorkBoard–Quantive acquisition)</a></li>
+<li><a href="https://hackceleration.com/labs/best/okr-software">Hackceleration: best OKR software 2026</a></li>
+<li><a href="https://www.tability.io/compare/overall-best">Tability: OKR software benchmark 2026</a></li>
+<li><a href="https://mooncamp.com/blog/best-okr-software">Mooncamp: 27 best OKR software in 2026</a></li>
+<li><a href="https://www.capterra.com/p/156365/Gtmhub/">Capterra: Quantive StrategyAI</a></li>
+</ul>
+</article>
+</main>
+<script>
+  // Highlight the section in view in the rail
+  const links = [...document.querySelectorAll('#toc a')];
+  const byId = Object.fromEntries(links.map(a => [a.getAttribute('href').slice(1), a]));
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(a => a.classList.remove('active'));
+        const a = byId[e.target.id];
+        if (a) {
+          a.classList.add('active');
+          const rail = document.querySelector('.rail');
+          const top = a.offsetTop, bottom = top + a.offsetHeight;
+          if (top < rail.scrollTop + 60 || bottom > rail.scrollTop + rail.clientHeight - 60) rail.scrollTop = top - rail.clientHeight / 3;
+        }
+      }
+    });
+  }, {rootMargin: '-60px 0px -75% 0px'});
+  document.querySelectorAll('h2[id], h3[id]').forEach(h => obs.observe(h));
+</script>
+</body>
+</html>
