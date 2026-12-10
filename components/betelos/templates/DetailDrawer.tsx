@@ -5,6 +5,7 @@ import { EmptyState } from "../EmptyState";
 import { SectionTabs } from "../SectionTabs";
 import { useT } from "../Strings";
 import { lastOpen } from "../drawer/useItem";
+import { PresenceBar } from "../Presence";
 
 export type DrawerField = { label: string; value: React.ReactNode };
 export type DrawerTab = { id: string; label: string; fields?: DrawerField[]; content?: React.ReactNode };
@@ -21,6 +22,8 @@ export type DrawerContent = {
   actions?: React.ReactNode;
   /** Step to the previous / next item of the list without closing. */
   nav?: { prev?: () => void; next?: () => void };
+  /** Presence target ("objective:<id>", "kr:<id>"): shows who else has it open (AC19). */
+  presence?: string;
 };
 
 /**
@@ -60,6 +63,7 @@ export function DetailDrawer({ open, onClose, loading = false, item }: { open: b
           {item?.kicker && <div className="kicker">{item.kicker}</div>}
           <h2 className="m-0 truncate text-lg font-bold text-fg">{loading ? t("common.loading") : (item?.title ?? "")}</h2>
           {item?.subtitle && <p className="m-0 text-sm text-fg-muted">{item.subtitle}</p>}
+          {item?.presence && !loading && <PresenceBar key={item.presence} target={item.presence} />}
         </div>
         {item?.nav && <>
           <button type="button" onClick={item.nav.prev} disabled={!item.nav.prev} aria-label={t("drawer.prev")} className="grid h-9 w-9 shrink-0 place-items-center rounded-control text-fg-muted hover:bg-soft hover:text-accent disabled:opacity-40"><Icon name="chevron-up" size={18} /></button>

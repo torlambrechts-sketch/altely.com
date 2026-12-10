@@ -1,0 +1,62 @@
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+async function noSeriousA11y(page: Page) {
+  const r = await new AxeBuilder({ page: page as never }).analyze();
+  expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
+}
+async function be(page: Page, who: RegExp) {
+  await page.getByRole("button", { name: /signed in as/i }).click();
+  await page.getByRole("menuitem", { name: who }).click();
+  await expect(page.getByRole("button", { name: new RegExp(`signed in as ${who.source}`, "i") })).toBeVisible();
+}
+const undo = (page: Page, text: string) => page.locator("[data-toasts] > *", { hasText: text }).getByRole("button", { name: "Undo" }).click();
+
+test("draft an objective from a goal (rules without an API key), create it with its key results; Undo (F8)", async ({ page }) => {
+  await page.goto("/northwind/execution");
+  await be(page, /Tor L\./);
+  await page.getByRole("button", { name: "New objective" }).click();
+  const f = page.locator("[data-objective-form]");
+  await f.getByLabel("Draft from a goal or priority").fill("grow our sales pipeline in the Nordics.");
+  await f.getByRole("button", { name: "Draft", exact: true }).click();
+  await expect(f.locator("[data-drafted='rules']")).toContainText("Qualified pipeline created");
+  await expect(f.getByLabel("Title")).toHaveValue("Grow our sales pipeline in the Nordics");
+  await noSeriousA11y(page);
+  await f.getByRole("button", { name: "Create" }).click();
+  await expect(page.getByText("Objective added from a draft: Grow our sales pipeline in the Nordics, with 3 key results")).toBeVisible();
+  const drawer = page.getByRole("complementary", { name: "Grow our sales pipeline in the Nordics" });
+  await expect(drawer.locator("[data-objective-krs]")).toContainText("Win rate on qualified deals");
+  await undo(page, "Objective added from a draft");
+  await expect(page.getByText("Grow our sales pipeline in the Nordics")).toHaveCount(0);
+});
+
+test("Reports › Review drafts a summary: moved, at risk and why, decisions (F10/F11)", async ({ page }) => {
+  await page.goto("/northwind/reports?tab=review");
+  const box = page.locator("[data-box='reports.review.draft']");
+  await box.getByRole("button", { name: "Draft summary" }).click();
+  const d = box.locator("[data-review-draft='rules']");
+  await expect(d).toContainText("Drafted from this week's check-ins");
+  await expect(d.locator("[data-draft-section]")).toHaveCount(3);
+  await expect(d.locator("[data-draft-section='atRisk'] li").first()).toBeVisible();
+  await noSeriousA11y(page);
+});
+
+test("session room: others joining show as present; the lead starts a step timer; Undo (F14 live)", async ({ page, browser }) => {
+  await page.goto("/northwind/execution?tab=session");
+  await be(page, /Samuel O\./);
+  await page.goto("/northwind/execution?tab=session");
+  const team = await page.getByLabel("Team").inputValue();
+  const other = await (await browser.newContext()).newPage();
+  await other.goto("/northwind/execution?tab=session");
+  await be(other, /Rui A\./);
+  await other.goto(`/northwind/execution?tab=session&team=${team}`);
+  const room = page.locator("[data-box='execution.session.room']");
+  await expect(room).toContainText("Also here: Rui A.", { timeout: 15_000 });
+  await room.getByRole("button", { name: "Ideas (15 min)" }).click();
+  await expect(room.locator("[data-timer]")).toContainText(/Ideas: 1[45]:\d\d left/);
+  await expect(other.locator("[data-box='execution.session.room'] [data-timer]")).toContainText("Ideas:", { timeout: 15_000 });
+  await noSeriousA11y(page);
+  await undo(page, "Ideas started");
+  await expect(room.locator("[data-timer]")).toContainText("No step running", { timeout: 15_000 });
+  await other.context().close();
+});

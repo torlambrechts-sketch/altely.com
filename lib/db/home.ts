@@ -148,7 +148,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
     ];
     const top = !unitById.get(o.unitId)?.parentId;
     return {
-      visibility: o.visibility, privateReason: o.privateReason, addedLate: addedLate(o.createdAt, ps.find((x) => x.id === o.periodId)),
+      visibility: o.visibility, privateReason: o.privateReason, addedLate: addedLate(o.createdAt, ps.find((x) => x.id === o.periodId)), version: o.updatedAt.getTime(),
       approval: o.approval, reviewNote: o.reviewNote, blockers: sendBlockers({ top, supportsKrId: o.supportsKrId, krs: own }),
       canSubmit: open && o.approval === "draft" && canEditObjective(ctx.actor, o), canReview: open && o.approval === "in_review" && canReview(ctx.actor, o, units),
       quality: { grade: grade(hints.length), hints },

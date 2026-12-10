@@ -1,4 +1,4 @@
-import { ListPage, OverviewPage, ContentBox, AnswerTile, WeekBars, HealthDonut, HeatMap, ReportTable, ExportButton, KrDrawer, CompareDates, PeriodPicker, ReviewObjectives, AttentionList, EmptyState, PrintButton } from "@/components/betelos";
+import { ListPage, OverviewPage, ContentBox, AnswerTile, WeekBars, HealthDonut, HeatMap, ReportTable, ExportButton, KrDrawer, CompareDates, PeriodPicker, ReviewObjectives, ReviewDraftBox, AttentionList, EmptyState, PrintButton } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { compare } from "@/lib/db/history";
@@ -77,6 +77,7 @@ export default async function Reports({ params, searchParams }: { params: Promis
         ] : []}
         main={d.weeks ? <>
           <ContentBox boxKey="reports.review.confidence" title={t("review.confidence")} sub={lastConf === null ? undefined : `${t("home.confidence")}: ${lastConf}`}><WeekBars label={t("review.confidence")} points={d.confidence} /></ContentBox>
+          {!board && <ReviewDraftBox period={d.period?.id} />}
           <ReviewObjectives rows={d.objectives} />
           {d.attention.length ? <AttentionList rows={d.attention} /> : <ContentBox boxKey="reports.review.attention" title={t("review.attention")}><EmptyState title={t("review.attentionEmpty")} /></ContentBox>}
         </> : <EmptyState title={t("review.noPeriod")} />}>

@@ -7,6 +7,10 @@ import { ProgressBar } from "../ProgressBar";
 import type { ReportGroup, ReviewObjective, AttentionRow } from "../home/types";
 import { PersonAvatar } from "../PersonAvatar";
 import { KrStatus } from "../home/Okr";
+import { useState } from "react";
+import { ContentBox } from "../ContentBox";
+import { draftReviewSummary } from "@/lib/db/draftActions";
+import type { ReviewDraft } from "@/lib/domain/drafts";
 
 const pct = (n: number | null | undefined) => (n === null || n === undefined ? "—" : `${n}%`);
 const toneOf = (r: number | null) => (r === null ? "ns" : r >= 80 ? "on" : r >= 50 ? "risk" : "off");
@@ -62,4 +66,26 @@ export function AttentionList({ rows }: { rows: AttentionRow[] }) {
   ];
   return <ListBox<AttentionRow> boxKey="reports.review.attention" title={t("review.attention")} rows={rows} rowKey={(r) => r.id} columns={columns} kind="kr"
     search={{ placeholder: t("reports.search"), text: (r) => `${r.title} ${r.unitName} ${r.reasons.join(" ")}` }} />;
+}
+
+/** Drafted review (F10/F11): what moved, what is at risk and why, decisions needed. Marked as drafted; copy to use it. */
+export function ReviewDraftBox({ period }: { period?: string }) {
+  const t = useT();
+  const { slug } = useApp();
+  const [d, setD] = useState<{ draft: ReviewDraft; source: "ai" | "rules" } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const make = async () => { setBusy(true); const r = await draftReviewSummary(slug, period); setBusy(false); if (r.ok) setD({ draft: r.draft, source: r.source }); };
+  const text = d ? (["moved", "atRisk", "decisions"] as const).map((k) => `${t(`drafts.${k}`)}\n${(d.draft[k].length ? d.draft[k] : [t("drafts.none")]).map((x) => `- ${x}`).join("\n")}`).join("\n\n") : "";
+  return (
+    <ContentBox boxKey="reports.review.draft" title={t("drafts.reviewTitle")} sub={t("drafts.reviewSub")}
+      actions={<span className="flex gap-2" data-no-print>{d && <Button onClick={() => navigator.clipboard?.writeText(text)}>{t("drafts.copy")}</Button>}<Button variant={d ? "outline" : "primary"} onClick={make} disabled={busy}>{t(busy ? "drafts.drafting" : d ? "drafts.redraft" : "drafts.draftReview")}</Button></span>}>
+      {d ? <div className="flex flex-col gap-4 p-6 text-sm" data-review-draft={d.source}>
+        <p className="m-0 text-xs text-fg-muted">{t(d.source === "ai" ? "drafts.reviewMarkAi" : "drafts.reviewMarkRules")}</p>
+        {(["moved", "atRisk", "decisions"] as const).map((k) => <section key={k} className="flex flex-col gap-1" data-draft-section={k}>
+          <h3 className="m-0 text-sm font-semibold text-fg">{t(`drafts.${k}`)}</h3>
+          {d.draft[k].length ? <ul className="m-0 flex flex-col gap-1 pl-4 text-fg-2">{d.draft[k].map((x, i) => <li key={i}>{x}</li>)}</ul> : <p className="m-0 text-fg-muted">{t("drafts.none")}</p>}
+        </section>)}
+      </div> : <p className="m-0 p-6 text-sm text-fg-muted">{t("drafts.reviewEmpty")}</p>}
+    </ContentBox>
+  );
 }

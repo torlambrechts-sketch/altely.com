@@ -115,3 +115,34 @@ export const notifications = sqliteTable("notifications", {
   link: text("link").notNull().default(""),
   readAt: integer("read_at", { mode: "timestamp_ms" }),
 }, (t) => [index("notifications_person").on(t.orgId, t.personId)]);
+
+/** Public API keys (F15): only a hash is stored; the key acts as the person who made it. */
+export const apiKeys = sqliteTable("api_keys", {
+  ...base(),
+  name: text("name").notNull(),
+  personId: text("person_id").notNull().references(() => people.id, { onDelete: "cascade" }),
+  hash: text("hash").notNull().unique(),
+  /** The first characters, shown so people can tell keys apart. */
+  prefix: text("prefix").notNull(),
+  lastUsedAt: integer("last_used_at", { mode: "timestamp_ms" }),
+});
+
+/** Outgoing webhooks (F15, F12): Slack or Teams incoming-webhook URLs get a message; generic ones get JSON. */
+export const webhooks = sqliteTable("webhooks", {
+  ...base(),
+  kind: text("kind", { enum: ["slack", "teams", "generic"] }).notNull(),
+  url: text("url").notNull(),
+  /** Event names this hook gets; empty = all. */
+  events: text("events", { mode: "json" }).$type<string[]>().notNull().default([]),
+  lastStatus: integer("last_status"),
+  lastAt: integer("last_at", { mode: "timestamp_ms" }),
+});
+
+/** Presence (AC19): who has an item open right now, by heartbeat every 2 seconds; rows older than 10 seconds count as gone. */
+export const presence = sqliteTable("presence", {
+  ...base(),
+  personId: text("person_id").notNull().references(() => people.id, { onDelete: "cascade" }),
+  /** What is open: "objective:<id>", "kr:<id>" or "session:<unitId>". */
+  target: text("target").notNull(),
+  seenAt: integer("seen_at", { mode: "timestamp_ms" }).notNull(),
+}, (t) => [uniqueIndex("presence_person_target").on(t.personId, t.target), index("presence_target").on(t.target)]);

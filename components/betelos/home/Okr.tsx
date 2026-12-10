@@ -195,6 +195,7 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
   useEffect(() => setForm(false), [kr?.id]);
   return (
     <DetailDrawer open={!!kr} onClose={onClose} item={kr ? {
+      presence: `kr:${kr.id}`,
       kicker: `${t("okr.kicker")} · ${kr.unitName}`,
       title: kr.title,
       subtitle: kr.objective,
