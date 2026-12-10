@@ -163,6 +163,7 @@ export async function undo(slug: string, token: string): Promise<void> {
       break;
     case "person-delete": await db.delete(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, u.id))); break;
     case "org-name": await db.update(orgs).set({ name: u.name }).where(eq(orgs.id, ctx.org.id)); break;
+    case "cycle": await db.update(orgs).set({ settings: u.settings }).where(eq(orgs.id, ctx.org.id)); await writeWithEvents.undo(ctx, u.ops); break;
     case "people-delete": for (const id of u.ids as string[]) await db.delete(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, id))); break;
     case "person-restore":
       await db.insert(people).values(revive(u.person));

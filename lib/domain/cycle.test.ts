@@ -1,0 +1,40 @@
+import { describe, it, expect } from "vitest";
+import { checkInDayOf, missedDayOf, cycleError, addedLate, cycleEvents, toIcs } from "./cycle";
+
+const P = { id: "q2", label: "Q2 FY27", startOn: "2026-09-28", weeks: 13, state: "current" as const };
+const W = { planning: "Planning week", checkIn: "Check-in", review: "Mid-cycle review", close: "Close" };
+
+describe("cycle settings", () => {
+  it("defaults to Friday and reminds the next working day", () => {
+    expect(checkInDayOf({})).toBe(5);
+    expect(checkInDayOf({ checkInDay: 3 })).toBe(3);
+    expect(checkInDayOf({ checkInDay: 6 })).toBe(5);
+    expect(missedDayOf(5)).toBe(1);
+    expect(missedDayOf(2)).toBe(3);
+  });
+  it("checks the day and a 4–26 week length", () => {
+    expect(cycleError({ checkInDay: 5, weeks: 13 })).toBeNull();
+    expect(cycleError({ checkInDay: 0, weeks: 13 })).toBe("cycle.err.day");
+    expect(cycleError({ checkInDay: 5, weeks: 3 })).toBe("cycle.err.weeks");
+    expect(cycleError({ checkInDay: 5, weeks: 27 })).toBe("cycle.err.weeks");
+    expect(cycleError({ checkInDay: 5, weeks: null })).toBeNull();
+  });
+  it("flags objectives added 2+ weeks into an active period", () => {
+    expect(addedLate(new Date("2026-10-11T12:00:00Z"), P)).toBe(false);
+    expect(addedLate(new Date("2026-10-12T00:00:00Z"), P)).toBe(true);
+    expect(addedLate(new Date("2026-12-01T00:00:00Z"), { ...P, state: "next" })).toBe(false);
+  });
+  it("builds the calendar: planning week, weekly check-in, review and close", () => {
+    const ev = cycleEvents([P, { ...P, id: "q1", state: "closed" }], 5, W);
+    expect(ev.map((e) => [e.title, e.start, e.end])).toEqual([
+      ["Planning week: Q2 FY27", "2026-09-07", "2026-09-12"],
+      ["Check-in: Q2 FY27", "2026-10-02", "2026-10-03"],
+      ["Mid-cycle review: Q2 FY27", "2026-11-13", "2026-11-14"],
+      ["Close: Q2 FY27", "2026-12-25", "2026-12-26"],
+    ]);
+    const ics = toIcs("Northwind, OKRs", ev, "20261210T000000Z");
+    expect(ics).toContain("RRULE:FREQ=WEEKLY;COUNT=13");
+    expect(ics).toContain("X-WR-CALNAME:Northwind\\, OKRs");
+    expect(ics.split("\r\n").filter((l) => l === "BEGIN:VEVENT")).toHaveLength(4);
+  });
+});

@@ -202,6 +202,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
         ...(obj.approval && obj.approval !== "published" ? [{ label: t("approval.label"), value: <ApprovalField obj={obj} /> }] : []),
         ...(obj.quality ? [{ label: t("quality.label"), value: <QualityGrade quality={obj.quality} /> }] : []),
         ...(obj.visibility === "private" ? [{ label: t("visibility.label"), value: <span data-private>{t("visibility.field", { reason: obj.privateReason ?? "" })}</span> }] : []),
+        ...(obj.addedLate ? [{ label: t("cycle.late.label"), value: <span data-added-late>{t("cycle.late.field")}</span> }] : []),
         { label: t("okrEdit.kind"), value: <span data-objective-kind>{t(`okrEdit.kind.${obj.kind ?? "committed"}`)}</span> },
         ...(obj.carriedTo ? [{ label: t("carry.field"), value: <span data-carried>{t("carry.carriedTo", { label: obj.carriedTo })}</span> }] : []),
         ...(obj.carriedFrom ? [{ label: t("carry.field"), value: <span data-carried>{t("carried.from", { label: obj.carriedFrom })}</span> }] : []),

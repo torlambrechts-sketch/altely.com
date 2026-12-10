@@ -5,7 +5,7 @@
 import type { KrFormat } from "../../lib/domain/enums";
 
 export type DemoKr = { key: string; title: string; owner: string; contributors?: string[]; format: KrFormat; start: number; target: number; now: number; weeks: string; note?: string; score?: number; scoreReason?: string };
-export type DemoObjective = { unit: string; title: string; owner: string; supports?: string; pillar?: string; decision?: "done" | "carry" | "drop"; learning?: string; krs: DemoKr[] };
+export type DemoObjective = { unit: string; title: string; owner: string; supports?: string; pillar?: string; decision?: "done" | "carry" | "drop"; learning?: string; /** Added this many weeks into the period (flagged "added late", F1); else created in planning. */ addedWeek?: number; krs: DemoKr[] };
 
 export const DEMO_OKRS: DemoObjective[] = [
   // ── Company (Northwind Group) ──
@@ -42,7 +42,7 @@ export const DEMO_OKRS: DemoObjective[] = [
     { key: "p1", title: "P1 alerts triaged within 15 minutes", owner: "RA", format: "percent", start: 60, target: 95, now: 88, weeks: "rooooooo", note: "Best week yet: 91% on the night shift." },
     { key: "playbooks", title: "Automation playbooks live", owner: "ES", format: "count", start: 0, target: 20, now: 15, weeks: "oooooooo" },
   ] },
-  { unit: "u4", title: "Deliver bundles on time", owner: "LV", supports: "bundles", krs: [
+  { unit: "u4", title: "Deliver bundles on time", owner: "LV", addedWeek: 3, supports: "bundles", krs: [
     { key: "onboard", title: "Onboarding on time", owner: "LV", format: "percent", start: 70, target: 95, now: 84, weeks: "rrrrrooo" },
     { key: "csat", title: "Service desk satisfaction", owner: "KN", format: "percent", start: 80, target: 92, now: 86, weeks: "ooorrrr-" },
   ] },

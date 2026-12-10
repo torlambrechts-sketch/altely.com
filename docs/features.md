@@ -379,3 +379,13 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
   - Import groups rows into objectives (same title and team) and creates them as Draft in the planning period (next, else current), with their key results; Undo removes everything.
 - **Data:** none new; the rules are in `lib/domain/okrImport.ts` (unit-tested, including AC17's 3 bad rows).
 - **Left out:** Excel files, ready-made mappings per tool, inviting the owners by email, and importing check-in history.
+
+## 2026-12-10 — Cycle settings (slice 35, spec F1)
+- **What it does:**
+  - Settings › OKRs › Cycle (admins edit, others read): the current and next period with their dates;
+  - the check-in day (Monday–Friday, default Friday): "check-in due" reminders go out that day, and "missed" reminders on the next working day;
+  - the length of the next period (4–26 weeks); later periods follow it; Save shows a toast with Undo;
+  - "Download calendar (.ics)" (`/<org>/calendar.ics`): for every open period, the planning week (3 weeks before the start), the weekly check-in, the mid-cycle review and the close;
+  - objectives added 2 or more weeks into an active period show "Added late" in their side window (demo: Deliver bundles on time).
+- **Data:** `orgs.settings.checkInDay`; no migration. Demo objectives are now dated in the planning week before their period. Rules in `lib/domain/cycle.ts` (unit-tested).
+- **Left out:** a separate annual cycle, editing a period's dates, a Closing state with a grading window, cycle kickoff notes and announcements, countdown chips, team readiness on the cycle, and department champions.

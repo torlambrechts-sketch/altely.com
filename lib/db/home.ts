@@ -7,6 +7,7 @@ import { krHints, objectiveHints, grade } from "@/lib/domain/quality";
 import { sendBlockers, canReview } from "@/lib/domain/approval";
 import { canApproveChange } from "@/lib/domain/changes";
 import { canSeeObjective } from "@/lib/domain/visibility";
+import { addedLate } from "@/lib/domain/cycle";
 import { canSuggest } from "@/lib/domain/suggestions";
 import type { Ctx } from "./context";
 import { getPeople, getUnits, getMembers, getMemberships } from "./queries";
@@ -147,7 +148,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
     ];
     const top = !unitById.get(o.unitId)?.parentId;
     return {
-      visibility: o.visibility, privateReason: o.privateReason,
+      visibility: o.visibility, privateReason: o.privateReason, addedLate: addedLate(o.createdAt, ps.find((x) => x.id === o.periodId)),
       approval: o.approval, reviewNote: o.reviewNote, blockers: sendBlockers({ top, supportsKrId: o.supportsKrId, krs: own }),
       canSubmit: open && o.approval === "draft" && canEditObjective(ctx.actor, o), canReview: open && o.approval === "in_review" && canReview(ctx.actor, o, units),
       quality: { grade: grade(hints.length), hints },

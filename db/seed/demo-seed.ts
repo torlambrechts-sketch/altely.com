@@ -56,8 +56,8 @@ export async function seedDemo() {
   }
   const { pillarIds, periodIds } = await seedStrategy(orgId, personIds);
   // Last quarter (closed) ends the week before this one started; the current quarter ends with this week's check-ins.
-  await seedOkrs(orgId, personIds, unitIds, pillarIds, DEMO_HISTORY, periodIds.closed, addWeeks(periodIds.currentStart, -1));
-  const krIds = await seedOkrs(orgId, personIds, unitIds, pillarIds, DEMO_OKRS, periodIds.current, weekOf(new Date()));
+  await seedOkrs(orgId, personIds, unitIds, pillarIds, DEMO_HISTORY, periodIds.closed, addWeeks(periodIds.currentStart, -1), addWeeks(periodIds.currentStart, -DEMO_STRATEGY.periodWeeks));
+  const krIds = await seedOkrs(orgId, personIds, unitIds, pillarIds, DEMO_OKRS, periodIds.current, weekOf(new Date()), periodIds.currentStart);
   await seedFollowUps(orgId, personIds, unitIds, krIds);
   await seedInbox(orgId, personIds, krIds);
   await seedDiscussion(orgId, personIds, krIds);
@@ -105,7 +105,7 @@ async function seedStrategy(orgId: string, person: Record<string, string>) {
 }
 
 /** Objectives, key results and their check-ins in one period. The last letter of each key result's `weeks` is week `lastWeek`. */
-async function seedOkrs(orgId: string, person: Record<string, string>, unit: Record<string, string>, pillar: Record<string, string>, list: DemoObjective[], periodId: string, lastWeek: string) {
+async function seedOkrs(orgId: string, person: Record<string, string>, unit: Record<string, string>, pillar: Record<string, string>, list: DemoObjective[], periodId: string, lastWeek: string, periodStart: string) {
   const thisWeek = lastWeek;
   const krIds: Record<string, string> = {};
   const STATUS = { o: "on_track", r: "at_risk", x: "off_track" } as const;
@@ -113,7 +113,9 @@ async function seedOkrs(orgId: string, person: Record<string, string>, unit: Rec
   // Company objectives first, so team objectives can point at the company key result they support.
   const ordered = [...list].sort((a, b) => (a.supports ? 1 : 0) - (b.supports ? 1 : 0));
   for (const [i, o] of ordered.entries()) {
-    const [obj] = await db.insert(objectives).values({ orgId, unitId: unit[o.unit]!, title: o.title, ownerId: person[o.owner]!, supportsKrId: o.supports ? krIds[o.supports]! : null, pillarId: o.pillar ? pillar[o.pillar]! : null, periodId, decision: o.decision ?? null, learning: o.learning ?? "", sort: i }).returning();
+    const [obj] = await db.insert(objectives).values({ orgId, unitId: unit[o.unit]!, title: o.title, ownerId: person[o.owner]!, supportsKrId: o.supports ? krIds[o.supports]! : null, pillarId: o.pillar ? pillar[o.pillar]! : null, periodId, decision: o.decision ?? null, learning: o.learning ?? "", sort: i,
+      // Drafted in the planning week before the period, unless added later (F1 "added late").
+      createdAt: new Date(Date.parse(`${addWeeks(periodStart, o.addedWeek ?? -1)}T09:00:00Z`)) }).returning();
     for (const [j, k] of o.krs.entries()) {
       const [kr] = await db.insert(keyResults).values({ orgId, objectiveId: obj!.id, unitId: unit[o.unit]!, title: k.title, ownerId: person[k.owner]!, format: k.format, startValue: k.start, target: k.target, direction: k.target < k.start ? "decrease" : "increase", score: k.score ?? null, scoreReason: k.scoreReason ?? "", sort: j }).returning();
       krIds[k.key] = kr!.id;

@@ -1,0 +1,32 @@
+"use server";
+import { eq } from "drizzle-orm";
+import { z } from "zod";
+import { db } from "@/db/client";
+import { orgs } from "@/db/schema";
+import { getCtx } from "./context";
+import { signUndo } from "./undoToken";
+import { writeWithEvents, type UndoOp } from "./writeWithEvents";
+import { getPeriods } from "./periods";
+import { canManageOrg } from "@/lib/domain/permissions";
+import { cycleError, checkInDayOf } from "@/lib/domain/cycle";
+import { fill } from "@/lib/domain/format";
+import type { Result } from "./actions";
+
+const CycleInput = z.object({ checkInDay: z.coerce.number().int(), weeks: z.coerce.number().int().nullable() });
+
+/** Settings › OKRs › Cycle (F1): the check-in day and the length of the next period (4–26 weeks; later periods follow it). Admins only; Undo. */
+export async function saveCycle(slug: string, input: z.input<typeof CycleInput>): Promise<Result> {
+  const ctx = await getCtx(slug);
+  const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
+  if (!canManageOrg(ctx.actor)) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  const v = CycleInput.safeParse(input);
+  if (!v.success) return { ok: false, message: t("cycle.err.weeks") };
+  const err = cycleError(v.data); if (err) return { ok: false, message: t(err) };
+  const [o] = await db.select({ settings: orgs.settings }).from(orgs).where(eq(orgs.id, ctx.org.id));
+  const before = o?.settings ?? {};
+  let ops: UndoOp[] = [];
+  const next = (await getPeriods(ctx.org.id)).find((p) => p.state === "next");
+  if (next && v.data.weeks !== null && v.data.weeks !== next.weeks) ops = await writeWithEvents.update(ctx, "periods", next.id, { weeks: v.data.weeks }, { section: "periods" });
+  if (checkInDayOf(before) !== v.data.checkInDay) await db.update(orgs).set({ settings: { ...before, checkInDay: v.data.checkInDay }, updatedAt: new Date() }).where(eq(orgs.id, ctx.org.id));
+  return { ok: true, message: t("cycle.toast"), undo: signUndo({ kind: "cycle", settings: before, ops }) };
+}
