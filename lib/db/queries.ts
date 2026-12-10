@@ -48,12 +48,14 @@ export async function getMemberships(orgId: string, personId: string) {
 
 /** Named counters for navigation badges. */
 export async function getBadges(ctx: Ctx): Promise<Record<string, number>> {
-  const [u, p] = await Promise.all([getUnits(ctx.org.id), getPeople(ctx.org.id)]);
+  const { overdueForMe } = await import("./followUpPage");
+  const [u, p, late] = await Promise.all([getUnits(ctx.org.id), getPeople(ctx.org.id), overdueForMe(ctx)]);
   return {
     units: u.length,
     departments: u.filter((x) => x.type === "department").length,
     teams: u.filter((x) => x.memberCount > 0 || x.type === "team" || x.type === "company").length,
     people: p.length,
+    followOverdue: late,
   };
 }
 

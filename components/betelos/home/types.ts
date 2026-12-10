@@ -41,4 +41,6 @@ export type TeamInfo = { people: P[]; supports: { krId: string; title: string }[
 export type FollowUpRow = {
   id: string; kind: "action" | "ask"; text: string; owner: P | null; toUnit: string | null; dueLabel: string; overdue: boolean;
   status: "open" | "accepted" | "done"; canAccept: boolean; canFinish: boolean; krId: string; krTitle: string;
+  /** Due day (YYYY-MM-DD), the key result's team, and why it is on my list (null = not mine). */
+  dueOn?: string; fromUnit?: string; why?: "action" | "toUs" | "sent" | null;
 };

@@ -24,6 +24,12 @@ const NAV_SEED: NavSeed[] = [
       { key: "execution.kanban", kind: "tab", label: "Kanban", route: "execution?tab=kanban" },
     ] },
   ] },
+  { key: "follow", kind: "module", label: "Follow-up", icon: "square-check", route: "follow-up", children: [
+    { key: "follow.main", kind: "page", label: "Follow-up", route: "follow-up", badge: "!followOverdue|follow.overdueN", help: "Actions and asks on this quarter's key results. For me lists your actions, asks to your teams and asks you sent; All lists everyone's. Overdue items come first.", children: [
+      { key: "follow.mine", kind: "tab", label: "For me", route: "follow-up?tab=mine" },
+      { key: "follow.all", kind: "tab", label: "All", route: "follow-up?tab=all" },
+    ] },
+  ] },
   { key: "settings", kind: "module", label: "Settings", icon: "settings", route: "settings/organization", children: [
     { key: "settings.organization", kind: "page", label: "Organization", route: "settings/organization", badge: "units", help: "Your organisation's structure: units (company, departments, teams) and the people in them. Periods are the quarters your OKRs run in; admins start the next one.", children: [
       { key: "settings.organization.structure", kind: "tab", label: "Structure", route: "settings/organization?tab=structure" },
