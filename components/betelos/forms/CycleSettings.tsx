@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { subscribeLinks } from "@/lib/domain/calendarLinks";
 import { Button } from "../Button";
 import { ContentBox } from "../ContentBox";
 import { Field, Select, TextInput } from "../Field";
@@ -9,8 +10,9 @@ import { saveCycle } from "@/lib/db/cycleActions";
 import { CHECKIN_DAYS, MIN_WEEKS, MAX_WEEKS } from "@/lib/domain/cycle";
 
 /** Settings › OKRs › Cycle (F1): check-in day, the next period's length, and the cycle calendar (.ics). */
-export function CycleSettings({ checkInDay, current, next, canEdit }: {
+export function CycleSettings({ checkInDay, current, next, canEdit, feedUrl }: {
   checkInDay: number; current: { label: string; weeks: number; dates: string } | null; next: { label: string; weeks: number; dates: string } | null; canEdit: boolean;
+  /** The signed feed URL Google Calendar and Outlook subscribe to. */ feedUrl?: string;
 }) {
   const t = useT();
   const { slug } = useApp();
@@ -20,7 +22,13 @@ export function CycleSettings({ checkInDay, current, next, canEdit }: {
   const [error, setError] = useState("");
   const save = async () => { const r = await run(() => saveCycle(slug, { checkInDay: Number(day), weeks: next ? Number(weeks) : null })); setError(r.ok ? "" : r.message); };
   const dirty = day !== String(checkInDay) || (next !== null && weeks !== String(next.weeks));
-  const calendar = <a href={`/${slug}/calendar.ics`} download className="rounded-control border border-accent px-3 py-1 text-sm font-semibold text-accent outline-none hover:bg-selected focus-visible:ring-2 focus-visible:ring-accent">{t("cycle.download")}</a>;
+  const link = "rounded-control border border-accent px-3 py-1 text-sm font-semibold text-accent outline-none hover:bg-selected focus-visible:ring-2 focus-visible:ring-accent";
+  const sub = feedUrl ? subscribeLinks(feedUrl, t("cycle.calName")) : null;
+  const calendar = <span className="flex flex-wrap gap-2" data-calendar>
+    {sub && <a href={sub.google} target="_blank" rel="noreferrer" className={link} data-subscribe="google">{t("cycle.google")}</a>}
+    {sub && <a href={sub.outlook} target="_blank" rel="noreferrer" className={link} data-subscribe="outlook">{t("cycle.outlook")}</a>}
+    <a href={`/${slug}/calendar.ics`} download className={link}>{t("cycle.download")}</a>
+  </span>;
   return (
     <ContentBox boxKey="settings.okrs.cycle" title={t("cycle.box")} sub={t("cycle.sub")} actions={calendar}>
       <div className="flex flex-col gap-4" data-cycle-form>

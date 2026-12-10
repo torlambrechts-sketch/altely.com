@@ -1,7 +1,7 @@
 // The demo seed, shared by `npm run db:seed` and the weekly re-seed job (app/api/cron/reseed-demo).
 import { and, eq } from "drizzle-orm";
 import { db } from "../client";
-import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods, notifications, comments, events, changeRequests, retros, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes } from "../schema";
+import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods, notifications, comments, events, changeRequests, retros, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes, krSources } from "../schema";
 import { DEMO_STRATEGY, DEMO_PILLARS } from "./demo-strategy";
 import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT } from "./demo";
 import { DEMO_OKRS, DEMO_FOLLOW_UPS, DEMO_HISTORY, type DemoObjective } from "./demo-okr";
@@ -186,6 +186,8 @@ async function seedEvents(orgId: string, person: Record<string, string>, krIds: 
     { orgId, keyResultId: krIds["auto"]!, before: 75, after: 70, reason: "Two alert sources cannot be automated until the SIEM upgrade in Q3.", requestedBy: person["ES"]!, status: "approved" as const, decidedBy: person["TL"]!, decidedAt: new Date(now - 25 * D), createdAt: new Date(now - 26 * D) },
     { orgId, keyResultId: krIds["playbooks"]!, before: 20, after: 18, reason: "Two playbooks moved to the vendor's managed rules.", requestedBy: person["ES"]!, status: "pending" as const, createdAt: new Date(now - 2 * D) },
   ]);
+  // Data connectors (F15): playbooks live are counted from Jira (simulated in the demo org: no call goes out).
+  await db.insert(krSources).values({ orgId, keyResultId: krIds["playbooks"]!, kind: "jira", query: "project = SOC AND labels = playbook", measure: "done", lastAt: new Date(now - D) });
 }
 
 /** The next quarter's planning (F9): a draft without a supports link, one in review and one approved. */

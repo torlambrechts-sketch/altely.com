@@ -197,3 +197,17 @@ export const sessionTimers = sqliteTable("session_timers", {
   step: integer("step").notNull(),
   endsAt: integer("ends_at", { mode: "timestamp_ms" }).notNull(),
 }, (t) => [uniqueIndex("session_timers_period_unit").on(t.periodId, t.unitId)]);
+
+/** Where a key result gets its value (F15 data connectors): a URL (JSON or CSV), a Jira query or a Linear filter. Synced daily and on demand; a sync records a check-in. */
+export const krSources = sqliteTable("kr_sources", {
+  ...base(),
+  keyResultId: text("key_result_id").notNull().references(() => keyResults.id, { onDelete: "cascade" }),
+  kind: text("kind", { enum: ["url", "jira", "linear"] }).notNull(),
+  /** URL, JQL or a Linear filter like "team:ENG label:Q3". */
+  query: text("query").notNull(),
+  /** URL: a JSON path (data.total) or CSV column; Jira/Linear: "done" (count of done issues) or "percent" (share done). */
+  measure: text("measure").notNull().default(""),
+  lastValue: real("last_value"),
+  lastAt: integer("last_at", { mode: "timestamp_ms" }),
+  lastError: text("last_error").notNull().default(""),
+}, (t) => [uniqueIndex("kr_sources_kr").on(t.keyResultId)]);

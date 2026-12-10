@@ -25,7 +25,7 @@ export function TextInput(p: Omit<React.InputHTMLAttributes<HTMLInputElement>, "
   return <input {...p} className={box} />;
 }
 
-export type Option = { value: string; label: string };
+export type Option = { value: string; label: string; disabled?: boolean };
 
 const WIDTH = { full: "w-full", auto: "w-auto min-w-50", sm: "w-42", md: "w-58" } as const;
 
@@ -34,7 +34,7 @@ export function Select({ options, value, onChange, width = "full", placeholder, 
   return (
     <select {...rest} value={value} onChange={(e) => onChange(e.target.value)} className={cn(box, "pr-8", WIDTH[width])}>
       {placeholder !== undefined && <option value="">{placeholder}</option>}
-      {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+      {options.map((o) => <option key={o.value} value={o.value} disabled={o.disabled}>{o.label}</option>)}
     </select>
   );
 }
