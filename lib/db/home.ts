@@ -115,7 +115,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
   const valueText = (k: Kr, v: number) => t("okr.valueOf", { value: formatValue(v, k.format), target: formatValue(k.target, k.format) });
   const row = (k: Kr): KrRow => {
     const s0 = krState(k, ci, week);
-    const s = { ...s0, status: liveStatus({ stored: s0.status, progress: s0.progress, expected: period ? expectedPct(periodWeek(period, week), period.weeks) : null, fresh: s0.checkedInThisWeek, overridden: !!cis.find((x) => x.id === s0.lastCheckIn?.id)?.overrideReason }, ctx.org.settings?.thresholds) };
+    const s = { ...s0, status: liveStatus({ stored: s0.status, progress: s0.progress, expected: period ? expectedPct(periodWeek(period, week), period.weeks) : null, fresh: !s0.lastCheckIn || s0.lastCheckIn.week >= addWeeks(week, -1), overridden: !!cis.find((x) => x.id === s0.lastCheckIn?.id)?.overrideReason }, ctx.org.settings?.thresholds) };
     const hist: CheckInRow[] = ci.filter((c) => c.keyResultId === k.id).sort((a, b) => (a.week === b.week ? b.createdAt.getTime() - a.createdAt.getTime() : a.week < b.week ? 1 : -1))
       .map((c) => ({ id: c.id, week: c.week, weekLabel: t("okr.week", { n: isoWeek(c.week) }), at: c.createdAt.toISOString(), atLabel: day(c.createdAt), valueText: valueText(k, c.value), status: c.status, note: c.note, author: p(c.authorId), confidence: c.confidence ?? null, skipped: !!c.skipped, overrideReason: cis.find((x) => x.id === c.id)?.overrideReason ?? "", effectiveLabel: (() => { const e = cis.find((x) => x.id === c.id)?.effectiveOn; return e ? day(new Date(`${e}T12:00:00Z`)) : undefined; })(), reactions: reactions(c.id), discussion: discussion("check_in", c.id) }));
     const conf = hist.find((c) => c.confidence !== null)?.confidence ?? null;

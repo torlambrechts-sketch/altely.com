@@ -63,7 +63,7 @@ export function krState(kr: Kr, checkIns: CheckIn[], week: string) {
 
 /**
  * AC7: a key result that has fallen far behind expected turns Off track without waiting for a new check-in.
- * Only an older, non-overridden check-in is moved, and only towards Off track; finished key results stay as they are.
+ * Callers pass `fresh` for a check-in from this week or last week (not overdue). Only an older, non-overridden check-in is moved, and only towards Off track; finished key results stay as they are.
  */
 export function liveStatus(o: { stored: CheckinStatus | null; progress: number; expected: number | null; fresh: boolean; overridden: boolean }, th: { off?: number } = {}): CheckinStatus | null {
   if (!o.stored || o.fresh || o.overridden || o.expected == null || o.progress >= 100) return o.stored;
