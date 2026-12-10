@@ -39,3 +39,42 @@ test("Execution: Outline first, then Strategy, Kanban, Heat map and Map; the cyc
   await expect(page.getByRole("link", { name: "Trash", exact: true }).last()).toBeVisible();
   void tabs;
 });
+
+test("Outline: group by status, Cards view, export CSV, and bulk edit owners with Undo (P2)", async ({ page }) => {
+  await page.goto("/northwind/execution?scope=all");
+  const box = page.locator("[data-box='execution.outline']");
+  await box.getByLabel("Group").selectOption("status");
+  await expect(box.locator("[data-outline-group='Off track']")).toBeVisible();
+  await box.getByLabel("Group").selectOption("team");
+  await expect(box.locator("[data-outline-group='Security Operations']")).toBeVisible();
+  await noSeriousA11y(page);
+
+  const dl = page.waitForEvent("download");
+  await box.getByRole("button", { name: "Export CSV" }).click();
+  expect((await dl).suggestedFilename()).toBe("okrs.csv");
+
+  await box.getByRole("button", { name: "Bulk edit" }).click();
+  await box.getByRole("checkbox", { name: "Select Gross margin" }).check();
+  await box.getByRole("checkbox", { name: "Select Cash conversion" }).check();
+  await expect(box.locator("[data-bulk-bar]")).toContainText("2 selected");
+  await box.getByLabel("New owner").selectOption({ label: "Paul W." });
+  await box.getByRole("button", { name: "Set owner" }).click();
+  await expect(page.getByText("Owner changed on 2 key results")).toBeVisible();
+  await page.locator("[data-toasts] > *", { hasText: "Owner changed" }).getByRole("button", { name: "Undo" }).click();
+  await expect.poll(async () => { await page.reload(); return page.getByRole("row", { name: /Cash conversion/ }).first().textContent(); }).toContain("HS");
+
+  await page.locator("[data-box='execution.outline']").getByRole("tab", { name: "Cards" }).click();
+  await expect(page.locator("[data-objective-card='Healthy margins']")).toBeVisible();
+  // The view is kept per person: leave Outline on Table for the other specs.
+  await page.locator("[data-box='execution.outline']").getByRole("tab", { name: "Table" }).click();
+  await expect(page.getByRole("row", { name: /Healthy margins/ }).first()).toBeVisible();
+});
+
+test("Alignment has Matrix, Tree and Chart views (P3)", async ({ page }) => {
+  await page.goto("/northwind/strategy?tab=alignment&view=chart");
+  await expect(page.locator("[data-org-unit='Security Operations']")).toBeVisible();
+  await noSeriousA11y(page);
+  await page.goto("/northwind/strategy?tab=alignment&view=tree");
+  await expect(page.locator("[data-box='strategy.map']")).toBeVisible();
+  await page.getByRole("tab", { name: "Matrix" }).click();
+});

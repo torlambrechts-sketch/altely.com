@@ -52,6 +52,7 @@ Every slice is the smallest version that meets the spec's acceptance criteria (A
 | 50 | ✅ **Reports v2**: filters, saved and shared reports, weekly digest email, follow an objective | F11, F12 | `saved_reports`, `follows` | — |
 | 51 | ✅ **Org settings v2**: terminology (Objective/Goal…), status thresholds, templates save and publish | F17, F19 | org settings | — |
 | 52 | ✅ **More integrations**: Excel import, Google Sheets, HubSpot, Salesforce sources, Slack inline check-ins, write API, SSO | F15, F13 | — | — |
+| 53 | ✅ **List and alignment views** (spec P2, P3): Outline first among the OKR views, group by team / owner / status, Cards view, CSV export, bulk owner edit; Alignment Tree and Chart views beside the Matrix; Foundation discussion | P2, P3, F5 | — | — |
 
 ## Not in this MVP
 The spec marks these as later: mobile layouts, guest access, performance reviews. Configuration Tor sets in Vercel:

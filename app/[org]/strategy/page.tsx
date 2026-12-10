@@ -1,8 +1,8 @@
-import { OverviewPage, ListPage, ContentBox, EmptyState, StrategyStatement, PillarGrid, HowWeWork, StrategyPeriod, FoundationDiscussion, ShareLinkButton, KrDrawer, ObjectiveDrawer, OutlineTree, NewObjectiveButton, PeriodPicker, ClosedNote, PeriodHistory, AlignmentMatrix, Initiatives, CompanyViews } from "@/components/betelos";
+import { OverviewPage, ListPage, ContentBox, EmptyState, StrategyStatement, PillarGrid, HowWeWork, StrategyPeriod, FoundationDiscussion, ShareLinkButton, KrDrawer, ObjectiveDrawer, OutlineTree, NewObjectiveButton, PeriodPicker, ClosedNote, PeriodHistory, AlignmentMatrix, Initiatives, CompanyViews, AlignmentViews } from "@/components/betelos";
 import { initiativesPage } from "@/lib/db/initiatives";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
-import { foundation, companyOkrs, history, alignmentMatrix } from "@/lib/db/strategy";
+import { foundation, companyOkrs, history, alignmentMatrix, orgChart } from "@/lib/db/strategy";
 import { fill } from "@/lib/domain/format";
 
 /**
@@ -39,11 +39,11 @@ export default async function Strategy({ params, searchParams }: { params: Promi
     );
   }
   if (sp.tab === "alignment") {
-    const a = await alignmentMatrix(ctx, sp.period);
+    const [a, c, units] = await Promise.all([alignmentMatrix(ctx, sp.period), companyOkrs(ctx, sp.period), orgChart(ctx, sp.period)]);
     return (
       <ListPage kicker={ctx.org.name} title={info.item?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")} tabs={tabs} keepTabs activeTab={info.item?.id ?? null}
         actions={<PeriodPicker period={a.period} />}>
-        <AlignmentMatrix cols={a.cols} rows={a.rows} />
+        <AlignmentViews matrix={<AlignmentMatrix cols={a.cols} rows={a.rows} />} map={c.map} objectives={c.objectives} krs={c.krs} units={units} />
         <KrDrawer krs={a.krs} />
         <ObjectiveDrawer objectives={a.objectives} krs={a.krs} options={a.edit} />
       </ListPage>

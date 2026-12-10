@@ -75,3 +75,4 @@ export { Connections, KrSource } from "./forms/Connections";
 export { FollowButton } from "./reports/Follow";
 export { SaveReportButton, SavedReports } from "./reports/Saved";
 export { ShareLinkButton } from "./ShareLink";
+export { AlignmentViews } from "./strategy/AlignmentViews";

@@ -55,3 +55,21 @@ export const gapCount = (objectives: { krIds: string[] }[], supported: Set<strin
   const all = objectives.flatMap((o) => o.krIds);
   return { none: all.filter((k) => !supported.has(k)).length, all: all.length };
 };
+
+/** Org chart (Alignment › Chart): a plain top-down tree. Leaves sit side by side; each parent is centred over its children. */
+export function treeLayout(items: { id: string; parentId: string | null }[]): Placed[] {
+  const ids = new Set(items.map((i) => i.id));
+  const kids = (id: string | null) => items.filter((i) => (i.parentId && ids.has(i.parentId) ? i.parentId : null) === id);
+  const out: Placed[] = [];
+  let x = 0;
+  const place = (id: string, parent: string | null, depth: number): number => {
+    const cs = kids(id);
+    let cx: number;
+    if (!cs.length) { cx = x; x += CARD.w + CARD.gapX; }
+    else { const xs = cs.map((c) => place(c.id, id, depth + 1)); cx = (xs[0]! + xs[xs.length - 1]!) / 2; }
+    out.push({ id, kind: "team", x: cx, y: depth * (CARD.h + CARD.gapY), w: CARD.w, h: CARD.h, parent });
+    return cx;
+  };
+  for (const r of kids(null)) place(r.id, null, 0);
+  return out;
+}
