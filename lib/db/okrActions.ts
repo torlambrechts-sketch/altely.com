@@ -17,11 +17,29 @@ import type { Ctx } from "./context";
 import { krPeriod } from "./periods";
 import { isOpen } from "@/lib/domain/periods";
 import { fill } from "@/lib/domain/format";
+import { submitSummary } from "@/lib/domain/checkins";
 import type { Result } from "./actions";
 
 /** Check in on a key result for this week (see checkInWith). */
 export async function checkIn(slug: string, krId: string, input: z.input<typeof CheckInInput>): Promise<Result> {
   return checkInWith(await getCtx(slug), krId, input);
+}
+
+const AllInput = z.array(z.object({ krId: z.string().min(1).max(64), value: z.coerce.number().finite(), confidence: z.coerce.number().int().min(1).max(10), note: z.string().max(280).default("") })).min(1).max(50);
+
+/** Submit all (AC5): one check-in per row in one action, one toast and one Undo for all of them. Stops at the first row that fails. */
+export async function checkInAll(slug: string, rows: z.input<typeof AllInput>): Promise<Result & { failedKrId?: string }> {
+  const ctx = await getCtx(slug);
+  const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
+  const v = AllInput.safeParse(rows); if (!v.success) return { ok: false, message: t("checkin.err.invalid") };
+  const ops: unknown[] = []; const done: { value: number; last: number | null }[] = [];
+  for (const r of v.data) {
+    const x = await checkInWith(ctx, r.krId, { value: r.value, confidence: r.confidence, note: r.note });
+    if (!x.ok) return { ok: false, failedKrId: r.krId, message: x.message, ...(ops.length ? { undo: signUndo({ kind: "ops", ops }) } : {}) };
+    ops.push(...(x.ops ?? [])); done.push({ value: x.value ?? r.value, last: x.last ?? null });
+  }
+  const s = submitSummary(done);
+  return { ok: true, message: t("checkin.toastAll", { n: s.updated, same: s.same }), undo: signUndo({ kind: "ops", ops }) };
 }
 
 async function krPeople(ctx: Ctx, krId: string) {

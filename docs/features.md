@@ -430,3 +430,13 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
 - **Data:** none new (`lib/db/calendarFeed.ts` signs the feed; the presence heartbeat returns a version of the item).
 - **Left out:** live cursors and character-by-character merging, and creating single events in people's calendars through Microsoft Graph.
 
+
+## 2026-12-10 — Initiatives, workload and capacity (slice 43, spec F4, AC3)
+- **What it does:** Strategy › Initiatives lists the work behind the key results (status, tasks done/open/blocked, hours spent/planned, next milestone, key results served) with search, team and status filters, New initiative, and a side window (edit, delete with confirm, linked key results, thread). Workload shows each person's open initiatives and hours left; Capacity compares each team's planned hours with members × 13 weeks × 8 focus hours. A key result's side window has Work: linked initiatives, Link work / New initiative, Unlink (all with Undo), blocked count, "Work done, outcome not moving" (more than half the work done, a quarter of the outcome or less), and initiative threads. Send to review is blocked when an objective has no pillar, no supports link and a key result with no linked work (AC3). "Linked initiatives" is a progress source for key results.
+- **Data:** `initiatives`, `kr_initiatives`, `units.capacity_hours` (migration 0023); rules in `lib/domain/initiatives.ts` (unit-tested). Demo: four initiatives, one blocked with a thread.
+- **Left out:** task lists inside an initiative (counts only), syncing initiatives from Jira/Linear, per-week capacity planning.
+
+## 2026-12-10 — Check in on all, back-dated check-ins (slice 44, spec F6, AC5, AC6)
+- **What it does:** Home › Me has "Check in on all (n)": one form with every due key result (last value, expected now, live status, value, confidence, note, No change), Tab between fields, Submit all saves them in one action with one toast ("1 updated, 2 no change") and one Undo. The check-in form has "Counts for": a check-in up to 14 days back is stored with its effective date and entry time, placed in its week on the chart, and shown as "for Mon 30 Nov, entered Thu 10 Dec".
+- **Data:** `check_ins.effective_on` (migration 0024); rules in `lib/domain/checkins.ts` (unit-tested).
+- **Left out:** a separate P4 page (it is a form on Home › Me), and alerts for back-dated check-ins (they do not notify).

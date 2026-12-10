@@ -72,6 +72,8 @@ export const checkIns = sqliteTable("check_ins", {
   skipped: integer("skipped", { mode: "boolean" }).notNull().default(false),
   /** Set when the owner overrode the calculated status: why. Empty = calculated. Clears with the next check-in. */
   overrideReason: text("override_reason").notNull().default(""),
+  /** Back-dated check-in (AC6): the day it counts for (YYYY-MM-DD); null = the day it was entered (created_at). */
+  effectiveOn: text("effective_on"),
 }, (t) => [index("check_ins_kr_week").on(t.keyResultId, t.week)]);
 
 /** Follow-up on a key result: an action we do ourselves, or an ask to another team. `due_on` is YYYY-MM-DD. */
@@ -202,7 +204,7 @@ export const sessionTimers = sqliteTable("session_timers", {
 export const krSources = sqliteTable("kr_sources", {
   ...base(),
   keyResultId: text("key_result_id").notNull().references(() => keyResults.id, { onDelete: "cascade" }),
-  kind: text("kind", { enum: ["url", "jira", "linear"] }).notNull(),
+  kind: text("kind", { enum: ["url", "jira", "linear", "initiatives"] }).notNull(),
   /** URL, JQL or a Linear filter like "team:ENG label:Q3". */
   query: text("query").notNull(),
   /** URL: a JSON path (data.total) or CSV column; Jira/Linear: "done" (count of done issues) or "percent" (share done). */
@@ -211,3 +213,29 @@ export const krSources = sqliteTable("kr_sources", {
   lastAt: integer("last_at", { mode: "timestamp_ms" }),
   lastError: text("last_error").notNull().default(""),
 }, (t) => [uniqueIndex("kr_sources_kr").on(t.keyResultId)]);
+
+/** An initiative (F4): the work that should move one or more key results. Keeps its own status; never sets a key result's progress
+ *  unless that key result's source is "initiatives". Tasks and hours are entered on the initiative (no task module in the MVP). */
+export const initiatives = sqliteTable("initiatives", {
+  ...base(),
+  unitId: text("unit_id").notNull().references(() => units.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  brief: text("brief").notNull().default(""),
+  ownerId: text("owner_id").references(() => people.id, { onDelete: "set null" }),
+  status: text("status", { enum: ["not_started", "in_progress", "blocked", "done"] }).notNull().default("not_started"),
+  tasksOpen: integer("tasks_open").notNull().default(0),
+  tasksDone: integer("tasks_done").notNull().default(0),
+  tasksBlocked: integer("tasks_blocked").notNull().default(0),
+  plannedHours: real("planned_hours").notNull().default(0),
+  spentHours: real("spent_hours").notNull().default(0),
+  milestone: text("milestone").notNull().default(""),
+  milestoneDate: text("milestone_date"),
+}, (t) => [index("initiatives_unit").on(t.orgId, t.unitId)]);
+
+/** Which initiatives serve which key result (many to many), with a weight for the "initiatives" progress source. */
+export const krInitiatives = sqliteTable("kr_initiatives", {
+  ...base(),
+  keyResultId: text("key_result_id").notNull().references(() => keyResults.id, { onDelete: "cascade" }),
+  initiativeId: text("initiative_id").notNull().references(() => initiatives.id, { onDelete: "cascade" }),
+  weight: real("weight").notNull().default(1),
+}, (t) => [uniqueIndex("kr_initiatives_pair").on(t.keyResultId, t.initiativeId)]);

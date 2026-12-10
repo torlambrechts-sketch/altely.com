@@ -25,6 +25,7 @@ export function CheckInForm({ kr, onDone }: { kr: KrRow; onDone: () => void }) {
   const [conf, setConf] = useState(kr.confidence ? String(kr.confidence) : "");
   const [note, setNote] = useState("");
   const [skip, setSkip] = useState(false);
+  const [when, setWhen] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const send = async (input: Parameters<typeof checkIn>[2]) => {
@@ -39,7 +40,7 @@ export function CheckInForm({ kr, onDone }: { kr: KrRow; onDone: () => void }) {
     if (value.trim() === "" || !Number.isFinite(Number(value))) { setError(t("checkin.err.value")); return; }
     if (!conf) { setError(t("checkin.err.confidence")); return; }
     if (override && reason.trim().length < 3) { setError(t("checkin.err.overrideReason")); return; }
-    return send({ value: Number(value), note, confidence: Number(conf), override: override || null, overrideReason: reason });
+    return send({ value: Number(value), note, confidence: Number(conf), override: override || null, overrideReason: reason, effectiveOn: when || null });
   };
   // The status the check-in will get unless overridden: progress against the expected line (and confidence).
   const n = Number(value);
@@ -55,6 +56,7 @@ export function CheckInForm({ kr, onDone }: { kr: KrRow; onDone: () => void }) {
         <Field label={t("checkin.confidence")}><Select value={conf} placeholder={t("checkin.confidencePick")} onChange={(v) => { setConf(v); setError(null); }} options={SCORES.map((n) => ({ value: String(n), label: `${n} · ${t(`checkin.band.${confidenceBand(n)}`)}` }))} /></Field>
       </div>}
       {!skip && <Field label={t("checkin.status")}><Select value={override} onChange={(v) => { setOverride(v as CheckinStatus | ""); setError(null); }} placeholder={calc ? t("checkin.calculated", { status: t(`okr.status.${calc}`) }) : t("checkin.calculatedNone")} options={CHECKIN_STATUSES.filter((s) => s !== calc).map((s) => ({ value: s, label: t("checkin.overrideTo", { status: t(`okr.status.${s}`) }) }))} /></Field>}
+      {!skip && <Field label={t("checkin.effective")}><TextInput type="date" value={when} onChange={(e) => { setWhen(e.target.value); setError(null); }} /></Field>}
       {!skip && override && <Field label={t("checkin.overrideReason")}><TextInput maxLength={200} value={reason} onChange={(e) => { setReason(e.target.value); setError(null); }} /></Field>}
       <Field label={skip ? t("checkin.skipReason") : t("checkin.note")}><TextArea maxLength={280} rows={2} value={note} onChange={(e) => { setNote(e.target.value); setError(null); }} placeholder={skip ? t("checkin.skipPlaceholder") : t("checkin.notePlaceholder")} /></Field>
       {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}

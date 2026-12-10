@@ -69,6 +69,8 @@ export const units = sqliteTable("units", {
   parentId: text("parent_id").references((): AnySQLiteColumn => units.id, { onDelete: "cascade" }),
   leadId: text("lead_id").references(() => people.id, { onDelete: "set null" }),
   country: text("country").notNull().default(""),
+  /** Hours per period the team can give to OKR work (F4 capacity); 0 = headcount × weeks × FOCUS_HOURS. */
+  capacityHours: integer("capacity_hours").notNull().default(0),
   headcount: integer("headcount").notNull().default(0),
   sort: integer("sort").notNull().default(0),
 }, (t) => [index("units_org").on(t.orgId), index("units_parent").on(t.parentId)]);

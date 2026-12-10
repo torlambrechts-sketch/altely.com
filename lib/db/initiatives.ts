@@ -1,0 +1,64 @@
+import "server-only";
+// Initiatives (F4): Strategy › Initiatives list and workload, and the "Work" a key result links to.
+import { and, eq, inArray } from "drizzle-orm";
+import { db } from "@/db/client";
+import { initiatives, krInitiatives, keyResults, comments } from "@/db/schema";
+import type { Ctx } from "./context";
+import { getUnits, getPeople } from "./queries";
+import { completion, canManageInitiative, workload, capacityOf, capacityTone } from "@/lib/domain/initiatives";
+import { threads } from "@/lib/domain/discussion";
+import type { ThreadRow } from "@/components/betelos/home/types";
+
+export type InitiativeRow = {
+  id: string; title: string; brief: string; unitId: string; unitName: string; owner: { id: string; name: string; initials: string; color: string } | null;
+  status: (typeof initiatives.$inferSelect)["status"]; tasksOpen: number; tasksDone: number; tasksBlocked: number; plannedHours: number; spentHours: number;
+  milestone: string; milestoneDate: string | null; done: number; krs: { id: string; title: string; unitId: string }[]; canManage: boolean;
+};
+
+export async function initiativeRows(ctx: Ctx, ids?: string[]): Promise<InitiativeRow[]> {
+  const [rows, links, units, people, krs] = await Promise.all([
+    db.select().from(initiatives).where(ids ? and(eq(initiatives.orgId, ctx.org.id), inArray(initiatives.id, ids.length ? ids : ["-"])) : eq(initiatives.orgId, ctx.org.id)),
+    db.select().from(krInitiatives).where(eq(krInitiatives.orgId, ctx.org.id)),
+    getUnits(ctx.org.id), getPeople(ctx.org.id),
+    db.select({ id: keyResults.id, title: keyResults.title, unitId: keyResults.unitId }).from(keyResults).where(eq(keyResults.orgId, ctx.org.id)),
+  ]);
+  const person = (id: string | null) => { const p = people.find((x) => x.id === id); return p ? { id: p.id, name: p.name, initials: p.initials, color: p.color } : null; };
+  return rows.sort((a, b) => a.title.localeCompare(b.title)).map((i) => ({
+    id: i.id, title: i.title, brief: i.brief, unitId: i.unitId, unitName: units.find((u) => u.id === i.unitId)?.name ?? "", owner: person(i.ownerId),
+    status: i.status, tasksOpen: i.tasksOpen, tasksDone: i.tasksDone, tasksBlocked: i.tasksBlocked, plannedHours: i.plannedHours, spentHours: i.spentHours,
+    milestone: i.milestone, milestoneDate: i.milestoneDate, done: Math.round(completion(i) * 100),
+    krs: links.filter((l) => l.initiativeId === i.id).map((l) => krs.find((k) => k.id === l.keyResultId)).filter((k): k is { id: string; title: string; unitId: string } => !!k),
+    canManage: !ctx.actor.viewer && canManageInitiative(ctx.actor, i),
+  }));
+}
+
+/** Strategy › Initiatives › Workload: each person's open linked work. */
+export async function workloadRows(ctx: Ctx, rows: InitiativeRow[]) {
+  const people = await getPeople(ctx.org.id);
+  return workload(rows.map((r) => ({ ownerId: r.owner?.id ?? null, status: r.status, plannedHours: r.plannedHours, spentHours: r.spentHours, krs: r.krs.length })))
+    .map((w) => { const p = people.find((x) => x.id === w.personId)!; return { ...w, id: w.personId, person: { id: p.id, name: p.name, initials: p.initials, color: p.color } }; });
+}
+
+/** The initiative threads (F4: shown in the initiative and in the key result side window). */
+export async function initiativeThreads(ctx: Ctx, ids: string[]): Promise<Record<string, ThreadRow[]>> {
+  if (!ids.length) return {};
+  const [cms, people] = await Promise.all([db.select().from(comments).where(and(eq(comments.orgId, ctx.org.id), eq(comments.on, "initiative"), inArray(comments.entityId, ids))), getPeople(ctx.org.id)]);
+  const p = (id: string | null) => { const x = people.find((y) => y.id === id); return x ? { id: x.id, name: x.name, initials: x.initials, color: x.color } : null; };
+  const day = (d: Date) => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
+  const reply = (c: (typeof cms)[number]) => ({ id: c.id, author: p(c.authorId), body: c.body, atLabel: day(c.createdAt) });
+  return Object.fromEntries(ids.map((id) => [id, threads(cms.filter((c) => c.entityId === id)).map((c) => ({ ...reply(c), kind: c.kind, resolved: !!c.resolvedAt, replies: c.replies.map(reply) }))]));
+}
+
+/** Everything Strategy › Initiatives shows: the list, the workload, threads, and the units the actor may add initiatives to. */
+export async function initiativesPage(ctx: Ctx) {
+  const rows = await initiativeRows(ctx);
+  const [work, threadsById, units] = await Promise.all([workloadRows(ctx, rows), initiativeThreads(ctx, rows.map((r) => r.id)), getUnits(ctx.org.id)]);
+  const may = ctx.actor.viewer ? [] : units.filter((u) => ctx.actor.isAdmin || ctx.actor.leadOf.includes(u.id));
+  // Capacity (F4): planned hours of each team's open initiatives against what the team can give in a 13-week period.
+  const capacity = units.filter((u) => rows.some((r) => r.unitId === u.id)).map((u) => {
+    const planned = rows.filter((r) => r.unitId === u.id && r.status !== "done").reduce((a, r) => a + r.plannedHours, 0);
+    const cap = capacityOf({ capacityHours: u.capacityHours, headcount: u.memberCount }, 13);
+    return { id: u.id, name: u.name, planned, capacity: cap, tone: capacityTone(planned, cap) };
+  });
+  return { rows, work, threads: threadsById, capacity, units: may.map((u) => ({ value: u.id, label: u.name })) };
+}

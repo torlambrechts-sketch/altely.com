@@ -42,11 +42,18 @@ Every slice is the smallest version that meets the spec's acceptance criteria (A
 | 35 | **Cycle settings**: check-in day, custom length (4–26 weeks), "added late" flag, .ics calendar download | F1 | org settings | — |
 | 36 | **Team planning session**: look back, ideas, dot voting (3 each), top ideas to drafts, confidence poll | F9 (P14, UF11) | session tables | — |
 | 37 | **Board pack**: company OKRs review laid out to print or save as PDF | F11 (UF9) | — | — |
+| 43 | **Initiatives**: Strategy › Initiatives (status, tasks, hours, next milestone, linked key results), workload per person, team capacity; a key result's Work with Link work / New initiative, "Work done, outcome not moving", blocked count; Send to review blocked when nothing links the objective to strategy or work; "Linked initiatives" as a progress source | F4 | `initiatives`, `kr_initiatives`, `units.capacity_hours` | AC3 |
+| 44 | **Fast check-ins**: "Check in on all" on Home › Me with one Submit all and one Undo; back-dated check-ins up to 14 days with effective date and entry time | F6 (P4, UF4) | `check_ins.effective_on` | AC5, AC6 |
+| 45 | **More views**: Timeline (objectives on a time axis by due date), Columns (owner / team columns), per-person view memory | F2 | user prefs | AC26, AC28–30 |
+| 46 | **Map canvas**: objectives and key results as a pan/zoom tree with supports links, filters and focus | F5 | — | AC31–38 |
+| 47 | **Objective details**: description with per-field merge on concurrent edits, co-owners, tags, level; KR due date and cadence; milestone and range metric types | F2, F3 | `objectives.description`, `co_owners`, `tags`; `key_results.due_on`, `cadence` | AC20 |
+| 48 | **Kanban and states**: drag objectives between statuses with an override reason; cycle Closing state; annual cycles; review states and decisions; asks "Delivered" | F1, F5, F7, F10 | status/state enums | AC27 |
+| 49 | **Shared key results and peer feedback**: one key result shared by several teams with shares; peer feedback requests on a check-in; board-viewer report link | F3, F18, F13 | `kr_shares`, `feedback` | AC22–24 |
+| 50 | **Reports v2**: filters, saved and shared reports, weekly digest email, follow an objective | F11, F12 | `saved_reports`, `follows` | — |
+| 51 | **Org settings v2**: terminology (Objective/Goal…), status thresholds, templates save and publish | F17, F19 | org settings | — |
+| 52 | **More integrations**: Excel import, Google Sheets, HubSpot, Salesforce sources, Slack inline check-ins, write API, SSO | F15, F13 | — | — |
 
 ## Not in this MVP
-Nothing from the spec is left unbuilt. What remains is configuration Tor sets in Vercel:
+The spec marks these as later: mobile layouts, guest access, performance reviews. Configuration Tor sets in Vercel:
 - `CRON_SECRET`: runs the daily data sync, reminders and the weekly demo re-seed.
 - `ANTHROPIC_API_KEY` (optional): drafts come from Claude instead of the rules.
-- Jira and Linear tokens are entered per org in Settings › Integrations; no app registration is needed.
-
-Slices 36–37 (planning session, board pack) 38–40 (Slack/Teams webhooks and the public API, presence and the session timer, drafted OKRs and summaries) and 41–42 (data connectors for URL, Jira and Linear; calendar subscribe links and live refresh) came off this list. Each item left can become its own slice once its service is chosen.

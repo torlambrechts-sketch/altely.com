@@ -7,7 +7,7 @@ export type ReplyRow = { id: string; author: P | null; body: string; atLabel: st
 /** A discussion thread: a comment or kudos with its replies (F18). */
 export type ThreadRow = ReplyRow & { kind: "comment" | "kudos" | "reaction"; resolved: boolean; replies: ReplyRow[] };
 export type Reaction = { emoji: string; n: number; mine: boolean };
-export type CheckInRow = { id: string; week: string; weekLabel: string; at: string; atLabel: string; valueText: string; status: CheckinStatus; note: string; author: P | null; confidence?: number | null; skipped?: boolean; overrideReason?: string; reactions?: Reaction[]; discussion?: ThreadRow[] };
+export type CheckInRow = { id: string; week: string; weekLabel: string; at: string; atLabel: string; valueText: string; status: CheckinStatus; note: string; author: P | null; confidence?: number | null; skipped?: boolean; overrideReason?: string; /** Back-dated (AC6): the day it counts for. */ effectiveLabel?: string; reactions?: Reaction[]; discussion?: ThreadRow[] };
 export type KrRow = {
   id: string; title: string; objective: string; unitId: string; unitName: string;
   owner: P | null; contributors: P[];

@@ -42,6 +42,7 @@ export { OverviewPage } from "./templates/OverviewPage";
 // Charts and Home (OKR overview) pieces.
 export { WeekBars, HealthDonut, ConfidenceRing, TrendLine, HeatMap, AccuracyScatter, type DonutSlice } from "./overview/Charts";
 export { ReportTable, ExportButton, PrintButton, ReviewObjectives, AttentionList, ReviewDraftBox } from "./lists/Reports";
+export { CheckInAll } from "./home/CheckInAll";
 export { AnswerTile, KrLine, KrStatus, Avatars, FeedItem, MemberRow, TeamHeader, UnitLines, KrList, KrDrawer } from "./home/Okr";
 export { TeamTree } from "./home/TeamTree";
 export { AsksToUs } from "./home/FollowUps";
@@ -52,6 +53,7 @@ export { PeriodPicker, ClosedNote, PeriodHistory, PeriodsList, StartNextPeriodBu
 export { KrKanban } from "./strategy/Kanban";
 export { PlanningBoard } from "./strategy/Planning";
 export { AlignmentMatrix } from "./strategy/Alignment";
+export { Initiatives, InitiativeForm, InitiativeDrawer, INIT_PILL } from "./strategy/Initiatives";
 export { FollowUpList } from "./lists/FollowUpList";
 export { CompareDates } from "./lists/Compare";
 export { InboxList, NotifySettings, type InboxRow } from "./lists/Inbox";

@@ -4,10 +4,11 @@ import "server-only";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { connections, krSources, keyResults, checkIns, orgs } from "@/db/schema";
+import { connections, krSources, keyResults, checkIns, orgs, initiatives, krInitiatives } from "@/db/schema";
 import { ctxForPerson, type Ctx } from "./context";
 import { checkInWith } from "./checkInCore";
-import { readValue, issueValue, parseLinear, demoNext } from "@/lib/domain/connectors";
+import { readValue, issueValue, parseLinear, demoNext, valueFromWork } from "@/lib/domain/connectors";
+import { workDone } from "@/lib/domain/initiatives";
 import { fill } from "@/lib/domain/format";
 
 const KEY = () => createHash("sha256").update(`${process.env.UNDO_SECRET ?? "dev-secret"}:connections`).digest();
@@ -47,7 +48,13 @@ async function linearIssues(c: typeof connections.$inferSelect, filter: Record<s
 }
 
 /** Fetch the current value of a source. Throws a short message on failure. */
-export async function fetchValue(orgId: string, isDemo: boolean, s: Source, target: number, last: number): Promise<number> {
+export async function fetchValue(orgId: string, isDemo: boolean, s: Source, target: number, last: number, start = 0): Promise<number> {
+  if (s.kind === "initiatives") {
+    const ws = await db.select({ status: initiatives.status, tasksOpen: initiatives.tasksOpen, tasksDone: initiatives.tasksDone, weight: krInitiatives.weight }).from(krInitiatives)
+      .innerJoin(initiatives, eq(initiatives.id, krInitiatives.initiativeId)).where(and(eq(krInitiatives.orgId, orgId), eq(krInitiatives.keyResultId, s.keyResultId)));
+    const done = workDone(ws); if (done === null) throw new Error("No linked initiatives");
+    return valueFromWork(start, target, done);
+  }
   if (isDemo) return demoNext(last, target);
   if (s.kind === "url") {
     const v = readValue(await (await get(s.query, { headers: { accept: "application/json, text/csv, text/plain" } })).text(), s.measure);
@@ -73,7 +80,7 @@ export async function syncSource(s: Source): Promise<{ ok: boolean; message: str
   if (!kr || !org) return { ok: false, message: "" };
   const [last] = await db.select().from(checkIns).where(eq(checkIns.keyResultId, kr.id)).orderBy(desc(checkIns.week)).limit(1);
   let value: number;
-  try { value = await fetchValue(org.id, !!org.isDemo, s, kr.target, last?.value ?? kr.startValue); }
+  try { value = await fetchValue(org.id, !!org.isDemo, s, kr.target, last?.value ?? kr.startValue, kr.startValue); }
   catch (e) {
     const msg = (e instanceof Error ? e.message : String(e)).slice(0, 200);
     await db.update(krSources).set({ lastError: msg, lastAt: new Date() }).where(eq(krSources.id, s.id));
@@ -81,7 +88,7 @@ export async function syncSource(s: Source): Promise<{ ok: boolean; message: str
   }
   const ctx: Ctx | null = kr.ownerId ? await ctxForPerson(org.id, kr.ownerId) : null;
   if (!ctx) { await db.update(krSources).set({ lastError: "The key result needs an owner", lastAt: new Date() }).where(eq(krSources.id, s.id)); return { ok: false, message: "The key result needs an owner" }; }
-  const label = s.kind === "url" ? "a URL" : s.kind === "jira" ? "Jira" : "Linear";
+  const label = s.kind === "url" ? "a URL" : s.kind === "jira" ? "Jira" : s.kind === "linear" ? "Linear" : "initiatives";
   const r = await checkInWith(ctx, kr.id, { value, confidence: last?.confidence ?? 5, note: fill(ctx.t["connectors.note"] ?? "Synced from {source}", { source: label }) });
   await db.update(krSources).set({ lastValue: value, lastAt: new Date(), lastError: r.ok ? "" : r.message }).where(eq(krSources.id, s.id));
   return r.ok ? { ok: true, message: r.message, undo: r.undo } : { ok: false, message: r.message };

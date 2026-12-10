@@ -42,7 +42,7 @@ export type NotifyKind = (typeof NOTIFY_KINDS)[number];
 /** Discussion (F18): a comment, a kudos on a done key result, or a reaction on a check-in. Comments sit on objectives, key results and check-ins. */
 export const COMMENT_KINDS = ["comment", "kudos", "reaction"] as const;
 export type CommentKind = (typeof COMMENT_KINDS)[number];
-export const COMMENT_ON = ["objective", "kr", "check_in"] as const;
+export const COMMENT_ON = ["objective", "kr", "check_in", "initiative"] as const;
 export type CommentOn = (typeof COMMENT_ON)[number];
 export const REACTIONS = ["👍", "🎉", "👀"] as const;
 export const DECISIONS = ["done", "carry", "drop"] as const;
