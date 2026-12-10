@@ -18,6 +18,7 @@ import { newState } from "@/lib/domain/approval";
 import { canApproveChange, needsApproval } from "@/lib/domain/changes";
 import { privateError, canRestore, inTrash } from "@/lib/domain/visibility";
 import { VISIBILITIES } from "@/lib/domain/enums";
+import { TEMPLATES, templateKrs } from "@/lib/domain/templates";
 import { getUnits } from "./queries";
 
 const id = z.string().min(1);
@@ -53,7 +54,7 @@ async function krChildren(ctx: Ctx, krIds: string[]) {
 }
 
 /** A new objective in a unit. Admins and the unit's leads. */
-export async function createObjective(slug: string, input: z.input<typeof ObjectiveInput>): Promise<Result & { id?: string }> {
+export async function createObjective(slug: string, input: z.input<typeof ObjectiveInput>, templateId?: string | null): Promise<Result & { id?: string }> {
   const ctx = await getCtx(slug); const t = tr(ctx);
   const v = ObjectiveInput.safeParse(input);
   if (!v.success) return { ok: false, message: t("okrEdit.err.title") };
@@ -65,7 +66,14 @@ export async function createObjective(slug: string, input: z.input<typeof Object
   const [m] = await db.select({ n: max(objectives.sort) }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.unitId, v.data.unitId)));
   const state = periodId ? (await getPeriods(ctx.org.id)).find((p) => p.id === periodId)?.state : null;
   const r = await writeWithEvents.insert(ctx, "objectives", { ...v.data, privateReason: v.data.visibility === "private" ? v.data.privateReason : "", periodId, approval: newState(state), sort: (m?.n ?? 0) + 1 }, { section: "okrs", unitId: v.data.unitId });
-  return { ok: true, id: r.id, message: t("okrEdit.toast.objAdded", { title: v.data.title }), undo: signUndo({ kind: "ops", ops: r.undo }) };
+  // Started from a template (F17): its key results come along, owned by the objective's owner, start at the suggested baseline.
+  const tpl = templateId ? TEMPLATES.find((x) => x.id === templateId) : undefined;
+  const ops = [...r.undo];
+  for (const k of tpl ? templateKrs(tpl) : []) {
+    const kr = await writeWithEvents.insert(ctx, "keyResults", { ...k, objectiveId: r.id, unitId: v.data.unitId, ownerId: v.data.ownerId }, { section: "okrs", unitId: v.data.unitId });
+    ops.unshift(...kr.undo);
+  }
+  return { ok: true, id: r.id, message: t(tpl ? "library.toast.created" : "okrEdit.toast.objAdded", { title: v.data.title, n: tpl?.krs.length ?? 0 }), undo: signUndo({ kind: "ops", ops }) };
 }
 
 /** Change an objective's title, owner, what it supports and its pillar (not its unit). */
