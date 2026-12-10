@@ -1,7 +1,7 @@
 import "server-only";
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { objectives, keyResults, krContributors, checkIns, strategies, followUps, pillars, comments, changeRequests, suggestions } from "@/db/schema";
+import { objectives, keyResults, krContributors, checkIns, strategies, followUps, pillars, comments, changeRequests, suggestions, krInitiatives } from "@/db/schema";
 import { threads, reactionCounts, canKudos } from "@/lib/domain/discussion";
 import { krHints, objectiveHints, grade } from "@/lib/domain/quality";
 import { sendBlockers, canReview } from "@/lib/domain/approval";
@@ -38,6 +38,7 @@ export const periodOptions = (ps: { id: string; label: string; state: string }[]
  */
 export async function load(ctx: Ctx, periodId?: string | null) {
   const org = ctx.org.id;
+  const linkedKrs = new Set((await db.select({ k: krInitiatives.keyResultId }).from(krInitiatives).where(eq(krInitiatives.orgId, org))).map((r) => r.k));
   const [allObjs, krRows, contribs, cis, people, units, [strategy], fus, mine, ps, cms, chs, sgs] = await Promise.all([
     db.select().from(objectives).where(eq(objectives.orgId, org)).orderBy(asc(objectives.sort)),
     db.select().from(keyResults).where(eq(keyResults.orgId, org)).orderBy(asc(keyResults.sort)),
@@ -113,8 +114,8 @@ export async function load(ctx: Ctx, periodId?: string | null) {
   const valueText = (k: Kr, v: number) => t("okr.valueOf", { value: formatValue(v, k.format), target: formatValue(k.target, k.format) });
   const row = (k: Kr): KrRow => {
     const s = krState(k, ci, week);
-    const hist: CheckInRow[] = ci.filter((c) => c.keyResultId === k.id).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-      .map((c) => ({ id: c.id, week: c.week, weekLabel: t("okr.week", { n: isoWeek(c.week) }), at: c.createdAt.toISOString(), atLabel: day(c.createdAt), valueText: valueText(k, c.value), status: c.status, note: c.note, author: p(c.authorId), confidence: c.confidence ?? null, skipped: !!c.skipped, overrideReason: cis.find((x) => x.id === c.id)?.overrideReason ?? "", reactions: reactions(c.id), discussion: discussion("check_in", c.id) }));
+    const hist: CheckInRow[] = ci.filter((c) => c.keyResultId === k.id).sort((a, b) => (a.week === b.week ? b.createdAt.getTime() - a.createdAt.getTime() : a.week < b.week ? 1 : -1))
+      .map((c) => ({ id: c.id, week: c.week, weekLabel: t("okr.week", { n: isoWeek(c.week) }), at: c.createdAt.toISOString(), atLabel: day(c.createdAt), valueText: valueText(k, c.value), status: c.status, note: c.note, author: p(c.authorId), confidence: c.confidence ?? null, skipped: !!c.skipped, overrideReason: cis.find((x) => x.id === c.id)?.overrideReason ?? "", effectiveLabel: (() => { const e = cis.find((x) => x.id === c.id)?.effectiveOn; return e ? day(new Date(`${e}T12:00:00Z`)) : undefined; })(), reactions: reactions(c.id), discussion: discussion("check_in", c.id) }));
     const conf = hist.find((c) => c.confidence !== null)?.confidence ?? null;
     const fmt = (v: number) => formatValue(Math.round(v * 10) / 10, k.format);
     return {
@@ -149,7 +150,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
     const top = !unitById.get(o.unitId)?.parentId;
     return {
       visibility: o.visibility, privateReason: o.privateReason, addedLate: addedLate(o.createdAt, ps.find((x) => x.id === o.periodId)), version: o.updatedAt.getTime(),
-      approval: o.approval, reviewNote: o.reviewNote, blockers: sendBlockers({ top, supportsKrId: o.supportsKrId, krs: own }),
+      approval: o.approval, reviewNote: o.reviewNote, blockers: sendBlockers({ top, supportsKrId: o.supportsKrId, pillarId: o.pillarId, krs: own.map((k) => ({ ...k, linked: linkedKrs.has(k.id) })) }),
       canSubmit: open && o.approval === "draft" && canEditObjective(ctx.actor, o), canReview: open && o.approval === "in_review" && canReview(ctx.actor, o, units),
       quality: { grade: grade(hints.length), hints },
       id: o.id, title: o.title, owner: p(o.ownerId), unitId: o.unitId, unitName: unitById.get(o.unitId)?.name ?? "", krIds,

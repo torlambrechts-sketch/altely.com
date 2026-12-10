@@ -3,7 +3,7 @@ import { and, eq, desc } from "drizzle-orm";
 import { z } from "zod";
 import { after } from "next/server";
 import { db } from "@/db/client";
-import { comments, objectives, keyResults, checkIns, people } from "@/db/schema";
+import { comments, objectives, keyResults, checkIns, people, initiatives } from "@/db/schema";
 import { getCtx, type Ctx } from "./context";
 import { signUndo } from "./undoToken";
 import { writeWithEvents } from "./writeWithEvents";
@@ -24,6 +24,10 @@ async function target(ctx: Ctx, on: CommentOn, id: string) {
     const [o] = await db.select().from(objectives).where(and(eq(objectives.orgId, org), eq(objectives.id, id)));
     if (!o || !(await canSee(ctx, "objective", o.id))) return null;
     return o ? { title: o.title, ownerId: o.ownerId, unitId: o.unitId, link: `execution?open=obj:${o.id}` } : null;
+  }
+  if (on === "initiative") {
+    const [i] = await db.select().from(initiatives).where(and(eq(initiatives.orgId, org), eq(initiatives.id, id)));
+    return i ? { title: i.title, ownerId: i.ownerId, unitId: i.unitId, link: `strategy?tab=initiatives&open=init:${i.id}` } : null;
   }
   const krId = on === "kr" ? id : (await db.select({ k: checkIns.keyResultId }).from(checkIns).where(and(eq(checkIns.orgId, org), eq(checkIns.id, id))))[0]?.k;
   if (!krId) return null;

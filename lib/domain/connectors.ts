@@ -2,7 +2,7 @@
 // Pure rules here; fetching, tokens and the check-in live in lib/db/connectors.ts.
 import { webhookError } from "./integrations";
 
-export const SOURCE_KINDS = ["url", "jira", "linear"] as const;
+export const SOURCE_KINDS = ["url", "jira", "linear", "initiatives"] as const;
 export type SourceKind = (typeof SOURCE_KINDS)[number];
 export const ISSUE_MEASURES = ["done", "percent"] as const;
 export const CONNECTION_KINDS = ["jira", "linear"] as const;
@@ -10,6 +10,7 @@ export const CONNECTION_KINDS = ["jira", "linear"] as const;
 /** What is wrong with a source, as a strings key, or null. */
 export function sourceError(kind: SourceKind, query: string, measure: string): string | null {
   const q = query.trim();
+  if (kind === "initiatives") return null;
   if (!q || q.length > 500) return "connectors.err.query";
   if (kind === "url") return webhookError("generic", q) ? "connectors.err.url" : measure.length > 100 ? "connectors.err.path" : null;
   if (!(ISSUE_MEASURES as readonly string[]).includes(measure)) return "connectors.err.measure";
@@ -62,3 +63,6 @@ export const demoNext = (last: number, target: number) => {
   const next = last + (target - last) * 0.1;
   return Number.isInteger(last) && Number.isInteger(target) ? (Math.round(next) === last && last !== target ? last + Math.sign(target - last) : Math.round(next)) : Math.round(next * 100) / 100;
 };
+
+/** Progress source "initiatives" (F4): the value sits where the weighted share of linked work done puts it between start and target. */
+export const valueFromWork = (start: number, target: number, done: number) => Math.round((start + ((target - start) * done) / 100) * 100) / 100;

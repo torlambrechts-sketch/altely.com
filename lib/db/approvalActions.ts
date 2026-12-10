@@ -2,7 +2,7 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
-import { objectives, keyResults, periods } from "@/db/schema";
+import { objectives, keyResults, periods, krInitiatives } from "@/db/schema";
 import { getCtx, type Ctx } from "./context";
 import { getUnits } from "./queries";
 import { signUndo } from "./undoToken";
@@ -21,10 +21,11 @@ async function context(ctx: Ctx, objId: string) {
   if (!o) return null;
   const [units, krs, [p]] = await Promise.all([
     getUnits(ctx.org.id),
-    db.select({ startValue: keyResults.startValue, target: keyResults.target }).from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.objectiveId, o.id))),
+    db.select({ id: keyResults.id, startValue: keyResults.startValue, target: keyResults.target }).from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.objectiveId, o.id))),
     o.periodId ? db.select({ state: periods.state }).from(periods).where(and(eq(periods.orgId, ctx.org.id), eq(periods.id, o.periodId))) : Promise.resolve([] as { state: string }[]),
   ]);
-  return { o, units, krs, periodState: p?.state ?? null };
+  const linked = new Set((await db.select({ k: krInitiatives.keyResultId }).from(krInitiatives).where(eq(krInitiatives.orgId, ctx.org.id))).map((r) => r.k));
+  return { o, units, krs: krs.map((k) => ({ ...k, linked: linked.has(k.id) })), periodState: p?.state ?? null };
 }
 const link = (id: string) => `execution?tab=planning&open=obj:${id}`;
 
@@ -36,7 +37,7 @@ export async function sendToReview(slug: string, objId: string): Promise<Result>
   if (!canEditObjective(ctx.actor, c.o)) return { ok: false, message: t("okrEdit.err.notAllowed") };
   if (c.o.approval !== "draft") return { ok: false, message: t("approval.err.state") };
   const top = !c.units.find((u) => u.id === c.o.unitId)?.parentId;
-  const b = sendBlockers({ top, supportsKrId: c.o.supportsKrId, krs: c.krs });
+  const b = sendBlockers({ top, supportsKrId: c.o.supportsKrId, pillarId: c.o.pillarId, krs: c.krs });
   if (b.length) return { ok: false, message: t(`approval.block.${b[0]}`) };
   const ops = await writeWithEvents.update(ctx, "objectives", c.o.id, { approval: "in_review", reviewNote: "" }, { section: "approval" });
   const leads = ancestors(c.units, c.o.unitId).map((id) => c.units.find((u) => u.id === id)?.leadId).filter(Boolean);

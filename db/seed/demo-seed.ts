@@ -1,7 +1,7 @@
 // The demo seed, shared by `npm run db:seed` and the weekly re-seed job (app/api/cron/reseed-demo).
 import { and, eq } from "drizzle-orm";
 import { db } from "../client";
-import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods, notifications, comments, events, changeRequests, retros, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes, krSources } from "../schema";
+import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods, notifications, comments, events, changeRequests, retros, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes, krSources, initiatives, krInitiatives } from "../schema";
 import { DEMO_STRATEGY, DEMO_PILLARS } from "./demo-strategy";
 import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT } from "./demo";
 import { DEMO_OKRS, DEMO_FOLLOW_UPS, DEMO_HISTORY, type DemoObjective } from "./demo-okr";
@@ -62,6 +62,7 @@ export async function seedDemo() {
   await seedInbox(orgId, personIds, krIds);
   await seedDiscussion(orgId, personIds, krIds);
   await seedEvents(orgId, personIds, krIds);
+  await seedInitiatives(orgId, personIds, krIds);
   await seedPlanning(orgId, personIds, unitIds, periodIds.next, krIds);
   // Last quarter's retrospective for Security Operations (F10).
   await db.insert(retros).values({ orgId, periodId: periodIds.closed, unitId: unitIds["u3"]!, authorId: personIds["SO"]!,
@@ -188,6 +189,25 @@ async function seedEvents(orgId: string, person: Record<string, string>, krIds: 
   ]);
   // Data connectors (F15): playbooks live are counted from Jira (simulated in the demo org: no call goes out).
   await db.insert(krSources).values({ orgId, keyResultId: krIds["playbooks"]!, kind: "jira", query: "project = SOC AND labels = playbook", measure: "done", lastAt: new Date(now - D) });
+}
+
+/** Initiatives (F4): the work behind a few key results. German references show "work done, outcome not moving"; one playbook task is blocked. */
+async function seedInitiatives(orgId: string, person: Record<string, string>, krIds: Record<string, string>) {
+  const unitOf = async (kr: string) => (await db.select({ unitId: keyResults.unitId }).from(keyResults).where(eq(keyResults.id, krIds[kr]!)))[0]!.unitId;
+  const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+  const list = [
+    { kr: ["playbooks", "auto"], title: "SOAR playbook rollout", owner: "ES", status: "in_progress" as const, tasksDone: 14, tasksOpen: 5, tasksBlocked: 1, plannedHours: 160, spentHours: 118, milestone: "Phishing playbook live", milestoneDate: day(9), brief: "Move the top 20 alert types to automated playbooks in the SOAR platform." },
+    { kr: ["p1"], title: "Night shift triage rota", owner: "RA", status: "done" as const, tasksDone: 6, tasksOpen: 0, tasksBlocked: 0, plannedHours: 40, spentHours: 44, milestone: "", milestoneDate: null, brief: "" },
+    { kr: ["refs"], title: "German reference programme", owner: "EB", status: "in_progress" as const, tasksDone: 8, tasksOpen: 2, tasksBlocked: 0, plannedHours: 60, spentHours: 52, milestone: "Case study with HanseNet", milestoneDate: day(20), brief: "Case studies, reference calls and a customer quote for the German bundle." },
+    { kr: ["hamburg", "de-pipe"], title: "MDR partner offer", owner: "PW", status: "blocked" as const, tasksDone: 2, tasksOpen: 6, tasksBlocked: 2, plannedHours: 80, spentHours: 20, milestone: "Offer approved by Security Operations", milestoneDate: day(5), brief: "A white-label MDR bundle partners can resell. Waits for pricing from Security Operations." },
+  ];
+  for (const x of list) {
+    const [i] = await db.insert(initiatives).values({ orgId, unitId: await unitOf(x.kr[0]!), title: x.title, brief: x.brief, ownerId: person[x.owner]!, status: x.status, tasksDone: x.tasksDone, tasksOpen: x.tasksOpen, tasksBlocked: x.tasksBlocked,
+      plannedHours: x.plannedHours, spentHours: x.spentHours, milestone: x.milestone, milestoneDate: x.milestoneDate }).returning();
+    await db.insert(krInitiatives).values(x.kr.map((k) => ({ orgId, keyResultId: krIds[k]!, initiativeId: i!.id })));
+  }
+  const [mdr] = await db.select({ id: initiatives.id }).from(initiatives).where(and(eq(initiatives.orgId, orgId), eq(initiatives.title, "MDR partner offer")));
+  await db.insert(comments).values({ orgId, on: "initiative", entityId: mdr!.id, authorId: person["PW"]!, body: "@Samuel O. can we have the MDR price list by Friday?", createdAt: new Date(Date.now() - 6 * 3_600_000) });
 }
 
 /** The next quarter's planning (F9): a draft without a supports link, one in review and one approved. */

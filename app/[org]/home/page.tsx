@@ -1,4 +1,4 @@
-import { OverviewPage, UnitPicker, ContentBox, EmptyState, AnswerTile, WeekBars, HealthDonut, UnitLines, KrList, KrDrawer, TeamHeader, TeamTree, AsksToUs, NewObjectiveButton, ObjectiveDrawer, FeedItem, KrLine, PeriodPicker, ClosedNote, HealthPanel } from "@/components/betelos";
+import { CheckInAll, OverviewPage, UnitPicker, ContentBox, EmptyState, AnswerTile, WeekBars, HealthDonut, UnitLines, KrList, KrDrawer, TeamHeader, TeamTree, AsksToUs, NewObjectiveButton, ObjectiveDrawer, FeedItem, KrLine, PeriodPicker, ClosedNote, HealthPanel } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { companyHome, teamHome, meHome, homeKicker } from "@/lib/db/home";
@@ -67,7 +67,7 @@ export default async function Home({ params, searchParams }: { params: Promise<{
 
   const d = await meHome(ctx, sp.period);
   return (
-    <OverviewPage {...shell} actions={<PeriodPicker period={d.period} />} header={d.period?.open === false ? <ClosedNote period={d.period} /> : undefined}
+    <OverviewPage {...shell} actions={<><PeriodPicker period={d.period} /><CheckInAll krs={d.due} /></>} header={d.period?.open === false ? <ClosedNote period={d.period} /> : undefined}
       main={<>
         <ContentBox boxKey="home.me.due" title={t("home.me.due")} sub={String(d.due.length)}>
           {d.due.length ? <div className="flex flex-col">{d.due.map((k) => <KrLine key={k.id} kr={k} />)}</div> : <EmptyState title={t("home.me.noDue")} />}

@@ -64,16 +64,17 @@ export function KrSource({ krId }: { krId: string }) {
     <section className="flex flex-col gap-2" data-kr-source={s?.kind ?? "none"}>
       <h3 className="m-0 text-base font-bold text-fg">{t("connectors.source")}</h3>
       {s && !edit && <div className="flex flex-wrap items-center gap-3 text-sm">
-        <span className="min-w-0 flex-1 text-fg-2">{t(`connectors.kind.${s.kind}`)} · <code className="break-all">{s.query}</code>{s.measure ? ` · ${s.kind === "url" ? s.measure : t(`connectors.measure.${s.measure}`)}` : ""}</span>
+        <span className="min-w-0 flex-1 text-fg-2">{t(`connectors.kind.${s.kind}`)}{s.query ? <> · <code className="break-all">{s.query}</code></> : null}{s.measure ? ` · ${s.kind === "url" ? s.measure : t(`connectors.measure.${s.measure}`)}` : ""}</span>
         <span className="text-xs text-fg-muted" data-last-sync>{s.lastError ? t("connectors.lastError", { why: s.lastError }) : s.lastAt ? t("connectors.lastSync", { value: s.lastValue ?? "—", at: new Date(s.lastAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) }) : t("connectors.never")}</span>
         {d.canEdit && <span className="flex gap-2"><Button onClick={sync}>{t("connectors.syncNow")}</Button><Button variant="ghost" onClick={() => setEdit(true)}>{t("connectors.edit")}</Button><Button variant="ghost" onClick={() => run(() => removeKrSource(slug, krId))}>{t("connectors.remove")}</Button></span>}
       </div>}
       {!s && !edit && <div className="flex items-center gap-3 text-sm"><span className="flex-1 text-fg-muted">{t("connectors.noSource")}</span><Button onClick={() => setEdit(true)}>{t("connectors.add")}</Button></div>}
       {edit && <div className="flex flex-col gap-3 rounded-box bg-page p-4" data-source-form>
-        <Field label={t("connectors.from")}><Select value={kind} onChange={(v) => { setKind(v as SourceKind); setMeasure(v === "url" ? "" : "done"); }} options={SOURCE_KINDS.map((k) => ({ value: k, label: t(`connectors.kind.${k}`), disabled: k !== "url" && !d.connected.includes(k) }))} /></Field>
+        <Field label={t("connectors.from")}><Select value={kind} onChange={(v) => { setKind(v as SourceKind); setMeasure(v === "url" || v === "initiatives" ? "" : "done"); }} options={SOURCE_KINDS.map((k) => ({ value: k, label: t(`connectors.kind.${k}`), disabled: (k === "jira" || k === "linear") && !d.connected.includes(k) }))} /></Field>
+        {kind === "initiatives" ? <p className="m-0 text-sm text-fg-2">{t("connectors.initiativesHint")}</p> : <>
         <Field label={t(`connectors.query.${kind}`)}><TextInput value={query} placeholder={t(`connectors.example.${kind}`)} onChange={(e) => setQuery(e.target.value)} /></Field>
         {kind === "url" ? <Field label={t("connectors.path")}><TextInput value={measure} placeholder="data.total" onChange={(e) => setMeasure(e.target.value)} /></Field>
-          : <Field label={t("connectors.measure")}><Select value={measure || "done"} onChange={setMeasure} options={ISSUE_MEASURES.map((m) => ({ value: m, label: t(`connectors.measure.${m}`) }))} /></Field>}
+          : <Field label={t("connectors.measure")}><Select value={measure || "done"} onChange={setMeasure} options={ISSUE_MEASURES.map((m) => ({ value: m, label: t(`connectors.measure.${m}`) }))} /></Field>}</>}
         <span className="flex justify-end gap-2"><Button onClick={() => setEdit(false)}>{t("common.cancel")}</Button><Button variant="primary" onClick={save}>{t("common.save")}</Button></span>
       </div>}
       {err && <p role="alert" className="m-0 text-sm text-danger-fg">{err}</p>}

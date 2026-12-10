@@ -1,0 +1,100 @@
+"use server";
+// Initiatives (F4): create, edit, delete; link to and unlink from key results ("Add work"). Every write has Undo.
+import { and, eq } from "drizzle-orm";
+import { z } from "zod";
+import { db } from "@/db/client";
+import { initiatives, krInitiatives, keyResults, objectives, people } from "@/db/schema";
+import { getCtx, type Ctx } from "./context";
+import { signUndo } from "./undoToken";
+import { writeWithEvents } from "./writeWithEvents";
+import { initiativeRows, initiativeThreads, type InitiativeRow } from "./initiatives";
+import type { ThreadRow } from "@/components/betelos/home/types";
+import { canManageInitiative, workDone, workNotMoving, INITIATIVE_STATUSES } from "@/lib/domain/initiatives";
+import { canCreateObjective, canEditObjective } from "@/lib/domain/okrEdit";
+import { fill } from "@/lib/domain/format";
+import type { Result } from "./actions";
+
+const tr = (ctx: Ctx) => (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
+const Id = z.string().min(1).max(64);
+const Input = z.object({
+  title: z.string().trim().min(1).max(120), brief: z.string().trim().max(2000).default(""), ownerId: Id.nullable().default(null),
+  status: z.enum(INITIATIVE_STATUSES).default("not_started"),
+  tasksOpen: z.coerce.number().int().min(0).max(100000).default(0), tasksDone: z.coerce.number().int().min(0).max(100000).default(0), tasksBlocked: z.coerce.number().int().min(0).max(100000).default(0),
+  plannedHours: z.coerce.number().min(0).max(1e6).default(0), spentHours: z.coerce.number().min(0).max(1e6).default(0),
+  milestone: z.string().trim().max(120).default(""), milestoneDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().default(null),
+});
+
+async function ownerOk(ctx: Ctx, id: string | null) { return !id || !!(await db.select({ id: people.id }).from(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, id))))[0]; }
+
+/** New initiative in a unit (leads and admins), optionally linked to a key result at once. */
+export async function createInitiative(slug: string, unitId: string, input: z.input<typeof Input>, krId?: string | null): Promise<Result & { id?: string }> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const v = Input.safeParse(input); if (!v.success) return { ok: false, message: t("init.err.input") };
+  if (!canCreateObjective(ctx.actor, unitId) && !(krId && (await krEditable(ctx, krId)))) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  if (!(await ownerOk(ctx, v.data.ownerId))) return { ok: false, message: t("okrEdit.err.invalid") };
+  const r = await writeWithEvents.insert(ctx, "initiatives", { ...v.data, unitId }, { section: "initiatives", unitId });
+  const ops = [...r.undo];
+  if (krId && (await krEditable(ctx, krId))) ops.unshift(...(await writeWithEvents.insert(ctx, "krInitiatives", { keyResultId: krId, initiativeId: r.id }, { section: "okrs", unitId })).undo);
+  return { ok: true, id: r.id, message: t("init.toast.added", { title: v.data.title }), undo: signUndo({ kind: "ops", ops }) };
+}
+
+async function load(ctx: Ctx, id: string) {
+  const [i] = await db.select().from(initiatives).where(and(eq(initiatives.orgId, ctx.org.id), eq(initiatives.id, Id.parse(id))));
+  return i && canManageInitiative(ctx.actor, i) ? i : null;
+}
+
+export async function updateInitiative(slug: string, id: string, input: z.input<typeof Input>): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const i = await load(ctx, id); if (!i) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  const v = Input.safeParse(input); if (!v.success) return { ok: false, message: t("init.err.input") };
+  if (!(await ownerOk(ctx, v.data.ownerId))) return { ok: false, message: t("okrEdit.err.invalid") };
+  const ops = await writeWithEvents.update(ctx, "initiatives", i.id, v.data, { section: "initiatives", unitId: i.unitId });
+  return { ok: true, message: t("init.toast.saved", { title: v.data.title }), undo: signUndo({ kind: "ops", ops }) };
+}
+
+export async function deleteInitiative(slug: string, id: string): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const i = await load(ctx, id); if (!i) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  const links = await db.select().from(krInitiatives).where(and(eq(krInitiatives.orgId, ctx.org.id), eq(krInitiatives.initiativeId, i.id)));
+  const ops = await writeWithEvents.remove(ctx, "initiatives", i.id, links.length ? [{ table: "krInitiatives" as const, rows: links }] : [], { section: "initiatives", unitId: i.unitId });
+  return { ok: true, message: t("init.toast.deleted", { title: i.title }), undo: signUndo({ kind: "ops", ops }) };
+}
+
+async function krEditable(ctx: Ctx, krId: string) {
+  const [k] = await db.select({ id: keyResults.id, objectiveId: keyResults.objectiveId, unitId: keyResults.unitId }).from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
+  if (!k) return null;
+  const [o] = await db.select({ unitId: objectives.unitId, ownerId: objectives.ownerId }).from(objectives).where(eq(objectives.id, k.objectiveId));
+  return o && canEditObjective(ctx.actor, o) ? k : null;
+}
+
+/** "Add work" › link an existing initiative to a key result. */
+export async function linkInitiative(slug: string, krId: string, initiativeId: string): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const k = await krEditable(ctx, krId); if (!k) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  const [i] = await db.select().from(initiatives).where(and(eq(initiatives.orgId, ctx.org.id), eq(initiatives.id, Id.parse(initiativeId))));
+  if (!i) return { ok: false, message: t("okrEdit.err.invalid") };
+  const [dup] = await db.select().from(krInitiatives).where(and(eq(krInitiatives.keyResultId, krId), eq(krInitiatives.initiativeId, i.id)));
+  if (dup) return { ok: false, message: t("init.err.linked") };
+  const r = await writeWithEvents.insert(ctx, "krInitiatives", { keyResultId: krId, initiativeId: i.id }, { section: "okrs", unitId: k.unitId });
+  return { ok: true, message: t("init.toast.linked", { title: i.title }), undo: signUndo({ kind: "ops", ops: r.undo }) };
+}
+
+export async function unlinkInitiative(slug: string, krId: string, initiativeId: string): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const k = await krEditable(ctx, krId); if (!k) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  const [l] = await db.select().from(krInitiatives).where(and(eq(krInitiatives.orgId, ctx.org.id), eq(krInitiatives.keyResultId, krId), eq(krInitiatives.initiativeId, initiativeId)));
+  if (!l) return { ok: false, message: "" };
+  const ops = await writeWithEvents.remove(ctx, "krInitiatives", l.id, [], { section: "okrs", unitId: k.unitId });
+  return { ok: true, message: t("init.toast.unlinked"), undo: signUndo({ kind: "ops", ops }) };
+}
+
+/** A key result's Work: its linked initiatives, the share done, the signal, and what can still be linked. */
+export async function krWork(slug: string, krId: string, progress: number): Promise<{ rows: InitiativeRow[]; threads: Record<string, ThreadRow[]>; done: number | null; notMoving: boolean; blocked: number; canEdit: boolean; options: { value: string; label: string }[] }> {
+  const ctx = await getCtx(slug);
+  const links = await db.select().from(krInitiatives).where(and(eq(krInitiatives.orgId, ctx.org.id), eq(krInitiatives.keyResultId, krId)));
+  const all = await initiativeRows(ctx);
+  const rows = all.filter((r) => links.some((l) => l.initiativeId === r.id));
+  const done = workDone(rows.map((r) => ({ ...r, weight: links.find((l) => l.initiativeId === r.id)?.weight ?? 1 })));
+  return { rows, threads: await initiativeThreads(ctx, rows.map((r) => r.id)), done, notMoving: workNotMoving(done, progress), blocked: rows.reduce((a, r) => a + r.tasksBlocked + (r.status === "blocked" ? 1 : 0), 0),
+    canEdit: !!(await krEditable(ctx, krId)), options: all.filter((r) => !rows.some((x) => x.id === r.id)).map((r) => ({ value: r.id, label: `${r.title} · ${r.unitName}` })) };
+}

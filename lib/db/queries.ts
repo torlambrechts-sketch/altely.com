@@ -11,7 +11,7 @@ const lead = alias(people, "lead");
 export const getUnits = cache(async (orgId: string) => {
   const rows = await db.select({
     id: units.id, name: units.name, type: units.type, parentId: units.parentId, sort: units.sort,
-    country: units.country, headcount: units.headcount, leadId: units.leadId,
+    country: units.country, headcount: units.headcount, capacityHours: units.capacityHours, leadId: units.leadId,
     leadName: lead.name, leadInitials: lead.initials, leadColor: lead.color, leadTitle: lead.title,
     memberCount: sql<number>`(select count(*) from ${members} m where m.unit_id = ${units.id})`,
   }).from(units).leftJoin(lead, eq(lead.id, units.leadId)).where(eq(units.orgId, orgId)).orderBy(asc(units.sort));
