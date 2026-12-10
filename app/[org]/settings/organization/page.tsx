@@ -1,4 +1,4 @@
-import { ListPage, KrDrawer, UnitsList, PeopleList, AddUnitButton, InvitePersonButton, ImportPeopleButton, PeriodsList, StartNextPeriodButton } from "@/components/betelos";
+import { ListPage, KrDrawer, UnitsList, PeopleList, AddUnitButton, InvitePersonButton, ImportPeopleButton, PeriodsList, StartNextPeriodButton, CycleButtons } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { orgLists, pageInfo } from "@/lib/db/views";
 import { getBadges } from "@/lib/db/queries";
@@ -36,7 +36,7 @@ export default async function Organization({ params, searchParams }: { params: P
       title={ctx.org.name}
       help={info.page?.help}
       helpLabel={t("app.help")}
-      actions={tab === "users" ? invite : pl ? (edit && pl.start ? <StartNextPeriodButton current={pl.start.current} next={pl.start.next} ungraded={pl.start.ungraded} /> : null) : addUnit}
+      actions={tab === "users" ? invite : pl ? (edit ? <><CycleButtons closing={pl.closing} annual={pl.annual} />{pl.start && <StartNextPeriodButton current={pl.start.current} next={pl.start.next} ungraded={pl.start.ungraded} />}</> : null) : addUnit}
       tabs={tabs}
       activeTab={info.item?.kind === "tab" ? info.item.id : null}
     >

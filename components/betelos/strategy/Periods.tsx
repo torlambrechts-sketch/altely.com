@@ -12,7 +12,7 @@ import { ConfirmDelete } from "../Modal";
 import { ProgressBar } from "../ProgressBar";
 import { PersonAvatar } from "../PersonAvatar";
 import { useItemProps } from "../drawer/useItem";
-import { startNextPeriod } from "@/lib/db/periodActions";
+import { startNextPeriod, startClosing, addAnnualCycle } from "@/lib/db/periodActions";
 import type { ObjectiveRow } from "../home/types";
 import { ScoreChip } from "./Close";
 
@@ -79,7 +79,7 @@ export function PeriodHistory({ periods }: { periods: HistoryPeriod[] }) {
   ))}</>;
 }
 
-export type PeriodLine = { id: string; label: string; dates: string; state: "closed" | "current" | "next"; objectives: number };
+export type PeriodLine = { id: string; label: string; dates: string; state: "closed" | "closing" | "current" | "next"; objectives: number };
 
 /** "Start next period" (admins): asks first, then closes the current period. The toast has Undo. */
 export function StartNextPeriodButton({ current, next, ungraded = 0 }: { current: string; next: string; ungraded?: number }) {
@@ -94,10 +94,21 @@ export function StartNextPeriodButton({ current, next, ungraded = 0 }: { current
   </>;
 }
 
+/** Cycle actions next to "Start next period" (F1): move the current quarter to Closing, add an annual cycle. */
+export function CycleButtons({ closing, annual }: { closing: string | null; annual: string | null }) {
+  const t = useT();
+  const { slug } = useApp();
+  const { run } = useWrite();
+  return <>
+    {annual && <Button onClick={() => run(() => addAnnualCycle(slug))}>{t("period.addAnnual", { label: annual })}</Button>}
+    {closing && <Button onClick={() => run(() => startClosing(slug))}>{t("period.startClosing", { label: closing })}</Button>}
+  </>;
+}
+
 /** Settings › Organization › Periods: every period with its dates, state and objective count. */
 export function PeriodsList({ periods }: { periods: PeriodLine[] }) {
   const t = useT();
-  const tone = { closed: "ns", current: "on", next: "done" } as const;
+  const tone = { closed: "ns", closing: "risk", current: "on", next: "done" } as const;
   const columns: Column<PeriodLine>[] = [
     { key: "label", header: t("period.col.label"), cell: (r) => <b className="text-fg">{r.label}</b> },
     { key: "dates", header: t("period.col.dates"), cell: (r) => r.dates },

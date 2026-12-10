@@ -25,7 +25,7 @@ export function AuthCard({ t, title, sub, children, footer }: { t: T; title: str
 
 const Err = ({ e }: { e?: string }) => (e ? <p role="alert" className="m-0 rounded-control px-3 py-2 text-sm" style={{ background: "var(--st-off-bg)", color: "var(--st-off-tx)" }}>{e}</p> : null);
 
-export function SignInForm({ t, next }: { t: T; next: string }) {
+export function SignInForm({ t, next, sso, ssoFailed }: { t: T; next: string; sso?: boolean; ssoFailed?: boolean }) {
   const [s, action, pending] = useActionState<AuthState, FormData>(signIn, {});
   return (
     <AuthCard t={t} title={t["auth.signInTitle"] ?? ""} sub={t["auth.signInSub"] ?? ""}
@@ -35,8 +35,9 @@ export function SignInForm({ t, next }: { t: T; next: string }) {
         <Field label={t["auth.email"] ?? ""}><TextInput name="email" type="email" autoComplete="email" required defaultValue={s.values?.email} autoFocus /></Field>
         <Field label={t["auth.password"] ?? ""}><TextInput name="password" type="password" autoComplete="current-password" required /></Field>
         <Link href="/forgot-password" className="-mt-2 self-end text-sm font-semibold text-accent hover:underline">{t["auth.forgot"]}</Link>
-        <Err e={s.error} />
+        <Err e={s.error ?? (ssoFailed ? t["auth.err.sso"] : undefined)} />
         <Button variant="primary" size="lg" type="submit" disabled={pending}>{t["auth.signIn"]}</Button>
+        {sso && <a href={`/auth/sso/start?next=${encodeURIComponent(next)}`} className="self-center text-sm font-semibold text-accent hover:underline">{t["auth.sso"]}</a>}
       </form>
     </AuthCard>
   );

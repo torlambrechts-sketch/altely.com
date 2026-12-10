@@ -46,12 +46,12 @@ Every slice is the smallest version that meets the spec's acceptance criteria (A
 | 44 | **Fast check-ins**: "Check in on all" on Home › Me with one Submit all and one Undo; back-dated check-ins up to 14 days with effective date and entry time | F6 (P4, UF4) | `check_ins.effective_on` | AC5, AC6 |
 | 45 | ✅ **More views** (shipped with the board override AC27 and description merge AC20): Timeline (objectives on a time axis by due date), Columns (owner / team columns), per-person view memory | F2 | user prefs | AC26, AC28–30 |
 | 46 | ✅ **Map canvas**: objectives and key results as a pan/zoom tree with supports links, filters and focus | F5 | — | AC31–38 |
-| 47 | **Objective details**: description with per-field merge on concurrent edits, co-owners, tags, level; KR due date and cadence; milestone and range metric types | F2, F3 | `objectives.description`, `co_owners`, `tags`; `key_results.due_on`, `cadence` | AC20 |
-| 48 | **Kanban and states**: drag objectives between statuses with an override reason; cycle Closing state; annual cycles; review states and decisions; asks "Delivered" | F1, F5, F7, F10 | status/state enums | AC27 |
-| 49 | **Shared key results and peer feedback**: one key result shared by several teams with shares; peer feedback requests on a check-in; board-viewer report link | F3, F18, F13 | `kr_shares`, `feedback` | AC22–24 |
-| 50 | **Reports v2**: filters, saved and shared reports, weekly digest email, follow an objective | F11, F12 | `saved_reports`, `follows` | — |
-| 51 | **Org settings v2**: terminology (Objective/Goal…), status thresholds, templates save and publish | F17, F19 | org settings | — |
-| 52 | **More integrations**: Excel import, Google Sheets, HubSpot, Salesforce sources, Slack inline check-ins, write API, SSO | F15, F13 | — | — |
+| 47 | ✅ **Objective details**: description with per-field merge on concurrent edits, co-owners, tags, level; KR due date and cadence; milestone and range metric types | F2, F3 | `objectives.description`, `co_owners`, `tags`; `key_results.due_on`, `cadence` | AC20 |
+| 48 | ✅ **Kanban and states**: drag objectives between statuses with an override reason; cycle Closing state; annual cycles; review states and decisions; asks "Delivered" | F1, F5, F7, F10 | status/state enums | AC27 |
+| 49 | ✅ **Shared key results and peer feedback**: one key result shared by several teams with shares; peer feedback requests on a check-in; board-viewer report link | F3, F18, F13 | `kr_shares`, `feedback` | AC22–24 |
+| 50 | ✅ **Reports v2**: filters, saved and shared reports, weekly digest email, follow an objective | F11, F12 | `saved_reports`, `follows` | — |
+| 51 | ✅ **Org settings v2**: terminology (Objective/Goal…), status thresholds, templates save and publish | F17, F19 | org settings | — |
+| 52 | ✅ **More integrations**: Excel import, Google Sheets, HubSpot, Salesforce sources, Slack inline check-ins, write API, SSO | F15, F13 | — | — |
 
 ## Not in this MVP
 The spec marks these as later: mobile layouts, guest access, performance reviews. Configuration Tor sets in Vercel:

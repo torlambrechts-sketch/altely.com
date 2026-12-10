@@ -18,4 +18,4 @@ export const objectiveScore = (scores: number[]) => (scores.length ? Math.round(
 export const needsReason = (score: number, progress: number) => Math.abs(score - calcScore(progress)) > 0.001;
 
 /** Grading an objective (scores, decision, learning) is for whoever may edit it, in the current period. */
-export const canGrade = (a: Actor, o: { unitId: string; ownerId: string | null }, periodState: string | null) => (periodState ?? "current") === "current" && canEditObjective(a, o);
+export const canGrade = (a: Actor, o: { unitId: string; ownerId: string | null }, periodState: string | null) => ["current", "closing"].includes(periodState ?? "current") && canEditObjective(a, o);

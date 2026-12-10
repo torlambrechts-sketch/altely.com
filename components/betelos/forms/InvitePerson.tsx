@@ -1,4 +1,5 @@
 "use client";
+import { readSheet, SHEET_ACCEPT } from "./readSheet";
 import { useState } from "react";
 import { Modal } from "../Modal";
 import { Button } from "../Button";
@@ -59,7 +60,7 @@ export function ImportPeopleButton() {
         {!res ? (
           <>
             <p className="m-0">{t("csv.help")}</p>
-            <Field label={t("csv.file")}><input type="file" accept=".csv,text/csv" className="text-sm" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setCsv(await f.text()); }} /></Field>
+            <Field label={t("csv.file")}><input type="file" accept={SHEET_ACCEPT} className="text-sm" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setCsv(await readSheet(f)); }} /></Field>
             <Field label={t("csv.paste")}><TextArea rows={6} value={csv} placeholder={t("csv.placeholder")} onChange={(e) => setCsv(e.target.value)} mono /></Field>
           </>
         ) : (

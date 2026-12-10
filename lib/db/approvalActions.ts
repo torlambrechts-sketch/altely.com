@@ -45,6 +45,22 @@ export async function sendToReview(slug: string, objId: string): Promise<Result>
   return { ok: true, message: t("approval.toast.sent", { title: c.o.title }), undo: signUndo({ kind: "ops", ops }) };
 }
 
+/** Peer feedback (AC23): share a draft with the leads of sibling teams, or stop sharing it. Peers comment in its discussion; they cannot edit. */
+export async function askPeerFeedback(slug: string, objId: string, on: boolean): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const c = await context(ctx, objId);
+  if (!c) return { ok: false, message: t("checkin.err.notFound") };
+  if (!canEditObjective(ctx.actor, c.o)) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  if (c.o.approval !== "draft") return { ok: false, message: t("approval.err.state") };
+  const ops = await writeWithEvents.update(ctx, "objectives", c.o.id, { peerFeedback: !!on }, { section: "approval" });
+  if (on) {
+    const parent = c.units.find((u) => u.id === c.o.unitId)?.parentId ?? null;
+    const peers = c.units.filter((u) => u.id !== c.o.unitId && (u.parentId ?? null) === parent).map((u) => u.leadId).filter((id): id is string => !!id && id !== ctx.me.id);
+    await notify(ctx.org.id, [...new Set(peers)], "review", { title: t("peer.n.asked", { name: ctx.me.name, title: c.o.title }), link: link(c.o.id) }, ctx.me.id);
+  }
+  return { ok: true, message: t(on ? "peer.toast.on" : "peer.toast.off", { title: c.o.title }), undo: signUndo({ kind: "ops", ops }) };
+}
+
 /** Approve an objective in review: approved (next period, waits for Publish) or published at once (current period). Tells the owner. */
 export async function approveObjective(slug: string, objId: string): Promise<Result> {
   const ctx = await getCtx(slug); const t = tr(ctx);

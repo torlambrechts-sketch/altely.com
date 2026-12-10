@@ -1,7 +1,7 @@
 import { sqliteTable, text, real, integer, index, uniqueIndex, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { base, units, people } from "./app";
 import { pillars, periods } from "./strategy";
-import { CHECKIN_STATUSES, KR_FORMATS, FOLLOW_UP_KINDS, FOLLOW_UP_STATUSES, DECISIONS, KR_DIRECTIONS, OBJECTIVE_KINDS, COMMENT_KINDS, COMMENT_ON, APPROVAL_STATES, CHANGE_STATES, VISIBILITIES } from "../../lib/domain/enums";
+import { CHECKIN_STATUSES, KR_FORMATS, FOLLOW_UP_KINDS, FOLLOW_UP_STATUSES, DECISIONS, KR_DIRECTIONS, OBJECTIVE_KINDS, COMMENT_KINDS, COMMENT_ON, APPROVAL_STATES, CHANGE_STATES, VISIBILITIES, CADENCES } from "../../lib/domain/enums";
 
 /** An objective of one unit. A team objective can support a company (or parent unit) key result. */
 export const objectives = sqliteTable("objectives", {
@@ -27,6 +27,11 @@ export const objectives = sqliteTable("objectives", {
   /** Planning (F9): Draft → In review → Approved → Published, and the reviewer's note when changes were requested. */
   approval: text("approval", { enum: APPROVAL_STATES }).notNull().default("published"),
   reviewNote: text("review_note").notNull().default(""),
+  /** Peer feedback (AC23): a draft shared with peer teams' leads, who comment but cannot edit. */
+  peerFeedback: integer("peer_feedback", { mode: "boolean" }).notNull().default(false),
+  /** Co-owners (F2): people who may edit it next to the owner. Tags: free labels for filtering. */
+  coOwnerIds: text("co_owner_ids", { mode: "json" }).$type<string[]>().notNull().default([]),
+  tags: text("tags", { mode: "json" }).$type<string[]>().notNull().default([]),
   /** Visibility (F13): private objectives are seen by the owner, leads of the unit and above, and admins; the reason says why. */
   visibility: text("visibility", { enum: VISIBILITIES }).notNull().default("public"),
   privateReason: text("private_reason").notNull().default(""),
@@ -46,6 +51,9 @@ export const keyResults = sqliteTable("key_results", {
   startValue: real("start_value").notNull().default(0),
   target: real("target").notNull(),
   direction: text("direction", { enum: KR_DIRECTIONS }).notNull().default("increase"),
+  /** Due date (YYYY-MM-DD) inside the period; null = the period's end. Cadence: how often it is checked in. */
+  dueOn: text("due_on"),
+  cadence: text("cadence", { enum: CADENCES }).notNull().default("weekly"),
   /** 1–3: its share in the objective's progress. */
   weight: integer("weight").notNull().default(1),
   /** Close: an adjusted score (0.0–1.0) and why; null = the calculated score counts. */
@@ -208,7 +216,7 @@ export const sessionTimers = sqliteTable("session_timers", {
 export const krSources = sqliteTable("kr_sources", {
   ...base(),
   keyResultId: text("key_result_id").notNull().references(() => keyResults.id, { onDelete: "cascade" }),
-  kind: text("kind", { enum: ["url", "jira", "linear", "initiatives"] }).notNull(),
+  kind: text("kind", { enum: ["url", "sheets", "jira", "linear", "hubspot", "salesforce", "initiatives"] }).notNull(),
   /** URL, JQL or a Linear filter like "team:ENG label:Q3". */
   query: text("query").notNull(),
   /** URL: a JSON path (data.total) or CSV column; Jira/Linear: "done" (count of done issues) or "percent" (share done). */
@@ -243,3 +251,47 @@ export const krInitiatives = sqliteTable("kr_initiatives", {
   initiativeId: text("initiative_id").notNull().references(() => initiatives.id, { onDelete: "cascade" }),
   weight: real("weight").notNull().default(1),
 }, (t) => [uniqueIndex("kr_initiatives_pair").on(t.keyResultId, t.initiativeId)]);
+
+/** A team's share of a shared key result (F3, AC22): its own target; the key result's value is the sum of the shares' latest values. */
+export const krShares = sqliteTable("kr_shares", {
+  ...base(),
+  keyResultId: text("key_result_id").notNull().references(() => keyResults.id, { onDelete: "cascade" }),
+  unitId: text("unit_id").notNull().references(() => units.id, { onDelete: "cascade" }),
+  target: real("target").notNull(),
+}, (t) => [uniqueIndex("kr_shares_kr_unit").on(t.keyResultId, t.unitId)]);
+
+/** A share's weekly check-in (one per share and week; a second one replaces the first). */
+export const shareCheckIns = sqliteTable("share_check_ins", {
+  ...base(),
+  shareId: text("share_id").notNull().references(() => krShares.id, { onDelete: "cascade" }),
+  authorId: text("author_id").references(() => people.id, { onDelete: "set null" }),
+  week: text("week").notNull(),
+  value: real("value").notNull(),
+  confidence: integer("confidence"),
+  note: text("note").notNull().default(""),
+}, (t) => [index("share_check_ins_share_week").on(t.shareId, t.week)]);
+
+/** Following an objective (F12): it shows in the person's weekly digest. */
+export const follows = sqliteTable("follows", {
+  ...base(),
+  personId: text("person_id").notNull().references(() => people.id, { onDelete: "cascade" }),
+  objectiveId: text("objective_id").notNull().references(() => objectives.id, { onDelete: "cascade" }),
+}, (t) => [uniqueIndex("follows_person_objective").on(t.personId, t.objectiveId)]);
+
+/** A saved report (F11): a Reports tab with its filters (the query string), private to its owner or shared with the organisation. */
+export const savedReports = sqliteTable("saved_reports", {
+  ...base(),
+  ownerId: text("owner_id").references(() => people.id, { onDelete: "set null" }),
+  name: text("name").notNull(),
+  query: text("query").notNull(),
+  shared: integer("shared", { mode: "boolean" }).notNull().default(false),
+});
+
+/** The organisation's own OKR templates (F17), saved from an objective; drafts until an admin publishes them. */
+export const orgTemplates = sqliteTable("org_templates", {
+  ...base(),
+  ownerId: text("owner_id").references(() => people.id, { onDelete: "set null" }),
+  title: text("title").notNull(),
+  krs: text("krs", { mode: "json" }).$type<{ title: string; format: (typeof KR_FORMATS)[number]; target: number; start?: number; direction?: (typeof KR_DIRECTIONS)[number] }[]>().notNull().default([]),
+  published: integer("published", { mode: "boolean" }).notNull().default(false),
+});

@@ -1,6 +1,7 @@
 "use client";
 import { KrSource } from "../forms/Connections";
 import { KrWork } from "./Work";
+import { KrShares } from "./Shares";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useApp, useT } from "../Strings";
@@ -49,6 +50,7 @@ export function StatusMark({ status }: { status: CheckinStatus | null }) {
 
 /** Owner first, then contributors, overlapping. */
 export function Avatars({ people, size = 24 }: { people: P[]; size?: number }) {
+  if (people.length === 0) return <span aria-hidden>—</span>;
   return (
     <span className="flex items-center" aria-label={people.map((p) => p.name).join(", ")} role="img">
       {people.map((p, i) => <span key={p.id} className={cn("rounded-full ring-2 ring-surface", i > 0 && "-ml-1")} title={p.name}><PersonAvatar initials={p.initials} color={p.color} size={size} /></span>)}
@@ -212,6 +214,8 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
         { label: t("okr.owner"), value: kr.owner ? <span className="flex items-center gap-2"><PersonAvatar initials={kr.owner.initials} color={kr.owner.color} size={24} />{kr.owner.name}</span> : null },
         { label: t("okr.with"), value: kr.contributors.length ? <span className="flex items-center gap-2"><Avatars people={kr.contributors} size={24} />{kr.contributors.map((c) => c.name).join(", ")}</span> : null },
         { label: t("okr.objective"), value: kr.objective },
+        ...(kr.edit?.dueOn ? [{ label: t("okrEdit.krDue"), value: <span data-kr-due>{kr.edit.dueOn}</span> }] : []),
+        ...(kr.edit && kr.edit.cadence !== "weekly" ? [{ label: t("okrEdit.cadence"), value: <span data-kr-cadence>{t(`okrEdit.cadence.${kr.edit.cadence}`)}</span> }] : []),
       ],
       content: (<>
         <section className="flex items-center gap-4 rounded-box bg-page p-4" data-kr-summary>
@@ -226,6 +230,7 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
         </section>
         {form && <CheckInForm kr={kr} onDone={() => setForm(false)} />}
         <KrWork kr={kr} />
+        <KrShares kr={kr} />
         <KrSource krId={kr.id} />
         <ChangeList kr={kr} />
         <SuggestionList rows={kr.suggestions} />

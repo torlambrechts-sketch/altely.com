@@ -47,6 +47,15 @@ test("integrations: connect Slack, send a test, remove with Undo; create an API 
   const other = list.find((k) => k.title === "Partner pipeline")!;
   expect((await page.request.post(`/api/v1/key-results/${other.id}/check-ins`, { headers: auth, data: { value: 1, confidence: 5 } })).status()).toBe(422);
   expect((await page.request.get("/api/v1/key-results")).status()).toBe(401);
+  // Write API: create an objective and a key result as the key's person (same rules as the app).
+  const objs = (await (await page.request.get("/api/v1/objectives", { headers: auth })).json()).objectives as { unitId: string; unit: string }[];
+  const unitId = objs.find((o) => o.unit === "Security Operations")!.unitId;
+  const made = await page.request.post("/api/v1/objectives", { headers: auth, data: { unitId, title: "API-made objective" } });
+  expect(made.status()).toBe(201);
+  const objId = (await made.json()).id as string;
+  expect((await page.request.post(`/api/v1/objectives/${objId}/key-results`, { headers: auth, data: { title: "API-made key result", target: 10 } })).status()).toBe(201);
+  expect((await page.request.post(`/api/v1/objectives/${objId}/key-results`, { headers: auth, data: { title: "", target: 10 } })).status()).toBe(422);
+  expect((await (await page.request.get("/api/v1/key-results", { headers: auth })).json()).keyResults.some((k: { title: string }) => k.title === "API-made key result")).toBe(true);
 
   await page.reload();
   await page.locator("[data-key='BI job']").getByRole("button", { name: "Revoke: BI job" }).click();
@@ -61,4 +70,27 @@ test("integrations: connect Slack, send a test, remove with Undo; create an API 
   await page.locator("[data-hook='slack']").getByRole("button", { name: "Remove: Slack" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Remove" }).click();
   await expect(page.locator("[data-hook='slack']")).toHaveCount(0);
+});
+
+test("Slack /checkin: unsigned requests are refused; a connected workspace answers the command (F15)", async ({ page }) => {
+  const { createHmac } = await import("node:crypto");
+  const send = (body: string, sign = true) => {
+    const ts = String(Math.floor(Date.now() / 1000));
+    const sig = `v0=${createHmac("sha256", "e2e-slack").update(`v0:${ts}:${body}`).digest("hex")}`;
+    return page.request.post("/api/slack/command", { headers: { "content-type": "application/x-www-form-urlencoded", "x-slack-request-timestamp": ts, "x-slack-signature": sign ? sig : "v0=bad" }, data: body });
+  };
+  expect((await send("team_id=T0E2ETEAM&user_id=U1&text=", false)).status()).toBe(401);
+  expect((await (await send("team_id=T0E2ETEAM&user_id=U1&text=")).json()).text).toContain("not connected");
+
+  await page.goto("/northwind/settings/integrations");
+  const f = page.locator("[data-connection-form]");
+  await f.getByLabel("Tool").selectOption("slack");
+  await f.getByLabel("Slack team ID").fill("T0E2ETEAM");
+  await f.getByLabel("API token").fill("xoxb-e2e-token-123");
+  await f.getByRole("button", { name: "Connect" }).click();
+  await expect(page.getByText("Slack connected", { exact: false }).first()).toBeVisible();
+  // Without Slack's users.info (no network in tests) the person cannot be matched; the command still answers.
+  expect((await (await send("team_id=T0E2ETEAM&user_id=U1&text=list")).json()).text).toContain("does not match");
+  await page.locator("[data-toasts] > *", { hasText: "Slack" }).last().getByRole("button", { name: "Undo" }).click();
+  await expect(page.locator("[data-connection='slack']")).toContainText("Not connected");
 });

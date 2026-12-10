@@ -5,7 +5,7 @@ export type CarryKr = { id: string; title: string; ownerId: string | null; contr
 
 /** Carry is offered for an objective of the current period, when a next period exists, the objective is not carried yet and the viewer may edit it. */
 export const canCarry = (o: { periodState: PeriodState | null; hasNext: boolean; carried: boolean; canEdit: boolean }) =>
-  o.periodState === "current" && o.hasNext && !o.carried && o.canEdit;
+  (o.periodState === "current" || o.periodState === "closing") && o.hasNext && !o.carried && o.canEdit;
 
 /** The key results that go along: the unfinished ones, each starting at its latest value with the same target. */
 export const carriedKrs = (krs: CarryKr[]) =>

@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { feedKey } from "@/lib/db/calendarFeed";
-import { ListPage, ImportOkrs, CycleSettings } from "@/components/betelos";
+import { ListPage, ImportOkrs, CycleSettings, WordingSettings } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { importRef } from "@/lib/db/okrImport";
@@ -31,6 +31,7 @@ export default async function OkrSettings({ params, searchParams }: { params: Pr
     <ListPage kicker={`${info.module?.label ?? ""} · ${info.page?.label ?? ""}`} title={info.page?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")}
       tabs={tabs} activeTab={info.item?.kind === "tab" ? info.item.id : null}>
       {tab === "cycle" && <CycleSettings key={`${day}-${next?.weeks}`} checkInDay={day} current={brief(cur)} next={brief(next)} canEdit={admin} feedUrl={`${origin}/${ctx.org.slug}/calendar.ics?key=${feedKey(ctx.org.id)}`} />}
+      {tab === "cycle" && <WordingSettings key={JSON.stringify(ctx.org.settings?.terms ?? {}) + JSON.stringify(ctx.org.settings?.thresholds ?? {})} objective={ctx.org.settings?.terms?.objective ?? "Objective"} keyResult={ctx.org.settings?.terms?.keyResult ?? "Key result"} risk={ctx.org.settings?.thresholds?.risk ?? 10} off={ctx.org.settings?.thresholds?.off ?? 25} canEdit={admin} />}
       {tab === "import" && <ImportOkrs refData={ref} period={period?.label ?? ""} canImport={admin} />}
     </ListPage>
   );

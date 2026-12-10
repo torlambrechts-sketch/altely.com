@@ -5,7 +5,7 @@ import { PersonAvatar } from "../PersonAvatar";
 import { EmptyState } from "../EmptyState";
 import { useItemProps } from "../drawer/useItem";
 import { StatusMark } from "../home/Okr";
-import type { KrRow, P, PillarCard as Pillar } from "../home/types";
+import type { KrRow, P, PillarCard as Pillar, ThreadRow } from "../home/types";
 
 /** Purpose and ambition, side by side, at the top of the foundation. */
 export function StrategyStatement({ purpose, ambition, horizon }: { purpose: string; ambition: string; horizon: string }) {
@@ -22,10 +22,10 @@ function PillarKr({ kr }: { kr: KrRow }) {
   const props = useItemProps()(`kr:${kr.id}`);
   return (
     <li>
-      <div {...props} role="button" className="flex items-start gap-2 rounded-control px-2 py-1 text-sm outline-none hover:bg-page focus-visible:ring-2 focus-visible:ring-accent">
+      <div {...props} role="button" title={`${kr.title} · ${kr.valueText}`} className="flex items-center gap-2 rounded-control px-2 py-1 text-sm outline-none hover:bg-page focus-visible:ring-2 focus-visible:ring-accent">
         <StatusMark status={kr.status} />
-        <span className="min-w-0 flex-1 text-fg-2">{kr.title}</span>
-        <span className="shrink-0 whitespace-nowrap text-xs font-semibold" style={{ color: `var(--st-${kr.tone}-tx)` }}>{kr.valueText}</span>
+        <span className="min-w-0 flex-1 truncate text-fg-2">{kr.title}</span>
+        <span className="shrink-0 whitespace-nowrap text-xs font-semibold" style={{ color: `var(--st-${kr.tone}-tx)` }}>{kr.valueShort ?? kr.valueText}</span>
       </div>
     </li>
   );
@@ -34,7 +34,7 @@ function PillarKr({ kr }: { kr: KrRow }) {
 function Owner({ p }: { p: P | null }) {
   const t = useT();
   if (!p) return null;
-  return <span className="flex items-center gap-2 text-xs text-fg-muted"><PersonAvatar initials={p.initials} color={p.color} size={20} />{t("strategy.pillarOwner")}: {p.name}</span>;
+  return <span className="flex items-center gap-2 text-xs text-fg-muted" aria-label={`${t("strategy.pillarOwner")}: ${p.name}`}><PersonAvatar initials={p.initials} color={p.color} size={20} />{p.name}</span>;
 }
 
 /** One pillar: a coloured top edge, the title, its owner and its company objectives with their key results (status, value of target). */
@@ -49,7 +49,7 @@ export function PillarCard({ pillar }: { pillar: Pillar }) {
       </header>
       {!pillar.objectives.length ? <EmptyState title={t("strategy.noObjectives")} /> : pillar.objectives.map((o) => (
         <section key={o.id} className="flex flex-col gap-1">
-          <h4 className="m-0 text-sm font-semibold text-fg">{o.title}</h4>
+          <h4 className="m-0 border-t border-line-subtle pt-3 text-sm font-semibold text-fg">{o.title}</h4>
           <ul className="m-0 flex list-none flex-col p-0">{o.krs.map((k) => <PillarKr key={k.id} kr={k} />)}</ul>
         </section>
       ))}
@@ -100,12 +100,39 @@ export function StrategyPeriod({ period }: { period: PeriodInfo }) {
       actions={period.published ? <span className="whitespace-nowrap rounded-full px-3 py-1 text-xs font-bold" style={{ background: "var(--st-on-bg)", color: "var(--st-on-tx)" }}>{t("strategy.published", { date: period.published })}</span> : undefined}>
       <dl className="m-0 flex flex-col gap-3">
         {rows.map(([k, v]) => (
-          <div key={k} className="flex flex-col gap-1 border-b border-line-subtle pb-3 last:border-0 last:pb-0">
-            <dt className="text-xs font-semibold text-fg-muted">{k}</dt>
-            <dd className="m-0 text-sm text-fg">{v}</dd>
+          <div key={k} className="grid grid-cols-3 items-center gap-3 border-b border-line-subtle pb-3 last:border-0 last:pb-0">
+            <dt className="text-sm text-fg-muted">{k}</dt>
+            <dd className="col-span-2 m-0 text-sm font-semibold text-fg">{v}</dd>
           </div>
         ))}
       </dl>
+    </ContentBox>
+  );
+}
+
+export type FoundationThread = ThreadRow & { on: string; item: string };
+
+/** Discussion: the latest comments on company objectives and key results; each opens its item. */
+export function FoundationDiscussion({ threads }: { threads: FoundationThread[] }) {
+  const t = useT();
+  const item = useItemProps();
+  return (
+    <ContentBox boxKey="strategy.discussion" title={t("strategy.discussion")} actions={<span className="rounded-full bg-soft px-2 py-1 text-xs font-bold text-fg-2" data-discussion-count>{threads.length}</span>}>
+      {!threads.length ? <EmptyState title={t("strategy.noDiscussion")} /> : (
+        <ul className="m-0 flex list-none flex-col p-0" data-discussion>
+          {threads.slice(0, 4).map((th) => (
+            <li key={th.id} className="border-b border-line-subtle py-3 first:pt-0 last:border-0 last:pb-0">
+              <div {...item(th.item)} role="button" className="flex items-start gap-3 rounded-control outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                {th.author && <PersonAvatar initials={th.author.initials} color={th.author.color} size={24} />}
+                <span className="flex min-w-0 flex-col gap-1 text-sm">
+                  <span className="text-fg-2"><b className="font-semibold text-fg">{th.author?.name}</b> {t("strategy.on")} <b className="font-semibold text-fg">{th.on}</b></span>
+                  <span className="text-fg-2">{th.body}</span>
+                </span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </ContentBox>
   );
 }

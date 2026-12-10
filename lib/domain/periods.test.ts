@@ -31,3 +31,25 @@ describe("periods", () => {
     expect(s.create.map((c) => [c.label, c.state])).toEqual([["Q3 FY27", "current"], ["Q4 FY27", "next"]]);
   });
 });
+
+import { closingCandidate, annualCycle, startNext as startNext2, takesCheckIns as takes2 } from "./periods";
+describe("closing and annual cycles (F1)", () => {
+  const ps = [
+    { id: "a", label: "Q1 FY27", startOn: "2026-06-29", weeks: 13, state: "closed" as const },
+    { id: "b", label: "Q2 FY27", startOn: "2026-09-28", weeks: 13, state: "current" as const },
+    { id: "c", label: "Q3 FY27", startOn: "2026-12-28", weeks: 13, state: "next" as const },
+  ];
+  it("moves the current quarter to closing, which takes no check-ins but closes with Start next", () => {
+    expect(closingCandidate(ps)?.id).toBe("b");
+    const closing = ps.map((p) => (p.id === "b" ? { ...p, state: "closing" as const } : p));
+    expect(takes2(closing[1])).toBe(false);
+    expect(startNext2(closing).close).toBe("b");
+  });
+  it("adds one annual cycle named after the fiscal year, ignored by Start next", () => {
+    const y = annualCycle(ps)!;
+    expect(y).toMatchObject({ label: "FY27", weeks: 52, annual: true });
+    const withY = [...ps, { ...y, id: "y" }];
+    expect(annualCycle(withY)).toBeNull();
+    expect(startNext2(withY).close).toBe("b");
+  });
+});

@@ -20,7 +20,10 @@ export const CHECKIN_STATUSES = ["on_track", "at_risk", "off_track"] as const;
 export type CheckinStatus = (typeof CHECKIN_STATUSES)[number];
 
 /** How a key result's numbers are shown. */
-export const KR_FORMATS = ["count", "currency", "percent", "minutes"] as const;
+export const KR_FORMATS = ["count", "currency", "percent", "minutes", "milestone"] as const;
+/** How often a key result is checked in (F3); weekly is the default. */
+export const CADENCES = ["weekly", "biweekly", "monthly"] as const;
+export type Cadence = (typeof CADENCES)[number];
 export type KrFormat = (typeof KR_FORMATS)[number];
 
 /** Follow-ups: an action (we do it) or an ask (another team does it). Actions are open or done; asks are open, accepted or done. */
@@ -28,16 +31,18 @@ export const FOLLOW_UP_KINDS = ["action", "ask"] as const;
 export type FollowUpKind = (typeof FOLLOW_UP_KINDS)[number];
 export const FOLLOW_UP_STATUSES = ["open", "accepted", "done", "declined"] as const;
 export type FollowUpStatus = (typeof FOLLOW_UP_STATUSES)[number];
-export const PERIOD_STATES = ["closed", "current", "next"] as const;
+/** closing = grading open, check-ins locked (F1). */
+export const PERIOD_STATES = ["closed", "closing", "current", "next"] as const;
 export type PeriodState = (typeof PERIOD_STATES)[number];
 /** How a key result moves: up or down to its target, or stay above / below a threshold (target). */
-export const KR_DIRECTIONS = ["increase", "decrease", "above", "below"] as const;
+/** between = a range: stay from the start value (low end) to the target (high end). */
+export const KR_DIRECTIONS = ["increase", "decrease", "above", "below", "between"] as const;
 export type KrDirection = (typeof KR_DIRECTIONS)[number];
 /** Committed objectives are expected at 1.0; aspirational ones at about 0.7. */
 export const OBJECTIVE_KINDS = ["committed", "aspirational"] as const;
 export type ObjectiveKind = (typeof OBJECTIVE_KINDS)[number];
 /** In-app notification triggers (F12). Asks addressed to you cannot be muted. */
-export const NOTIFY_KINDS = ["checkin_due", "checkin_missed", "team_missed", "confidence_drop", "status_change", "ask", "mention", "review"] as const;
+export const NOTIFY_KINDS = ["checkin_due", "checkin_missed", "team_missed", "confidence_drop", "status_change", "ask", "mention", "review", "digest"] as const;
 export type NotifyKind = (typeof NOTIFY_KINDS)[number];
 /** Discussion (F18): a comment, a kudos on a done key result, or a reaction on a check-in. Comments sit on objectives, key results and check-ins. */
 export const COMMENT_KINDS = ["comment", "kudos", "reaction"] as const;

@@ -36,4 +36,6 @@ export const periods = sqliteTable("periods", {
   startOn: text("start_on").notNull(),
   weeks: integer("weeks").notNull().default(13),
   state: text("state", { enum: PERIOD_STATES }).notNull(),
+  /** A yearly cycle for company objectives (F1), next to the quarters. */
+  annual: integer("annual", { mode: "boolean" }).notNull().default(false),
 }, (t) => [index("periods_org").on(t.orgId)]);

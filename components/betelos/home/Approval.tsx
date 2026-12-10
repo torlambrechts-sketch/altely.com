@@ -6,7 +6,7 @@ import { Button } from "../Button";
 import { Modal } from "../Modal";
 import { Field, TextArea } from "../Field";
 import { StatusPill } from "../StatusPill";
-import { sendToReview, approveObjective, requestChanges } from "@/lib/db/approvalActions";
+import { sendToReview, approveObjective, requestChanges, askPeerFeedback } from "@/lib/db/approvalActions";
 import type { ObjectiveRow } from "./types";
 
 const PILL = { draft: "not_started", in_review: "at_risk", approved: "active", published: "completed" } as const;
@@ -24,6 +24,7 @@ export function ApprovalField({ obj }: { obj: ObjectiveRow }) {
   return (
     <span className="flex flex-col gap-1">
       <span><ApprovalPill state={obj.approval} /></span>
+      {obj.peerFeedback && obj.approval === "draft" && <span data-peer-feedback><StatusPill status="active" label={t("peer.pill")} /></span>}
       {obj.reviewNote && <span className="text-xs text-fg-2" data-review-note>{t("approval.note", { note: obj.reviewNote })}</span>}
       {obj.canSubmit && !!obj.blockers?.length && <span id={`block-${obj.id}`} className="flex flex-col text-xs text-danger-fg" data-approval-blockers>
         {obj.blockers.map((b) => <span key={b}>{t(`approval.block.${b}`)}</span>)}
@@ -41,6 +42,7 @@ export function ApprovalActions({ obj }: { obj: ObjectiveRow }) {
   const [note, setNote] = useState("");
   const blocked = !!obj.blockers?.length;
   return <>
+    {obj.canSubmit && <Button onClick={() => run(() => askPeerFeedback(slug, obj.id, !obj.peerFeedback))}>{t(obj.peerFeedback ? "peer.stop" : "peer.ask")}</Button>}
     {obj.canSubmit && <Button variant="primary" disabled={blocked} aria-describedby={blocked ? `block-${obj.id}` : undefined} onClick={() => run(() => sendToReview(slug, obj.id))}>{t("approval.send")}</Button>}
     {obj.canReview && <>
       <Button onClick={() => setAsk(true)}>{t("approval.requestChanges")}</Button>

@@ -12,7 +12,7 @@ import { ListBox, type ListFilter } from "../templates/ListBox";
 import type { Column } from "../DataTable";
 import { ProgressBar } from "../ProgressBar";
 import { Chip, Supports } from "../home/TeamTree";
-import { Avatars } from "../home/Okr";
+import { Avatars, StatusMark } from "../home/Okr";
 import { FollowUpCount } from "../home/FollowUps";
 import type { KrRow, ObjectiveRow } from "../home/types";
 
@@ -44,7 +44,7 @@ export function OutlineTree({ objectives, krs, boxKey = "execution.outline", tit
             ? <span data-supported-by={r.obj.supportedBy}>{t(r.obj.supportedBy === 0 ? "company.supportedBy0" : r.obj.supportedBy === 1 ? "company.supportedBy1" : "company.supportedBy", { n: r.obj.supportedBy })}</span>
             : <><span>{r.obj.unitName}</span>{r.obj.supports && <><span aria-hidden>·</span><Supports obj={r.obj} /></>}</>}</span>
         </span>
-      : <span className="flex items-center gap-2"><Chip kind="kr" label={t("okr.kr")} /><span className="text-fg">{r.kr.title}</span></span> },
+      : <span className="flex items-center gap-2"><StatusMark status={r.kr.status} /><span className="text-fg">{r.kr.title}</span></span> },
     { key: "progress", header: t("outline.col.progress"), cell: (r) => r.kind === "obj"
       ? (r.obj.progress !== undefined ? <span className="flex items-center gap-2 whitespace-nowrap text-xs text-fg-muted"><ProgressBar value={r.obj.progress} status="not_started" width={96} label={t("okr.progressOf", { n: r.obj.progress })} />{r.obj.progress}%</span> : null)
       : <span className="flex flex-col gap-1 whitespace-nowrap">
@@ -55,13 +55,13 @@ export function OutlineTree({ objectives, krs, boxKey = "execution.outline", tit
       const ps = r.kind === "kr" ? [...(r.kr.owner ? [r.kr.owner] : []), ...r.kr.contributors] : r.obj.owner ? [r.obj.owner] : [];
       return ps.length ? <Avatars people={ps} size={24} /> : null;
     } },
-    { key: "follow", header: t("follow.column"), cell: (r) => r.kind === "kr" ? <FollowUpCount kr={r.kr} /> : null },
     { key: "last", header: t("outline.col.last"), cell: (r) => {
       if (r.kind !== "kr") return null;
       const c = r.kr.history[0];
       if (!c) return <span className="text-fg-muted">—</span>;
       return <span className="block max-w-48 truncate text-sm text-fg-2" title={c.note || undefined}><b className="font-semibold text-fg">{c.atLabel.split(" ")[0]}</b>{c.note ? ` · ${c.note}` : ` · ${c.valueText}`}</span>;
     } },
+    { key: "follow", header: t("follow.column"), cell: (r) => r.kind === "kr" ? <FollowUpCount kr={r.kr} /> : null },
   ];
 
   const filters: ListFilter<Row>[] = [{

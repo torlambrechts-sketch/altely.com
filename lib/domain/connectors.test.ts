@@ -32,3 +32,22 @@ describe("connectors", () => {
     expect(demoNext(1.5, 2.5)).toBe(1.6);
   });
 });
+
+import { sheetsCsvUrl, cellValue, parseHubspot, salesforceValue, sourceError as se2 } from "./connectors";
+describe("Sheets, HubSpot and Salesforce sources (F15)", () => {
+  it("turns a sheet link into its CSV export and reads a cell", () => {
+    expect(sheetsCsvUrl("https://docs.google.com/spreadsheets/d/1AbcDEFghijKLM/edit#gid=42")).toBe("https://docs.google.com/spreadsheets/d/1AbcDEFghijKLM/export?format=csv&gid=42");
+    expect(sheetsCsvUrl("https://example.com/x")).toBeNull();
+    expect(cellValue('KPI,Value\nNRR,"1,234"\n', "B2")).toBe(1234);
+    expect(cellValue("a,b\n", "C9")).toBeNull();
+    expect(se2("sheets", "https://docs.google.com/spreadsheets/d/1AbcDEFghijKLM/edit", "B2")).toBeNull();
+    expect(se2("sheets", "https://docs.google.com/spreadsheets/d/1AbcDEFghijKLM/edit", "two")).toBe("connectors.err.cell");
+  });
+  it("parses a HubSpot filter and reads a Salesforce aggregate", () => {
+    expect(parseHubspot('dealstage:closedwon pipeline:"Partner deals"')).toEqual([{ propertyName: "dealstage", operator: "EQ", value: "closedwon" }, { propertyName: "pipeline", operator: "EQ", value: "Partner deals" }]);
+    expect(se2("hubspot", "dealstage:closedwon", "sum")).toBeNull();
+    expect(salesforceValue({ totalSize: 1, records: [{ attributes: {}, expr0: 125000 }] })).toBe(125000);
+    expect(salesforceValue({ totalSize: 7, records: [] })).toBe(7);
+    expect(se2("salesforce", "DELETE x", "")).toBe("connectors.err.soql");
+  });
+});

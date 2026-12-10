@@ -1,4 +1,5 @@
 "use client";
+import { readSheet, SHEET_ACCEPT } from "./readSheet";
 import { useMemo, useState } from "react";
 import { Button } from "../Button";
 import { ContentBox } from "../ContentBox";
@@ -46,7 +47,7 @@ export function ImportOkrs({ refData, period, canImport }: { refData: Ref; perio
       <ContentBox boxKey="settings.okrs.import" title={t("okrImport.box")} sub={t("okrImport.sub", { period })}>
         <div className="flex flex-col gap-4" data-okr-import>
           <p className="m-0 text-sm text-fg-2">{t("okrImport.help")}</p>
-          <Field label={t("csv.file")}><input type="file" accept=".csv,text/csv" className="text-sm" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { const s = await f.text(); setCsv(s); setMap(guessMapping(parseCsv(s)[0] ?? [])); } }} /></Field>
+          <Field label={t("csv.file")}><input type="file" accept={SHEET_ACCEPT} className="text-sm" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { const s = await readSheet(f); setCsv(s); setMap(guessMapping(parseCsv(s)[0] ?? [])); } }} /></Field>
           <Field label={t("csv.paste")}><TextArea rows={6} value={csv} placeholder={t("okrImport.placeholder")} onChange={(e) => { setCsv(e.target.value); setMap(null); }} mono /></Field>
           <span className="flex gap-2">
             <Button variant="primary" disabled={!csv.trim()} onClick={() => setMap(guessMapping(header))}>{t("okrImport.check")}</Button>

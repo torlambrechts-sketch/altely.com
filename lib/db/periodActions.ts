@@ -4,7 +4,7 @@ import { getPeriods } from "./periods";
 import { signUndo } from "./undoToken";
 import { writeWithEvents, type UndoOp } from "./writeWithEvents";
 import { canManageOrg } from "@/lib/domain/permissions";
-import { startNext } from "@/lib/domain/periods";
+import { startNext, closingCandidate, annualCycle } from "@/lib/domain/periods";
 import { fill } from "@/lib/domain/format";
 import type { Result } from "./actions";
 
@@ -24,4 +24,26 @@ export async function startNextPeriod(slug: string): Promise<Result> {
   const now = plan.promote ? ps.find((p) => p.id === plan.promote)!.label : plan.create.find((c) => c.state === "current")!.label;
   // Undo in reverse: remove the new periods first, then restore the states.
   return { ok: true, message: t("period.toast.started", { label: now }), undo: signUndo({ kind: "ops", ops: ops.reverse() }) };
+}
+
+/** Move the current quarter to Closing (F1): grading stays open, check-ins lock. Admins only; Undo makes it current again. */
+export async function startClosing(slug: string): Promise<Result> {
+  const ctx = await getCtx(slug);
+  const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
+  if (!canManageOrg(ctx.actor)) return { ok: false, message: t("period.err.notAllowed") };
+  const p = closingCandidate(await getPeriods(ctx.org.id));
+  if (!p) return { ok: false, message: t("period.err.none") };
+  const ops = await writeWithEvents.update(ctx, "periods", p.id, { state: "closing" }, { section: "periods" });
+  return { ok: true, message: t("period.toast.closing", { label: p.label }), undo: signUndo({ kind: "ops", ops }) };
+}
+
+/** Add an annual cycle for company objectives (F1), next to the quarters. Admins only; Undo removes it. */
+export async function addAnnualCycle(slug: string): Promise<Result> {
+  const ctx = await getCtx(slug);
+  const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
+  if (!canManageOrg(ctx.actor)) return { ok: false, message: t("period.err.notAllowed") };
+  const c = annualCycle(await getPeriods(ctx.org.id));
+  if (!c) return { ok: false, message: t("period.err.annual") };
+  const r = await writeWithEvents.insert(ctx, "periods", c, { section: "periods" });
+  return { ok: true, message: t("period.toast.annual", { label: c.label }), undo: signUndo({ kind: "ops", ops: r.undo }) };
 }

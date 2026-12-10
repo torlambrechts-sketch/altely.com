@@ -190,6 +190,48 @@
       "when": 1796927539917,
       "tag": "0026_objective_description",
       "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "6",
+      "when": 1796928787684,
+      "tag": "0027_kr_shares",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "6",
+      "when": 1796928969955,
+      "tag": "0028_peer_feedback",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1796929234118,
+      "tag": "0029_objective_details",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "6",
+      "when": 1796929580547,
+      "tag": "0030_closing_annual",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1796929827297,
+      "tag": "0031_follows_saved_reports",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "6",
+      "when": 1796929907972,
+      "tag": "0032_org_templates",
+      "breakpoints": true
     }
   ]
 }

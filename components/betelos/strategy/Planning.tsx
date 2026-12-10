@@ -5,6 +5,7 @@ import { useWrite } from "../useWrite";
 import { ListBox, type ListFilter } from "../templates/ListBox";
 import { Button } from "../Button";
 import { PersonAvatar } from "../PersonAvatar";
+import { StatusPill } from "../StatusPill";
 import { publishApproved } from "@/lib/db/approvalActions";
 import { APPROVAL_STATES } from "@/lib/domain/enums";
 import type { ObjectiveRow } from "../home/types";
@@ -33,6 +34,7 @@ export function PlanningBoard({ objectives, periodId, periodLabel, canPublish }:
             <b className="text-sm font-semibold text-fg">{o.title}</b>
             <span className="text-xs text-fg-2">{[t(o.krIds.length === 1 ? "home.tree.kr1" : "home.tree.krN", { n: o.krIds.length }), o.quality ? t("quality.grade", { g: o.quality.grade }) : ""].filter(Boolean).join(" · ")}</span>
             {o.approval === "draft" && !!o.blockers?.length && <span className="text-xs text-danger-fg">{t(`approval.block.${o.blockers[0]}`)}</span>}
+            {o.approval === "draft" && o.peerFeedback && <span data-peer-feedback><StatusPill status="active" label={t("peer.pill")} /></span>}
             {o.reviewNote && <span className="text-xs text-fg-2">{t("approval.note", { note: o.reviewNote })}</span>}
             {o.owner && <span className="flex items-center gap-2 text-xs text-fg-muted"><PersonAvatar initials={o.owner.initials} color={o.owner.color} size={24} />{o.owner.name}</span>}
           </div>

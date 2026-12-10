@@ -1,5 +1,7 @@
 import "server-only";
+import { applyTerms } from "@/lib/domain/terms";
 import { cache } from "react";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { and, eq, or, asc } from "drizzle-orm";
@@ -13,11 +15,18 @@ export const PERSON_COOKIE = "bt_person";
 
 export type Ctx = { org: typeof orgs.$inferSelect; me: typeof people.$inferSelect; actor: Actor; t: Record<string, string> };
 
+const apiStore = new AsyncLocalStorage<Ctx>();
+/** Run server actions as an API key's person (write API, F15): getCtx returns this context instead of reading cookies. */
+export const asApiPerson = <T>(ctx: Ctx, fn: () => Promise<T>) => apiStore.run(ctx, fn);
+
 /**
  * Request context: org from the URL slug and the signed-in person.
  * Private orgs: the session user's person in that org (otherwise sign in). Demo org: open to all; the person comes from the demo switcher cookie.
  */
 export const getCtx = cache(async (slug: string): Promise<Ctx> => {
+  // The public API (F15) runs the same actions as the API key's person.
+  const api = apiStore.getStore();
+  if (api) { if (api.org.slug !== slug) notFound(); return api; }
   const org = await db.query.orgs.findFirst({ where: eq(orgs.slug, slug) });
   if (!org) notFound();
   const all = await db.select({ p: people, admin: roles.isAdmin, perms: roles.permissions }).from(people)
@@ -41,7 +50,7 @@ async function buildCtx(org: typeof orgs.$inferSelect, pick: Pick): Promise<Ctx>
     .where(and(eq(members.orgId, org.id), eq(members.personId, pick.p.id), or(eq(members.role, "leader"), eq(members.role, "admin"))));
   // The unit's Lead (units.lead_id) leads it too, as well as members with a leader role.
   const ledUnits = await db.select({ unitId: units.id }).from(units).where(and(eq(units.orgId, org.id), eq(units.leadId, pick.p.id)));
-  const t = await getStrings();
+  const t = applyTerms(await getStrings(), org.settings?.terms);
   return { org, me: pick.p, actor: { personId: pick.p.id, isAdmin: !!pick.admin, leadOf: [...new Set([...lead, ...ledUnits].map((l) => l.unitId))], viewer: !pick.admin && pick.perms?.okrs === "company" }, t };
 }
 

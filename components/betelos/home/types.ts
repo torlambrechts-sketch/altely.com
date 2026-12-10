@@ -1,5 +1,5 @@
 // View models for Home (built on the server in lib/db/home.ts, shown by the home components). Plain data only.
-import type { CheckinStatus, KrFormat, KrDirection, ObjectiveKind } from "@/lib/domain/enums";
+import type { CheckinStatus, KrFormat, KrDirection, ObjectiveKind, Cadence } from "@/lib/domain/enums";
 import type { Tone } from "@/lib/domain/okr";
 
 export type P = { id: string; name: string; initials: string; color: string };
@@ -32,7 +32,7 @@ export type KrRow = {
   /** Target change requests (F10), whether the viewer may ask for one, and whether one waits. */ changes?: ChangeRow[]; canRequestChange?: boolean; pendingChange?: boolean;
   /** Discussion threads, and whether kudos can be given (target met). */ discussion?: ThreadRow[]; canKudos?: boolean;
 };
-export type KrEdit = { objectiveId: string; ownerId: string | null; contributorIds: string[]; format: KrFormat; startValue: number; target: number; direction: KrDirection; weight: number;
+export type KrEdit = { objectiveId: string; ownerId: string | null; contributorIds: string[]; format: KrFormat; startValue: number; target: number; direction: KrDirection; weight: number; dueOn: string | null; cadence: Cadence;
   /** The first check-in's day: the baseline is locked since then (null = not locked). */ baselineLockedOn: string | null };
 export type Option = { value: string; label: string };
 /** Choices for the OKR forms. */
@@ -50,9 +50,10 @@ export type ObjectiveRow = { id: string; title: string; owner: P | null; support
   /** Planning (F9): approval state, the reviewer's note, why it cannot be sent to review, and what the viewer may do. */
   /** Suggested titles (AC21) and whether the viewer may suggest one. */ suggestions?: SuggestionRow[]; canSuggest?: boolean;
   /** Visibility (F13) and why it is private. */ visibility?: "public" | "private"; privateReason?: string;
+  /** Co-owners (F2), tags, and level (the unit type: group, department, team…). */ coOwnerIds?: string[]; tags?: string[]; level?: string;
   /** Added 2+ weeks into an active period (F1). */ addedLate?: boolean;
   /** Last change (ms): an edit made from an older version is refused (AC20). */ version?: number;
-  approval?: "draft" | "in_review" | "approved" | "published"; reviewNote?: string; blockers?: string[]; canSubmit?: boolean; canReview?: boolean;
+  approval?: "draft" | "in_review" | "approved" | "published"; reviewNote?: string; peerFeedback?: boolean; blockers?: string[]; canSubmit?: boolean; canReview?: boolean;
   /** Quality checker (F8): grade A–D and the hints behind it (a hint on a key result names it). */
   quality?: { grade: "A" | "B" | "C" | "D"; hints: { key: string; on: string | null }[] };
   /** Carry-over: the next period's label when it can be carried now; where it went, or where it came from. */

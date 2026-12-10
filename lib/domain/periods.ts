@@ -2,11 +2,12 @@
 import { addWeeks } from "./okr";
 import type { PeriodState } from "./enums";
 
-export type PeriodRow = { id: string; label: string; startOn: string; weeks: number; state: PeriodState };
+export type PeriodRow = { id: string; label: string; startOn: string; weeks: number; state: PeriodState; /** A yearly cycle for company objectives (F1), next to the quarters. */ annual?: boolean };
 
 /** The period asked for (by id), else the current one, else the latest. */
 export function pickPeriod<P extends PeriodRow>(periods: P[], id?: string | null): P | null {
-  return periods.find((p) => p.id === id) ?? periods.find((p) => p.state === "current") ?? [...periods].sort((a, b) => b.startOn.localeCompare(a.startOn))[0] ?? null;
+  const qs = periods.filter((p) => !p.annual);
+  return periods.find((p) => p.id === id) ?? qs.find((p) => p.state === "current") ?? qs.find((p) => p.state === "closing") ?? [...qs].sort((a, b) => b.startOn.localeCompare(a.startOn))[0] ?? null;
 }
 
 /** Last Monday of a period. */
@@ -14,7 +15,7 @@ export const lastWeek = (p: Pick<PeriodRow, "startOn" | "weeks">) => addWeeks(p.
 
 /** The week a period is judged at: this week for the current one, its last week once closed, its first week before it starts. */
 export function evalWeek(p: PeriodRow, thisWeek: string): string {
-  if (p.state === "closed") return lastWeek(p) < thisWeek ? lastWeek(p) : thisWeek;
+  if (p.state === "closed" || p.state === "closing") return lastWeek(p) < thisWeek ? lastWeek(p) : thisWeek;
   if (p.state === "next") return p.startOn;
   return thisWeek;
 }
@@ -35,8 +36,9 @@ export function nextLabel(label: string): string {
 
 /** What "Start next period" changes: the current period closes, the next one becomes current (made if missing), and a new next one follows it. */
 export function startNext(periods: PeriodRow[]): { close: string | null; promote: string | null; create: Omit<PeriodRow, "id">[] } {
-  const cur = periods.find((p) => p.state === "current") ?? null;
-  const next = periods.find((p) => p.state === "next") ?? null;
+  const qs = periods.filter((p) => !p.annual);
+  const cur = qs.find((p) => p.state === "current") ?? qs.find((p) => p.state === "closing") ?? null;
+  const next = qs.find((p) => p.state === "next") ?? null;
   const create: Omit<PeriodRow, "id">[] = [];
   let becomes: Omit<PeriodRow, "id" | "state"> | null = next;
   if (!next) {
@@ -46,4 +48,16 @@ export function startNext(periods: PeriodRow[]): { close: string | null; promote
   }
   create.push({ label: nextLabel(becomes!.label), startOn: addWeeks(becomes!.startOn, becomes!.weeks), weeks: becomes!.weeks, state: "next" });
   return { close: cur?.id ?? null, promote: next?.id ?? null, create };
+}
+
+/** "Start closing" (F1): the current quarter moves to Closing; grading stays open, check-ins lock. */
+export const closingCandidate = (periods: PeriodRow[]) => periods.find((p) => !p.annual && p.state === "current") ?? null;
+
+/** A new annual cycle (F1): the fiscal year of the current quarter ("Q2 FY27" → "FY27"), from that quarter's start for 52 weeks. Null when one is already running. */
+export function annualCycle(periods: PeriodRow[]): Omit<PeriodRow, "id"> | null {
+  if (periods.some((p) => p.annual && p.state !== "closed")) return null;
+  const cur = periods.find((p) => !p.annual && p.state === "current");
+  if (!cur) return null;
+  const fy = /FY\s*\d+/.exec(cur.label)?.[0] ?? `${cur.startOn.slice(0, 4)}`;
+  return { label: fy, startOn: cur.startOn, weeks: 52, state: "current", annual: true };
 }
