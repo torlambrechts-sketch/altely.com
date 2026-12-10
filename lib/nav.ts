@@ -58,7 +58,8 @@ const NAV_SEED: NavSeed[] = [
       { key: "settings.organization.users", kind: "tab", label: "Users", route: "settings/organization?tab=users", badge: "people" },
       { key: "settings.organization.periods", kind: "tab", label: "Periods", route: "settings/organization?tab=periods" },
     ] },
-    { key: "settings.okrs", kind: "page", label: "OKRs", route: "settings/okrs", help: "How OKRs work in your organisation. Import brings existing OKRs in from a CSV file or an export from another tool, as drafts in the planning period.", children: [
+    { key: "settings.okrs", kind: "page", label: "OKRs", route: "settings/okrs", help: "How OKRs work in your organisation. Cycle sets the weekly check-in day and the length of the next period, and gives you the cycle calendar. Import brings existing OKRs in from a CSV file or an export from another tool, as drafts in the planning period.", children: [
+      { key: "settings.okrs.cycle", kind: "tab", label: "Cycle", route: "settings/okrs?tab=cycle" },
       { key: "settings.okrs.import", kind: "tab", label: "Import", route: "settings/okrs?tab=import" },
     ] },
   ] },

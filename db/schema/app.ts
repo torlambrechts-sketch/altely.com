@@ -20,6 +20,8 @@ export type OrgSettings = {
   cycle?: string; period?: string; domain?: string; seats?: number;
   /** The org's current date for date rules (YYYY-MM-DD); the demo pins it, real orgs leave it empty (= today). */
   asOf?: string;
+  /** Cycle settings (F1): the weekday check-ins are due, 1 = Monday … 5 = Friday (default). */
+  checkInDay?: number;
 };
 
 export const orgs = sqliteTable("orgs", {

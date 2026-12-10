@@ -48,6 +48,7 @@ export type ObjectiveRow = { id: string; title: string; owner: P | null; support
   /** Planning (F9): approval state, the reviewer's note, why it cannot be sent to review, and what the viewer may do. */
   /** Suggested titles (AC21) and whether the viewer may suggest one. */ suggestions?: SuggestionRow[]; canSuggest?: boolean;
   /** Visibility (F13) and why it is private. */ visibility?: "public" | "private"; privateReason?: string;
+  /** Added 2+ weeks into an active period (F1). */ addedLate?: boolean;
   approval?: "draft" | "in_review" | "approved" | "published"; reviewNote?: string; blockers?: string[]; canSubmit?: boolean; canReview?: boolean;
   /** Quality checker (F8): grade A–D and the hints behind it (a hint on a key result names it). */
   quality?: { grade: "A" | "B" | "C" | "D"; hints: { key: string; on: string | null }[] };

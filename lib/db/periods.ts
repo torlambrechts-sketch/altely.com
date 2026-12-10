@@ -33,6 +33,8 @@ export async function periodForNew(ctx: Ctx, periodId?: string | null): Promise<
 
 const fmt = (iso: string, year = false) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}), timeZone: "UTC" });
 const endOf = (p: { startOn: string; weeks: number }) => new Date(Date.parse(`${lastWeek(p)}T00:00:00Z`) + 6 * 86_400_000).toISOString().slice(0, 10);
+/** "28 Sept – 27 Dec 2026". */
+export const periodDates = (p: { startOn: string; weeks: number }) => `${fmt(p.startOn)} – ${fmt(endOf(p), true)}`;
 
 /** Settings › Periods: every period, newest first, and what "Start next period" would do (labels for the confirm). */
 export async function periodList(ctx: Ctx) {
@@ -41,7 +43,7 @@ export async function periodList(ctx: Ctx) {
   const cur = ps.find((p) => p.id === plan.close);
   const becomes = plan.promote ? ps.find((p) => p.id === plan.promote)?.label : plan.create.find((c) => c.state === "current")?.label;
   return {
-    rows: [...ps].reverse().map((p) => ({ id: p.id, label: p.label, state: p.state, dates: `${fmt(p.startOn)} – ${fmt(endOf(p), true)}`, objectives: objs.filter((o) => o.periodId === p.id).length })),
+    rows: [...ps].reverse().map((p) => ({ id: p.id, label: p.label, state: p.state, dates: periodDates(p), objectives: objs.filter((o) => o.periodId === p.id).length })),
     start: cur && becomes ? { current: cur.label, next: becomes, ungraded: objs.filter((o) => o.periodId === cur.id && !o.decision).length } : null,
   };
 }

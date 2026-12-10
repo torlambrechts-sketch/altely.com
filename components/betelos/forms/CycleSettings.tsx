@@ -1,0 +1,50 @@
+"use client";
+import { useState } from "react";
+import { Button } from "../Button";
+import { ContentBox } from "../ContentBox";
+import { Field, Select, TextInput } from "../Field";
+import { useWrite } from "../useWrite";
+import { useApp, useT } from "../Strings";
+import { saveCycle } from "@/lib/db/cycleActions";
+import { CHECKIN_DAYS, MIN_WEEKS, MAX_WEEKS } from "@/lib/domain/cycle";
+
+/** Settings › OKRs › Cycle (F1): check-in day, the next period's length, and the cycle calendar (.ics). */
+export function CycleSettings({ checkInDay, current, next, canEdit }: {
+  checkInDay: number; current: { label: string; weeks: number; dates: string } | null; next: { label: string; weeks: number; dates: string } | null; canEdit: boolean;
+}) {
+  const t = useT();
+  const { slug } = useApp();
+  const { run } = useWrite();
+  const [day, setDay] = useState(String(checkInDay));
+  const [weeks, setWeeks] = useState(String(next?.weeks ?? ""));
+  const [error, setError] = useState("");
+  const save = async () => { const r = await run(() => saveCycle(slug, { checkInDay: Number(day), weeks: next ? Number(weeks) : null })); setError(r.ok ? "" : r.message); };
+  const dirty = day !== String(checkInDay) || (next !== null && weeks !== String(next.weeks));
+  const calendar = <a href={`/${slug}/calendar.ics`} download className="rounded-control border border-accent px-3 py-1 text-sm font-semibold text-accent outline-none hover:bg-selected focus-visible:ring-2 focus-visible:ring-accent">{t("cycle.download")}</a>;
+  return (
+    <ContentBox boxKey="settings.okrs.cycle" title={t("cycle.box")} sub={t("cycle.sub")} actions={calendar}>
+      <div className="flex flex-col gap-4" data-cycle-form>
+        <dl className="m-0 grid grid-cols-2 gap-4 text-sm">
+          {[["cycle.current", current], ["cycle.next", next]].map(([k, p]) => (
+            <div key={k as string} className="flex flex-col gap-1">
+              <dt className="text-xs font-semibold uppercase text-fg-muted">{t(k as string)}</dt>
+              <dd className="m-0 text-fg">{p ? t("cycle.period", { label: (p as { label: string }).label, n: (p as { weeks: number }).weeks, dates: (p as { dates: string }).dates }) : "—"}</dd>
+            </div>
+          ))}
+        </dl>
+        <div className="grid grid-cols-2 gap-4">
+          <Field label={t("cycle.day")}>
+            <Select value={day} disabled={!canEdit} onChange={setDay} options={CHECKIN_DAYS.map((d) => ({ value: String(d), label: t(`cycle.day.${d}`) }))} />
+          </Field>
+          <Field label={t("cycle.weeks", { label: next?.label ?? "" })}>
+            <TextInput type="number" min={MIN_WEEKS} max={MAX_WEEKS} value={weeks} disabled={!canEdit || !next} onChange={(e) => setWeeks(e.target.value)} />
+          </Field>
+        </div>
+        {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
+        <p className="m-0 text-sm text-fg-2">{t("cycle.help", { min: MIN_WEEKS, max: MAX_WEEKS })}</p>
+        {canEdit ? <span><Button variant="primary" disabled={!dirty} onClick={save}>{t("common.save")}</Button></span>
+          : <p className="m-0 text-sm text-fg-2">{t("cycle.adminOnly")}</p>}
+      </div>
+    </ContentBox>
+  );
+}
