@@ -1,7 +1,7 @@
 import { sqliteTable, text, real, integer, index, uniqueIndex, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { base, units, people } from "./app";
 import { pillars, periods } from "./strategy";
-import { CHECKIN_STATUSES, KR_FORMATS, FOLLOW_UP_KINDS, FOLLOW_UP_STATUSES, DECISIONS, KR_DIRECTIONS, OBJECTIVE_KINDS } from "../../lib/domain/enums";
+import { CHECKIN_STATUSES, KR_FORMATS, FOLLOW_UP_KINDS, FOLLOW_UP_STATUSES, DECISIONS, KR_DIRECTIONS, OBJECTIVE_KINDS, COMMENT_KINDS, COMMENT_ON } from "../../lib/domain/enums";
 
 /** An objective of one unit. A team objective can support a company (or parent unit) key result. */
 export const objectives = sqliteTable("objectives", {
@@ -79,3 +79,15 @@ export const followUps = sqliteTable("follow_ups", {
   dueOn: text("due_on").notNull(),
   status: text("status", { enum: FOLLOW_UP_STATUSES }).notNull().default("open"),
 }, (t) => [index("follow_ups_kr").on(t.keyResultId), index("follow_ups_to_unit").on(t.toUnitId)]);
+
+/** Discussion (F18): comments and kudos on objectives, key results and check-ins, and reactions on check-ins. A reply has a parent; resolving closes a thread. */
+export const comments = sqliteTable("comments", {
+  ...base(),
+  on: text("on", { enum: COMMENT_ON }).notNull(),
+  entityId: text("entity_id").notNull(),
+  kind: text("kind", { enum: COMMENT_KINDS }).notNull().default("comment"),
+  authorId: text("author_id").references(() => people.id, { onDelete: "set null" }),
+  parentId: text("parent_id").references((): AnySQLiteColumn => comments.id, { onDelete: "cascade" }),
+  body: text("body").notNull(),
+  resolvedAt: integer("resolved_at", { mode: "timestamp_ms" }),
+}, (t) => [index("comments_entity").on(t.orgId, t.on, t.entityId)]);

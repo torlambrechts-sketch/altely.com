@@ -3,7 +3,11 @@ import type { CheckinStatus, KrFormat, KrDirection, ObjectiveKind } from "@/lib/
 import type { Tone } from "@/lib/domain/okr";
 
 export type P = { id: string; name: string; initials: string; color: string };
-export type CheckInRow = { id: string; week: string; weekLabel: string; at: string; atLabel: string; valueText: string; status: CheckinStatus; note: string; author: P | null; confidence?: number | null; skipped?: boolean; overrideReason?: string };
+export type ReplyRow = { id: string; author: P | null; body: string; atLabel: string };
+/** A discussion thread: a comment or kudos with its replies (F18). */
+export type ThreadRow = ReplyRow & { kind: "comment" | "kudos" | "reaction"; resolved: boolean; replies: ReplyRow[] };
+export type Reaction = { emoji: string; n: number; mine: boolean };
+export type CheckInRow = { id: string; week: string; weekLabel: string; at: string; atLabel: string; valueText: string; status: CheckinStatus; note: string; author: P | null; confidence?: number | null; skipped?: boolean; overrideReason?: string; reactions?: Reaction[]; discussion?: ThreadRow[] };
 export type KrRow = {
   id: string; title: string; objective: string; unitId: string; unitName: string;
   owner: P | null; contributors: P[];
@@ -23,6 +27,7 @@ export type KrRow = {
   followUps?: FollowUpRow[]; follow?: { asks: number; actions: number; overdue: boolean }; canAddFollowUp?: boolean;
   /** Whether the viewer may edit or delete it, and its raw fields for the edit form. */
   canEdit?: boolean; edit?: KrEdit;
+  /** Discussion threads, and whether kudos can be given (target met). */ discussion?: ThreadRow[]; canKudos?: boolean;
 };
 export type KrEdit = { objectiveId: string; ownerId: string | null; contributorIds: string[]; format: KrFormat; startValue: number; target: number; direction: KrDirection; weight: number;
   /** The first check-in's day: the baseline is locked since then (null = not locked). */ baselineLockedOn: string | null };
@@ -38,9 +43,9 @@ export type ObjectiveRow = { id: string; title: string; owner: P | null; support
   /** Carry-over: the next period's label when it can be carried now; where it went, or where it came from. */
   carryTo?: string | null; carriedTo?: string | null; carriedFrom?: string | null;
   /** Close: decision, learning, objective score and whether the viewer may grade it now. */
-  kind?: ObjectiveKind; decision?: "done" | "carry" | "drop" | null; learning?: string; score?: number | null; canGrade?: boolean };
+  kind?: ObjectiveKind; decision?: "done" | "carry" | "drop" | null; learning?: string; score?: number | null; canGrade?: boolean; discussion?: ThreadRow[] };
 export type PillarCard = { id: string; title: string; tone: number; owner: P | null; objectives: { id: string; title: string; krs: KrRow[] }[] };
-export type FeedRow = { id: string; krId: string; krTitle: string; author: P | null; atLabel: string; valueText: string; status: CheckinStatus; note: string };
+export type FeedRow = { id: string; krId: string; krTitle: string; author: P | null; atLabel: string; valueText: string; status: CheckinStatus; note: string; /** A kudos in the feed instead of a check-in. */ kudos?: boolean };
 export type MemberLine = { person: P; title: string; owns: number; contributes: number; due: number; lead: boolean };
 export type UnitLine = { id: string; name: string; lead: P | null; people: P[]; members: number; confidence: number | null; tone: Tone; progress: number; krs: number };
 export type WeekPoint = { label: string; value: number | null };

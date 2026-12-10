@@ -10,6 +10,7 @@ import { PersonAvatar } from "../PersonAvatar";
 import { EmptyState } from "../EmptyState";
 import { useItem } from "../drawer/useItem";
 import { KrStatus } from "./Okr";
+import { Discussion } from "./Discussion";
 import { createObjective, updateObjective, deleteObjective, createKr, updateKr, deleteKr, carryOver } from "@/lib/db/okrEditActions";
 import { KR_FORMATS, KR_DIRECTIONS, OBJECTIVE_KINDS, type KrFormat, type KrDirection, type ObjectiveKind } from "@/lib/domain/enums";
 import { Icon } from "../Icon";
@@ -185,7 +186,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
         ...(obj.carriedTo ? [{ label: t("carry.field"), value: <span data-carried>{t("carry.carriedTo", { label: obj.carriedTo })}</span> }] : []),
         ...(obj.carriedFrom ? [{ label: t("carry.field"), value: <span data-carried>{t("carried.from", { label: obj.carriedFrom })}</span> }] : []),
       ],
-      content: (
+      content: (<>
         <section className="flex flex-col gap-2" data-objective-krs>
           <h3 className="m-0 text-base font-bold text-fg">{t("okrEdit.keyResults")}</h3>
           {mine.length ? <ul className="m-0 flex list-none flex-col p-0">
@@ -198,7 +199,8 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
             </li>)}
           </ul> : <EmptyState title={t("okrEdit.noKrs")} />}
         </section>
-      ),
+        <Discussion key={`d-${obj.id}`} on="objective" entityId={obj.id} threads={obj.discussion ?? []} />
+      </>),
       actions: obj.canEdit ? <>
         <Button variant="ghost" onClick={() => setModal("delete")}>{t("common.delete")}</Button>
         {obj.carryTo && <Button onClick={() => setModal("carry")}>{t("carry.action", { label: obj.carryTo })}</Button>}
