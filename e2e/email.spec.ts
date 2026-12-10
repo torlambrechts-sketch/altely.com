@@ -47,7 +47,7 @@ test.describe.serial("email: verify, invite, ask notifications, reset, rate limi
     await d.getByRole("button", { name: "Save" }).click();
     await expect(page.locator("tr", { hasText: "Ola Nordmann" })).toContainText("Invited");
     const m = await lastMailTo(invitee, /invited you to Fjord Logistics/);
-    expect(m.subject).toBe("Ingrid Fjord invited you to Fjord Logistics on Betelos");
+    expect(m.subject).toBe("Ingrid Fjord invited you to Fjord Logistics on Altely");
 
     const other = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
     const p2 = await other.newPage();
@@ -132,7 +132,7 @@ test.describe.serial("email: verify, invite, ask notifications, reset, rate limi
     await page.getByRole("button", { name: "Send reset link" }).click();
     await expect(page.locator("p[role=status]")).toContainText("a reset link is on its way");
     await shot(page, "forgot");
-    const m = await lastMailTo(owner, /Reset your Betelos password/);
+    const m = await lastMailTo(owner, /Reset your Altely password/);
     await page.goto(linkPath(m));
     await page.getByLabel("New password").fill("fjord-pass-2");
     await page.getByRole("button", { name: "Save password" }).click();

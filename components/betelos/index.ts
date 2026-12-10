@@ -1,4 +1,4 @@
-// Betelos components: pages compose from these only. Extend them rather than building one-offs.
+// Altely components (folder name kept from Betelos): pages compose from these only. Extend them rather than building one-offs.
 export { AppProvider, useT, useApp } from "./Strings";
 export { ToastProvider, useToast } from "./Toast";
 export { WriteProvider, useWrite } from "./useWrite";

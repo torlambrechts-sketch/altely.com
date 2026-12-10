@@ -1,6 +1,6 @@
-# Betelos
+# Altely
 
-Betelos (MVP / demo). Rebuilt one feature at a time; see `CLAUDE.md` and `docs/features.md`.
+Altely (MVP / demo). Rebuilt one feature at a time; see `CLAUDE.md` and `docs/features.md`.
 
 ## Run locally
 

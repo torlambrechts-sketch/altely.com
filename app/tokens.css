@@ -1,4 +1,4 @@
-/* Betelos design tokens: the only place raw values are written.
+/* Altely design tokens: the only place raw values are written.
    Layer 1 = primitives (palette). Layer 2 = semantic tokens, the only ones components use.
    Tailwind utilities are generated from the semantic layer in globals.css (@theme). */
 :root {
