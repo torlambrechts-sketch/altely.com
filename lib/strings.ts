@@ -535,4 +535,9 @@ export const UI: Record<string, string> = {
   "kanban.title": "Key results by status",
   "kanban.search": "Search key results",
   "kanban.team": "Team",
+  "company.noPillar": "No pillar",
+  "company.supportedBy": "Supported by {n} team objectives",
+  "company.supportedBy1": "Supported by 1 team objective",
+  "company.supportedBy0": "No team objectives support this yet",
+  "company.empty": "No company objectives yet",
 };

@@ -12,8 +12,9 @@ const NAV_SEED: NavSeed[] = [
     ] },
   ] },
   { key: "strategy", kind: "module", label: "Strategy", icon: "star", route: "strategy", children: [
-    { key: "strategy.main", kind: "page", label: "Strategy", route: "strategy", help: "Why we exist, where we are going and the pillars our company objectives sit under. Read-only for now.", children: [
+    { key: "strategy.main", kind: "page", label: "Strategy", route: "strategy", help: "Why we exist, where we are going and the pillars our company objectives sit under. Company OKRs lists the company's objectives by pillar, with how many team objectives support each.", children: [
       { key: "strategy.foundation", kind: "tab", label: "Foundation", route: "strategy?tab=foundation" },
+      { key: "strategy.company", kind: "tab", label: "Company OKRs", route: "strategy?tab=company" },
     ] },
   ] },
   { key: "execution", kind: "module", label: "Execution", icon: "align-left", route: "execution", children: [

@@ -27,3 +27,13 @@ export function trend(kr: Kr, checkIns: CheckIn[], p: Period, now: string): Tren
     return { week, n: i + 1, actual: inWeek ? inWeek.value : null, ideal: idealAt(kr, p, i + 1) };
   });
 }
+
+/** How many objectives support one of these key results (team objectives under a company objective). */
+export const supportCount = (krIds: string[], objs: { supportsKrId: string | null }[]) => objs.filter((o) => o.supportsKrId && krIds.includes(o.supportsKrId)).length;
+
+/** Group objectives by pillar, in pillar order; objectives without a pillar go last under `null`. Empty pillars stay. */
+export function byPillar<O extends { pillarId: string | null }>(pillarIds: string[], objs: O[]) {
+  const groups: { pillarId: string | null; objs: O[] }[] = pillarIds.map((id) => ({ pillarId: id, objs: objs.filter((o) => o.pillarId === id) }));
+  const rest = objs.filter((o) => !o.pillarId || !pillarIds.includes(o.pillarId));
+  return rest.length ? [...groups, { pillarId: null, objs: rest }] : groups;
+}
