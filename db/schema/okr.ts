@@ -1,7 +1,7 @@
 import { sqliteTable, text, real, integer, index, uniqueIndex, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { base, units, people } from "./app";
 import { pillars, periods } from "./strategy";
-import { CHECKIN_STATUSES, KR_FORMATS, FOLLOW_UP_KINDS, FOLLOW_UP_STATUSES, DECISIONS, KR_DIRECTIONS, OBJECTIVE_KINDS, COMMENT_KINDS, COMMENT_ON, APPROVAL_STATES } from "../../lib/domain/enums";
+import { CHECKIN_STATUSES, KR_FORMATS, FOLLOW_UP_KINDS, FOLLOW_UP_STATUSES, DECISIONS, KR_DIRECTIONS, OBJECTIVE_KINDS, COMMENT_KINDS, COMMENT_ON, APPROVAL_STATES, CHANGE_STATES } from "../../lib/domain/enums";
 
 /** An objective of one unit. A team objective can support a company (or parent unit) key result. */
 export const objectives = sqliteTable("objectives", {
@@ -96,3 +96,17 @@ export const comments = sqliteTable("comments", {
   body: text("body").notNull(),
   resolvedAt: integer("resolved_at", { mode: "timestamp_ms" }),
 }, (t) => [index("comments_entity").on(t.orgId, t.on, t.entityId)]);
+
+/** Change requests (F10): a key result's target change during the period, with a reason. Committed OKRs need the approver; approved changes show as markers on the chart. */
+export const changeRequests = sqliteTable("change_requests", {
+  ...base(),
+  keyResultId: text("key_result_id").notNull().references(() => keyResults.id, { onDelete: "cascade" }),
+  before: real("before").notNull(),
+  after: real("after").notNull(),
+  reason: text("reason").notNull(),
+  requestedBy: text("requested_by").references(() => people.id, { onDelete: "set null" }),
+  status: text("status", { enum: CHANGE_STATES }).notNull().default("pending"),
+  decidedBy: text("decided_by").references(() => people.id, { onDelete: "set null" }),
+  decidedAt: integer("decided_at", { mode: "timestamp_ms" }),
+  decisionNote: text("decision_note").notNull().default(""),
+}, (t) => [index("change_requests_kr").on(t.keyResultId)]);

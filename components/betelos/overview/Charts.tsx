@@ -110,7 +110,7 @@ export type TrendPoint = { n: number; label: string; actual: number | null; idea
  * A key result's value by week of the period (solid line, accent) against the ideal path from start to target (dashed, grey).
  * The latest value is labelled; every point has a hover title; a hidden table carries the numbers for screen readers.
  */
-export function TrendLine({ label, points, height = 160 }: { label: string; points: TrendPoint[]; height?: number }) {
+export function TrendLine({ label, points, markers = [], height = 160 }: { label: string; points: TrendPoint[]; markers?: { n: number; label: string }[]; height?: number }) {
   const t = useT();
   const vals = points.flatMap((p) => (p.actual === null ? [p.ideal] : [p.ideal, p.actual]));
   const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
@@ -126,6 +126,13 @@ export function TrendLine({ label, points, height = 160 }: { label: string; poin
     <figure className="m-0 flex flex-col gap-2" data-chart="trend-line">
       <svg viewBox={`0 0 ${W} ${height}`} width="100%" height={height} aria-hidden className="block overflow-visible">
         <line x1={padX} x2={W - padX} y1={height - padBottom} y2={height - padBottom} stroke="var(--chart-axis)" strokeWidth={1} />
+        {markers.map((m, i) => (
+          <g key={i} data-trend-marker>
+            <title>{m.label}</title>
+            <line x1={x(m.n)} x2={x(m.n)} y1={padTop - 8} y2={height - padBottom} stroke="var(--fg-muted)" strokeWidth={1.5} strokeDasharray="2 3" />
+            <circle cx={x(m.n)} cy={padTop - 8} r={4} fill="var(--fg-muted)" />
+          </g>
+        ))}
         <polyline points={ideal} fill="none" stroke="var(--chart-ideal)" strokeWidth={2} strokeDasharray="6 5" />
         {line && <polyline points={line} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" />}
         {actual.map((p) => (
@@ -147,6 +154,7 @@ export function TrendLine({ label, points, height = 160 }: { label: string; poin
         <thead><tr><th>{t("chart.week")}</th><th>{t("okr.trendActual")}</th><th>{t("okr.trendIdeal")}</th></tr></thead>
         <tbody>{points.map((p) => <tr key={p.n}><td>{p.label}</td><td>{p.actualText ?? "—"}</td><td>{p.idealText}</td></tr>)}</tbody>
       </table>
+      {markers.length > 0 && <ul className="sr-only">{markers.map((m, i) => <li key={i}>{m.label}</li>)}</ul>}
     </figure>
   );
 }

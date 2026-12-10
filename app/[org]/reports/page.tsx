@@ -1,8 +1,8 @@
-import { ListPage, OverviewPage, ContentBox, AnswerTile, WeekBars, HealthDonut, HeatMap, ReportTable, ExportButton, KrDrawer, CompareDates, PeriodPicker } from "@/components/betelos";
+import { ListPage, OverviewPage, ContentBox, AnswerTile, WeekBars, HealthDonut, HeatMap, ReportTable, ExportButton, KrDrawer, CompareDates, PeriodPicker, ReviewObjectives, AttentionList, EmptyState } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { compare } from "@/lib/db/history";
-import { reportOverview, reportTeams, reportCycles } from "@/lib/db/reports";
+import { reportOverview, reportTeams, reportCycles, reportReview } from "@/lib/db/reports";
 import { fill } from "@/lib/domain/format";
 
 type SP = { tab?: string; from?: string; to?: string; period?: string };
@@ -11,7 +11,7 @@ type SP = { tab?: string; from?: string; to?: string; period?: string };
 export default async function Reports({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<SP> }) {
   const { org } = await params;
   const sp = await searchParams;
-  const tab = ["teams", "cycles", "compare"].includes(sp.tab ?? "") ? sp.tab! : "overview";
+  const tab = ["teams", "cycles", "compare", "review"].includes(sp.tab ?? "") ? sp.tab! : "overview";
   const ctx = await getCtx(org);
   const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
   const info = await pageInfo(ctx, "reports", { tab });
@@ -59,6 +59,27 @@ export default async function Reports({ params, searchParams }: { params: Promis
       <ListPage kicker={ctx.org.name} {...head}>
         <ReportTable boxKey="reports.cycles" title={t("reports.cycles")} sub={t("reports.cyclesSub")} first={t("reports.col.period")} rows={rows} score />
       </ListPage>
+    );
+  }
+  if (tab === "review") {
+    const d = await reportReview(ctx, sp.period);
+    const behind = d.objectives.filter((o) => o.gap < 0).length;
+    const lastConf = d.confidence[d.confidence.length - 1]?.value ?? null;
+    return (
+      <OverviewPage kicker={d.period?.label ?? ""} {...head} actions={picker(d.period)}
+        tiles={d.weeks ? [
+          <AnswerTile key="week" tile={{ id: "week", question: t("review.q.where"), answer: t("review.week", { week: d.week, weeks: d.weeks }), tone: "ns", detail: t("review.a.left", { n: d.weeks - d.week }) }} />,
+          <AnswerTile key="expected" tile={{ id: "expected", question: t("review.expected"), answer: `${d.expected}%`, tone: "ns", detail: t("review.expectedHelp") }} />,
+          <AnswerTile key="behind" tile={{ id: "behind", question: t("review.q.onPace"), answer: t("review.a.onOf", { on: d.objectives.length - behind, all: d.objectives.length }), tone: behind ? "risk" : "on", detail: t("review.a.onPace") }} />,
+          <AnswerTile key="attention" tile={{ id: "attention", question: t("review.attention"), answer: String(d.attention.length), tone: d.attention.length ? "risk" : "on", detail: d.attention.slice(0, 3).map((a) => a.title).join(", ") || t("review.attentionEmpty") }} />,
+        ] : []}
+        main={d.weeks ? <>
+          <ContentBox boxKey="reports.review.confidence" title={t("review.confidence")} sub={lastConf === null ? undefined : `${t("home.confidence")}: ${lastConf}`}><WeekBars label={t("review.confidence")} points={d.confidence} /></ContentBox>
+          <ReviewObjectives rows={d.objectives} />
+          {d.attention.length ? <AttentionList rows={d.attention} /> : <ContentBox boxKey="reports.review.attention" title={t("review.attention")}><EmptyState title={t("review.attentionEmpty")} /></ContentBox>}
+        </> : <EmptyState title={t("review.noPeriod")} />}>
+        <KrDrawer krs={d.krs} />
+      </OverviewPage>
     );
   }
   const d = await compare(ctx, sp.from, sp.to);

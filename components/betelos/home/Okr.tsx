@@ -23,6 +23,7 @@ import type { CheckInRow } from "./types";
 import { FollowUpSection } from "./FollowUps";
 import { KrEditActions } from "./OkrEdit";
 import { Button } from "../Button";
+import { ChangeTargetButton, ChangeList } from "./Changes";
 
 const STATUS_OF: Record<Tone, CheckinStatus | null> = { on: "on_track", risk: "at_risk", off: "off_track", ns: null };
 const pillStatus = (s: CheckinStatus | null) => s ?? "not_started";
@@ -197,8 +198,9 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
       title: kr.title,
       subtitle: kr.objective,
       nav: { prev: step(i - 1), next: step(i + 1) },
-      actions: (kr.canCheckIn && !form) || kr.canEdit ? <>
+      actions: (kr.canCheckIn && !form) || kr.canEdit || kr.canRequestChange ? <>
         <KrEditActions kr={kr} />
+        <ChangeTargetButton kr={kr} />
         {kr.canCheckIn && !form && <Button variant="primary" onClick={() => setForm(true)}>{kr.checkedInThisWeek ? t("checkin.update") : t("checkin.open")}</Button>}
       </> : undefined,
       tabs: [{ id: "overview", label: t("history.tab.overview"), fields: [
@@ -213,11 +215,12 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
             <ProgressBar value={kr.progress} status={barStatus(kr.status)} width={240} label={t("okr.progressOf", { n: kr.progress })} />
           </span>
           <span className="flex flex-col items-end gap-1">
-            <span className="flex items-center gap-2">{kr.confidenceDrop && <StatusPill status="off_track" label={t("checkin.drop")} />}{kr.riskFlag && <span title={t("follow.riskWhy")} data-risk-flag><StatusPill status="at_risk" label={t("follow.risk")} /></span>}<KrStatus status={kr.status} override={kr.override} /></span>
+            <span className="flex items-center gap-2">{kr.confidenceDrop && <StatusPill status="off_track" label={t("checkin.drop")} />}{kr.pendingChange && <StatusPill status="at_risk" label={t("change.pending")} />}{kr.riskFlag && <span title={t("follow.riskWhy")} data-risk-flag><StatusPill status="at_risk" label={t("follow.risk")} /></span>}<KrStatus status={kr.status} override={kr.override} /></span>
             <span className="text-xs text-fg-muted" data-kr-confidence>{[`${kr.progress}%`, kr.confidence ? t("checkin.confidenceOf", { n: kr.confidence, band: t(`checkin.band.${kr.confidenceBand}`) }) : "", kr.lastCheckIn ?? "—"].filter(Boolean).join(" · ")}</span>
           </span>
         </section>
         {form && <CheckInForm kr={kr} onDone={() => setForm(false)} />}
+        <ChangeList kr={kr} />
         <FollowUpSection key={kr.id} kr={kr} />
         {kr.trend && (
           <section className="flex flex-col gap-2" data-trend>
@@ -225,7 +228,7 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
               <h3 className="m-0 text-base font-bold text-fg">{t("okr.trend")}</h3>
               <span className="text-xs text-fg-muted">{t("okr.trendSub", { n: kr.trend.week, of: kr.trend.points.length, start: kr.trend.startText, target: kr.trend.targetText })}</span>
             </div>
-            <TrendLine label={`${t("okr.trend")}: ${kr.title}`} points={kr.trend.points} />
+            <TrendLine label={`${t("okr.trend")}: ${kr.title}`} points={kr.trend.points} markers={kr.trend.markers} />
           </section>
         )}
         <section className="flex flex-col gap-2">

@@ -1,10 +1,11 @@
 import "server-only";
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { objectives, keyResults, krContributors, checkIns, strategies, followUps, pillars, comments } from "@/db/schema";
+import { objectives, keyResults, krContributors, checkIns, strategies, followUps, pillars, comments, changeRequests } from "@/db/schema";
 import { threads, reactionCounts, canKudos } from "@/lib/domain/discussion";
 import { krHints, objectiveHints, grade } from "@/lib/domain/quality";
 import { sendBlockers, canReview } from "@/lib/domain/approval";
+import { canApproveChange } from "@/lib/domain/changes";
 import type { Ctx } from "./context";
 import { getPeople, getUnits, getMembers, getMemberships } from "./queries";
 import { getPeriods } from "./periods";
@@ -34,7 +35,7 @@ export const periodOptions = (ps: { id: string; label: string; state: string }[]
  */
 export async function load(ctx: Ctx, periodId?: string | null) {
   const org = ctx.org.id;
-  const [allObjs, krRows, contribs, cis, people, units, [strategy], fus, mine, ps, cms] = await Promise.all([
+  const [allObjs, krRows, contribs, cis, people, units, [strategy], fus, mine, ps, cms, chs] = await Promise.all([
     db.select().from(objectives).where(eq(objectives.orgId, org)).orderBy(asc(objectives.sort)),
     db.select().from(keyResults).where(eq(keyResults.orgId, org)).orderBy(asc(keyResults.sort)),
     db.select().from(krContributors).where(eq(krContributors.orgId, org)),
@@ -45,6 +46,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
     getMemberships(org, ctx.me.id),
     getPeriods(org),
     db.select().from(comments).where(eq(comments.orgId, org)),
+    db.select().from(changeRequests).where(eq(changeRequests.orgId, org)),
   ]);
   const per = pickPeriod(ps, periodId);
   const open = isOpen(per);
@@ -67,10 +69,12 @@ export async function load(ctx: Ctx, periodId?: string | null) {
   const krById = new Map(krs.map((k) => [k.id, k]));
 
   const period: Period | null = per ? { start: per.startOn, weeks: per.weeks } : null;
+  const changesOf = (k: Kr) => chs.filter((c) => c.keyResultId === k.id).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   const trendOf = (k: Kr): Trend | undefined => {
     if (!period) return undefined;
     const f = (v: number) => formatValue(Math.round(v * 10) / 10, k.format);
     return {
+      markers: changesOf(k).filter((c) => c.status === "approved" && c.decidedAt).map((c) => ({ n: periodWeek(period, weekOf(c.decidedAt!)), label: t("change.marker", { from: f(c.before), to: f(c.after) }) })),
       week: periodWeek(period, week), startText: f(k.startValue), targetText: f(k.target),
       points: trend(k, ci, period, week).map((x) => ({ n: x.n, label: t("okr.week", { n: isoWeek(x.week) }), actual: x.actual, ideal: x.ideal, actualText: x.actual === null ? null : f(x.actual), idealText: f(x.ideal) })),
     };
@@ -109,7 +113,10 @@ export async function load(ctx: Ctx, periodId?: string | null) {
       expectedText: period ? fmt(idealAt(k, period, periodWeek(period, week))) : undefined,
       expectedPct: period ? expectedPct(periodWeek(period, week), period.weeks) : undefined,
       override: hist[0]?.overrideReason || null,
-      riskFlag: riskFlag(followOf(k)), discussion: discussion("kr", k.id), canKudos: open && canKudos(s.progress),
+      riskFlag: riskFlag(followOf(k)),
+      changes: changesOf(k).map((c) => ({ id: c.id, beforeText: formatValue(c.before, k.format), afterText: formatValue(c.after, k.format), reason: c.reason, status: c.status, by: p(c.requestedBy), atLabel: day(c.createdAt), canDecide: open && c.status === "pending" && canApproveChange(ctx.actor, k.unitId, units) })),
+      pendingChange: changesOf(k).some((c) => c.status === "pending"),
+      canRequestChange: takesCheckIns(per) && objById.has(k.objectiveId) && (k.ownerId === ctx.me.id || canEditObjective(ctx.actor, objById.get(k.objectiveId)!)), discussion: discussion("kr", k.id), canKudos: open && canKudos(s.progress),
       id: k.id, title: k.title, objective: objById.get(k.objectiveId)?.title ?? "", unitId: k.unitId, unitName: unitById.get(k.unitId)?.name ?? "",
       owner: p(k.ownerId), contributors: k.contributorIds.map(p).filter((x): x is P => !!x),
       status: s.status, tone: statusTone(s.status), valueText: valueText(k, s.value), progress: s.progress,

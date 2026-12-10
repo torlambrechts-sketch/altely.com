@@ -7,7 +7,10 @@ import { load } from "./home";
 import { getPeriods } from "./periods";
 import { addWeeks, isoWeek, avgProgress, confidenceOf, confidenceTone, formatValue, type Kr } from "@/lib/domain/okr";
 import { rollup, checkInRate, rateTone } from "@/lib/domain/reports";
-import type { ReportGroup, HeatRow, Tile, WeekPoint } from "@/components/betelos/home/types";
+import { attention, isStale } from "@/lib/domain/changes";
+import { periodWeek } from "@/lib/domain/strategy";
+import { expectedPct, latest, krState, confidenceSeries } from "@/lib/domain/okr";
+import type { ReportGroup, HeatRow, Tile, WeekPoint, ReviewObjective, AttentionRow } from "@/components/betelos/home/types";
 
 type D = Awaited<ReturnType<typeof load>>;
 /** The weeks of the shown period up to the week it is judged at. */
@@ -86,3 +89,26 @@ export async function reportCsv(ctx: Ctx, what: "krs" | "teams", periodId?: stri
     ...d.krs.map((k) => { const r = d.row(k); return [r.unitName, r.objective, r.title, r.owner?.name ?? "", formatValue(k.startValue, k.format), formatValue(r.value ?? k.startValue, k.format), formatValue(k.target, k.format), r.progress, d.t(`okr.status.${r.status ?? "none"}`), r.confidence ?? "", r.lastCheckIn ?? ""]; })];
 }
 
+
+/** Reports › Mid-cycle review (F10): the week against the period, objectives against the expected pace, what needs attention and confidence by week. */
+export async function reportReview(ctx: Ctx, periodId?: string) {
+  const d = await load(ctx, periodId);
+  const { t, ci, week } = d;
+  if (!d.period) return { period: d.per, week: 0, weeks: 0, expected: 0, objectives: [], attention: [], confidence: [], krs: [] };
+  const n = Math.min(d.period.weeks, Math.max(1, periodWeek(d.period, week)));
+  const expected = expectedPct(n, d.period.weeks);
+  const objectives: ReviewObjective[] = d.objs.map((o) => {
+    const ks = d.krs.filter((k) => k.objectiveId === o.id);
+    if (!ks.length) return null;
+    const progress = Math.round(ks.reduce((a, k) => a + krState(k, ci, week).progress, 0) / ks.length);
+    return { id: o.id, title: o.title, unitName: d.unitById.get(o.unitId)?.name ?? "", progress, expected, gap: progress - expected };
+  }).filter((x): x is ReviewObjective => !!x).sort((a, b) => a.gap - b.gap);
+  const now = new Date();
+  const att: AttentionRow[] = d.krs.map((k) => {
+    const r = d.row(k);
+    const why = attention({ status: r.status, stale: isStale(latest(k.id, ci, week)?.createdAt ?? null, now, d.period!.start), riskFlag: !!r.riskFlag, confidenceDrop: !!r.confidenceDrop, pendingChange: !!r.pendingChange });
+    return { id: k.id, title: k.title, unitName: r.unitName, owner: r.owner, status: r.status, reasons: why.map((w) => t(`review.reason.${w}`)) };
+  }).filter((a) => a.reasons.length).sort((a, b) => b.reasons.length - a.reasons.length);
+  const confidence: WeekPoint[] = confidenceSeries(d.krs, ci, weeksOf(d)).map((x) => ({ label: t("okr.week", { n: isoWeek(x.week) }), value: x.value }));
+  return { period: d.per, week: n, weeks: d.period.weeks, expected, objectives, attention: att, confidence, krs: d.krs.map(d.row) };
+}

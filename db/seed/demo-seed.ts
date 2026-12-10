@@ -1,7 +1,7 @@
 // The demo seed, shared by `npm run db:seed` and the weekly re-seed job (app/api/cron/reseed-demo).
 import { eq } from "drizzle-orm";
 import { db } from "../client";
-import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods, notifications, comments, events } from "../schema";
+import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods, notifications, comments, events, changeRequests } from "../schema";
 import { DEMO_STRATEGY, DEMO_PILLARS } from "./demo-strategy";
 import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT } from "./demo";
 import { DEMO_OKRS, DEMO_FOLLOW_UPS, DEMO_HISTORY, type DemoObjective } from "./demo-okr";
@@ -154,6 +154,11 @@ async function seedEvents(orgId: string, person: Record<string, string>, krIds: 
     e("pipe", "EB", "target", 2_500_000, 3_000_000, 40, "Partner-sourced pipeline"),
     e("hamburg", "PW", "target", 4, 3, 20, "Hamburg partners signed"),
     e("hamburg", "TL", "ownerId", person["EB"], person["PW"], 12, "Hamburg partners signed"),
+  ]);
+  // Mid-cycle target changes (F10): one approved (a marker on the chart), one waiting for Samuel (lead of Security Operations).
+  await db.insert(changeRequests).values([
+    { orgId, keyResultId: krIds["auto"]!, before: 75, after: 70, reason: "Two alert sources cannot be automated until the SIEM upgrade in Q3.", requestedBy: person["ES"]!, status: "approved" as const, decidedBy: person["TL"]!, decidedAt: new Date(now - 25 * D), createdAt: new Date(now - 26 * D) },
+    { orgId, keyResultId: krIds["playbooks"]!, before: 20, after: 18, reason: "Two playbooks moved to the vendor's managed rules.", requestedBy: person["ES"]!, status: "pending" as const, createdAt: new Date(now - 2 * D) },
   ]);
 }
 
