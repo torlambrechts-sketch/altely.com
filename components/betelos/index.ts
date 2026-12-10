@@ -48,6 +48,7 @@ export { OutlineTree } from "./strategy/Outline";
 export { PeriodPicker, ClosedNote, PeriodHistory, PeriodsList, StartNextPeriodButton, type PeriodPick, type HistoryPeriod, type PeriodLine } from "./strategy/Periods";
 export { KrKanban } from "./strategy/Kanban";
 export { FollowUpList } from "./lists/FollowUpList";
+export { CompareDates } from "./lists/Compare";
 export { InboxList, NotifySettings, type InboxRow } from "./lists/Inbox";
 export { Logo } from "./Logo";
 export { CloseList, ScoreChip } from "./strategy/Close";

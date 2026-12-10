@@ -11,6 +11,7 @@ import { EmptyState } from "../EmptyState";
 import { useItem } from "../drawer/useItem";
 import { KrStatus } from "./Okr";
 import { Discussion } from "./Discussion";
+import { HistoryTimeline } from "./History";
 import { createObjective, updateObjective, deleteObjective, createKr, updateKr, deleteKr, carryOver } from "@/lib/db/okrEditActions";
 import { KR_FORMATS, KR_DIRECTIONS, OBJECTIVE_KINDS, type KrFormat, type KrDirection, type ObjectiveKind } from "@/lib/domain/enums";
 import { Icon } from "../Icon";
@@ -178,7 +179,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
       kicker: `${t("okrEdit.objective")} · ${obj.unitName ?? ""}`,
       title: obj.title,
       nav: { prev: step(i - 1), next: step(i + 1) },
-      fields: [
+      tabs: [{ id: "overview", label: t("history.tab.overview"), fields: [
         { label: t("okr.owner"), value: obj.owner ? <span className="flex items-center gap-2"><PersonAvatar initials={obj.owner.initials} color={obj.owner.color} size={24} />{obj.owner.name}</span> : null },
         { label: t("okrEdit.supports"), value: obj.supports ? <button type="button" className="rounded-control text-left text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent" onClick={() => open(`kr:${obj.supports!.krId}`)}>{obj.supports.title} · {obj.supports.unitName}</button> : null },
         ...(pillar ? [{ label: t("strategy.pillar"), value: pillar }] : []),
@@ -200,7 +201,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
           </ul> : <EmptyState title={t("okrEdit.noKrs")} />}
         </section>
         <Discussion key={`d-${obj.id}`} on="objective" entityId={obj.id} threads={obj.discussion ?? []} />
-      </>),
+      </>) }, { id: "history", label: t("history.tab.history"), content: <HistoryTimeline on="objective" id={obj.id} /> }],
       actions: obj.canEdit ? <>
         <Button variant="ghost" onClick={() => setModal("delete")}>{t("common.delete")}</Button>
         {obj.carryTo && <Button onClick={() => setModal("carry")}>{t("carry.action", { label: obj.carryTo })}</Button>}

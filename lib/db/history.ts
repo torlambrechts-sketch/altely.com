@@ -1,0 +1,105 @@
+import "server-only";
+import { and, eq, gte, inArray, lte } from "drizzle-orm";
+import { db } from "@/db/client";
+import { events, checkIns, comments, keyResults, objectives, pillars } from "@/db/schema";
+import type { Ctx } from "./context";
+import { getPeople, getUnits } from "./queries";
+import { load } from "./home";
+import { fill } from "@/lib/domain/format";
+import { formatValue, isoWeek } from "@/lib/domain/okr";
+import { timeline, compareKr, compareRange, endOfDay } from "@/lib/domain/history";
+import type { KrFormat } from "@/lib/domain/enums";
+import type { P, TimelineRow, CompareRow } from "@/components/betelos/home/types";
+
+const when = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) + ", " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "UTC" });
+/** Fields that are bookkeeping, not worth a line in the history. */
+const QUIET = new Set(["sort", "updatedAt", "createdAt", "createdBy", "readAt"]);
+
+type Ev = typeof events.$inferSelect;
+
+/** Turns events, check-ins and comments into timeline rows with readable values. */
+async function rowsOf(ctx: Ctx) {
+  const org = ctx.org.id;
+  const [people, units, krs, objs, ps] = await Promise.all([
+    getPeople(org), getUnits(org),
+    db.select({ id: keyResults.id, title: keyResults.title, format: keyResults.format, objectiveId: keyResults.objectiveId }).from(keyResults).where(eq(keyResults.orgId, org)),
+    db.select({ id: objectives.id, title: objectives.title }).from(objectives).where(eq(objectives.orgId, org)),
+    db.select({ id: pillars.id, name: pillars.title }).from(pillars).where(eq(pillars.orgId, org)),
+  ]);
+  const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
+  const person = new Map(people.map((x) => [x.id, { id: x.id, name: x.name, initials: x.initials, color: x.color } satisfies P]));
+  const p = (id: string | null) => (id ? person.get(id) ?? null : null);
+  const kr = new Map(krs.map((k) => [k.id, k]));
+  const name = new Map<string, string>([...people.map((x) => [x.id, x.name] as const), ...units.map((u) => [u.id, u.name] as const), ...krs.map((k) => [k.id, k.title] as const), ...objs.map((o) => [o.id, o.title] as const), ...ps.map((x) => [x.id, x.name] as const)]);
+  const show = (field: string | null, v: unknown, format?: KrFormat): string => {
+    if (v === null || v === undefined || v === "") return "—";
+    if (format && (field === "target" || field === "startValue") && typeof v === "number") return formatValue(v, format);
+    if (field === "kind" || field === "direction" || field === "decision") return t(`history.value.${field}.${v}`);
+    if (typeof v === "string" && name.has(v)) return name.get(v)!;
+    if (v instanceof Date || (typeof v === "string" && /^\d{4}-\d{2}-\d{2}T/.test(v))) return when(new Date(v as string));
+    return String(v);
+  };
+  const subjectOf = (e: Ev) => (e.entityType === "key_result" ? kr.get(e.entityId)?.title ?? e.note : e.entityType === "objective" ? null : e.note) ?? null;
+  const change = (e: Ev, subject: boolean): TimelineRow | null => {
+    if (e.field && QUIET.has(e.field)) return null;
+    const format = e.entityType === "key_result" ? kr.get(e.entityId)?.format : undefined;
+    const thing = t(`history.entity.${e.entityType}`);
+    const title = e.kind === "edited" ? t("history.changed", { field: t(`history.field.${e.field}`) }) : t(`history.${e.kind}`, { thing });
+    const detail = e.kind === "edited" ? `${show(e.field, e.before, format)} → ${show(e.field, e.after, format)}` : (e.note ?? "");
+    return { id: e.id, type: "change", at: e.createdAt.getTime(), atLabel: when(e.createdAt), actor: p(e.actorId), title, detail, subject: subject ? subjectOf(e) : null, note: e.section === "undo" ? t("history.undo") : undefined };
+  };
+  const checkIn = (c: typeof checkIns.$inferSelect, subject: boolean): TimelineRow => {
+    const k = kr.get(c.keyResultId);
+    const fmt = (v: number) => (k ? formatValue(v, k.format) : String(v));
+    return { id: c.id, type: "checkin", at: c.createdAt.getTime(), atLabel: when(c.createdAt), actor: p(c.authorId), status: c.skipped ? null : c.status,
+      title: c.skipped ? t("history.skipped", { n: isoWeek(c.week) }) : t("history.checkedIn", { n: isoWeek(c.week) }),
+      detail: [fmt(c.value), c.confidence ? t("history.confidence", { n: c.confidence }) : ""].filter(Boolean).join(" · "), note: c.note || undefined, subject: subject ? k?.title ?? null : null };
+  };
+  const comment = (c: typeof comments.$inferSelect, subject: boolean): TimelineRow => ({
+    id: c.id, type: "comment", at: c.createdAt.getTime(), atLabel: when(c.createdAt), actor: p(c.authorId), title: t(c.kind === "kudos" ? "history.kudos" : c.parentId ? "history.reply" : "history.comment"),
+    detail: c.body, subject: subject && c.on === "kr" ? kr.get(c.entityId)?.title ?? null : null,
+  });
+  return { t, krs, change, checkIn, comment };
+}
+
+/** The history of one objective (with its key results) or key result, newest first. */
+export async function timelineFor(ctx: Ctx, on: "objective" | "kr", id: string): Promise<TimelineRow[]> {
+  const org = ctx.org.id;
+  const r = await rowsOf(ctx);
+  const krIds = on === "kr" ? [id] : r.krs.filter((k) => k.objectiveId === id).map((k) => k.id);
+  if (on === "kr" && !r.krs.some((k) => k.id === id)) return [];
+  const ids = on === "kr" ? [id] : [id, ...krIds];
+  const [evs, cis, cms] = await Promise.all([
+    db.select().from(events).where(and(eq(events.orgId, org), inArray(events.entityId, ids))),
+    krIds.length ? db.select().from(checkIns).where(and(eq(checkIns.orgId, org), inArray(checkIns.keyResultId, krIds))) : [],
+    db.select().from(comments).where(and(eq(comments.orgId, org), inArray(comments.entityId, ids))),
+  ]);
+  const many = on === "objective";
+  return timeline([
+    ...evs.map((e) => r.change(e, many)).filter((x): x is TimelineRow => !!x),
+    ...cis.map((c) => r.checkIn(c, many)),
+    ...cms.filter((c) => c.kind !== "reaction").map((c) => r.comment(c, many)),
+  ]);
+}
+
+/** Reports › Compare: every key result of the current period on two dates, and what changed in between. */
+export async function compare(ctx: Ctx, from: unknown, to: unknown) {
+  const d = await load(ctx);
+  const today = new Date().toISOString().slice(0, 10);
+  const range = compareRange(from, to, { from: d.period?.start ?? today, to: today });
+  const objTitle = new Map(d.objs.map((o) => [o.id, o.title]));
+  const rows: CompareRow[] = d.krs.map((k) => {
+    const c = compareKr(k, d.ci, range.from, range.to);
+    return { id: k.id, title: k.title, unitName: d.unitById.get(k.unitId)?.name ?? "", objective: objTitle.get(k.objectiveId) ?? "",
+      fromText: formatValue(c.from.value, k.format), toText: formatValue(c.to.value, k.format), fromStatus: c.from.status, toStatus: c.to.status, delta: c.delta, checkIns: c.checkIns };
+  });
+  const ids = [...d.objs.map((o) => o.id), ...d.krs.map((k) => k.id)];
+  const r = await rowsOf(ctx);
+  const evs = ids.length ? await db.select().from(events).where(and(eq(events.orgId, ctx.org.id), inArray(events.entityId, ids),
+    gte(events.createdAt, new Date(Date.parse(`${range.from}T00:00:00Z`))), lte(events.createdAt, new Date(endOfDay(range.to))))) : [];
+  const changes = timeline(evs.map((e) => {
+    const row = r.change(e, true);
+    return row && { ...row, subject: row.subject ?? objTitle.get(e.entityId) ?? null };
+  }).filter((x): x is TimelineRow => !!x));
+  return { ...range, rows, changes, krs: d.krs.map(d.row), period: d.per?.label ?? "" };
+}
