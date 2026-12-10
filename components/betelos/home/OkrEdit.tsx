@@ -141,7 +141,7 @@ export function KrForm({ open, onOpenChange, objectiveId, kr }: { open: boolean;
     if (direction === "decrease" && Number(target) >= Number(start)) { setError(t("okrEdit.err.decrease")); return; }
     if (direction === "between" && Number(target) <= Number(start)) { setError(t("okrEdit.err.range")); return; }
     const input = { title, ownerId: ownerId || null, contributorIds: contributors, format, startValue: Number(start), target: Number(target), direction, weight: Number(weight), dueOn: dueOn || null, cadence };
-    const r = kr ? await run(() => updateKr(slug, kr.id, input)) : await run(() => createKr(slug, objectiveId, input));
+    const r = kr ? await run(() => updateKr(slug, kr.id, input, e0 ? { title: kr.title, ownerId: e0.ownerId, format: e0.format, startValue: e0.startValue, target: e0.target, direction: e0.direction, weight: e0.weight, dueOn: e0.dueOn, cadence: e0.cadence } : undefined)) : await run(() => createKr(slug, objectiveId, input));
     if (r.ok) onOpenChange(false); else setError(r.message);
   };
   const others = people.filter((p) => p.id !== ownerId && !contributors.includes(p.id));

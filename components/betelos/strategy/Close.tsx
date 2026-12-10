@@ -9,6 +9,7 @@ import { Button } from "../Button";
 import { Field, Select, TextInput } from "../Field";
 import { ContentBox } from "../ContentBox";
 import { EmptyState } from "../EmptyState";
+import { PageToolbar } from "../PageToolbar";
 import { gradeObjective } from "@/lib/db/okrEditActions";
 import type { KrRow, ObjectiveRow } from "../home/types";
 
@@ -70,7 +71,7 @@ function GradeForm({ obj, krs, nextLabel, onClose }: { obj: ObjectiveRow; krs: K
 }
 
 /** Execution › Close: the period's objectives with score, decision and learning; Grade opens the form. Rows open the objective. */
-export function CloseList({ objectives, krs, nextLabel }: { objectives: ObjectiveRow[]; krs: KrRow[]; nextLabel: string | null }) {
+export function CloseList({ objectives, krs, nextLabel, toolbar }: { toolbar?: React.ReactNode; objectives: ObjectiveRow[]; krs: KrRow[]; nextLabel: string | null }) {
   const t = useT();
   const [grading, setGrading] = useState<string | null>(null);
   const byId = useMemo(() => new Map(krs.map((k) => [k.id, k])), [krs]);
@@ -84,11 +85,11 @@ export function CloseList({ objectives, krs, nextLabel }: { objectives: Objectiv
   ];
   const filters: ListFilter<ObjectiveRow>[] = [{ key: "graded", label: t("grade.filter.graded"), options: [{ value: "yes", label: t("grade.filter.yes") }, { value: "no", label: t("grade.filter.no") }], test: (o, v) => (v === "yes") === !!o.decision }];
   const g = objectives.find((o) => o.id === grading);
-  if (!objectives.length) return <ContentBox boxKey="execution.close" title={t("grade.box")}><EmptyState title={t("grade.empty")} /></ContentBox>;
+  if (!objectives.length) return <>{toolbar && <PageToolbar>{toolbar}</PageToolbar>}<ContentBox boxKey="execution.close" title={t("grade.box")}><EmptyState title={t("grade.empty")} /></ContentBox></>;
   const done = objectives.filter((o) => o.decision).length;
   return (
     <ListBox<ObjectiveRow> boxKey="execution.close" title={t("grade.box")} sub={`${done} / ${objectives.length}`}
-      rows={objectives} rowKey={(o) => o.id} columns={columns} kind="obj"
+      rows={objectives} rowKey={(o) => o.id} columns={columns} kind="obj" toolbar={toolbar}
       search={{ placeholder: t("grade.search"), text: (o) => `${o.title} ${o.unitName ?? ""}` }} filters={filters}>
       {g && <GradeForm key={g.id} obj={g} krs={g.krIds.map((id) => byId.get(id)).filter((k): k is KrRow => !!k)} nextLabel={nextLabel} onClose={() => setGrading(null)} />}
     </ListBox>

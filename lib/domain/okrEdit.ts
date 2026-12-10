@@ -29,3 +29,12 @@ export function targetError(direction: "increase" | "decrease" | "above" | "belo
 
 /** The baseline (start value) locks at the first check-in (F3, AC4). */
 export const baselineLocked = (checkIns: number) => checkIns > 0;
+
+/**
+ * AC20 for key results: the fields someone else changed since this form was opened (the saved value differs from the
+ * one the form started from) that this save would overwrite with something different. Empty means safe to save.
+ */
+export function overwrites<T extends Record<string, unknown>>(base: Partial<T>, current: T, next: Partial<T>): (keyof T)[] {
+  const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+  return (Object.keys(base) as (keyof T)[]).filter((k) => k in current && !same(base[k], current[k]) && !same(current[k], next[k]));
+}

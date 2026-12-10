@@ -18,7 +18,7 @@ test("start an objective from an OKR library template, with its key results; Und
   await page.goto("/northwind/execution?tab=library");
   const box = page.locator("[data-box='execution.library']");
   await expect(box.locator("[data-template]")).toHaveCount(10);
-  await box.getByPlaceholder("Search templates").fill("ISO");
+  await page.getByPlaceholder("Search templates").fill("ISO");
   await expect(box.locator("[data-template]")).toHaveCount(1);
   await noSeriousA11y(page);
   await box.getByRole("button", { name: `Use template: ${ISO}` }).click();

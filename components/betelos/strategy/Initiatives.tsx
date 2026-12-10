@@ -53,13 +53,13 @@ export function Initiatives({ rows, work, threads, units, capacity }: { rows: In
   ];
   const teams = [...new Map(rows.map((r) => [r.unitId, r.unitName])).entries()].map(([value, label]) => ({ value, label }));
   return <>
-    <ListBox<InitiativeRow> boxKey="strategy.initiatives" title={t("init.box")} sub={t("init.sub")} rows={rows} rowKey={(r) => r.id} columns={columns} kind="init"
+    <ListBox<InitiativeRow> boxKey="strategy.initiatives" title={t("init.box")} sub={t("init.sub")} rows={rows} rowKey={(r) => r.id} columns={columns} kind="init" pageBar
       action={units.length ? <Button variant="primary" onClick={() => setAdding(true)}>{t("init.new")}</Button> : undefined}
       search={{ placeholder: t("init.search"), text: (r) => `${r.title} ${r.unitName} ${r.owner?.name ?? ""}` }}
       filters={[{ key: "team", label: t("kanban.team"), options: teams, test: (r, v) => r.unitId === v }, { key: "status", label: t("init.col.status"), options: INITIATIVE_STATUSES.map((s) => ({ value: s, label: t(`init.status.${s}`) })), test: (r, v) => r.status === v }]} />
-    <ListBox<Work> boxKey="strategy.workload" title={t("init.workload")} sub={t("init.workloadSub")} rows={work} rowKey={(r) => r.id} columns={wcols} opens={() => false}
+    <ListBox<Work> boxKey="strategy.workload" title={t("init.workload")} sub={t("init.workloadSub")} rows={work} rowKey={(r) => r.id} columns={wcols} opens={() => false} bare
       search={{ placeholder: t("init.searchPeople"), text: (r) => r.person.name }} />
-    <ListBox<Cap> boxKey="strategy.capacity" title={t("init.capacity")} sub={t("init.capacitySub")} rows={capacity} rowKey={(r) => r.id} columns={ccols} opens={() => false} search={{ placeholder: t("init.searchTeams"), text: (r) => r.name }} />
+    <ListBox<Cap> boxKey="strategy.capacity" title={t("init.capacity")} sub={t("init.capacitySub")} rows={capacity} rowKey={(r) => r.id} columns={ccols} opens={() => false} bare search={{ placeholder: t("init.searchTeams"), text: (r) => r.name }} />
     {adding && <InitiativeForm units={units} onClose={() => setAdding(false)} />}
     <InitiativeDrawer rows={rows} threads={threads} />
   </>;

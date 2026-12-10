@@ -36,7 +36,7 @@ export function RetroList({ rows, periodId }: { rows: RetroRow[]; periodId: stri
   if (!rows.length) return <ContentBox boxKey="execution.retro" title={t("retro.box")}><EmptyState title={t("retro.empty")} /></ContentBox>;
   return (
     <ListBox<RetroRow> boxKey="execution.retro" title={t("retro.box")} sub={t("retro.done", { n: rows.filter((r) => r.retro?.done).length, all: rows.length })}
-      rows={rows} rowKey={(r) => r.unitId} columns={columns} opens={() => false} search={{ placeholder: t("retro.search"), text: (r) => r.name }}>
+      rows={rows} rowKey={(r) => r.unitId} columns={columns} opens={() => false} bare search={{ placeholder: t("retro.search"), text: (r) => r.name }}>
       {row && <RetroForm key={row.unitId} row={row} periodId={periodId} onClose={() => setEditing(null)} />}
     </ListBox>
   );

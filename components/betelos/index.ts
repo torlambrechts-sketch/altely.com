@@ -54,6 +54,7 @@ export { TeamTree } from "./home/TeamTree";
 export { AsksToUs } from "./home/FollowUps";
 export { NewObjectiveButton, ObjectiveDrawer } from "./home/OkrEdit";
 export { StrategyStatement, PillarCard, PillarGrid, HowWeWork, StrategyPeriod, FoundationDiscussion, type PeriodInfo } from "./strategy/Foundation";
+export { FoundationEditButton, type FoundationText } from "./strategy/FoundationEdit";
 export { OkrHeatMap } from "./strategy/HeatMapView";
 export { OutlineTree } from "./strategy/Outline";
 export { PeriodPicker, ClosedNote, PeriodHistory, PeriodsList, StartNextPeriodButton, CycleButtons, type PeriodPick, type HistoryPeriod, type PeriodLine } from "./strategy/Periods";

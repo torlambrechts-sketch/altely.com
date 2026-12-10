@@ -10,13 +10,14 @@ import { cn } from "./cn";
 import { href, locate, tabPages, subTabs, type NavItem } from "./nav";
 import { UnitSwitch, type SwitchUnit } from "./UnitSwitch";
 import { PersonMenu, type MenuPerson } from "./PersonMenu";
+import { AskAltely } from "./AskAltely";
 
 export type ShellProps = {
   slug: string; orgName: string; nav: NavItem[]; badges: Record<string, number>;
   units: SwitchUnit[]; me: MenuPerson; people: MenuPerson[]; isDemo: boolean; children: React.ReactNode;
 };
 
-/** Icon rail (modules) + top bar (collapse, breadcrumb Altely / Module / Page) + the module's page tabs. No section sidebar (spec v15 page anatomy). Everything comes from lib/nav.ts. */
+/** Icon rail (modules) + top bar (collapse, breadcrumb Altely / Module / Page, Ask Altely, organisation, inbox, person) + the module's page tabs. No section sidebar (spec v15 page anatomy). Everything comes from lib/nav.ts. */
 export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo, children }: ShellProps) {
   const t = useT();
   const path = usePathname().replace(`/${slug}/`, "").replace(`/${slug}`, "");
@@ -29,7 +30,8 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo
   const pages = mod ? tabPages(mod) : [];
   const subs = mod ? subTabs(mod, here?.page ?? null) : [];
   const tabOn = (p: NavItem) => isOn(p) || (p.kind === "section" && p.children.some(isOn));
-  const main = nav.filter((m) => m.key !== "settings");
+  const main = nav.filter((m) => m.key !== "settings" && m.key !== "inbox");
+  const inbox = nav.find((m) => m.key === "inbox");
   const bottom = nav.filter((m) => m.key === "settings");
   // A badge key with a leading "!" is an alert (red count on the rail icon and tab, "n new" in the sidebar).
   // "!key|ui.string" is an alert shown through that string (e.g. "2 overdue").
@@ -70,7 +72,15 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo
             {mod && <> / {here?.page && here.page.label !== mod.label ? <Link prefetch={false} href={href(slug, mod.route, unit)} className="hover:text-accent">{mod.label}</Link> : <b className="font-semibold text-fg">{mod.label}</b>}</>}
             {here?.page && here.page.label !== mod?.label && <> / <b className="font-semibold text-fg">{here.page.label}</b></>}
           </nav>
+          <AskAltely nav={nav} />
           <UnitSwitch units={units} selectedId={unitId} />
+          {inbox && (() => { const n = alertOf(inbox.children); return (
+            <Link prefetch={false} href={href(slug, inbox.route, unit)} title={inbox.label} data-topbar-inbox aria-current={mod?.id === inbox.id ? "page" : undefined}
+              aria-label={n > 0 ? `${inbox.label}, ${t("app.unread", { n })}` : inbox.label}
+              className={cn("relative grid h-10 w-10 place-items-center rounded-control border border-line-input text-fg hover:bg-soft", mod?.id === inbox.id && "border-accent text-accent")}>
+              <Icon name="bell" size={18} />
+              {n > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-danger px-1 text-xs font-bold text-on-accent" aria-hidden>{n}</span>}
+            </Link>); })()}
           <PersonMenu me={me} people={people} isDemo={isDemo} />
         </header>
 

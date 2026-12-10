@@ -55,14 +55,13 @@ export default async function Execution({ params, searchParams }: { params: Prom
         : <>{stage !== "planning" && <PeriodPicker period={d.period} />}{view !== "heatmap" && view !== "map" && <UnitPicker label={t("outline.scope")} options={d.options} value={d.scope} param="scope" />}{view && <ShareLinkButton label={t("share.view")} />}<NewObjectiveButton options={d.edit} />{view && <MoreMenu items={[{ label: t("export.csv"), href: exportHref, download: true }]} />}</>}>
       <ClosedNote period={d.period} />
       {stage ? <>
-        <PageToolbar>{switcher}</PageToolbar>
-        {s ? (s.next && s.unit ? <PlanningSession data={s} /> : <ContentBox boxKey="execution.session" title={t("session.title")}><EmptyState title={t("approval.noNext")} /></ContentBox>)
-          : stage === "trash" ? <TrashList rows={await trashList(ctx)} />
-          : stage === "library" ? <OkrLibrary options={d.edit} ours={await orgTemplatesFor(ctx)} />
-          : stage === "planning" ? (next ? <PlanningBoard objectives={d.objectives} periodId={next.id} periodLabel={next.label} canPublish={ctx.actor.isAdmin} />
-            : <ContentBox boxKey="execution.planning" title={t("approval.boardEmpty")}><EmptyState title={t("approval.noNext")} /></ContentBox>)
+        {s ? (s.next && s.unit ? <><PageToolbar>{switcher}</PageToolbar><PlanningSession data={s} /></> : <><PageToolbar>{switcher}</PageToolbar><ContentBox boxKey="execution.session" title={t("session.title")}><EmptyState title={t("approval.noNext")} /></ContentBox></>)
+          : stage === "trash" ? <TrashList rows={await trashList(ctx)} toolbar={switcher} />
+          : stage === "library" ? <OkrLibrary options={d.edit} ours={await orgTemplatesFor(ctx)} toolbar={switcher} />
+          : stage === "planning" ? (next ? <PlanningBoard objectives={d.objectives} periodId={next.id} periodLabel={next.label} canPublish={ctx.actor.isAdmin} toolbar={switcher} />
+            : <><PageToolbar>{switcher}</PageToolbar><ContentBox boxKey="execution.planning" title={t("approval.boardEmpty")}><EmptyState title={t("approval.noNext")} /></ContentBox></>)
           : <>
-            <CloseList objectives={d.objectives} krs={d.krs} nextLabel={d.nextLabel} />
+            <CloseList objectives={d.objectives} krs={d.krs} nextLabel={d.nextLabel} toolbar={switcher} />
             {d.retros && d.period && <><RetroList rows={d.retros.rows} periodId={d.period.value} /><AccuracyBox points={d.retros.points} accuracy={d.retros.accuracy} /></>}
           </>}
       </>

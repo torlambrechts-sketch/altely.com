@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { canCreateObjective, canEditObjective, creatableUnits, cleanContributors, contributorDiff } from "./okrEdit";
+import { canCreateObjective, canEditObjective, creatableUnits, cleanContributors, contributorDiff, overwrites } from "./okrEdit";
 
 const admin = { personId: "a", isAdmin: true, leadOf: [] };
 const lead = { personId: "l", isAdmin: false, leadOf: ["u7"] };
@@ -37,5 +37,13 @@ describe("key result rules", () => {
   it("locks the baseline at the first check-in", () => {
     expect(baselineLocked(0)).toBe(false);
     expect(baselineLocked(1)).toBe(true);
+  });
+});
+
+describe("overwrites (AC20, key results)", () => {
+  it("flags a field someone else changed that this save would undo", () => {
+    expect(overwrites({ title: "A", target: 10 }, { title: "B", target: 10 }, { title: "A", target: 12 })).toEqual(["title"]);
+    expect(overwrites({ title: "A", target: 10 }, { title: "A", target: 10 }, { title: "C", target: 12 })).toEqual([]);
+    expect(overwrites({ title: "A" }, { title: "B" }, { title: "B" })).toEqual([]);
   });
 });

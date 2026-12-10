@@ -65,6 +65,6 @@ export function FollowUpList({ rows, mine, teams }: { rows: FollowUpRow[]; mine:
     <ListBox<FollowUpRow> boxKey={`follow.${mine ? "mine" : "all"}`} title={title} sub={String(rows.length)}
       rows={rows} rowKey={(f) => f.id} columns={columns}
       search={{ placeholder: t("follow.page.search"), text: (f) => `${f.text} ${f.krTitle} ${f.fromUnit ?? ""} ${f.toUnit ?? ""} ${f.owner?.name ?? ""}` }}
-      filters={filters} openKey={(f) => `kr:${f.krId}`} />
+      pageBar filters={filters} openKey={(f) => `kr:${f.krId}`} />
   );
 }

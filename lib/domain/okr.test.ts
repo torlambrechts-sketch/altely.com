@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { avgProgress, weekOf, addWeeks, lastWeeks, isoWeek, progress, confidence, krState, health, confidenceSeries, dueFor, biggestMove, worst, formatValue, type Kr, type CheckIn } from "./okr";
+import { liveStatus, avgProgress, weekOf, addWeeks, lastWeeks, isoWeek, progress, confidence, krState, health, confidenceSeries, dueFor, biggestMove, worst, formatValue, type Kr, type CheckIn } from "./okr";
 
 const kr = (id: string, p: Partial<Kr> = {}): Kr => ({ id, objectiveId: "o", unitId: "u", title: id, ownerId: "p1", contributorIds: [], format: "count", startValue: 0, target: 10, ...p });
 let n = 0;
@@ -119,5 +119,16 @@ describe("calculated status", () => {
     expect(calcStatus({ progress: 47, expected: 77 })).toBe("off_track");
     expect(calcStatus({ progress: 80, expected: 77, confidence: 4 })).toBe("at_risk");
     expect(calcStatus({ progress: 100, expected: 100, confidence: 2 })).toBe("on_track");
+  });
+});
+
+describe("liveStatus (AC7)", () => {
+  it("turns an old check-in Off track once 30 points behind expected, but not a fresh or overridden one", () => {
+    const o = { stored: "on_track" as const, progress: 20, expected: 50, fresh: false, overridden: false };
+    expect(liveStatus(o)).toBe("off_track");
+    expect(liveStatus({ ...o, fresh: true })).toBe("on_track");
+    expect(liveStatus({ ...o, overridden: true })).toBe("on_track");
+    expect(liveStatus({ ...o, progress: 40 })).toBe("on_track");
+    expect(liveStatus({ ...o, stored: null })).toBe(null);
   });
 });

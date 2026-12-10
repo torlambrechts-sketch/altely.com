@@ -13,7 +13,7 @@ import type { ObjectiveRow } from "../home/types";
 const TONE = { draft: "ns", in_review: "risk", approved: "on", published: "done" } as const;
 
 /** Execution › Planning (F9, P11): the next period's objectives by approval state. Cards open the objective drawer; admins publish what is approved. */
-export function PlanningBoard({ objectives, periodId, periodLabel, canPublish }: { objectives: ObjectiveRow[]; periodId: string; periodLabel: string; canPublish: boolean }) {
+export function PlanningBoard({ objectives, periodId, periodLabel, canPublish, toolbar }: { toolbar?: React.ReactNode; objectives: ObjectiveRow[]; periodId: string; periodLabel: string; canPublish: boolean }) {
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
@@ -22,7 +22,7 @@ export function PlanningBoard({ objectives, periodId, periodLabel, canPublish }:
   const approved = objectives.filter((o) => o.approval === "approved").length;
   return (
     <ListBox<ObjectiveRow> boxKey="execution.planning" title={t("approval.board", { period: periodLabel })} sub={t("approval.boardSub", { n: objectives.length, a: approved })}
-      rows={objectives} rowKey={(o) => o.id} columns={[]} kind="obj" view="board" only filters={filters}
+      rows={objectives} rowKey={(o) => o.id} columns={[]} kind="obj" view="board" only toolbar={toolbar} filters={filters}
       search={{ placeholder: t("approval.search"), text: (o) => `${o.title} ${o.unitName ?? ""}` }}
       action={canPublish && approved > 0 ? <Button variant="primary" onClick={() => run(() => publishApproved(slug, periodId))}>{t("approval.publish", { n: approved })}</Button> : undefined}
       board={{

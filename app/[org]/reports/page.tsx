@@ -49,7 +49,7 @@ export default async function Reports({ params, searchParams }: { params: Promis
     const d = await reportTeams(ctx, sp.period, sp.unit);
     return (
       <ListPage kicker={d.period?.label ?? ""} {...head} actions={<>{unitPick(d.unit)}{picker(d.period)}{save}</>}>
-        <ReportTable boxKey="reports.teams" title={t("reports.byTeam")} sub={t("reports.byTeamSub")} first={t("reports.col.team")} rows={d.rows} action={<ExportButton what="teams" period={d.period?.id} label={t("reports.exportCsv")} />} />
+        <ReportTable pageBar boxKey="reports.teams" title={t("reports.byTeam")} sub={t("reports.byTeamSub")} first={t("reports.col.team")} rows={d.rows} action={<ExportButton what="teams" period={d.period?.id} label={t("reports.exportCsv")} />} />
         <ContentBox boxKey="reports.heat" title={t("reports.discipline")} sub={t("reports.disciplineSub")}>
           <div className="overflow-x-auto p-6"><HeatMap label={t("reports.discipline")} cols={d.weeks} rows={d.heat} /></div>
         </ContentBox>
@@ -60,7 +60,7 @@ export default async function Reports({ params, searchParams }: { params: Promis
     const rows = await reportCycles(ctx);
     return (
       <ListPage kicker={ctx.org.name} {...head}>
-        <ReportTable boxKey="reports.cycles" title={t("reports.cycles")} sub={t("reports.cyclesSub")} first={t("reports.col.period")} rows={rows} score />
+        <ReportTable pageBar boxKey="reports.cycles" title={t("reports.cycles")} sub={t("reports.cyclesSub")} first={t("reports.col.period")} rows={rows} score />
       </ListPage>
     );
   }

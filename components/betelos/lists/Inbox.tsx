@@ -41,7 +41,7 @@ export function InboxList({ rows }: { rows: InboxRow[] }) {
   if (!rows.length) return <ContentBox boxKey="inbox.list" title={t("inbox.title")}><EmptyState title={t("inbox.empty")} sub={t("inbox.emptySub")} /></ContentBox>;
   return (
     <ListBox<InboxRow> boxKey="inbox.list" title={t("inbox.title")} sub={t("inbox.unreadN", { n: unread })} rows={rows} rowKey={(r) => r.id} columns={columns}
-      search={{ placeholder: t("inbox.search"), text: (r) => `${r.title} ${r.body}` }} filters={filters} opens={() => false}
+      search={{ placeholder: t("inbox.search"), text: (r) => `${r.title} ${r.body}` }} filters={filters} opens={() => false} pageBar
       action={unread ? <Button onClick={() => run(() => markAllRead(slug))}>{t("inbox.markAll")}</Button> : undefined} />
   );
 }

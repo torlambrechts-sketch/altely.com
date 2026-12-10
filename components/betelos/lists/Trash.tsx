@@ -5,13 +5,14 @@ import { Button } from "../Button";
 import { PersonAvatar } from "../PersonAvatar";
 import { ContentBox } from "../ContentBox";
 import { EmptyState } from "../EmptyState";
+import { PageToolbar } from "../PageToolbar";
 import { ListBox } from "../templates/ListBox";
 import type { Column } from "../DataTable";
 import { restoreObjective } from "@/lib/db/okrEditActions";
 import type { TrashRow } from "../home/types";
 
 /** Execution › Trash: deleted objectives with their key results, restorable for 30 days. */
-export function TrashList({ rows }: { rows: TrashRow[] }) {
+export function TrashList({ rows, toolbar }: { rows: TrashRow[]; /** The page's view switch, for one toolbar row (AC39). */ toolbar?: React.ReactNode }) {
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
@@ -22,7 +23,7 @@ export function TrashList({ rows }: { rows: TrashRow[] }) {
     { key: "left", header: t("trash.col.left"), align: "right", sort: (r) => r.daysLeft, cell: (r) => <span className="text-sm text-fg-2" data-days-left>{t("trash.days", { n: r.daysLeft })}</span> },
     { key: "act", header: "", align: "right", cell: (r) => <Button size="sm" variant="outline" aria-label={`${t("trash.restore")}: ${r.title}`} onClick={() => run(() => restoreObjective(slug, r.id))}>{t("trash.restore")}</Button> },
   ];
-  if (!rows.length) return <ContentBox boxKey="execution.trash" title={t("trash.box")} sub={t("trash.sub")}><EmptyState title={t("trash.empty")} /></ContentBox>;
-  return <ListBox<TrashRow> boxKey="execution.trash" title={t("trash.box")} sub={t("trash.sub")} rows={rows} rowKey={(r) => r.id} columns={columns} opens={() => false}
+  if (!rows.length) return <>{toolbar && <PageToolbar>{toolbar}</PageToolbar>}<ContentBox boxKey="execution.trash" title={t("trash.box")} sub={t("trash.sub")}><EmptyState title={t("trash.empty")} /></ContentBox></>;
+  return <ListBox<TrashRow> boxKey="execution.trash" title={t("trash.box")} sub={t("trash.sub")} rows={rows} rowKey={(r) => r.id} columns={columns} opens={() => false} toolbar={toolbar}
     search={{ placeholder: t("grade.search"), text: (r) => `${r.title} ${r.unitName}` }} />;
 }

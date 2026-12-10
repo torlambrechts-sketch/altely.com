@@ -16,7 +16,7 @@ const pct = (n: number | null | undefined) => (n === null || n === undefined ? "
 const toneOf = (r: number | null) => (r === null ? "ns" : r >= 80 ? "on" : r >= 50 ? "risk" : "off");
 
 /** A report table (F11): one line per pillar, team or period with progress, health and check-in discipline. Rows open nothing; filters are search only. */
-export function ReportTable({ boxKey, title, sub, rows, first, score = false, action }: { boxKey: string; title: string; sub?: string; rows: ReportGroup[]; first: string; score?: boolean; action?: React.ReactNode }) {
+export function ReportTable({ boxKey, title, sub, rows, first, score = false, action, pageBar = false }: { pageBar?: boolean; boxKey: string; title: string; sub?: string; rows: ReportGroup[]; first: string; score?: boolean; action?: React.ReactNode }) {
   const t = useT();
   const columns: Column<ReportGroup>[] = [
     { key: "name", header: first, sort: (r) => r.name, cell: (r) => <span className="flex flex-col py-1"><span className="text-sm text-fg">{r.name}</span><span className="text-xs text-fg-muted">{r.sub}</span></span> },
@@ -27,7 +27,7 @@ export function ReportTable({ boxKey, title, sub, rows, first, score = false, ac
     { key: "avgRate", header: t("reports.col.avgRate"), align: "right", sort: (r) => r.avgRate ?? -1, cell: (r) => <span className="text-sm text-fg-2">{pct(r.avgRate)}</span> },
     ...(score ? [{ key: "score", header: t("reports.col.score"), align: "right" as const, sort: (r: ReportGroup) => r.score ?? -1, cell: (r: ReportGroup) => <span className="text-sm text-fg-2" data-report-score>{r.score === null || r.score === undefined ? "—" : r.score.toFixed(1)}</span> }] : []),
   ];
-  return <ListBox<ReportGroup> boxKey={boxKey} title={title} sub={sub} rows={rows} rowKey={(r) => r.id} columns={columns} opens={() => false} action={action}
+  return <ListBox<ReportGroup> boxKey={boxKey} title={title} sub={sub} rows={rows} rowKey={(r) => r.id} columns={columns} opens={() => false} action={action} pageBar={pageBar}
     search={{ placeholder: t("reports.search"), text: (r) => `${r.name} ${r.sub}` }} />;
 }
 
