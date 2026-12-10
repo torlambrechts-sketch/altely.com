@@ -175,3 +175,38 @@ export function HeatMap({ label, cols, rows }: { label: string; cols: string[]; 
     </table>
   );
 }
+
+/**
+ * Confidence accuracy: each key result's confidence at mid-cycle (0–10, across) against its final score (0.0–1.0, up).
+ * Dots on the dashed diagonal were predicted well; above it the team was too cautious, below too hopeful. A hidden table carries the numbers.
+ */
+export function AccuracyScatter({ label, points, height = 240 }: { label: string; points: { id: string; label: string; confidence: number; score: number }[]; height?: number }) {
+  const t = useT();
+  const W = 520, pad = 32, top = 12;
+  const x = (c: number) => pad + (c / 10) * (W - pad - 12);
+  const y = (s: number) => top + (1 - s) * (height - top - pad);
+  return (
+    <figure className="m-0 flex flex-col gap-2" data-chart="accuracy">
+      <svg viewBox={`0 0 ${W} ${height}`} width="100%" height={height} aria-hidden className="block overflow-visible">
+        <line x1={x(0)} x2={x(10)} y1={y(0)} y2={y(0)} stroke="var(--chart-axis)" strokeWidth={1} />
+        <line x1={x(0)} x2={x(0)} y1={y(0)} y2={y(1)} stroke="var(--chart-axis)" strokeWidth={1} />
+        <line x1={x(0)} x2={x(10)} y1={y(0)} y2={y(1)} stroke="var(--chart-ideal)" strokeWidth={2} strokeDasharray="6 5" />
+        {[0, 5, 10].map((c) => <text key={c} x={x(c)} y={height - 12} textAnchor="middle" fontSize={12} fill="var(--fg-muted)">{c}</text>)}
+        {[0, 0.5, 1].map((s) => <text key={s} x={pad - 8} y={y(s) + 4} textAnchor="end" fontSize={12} fill="var(--fg-muted)">{s.toFixed(1)}</text>)}
+        {points.map((p) => (
+          <g key={p.id} data-accuracy-point>
+            <title>{t("retro.point", { kr: p.label, c: p.confidence, s: p.score.toFixed(1) })}</title>
+            <circle cx={x(p.confidence)} cy={y(p.score)} r={10} fill="transparent" />
+            <circle cx={x(p.confidence)} cy={y(p.score)} r={5} fill="var(--accent)" fillOpacity={0.7} stroke="var(--surface)" strokeWidth={1.5} />
+          </g>
+        ))}
+      </svg>
+      <figcaption className="flex flex-col gap-1 text-xs text-fg-muted"><span>{t("retro.axisX")} · {t("retro.axisY")}</span><span>{t("retro.legend")}</span></figcaption>
+      <table className="sr-only">
+        <caption>{label}</caption>
+        <thead><tr><th>{t("okr.col.kr")}</th><th>{t("retro.axisX")}</th><th>{t("retro.axisY")}</th></tr></thead>
+        <tbody>{points.map((p) => <tr key={p.id}><td>{p.label}</td><td>{p.confidence}</td><td>{p.score.toFixed(1)}</td></tr>)}</tbody>
+      </table>
+    </figure>
+  );
+}

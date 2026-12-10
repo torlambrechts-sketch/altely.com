@@ -81,3 +81,8 @@ export type HeatRow = { id: string; label: string; cells: (number | null)[] };
 /** Mid-cycle review (F10): an objective against the expected pace, and a key result that needs attention with why. */
 export type ReviewObjective = { id: string; title: string; unitName: string; progress: number; expected: number; gap: number };
 export type AttentionRow = { id: string; title: string; unitName: string; owner: P | null; status: KrRow["status"]; reasons: string[] };
+/** Close (F10): a team's retrospective and how well its mid-cycle confidence predicted the final score. */
+export type RetroRow = { unitId: string; name: string; krs: number; midConfidence: number | null; score: number | null; accuracy: number | null;
+  retro: { worked: string; notWorked: string; change: string; by: P | null; done: boolean } | null; canWrite: boolean };
+/** One key result on the confidence accuracy chart: confidence (0–10) at mid-cycle and the final score (0.0–1.0). */
+export type AccuracyPoint = { id: string; label: string; confidence: number; score: number };

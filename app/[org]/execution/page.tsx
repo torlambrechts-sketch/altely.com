@@ -1,4 +1,4 @@
-import { ListPage, OutlineTree, UnitPicker, KrDrawer, ContentBox, EmptyState, KrKanban, NewObjectiveButton, ObjectiveDrawer, PeriodPicker, ClosedNote, CloseList, PlanningBoard } from "@/components/betelos";
+import { ListPage, OutlineTree, UnitPicker, KrDrawer, ContentBox, EmptyState, KrKanban, NewObjectiveButton, ObjectiveDrawer, PeriodPicker, ClosedNote, CloseList, PlanningBoard, RetroList, AccuracyBox } from "@/components/betelos";
 import { getPeriods } from "@/lib/db/periods";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
@@ -16,14 +16,17 @@ export default async function Execution({ params, searchParams }: { params: Prom
   const tabs = (info.page?.children ?? []).filter((c) => c.kind === "tab").map((c) => ({ id: c.id, label: c.label, route: c.route }));
   // Planning works on the next period (all units by default, so reviewers see every set).
   const next = view === "planning" ? (await getPeriods(ctx.org.id)).find((p) => p.state === "next") ?? null : null;
-  const d = await outline(ctx, sp.scope ?? (view === "planning" ? "all" : "mine"), next?.id ?? sp.period);
+  const d = await outline(ctx, sp.scope ?? (view === "planning" ? "all" : "mine"), next?.id ?? sp.period, { retros: view === "close" });
   return (
     <ListPage kicker={d.kicker} title={info.item?.label ?? info.page?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")} tabs={tabs} keepTabs activeTab={info.item?.id ?? null}
       actions={<>{view !== "planning" && <PeriodPicker period={d.period} />}<UnitPicker label={t("outline.scope")} options={d.options} value={d.scope} param="scope" /><NewObjectiveButton options={d.edit} /></>}>
       <ClosedNote period={d.period} />
       {view === "planning" ? (next ? <PlanningBoard objectives={d.objectives} periodId={next.id} periodLabel={next.label} canPublish={ctx.actor.isAdmin} />
           : <ContentBox boxKey="execution.planning" title={t("approval.boardEmpty")}><EmptyState title={t("approval.noNext")} /></ContentBox>)
-        : view === "close" ? <CloseList objectives={d.objectives} krs={d.krs} nextLabel={d.nextLabel} />
+        : view === "close" ? <>
+          <CloseList objectives={d.objectives} krs={d.krs} nextLabel={d.nextLabel} />
+          {d.retros && d.period && <><RetroList rows={d.retros.rows} periodId={d.period.value} /><AccuracyBox points={d.retros.points} accuracy={d.retros.accuracy} /></>}
+        </>
         : d.objectives.length && view === "kanban" ? <KrKanban krs={d.krs} only={d.boardKrIds} />
         : d.objectives.length ? <OutlineTree objectives={d.objectives} krs={d.krs} />
         : <ContentBox boxKey="execution.outline" title={t("outline.title")}><EmptyState title={t("outline.empty")} /></ContentBox>}

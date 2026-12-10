@@ -1,4 +1,5 @@
 import "server-only";
+import { teamRetros } from "./retro";
 import { eq, asc } from "drizzle-orm";
 import { db } from "@/db/client";
 import { pillars } from "@/db/schema";
@@ -58,7 +59,7 @@ const periodText = (d: Loaded) => {
 };
 
 /** Execution › Outline: objectives → key results for the chosen units, in org-chart order. */
-export async function outline(ctx: Ctx, scope: OutlineScope, periodId?: string) {
+export async function outline(ctx: Ctx, scope: OutlineScope, periodId?: string, opts: { retros?: boolean } = {}) {
   const d = await load(ctx, periodId);
   const mine = await myTeams(ctx);
   const ordered = treeOrder(d.units);
@@ -83,6 +84,8 @@ export async function outline(ctx: Ctx, scope: OutlineScope, periodId?: string) 
     boardKrIds: objectives.flatMap((o) => o.krIds),
     kicker: [scopeName, periodText(d)].filter(Boolean).join(" · "),
     period: periodPick(d), nextLabel: d.nextLabel,
+    /** Close: team retrospectives and confidence accuracy for the units in scope. */
+    retros: opts.retros ? await teamRetros(ctx, d, unitIds) : null,
     scope: scope === "all" || (scope !== "mine" && d.unitById.has(scope)) ? scope : "mine",
     options: [
       { value: "mine", label: d.t("outline.mine") },

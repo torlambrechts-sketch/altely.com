@@ -317,3 +317,17 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
   - a review meeting mode with notes and agreed actions;
   - a decision note field in the UI (the column exists);
   - several pending requests on one key result (one at a time).
+
+## 2026-12-10 — Team retrospective and confidence accuracy (slice 29, spec F10, UF8)
+- **What it does:**
+  - Execution › Close gains "Team retrospectives": one row per team with key results in the period, showing average confidence at mid-cycle, final score, confidence accuracy and the retrospective;
+  - the team lead (or a lead above, or an admin) writes three short answers: what worked, what did not, what we change next period; saving shows a toast with Undo; editing replaces the answers;
+  - "Confidence accuracy": a scatter of each key result's confidence at mid-cycle (0–10) against its final score (0.0–1.0), with the ideal diagonal and the overall accuracy;
+  - accuracy = 100 minus the mean gap between confidence/10 and score, in points;
+  - closed periods show their retrospectives via the period picker; the demo has last quarter's for Security Operations.
+- **Data:** `retros` (period, unit, worked, not worked, change, author; one per unit and period), migration `0015_retros`. Rules `midWeek`, `confidenceAccuracy`, `canWriteRetro`, `retroDone` are unit-tested.
+- **Left out:**
+  - review states (Draft, Scheduled, Held, Published) and a published read-only review page;
+  - adding the review to a meeting agenda or board pack, PDF export;
+  - retro learnings as the first step of the next planning session;
+  - comments on retrospective answers.
