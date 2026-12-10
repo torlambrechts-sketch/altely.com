@@ -112,3 +112,8 @@ The product is rebuilt one feature at a time. Each entry: date, what it does, wh
 - The rail icon and sidebar show my overdue count ("1 overdue"), using a new alert-with-text badge form (`!key|ui.string`).
 - Rules `whyMine` / `followOrder` in `lib/domain/followUps.ts` (unit-tested). ListBox takes `openKey`, so a row can open another item. No schema change.
 - Left out: editing or deleting follow-ups, decline / reassign, comments, past periods, digests and reminders.
+
+## 15. Rebrand to Altely (2026-12-10)
+- The product is now Altely, following OKR spec v6/v7. Changed: the app name (page titles, landing, sign-in and sign-up, email sender and subjects), the peak logo (Logo component: `light` on white tiles, `navy` on the accent tile) in the rail and site header, a favicon (`app/icon.svg`), the catalogue (new Logo box, baseline updated), README and CLAUDE.md.
+- The name is now fixed in `lib/config.ts`; the `NEXT_PUBLIC_APP_NAME` and `EMAIL_FROM_NAME` overrides are gone, so an old value in Vercel can no longer bring "Betelos" back.
+- Left out: the Vercel URL, the repository, folder and package names, the `betelos.error` log tag and the cookie names (all internal; renaming them would break links or sessions). Colours are unchanged.

@@ -1,5 +1,6 @@
 "use client";
 import { APP_NAME } from "@/lib/config";
+import { Logo } from "./Logo";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -53,8 +54,8 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo
     <div className="flex min-h-screen">
       <nav className="sticky top-0 flex h-screen shrink-0" aria-label={orgName}>
         <div className="flex w-(--size-rail) flex-col items-center gap-2 bg-accent py-4">
-          <Link prefetch={false} href={`/${slug}/home`} className="mb-3 grid h-10 w-10 place-items-center rounded-box bg-surface text-base font-extrabold text-accent" aria-label={orgName}>
-            {APP_NAME.slice(0, 1)}
+          <Link prefetch={false} href={`/${slug}/home`} className="mb-3 grid h-10 w-10 place-items-center rounded-box bg-surface" aria-label={`${APP_NAME} · ${orgName}`}>
+            <Logo size={24} />
           </Link>
           {main.map(railBtn)}
           <div className="mt-auto">{bottom.map(railBtn)}</div>

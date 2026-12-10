@@ -16,6 +16,8 @@ import { CardKicker, CardTitle, CardText } from "../CardGrid";
 import { useToast } from "../Toast";
 import { useT } from "../Strings";
 import { ListBox } from "../templates/ListBox";
+import { Logo } from "../Logo";
+import { APP_NAME } from "@/lib/config";
 import { DetailDrawer } from "../templates/DetailDrawer";
 import { DataTable, type Column } from "../DataTable";
 import { STATUSES, UNIT_TYPES, type Status } from "@/lib/domain/enums";
@@ -76,6 +78,14 @@ export function Catalogue() {
 
   return (
     <div className="flex flex-col gap-6">
+      <ContentBox boxKey="dev.logo" title={t("dev.logo")} sub="components/betelos/Logo.tsx">
+        <div className="flex items-center gap-6 py-2">
+          <span className="grid h-10 w-10 place-items-center rounded-box border border-line bg-surface"><Logo size={24} /></span>
+          <span className="grid h-10 w-10 place-items-center rounded-box bg-accent"><Logo tone="navy" size={24} /></span>
+          <span className="flex items-center gap-2 text-lg font-bold text-accent"><Logo size={28} />{APP_NAME}</span>
+        </div>
+      </ContentBox>
+
       <ContentBox boxKey="dev.colours" title={t("dev.colours")} sub="app/tokens.css">
         <div className="grid grid-cols-6 gap-4 py-2">
           {COLOURS.map((c) => (
