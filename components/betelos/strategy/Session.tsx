@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "../Button";
 import { ContentBox } from "../ContentBox";
 import { EmptyState } from "../EmptyState";
@@ -9,6 +9,9 @@ import { StatusPill } from "../StatusPill";
 import { useWrite } from "../useWrite";
 import { useApp, useT } from "../Strings";
 import { addIdea, toggleVote, ideaToObjective, voteConfidence } from "@/lib/db/sessionActions";
+import { startStep } from "@/lib/db/presenceActions";
+import { usePresence } from "../Presence";
+import { SESSION_STEPS, timeLeft } from "@/lib/domain/presence";
 import type { SessionData } from "@/lib/db/session";
 
 type D = Extract<SessionData, { canJoin: boolean }>;
@@ -18,6 +21,7 @@ export function PlanningSession({ data }: { data: D }) {
   const t = useT();
   return (
     <>
+      <Room data={data} />
       <LookBack data={data} />
       <Ideas data={data} />
       <Poll data={data} />
@@ -117,6 +121,31 @@ function Poll({ data }: { data: D }) {
           ))}
         </ul>
       ) : <EmptyState title={t("session.noPoll")} />}
+    </ContentBox>
+  );
+}
+
+/** Who has joined (presence) and the facilitator's step timer, shared through the heartbeat. */
+function Room({ data }: { data: D }) {
+  const t = useT();
+  const { slug } = useApp();
+  const { run } = useWrite();
+  const here = usePresence(`session:${data.unit.id}`);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, []);
+  const left = here.timer ? timeLeft(new Date(here.timer.endsAt), new Date(now)) : null;
+  return (
+    <ContentBox boxKey="execution.session.room" title={t("session.room")} sub={here.people.length ? t("presence.here", { names: here.people.map((p) => p.name).join(", ") }) : t("session.alone")}>
+      <div className="flex flex-col gap-3" data-room>
+        <p className="m-0 text-sm text-fg" data-timer aria-live="polite">
+          {here.timer ? (left!.seconds > 0 ? t("session.timer", { step: t(`session.stepName.${here.timer.step}`), left: left!.text }) : t("session.timeUp", { step: t(`session.stepName.${here.timer.step}`) })) : t("session.noTimer")}
+        </p>
+        {data.canCreate && (
+          <span className="flex flex-wrap gap-2">
+            {SESSION_STEPS.map((m, i) => <Button key={i} size="sm" variant={here.timer?.step === i ? "primary" : "outline"} onClick={() => run(() => startStep(slug, data.unit.id, i))}>{t("session.start", { step: t(`session.stepName.${i}`), n: m })}</Button>)}
+          </span>
+        )}
+      </div>
     </ContentBox>
   );
 }

@@ -17,6 +17,8 @@ import { HistoryTimeline } from "./History";
 import { QualityHints, QualityGrade } from "./Quality";
 import { ApprovalField, ApprovalActions } from "./Approval";
 import { krHints, objectiveHints } from "@/lib/domain/quality";
+import { draftObjective } from "@/lib/db/draftActions";
+import type { OkrDraftT } from "@/lib/domain/drafts";
 import { createObjective, updateObjective, deleteObjective, createKr, updateKr, deleteKr, carryOver } from "@/lib/db/okrEditActions";
 import { KR_FORMATS, KR_DIRECTIONS, OBJECTIVE_KINDS, type KrFormat, type KrDirection, type ObjectiveKind } from "@/lib/domain/enums";
 import { Icon } from "../Icon";
@@ -48,12 +50,23 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId,
   const [visibility, setVisibility] = useState<"public" | "private">(obj?.visibility ?? "public");
   const [privateReason, setPrivateReason] = useState(obj?.privateReason ?? "");
   const [error, setError] = useState<string | null>(null);
+  // Drafted from a goal (F8): marked as drafted until the person creates the objective.
+  const [goal, setGoal] = useState("");
+  const [draft, setDraft] = useState<(OkrDraftT & { source: "ai" | "rules" }) | null>(null);
+  const [drafting, setDrafting] = useState(false);
+  const makeDraft = async () => {
+    setDrafting(true); setError(null);
+    const r = await draftObjective(slug, unitId, goal);
+    setDrafting(false);
+    if (!r.ok) { setError(r.message); return; }
+    setDraft({ ...r.draft, source: r.source }); setTitle(r.draft.objective); setTemplateId("");
+  };
   const isCompany = unitId === options.rootUnitId;
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) { setError(t("okrEdit.err.title")); return; }
     const input = { unitId, title, ownerId: ownerId || null, supportsKrId: supportsKrId || null, pillarId: isCompany ? pillarId || null : null, kind, visibility, privateReason };
-    const r = obj ? await run(() => updateObjective(slug, obj.id, input)) : await run(() => createObjective(slug, { ...input, periodId: options.periodId ?? null }, templateId || null));
+    const r = obj ? await run(() => updateObjective(slug, obj.id, input, obj.version)) : await run(() => createObjective(slug, { ...input, periodId: options.periodId ?? null }, templateId || null, templateId ? undefined : draft?.krs));
     if (!r.ok) { setError(r.message); return; }
     onOpenChange(false);
     if (!obj && "id" in r && typeof r.id === "string") openItem(`obj:${r.id}`);
@@ -64,6 +77,12 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId,
         {!obj && <Field label={t("library.start")}><Select value={templateId} placeholder={t("library.none")} onChange={(v) => { setTemplateId(v); const x = TEMPLATES.find((y) => y.id === v); if (x) setTitle(x.title); }}
           options={TEMPLATES.map((x) => ({ value: x.id, label: `${x.title} · ${t(`library.fn.${x.fn}`)}` }))} /></Field>}
         {!obj && tpl && <p className="m-0 text-sm text-fg-2" data-template-krs>{t("library.willAdd", { krs: tpl.krs.map((k) => k.title).join(", ") })}</p>}
+        {!obj && !tpl && <Field label={t("drafts.goal")}><div className="flex gap-2"><TextInput maxLength={300} aria-label={t("drafts.goal")} placeholder={t("drafts.goalHint")} value={goal} onChange={(e) => setGoal(e.target.value)} data-draft-goal />
+          <Button type="button" onClick={makeDraft} disabled={drafting || goal.trim().length < 3}>{t(drafting ? "drafts.drafting" : "drafts.draft")}</Button></div></Field>}
+        {!obj && !tpl && draft && <div className="flex flex-col gap-1 rounded-control bg-soft p-3 text-sm" data-drafted={draft.source}>
+          <strong>{t(draft.source === "ai" ? "drafts.markAi" : "drafts.markRules")}</strong>
+          <ul className="m-0 pl-4">{draft.krs.map((k, i) => <li key={i}>{k.title} ({t("drafts.target", { n: k.target })})</li>)}</ul>
+          <Button type="button" variant="ghost" size="sm" onClick={() => setDraft(null)}>{t("drafts.discard")}</Button></div>}
         {!obj && <Field label={t("okrEdit.team")}><Select value={unitId} onChange={setUnitId} options={options.units} /></Field>}
         <Field label={t("okrEdit.title")}><TextInput maxLength={120} value={title} onChange={(e) => { setTitle(e.target.value); setError(null); }} /></Field>
         <Field label={t("okr.owner")}><Select value={ownerId} onChange={setOwnerId} placeholder={t("common.none")} options={people.map((p) => ({ value: p.id, label: p.name }))} /></Field>
@@ -192,6 +211,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
   const c = counts(mine);
   return <>
     <DetailDrawer open={!!obj} onClose={onClose} item={obj ? {
+      presence: `objective:${obj.id}`,
       kicker: `${t("okrEdit.objective")} · ${obj.unitName ?? ""}`,
       title: obj.title,
       nav: { prev: step(i - 1), next: step(i + 1) },

@@ -48,4 +48,4 @@ export function findTemplates(q: { fn?: string; priority?: string; text?: string
 }
 
 /** The key results to create from a template, in order. */
-export const templateKrs = (tpl: OkrTemplate) => tpl.krs.map((k, i) => ({ title: k.title, format: k.format, startValue: k.start ?? 0, target: k.target, direction: k.direction ?? "increase", sort: i }));
+export const templateKrs = (tpl: Pick<OkrTemplate, "krs">) => tpl.krs.map((k, i) => ({ title: k.title, format: k.format, startValue: k.start ?? 0, target: k.target, direction: k.direction ?? "increase", sort: i }));

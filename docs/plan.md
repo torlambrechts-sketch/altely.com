@@ -44,9 +44,9 @@ Every slice is the smallest version that meets the spec's acceptance criteria (A
 | 37 | **Board pack**: company OKRs review laid out to print or save as PDF | F11 (UF9) | — | — |
 
 ## Not in this MVP (each needs an outside service or key Tor has to choose)
-- **Live presence, co-editing and the session timer:** need a realtime service (e.g. Liveblocks, Ably or Pusher).
-- **Slack / Teams / Jira / Linear, data connectors, Microsoft 365 calendar:** need an app registration and keys for each service.
-- **Public API and webhooks:** need API keys per org and a decision on what to expose.
-- **AI drafts and summaries (wave 2):** need an LLM API key.
+- **Jira / Linear sync and data connectors (BI, spreadsheets):** need an app registration and tokens per service.
+- **Microsoft 365 / Google calendar events:** need an app registration; the `.ics` download covers subscribing today.
+- **True realtime co-editing (live cursors, merged typing):** needs a realtime service (e.g. Liveblocks). Presence and the session timer poll every 2 seconds instead, and a stale edit is refused.
+- **Claude drafts in production:** built; set `ANTHROPIC_API_KEY` in Vercel to switch the drafts from rules to Claude.
 
-Slices 36 (team planning session) and 37 (board pack) came off this list because they need no outside service. Each item left can become its own slice once its service is chosen.
+Slices 36–37 (planning session, board pack) and 38–40 (Slack/Teams webhooks and the public API, presence and the session timer, drafted OKRs and summaries) came off this list. Each item left can become its own slice once its service is chosen.

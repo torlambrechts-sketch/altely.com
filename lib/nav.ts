@@ -64,6 +64,7 @@ const NAV_SEED: NavSeed[] = [
       { key: "settings.okrs.cycle", kind: "tab", label: "Cycle", route: "settings/okrs?tab=cycle" },
       { key: "settings.okrs.import", kind: "tab", label: "Import", route: "settings/okrs?tab=import" },
     ] },
+    { key: "settings.integrations", kind: "page", label: "Integrations", route: "settings/integrations", help: "Connect Altely to other tools. Webhooks post check-ins and status changes to a Slack or Teams channel (paste the channel's incoming-webhook URL) or send them as JSON to any URL. API keys let your own scripts read OKRs and check in through the public API." },
   ] },
 ];
 

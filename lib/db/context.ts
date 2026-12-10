@@ -32,13 +32,26 @@ export const getCtx = cache(async (slug: string): Promise<Ctx> => {
     pick = all.find((r) => r.p.userId === user.id);
   }
   if (!pick) notFound();
+  return buildCtx(org, pick);
+});
+
+type Pick = { p: typeof people.$inferSelect; admin: boolean | null; perms: { okrs?: string } | null };
+async function buildCtx(org: typeof orgs.$inferSelect, pick: Pick): Promise<Ctx> {
   const lead = await db.select({ unitId: members.unitId }).from(members)
     .where(and(eq(members.orgId, org.id), eq(members.personId, pick.p.id), or(eq(members.role, "leader"), eq(members.role, "admin"))));
   // The unit's Lead (units.lead_id) leads it too, as well as members with a leader role.
   const ledUnits = await db.select({ unitId: units.id }).from(units).where(and(eq(units.orgId, org.id), eq(units.leadId, pick.p.id)));
   const t = await getStrings();
   return { org, me: pick.p, actor: { personId: pick.p.id, isAdmin: !!pick.admin, leadOf: [...new Set([...lead, ...ledUnits].map((l) => l.unitId))], viewer: !pick.admin && pick.perms?.okrs === "company" }, t };
-});
+}
+
+/** Context for one person of an org without a browser session (public API keys). */
+export async function ctxForPerson(orgId: string, personId: string): Promise<Ctx | null> {
+  const org = await db.query.orgs.findFirst({ where: eq(orgs.id, orgId) });
+  const [pick] = await db.select({ p: people, admin: roles.isAdmin, perms: roles.permissions }).from(people)
+    .leftJoin(roles, eq(roles.id, people.roleId)).where(and(eq(people.orgId, orgId), eq(people.id, personId)));
+  return org && pick ? buildCtx(org, pick as Pick) : null;
+}
 
 /** UI text (lib/strings.ts). Kept async so callers do not change if orgs ever get their own wording. */
 export const getStrings = async (): Promise<Record<string, string>> => UI;

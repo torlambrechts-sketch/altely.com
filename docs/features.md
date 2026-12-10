@@ -404,3 +404,19 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
 - **What it does:** Reports › Board pack: the mid-cycle review for company OKRs only (where we are, expected by now, objectives on pace, what needs attention, confidence by week), with an "as of" date and a "Print or save as PDF" button. Printing leaves out the app chrome, tabs, filters and buttons and lays the page out A4 landscape.
 - **Data:** none new (`reportReview` with a company-only option).
 - **Left out:** a server-made PDF file, scheduled email of the pack, and adding published reviews and meeting notes to it.
+
+## 2026-12-10 — Integrations: Slack, Teams, webhooks and the public API (slice 38, spec F15)
+- **What it does:** Settings › Integrations (admins): add a Slack, Teams or generic webhook for check-ins and worsened status, send a test, see the last delivery status, remove with Undo; create an API key (shown once) and revoke it. API v1 with a Bearer key: `GET /api/v1/objectives`, `GET /api/v1/key-results`, `POST /api/v1/key-results/<id>/check-ins`.
+- **Data:** `api_keys` (only a SHA-256 hash is stored), `webhooks` (migration 0020); rules in `lib/domain/integrations.ts` (https only, private hosts blocked, Slack/Teams hosts checked; unit-tested). The demo org records deliveries without sending.
+- **Left out:** Jira/Linear sync, Slack slash commands and interactive check-ins, OAuth apps, per-key scopes and rate limits.
+
+## 2026-12-10 — Presence, session timer, stale-edit guard (slice 39, spec F14, AC19–20)
+- **What it does:** "Also here: …" in objective and key result side windows and in the session room (heartbeat every 2 s, gone after 10 s); the lead starts each session step and its timer counts down for everyone (Undo); saving an objective someone else changed meanwhile is refused with a clear message.
+- **Data:** `presence`, `session_timers` (migration 0021); rules in `lib/domain/presence.ts` (unit-tested).
+- **Left out:** realtime co-editing and live cursors, facilitator/scribe roles.
+
+## 2026-12-10 — Drafted OKRs and review summary (slice 40, spec F8, F10/F11)
+- **What it does:** New objective › "Draft from a goal or priority" suggests a title and 3–4 key results (start 0, the team sets its baseline), marked as drafted until Create; Reports › Mid-cycle review › "Draft summary": what moved since last week, what is at risk and why (with the latest check-in note), decisions needed, with Copy. Uses Claude when `ANTHROPIC_API_KEY` is set, otherwise rules (closest library template; review rules). Nothing is saved until a person creates the objective (toast with Undo).
+- **Data:** none new; rules in `lib/domain/drafts.ts` (unit-tested), Claude call in `lib/ai/claude.ts`. The shared Modal now scrolls when a form is taller than the window.
+- **Left out:** a persisted "AI-drafted" flag on saved items, the weekly digest email, and drafting from a pillar picker.
+

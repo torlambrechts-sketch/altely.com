@@ -188,3 +188,12 @@ export const confidenceVotes = sqliteTable("confidence_votes", {
   personId: text("person_id").notNull().references(() => people.id, { onDelete: "cascade" }),
   value: integer("value").notNull(),
 }, (t) => [uniqueIndex("confidence_votes_kr_person").on(t.keyResultId, t.personId)]);
+
+/** The team planning session's shared step timer (F9, P14): which step runs and when it ends. One row per team and period. */
+export const sessionTimers = sqliteTable("session_timers", {
+  ...base(),
+  periodId: text("period_id").notNull().references(() => periods.id, { onDelete: "cascade" }),
+  unitId: text("unit_id").notNull().references(() => units.id, { onDelete: "cascade" }),
+  step: integer("step").notNull(),
+  endsAt: integer("ends_at", { mode: "timestamp_ms" }).notNull(),
+}, (t) => [uniqueIndex("session_timers_period_unit").on(t.periodId, t.unitId)]);

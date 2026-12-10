@@ -1,14 +1,14 @@
 import "server-only";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { events, units, people, members, checkIns, followUps, objectives, keyResults, krContributors, periods, notifications, comments, changeRequests, retros, suggestions, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes } from "@/db/schema";
+import { events, units, people, members, checkIns, followUps, objectives, keyResults, krContributors, periods, notifications, comments, changeRequests, retros, suggestions, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes, webhooks, apiKeys, sessionTimers } from "@/db/schema";
 import { diffFields } from "@/lib/domain/diff";
 import type { Ctx } from "./context";
 
 /** Tables that writes (and undo) may touch, by name. */
-export const TABLES = { units, people, members, checkIns, followUps, objectives, keyResults, krContributors, periods, notifications, comments, changeRequests, retros, suggestions, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes } as const;
+export const TABLES = { units, people, members, checkIns, followUps, objectives, keyResults, krContributors, periods, notifications, comments, changeRequests, retros, suggestions, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes, webhooks, apiKeys, sessionTimers } as const;
 export type TableName = keyof typeof TABLES;
-const ENTITY: Record<TableName, string> = { units: "unit", people: "person", members: "member", checkIns: "check_in", followUps: "follow_up", objectives: "objective", keyResults: "key_result", krContributors: "kr_contributor", periods: "period", notifications: "notification", comments: "comment", changeRequests: "change_request", retros: "retro", suggestions: "suggestion", healthMetrics: "health_metric", healthCheckIns: "health_check_in", sessionIdeas: "session_idea", sessionVotes: "session_vote", confidenceVotes: "confidence_vote" };
+const ENTITY: Record<TableName, string> = { units: "unit", people: "person", members: "member", checkIns: "check_in", followUps: "follow_up", objectives: "objective", keyResults: "key_result", krContributors: "kr_contributor", periods: "period", notifications: "notification", comments: "comment", changeRequests: "change_request", retros: "retro", suggestions: "suggestion", healthMetrics: "health_metric", healthCheckIns: "health_check_in", sessionIdeas: "session_idea", sessionVotes: "session_vote", confidenceVotes: "confidence_vote", webhooks: "webhook", apiKeys: "api_key", sessionTimers: "session_timer" };
 
 export type Meta = { section?: string; unitId?: string | null; /** Log the update as this kind (e.g. a move to trash is "removed"). */ kind?: "edited" | "added" | "removed" };
 const label = (r: Record<string, unknown>) => ((r.name ?? r.title ?? r.key ?? null) as string | null);

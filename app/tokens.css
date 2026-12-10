@@ -83,6 +83,7 @@
   --size-content: 1200px;
   --size-drawer: 440px;
   --size-modal: 560px;
+  --size-modal-max: calc(100vh - 8rem);
   --size-card: 440px;
   --size-popover: 320px;
 }

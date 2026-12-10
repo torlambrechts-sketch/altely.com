@@ -19,6 +19,7 @@ import { canApproveChange, needsApproval } from "@/lib/domain/changes";
 import { privateError, canRestore, inTrash } from "@/lib/domain/visibility";
 import { VISIBILITIES } from "@/lib/domain/enums";
 import { TEMPLATES, templateKrs } from "@/lib/domain/templates";
+import { DraftKr } from "@/lib/domain/drafts";
 import { getUnits } from "./queries";
 
 const id = z.string().min(1);
@@ -54,7 +55,7 @@ async function krChildren(ctx: Ctx, krIds: string[]) {
 }
 
 /** A new objective in a unit. Admins and the unit's leads. */
-export async function createObjective(slug: string, input: z.input<typeof ObjectiveInput>, templateId?: string | null): Promise<Result & { id?: string }> {
+export async function createObjective(slug: string, input: z.input<typeof ObjectiveInput>, templateId?: string | null, drafted?: z.input<typeof DraftKr>[]): Promise<Result & { id?: string }> {
   const ctx = await getCtx(slug); const t = tr(ctx);
   const v = ObjectiveInput.safeParse(input);
   if (!v.success) return { ok: false, message: t("okrEdit.err.title") };
@@ -68,16 +69,19 @@ export async function createObjective(slug: string, input: z.input<typeof Object
   const r = await writeWithEvents.insert(ctx, "objectives", { ...v.data, privateReason: v.data.visibility === "private" ? v.data.privateReason : "", periodId, approval: newState(state), sort: (m?.n ?? 0) + 1 }, { section: "okrs", unitId: v.data.unitId });
   // Started from a template (F17): its key results come along, owned by the objective's owner, start at the suggested baseline.
   const tpl = templateId ? TEMPLATES.find((x) => x.id === templateId) : undefined;
+  // Or from an accepted draft (F8): the drafted key results, baselines left at their suggested start.
+  const dk = z.array(DraftKr).max(4).safeParse(drafted ?? []);
+  const extra = tpl ? templateKrs(tpl) : dk.success ? templateKrs({ krs: dk.data }) : [];
   const ops = [...r.undo];
-  for (const k of tpl ? templateKrs(tpl) : []) {
+  for (const k of extra) {
     const kr = await writeWithEvents.insert(ctx, "keyResults", { ...k, objectiveId: r.id, unitId: v.data.unitId, ownerId: v.data.ownerId }, { section: "okrs", unitId: v.data.unitId });
     ops.unshift(...kr.undo);
   }
-  return { ok: true, id: r.id, message: t(tpl ? "library.toast.created" : "okrEdit.toast.objAdded", { title: v.data.title, n: tpl?.krs.length ?? 0 }), undo: signUndo({ kind: "ops", ops }) };
+  return { ok: true, id: r.id, message: t(tpl ? "library.toast.created" : extra.length ? "drafts.toast.created" : "okrEdit.toast.objAdded", { title: v.data.title, n: extra.length }), undo: signUndo({ kind: "ops", ops }) };
 }
 
 /** Change an objective's title, owner, what it supports and its pillar (not its unit). */
-export async function updateObjective(slug: string, objId: string, input: z.input<typeof ObjectiveInput>): Promise<Result> {
+export async function updateObjective(slug: string, objId: string, input: z.input<typeof ObjectiveInput>, version?: number): Promise<Result> {
   const ctx = await getCtx(slug); const t = tr(ctx);
   const v = ObjectiveInput.safeParse(input);
   if (!v.success) return { ok: false, message: t("okrEdit.err.title") };
@@ -86,6 +90,8 @@ export async function updateObjective(slug: string, objId: string, input: z.inpu
   if (!o) return { ok: false, message: t("checkin.err.notFound") };
   if (!canEditObjective(ctx.actor, o)) return { ok: false, message: t("okrEdit.err.notAllowed") };
   if (!(await objectiveOpen(ctx, o.id))) return { ok: false, message: t("period.err.closed") };
+  // AC20: never overwrite someone else's change silently.
+  if (version && o.updatedAt.getTime() > version) return { ok: false, message: t("okrEdit.err.stale") };
   if (!(await inOrg(ctx, people, v.data.ownerId)) || !(await inOrg(ctx, keyResults, v.data.supportsKrId)) || !(await inOrg(ctx, pillars, v.data.pillarId))) return { ok: false, message: t("okrEdit.err.invalid") };
   const ops = await writeWithEvents.update(ctx, "objectives", objId, { title: v.data.title, ownerId: v.data.ownerId, supportsKrId: v.data.supportsKrId, pillarId: v.data.pillarId, kind: v.data.kind, visibility: v.data.visibility, privateReason: v.data.visibility === "private" ? v.data.privateReason : "" }, { section: "okrs" });
   return { ok: true, message: t("okrEdit.toast.saved", { title: v.data.title }), undo: signUndo({ kind: "ops", ops }) };
