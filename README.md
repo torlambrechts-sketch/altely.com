@@ -2,6 +2,9 @@
 
 Altely (MVP / demo; the code and repository still use the working name Betelos). Rebuilt one feature at a time; see `CLAUDE.md` and `docs/features.md`.
 
+- App: https://altely.com
+- OKR feature specification: https://altely.com/specs/okr-feature-spec.html
+
 ## Run locally
 
 ```bash
