@@ -25,7 +25,7 @@ export type KrFormat = (typeof KR_FORMATS)[number];
 /** Follow-ups: an action (we do it) or an ask (another team does it). Actions are open or done; asks are open, accepted or done. */
 export const FOLLOW_UP_KINDS = ["action", "ask"] as const;
 export type FollowUpKind = (typeof FOLLOW_UP_KINDS)[number];
-export const FOLLOW_UP_STATUSES = ["open", "accepted", "done"] as const;
+export const FOLLOW_UP_STATUSES = ["open", "accepted", "done", "declined"] as const;
 export type FollowUpStatus = (typeof FOLLOW_UP_STATUSES)[number];
 export const PERIOD_STATES = ["closed", "current", "next"] as const;
 export type PeriodState = (typeof PERIOD_STATES)[number];

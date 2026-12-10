@@ -53,3 +53,20 @@ describe("follow-up page", () => {
     expect([...xs].sort(followOrder("2026-12-10")).map((x) => x.id)).toEqual(["late", "soon", "later", "done"]);
   });
 });
+
+describe("declined asks (AC10)", () => {
+  const ask = { kind: "ask" as const, status: "open" as const, ownerId: "me", toUnitId: "u2", dueOn: "2026-12-01" };
+  it("lets the asked team decline, closes the ask and raises the risk flag", async () => {
+    const { canDecline, riskFlag, isOverdue, followUpSummary, whyMine } = await import("./followUps");
+    expect(canDecline(ask, ["u2"])).toBe(true);
+    expect(canDecline(ask, ["u1"])).toBe(false);
+    const d = { ...ask, status: "declined" as const };
+    expect(canDecline(d, ["u2"])).toBe(false);
+    expect(riskFlag([ask])).toBe(false);
+    expect(riskFlag([d])).toBe(true);
+    expect(isOverdue(d, "2026-12-10")).toBe(false);
+    expect(followUpSummary([d], "2026-12-10")).toEqual({ asks: 0, actions: 0, overdue: false });
+    expect(whyMine(d, "me", [])).toBe("sent");
+    expect(whyMine(d, "x", ["u2"])).toBeNull();
+  });
+});

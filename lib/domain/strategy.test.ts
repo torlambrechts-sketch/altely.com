@@ -36,3 +36,21 @@ describe("Company OKRs", () => {
     expect(g.map((x) => [x.pillarId, x.objs.map((o) => o.id)])).toEqual([["p1", ["c"]], ["p2", ["a"]], [null, ["b"]]]);
   });
 });
+
+describe("alignment (F5)", () => {
+  it("finds the pillar through supports links and counts coverage", async () => {
+    const { alignment, pillarOf } = await import("./strategy");
+    const objs = [
+      { id: "co", unitId: "u1", pillarId: "grow", supportsKrId: null },
+      { id: "dep", unitId: "u2", pillarId: null, supportsKrId: "k-co" },
+      { id: "team", unitId: "u7", pillarId: null, supportsKrId: "k-dep" },
+      { id: "lost", unitId: "u7", pillarId: null, supportsKrId: null },
+    ];
+    const krObj = new Map([["k-co", "co"], ["k-dep", "dep"]]);
+    expect(pillarOf(objs, krObj, "team")).toBe("grow");
+    const a = alignment(objs, krObj, ["grow", "secure"]);
+    expect(a.cell("u7", "grow").map((o) => o.id)).toEqual(["team"]);
+    expect(a.cell("u7", "none").map((o) => o.id)).toEqual(["lost"]);
+    expect(a.coverage).toEqual({ grow: 3, secure: 0, none: 1 });
+  });
+});

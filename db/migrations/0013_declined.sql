@@ -1,0 +1,1 @@
+ALTER TABLE `follow_ups` ADD `decline_reason` text DEFAULT '' NOT NULL;

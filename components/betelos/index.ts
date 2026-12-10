@@ -49,6 +49,7 @@ export { OutlineTree } from "./strategy/Outline";
 export { PeriodPicker, ClosedNote, PeriodHistory, PeriodsList, StartNextPeriodButton, type PeriodPick, type HistoryPeriod, type PeriodLine } from "./strategy/Periods";
 export { KrKanban } from "./strategy/Kanban";
 export { PlanningBoard } from "./strategy/Planning";
+export { AlignmentMatrix } from "./strategy/Alignment";
 export { FollowUpList } from "./lists/FollowUpList";
 export { CompareDates } from "./lists/Compare";
 export { InboxList, NotifySettings, type InboxRow } from "./lists/Inbox";

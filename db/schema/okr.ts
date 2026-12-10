@@ -81,6 +81,8 @@ export const followUps = sqliteTable("follow_ups", {
   toUnitId: text("to_unit_id").references(() => units.id, { onDelete: "cascade" }),
   dueOn: text("due_on").notNull(),
   status: text("status", { enum: FOLLOW_UP_STATUSES }).notNull().default("open"),
+  /** Why the asked team declined (required when declined); a declined ask flags the asking key result at risk. */
+  declineReason: text("decline_reason").notNull().default(""),
 }, (t) => [index("follow_ups_kr").on(t.keyResultId), index("follow_ups_to_unit").on(t.toUnitId)]);
 
 /** Discussion (F18): comments and kudos on objectives, key results and check-ins, and reactions on check-ins. A reply has a parent; resolving closes a thread. */

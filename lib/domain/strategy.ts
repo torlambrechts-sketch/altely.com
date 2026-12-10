@@ -37,3 +37,26 @@ export function byPillar<O extends { pillarId: string | null }>(pillarIds: strin
   const rest = objs.filter((o) => !o.pillarId || !pillarIds.includes(o.pillarId));
   return rest.length ? [...groups, { pillarId: null, objs: rest }] : groups;
 }
+
+/** The pillar an objective serves: its own, else the pillar of the objective owning the key result it supports (up the chain). */
+export function pillarOf(objs: { id: string; pillarId: string | null; supportsKrId: string | null }[], krObjective: Map<string, string>, objId: string): string | null {
+  const by = new Map(objs.map((o) => [o.id, o]));
+  const seen = new Set<string>();
+  for (let o = by.get(objId); o && !seen.has(o.id); o = o.supportsKrId ? by.get(krObjective.get(o.supportsKrId) ?? "") : undefined) {
+    if (o.pillarId) return o.pillarId;
+    seen.add(o.id);
+  }
+  return null;
+}
+
+/** Alignment matrix (F5): objectives per unit and pillar ("none" = not linked), and how many objectives cover each pillar. */
+export function alignment<O extends { id: string; unitId: string; pillarId: string | null; supportsKrId: string | null }>(objs: O[], krObjective: Map<string, string>, pillarIds: string[]) {
+  const cells = new Map<string, O[]>();
+  for (const o of objs) {
+    const p = pillarOf(objs, krObjective, o.id) ?? "none";
+    const k = `${o.unitId}|${pillarIds.includes(p) ? p : "none"}`;
+    cells.set(k, [...(cells.get(k) ?? []), o]);
+  }
+  const coverage = Object.fromEntries([...pillarIds, "none"].map((p) => [p, objs.filter((o) => (pillarOf(objs, krObjective, o.id) ?? "none") === p).length]));
+  return { cell: (unitId: string, pillarId: string) => cells.get(`${unitId}|${pillarId}`) ?? [], coverage };
+}
