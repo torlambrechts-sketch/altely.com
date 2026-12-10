@@ -85,7 +85,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <article class="doc">
 <h1>Altely OKR feature specification</h1>
 
-<p class="byline">Version 13 · 10 December 2026 · Tor</p>
+<p class="byline">Version 14 · 10 December 2026 · Tor</p>
 <p>Web version: <a href="https://altely.com/specs/okr-feature-spec.html">altely.com/specs/okr-feature-spec.html</a></p>
 <section class="part" id="sec-changelog"><h2 id="changelog">Changelog</h2>
 <p>Newest first. Each change to this document gets a line here; references point to the section changed and the commit of the web version.</p>
@@ -100,10 +100,16 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </thead>
 <tbody>
 <tr>
+<td>14</td>
+<td>10 Dec 2026</td>
+<td>Mockups and layout matched to the design canvas: no section sidebar (module pages are tabs, Planning and Library added), top bar with breadcrumb, Ask Altely, organisation button and avatar, blue kicker header, #F4F6FB page, floating side panel; all screens redrawn</td>
+<td>Visual style › Layout, Colour, Type, Shape; Navigation and site structure; all screens</td>
+</tr>
+<tr>
 <td>13</td>
 <td>10 Dec 2026</td>
 <td>Standard map component (MapCanvas): pointer and hand tools, zoom and fit, level of detail, layers, minimap, drag and drop, keyboard and saved view; company map uses it; AC34–AC38</td>
-<td>Shared rules › Map component; Shared components; OKRs › Overview › Company OKR views; AC34–AC38</td>
+<td>Shared rules › Map component; Shared components; OKRs › Overview › Company OKR views; AC34–AC38; <a href="https://github.com/torlambrechts-sketch/betelos/commit/1cea270">1cea270</a></td>
 </tr>
 <tr>
 <td>12</td>
@@ -209,7 +215,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li><strong>Full history.</strong> Every change stores who, when, the value before and the value after. Any date range can be replayed.</li>
 <li><strong>Transparent by default.</strong> Everyone sees every OKR unless it is marked private.</li>
 <li><strong>Learning is part of the cycle.</strong> Each cycle ends with a score, a reflection and a decision for each OKR: carry over, drop or done.</li>
-<li><strong>The Altely layout.</strong> A navy icon rail with a labelled section sidebar, a top bar with the breadcrumb and Ask Altely, uppercase page tabs, a page header and Source Sans 3 (see Visual style). Filters sit on the same line as search. Items open in a side window. Existing components are reused.</li>
+<li><strong>The Altely layout.</strong> A navy icon rail with icons only (no section sidebar), a top bar with the breadcrumb and Ask Altely, uppercase page tabs, a page header and Source Sans 3 (see Visual style). Filters sit on the same line as search. Items open in a side window. Existing components are reused.</li>
 </ol>
 <p><strong>Personas</strong></p>
 <div class="tbl"><table>
@@ -683,7 +689,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </ol>
 </section><section class="part" id="sec-navigation-and-site-structure"><h2 id="navigation-and-site-structure">Navigation and site structure</h2>
 <p>OKRs get their own rail item with six tabs, plus an OKR tab on every team page, a My OKRs block on Home and an OKR section in Settings. Every objective and key result opens in the same side window from any page.</p>
-<p><strong>Rail and sidebar:</strong> Home · Strategy · <strong>OKRs</strong> · Teams · Work · Meetings · Insights · Settings. The top bar keeps Ask Altely, the cycle picker (for example "Q1 2027") and the org chip. The unit picker in the top bar switches all OKR pages to a department or team.</p>
+<p><strong>Rail and tabs:</strong> Home · Strategy · <strong>OKRs</strong> · Teams · Work · Meetings · Insights · Settings sit on the icon rail. Inside OKRs the pages are tabs under the top bar: Overview · List · Alignment · Check-ins · Planning · Reviews · Reports · Library. The top bar holds the collapse button, the breadcrumb, Ask Altely, the organisation button and the person menu. The cycle and unit pickers sit in the page toolbar next to the view switch and switch all OKR pages to a cycle, department or team.</p>
 <h3 id="site-map">Site map</h3>
 <figure><a href="okr/sitemap.png"><img src="okr/sitemap.png" width="1520" height="1120" style="height:auto" alt="Site structure for the OKR feature" loading="lazy"></a><figcaption>Site structure for the OKR feature</figcaption></figure>
 
@@ -699,7 +705,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <tbody>
 <tr>
 <td>Rail</td>
-<td>Left: 72 px navy icon rail plus a 224 px collapsible section sidebar with labelled pages</td>
+<td>Left: 72 px navy icon rail with the peak logo tile; no section sidebar, so a module's pages are the tabs under the top bar</td>
 <td>Home · Strategy · OKRs · Teams · Work · Meetings · Insights · Settings; the current item is highlighted</td>
 </tr>
 <tr>
@@ -994,7 +1000,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <tr>
 <td><code>--accent</code></td>
 <td>#0000a0</td>
-<td>Icon rail, primary buttons, active tab and sidebar text, overview box, links, progress fill</td>
+<td>Icon rail, primary buttons, active tab text, overview box, links, progress fill</td>
 </tr>
 <tr>
 <td><code>--accent-hover</code></td>
@@ -1004,17 +1010,17 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <tr>
 <td><code>--selected</code></td>
 <td>#e5e8ff</td>
-<td>Active sidebar item, focus ring, selected rows, outline-button hover</td>
+<td>Active rail item, focus ring, selected rows, outline-button hover</td>
 </tr>
 <tr>
 <td><code>--page</code></td>
-<td>#f6f7fa</td>
+<td>#f4f6fb</td>
 <td>App background behind content boxes</td>
 </tr>
 <tr>
 <td><code>--surface</code></td>
 <td>#ffffff</td>
-<td>Content boxes, sidebar, top bar, drawer, modal</td>
+<td>Content boxes, top bar, side panel, modal</td>
 </tr>
 <tr>
 <td><code>--soft</code></td>
@@ -1117,13 +1123,13 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <td>lg</td>
 <td>20 / 28</td>
 <td>700</td>
-<td>Drawer and modal titles, module name in the sidebar</td>
+<td>Side panel and modal titles</td>
 </tr>
 <tr>
 <td>base</td>
 <td>16 / 24</td>
 <td>400</td>
-<td>Body, sidebar items, inputs</td>
+<td>Body, inputs</td>
 </tr>
 <tr>
 <td>sm</td>
@@ -1135,7 +1141,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <td>xs kicker</td>
 <td>12 / 16</td>
 <td>800, uppercase</td>
-<td>Kicker above titles, sidebar section labels</td>
+<td>Kicker above titles, in blue #1F3FD1 (organisation · cycle · week)</td>
 </tr>
 </tbody>
 </table></div>
@@ -1153,7 +1159,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <tr>
 <td><code>rounded-control</code></td>
 <td>8 px</td>
-<td>Buttons, inputs, selects, sidebar items</td>
+<td>Buttons, inputs, selects, rail items</td>
 </tr>
 <tr>
 <td><code>rounded-box</code></td>
@@ -1198,29 +1204,29 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <td>Navy; white tile with the peak mark; 44 px icon buttons; active module = white tile with navy icon; Settings at the bottom; red alert badges</td>
 </tr>
 <tr>
-<td>Section sidebar</td>
-<td>224 px</td>
-<td>White, collapsible; org name (xs caps) + module name (lg navy); items 16 px, active = selected fill + navy semibold; kicker section labels</td>
+<td>Section sidebar (removed)</td>
+<td>—</td>
+<td>Removed to match the design: a module's pages are the page tabs under the top bar</td>
 </tr>
 <tr>
 <td>Top bar</td>
 <td>72 px</td>
-<td>Collapse button, breadcrumb “Module / <strong>Page</strong>”, Ask Altely, unit and cycle picker, person menu</td>
+<td>Collapse button, breadcrumb “Altely / Module / <strong>Page</strong>”, Ask Altely and organisation buttons (navy outline, radius 10), person avatar. The cycle and unit pickers sit in the page toolbar</td>
 </tr>
 <tr>
 <td>Page tabs</td>
 <td>under the top bar</td>
-<td>Uppercase 14 px bold, 36 px apart, 3 px navy underline on the active tab</td>
+<td>Uppercase 14 px bold, about 24 px apart, 3 px navy underline on the active tab; one row per module (OKRs: Overview · List · Alignment · Check-ins · Planning · Reviews · Reports · Library)</td>
 </tr>
 <tr>
 <td>Content</td>
 <td>Full width, with side room</td>
-<td>Scales to fill the window right of the sidebar at every screen size, with room kept on both sides: 48 px side padding from 1440 px wide, 32 px from 1024 px, 16 px below. No fixed maximum width: tables, boards and timelines stretch with the window; running text (descriptions, comments) keeps a readable line of about 80 characters. PageHeader (kicker, title, help, actions) then ListBox.</td>
+<td>Scales to fill the window right of the icon rail at every screen size, with room kept on both sides: 48 px side padding from 1440 px wide, 32 px from 1024 px, 16 px below. No fixed maximum width: tables, boards and timelines stretch with the window; running text (descriptions, comments) keeps a readable line of about 80 characters. Page background #F4F6FB. PageHeader: kicker in blue #1F3FD1 (organisation · cycle · week), title 28 px bold, help, actions; then content boxes.</td>
 </tr>
 <tr>
-<td>Drawer</td>
+<td>Side panel</td>
 <td>440 px</td>
-<td>Full height from the right; kicker + title, prev/next/close; footer actions</td>
+<td>Floating card 12 px from the window edges, radius 16, shadow; context line and title; previous, next, expand and close buttons; footer actions</td>
 </tr>
 <tr>
 <td>Modal</td>
@@ -1299,7 +1305,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </section><section class="part" id="sec-feature-specifications-shared-rules"><h2 id="feature-specifications-shared-rules">Feature specifications: shared rules</h2>
 <p class="lead">Jump to a feature, by where it lives in the app menu:</p><p class="lead"><a href="#okrs-overview">OKRs › Overview</a></p><div class="cards"><a class="card" href="#f7-progress-status-and-confidence"><span class="num">F7</span><span>Progress, status and confidence</span></a></div><p class="lead"><a href="#okrs-list">OKRs › List</a></p><div class="cards"><a class="card" href="#f2-objectives"><span class="num">F2</span><span>Objectives</span></a><a class="card" href="#f3-key-results"><span class="num">F3</span><span>Key results</span></a><a class="card" href="#f4-initiatives-and-linked-work"><span class="num">F4</span><span>Initiatives and linked work</span></a><a class="card" href="#f8-quality-checker-and-ai-assistance"><span class="num">F8</span><span>Quality checker and AI assistance</span></a></div><p class="lead"><a href="#okrs-alignment">OKRs › Alignment</a></p><div class="cards"><a class="card" href="#f5-alignment-and-dependencies"><span class="num">F5</span><span>Alignment and dependencies</span></a></div><p class="lead"><a href="#okrs-check-ins">OKRs › Check-ins</a></p><div class="cards"><a class="card" href="#f6-weekly-check-ins"><span class="num">F6</span><span>Weekly check-ins</span></a></div><p class="lead"><a href="#okrs-planning">OKRs › Planning</a></p><div class="cards"><a class="card" href="#f9-planning-and-approval"><span class="num">F9</span><span>Planning and approval</span></a></div><p class="lead"><a href="#okrs-reviews">OKRs › Reviews</a></p><div class="cards"><a class="card" href="#f10-reviews-mid-cycle-close-and-retrospective"><span class="num">F10</span><span>Reviews: mid-cycle, close and retrospective</span></a></div><p class="lead"><a href="#okrs-reports">OKRs › Reports</a></p><div class="cards"><a class="card" href="#f11-dashboards-and-reports"><span class="num">F11</span><span>Dashboards and reports</span></a></div><p class="lead"><a href="#okrs-library">OKRs › Library</a></p><div class="cards"><a class="card" href="#f17-okr-library-and-templates"><span class="num">F17</span><span>OKR library and templates</span></a></div><p class="lead"><a href="#teams-okrs">Teams › OKRs</a></p><div class="cards"><a class="card" href="#f16-health-metrics"><span class="num">F16</span><span>Health metrics</span></a></div><p class="lead"><a href="#side-window-tabs">Side window tabs</a></p><div class="cards"><a class="card" href="#f14-history-and-audit"><span class="num">F14</span><span>History and audit</span></a><a class="card" href="#f18-discussion-and-recognition"><span class="num">F18</span><span>Discussion and recognition</span></a></div><p class="lead"><a href="#inbox">Inbox</a></p><div class="cards"><a class="card" href="#f12-notifications-and-digests"><span class="num">F12</span><span>Notifications and digests</span></a></div><p class="lead"><a href="#settings-okrs">Settings › OKRs</a></p><div class="cards"><a class="card" href="#f1-cycles"><span class="num">F1</span><span>Cycles</span></a><a class="card" href="#f13-permissions-and-visibility"><span class="num">F13</span><span>Permissions and visibility</span></a><a class="card" href="#f15-integrations"><span class="num">F15</span><span>Integrations</span></a></div>
 <p>Eighteen features make up the OKR module. Each spec gives the purpose, the behaviour, the rules, the edge cases and how a team collaborates on it (status, sharing, working together and team planning); the calculations are in <em>Data model and rules</em> and the testable statements in <em>Acceptance criteria</em>.</p>
-<p>The features follow the app menu: each main section below is a page in the OKRs sidebar (or the place outside it where the feature lives), and each feature sits under the page where it lives. Feature numbers F1–F18 stay the same, so references elsewhere in this document still hold.</p>
+<p>The features follow the app menu: each main section below is a page tab in OKRs (or the place outside OKRs where the feature lives), and each feature sits under the page where it lives. Feature numbers F1–F18 stay the same, so references elsewhere in this document still hold.</p>
 <h3 id="collaboration-model-applies-to-every-feature">Collaboration model (applies to every feature)</h3>
 <p>Every OKR object is built for a team, not a single owner: anyone can discuss it, everyone sees the same status, it can be shared with the right people, several people can work on it at once, and teams plan it together. The five parts below are shared components, so each feature only adds what is specific to it.</p>
 <div class="tbl"><table>
@@ -1397,7 +1403,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li>Only cards in view are rendered, so maps stay smooth at 500 cards.</li>
 <li>Acceptance criteria: AC34–AC38.</li>
 </ul>
-<figure><a href="okr/c-map-canvas.png"><img src="okr/c-map-canvas.png" width="2880" height="2112" style="height:auto" alt="Component: MapCanvas: tools, zoom, layers, minimap and drag and drop" loading="lazy"></a><figcaption>Component: MapCanvas: tools, zoom, layers, minimap and drag and drop</figcaption></figure>
+<figure><a href="okr/c-map-canvas.png"><img src="okr/c-map-canvas.png" width="2496" height="2112" style="height:auto" alt="Component: MapCanvas: tools, zoom, layers, minimap and drag and drop" loading="lazy"></a><figcaption>Component: MapCanvas: tools, zoom, layers, minimap and drag and drop</figcaption></figure>
 
 <h3 id="empty-loading-and-error-states">Empty, loading and error states</h3>
 <p>Every list and page handles these three states the same way.</p>
@@ -1446,7 +1452,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li>Built on the standard map component, MapCanvas (shared rules): pointer and hand tools, zoom and fit, layers, minimap, drag and drop; it follows the full-width layout rule.</li>
 <li>Acceptance criteria: AC31–AC33.</li>
 </ul>
-<figure><a href="okr/v-company-map.png"><img src="okr/v-company-map.png" width="2880" height="1812" style="height:auto" alt="View: OKRs › Overview › Map: company objectives and the teams behind them" loading="lazy"></a><figcaption>View: OKRs › Overview › Map: company objectives and the teams behind them</figcaption></figure>
+<figure><a href="okr/v-company-map.png"><img src="okr/v-company-map.png" width="2496" height="1812" style="height:auto" alt="View: OKRs › Overview › Map: company objectives and the teams behind them" loading="lazy"></a><figcaption>View: OKRs › Overview › Map: company objectives and the teams behind them</figcaption></figure>
 
 <h3 class="fh" id="f7-progress-status-and-confidence">F7 Progress, status and confidence</h3>
 <h4 id="purpose-and-behaviour">Purpose and behaviour</h4>
@@ -1498,7 +1504,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li><strong>Acceptance criteria:</strong> AC7, AC8, AC9, AC31–AC33</li>
 </ul>
 <h4 id="screens">Screens</h4>
-<figure><a href="okr/f-override.png"><img src="okr/f-override.png" width="1920" height="980" style="height:auto" alt="Form: Status override with a required reason" loading="lazy"></a><figcaption>Form: Status override with a required reason</figcaption></figure>
+<figure><a href="okr/f-override.png"><img src="okr/f-override.png" width="1488" height="980" style="height:auto" alt="Form: Status override with a required reason" loading="lazy"></a><figcaption>Form: Status override with a required reason</figcaption></figure>
 
 <figure><a href="okr/g-confidence.png"><img src="okr/g-confidence.png" width="1520" height="680" style="height:auto" alt="Graph: Confidence history and contributor spread for a shared key result" loading="lazy"></a><figcaption>Graph: Confidence history and contributor spread for a shared key result</figcaption></figure>
 
@@ -1606,13 +1612,13 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li>Every view uses the list's empty, loading and error states (shared rules).</li>
 <li>Acceptance criteria: AC26–AC30.</li>
 </ul>
-<figure><a href="okr/v-cards.png"><img src="okr/v-cards.png" width="1920" height="1260" style="height:auto" alt="View: OKRs › List › Cards: one card per objective" loading="lazy"></a><figcaption>View: OKRs › List › Cards: one card per objective</figcaption></figure>
+<figure><a href="okr/v-cards.png"><img src="okr/v-cards.png" width="1488" height="1260" style="height:auto" alt="View: OKRs › List › Cards: one card per objective" loading="lazy"></a><figcaption>View: OKRs › List › Cards: one card per objective</figcaption></figure>
 
-<figure><a href="okr/v-board.png"><img src="okr/v-board.png" width="1920" height="1300" style="height:auto" alt="View: OKRs › List › Kanban: objectives grouped by status" loading="lazy"></a><figcaption>View: OKRs › List › Kanban: objectives grouped by status</figcaption></figure>
+<figure><a href="okr/v-board.png"><img src="okr/v-board.png" width="1488" height="1300" style="height:auto" alt="View: OKRs › List › Kanban: objectives grouped by status" loading="lazy"></a><figcaption>View: OKRs › List › Kanban: objectives grouped by status</figcaption></figure>
 
-<figure><a href="okr/v-timeline.png"><img src="okr/v-timeline.png" width="1920" height="1480" style="height:auto" alt="View: OKRs › List › Timeline: objectives across the cycle" loading="lazy"></a><figcaption>View: OKRs › List › Timeline: objectives across the cycle</figcaption></figure>
+<figure><a href="okr/v-timeline.png"><img src="okr/v-timeline.png" width="1488" height="1480" style="height:auto" alt="View: OKRs › List › Timeline: objectives across the cycle" loading="lazy"></a><figcaption>View: OKRs › List › Timeline: objectives across the cycle</figcaption></figure>
 
-<figure><a href="okr/v-columns.png"><img src="okr/v-columns.png" width="1920" height="1420" style="height:auto" alt="View: OKRs › List › Columns: choose the first column and drill in" loading="lazy"></a><figcaption>View: OKRs › List › Columns: choose the first column and drill in</figcaption></figure>
+<figure><a href="okr/v-columns.png"><img src="okr/v-columns.png" width="1488" height="1420" style="height:auto" alt="View: OKRs › List › Columns: choose the first column and drill in" loading="lazy"></a><figcaption>View: OKRs › List › Columns: choose the first column and drill in</figcaption></figure>
 
 <h3 class="fh" id="f2-objectives">F2 Objectives</h3>
 <h4 id="purpose-and-behaviour_1">Purpose and behaviour</h4>
@@ -1738,13 +1744,13 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li><strong>Acceptance criteria:</strong> AC2, AC16, AC21, AC26–AC30</li>
 </ul>
 <h4 id="screens_1">Screens</h4>
-<figure><a href="okr/p1-overview.png"><img src="okr/p1-overview.png" width="1920" height="1260" style="height:auto" alt="P1 OKRs › Overview: progress against expected, then objectives as expandable rows" loading="lazy"></a><figcaption>P1 OKRs › Overview: progress against expected, then objectives as expandable rows</figcaption></figure>
+<figure><a href="okr/p1-overview.png"><img src="okr/p1-overview.png" width="1488" height="1260" style="height:auto" alt="P1 OKRs › Overview: progress against expected, then objectives as expandable rows" loading="lazy"></a><figcaption>P1 OKRs › Overview: progress against expected, then objectives as expandable rows</figcaption></figure>
 
-<figure><a href="okr/p2-list.png"><img src="okr/p2-list.png" width="1920" height="1420" style="height:auto" alt="P2 OKRs › List: outliner grouped by team" loading="lazy"></a><figcaption>P2 OKRs › List: outliner grouped by team</figcaption></figure>
+<figure><a href="okr/p2-list.png"><img src="okr/p2-list.png" width="1488" height="1420" style="height:auto" alt="P2 OKRs › List: outliner grouped by team" loading="lazy"></a><figcaption>P2 OKRs › List: outliner grouped by team</figcaption></figure>
 
-<figure><a href="okr/p7-objective.png"><img src="okr/p7-objective.png" width="1920" height="1260" style="height:auto" alt="P7 Objective side window with presence, supports chain and key results" loading="lazy"></a><figcaption>P7 Objective side window with presence, supports chain and key results</figcaption></figure>
+<figure><a href="okr/p7-objective.png"><img src="okr/p7-objective.png" width="1488" height="1260" style="height:auto" alt="P7 Objective side window with presence, supports chain and key results" loading="lazy"></a><figcaption>P7 Objective side window with presence, supports chain and key results</figcaption></figure>
 
-<figure><a href="okr/f-new-objective.png"><img src="okr/f-new-objective.png" width="1920" height="1420" style="height:auto" alt="Form: New objective (side window) with supports link and live quality score" loading="lazy"></a><figcaption>Form: New objective (side window) with supports link and live quality score</figcaption></figure>
+<figure><a href="okr/f-new-objective.png"><img src="okr/f-new-objective.png" width="1488" height="1420" style="height:auto" alt="Form: New objective (side window) with supports link and live quality score" loading="lazy"></a><figcaption>Form: New objective (side window) with supports link and live quality score</figcaption></figure>
 
 <h4 id="acceptance-criteria_1">Acceptance criteria</h4>
 <div class="tbl"><table>
@@ -1938,9 +1944,9 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li><strong>Acceptance criteria:</strong> AC3, AC4, AC22</li>
 </ul>
 <h4 id="screens_2">Screens</h4>
-<figure><a href="okr/p8-key-result.png"><img src="okr/p8-key-result.png" width="1920" height="1420" style="height:auto" alt="P8 Key result side window: progress chart, latest check-in and linked work" loading="lazy"></a><figcaption>P8 Key result side window: progress chart, latest check-in and linked work</figcaption></figure>
+<figure><a href="okr/p8-key-result.png"><img src="okr/p8-key-result.png" width="1488" height="1420" style="height:auto" alt="P8 Key result side window: progress chart, latest check-in and linked work" loading="lazy"></a><figcaption>P8 Key result side window: progress chart, latest check-in and linked work</figcaption></figure>
 
-<figure><a href="okr/f-new-kr.png"><img src="okr/f-new-kr.png" width="1920" height="1460" style="height:auto" alt="Form: New key result with metric, direction, baseline, target, links and live preview" loading="lazy"></a><figcaption>Form: New key result with metric, direction, baseline, target, links and live preview</figcaption></figure>
+<figure><a href="okr/f-new-kr.png"><img src="okr/f-new-kr.png" width="1488" height="1460" style="height:auto" alt="Form: New key result with metric, direction, baseline, target, links and live preview" loading="lazy"></a><figcaption>Form: New key result with metric, direction, baseline, target, links and live preview</figcaption></figure>
 
 <h4 id="acceptance-criteria_2">Acceptance criteria</h4>
 <div class="tbl"><table>
@@ -2078,7 +2084,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li><strong>Acceptance criteria:</strong> AC11</li>
 </ul>
 <h4 id="screens_4">Screens</h4>
-<figure><a href="okr/f-write-krs.png"><img src="okr/f-write-krs.png" width="1920" height="1180" style="height:auto" alt="Form: Team session step ‘Write KRs’ with live hints and confidence poll" loading="lazy"></a><figcaption>Form: Team session step ‘Write KRs’ with live hints and confidence poll</figcaption></figure>
+<figure><a href="okr/f-write-krs.png"><img src="okr/f-write-krs.png" width="1488" height="1180" style="height:auto" alt="Form: Team session step ‘Write KRs’ with live hints and confidence poll" loading="lazy"></a><figcaption>Form: Team session step ‘Write KRs’ with live hints and confidence poll</figcaption></figure>
 
 <h4 id="acceptance-criteria_3">Acceptance criteria</h4>
 <div class="tbl"><table>
@@ -2151,13 +2157,13 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li><strong>Acceptance criteria:</strong> AC10</li>
 </ul>
 <h4 id="screens_5">Screens</h4>
-<figure><a href="okr/p3-alignment.png"><img src="okr/p3-alignment.png" width="1920" height="1260" style="height:auto" alt="P3 Alignment tree: priorities to company to team objectives" loading="lazy"></a><figcaption>P3 Alignment tree: priorities to company to team objectives</figcaption></figure>
+<figure><a href="okr/p3-alignment.png"><img src="okr/p3-alignment.png" width="1488" height="1260" style="height:auto" alt="P3 Alignment tree: priorities to company to team objectives" loading="lazy"></a><figcaption>P3 Alignment tree: priorities to company to team objectives</figcaption></figure>
 
-<figure><a href="okr/v-orgchart.png"><img src="okr/v-orgchart.png" width="1920" height="1180" style="height:auto" alt="View: Alignment › Chart (org chart with OKR counts and status)" loading="lazy"></a><figcaption>View: Alignment › Chart (org chart with OKR counts and status)</figcaption></figure>
+<figure><a href="okr/v-orgchart.png"><img src="okr/v-orgchart.png" width="1488" height="1180" style="height:auto" alt="View: Alignment › Chart (org chart with OKR counts and status)" loading="lazy"></a><figcaption>View: Alignment › Chart (org chart with OKR counts and status)</figcaption></figure>
 
 <figure><a href="okr/g-coverage.png"><img src="okr/g-coverage.png" width="1520" height="740" style="height:auto" alt="Graph: Coverage matrix of teams × strategic priorities (Alignment › Matrix view)" loading="lazy"></a><figcaption>Graph: Coverage matrix of teams × strategic priorities (Alignment › Matrix view)</figcaption></figure>
 
-<figure><a href="okr/f-dependency.png"><img src="okr/f-dependency.png" width="1920" height="1140" style="height:auto" alt="Form: Help request to another team, and the receiving side" loading="lazy"></a><figcaption>Form: Help request to another team, and the receiving side</figcaption></figure>
+<figure><a href="okr/f-dependency.png"><img src="okr/f-dependency.png" width="1488" height="1140" style="height:auto" alt="Form: Help request to another team, and the receiving side" loading="lazy"></a><figcaption>Form: Help request to another team, and the receiving side</figcaption></figure>
 
 <h4 id="acceptance-criteria_4">Acceptance criteria</h4>
 <div class="tbl"><table>
@@ -2233,9 +2239,9 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li><strong>Acceptance criteria:</strong> AC5, AC6, AC18</li>
 </ul>
 <h4 id="screens_6">Screens</h4>
-<figure><a href="okr/p4-checkin.png"><img src="okr/p4-checkin.png" width="1920" height="1260" style="height:auto" alt="P4 Friday check-in: all due key results in one form" loading="lazy"></a><figcaption>P4 Friday check-in: all due key results in one form</figcaption></figure>
+<figure><a href="okr/p4-checkin.png"><img src="okr/p4-checkin.png" width="1488" height="1260" style="height:auto" alt="P4 Friday check-in: all due key results in one form" loading="lazy"></a><figcaption>P4 Friday check-in: all due key results in one form</figcaption></figure>
 
-<figure><a href="okr/v-team-checkin.png"><img src="okr/v-team-checkin.png" width="1920" height="1040" style="height:auto" alt="View: Team check-in mode for the weekly meeting" loading="lazy"></a><figcaption>View: Team check-in mode for the weekly meeting</figcaption></figure>
+<figure><a href="okr/v-team-checkin.png"><img src="okr/v-team-checkin.png" width="1488" height="1040" style="height:auto" alt="View: Team check-in mode for the weekly meeting" loading="lazy"></a><figcaption>View: Team check-in mode for the weekly meeting</figcaption></figure>
 
 <figure><a href="okr/g-checkin-rate.png"><img src="okr/g-checkin-rate.png" width="1520" height="660" style="height:auto" alt="Graph: Check-in rate by team and week (heat map)" loading="lazy"></a><figcaption>Graph: Check-in rate by team and week (heat map)</figcaption></figure>
 
@@ -2322,9 +2328,9 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li><strong>Acceptance criteria:</strong> AC23, AC25</li>
 </ul>
 <h4 id="screens_7">Screens</h4>
-<figure><a href="okr/p11-planning.png"><img src="okr/p11-planning.png" width="1920" height="1180" style="height:auto" alt="P11 Cycle planning board: team sets from draft to approved" loading="lazy"></a><figcaption>P11 Cycle planning board: team sets from draft to approved</figcaption></figure>
+<figure><a href="okr/p11-planning.png"><img src="okr/p11-planning.png" width="1488" height="1180" style="height:auto" alt="P11 Cycle planning board: team sets from draft to approved" loading="lazy"></a><figcaption>P11 Cycle planning board: team sets from draft to approved</figcaption></figure>
 
-<figure><a href="okr/p14-session.png"><img src="okr/p14-session.png" width="1920" height="1140" style="height:auto" alt="P14 Team planning session: ideas board, voting and session steps" loading="lazy"></a><figcaption>P14 Team planning session: ideas board, voting and session steps</figcaption></figure>
+<figure><a href="okr/p14-session.png"><img src="okr/p14-session.png" width="1488" height="1140" style="height:auto" alt="P14 Team planning session: ideas board, voting and session steps" loading="lazy"></a><figcaption>P14 Team planning session: ideas board, voting and session steps</figcaption></figure>
 
 <h4 id="acceptance-criteria_6">Acceptance criteria</h4>
 <div class="tbl"><table>
@@ -2403,11 +2409,11 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li><strong>Acceptance criteria:</strong> AC12, AC13</li>
 </ul>
 <h4 id="screens_8">Screens</h4>
-<figure><a href="okr/p5-mid-review.png"><img src="okr/p5-mid-review.png" width="1920" height="1340" style="height:auto" alt="P5 Reviews › Mid-cycle review: draft summary, at-risk list and change requests" loading="lazy"></a><figcaption>P5 Reviews › Mid-cycle review: draft summary, at-risk list and change requests</figcaption></figure>
+<figure><a href="okr/p5-mid-review.png"><img src="okr/p5-mid-review.png" width="1488" height="1340" style="height:auto" alt="P5 Reviews › Mid-cycle review: draft summary, at-risk list and change requests" loading="lazy"></a><figcaption>P5 Reviews › Mid-cycle review: draft summary, at-risk list and change requests</figcaption></figure>
 
-<figure><a href="okr/p5-close.png"><img src="okr/p5-close.png" width="1920" height="1320" style="height:auto" alt="P5 Reviews › Close: grading, retrospective and decision per OKR" loading="lazy"></a><figcaption>P5 Reviews › Close: grading, retrospective and decision per OKR</figcaption></figure>
+<figure><a href="okr/p5-close.png"><img src="okr/p5-close.png" width="1488" height="1320" style="height:auto" alt="P5 Reviews › Close: grading, retrospective and decision per OKR" loading="lazy"></a><figcaption>P5 Reviews › Close: grading, retrospective and decision per OKR</figcaption></figure>
 
-<figure><a href="okr/f-change-request.png"><img src="okr/f-change-request.png" width="1920" height="1020" style="height:auto" alt="Form: Target change request with approver on a committed OKR" loading="lazy"></a><figcaption>Form: Target change request with approver on a committed OKR</figcaption></figure>
+<figure><a href="okr/f-change-request.png"><img src="okr/f-change-request.png" width="1488" height="1020" style="height:auto" alt="Form: Target change request with approver on a committed OKR" loading="lazy"></a><figcaption>Form: Target change request with approver on a committed OKR</figcaption></figure>
 
 <figure><a href="okr/g-accuracy.png"><img src="okr/g-accuracy.png" width="1520" height="740" style="height:auto" alt="Graph: Confidence accuracy, mid-cycle confidence vs final score" loading="lazy"></a><figcaption>Graph: Confidence accuracy, mid-cycle confidence vs final score</figcaption></figure>
 
@@ -2535,13 +2541,13 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li><strong>Acceptance criteria:</strong> AC24</li>
 </ul>
 <h4 id="screens_9">Screens</h4>
-<figure><a href="okr/p6-reports.png"><img src="okr/p6-reports.png" width="1920" height="1420" style="height:auto" alt="P6 Reports › Cycle overview: progress vs expected and status by team" loading="lazy"></a><figcaption>P6 Reports › Cycle overview: progress vs expected and status by team</figcaption></figure>
+<figure><a href="okr/p6-reports.png"><img src="okr/p6-reports.png" width="1488" height="1420" style="height:auto" alt="P6 Reports › Cycle overview: progress vs expected and status by team" loading="lazy"></a><figcaption>P6 Reports › Cycle overview: progress vs expected and status by team</figcaption></figure>
 
 <figure><a href="okr/g-trend.png"><img src="okr/g-trend.png" width="1520" height="720" style="height:auto" alt="Graph: Progress trend per objective against the expected line" loading="lazy"></a><figcaption>Graph: Progress trend per objective against the expected line</figcaption></figure>
 
 <figure><a href="okr/g-cycles.png"><img src="okr/g-cycles.png" width="1520" height="700" style="height:auto" alt="Graph: Cycle comparison of score, completion and check-in rate" loading="lazy"></a><figcaption>Graph: Cycle comparison of score, completion and check-in rate</figcaption></figure>
 
-<figure><a href="okr/g-compare.png"><img src="okr/g-compare.png" width="1920" height="1100" style="height:auto" alt="View: What changed between two dates (Reports › Compare)" loading="lazy"></a><figcaption>View: What changed between two dates (Reports › Compare)</figcaption></figure>
+<figure><a href="okr/g-compare.png"><img src="okr/g-compare.png" width="1488" height="1100" style="height:auto" alt="View: What changed between two dates (Reports › Compare)" loading="lazy"></a><figcaption>View: What changed between two dates (Reports › Compare)</figcaption></figure>
 
 <h4 id="acceptance-criteria_8">Acceptance criteria</h4>
 <div class="tbl"><table>
@@ -2609,7 +2615,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li><strong>Flows:</strong> <a href="#uf2-draft-a-team-okr-team-lead-10-minutes-per-objective">UF2</a>, <a href="#uf11-team-planning-session-whole-team-90-minutes">UF11</a></li>
 </ul>
 <h4 id="screens_10">Screens</h4>
-<figure><a href="okr/p12-library.png"><img src="okr/p12-library.png" width="1920" height="1040" style="height:auto" alt="P12 OKR library: templates by function and priority type" loading="lazy"></a><figcaption>P12 OKR library: templates by function and priority type</figcaption></figure>
+<figure><a href="okr/p12-library.png"><img src="okr/p12-library.png" width="1488" height="1040" style="height:auto" alt="P12 OKR library: templates by function and priority type" loading="lazy"></a><figcaption>P12 OKR library: templates by function and priority type</figcaption></figure>
 
 </section><section class="feature" id="sec-teams-okrs"><h2 id="teams-okrs">Teams › OKRs</h2>
 <p>The OKRs tab on a team page (P9). Features: F16.</p>
@@ -2659,9 +2665,9 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li><strong>Flows:</strong> <a href="#uf4-friday-check-in-kr-owner-2-minutes">UF4</a>, <a href="#uf11-team-planning-session-whole-team-90-minutes">UF11</a></li>
 </ul>
 <h4 id="screens_11">Screens</h4>
-<figure><a href="okr/v-health.png"><img src="okr/v-health.png" width="1920" height="1100" style="height:auto" alt="View: Health metrics panel with thresholds and trend" loading="lazy"></a><figcaption>View: Health metrics panel with thresholds and trend</figcaption></figure>
+<figure><a href="okr/v-health.png"><img src="okr/v-health.png" width="1488" height="1100" style="height:auto" alt="View: Health metrics panel with thresholds and trend" loading="lazy"></a><figcaption>View: Health metrics panel with thresholds and trend</figcaption></figure>
 
-<figure><a href="okr/p9-team.png"><img src="okr/p9-team.png" width="1920" height="1380" style="height:auto" alt="P9 Team › OKRs tab: priorities supported, team OKRs, health metrics and team feed" loading="lazy"></a><figcaption>P9 Team › OKRs tab: priorities supported, team OKRs, health metrics and team feed</figcaption></figure>
+<figure><a href="okr/p9-team.png"><img src="okr/p9-team.png" width="1488" height="1380" style="height:auto" alt="P9 Team › OKRs tab: priorities supported, team OKRs, health metrics and team feed" loading="lazy"></a><figcaption>P9 Team › OKRs tab: priorities supported, team OKRs, health metrics and team feed</figcaption></figure>
 
 </section><section class="feature" id="sec-side-window-tabs"><h2 id="side-window-tabs">Side window tabs</h2>
 <p>The History and Discussion tabs on every objective and key result. Features: F14, F18.</p>
@@ -2714,7 +2720,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li><strong>Acceptance criteria:</strong> AC14</li>
 </ul>
 <h4 id="screens_12">Screens</h4>
-<figure><a href="okr/v-history.png"><img src="okr/v-history.png" width="1920" height="1300" style="height:auto" alt="View: History tab timeline on a key result" loading="lazy"></a><figcaption>View: History tab timeline on a key result</figcaption></figure>
+<figure><a href="okr/v-history.png"><img src="okr/v-history.png" width="1488" height="1300" style="height:auto" alt="View: History tab timeline on a key result" loading="lazy"></a><figcaption>View: History tab timeline on a key result</figcaption></figure>
 
 <h4 id="acceptance-criteria_9">Acceptance criteria</h4>
 <div class="tbl"><table>
@@ -2780,7 +2786,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li><strong>Acceptance criteria:</strong> AC21</li>
 </ul>
 <h4 id="screens_13">Screens</h4>
-<figure><a href="okr/f-discussion.png"><img src="okr/f-discussion.png" width="1920" height="1080" style="height:auto" alt="Form: Discussion thread with mention and a suggested edit" loading="lazy"></a><figcaption>Form: Discussion thread with mention and a suggested edit</figcaption></figure>
+<figure><a href="okr/f-discussion.png"><img src="okr/f-discussion.png" width="1488" height="1080" style="height:auto" alt="Form: Discussion thread with mention and a suggested edit" loading="lazy"></a><figcaption>Form: Discussion thread with mention and a suggested edit</figcaption></figure>
 
 <h4 id="acceptance-criteria_10">Acceptance criteria</h4>
 <div class="tbl"><table>
@@ -2914,9 +2920,9 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li><strong>Acceptance criteria:</strong> AC18</li>
 </ul>
 <h4 id="screens_14">Screens</h4>
-<figure><a href="okr/v-inbox.png"><img src="okr/v-inbox.png" width="1920" height="1060" style="height:auto" alt="View: Notifications inbox and the Monday digest email" loading="lazy"></a><figcaption>View: Notifications inbox and the Monday digest email</figcaption></figure>
+<figure><a href="okr/v-inbox.png"><img src="okr/v-inbox.png" width="1488" height="1060" style="height:auto" alt="View: Notifications inbox and the Monday digest email" loading="lazy"></a><figcaption>View: Notifications inbox and the Monday digest email</figcaption></figure>
 
-<figure><a href="okr/p10-home.png"><img src="okr/p10-home.png" width="1920" height="1220" style="height:auto" alt="P10 Home › My OKRs: check-ins due, key results I own and items needing me" loading="lazy"></a><figcaption>P10 Home › My OKRs: check-ins due, key results I own and items needing me</figcaption></figure>
+<figure><a href="okr/p10-home.png"><img src="okr/p10-home.png" width="1488" height="1220" style="height:auto" alt="P10 Home › My OKRs: check-ins due, key results I own and items needing me" loading="lazy"></a><figcaption>P10 Home › My OKRs: check-ins due, key results I own and items needing me</figcaption></figure>
 
 <h4 id="acceptance-criteria_11">Acceptance criteria</h4>
 <div class="tbl"><table>
@@ -2989,9 +2995,9 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li><strong>Acceptance criteria:</strong> AC1</li>
 </ul>
 <h4 id="screens_15">Screens</h4>
-<figure><a href="okr/f-cycle-setup.png"><img src="okr/f-cycle-setup.png" width="1920" height="1080" style="height:auto" alt="Form: Cycle setup with dates and the cycle timeline" loading="lazy"></a><figcaption>Form: Cycle setup with dates and the cycle timeline</figcaption></figure>
+<figure><a href="okr/f-cycle-setup.png"><img src="okr/f-cycle-setup.png" width="1488" height="1080" style="height:auto" alt="Form: Cycle setup with dates and the cycle timeline" loading="lazy"></a><figcaption>Form: Cycle setup with dates and the cycle timeline</figcaption></figure>
 
-<figure><a href="okr/p13-settings.png"><img src="okr/p13-settings.png" width="1920" height="1320" style="height:auto" alt="P13 Settings › OKRs: cycles, rules, scoring, check-ins and permissions" loading="lazy"></a><figcaption>P13 Settings › OKRs: cycles, rules, scoring, check-ins and permissions</figcaption></figure>
+<figure><a href="okr/p13-settings.png"><img src="okr/p13-settings.png" width="1488" height="1320" style="height:auto" alt="P13 Settings › OKRs: cycles, rules, scoring, check-ins and permissions" loading="lazy"></a><figcaption>P13 Settings › OKRs: cycles, rules, scoring, check-ins and permissions</figcaption></figure>
 
 <h4 id="acceptance-criteria_12">Acceptance criteria</h4>
 <div class="tbl"><table>
@@ -3152,7 +3158,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li><strong>Acceptance criteria:</strong> AC15, AC24</li>
 </ul>
 <h4 id="screens_16">Screens</h4>
-<figure><a href="okr/f-share.png"><img src="okr/f-share.png" width="1920" height="1140" style="height:auto" alt="Form: Share an OKR with people, teams, channels or a link" loading="lazy"></a><figcaption>Form: Share an OKR with people, teams, channels or a link</figcaption></figure>
+<figure><a href="okr/f-share.png"><img src="okr/f-share.png" width="1488" height="1140" style="height:auto" alt="Form: Share an OKR with people, teams, channels or a link" loading="lazy"></a><figcaption>Form: Share an OKR with people, teams, channels or a link</figcaption></figure>
 
 <h4 id="acceptance-criteria_13">Acceptance criteria</h4>
 <div class="tbl"><table>
@@ -3269,7 +3275,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li><strong>Acceptance criteria:</strong> AC17</li>
 </ul>
 <h4 id="screens_17">Screens</h4>
-<figure><a href="okr/f-import.png"><img src="okr/f-import.png" width="1920" height="1340" style="height:auto" alt="Form: Import OKRs from CSV or another tool, with column mapping and row errors" loading="lazy"></a><figcaption>Form: Import OKRs from CSV or another tool, with column mapping and row errors</figcaption></figure>
+<figure><a href="okr/f-import.png"><img src="okr/f-import.png" width="1488" height="1340" style="height:auto" alt="Form: Import OKRs from CSV or another tool, with column mapping and row errors" loading="lazy"></a><figcaption>Form: Import OKRs from CSV or another tool, with column mapping and row errors</figcaption></figure>
 
 <h4 id="acceptance-criteria_14">Acceptance criteria</h4>
 <div class="tbl"><table>
