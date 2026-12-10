@@ -237,3 +237,24 @@ Slice 24 of `docs/plan.md` (spec F11). Reports now has four tabs: Overview, Team
   - PDF board pack;
   - custom report builder;
   - filters by person.
+
+## 25. Quality checker (2026-12-10)
+Slice 25 of `docs/plan.md` (spec F8, wave 1; AC11).
+- **Live hints while typing** in the objective and key result forms. They are advice, never a block, and screen readers announce them.
+  - Key result:
+    - reads like a task (starts with launch, build, hold, create, implement, run, ship, set up, roll out and similar), "This reads like a task" (AC11);
+    - the target equals the start.
+  - Objective:
+    - title under 10 or over 120 characters;
+    - no supports link (not needed at the top of the organisation).
+- **Grade A–D** on every objective, in its drawer (Quality), with the hints behind it. The grade also counts:
+  - no key results, or more than 5;
+  - more than 3 objectives in the team this period;
+  - each key result's hints.
+  - A means no issues, B one, C two or three, D four or more.
+- Rules `krHints`, `objectiveHints`, `grade` are unit-tested. No migration.
+- **Left out:**
+  - AI drafts and AI summaries (wave 2, not in this MVP);
+  - reviewer hints as comments;
+  - the set check for a planning session (coverage, leading / lagging balance, owner workload);
+  - "all key results are milestones" (there is no milestone type yet).

@@ -12,6 +12,8 @@ import { useItem } from "../drawer/useItem";
 import { KrStatus } from "./Okr";
 import { Discussion } from "./Discussion";
 import { HistoryTimeline } from "./History";
+import { QualityHints, QualityGrade } from "./Quality";
+import { krHints, objectiveHints } from "@/lib/domain/quality";
 import { createObjective, updateObjective, deleteObjective, createKr, updateKr, deleteKr, carryOver } from "@/lib/db/okrEditActions";
 import { KR_FORMATS, KR_DIRECTIONS, OBJECTIVE_KINDS, type KrFormat, type KrDirection, type ObjectiveKind } from "@/lib/domain/enums";
 import { Icon } from "../Icon";
@@ -58,6 +60,7 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId 
         <Field label={t("okrEdit.supports")}><Select value={supportsKrId} onChange={setSupports} placeholder={t("common.none")} options={options.krs.filter((k) => !obj || !obj.krIds.includes(k.value))} /></Field>
         <Field label={t("okrEdit.kind")}><Select value={kind} onChange={(v) => setKind(v as ObjectiveKind)} options={OBJECTIVE_KINDS.map((k) => ({ value: k, label: t(`okrEdit.kind.${k}`) }))} /></Field>
         {isCompany && options.pillars.length > 0 && <Field label={t("strategy.pillar")}><Select value={pillarId} onChange={setPillar} placeholder={t("common.none")} options={options.pillars} /></Field>}
+        <QualityHints hints={objectiveHints({ title, top: isCompany, supports: supportsKrId || null })} />
         {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
         <div className="flex justify-end gap-2">
           <Button type="button" onClick={() => onOpenChange(false)}>{t("common.cancel")}</Button>
@@ -118,6 +121,7 @@ export function KrForm({ open, onOpenChange, objectiveId, kr }: { open: boolean;
           <Field label={t(direction === "above" || direction === "below" ? "okrEdit.threshold" : "okrEdit.target")}><TextInput inputMode="decimal" value={target} onChange={(e) => { setTarget(e.target.value); setError(null); }} /></Field>
           {locked && <p id="kr-locked" className="m-0 flex items-center gap-1 self-end pb-2 text-xs text-fg-muted" data-baseline-locked><Icon name="lock" size={14} />{t("okrEdit.lockedSince", { date: locked })}</p>}
         </div>
+        <QualityHints hints={title.trim() ? krHints({ title, startValue: start, target }).filter((h) => h !== "noTarget") : []} />
         {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
         <div className="flex justify-end gap-2">
           <Button type="button" onClick={() => onOpenChange(false)}>{t("common.cancel")}</Button>
@@ -183,6 +187,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
         { label: t("okr.owner"), value: obj.owner ? <span className="flex items-center gap-2"><PersonAvatar initials={obj.owner.initials} color={obj.owner.color} size={24} />{obj.owner.name}</span> : null },
         { label: t("okrEdit.supports"), value: obj.supports ? <button type="button" className="rounded-control text-left text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent" onClick={() => open(`kr:${obj.supports!.krId}`)}>{obj.supports.title} · {obj.supports.unitName}</button> : null },
         ...(pillar ? [{ label: t("strategy.pillar"), value: pillar }] : []),
+        ...(obj.quality ? [{ label: t("quality.label"), value: <QualityGrade quality={obj.quality} /> }] : []),
         { label: t("okrEdit.kind"), value: <span data-objective-kind>{t(`okrEdit.kind.${obj.kind ?? "committed"}`)}</span> },
         ...(obj.carriedTo ? [{ label: t("carry.field"), value: <span data-carried>{t("carry.carriedTo", { label: obj.carriedTo })}</span> }] : []),
         ...(obj.carriedFrom ? [{ label: t("carry.field"), value: <span data-carried>{t("carried.from", { label: obj.carriedFrom })}</span> }] : []),
