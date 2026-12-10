@@ -5,12 +5,13 @@ import { useWrite } from "../useWrite";
 import { useItem } from "../drawer/useItem";
 import { Timeline } from "../Timeline";
 import { ColumnBrowser } from "../ColumnBrowser";
-import { Select } from "../Field";
+import { Select, TextInput } from "../Field";
 import { Button } from "../Button";
 import { CardGrid, CardKicker, CardTitle } from "../CardGrid";
 import { StatusPill } from "../StatusPill";
-import { OUTLINE_GROUPS, groupObjectives, outlineCsv, type OutlineGroup } from "@/lib/domain/outline";
-import { setObjectiveDue, bulkSetKrOwner } from "@/lib/db/okrEditActions";
+import { OUTLINE_GROUPS, groupObjectives, outlineCsv, cardOrder, type OutlineGroup } from "@/lib/domain/outline";
+import { setObjectiveDue, bulkUpdateKrs } from "@/lib/db/okrEditActions";
+import { CADENCES } from "@/lib/domain/enums";
 import { objectiveTone, monthTicks } from "@/lib/domain/timeline";
 import { ListBox, type ListFilter } from "../templates/ListBox";
 import type { Column } from "../DataTable";
@@ -42,6 +43,9 @@ export function OutlineTree({ objectives, krs, boxKey = "execution.outline", tit
   const [bulk, setBulk] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [owner, setOwner] = useState("");
+  const [due, setDue] = useState("");
+  const [cadence, setCadence] = useState("");
+  const [sortBy, setSortBy] = useState<"status" | "progress" | "due" | "owner">("status");
   const rows = useMemo<Row[]>(() => groupObjectives(objectives, group, (id) => byId.get(id)?.status ?? null, t("columns.noOwner")).flatMap((g) => [
     ...(group === "none" ? [] : [{ key: `group:${g.key}`, parent: null, kind: "group", label: g.label.startsWith("okr.tone.") ? t(g.label) : g.label, n: g.objectives.length } as Row]),
     ...g.objectives.flatMap((o) => [
@@ -54,7 +58,8 @@ export function OutlineTree({ objectives, krs, boxKey = "execution.outline", tit
     const csv = outlineCsv(objectives, new Map(krs.map((k) => [k.id, { ...k, lastCheckIn: k.history[0]?.atLabel ?? "" }])), ["export.type", "export.title", "export.team", "export.owner", "export.value", "export.progress", "export.status", "export.last"].map((k) => t(k)));
     const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = "okrs.csv"; a.click(); URL.revokeObjectURL(a.href);
   };
-  const apply = () => { void run(() => bulkSetKrOwner(slug, [...picked], owner)).then(() => { setPicked(new Set()); setBulk(false); }); };
+  const apply = () => { void run(() => bulkUpdateKrs(slug, [...picked], { ownerId: owner || undefined, dueOn: due || undefined, cadence: cadence || undefined })).then(() => { setPicked(new Set()); setBulk(false); setOwner(""); setDue(""); setCadence(""); }); };
+  const sortCards = (objs: ObjectiveRow[]) => [...objs].sort(cardOrder(sortBy, (o) => objectiveTone(o.krIds.map((id) => byId.get(id)?.status ?? null))));
   const krCount = rows.filter((r) => r.kind === "kr").length;
 
   const columns: Column<Row>[] = [
@@ -107,13 +112,13 @@ export function OutlineTree({ objectives, krs, boxKey = "execution.outline", tit
         <Button onClick={() => { setBulk(!bulk); setPicked(new Set()); }} aria-pressed={bulk}>{t(bulk ? "bulk.cancel" : "bulk.edit")}</Button>
       </span>}
       views={[
-        { value: "cards", label: t("view.cards"), render: (shown) => <CardGrid label={t("view.cards")} cards={shown.flatMap((r) => (r.kind === "obj" ? [r.obj] : []))} cardKey={(o) => o.id} itemKey={(o) => `obj:${o.id}`}
+        { value: "cards", label: t("view.cards"), render: (shown) => <div className="flex flex-col"><div className="flex justify-end px-6 pt-3"><Select width="md" aria-label={t("cards.sort")} value={sortBy} onChange={(v) => setSortBy(v as typeof sortBy)} options={(["status", "progress", "due", "owner"] as const).map((k) => ({ value: k, label: t(`cards.sort.${k}`) }))} /></div><CardGrid label={t("view.cards")} cards={sortCards(shown.flatMap((r) => (r.kind === "obj" ? [r.obj] : [])))} cardKey={(o) => o.id} itemKey={(o) => `obj:${o.id}`}
           renderCard={(o) => <span className="flex flex-col gap-2" data-objective-card={o.title}>
             <CardKicker right={<StatusPill status={PILL[objectiveTone(o.krIds.map((id) => byId.get(id)?.status ?? null))]} label={t(`okr.tone.${objectiveTone(o.krIds.map((id) => byId.get(id)?.status ?? null))}`)} dot />}>{o.unitName}</CardKicker>
             <CardTitle>{o.title}</CardTitle>
             {o.progress !== undefined && <ProgressBar value={o.progress} status="not_started" width={160} label={t("okr.progressOf", { n: o.progress })} />}
-            <span className="text-xs text-fg-muted">{[o.owner?.name, t(o.krIds.length === 1 ? "home.tree.kr1" : "home.tree.krN", { n: o.krIds.length })].filter(Boolean).join(" · ")}</span>
-          </span>} /> },
+            <span className="text-xs text-fg-muted">{[o.owner?.name, t(o.krIds.length === 1 ? "home.tree.kr1" : "home.tree.krN", { n: o.krIds.length }), o.dueOn].filter(Boolean).join(" · ")}</span>
+          </span>} /></div> },
         { value: "timeline", label: t("view.timeline"), render: (shown) => <OkrTimeline objectives={shown.flatMap((r) => (r.kind === "obj" ? [r.obj] : []))} byId={byId} /> },
         { value: "columns", label: t("view.columns"), render: (shown) => <OkrColumns objectives={shown.flatMap((r) => (r.kind === "obj" ? [r.obj] : []))} byId={byId} /> },
       ]}
@@ -121,7 +126,9 @@ export function OutlineTree({ objectives, krs, boxKey = "execution.outline", tit
       {bulk && <div className="flex items-center gap-3 border-t border-line-subtle px-6 py-3 text-sm text-fg-2" data-bulk-bar>
         <span>{t("bulk.picked", { n: picked.size })}</span>
         <Select width="sm" aria-label={t("bulk.owner")} value={owner} onChange={setOwner} placeholder={t("bulk.owner")} options={people.map((p) => ({ value: p.id, label: p.name }))} />
-        <Button variant="primary" disabled={!picked.size || !owner} onClick={apply}>{t("bulk.apply")}</Button>
+        <label className="flex items-center gap-2">{t("bulk.due")}<TextInput type="date" value={due} onChange={(e) => setDue(e.target.value)} /></label>
+        <Select width="sm" aria-label={t("bulk.cadence")} value={cadence} onChange={setCadence} placeholder={t("bulk.cadence")} options={CADENCES.map((c) => ({ value: c, label: t(`okrEdit.cadence.${c}`) }))} />
+        <Button variant="primary" disabled={!picked.size || (!owner && !due && !cadence)} onClick={apply}>{t("bulk.applyAll")}</Button>
       </div>}
     </ListBox>
   );

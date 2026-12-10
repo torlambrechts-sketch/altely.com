@@ -28,3 +28,11 @@ export function outlineCsv(objs: Obj[], krs: Map<string, Kr>, head: string[]): s
     ...o.krIds.flatMap((id) => { const k = krs.get(id); return k ? [["Key result", k.title, o.unitName ?? "", k.owner?.name ?? "", k.valueText, `${k.progress}%`, k.status ?? "", k.lastCheckIn ?? ""]] : []; }),
   ])]);
 }
+
+/** Cards view sort (P2): status (worst first), progress (lowest first), due date (soonest first, none last) or owner (by name). */
+export function cardOrder<O extends Obj & { progress?: number; dueOn?: string | null }>(by: "status" | "progress" | "due" | "owner", tone: (o: O) => string) {
+  return (a: O, b: O) => by === "status" ? STATUS_ORDER.indexOf(tone(a) as never) - STATUS_ORDER.indexOf(tone(b) as never)
+    : by === "progress" ? (a.progress ?? 0) - (b.progress ?? 0)
+    : by === "due" ? (a.dueOn ?? "9999-12-31") < (b.dueOn ?? "9999-12-31") ? -1 : (a.dueOn ?? "9999-12-31") > (b.dueOn ?? "9999-12-31") ? 1 : 0
+    : !a.owner ? (b.owner ? 1 : 0) : !b.owner ? -1 : a.owner.name.localeCompare(b.owner.name);
+}

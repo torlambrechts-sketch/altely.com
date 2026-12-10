@@ -52,5 +52,6 @@ test("a milestone key result with a due date and a monthly cadence (F3)", async 
   await expect(kd.locator("[data-kr-cadence]")).toHaveText("Every month");
   await expect(kd.locator("[data-kr-summary]")).toContainText("Not done");
   await undo(page, "Key result added");
+  await page.waitForLoadState("networkidle");
   await expect.poll(async () => { await page.reload(); return page.getByText("Partner contract template signed off").count(); }).toBe(0);
 });

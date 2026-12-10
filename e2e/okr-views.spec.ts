@@ -58,13 +58,19 @@ test("Outline: group by status, Cards view, export CSV, and bulk edit owners wit
   await box.getByRole("checkbox", { name: "Select Cash conversion" }).check();
   await expect(box.locator("[data-bulk-bar]")).toContainText("2 selected");
   await box.getByLabel("New owner").selectOption({ label: "Paul W." });
-  await box.getByRole("button", { name: "Set owner" }).click();
-  await expect(page.getByText("Owner changed on 2 key results")).toBeVisible();
-  await page.locator("[data-toasts] > *", { hasText: "Owner changed" }).getByRole("button", { name: "Undo" }).click();
+  await box.getByLabel("New cadence").selectOption("monthly");
+  await box.getByRole("button", { name: "Apply" }).click();
+  await expect(page.getByText("Updated 2 key results")).toBeVisible();
+  await expect.poll(async () => (await page.getByRole("row", { name: /Cash conversion/ }).first().textContent()) ?? "").toContain("PW");
+  await page.locator("[data-toasts] > *", { hasText: "Updated 2 key results" }).getByRole("button", { name: "Undo" }).click();
+  await page.waitForLoadState("networkidle");
   await expect.poll(async () => { await page.reload(); return page.getByRole("row", { name: /Cash conversion/ }).first().textContent(); }).toContain("HS");
 
   await page.locator("[data-box='execution.outline']").getByRole("tab", { name: "Cards" }).click();
   await expect(page.locator("[data-objective-card='Healthy margins']")).toBeVisible();
+  await page.getByLabel("Sort cards").selectOption("progress");
+  const order = await page.locator("[data-objective-card]").evaluateAll((els) => els.map((e) => e.getAttribute("data-objective-card")));
+  expect(order.indexOf("Build the DACH sales engine")).toBeLessThan(order.indexOf("Best-in-class security operations"));
   // The view is kept per person: leave Outline on Table for the other specs.
   await page.locator("[data-box='execution.outline']").getByRole("tab", { name: "Table" }).click();
   await expect(page.getByRole("row", { name: /Healthy margins/ }).first()).toBeVisible();
