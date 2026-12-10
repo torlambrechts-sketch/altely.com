@@ -45,6 +45,7 @@ export type ObjectiveRow = { id: string; title: string; owner: P | null; support
   /** Company OKRs: how many objectives support one of its key results. */
   supportedBy?: number;
   /** Planning (F9): approval state, the reviewer's note, why it cannot be sent to review, and what the viewer may do. */
+  /** Visibility (F13) and why it is private. */ visibility?: "public" | "private"; privateReason?: string;
   approval?: "draft" | "in_review" | "approved" | "published"; reviewNote?: string; blockers?: string[]; canSubmit?: boolean; canReview?: boolean;
   /** Quality checker (F8): grade A–D and the hints behind it (a hint on a key result names it). */
   quality?: { grade: "A" | "B" | "C" | "D"; hints: { key: string; on: string | null }[] };
@@ -86,3 +87,5 @@ export type RetroRow = { unitId: string; name: string; krs: number; midConfidenc
   retro: { worked: string; notWorked: string; change: string; by: P | null; done: boolean } | null; canWrite: boolean };
 /** One key result on the confidence accuracy chart: confidence (0–10) at mid-cycle and the final score (0.0–1.0). */
 export type AccuracyPoint = { id: string; label: string; confidence: number; score: number };
+/** An objective in the trash (AC16): restorable until `daysLeft` reaches 0. */
+export type TrashRow = { id: string; title: string; unitName: string; owner: P | null; krs: number; deletedLabel: string; daysLeft: number };

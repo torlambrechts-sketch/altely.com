@@ -13,6 +13,7 @@ import { progress } from "@/lib/domain/okr";
 import { COMMENT_ON, REACTIONS, type CommentOn } from "@/lib/domain/enums";
 import { fill } from "@/lib/domain/format";
 import type { Result } from "./actions";
+import { canSee } from "./visibility";
 
 const tr = (ctx: Ctx) => (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
 
@@ -21,12 +22,13 @@ async function target(ctx: Ctx, on: CommentOn, id: string) {
   const org = ctx.org.id;
   if (on === "objective") {
     const [o] = await db.select().from(objectives).where(and(eq(objectives.orgId, org), eq(objectives.id, id)));
+    if (!o || !(await canSee(ctx, "objective", o.id))) return null;
     return o ? { title: o.title, ownerId: o.ownerId, unitId: o.unitId, link: `execution?open=obj:${o.id}` } : null;
   }
   const krId = on === "kr" ? id : (await db.select({ k: checkIns.keyResultId }).from(checkIns).where(and(eq(checkIns.orgId, org), eq(checkIns.id, id))))[0]?.k;
   if (!krId) return null;
   const [k] = await db.select().from(keyResults).where(and(eq(keyResults.orgId, org), eq(keyResults.id, krId)));
-  if (!k) return null;
+  if (!k || !(await canSee(ctx, "kr", k.id))) return null;
   const author = on === "check_in" ? (await db.select({ a: checkIns.authorId }).from(checkIns).where(eq(checkIns.id, id)))[0]?.a ?? null : null;
   return { title: k.title, ownerId: author ?? k.ownerId, unitId: k.unitId, link: `home?tab=team&open=kr:${k.id}`, kr: k };
 }

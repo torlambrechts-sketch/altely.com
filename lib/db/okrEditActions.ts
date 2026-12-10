@@ -16,11 +16,13 @@ import { canGrade, needsReason } from "@/lib/domain/grading";
 import { latest, progress, weekOf } from "@/lib/domain/okr";
 import { newState } from "@/lib/domain/approval";
 import { canApproveChange, needsApproval } from "@/lib/domain/changes";
+import { privateError, canRestore, inTrash } from "@/lib/domain/visibility";
+import { VISIBILITIES } from "@/lib/domain/enums";
 import { getUnits } from "./queries";
 
 const id = z.string().min(1);
 const optId = z.string().nullable().transform((v) => v || null);
-const ObjectiveInput = z.object({ unitId: id, title: z.string().trim().min(1).max(120), ownerId: optId, supportsKrId: optId, pillarId: optId, periodId: optId.optional(), kind: z.enum(OBJECTIVE_KINDS).default("committed") });
+const ObjectiveInput = z.object({ unitId: id, title: z.string().trim().min(1).max(120), ownerId: optId, supportsKrId: optId, pillarId: optId, periodId: optId.optional(), kind: z.enum(OBJECTIVE_KINDS).default("committed"), visibility: z.enum(VISIBILITIES).default("public"), privateReason: z.string().trim().max(300).default("") });
 const KrInput = z.object({
   title: z.string().trim().min(1).max(120), ownerId: optId, contributorIds: z.array(id).max(20).default([]),
   format: z.enum(KR_FORMATS), startValue: z.coerce.number().finite(), target: z.coerce.number().finite(),
@@ -55,13 +57,14 @@ export async function createObjective(slug: string, input: z.input<typeof Object
   const ctx = await getCtx(slug); const t = tr(ctx);
   const v = ObjectiveInput.safeParse(input);
   if (!v.success) return { ok: false, message: t("okrEdit.err.title") };
+  const pe = privateError(v.data); if (pe) return { ok: false, message: t(pe) };
   if (!canCreateObjective(ctx.actor, v.data.unitId)) return { ok: false, message: t("okrEdit.err.notAllowed") };
   if (!(await inOrg(ctx, units, v.data.unitId)) || !(await inOrg(ctx, people, v.data.ownerId)) || !(await inOrg(ctx, keyResults, v.data.supportsKrId)) || !(await inOrg(ctx, pillars, v.data.pillarId))) return { ok: false, message: t("okrEdit.err.invalid") };
   const periodId = await periodForNew(ctx, v.data.periodId);
   if (periodId === false) return { ok: false, message: t("period.err.closed") };
   const [m] = await db.select({ n: max(objectives.sort) }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.unitId, v.data.unitId)));
   const state = periodId ? (await getPeriods(ctx.org.id)).find((p) => p.id === periodId)?.state : null;
-  const r = await writeWithEvents.insert(ctx, "objectives", { ...v.data, periodId, approval: newState(state), sort: (m?.n ?? 0) + 1 }, { section: "okrs", unitId: v.data.unitId });
+  const r = await writeWithEvents.insert(ctx, "objectives", { ...v.data, privateReason: v.data.visibility === "private" ? v.data.privateReason : "", periodId, approval: newState(state), sort: (m?.n ?? 0) + 1 }, { section: "okrs", unitId: v.data.unitId });
   return { ok: true, id: r.id, message: t("okrEdit.toast.objAdded", { title: v.data.title }), undo: signUndo({ kind: "ops", ops: r.undo }) };
 }
 
@@ -70,28 +73,35 @@ export async function updateObjective(slug: string, objId: string, input: z.inpu
   const ctx = await getCtx(slug); const t = tr(ctx);
   const v = ObjectiveInput.safeParse(input);
   if (!v.success) return { ok: false, message: t("okrEdit.err.title") };
+  const pe = privateError(v.data); if (pe) return { ok: false, message: t(pe) };
   const o = await getObjective(ctx, objId);
   if (!o) return { ok: false, message: t("checkin.err.notFound") };
   if (!canEditObjective(ctx.actor, o)) return { ok: false, message: t("okrEdit.err.notAllowed") };
   if (!(await objectiveOpen(ctx, o.id))) return { ok: false, message: t("period.err.closed") };
   if (!(await inOrg(ctx, people, v.data.ownerId)) || !(await inOrg(ctx, keyResults, v.data.supportsKrId)) || !(await inOrg(ctx, pillars, v.data.pillarId))) return { ok: false, message: t("okrEdit.err.invalid") };
-  const ops = await writeWithEvents.update(ctx, "objectives", objId, { title: v.data.title, ownerId: v.data.ownerId, supportsKrId: v.data.supportsKrId, pillarId: v.data.pillarId, kind: v.data.kind }, { section: "okrs" });
+  const ops = await writeWithEvents.update(ctx, "objectives", objId, { title: v.data.title, ownerId: v.data.ownerId, supportsKrId: v.data.supportsKrId, pillarId: v.data.pillarId, kind: v.data.kind, visibility: v.data.visibility, privateReason: v.data.visibility === "private" ? v.data.privateReason : "" }, { section: "okrs" });
   return { ok: true, message: t("okrEdit.toast.saved", { title: v.data.title }), undo: signUndo({ kind: "ops", ops }) };
 }
 
-/** Delete an objective with its key results, their check-ins, contributors and follow-ups. Undo brings all of it back. */
+/** Delete an objective: it moves to the trash for 30 days with its key results and check-ins (AC16); a delete event is logged and Undo or Restore brings it back. */
 export async function deleteObjective(slug: string, objId: string): Promise<Result> {
   const ctx = await getCtx(slug); const t = tr(ctx);
   const o = await getObjective(ctx, objId);
-  if (!o) return { ok: false, message: t("checkin.err.notFound") };
+  if (!o || o.deletedAt) return { ok: false, message: t("checkin.err.notFound") };
   if (!canEditObjective(ctx.actor, o)) return { ok: false, message: t("okrEdit.err.notAllowed") };
   if (!(await objectiveOpen(ctx, o.id))) return { ok: false, message: t("period.err.closed") };
-  const ks = await db.select().from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.objectiveId, objId)));
-  const krIds = ks.map((k) => k.id);
-  const links = await supportLinks(ctx, krIds);
-  const children = await krChildren(ctx, krIds);
-  const ops = await writeWithEvents.remove(ctx, "objectives", objId, [{ table: "keyResults", rows: ks }, ...children], { section: "okrs" });
-  return { ok: true, message: t("okrEdit.toast.deleted", { title: o.title }), undo: signUndo({ kind: "ops", ops: [...ops, ...links] }) };
+  const ops = await writeWithEvents.update(ctx, "objectives", objId, { deletedAt: new Date() }, { section: "okrs", kind: "removed" });
+  return { ok: true, message: t("okrEdit.toast.deleted", { title: o.title }), undo: signUndo({ kind: "ops", ops }) };
+}
+
+/** Restore an objective from the trash (within 30 days); whoever may edit it. */
+export async function restoreObjective(slug: string, objId: string): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const o = await getObjective(ctx, objId);
+  if (!o || !inTrash(o.deletedAt, new Date())) return { ok: false, message: t("checkin.err.notFound") };
+  if (!canRestore(ctx.actor, o)) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  const ops = await writeWithEvents.update(ctx, "objectives", objId, { deletedAt: null }, { section: "okrs", kind: "added" });
+  return { ok: true, message: t("trash.toast.restored", { title: o.title }), undo: signUndo({ kind: "ops", ops }) };
 }
 
 /** A new key result under an objective. Whoever may edit the objective. */

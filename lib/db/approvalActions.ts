@@ -1,5 +1,5 @@
 "use server";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
 import { objectives, keyResults, periods } from "@/db/schema";
@@ -75,7 +75,7 @@ export async function publishApproved(slug: string, periodId: string): Promise<R
   const ctx = await getCtx(slug); const t = tr(ctx);
   if (!ctx.actor.isAdmin) return { ok: false, message: t("okrEdit.err.notAllowed") };
   const rows = await db.select({ id: objectives.id, ownerId: objectives.ownerId }).from(objectives)
-    .where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.periodId, Id.parse(periodId)), inArray(objectives.approval, ["approved"])));
+    .where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.periodId, Id.parse(periodId)), inArray(objectives.approval, ["approved"]), isNull(objectives.deletedAt)));
   if (!rows.length) return { ok: false, message: t("approval.err.noneApproved") };
   const ops: UndoOp[] = [];
   for (const r of rows) ops.push(...(await writeWithEvents.update(ctx, "objectives", r.id, { approval: "published" }, { section: "approval" })));

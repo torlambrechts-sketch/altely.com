@@ -20,7 +20,7 @@ export type Ctx = { org: typeof orgs.$inferSelect; me: typeof people.$inferSelec
 export const getCtx = cache(async (slug: string): Promise<Ctx> => {
   const org = await db.query.orgs.findFirst({ where: eq(orgs.slug, slug) });
   if (!org) notFound();
-  const all = await db.select({ p: people, admin: roles.isAdmin }).from(people)
+  const all = await db.select({ p: people, admin: roles.isAdmin, perms: roles.permissions }).from(people)
     .leftJoin(roles, eq(roles.id, people.roleId)).where(eq(people.orgId, org.id)).orderBy(asc(people.createdAt));
   let pick: (typeof all)[number] | undefined;
   if (org.isDemo) {
@@ -37,7 +37,7 @@ export const getCtx = cache(async (slug: string): Promise<Ctx> => {
   // The unit's Lead (units.lead_id) leads it too, as well as members with a leader role.
   const ledUnits = await db.select({ unitId: units.id }).from(units).where(and(eq(units.orgId, org.id), eq(units.leadId, pick.p.id)));
   const t = await getStrings();
-  return { org, me: pick.p, actor: { personId: pick.p.id, isAdmin: !!pick.admin, leadOf: [...new Set([...lead, ...ledUnits].map((l) => l.unitId))] }, t };
+  return { org, me: pick.p, actor: { personId: pick.p.id, isAdmin: !!pick.admin, leadOf: [...new Set([...lead, ...ledUnits].map((l) => l.unitId))], viewer: !pick.admin && pick.perms?.okrs === "company" }, t };
 });
 
 /** UI text (lib/strings.ts). Kept async so callers do not change if orgs ever get their own wording. */

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import { orgs, objectives, keyResults, checkIns, units } from "@/db/schema";
 import { getStrings } from "./context";
@@ -23,7 +23,7 @@ export async function runReminders(now = new Date(), day = now.getUTCDay()) {
   for (const org of await db.select().from(orgs)) {
     const cur = (await getPeriods(org.id)).find((p) => p.state === "current");
     if (!cur) continue;
-    const objs = await db.select({ id: objectives.id }).from(objectives).where(and(eq(objectives.orgId, org.id), eq(objectives.periodId, cur.id)));
+    const objs = await db.select({ id: objectives.id }).from(objectives).where(and(eq(objectives.orgId, org.id), eq(objectives.periodId, cur.id), isNull(objectives.deletedAt)));
     if (!objs.length) continue;
     const krRows = await db.select().from(keyResults).where(and(eq(keyResults.orgId, org.id), inArray(keyResults.objectiveId, objs.map((o) => o.id))));
     const cis: CheckIn[] = (await db.select().from(checkIns).where(and(eq(checkIns.orgId, org.id), inArray(checkIns.keyResultId, krRows.map((k) => k.id)))))

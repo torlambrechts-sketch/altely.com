@@ -331,3 +331,16 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
   - adding the review to a meeting agenda or board pack, PDF export;
   - retro learnings as the first step of the next planning session;
   - comments on retrospective answers.
+
+## 2026-12-10 — Visibility, board viewer and trash (slice 30, spec F13, F2; AC15, AC16, AC24)
+- **What it does:**
+  - an objective can be private, with a reason: only its owner, leads of its unit or a unit above, and admins see it (and its key results, history and discussion); for anyone else the link shows nothing and it is left out of every list, chart and report;
+  - board members (role permission `okrs: company`) are read-only and see only the public company OKRs;
+  - deleting an objective moves it to Execution › Trash with its key results and check-ins, logs a delete event, and shows Undo; whoever may edit it can restore it for 30 days; older items are purged when the trash is opened;
+  - the drawer shows "Private: reason"; the objective form has Visibility and the reason.
+- **Data:** `objectives.visibility`, `private_reason`, `deleted_at` (migration `0016_visibility_trash`). Rules `canSeeObjective`, `inTrash`, `daysLeft`, `canRestore`, `privateError` are unit-tested.
+- **Left out:**
+  - sharing a private objective with named people, access requests, expiring board links;
+  - counting private objectives in reports as "private";
+  - trash for single key results (they are still deleted at once, with Undo);
+  - delegated edit rights and the commenter role.

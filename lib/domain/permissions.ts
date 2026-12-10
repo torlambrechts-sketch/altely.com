@@ -1,5 +1,5 @@
 // Permission rules (SQLite has no RLS). Pure functions, called by server actions before writes.
-export type Actor = { personId: string; isAdmin: boolean; leadOf: string[] };
+export type Actor = { personId: string; isAdmin: boolean; leadOf: string[]; /** Board viewer (F13): read-only, company OKRs only. */ viewer?: boolean };
 
 /** Organisation settings, units and people: admins. */
 export const canManageOrg = (a: Actor) => a.isAdmin;

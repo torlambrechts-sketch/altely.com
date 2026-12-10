@@ -10,7 +10,7 @@ export const TABLES = { units, people, members, checkIns, followUps, objectives,
 export type TableName = keyof typeof TABLES;
 const ENTITY: Record<TableName, string> = { units: "unit", people: "person", members: "member", checkIns: "check_in", followUps: "follow_up", objectives: "objective", keyResults: "key_result", krContributors: "kr_contributor", periods: "period", notifications: "notification", comments: "comment", changeRequests: "change_request", retros: "retro" };
 
-export type Meta = { section?: string; unitId?: string | null };
+export type Meta = { section?: string; unitId?: string | null; /** Log the update as this kind (e.g. a move to trash is "removed"). */ kind?: "edited" | "added" | "removed" };
 const label = (r: Record<string, unknown>) => ((r.name ?? r.title ?? r.key ?? null) as string | null);
 
 /** How to reverse a write. */
@@ -44,7 +44,7 @@ export const writeWithEvents = {
     if (!changes.length) return [];
     const t = T(table);
     await db.update(t).set({ ...patch, updatedAt: new Date() }).where(and(eq(t.orgId, ctx.org.id), eq(t.id, id)));
-    await log(ctx, changes.map((c) => ({ orgId: ctx.org.id, entityType: ENTITY[table], entityId: id, unitId: meta.unitId ?? (before.unitId as string) ?? null, actorId: ctx.me.id, kind: "edited" as const, section: meta.section ?? null, field: c.field, before: c.before, after: c.after, note: label(before) })));
+    await log(ctx, changes.map((c) => ({ orgId: ctx.org.id, entityType: ENTITY[table], entityId: id, unitId: meta.unitId ?? (before.unitId as string) ?? null, actorId: ctx.me.id, kind: meta.kind ?? ("edited" as const), section: meta.section ?? null, field: c.field, before: c.before, after: c.after, note: label(before) })));
     return [{ op: "update", table, id, values: Object.fromEntries(changes.map((c) => [c.field, c.before])) }];
   },
 

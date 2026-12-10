@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import { periods, objectives, keyResults } from "@/db/schema";
 import { isOpen, pickPeriod, lastWeek, startNext } from "@/lib/domain/periods";
@@ -36,7 +36,7 @@ const endOf = (p: { startOn: string; weeks: number }) => new Date(Date.parse(`${
 
 /** Settings › Periods: every period, newest first, and what "Start next period" would do (labels for the confirm). */
 export async function periodList(ctx: Ctx) {
-  const [ps, objs] = await Promise.all([getPeriods(ctx.org.id), db.select({ periodId: objectives.periodId, decision: objectives.decision }).from(objectives).where(eq(objectives.orgId, ctx.org.id))]);
+  const [ps, objs] = await Promise.all([getPeriods(ctx.org.id), db.select({ periodId: objectives.periodId, decision: objectives.decision }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), isNull(objectives.deletedAt)))]);
   const plan = startNext(ps);
   const cur = ps.find((p) => p.id === plan.close);
   const becomes = plan.promote ? ps.find((p) => p.id === plan.promote)?.label : plan.create.find((c) => c.state === "current")?.label;
