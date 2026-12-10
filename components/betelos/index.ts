@@ -43,7 +43,7 @@ export { Catalogue } from "./dev/Catalogue";
 export { OverviewPage } from "./templates/OverviewPage";
 // Charts and Home (OKR overview) pieces.
 export { WeekBars, HealthDonut, ConfidenceRing, TrendLine, HeatMap, AccuracyScatter, type DonutSlice } from "./overview/Charts";
-export { ReportTable, ExportButton, PrintButton, ReviewObjectives, AttentionList, ReviewDraftBox } from "./lists/Reports";
+export { ReportTable, ExportButton, PrintButton, ReviewObjectives, AttentionList, ReviewDraftBox, PublishedReviews, type PublishedReview } from "./lists/Reports";
 export { MapCanvas, type MapNode } from "./MapCanvas";
 export { CompanyMap, type CompanyMapData } from "./strategy/CompanyMap";
 export { Timeline, type TimelineBar } from "./Timeline";
@@ -78,3 +78,4 @@ export { FollowButton } from "./reports/Follow";
 export { SaveReportButton, SavedReports } from "./reports/Saved";
 export { ShareLinkButton } from "./ShareLink";
 export { AlignmentViews } from "./strategy/AlignmentViews";
+export { TeamCheckInButton } from "./home/TeamCheckIn";

@@ -13,7 +13,7 @@ import type { ObjectiveRow } from "../home/types";
 const TONE = { draft: "ns", in_review: "risk", approved: "on", published: "done" } as const;
 
 /** Execution › Planning (F9, P11): the next period's objectives by approval state. Cards open the objective drawer; admins publish what is approved. */
-export function PlanningBoard({ objectives, periodId, periodLabel, canPublish, toolbar }: { toolbar?: React.ReactNode; objectives: ObjectiveRow[]; periodId: string; periodLabel: string; canPublish: boolean }) {
+export function PlanningBoard({ objectives, periodId, periodLabel, canPublish, toolbar, sessions = {} }: { /** Units that submitted their planning session, with the date (AC25). */ sessions?: Record<string, string>; toolbar?: React.ReactNode; objectives: ObjectiveRow[]; periodId: string; periodLabel: string; canPublish: boolean }) {
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
@@ -31,6 +31,7 @@ export function PlanningBoard({ objectives, periodId, periodLabel, canPublish, t
         card: (o) => (
           <div className="flex flex-col gap-2" data-card={o.title}>
             <span className="text-xs text-fg-muted">{o.unitName}</span>
+            {o.unitId && sessions[o.unitId] && <span className="text-xs font-semibold text-fg-2" data-session-done>{t("approval.sessionDone", { date: sessions[o.unitId] ?? "" })}</span>}
             <b className="text-sm font-semibold text-fg">{o.title}</b>
             <span className="text-xs text-fg-2">{[t(o.krIds.length === 1 ? "home.tree.kr1" : "home.tree.krN", { n: o.krIds.length }), o.quality ? t("quality.grade", { g: o.quality.grade }) : ""].filter(Boolean).join(" · ")}</span>
             {o.approval === "draft" && !!o.blockers?.length && <span className="text-xs text-danger-fg">{t(`approval.block.${o.blockers[0]}`)}</span>}

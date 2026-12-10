@@ -1,4 +1,5 @@
 import "server-only";
+import { submittedSessions } from "./reviews";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import { sessionIdeas, sessionVotes, confidenceVotes, objectives, keyResults, members, retros } from "@/db/schema";
@@ -42,7 +43,9 @@ export async function sessionData(ctx: Ctx, teamId?: string) {
   const polls = krs.length ? await db.select().from(confidenceVotes).where(inArray(confidenceVotes.keyResultId, krs.map((k) => k.id))) : [];
   const teamPeople = [...new Set(ms.filter((m) => m.unitId === unit.id).map((m) => m.personId).concat(unit.leadId ? [unit.leadId] : []))];
 
+  const submitted = (await submittedSessions(ctx, next.id)).get(unit.id) ?? null;
   return {
+    submitted,
     next: { id: next.id, label: next.label }, last: last?.label ?? null,
     unit: { id: unit.id, name: unit.name }, options, canJoin, canCreate: canCreateObjective(ctx.actor, unit.id),
     lookBack, retroChange: retro?.change ?? "",

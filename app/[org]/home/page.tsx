@@ -1,4 +1,4 @@
-import { CheckInAll, OverviewPage, UnitPicker, ContentBox, EmptyState, AnswerTile, WeekBars, HealthDonut, UnitLines, KrList, KrDrawer, TeamHeader, TeamTree, AsksToUs, NewObjectiveButton, ObjectiveDrawer, FeedItem, KrLine, PeriodPicker, ClosedNote, HealthPanel } from "@/components/betelos";
+import { CheckInAll, TeamCheckInButton, OverviewPage, UnitPicker, ContentBox, EmptyState, AnswerTile, WeekBars, HealthDonut, UnitLines, KrList, KrDrawer, TeamHeader, TeamTree, AsksToUs, NewObjectiveButton, ObjectiveDrawer, FeedItem, KrLine, PeriodPicker, ClosedNote, HealthPanel } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { companyHome, teamHome, meHome, homeKicker } from "@/lib/db/home";
@@ -49,7 +49,7 @@ export default async function Home({ params, searchParams }: { params: Promise<{
     if (!d) return <OverviewPage {...shell} main={<ContentBox boxKey="home.team" title={t("home.team.okrs")}><EmptyState title={t("home.team.noUnit")} sub={t("home.team.noUnitSub")} /></ContentBox>} />;
     return (
       <OverviewPage {...shell}
-        actions={<><PeriodPicker period={d.period} />{d.teams.length > 1 && <UnitPicker label={t("home.team.pick")} options={d.teams.map((u) => ({ value: u.id, label: u.name }))} value={d.unit.id} param="team" />}<NewObjectiveButton options={d.edit} defaultUnitId={d.unit.id} /></>}
+        actions={<><PeriodPicker period={d.period} />{d.teams.length > 1 && <UnitPicker label={t("home.team.pick")} options={d.teams.map((u) => ({ value: u.id, label: u.name }))} value={d.unit.id} param="team" />}<TeamCheckInButton krs={d.krs.filter((k) => d.teamKrIds.includes(k.id))} /><NewObjectiveButton options={d.edit} defaultUnitId={d.unit.id} /></>}
         header={<><ClosedNote period={d.period} /><TeamHeader unit={d.unit} people={d.members.map((m) => m.person)} /></>}
         main={<>
           <TeamTree objectives={d.objectives} krs={d.krs} teamKrIds={d.teamKrIds} members={d.members} />

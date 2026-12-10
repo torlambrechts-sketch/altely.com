@@ -11,6 +11,9 @@ import { useState } from "react";
 import { ContentBox } from "../ContentBox";
 import { draftReviewSummary } from "@/lib/db/draftActions";
 import type { ReviewDraft } from "@/lib/domain/drafts";
+import { useWrite } from "../useWrite";
+import { EmptyState } from "../EmptyState";
+import { publishReview } from "@/lib/db/reviewActions";
 
 const pct = (n: number | null | undefined) => (n === null || n === undefined ? "—" : `${n}%`);
 const toneOf = (r: number | null) => (r === null ? "ns" : r >= 80 ? "on" : r >= 50 ? "risk" : "off");
@@ -69,16 +72,17 @@ export function AttentionList({ rows }: { rows: AttentionRow[] }) {
 }
 
 /** Drafted review (F10/F11): what moved, what is at risk and why, decisions needed. Marked as drafted; copy to use it. */
-export function ReviewDraftBox({ period }: { period?: string }) {
+export function ReviewDraftBox({ period, canPublish = false }: { period?: string; /** Leads and admins publish the review (AC24). */ canPublish?: boolean }) {
   const t = useT();
   const { slug } = useApp();
+  const { run } = useWrite();
   const [d, setD] = useState<{ draft: ReviewDraft; source: "ai" | "rules" } | null>(null);
   const [busy, setBusy] = useState(false);
   const make = async () => { setBusy(true); const r = await draftReviewSummary(slug, period); setBusy(false); if (r.ok) setD({ draft: r.draft, source: r.source }); };
   const text = d ? (["moved", "atRisk", "decisions"] as const).map((k) => `${t(`drafts.${k}`)}\n${(d.draft[k].length ? d.draft[k] : [t("drafts.none")]).map((x) => `- ${x}`).join("\n")}`).join("\n\n") : "";
   return (
     <ContentBox boxKey="reports.review.draft" title={t("drafts.reviewTitle")} sub={t("drafts.reviewSub")}
-      actions={<span className="flex gap-2" data-no-print>{d && <Button onClick={() => navigator.clipboard?.writeText(text)}>{t("drafts.copy")}</Button>}<Button variant={d ? "outline" : "primary"} onClick={make} disabled={busy}>{t(busy ? "drafts.drafting" : d ? "drafts.redraft" : "drafts.draftReview")}</Button></span>}>
+      actions={<span className="flex gap-2" data-no-print>{d && canPublish && period && <Button variant="primary" onClick={() => run(() => publishReview(slug, period, d.draft))}>{t("review.publish")}</Button>}{d && <Button onClick={() => navigator.clipboard?.writeText(text)}>{t("drafts.copy")}</Button>}<Button variant={d ? "outline" : "primary"} onClick={make} disabled={busy}>{t(busy ? "drafts.drafting" : d ? "drafts.redraft" : "drafts.draftReview")}</Button></span>}>
       {d ? <div className="flex flex-col gap-4 p-6 text-sm" data-review-draft={d.source}>
         <p className="m-0 text-xs text-fg-muted">{t(d.source === "ai" ? "drafts.reviewMarkAi" : "drafts.reviewMarkRules")}</p>
         {(["moved", "atRisk", "decisions"] as const).map((k) => <section key={k} className="flex flex-col gap-1" data-draft-section={k}>
@@ -86,6 +90,26 @@ export function ReviewDraftBox({ period }: { period?: string }) {
           {d.draft[k].length ? <ul className="m-0 flex flex-col gap-1 pl-4 text-fg-2">{d.draft[k].map((x, i) => <li key={i}>{x}</li>)}</ul> : <p className="m-0 text-fg-muted">{t("drafts.none")}</p>}
         </section>)}
       </div> : <p className="m-0 p-6 text-sm text-fg-muted">{t("drafts.reviewEmpty")}</p>}
+    </ContentBox>
+  );
+}
+
+export type PublishedReview = { id: string; moved: string[]; atRisk: string[]; decisions: string[]; by: string; atLabel: string };
+
+/** Published mid-cycle reviews (F10, AC24): what was decided, as it was published. Board viewers see these, not the live draft. */
+export function PublishedReviews({ rows }: { rows: PublishedReview[] }) {
+  const t = useT();
+  return (
+    <ContentBox boxKey="reports.review.published" title={t("review.published")} sub={String(rows.length)}>
+      {rows.length ? <div className="flex flex-col divide-y divide-line-subtle">
+        {rows.map((r) => <article key={r.id} className="flex flex-col gap-3 p-6 text-sm" data-published-review>
+          <p className="m-0 text-xs text-fg-muted">{t("review.publishedBy", { date: r.atLabel, name: r.by })}</p>
+          {(["moved", "atRisk", "decisions"] as const).map((k) => <section key={k} className="flex flex-col gap-1">
+            <h3 className="m-0 text-sm font-semibold text-fg">{t(`drafts.${k}`)}</h3>
+            {r[k].length ? <ul className="m-0 flex flex-col gap-1 pl-4 text-fg-2">{r[k].map((x, i) => <li key={i}>{x}</li>)}</ul> : <p className="m-0 text-fg-muted">{t("drafts.none")}</p>}
+          </section>)}
+        </article>)}
+      </div> : <EmptyState title={t("review.noneYet")} />}
     </ContentBox>
   );
 }

@@ -30,7 +30,7 @@ test("draft an objective from a goal (rules without an API key), create it with 
   await expect(page.getByText("Grow our sales pipeline in the Nordics")).toHaveCount(0);
 });
 
-test("Reports › Review drafts a summary: moved, at risk and why, decisions (F10/F11)", async ({ page }) => {
+test("Reports › Review drafts a summary, publishes it; a board viewer sees the published review only (F10/F11, AC24)", async ({ page, browser }) => {
   await page.goto("/northwind/reports?tab=review");
   const box = page.locator("[data-box='reports.review.draft']");
   await box.getByRole("button", { name: "Draft summary" }).click();
@@ -39,6 +39,21 @@ test("Reports › Review drafts a summary: moved, at risk and why, decisions (F1
   await expect(d.locator("[data-draft-section]")).toHaveCount(3);
   await expect(d.locator("[data-draft-section='atRisk'] li").first()).toBeVisible();
   await noSeriousA11y(page);
+  // Publish it (AC24): it shows under Published reviews, and a board viewer sees it but not the live draft.
+  await box.getByRole("button", { name: "Publish review" }).click();
+  await expect(page.getByText(/Review of .+ published/)).toBeVisible();
+  await expect(page.locator("[data-box='reports.review.published'] [data-published-review]")).toHaveCount(1);
+  const ben = await (await browser.newContext()).newPage();
+  await ben.goto("/northwind/reports?tab=review");
+  await ben.getByRole("button", { name: /signed in as/i }).click();
+  await ben.getByRole("menuitem", { name: /Ben R\./ }).click();
+  await ben.goto("/northwind/reports?tab=review");
+  await expect(ben.locator("[data-box='reports.review.published'] [data-published-review]")).toHaveCount(1);
+  await expect(ben.locator("[data-box='reports.review.draft']")).toHaveCount(0);
+  await ben.context().close();
+  await Promise.all([page.waitForResponse((r) => r.request().method() === "POST"), page.locator("[data-toasts] > *", { hasText: "published" }).getByRole("button", { name: "Undo" }).click()]);
+  await page.reload();
+  await expect(page.locator("[data-box='reports.review.published'] [data-published-review]")).toHaveCount(0);
 });
 
 test("session room: others joining show as present; the lead starts a step timer; Undo (F14 live)", async ({ page, browser }) => {

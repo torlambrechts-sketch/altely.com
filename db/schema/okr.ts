@@ -297,3 +297,22 @@ export const orgTemplates = sqliteTable("org_templates", {
   krs: text("krs", { mode: "json" }).$type<{ title: string; format: (typeof KR_FORMATS)[number]; target: number; start?: number; direction?: (typeof KR_DIRECTIONS)[number] }[]>().notNull().default([]),
   published: integer("published", { mode: "boolean" }).notNull().default(false),
 });
+
+/** A published mid-cycle review (F10, AC24): the summary as it was published; board viewers see these, not the live draft. */
+export const publishedReviews = sqliteTable("published_reviews", {
+  ...base(),
+  periodId: text("period_id").notNull().references(() => periods.id, { onDelete: "cascade" }),
+  moved: text("moved", { mode: "json" }).$type<string[]>().notNull().default([]),
+  atRisk: text("at_risk", { mode: "json" }).$type<string[]>().notNull().default([]),
+  decisions: text("decisions", { mode: "json" }).$type<string[]>().notNull().default([]),
+  publishedBy: text("published_by").references(() => people.id, { onDelete: "set null" }),
+}, (t) => [index("published_reviews_period").on(t.periodId)]);
+
+/** A submitted team planning session (AC25): its ideas with their votes and what became of each, kept with the session. */
+export const sessionRecords = sqliteTable("session_records", {
+  ...base(),
+  periodId: text("period_id").notNull().references(() => periods.id, { onDelete: "cascade" }),
+  unitId: text("unit_id").notNull().references(() => units.id, { onDelete: "cascade" }),
+  submittedBy: text("submitted_by").references(() => people.id, { onDelete: "set null" }),
+  ideas: text("ideas", { mode: "json" }).$type<{ title: string; votes: number; objectiveId: string | null }[]>().notNull().default([]),
+}, (t) => [index("session_records_period_unit").on(t.periodId, t.unitId)]);

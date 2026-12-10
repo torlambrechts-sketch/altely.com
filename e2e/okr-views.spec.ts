@@ -48,6 +48,13 @@ test("page anatomy: tabs are pages, views only in the toolbar, groups in one box
   await noSeriousA11y(page);
   await sw.getByRole("tab", { name: "Map", exact: true }).click();
   await expect(page.locator("[data-box='strategy.map']")).toBeVisible();
+  // The map has the table's search and status filter, from the same link (AC31).
+  const bar = page.locator("[data-page-toolbar]");
+  await page.goto("/northwind/execution?view=map&scope=all");
+  const all = Number((await bar.getByText(/^\d+ shown$/).textContent())!.match(/\d+/)![0]);
+  await page.goto("/northwind/execution?view=map&scope=all&q=MDR");
+  await expect(bar.getByRole("textbox", { name: "Search" })).toHaveValue("MDR");
+  await expect.poll(async () => Number((await bar.getByText(/^\d+ shown$/).textContent())!.match(/\d+/)![0])).toBeLessThan(all);
   // Old links still open the right view: Strategy is Table grouped by strategic priority.
   await page.goto("/northwind/execution?tab=strategy&scope=all");
   await expect(page.locator("[data-outline-group='Security at the core']")).toBeVisible();

@@ -1,9 +1,11 @@
-import { ListPage, OverviewPage, ContentBox, AnswerTile, WeekBars, HealthDonut, HeatMap, ReportTable, ExportButton, KrDrawer, CompareDates, PeriodPicker, ReviewObjectives, ReviewDraftBox, AttentionList, EmptyState, PrintButton, UnitPicker, SaveReportButton, SavedReports } from "@/components/betelos";
+import { ListPage, OverviewPage, ContentBox, AnswerTile, WeekBars, HealthDonut, HeatMap, ReportTable, ExportButton, KrDrawer, CompareDates, PeriodPicker, ReviewObjectives, ReviewDraftBox, PublishedReviews, AttentionList, EmptyState, PrintButton, UnitPicker, SaveReportButton, SavedReports } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { compare } from "@/lib/db/history";
 import { reportOverview, reportTeams, reportCycles, reportReview, savedReportsOf } from "@/lib/db/reports";
 import { fill } from "@/lib/domain/format";
+import { publishedReviewsOf } from "@/lib/db/reviews";
+import { canPublishReview, canSeeLiveReview } from "@/lib/domain/reviews";
 
 type SP = { tab?: string; from?: string; to?: string; period?: string; unit?: string };
 
@@ -65,8 +67,10 @@ export default async function Reports({ params, searchParams }: { params: Promis
     );
   }
   if (tab === "review" || tab === "board") {
-    const board = tab === "board";
+    // AC24: board viewers see company OKRs and published reviews only, never the live mid-cycle review.
+    const board = tab === "board" || !canSeeLiveReview(ctx.actor);
     const d = await reportReview(ctx, sp.period, { company: board });
+    const published = <PublishedReviews rows={await publishedReviewsOf(ctx, d.period?.id)} />;
     const behind = d.objectives.filter((o) => o.gap < 0).length;
     const lastConf = d.confidence[d.confidence.length - 1]?.value ?? null;
     return (
@@ -80,9 +84,10 @@ export default async function Reports({ params, searchParams }: { params: Promis
         ] : []}
         main={d.weeks ? <>
           <ContentBox boxKey="reports.review.confidence" title={t("review.confidence")} sub={lastConf === null ? undefined : `${t("home.confidence")}: ${lastConf}`}><WeekBars label={t("review.confidence")} points={d.confidence} /></ContentBox>
-          {!board && <ReviewDraftBox period={d.period?.id} />}
+          {!board && <ReviewDraftBox period={d.period?.id} canPublish={canPublishReview(ctx.actor)} />}
+          {published}
           <ReviewObjectives rows={d.objectives} />
-          {d.attention.length ? <AttentionList rows={d.attention} /> : <ContentBox boxKey="reports.review.attention" title={t("review.attention")}><EmptyState title={t("review.attentionEmpty")} /></ContentBox>}
+          {!canSeeLiveReview(ctx.actor) ? null : d.attention.length ? <AttentionList rows={d.attention} /> : <ContentBox boxKey="reports.review.attention" title={t("review.attention")}><EmptyState title={t("review.attentionEmpty")} /></ContentBox>}
         </> : <EmptyState title={t("review.noPeriod")} />}>
         <KrDrawer krs={d.krs} />
       </OverviewPage>
