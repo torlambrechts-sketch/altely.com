@@ -28,6 +28,7 @@ export type KrRow = {
   /** Whether the viewer may edit or delete it, and its raw fields for the edit form. */
   canEdit?: boolean; edit?: KrEdit;
   /** A declined ask raised the risk flag (AC10). */ riskFlag?: boolean;
+  /** Suggested titles (AC21) and whether the viewer may suggest one. */ suggestions?: SuggestionRow[]; canSuggest?: boolean;
   /** Target change requests (F10), whether the viewer may ask for one, and whether one waits. */ changes?: ChangeRow[]; canRequestChange?: boolean; pendingChange?: boolean;
   /** Discussion threads, and whether kudos can be given (target met). */ discussion?: ThreadRow[]; canKudos?: boolean;
 };
@@ -45,6 +46,7 @@ export type ObjectiveRow = { id: string; title: string; owner: P | null; support
   /** Company OKRs: how many objectives support one of its key results. */
   supportedBy?: number;
   /** Planning (F9): approval state, the reviewer's note, why it cannot be sent to review, and what the viewer may do. */
+  /** Suggested titles (AC21) and whether the viewer may suggest one. */ suggestions?: SuggestionRow[]; canSuggest?: boolean;
   /** Visibility (F13) and why it is private. */ visibility?: "public" | "private"; privateReason?: string;
   approval?: "draft" | "in_review" | "approved" | "published"; reviewNote?: string; blockers?: string[]; canSubmit?: boolean; canReview?: boolean;
   /** Quality checker (F8): grade A–D and the hints behind it (a hint on a key result names it). */
@@ -89,3 +91,5 @@ export type RetroRow = { unitId: string; name: string; krs: number; midConfidenc
 export type AccuracyPoint = { id: string; label: string; confidence: number; score: number };
 /** An objective in the trash (AC16): restorable until `daysLeft` reaches 0. */
 export type TrashRow = { id: string; title: string; unitName: string; owner: P | null; krs: number; deletedLabel: string; daysLeft: number };
+/** A suggested title on an objective or key result (AC21). */
+export type SuggestionRow = { id: string; value: string; note: string; status: "pending" | "accepted" | "declined"; by: P | null; atLabel: string; canDecide: boolean };

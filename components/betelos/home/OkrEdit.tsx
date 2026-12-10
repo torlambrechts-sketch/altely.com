@@ -1,4 +1,5 @@
 "use client";
+import { SuggestButton, SuggestionList } from "./Suggestions";
 import { useCallback, useEffect, useState } from "react";
 import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
@@ -212,9 +213,11 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
             </li>)}
           </ul> : <EmptyState title={t("okrEdit.noKrs")} />}
         </section>
+        <SuggestionList rows={obj.suggestions} />
         <Discussion key={`d-${obj.id}`} on="objective" entityId={obj.id} threads={obj.discussion ?? []} />
       </>) }, { id: "history", label: t("history.tab.history"), content: <HistoryTimeline on="objective" id={obj.id} /> }],
-      actions: obj.canEdit || obj.canReview ? <>
+      actions: obj.canEdit || obj.canReview || obj.canSuggest ? <>
+        {obj.canSuggest && <SuggestButton on="objective" id={obj.id} title={obj.title} />}
         {obj.canEdit && <Button variant="ghost" onClick={() => setModal("delete")}>{t("common.delete")}</Button>}
         {obj.canEdit && obj.carryTo && <Button onClick={() => setModal("carry")}>{t("carry.action", { label: obj.carryTo })}</Button>}
         {obj.canEdit && <Button onClick={() => setModal("edit")}>{t("okrEdit.edit")}</Button>}
