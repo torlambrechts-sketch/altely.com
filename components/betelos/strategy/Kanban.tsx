@@ -1,5 +1,12 @@
 "use client";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { useApp } from "../Strings";
+import { useWrite } from "../useWrite";
+import { Modal } from "../Modal";
+import { Button } from "../Button";
+import { Field, TextInput } from "../Field";
+import { checkIn } from "@/lib/db/okrActions";
+import type { CheckinStatus } from "@/lib/domain/enums";
 import { useT } from "../Strings";
 import { ListBox, type ListFilter } from "../templates/ListBox";
 import { ProgressBar } from "../ProgressBar";
@@ -14,13 +21,16 @@ export function KrKanban({ krs: all, only }: { krs: KrRow[]; only: string[] }) {
   const krs = useMemo(() => all.filter((k) => only.includes(k.id)), [all, only]);
   const teams = useMemo(() => [...new Map(krs.map((k) => [k.unitId, k.unitName])).entries()].map(([value, label]) => ({ value, label })), [krs]);
   const filters: ListFilter<KrRow>[] = [{ key: "team", label: t("kanban.team"), options: teams, test: (k, v) => k.unitId === v }];
-  return (
+  const [move, setMove] = useState<{ kr: KrRow; to: CheckinStatus } | null>(null);
+  return (<>
     <ListBox<KrRow> boxKey="execution.kanban" title={t("kanban.title")} sub={t(krs.length === 1 ? "home.tree.kr1" : "home.tree.krN", { n: krs.length })}
       rows={krs} rowKey={(k) => k.id} columns={[]} kind="kr" view="board" only
       search={{ placeholder: t("kanban.search"), text: (k) => `${k.title} ${k.objective} ${k.unitName}` }} filters={filters}
       board={{
         columns: BOARD_COLUMNS.map((c) => ({ value: c.value, tone: c.tone, label: t(`okr.status.${c.value}`) })),
         column: (k) => boardColumn(k.status),
+        // AC27: dropping a card in another status column asks for the override reason; cancelling changes nothing.
+        onMove: (k, to) => { if (to !== "none" && k.canCheckIn && k.value !== undefined) setMove({ kr: k, to: to as CheckinStatus }); },
         card: (k) => (
           <div className="flex flex-col gap-2" data-card={k.title}>
             <span className="text-xs text-fg-muted">{k.unitName}</span>
@@ -37,5 +47,30 @@ export function KrKanban({ krs: all, only }: { krs: KrRow[]; only: string[] }) {
           </div>
         ),
       }} />
+    {move && <OverrideForm kr={move.kr} to={move.to} onClose={() => setMove(null)} />}
+  </>);
+}
+
+/** The status override from the board: reason required; it is saved as this week's check-in with the same value and confidence. */
+function OverrideForm({ kr, to, onClose }: { kr: KrRow; to: CheckinStatus; onClose: () => void }) {
+  const t = useT();
+  const { slug } = useApp();
+  const { run } = useWrite();
+  const [reason, setReason] = useState(""); const [error, setError] = useState<string | null>(null);
+  const save = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (reason.trim().length < 3) { setError(t("checkin.err.overrideReason")); return; }
+    const r = await run(() => checkIn(slug, kr.id, { value: kr.value ?? 0, confidence: kr.confidence ?? 5, override: to, overrideReason: reason, note: kr.history[0]?.note ?? "" }));
+    if (r.ok) onClose(); else setError(r.message);
+  };
+  return (
+    <Modal open onOpenChange={(o) => !o && onClose()} title={t("kanban.overrideTitle", { kr: kr.title, status: t(`okr.status.${to}`) })}>
+      <form onSubmit={save} className="flex flex-col gap-4" data-override-form>
+        <p className="m-0 text-sm text-fg-2">{t("kanban.overrideSub")}</p>
+        <Field label={t("checkin.overrideReason")}><TextInput maxLength={200} value={reason} onChange={(e) => { setReason(e.target.value); setError(null); }} /></Field>
+        {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
+        <div className="flex justify-end gap-2"><Button type="button" onClick={onClose}>{t("common.cancel")}</Button><Button type="submit" variant="primary">{t("kanban.overrideSave")}</Button></div>
+      </form>
+    </Modal>
   );
 }

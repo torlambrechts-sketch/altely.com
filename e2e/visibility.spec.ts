@@ -18,7 +18,7 @@ test("a private objective is hidden from others, and its link shows nothing (AC1
   await page.goto("/northwind/execution?scope=all");
   await page.getByRole("row", { name: new RegExp(SOC) }).click();
   const d = page.getByRole("complementary", { name: SOC });
-  await d.getByRole("button", { name: "Edit" }).click();
+  await d.getByRole("button", { name: "Edit", exact: true }).click();
   const f = page.locator("[data-objective-form]");
   await f.getByLabel("Visibility").selectOption("private");
   await f.getByRole("button", { name: "Save" }).click();
@@ -40,7 +40,7 @@ test("a private objective is hidden from others, and its link shows nothing (AC1
   // Back to public for the other specs.
   await be(page, /Samuel O\./);
   await page.goto(link);
-  await d.getByRole("button", { name: "Edit" }).click();
+  await d.getByRole("button", { name: "Edit", exact: true }).click();
   await f.getByLabel("Visibility").selectOption("public");
   await f.getByRole("button", { name: "Save" }).click();
   await expect(d.locator("[data-private]")).toHaveCount(0);

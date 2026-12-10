@@ -176,6 +176,20 @@
       "when": 1796926136360,
       "tag": "0024_backdated_checkins",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1796927024885,
+      "tag": "0025_objective_due",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "6",
+      "when": 1796927539917,
+      "tag": "0026_objective_description",
+      "breakpoints": true
     }
   ]
 }

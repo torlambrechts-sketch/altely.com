@@ -63,6 +63,7 @@ export async function seedDemo() {
   await seedDiscussion(orgId, personIds, krIds);
   await seedEvents(orgId, personIds, krIds);
   await seedInitiatives(orgId, personIds, krIds);
+  await db.update(objectives).set({ description: "Customers notice when an alert sits for an hour.\nDone means P1 alerts are triaged in 15 minutes and half of all alerts never need a person." }).where(and(eq(objectives.orgId, orgId), eq(objectives.title, "A faster, calmer SOC")));
   await seedPlanning(orgId, personIds, unitIds, periodIds.next, krIds);
   // Last quarter's retrospective for Security Operations (F10).
   await db.insert(retros).values({ orgId, periodId: periodIds.closed, unitId: unitIds["u3"]!, authorId: personIds["SO"]!,

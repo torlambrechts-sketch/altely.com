@@ -35,7 +35,7 @@ export default async function Execution({ params, searchParams }: { params: Prom
           {d.retros && d.period && <><RetroList rows={d.retros.rows} periodId={d.period.value} /><AccuracyBox points={d.retros.points} accuracy={d.retros.accuracy} /></>}
         </>
         : d.objectives.length && view === "kanban" ? <KrKanban krs={d.krs} only={d.boardKrIds} />
-        : d.objectives.length ? <OutlineTree objectives={d.objectives} krs={d.krs} />
+        : d.objectives.length ? <OutlineTree objectives={d.objectives} krs={d.krs} linkable />
         : <ContentBox boxKey="execution.outline" title={t("outline.title")}><EmptyState title={t("outline.empty")} /></ContentBox>}
       <KrDrawer krs={d.krs} />
       <ObjectiveDrawer objectives={d.objectives} krs={d.krs} options={d.edit} />

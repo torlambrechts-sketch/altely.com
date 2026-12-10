@@ -21,6 +21,8 @@ import { VISIBILITIES } from "@/lib/domain/enums";
 import { TEMPLATES, templateKrs } from "@/lib/domain/templates";
 import { DraftKr } from "@/lib/domain/drafts";
 import { getUnits } from "./queries";
+import { dueError, periodEnd } from "@/lib/domain/timeline";
+import { mergeText } from "@/lib/domain/merge";
 
 const id = z.string().min(1);
 const optId = z.string().nullable().transform((v) => v || null);
@@ -95,6 +97,33 @@ export async function updateObjective(slug: string, objId: string, input: z.inpu
   if (!(await inOrg(ctx, people, v.data.ownerId)) || !(await inOrg(ctx, keyResults, v.data.supportsKrId)) || !(await inOrg(ctx, pillars, v.data.pillarId))) return { ok: false, message: t("okrEdit.err.invalid") };
   const ops = await writeWithEvents.update(ctx, "objectives", objId, { title: v.data.title, ownerId: v.data.ownerId, supportsKrId: v.data.supportsKrId, pillarId: v.data.pillarId, kind: v.data.kind, visibility: v.data.visibility, privateReason: v.data.visibility === "private" ? v.data.privateReason : "" }, { section: "okrs" });
   return { ok: true, message: t("okrEdit.toast.saved", { title: v.data.title }), undo: signUndo({ kind: "ops", ops }) };
+}
+
+/** Save an objective's description on its own (AC20). `base` is the text the editor started from; when someone saved in between, both changes are merged. */
+export async function saveDescription(slug: string, objId: string, text: string, base: string): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const v = z.object({ text: z.string().max(4000), base: z.string().max(4000) }).safeParse({ text, base });
+  if (!v.success) return { ok: false, message: t("desc.err.long") };
+  const o = await getObjective(ctx, objId);
+  if (!o || o.deletedAt) return { ok: false, message: t("checkin.err.notFound") };
+  if (!canEditObjective(ctx.actor, o)) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  const m = mergeText(v.data.base.replace(/\r/g, ""), v.data.text.replace(/\r/g, "").trim(), o.description);
+  if (m.text === o.description) return { ok: true, message: t("desc.toast.same") };
+  const ops = await writeWithEvents.update(ctx, "objectives", objId, { description: m.text }, { section: "okrs" });
+  return { ok: true, message: t(m.merged ? "desc.toast.merged" : "desc.toast.saved", { title: o.title }), undo: signUndo({ kind: "ops", ops }) };
+}
+
+/** Timeline (AC28): move an objective's due date inside its period; logged in History, with Undo. */
+export async function setObjectiveDue(slug: string, objId: string, dueOn: string): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const o = await getObjective(ctx, objId);
+  if (!o || o.deletedAt) return { ok: false, message: t("checkin.err.notFound") };
+  if (!canEditObjective(ctx.actor, o)) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  if (!(await objectiveOpen(ctx, o.id))) return { ok: false, message: t("period.err.closed") };
+  const per = (await getPeriods(ctx.org.id)).find((p) => p.id === o.periodId);
+  if (per) { const e = dueError(dueOn, per.startOn, periodEnd(per.startOn, per.weeks)); if (e) return { ok: false, message: t(e) }; }
+  const ops = await writeWithEvents.update(ctx, "objectives", objId, { dueOn }, { section: "okrs" });
+  return { ok: true, message: t("timeline.toast", { title: o.title, date: dueOn }), undo: signUndo({ kind: "ops", ops }) };
 }
 
 /** Delete an objective: it moves to the trash for 30 days with its key results and check-ins (AC16); a delete event is logged and Undo or Restore brings it back. */
