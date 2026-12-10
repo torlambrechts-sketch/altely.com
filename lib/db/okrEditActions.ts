@@ -15,6 +15,8 @@ import { canCarry, carriedKrs } from "@/lib/domain/carryOver";
 import { canGrade, needsReason } from "@/lib/domain/grading";
 import { latest, progress, weekOf } from "@/lib/domain/okr";
 import { newState } from "@/lib/domain/approval";
+import { canApproveChange, needsApproval } from "@/lib/domain/changes";
+import { getUnits } from "./queries";
 
 const id = z.string().min(1);
 const optId = z.string().nullable().transform((v) => v || null);
@@ -128,6 +130,12 @@ export async function updateKr(slug: string, krId: string, input: z.input<typeof
   const o = await getObjective(ctx, k.objectiveId);
   if (!o || !canEditObjective(ctx.actor, o)) return { ok: false, message: t("okrEdit.err.notAllowed") };
   if (!(await objectiveOpen(ctx, o.id))) return { ok: false, message: t("period.err.closed") };
+  // A committed key result's target changes mid-period through a change request, unless the editor can approve it (F10, AC12).
+  if (v.data.target !== k.target) {
+    const per = await objectivePeriod(ctx, o.id);
+    const approver = canApproveChange(ctx.actor, k.unitId, await getUnits(ctx.org.id));
+    if (needsApproval({ committed: o.kind !== "aspirational", running: per?.state === "current", approver })) return { ok: false, message: t("change.err.useRequest") };
+  }
   const contributors = cleanContributors(v.data.contributorIds, v.data.ownerId);
   for (const pid of [v.data.ownerId, ...contributors]) if (!(await inOrg(ctx, people, pid))) return { ok: false, message: t("okrEdit.err.invalid") };
   const { title, ownerId, format, startValue, target, direction, weight } = v.data;

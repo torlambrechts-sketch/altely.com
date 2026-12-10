@@ -1,0 +1,64 @@
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+async function noSeriousA11y(page: Page) {
+  const r = await new AxeBuilder({ page: page as never }).analyze();
+  expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
+}
+async function be(page: Page, who: RegExp) {
+  await page.getByRole("button", { name: /signed in as/i }).click();
+  await page.getByRole("menuitem", { name: who }).click();
+  await expect(page.getByRole("button", { name: new RegExp(`signed in as ${who.source}`, "i") })).toBeVisible();
+}
+
+test("an owner asks to change a committed target with a reason; it waits for approval; Undo", async ({ page }) => {
+  await page.goto("/northwind/home?tab=me");
+  await be(page, /Emma B\./);
+  await page.goto("/northwind/home?tab=me");
+  await page.getByRole("row", { name: /^Partner pipeline Win/ }).click();
+  const d = page.getByRole("complementary", { name: "Partner pipeline" });
+  await d.getByRole("button", { name: "Change target" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("New target").fill("1000000");
+  await dialog.getByLabel("Why").fill("HanseNet moved to next quarter.");
+  await noSeriousA11y(page);
+  await dialog.getByRole("button", { name: "Send request" }).click();
+  await expect(page.getByText("Target change for Partner pipeline sent for approval")).toBeVisible();
+  await expect(d.locator("[data-change='pending']")).toContainText("HanseNet moved to next quarter.");
+  await expect(d.getByRole("button", { name: "Change target" })).toHaveCount(0);
+  await expect(d.getByRole("button", { name: "Approve" })).toHaveCount(0);
+  await page.locator("[data-toasts] > *", { hasText: "sent for approval" }).getByRole("button", { name: "Undo" }).click();
+  await expect(d.locator("[data-change]")).toHaveCount(0);
+});
+
+test("the approver approves a target change: the target changes and the chart marks the date (AC12); Undo", async ({ page }) => {
+  await page.goto("/northwind/home?tab=team");
+  await be(page, /Samuel O\./);
+  await page.goto("/northwind/home?tab=team&team=u3");
+  await page.getByRole("button", { name: /Automation playbooks live/ }).first().click();
+  const d = page.getByRole("complementary", { name: "Automation playbooks live" });
+  await expect(d.locator("[data-trend-marker]")).toHaveCount(0);
+  const pending = d.locator("[data-change='pending']");
+  await expect(pending).toContainText("20 → 18");
+  await pending.getByRole("button", { name: "Approve" }).click();
+  await expect(page.getByText("Approved: Automation playbooks live now aims for 18")).toBeVisible();
+  await expect(d.locator("[data-change='approved']")).toBeVisible();
+  await expect(d.locator("[data-trend-marker]")).toHaveCount(1);
+  await expect(d.locator("[data-trend]")).toContainText("to 18");
+  await page.locator("[data-toasts] > *", { hasText: "Approved: Automation playbooks" }).getByRole("button", { name: "Undo" }).click();
+  await expect(d.locator("[data-change='pending']")).toBeVisible();
+  await expect(d.locator("[data-trend-marker]")).toHaveCount(0);
+});
+
+test("Reports › Mid-cycle review: pace, what needs attention and why; a row opens the key result", async ({ page }) => {
+  await page.goto("/northwind/reports?tab=review");
+  await expect(page.getByRole("heading", { name: "Mid-cycle review", level: 1 })).toBeVisible();
+  await expect(page.locator("[data-box='reports.review.objectives']")).toContainText("A faster, calmer SOC");
+  const att = page.locator("[data-box='reports.review.attention']");
+  await expect(att).toContainText("Automation playbooks live");
+  await expect(att).toContainText("Target change waiting");
+  await noSeriousA11y(page);
+  await att.getByRole("row", { name: /Automation playbooks live/ }).click();
+  const d = page.getByRole("complementary", { name: "Automation playbooks live" });
+  await expect(d.locator("[data-change='pending']")).toBeVisible();
+});

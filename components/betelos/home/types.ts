@@ -28,6 +28,7 @@ export type KrRow = {
   /** Whether the viewer may edit or delete it, and its raw fields for the edit form. */
   canEdit?: boolean; edit?: KrEdit;
   /** A declined ask raised the risk flag (AC10). */ riskFlag?: boolean;
+  /** Target change requests (F10), whether the viewer may ask for one, and whether one waits. */ changes?: ChangeRow[]; canRequestChange?: boolean; pendingChange?: boolean;
   /** Discussion threads, and whether kudos can be given (target met). */ discussion?: ThreadRow[]; canKudos?: boolean;
 };
 export type KrEdit = { objectiveId: string; ownerId: string | null; contributorIds: string[]; format: KrFormat; startValue: number; target: number; direction: KrDirection; weight: number;
@@ -36,7 +37,9 @@ export type Option = { value: string; label: string };
 /** Choices for the OKR forms. */
 export type OkrOptions = { units: Option[]; krs: Option[]; pillars: Option[]; rootUnitId: string | null; /** The period new objectives go into. */ periodId?: string | null };
 export type TrendPoint = { n: number; label: string; actual: number | null; ideal: number; actualText: string | null; idealText: string };
-export type Trend = { points: TrendPoint[]; week: number; startText: string; targetText: string };
+export type Trend = { points: TrendPoint[]; week: number; startText: string; targetText: string; /** Approved target changes (AC12): week number and label. */ markers?: { n: number; label: string }[] };
+/** A target change request on a key result (F10). */
+export type ChangeRow = { id: string; beforeText: string; afterText: string; reason: string; status: "pending" | "approved" | "rejected"; by: P | null; atLabel: string; canDecide: boolean };
 export type ObjectiveRow = { id: string; title: string; owner: P | null; supports: { krId: string; title: string; unitName: string } | null; krIds: string[]; unitName?: string; progress?: number;
   unitId?: string; ownerId?: string | null; supportsKrId?: string | null; pillarId?: string | null; canEdit?: boolean;
   /** Company OKRs: how many objectives support one of its key results. */
@@ -74,3 +77,7 @@ export type CompareRow = { id: string; title: string; unitName: string; objectiv
 export type ReportGroup = { id: string; name: string; sub: string; krs: number; progress: number; on: number; risk: number; off: number; none: number; onShare: number | null; rate: number | null; avgRate: number | null; score?: number | null };
 /** The check-in heat map: teams by week, each cell the share of key results checked in. */
 export type HeatRow = { id: string; label: string; cells: (number | null)[] };
+
+/** Mid-cycle review (F10): an objective against the expected pace, and a key result that needs attention with why. */
+export type ReviewObjective = { id: string; title: string; unitName: string; progress: number; expected: number; gap: number };
+export type AttentionRow = { id: string; title: string; unitName: string; owner: P | null; status: KrRow["status"]; reasons: string[] };

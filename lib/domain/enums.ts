@@ -50,3 +50,7 @@ export type Decision = (typeof DECISIONS)[number];
 /** Planning and approval (F9): an objective's state. Objectives made for the next period start as drafts; everything else is published. */
 export const APPROVAL_STATES = ["draft", "in_review", "approved", "published"] as const;
 export type ApprovalState = (typeof APPROVAL_STATES)[number];
+
+/** Change requests (F10): a target change on a key result during the period, and its state. */
+export const CHANGE_STATES = ["pending", "approved", "rejected"] as const;
+export type ChangeState = (typeof CHANGE_STATES)[number];

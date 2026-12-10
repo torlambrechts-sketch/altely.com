@@ -302,3 +302,18 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
   - "Delivered" as its own state (Done covers it);
   - sharing or exporting a filtered alignment view;
   - surfacing declined asks in the next review (slice 28).
+
+## 2026-12-10 — Mid-cycle review and target change requests (slice 28, spec F10, AC12)
+- **What it does:**
+  - an owner or editor of a key result in the running period clicks "Change target", gives a new target and a reason;
+  - on a committed OKR, someone who cannot approve sends a request: the nearest unit lead is notified, the drawer shows "Target change waiting" and the request; editing the target directly is blocked with a pointer to the request;
+  - approvers (admins and leads of the unit or a unit above), and anyone on an aspirational OKR, change the target at once; the change is still recorded;
+  - the approver approves or turns the request down in the drawer; the requester is notified; on approval the target changes and the trend chart shows a dashed marker on the week of the decision, with "Target changed from X to Y";
+  - Reports › Mid-cycle review: week n of N, the expected progress by now, objectives on pace, objectives against the expected pace (furthest behind first, with the gap), average confidence by week, and a "Needs attention" list of key results with why (off track, at risk, no check-in for two weeks, ask declined, confidence dropped, target change waiting); a row opens the key result.
+  - Every write shows a toast with Undo.
+- **Data:** `change_requests` (before, after, reason, requested by, status, decided by and when, note), migration `0014_change_requests`. Rules `canApproveChange`, `needsApproval`, `isStale`, `attention` are unit-tested. The demo has one approved change (Alerts handled automatically) and one waiting for Samuel O. (Automation playbooks live).
+- **Left out:**
+  - changes to anything other than the target (title, owner and start edit as before);
+  - a review meeting mode with notes and agreed actions;
+  - a decision note field in the UI (the column exists);
+  - several pending requests on one key result (one at a time).
