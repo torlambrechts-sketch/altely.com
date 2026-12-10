@@ -7,24 +7,26 @@ async function noSeriousA11y(page: Page) {
 }
 const undo = (page: Page, text: string) => page.locator("[data-toasts] > *", { hasText: text }).getByRole("button", { name: "Undo" }).click();
 const box = (page: Page) => page.locator("[data-box='execution.outline']");
+const sw = (page: Page) => page.locator("[data-view-switch]");
+const bar = (page: Page) => page.locator("[data-page-toolbar]");
 
 test("the List view is kept for the person, and a shared link opens the same view and filter (AC26, AC30)", async ({ page, browser }) => {
   await page.goto("/northwind/execution?scope=all");
-  await box(page).getByRole("tab", { name: "Timeline" }).click();
+  await sw(page).getByRole("tab", { name: "Timeline" }).click();
   await expect(box(page).locator("[data-timeline]")).toBeVisible();
   await expect(page).toHaveURL(/view=timeline/);
   await noSeriousA11y(page);
   // Next visit without the parameter: the person's view is kept.
   await page.goto("/northwind/execution?scope=all");
-  await expect(box(page).getByRole("tab", { name: "Timeline" })).toHaveAttribute("aria-selected", "true");
+  await expect(sw(page).getByRole("tab", { name: "Timeline" })).toHaveAttribute("aria-selected", "true");
   // Back to Table for this person; a shared link still opens Timeline with its search.
-  await box(page).getByRole("tab", { name: "Table" }).click();
-  await box(page).getByRole("textbox").first().fill("SOC");
+  await sw(page).getByRole("tab", { name: "Table" }).click();
+  await bar(page).getByRole("textbox").first().fill("SOC");
   await expect(page).toHaveURL(/q=SOC/);
   const other = await (await browser.newContext()).newPage();
   await other.goto("/northwind/execution?scope=all&view=timeline&q=SOC");
-  await expect(box(other).getByRole("tab", { name: "Timeline" })).toHaveAttribute("aria-selected", "true");
-  await expect(box(other).getByRole("textbox").first()).toHaveValue("SOC");
+  await expect(sw(other).getByRole("tab", { name: "Timeline" })).toHaveAttribute("aria-selected", "true");
+  await expect(bar(other).getByRole("textbox").first()).toHaveValue("SOC");
   await expect(box(other).locator("[data-timeline-row]")).toHaveCount(1);
   await other.context().close();
 });
@@ -50,7 +52,7 @@ test("moving a Timeline bar's end changes the objective's due date, logged in Hi
 
 test("Columns: Team, then a team's objectives, then the chosen objective's key results (AC29)", async ({ page }) => {
   await page.goto("/northwind/execution?scope=all");
-  await box(page).getByRole("tab", { name: "Columns" }).click();
+  await sw(page).getByRole("tab", { name: "Columns" }).click();
   const cols = box(page).locator("[data-columns]");
   await cols.getByRole("option", { name: /Sales & Marketing/ }).click();
   const objs = cols.locator("[data-column='Objectives'] [role=option]");
@@ -63,7 +65,7 @@ test("Columns: Team, then a team's objectives, then the chosen objective's key r
   await expect(cols.locator("[data-column='Key results']")).toContainText("Choose an objective.");
   await noSeriousA11y(page);
   expect(n).toBeGreaterThan(0);
-  await box(page).getByRole("tab", { name: "Table" }).click();
+  await sw(page).getByRole("tab", { name: "Table" }).click();
 });
 
 test("dropping a Kanban card in another status column asks for a reason; Cancel changes nothing; Undo (AC27)", async ({ page }) => {

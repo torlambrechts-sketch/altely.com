@@ -1,0 +1,88 @@
+"use client";
+import { useEffect, useRef, useTransition } from "react";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import * as Popover from "@radix-ui/react-popover";
+import * as Menu from "@radix-ui/react-dropdown-menu";
+import { ViewSwitch } from "./ViewSwitch";
+import { Icon } from "./Icon";
+import { useApp, useT } from "./Strings";
+import { setPref } from "@/lib/db/actions";
+import type { Option } from "./Field";
+
+/**
+ * The page toolbar (spec v15 page anatomy): one line, once per page, directly above the content and outside the boxes.
+ * Lists render theirs through ListBox `toolbar`; pages without a list (heat map, map, cycle stages) use this with only the view switch.
+ */
+export function PageToolbar({ children }: { children: React.ReactNode }) {
+  return <div className="flex h-12 items-center justify-end gap-3" data-page-toolbar>{children}</div>;
+}
+
+/**
+ * The page's one view switch, kept in the link (?<param>=) and, with `prefKey`, per person (AC26, AC30).
+ * Changing it changes only that part of the address (AC41); the rest of the page stays.
+ */
+export function PageViewSwitch({ options, value, param = "view", prefKey, fallback, drop = [] }: { options: Option[]; value: string; param?: string; prefKey?: string; fallback?: string; /** Old address parts the switch replaces, e.g. ?tab=outline from before v15. */ drop?: string[] }) {
+  const t = useT();
+  const { slug } = useApp();
+  const router = useRouter();
+  const path = usePathname();
+  const sp = useSearchParams();
+  const [, start] = useTransition();
+  // The last view asked for: clicking it again does nothing, but a quick second click during a pending move still counts.
+  const asked = useRef(value);
+  useEffect(() => { asked.current = value; }, [value]);
+  const change = async (v: string) => {
+    if (v === asked.current) return;
+    asked.current = v;
+    const u = new URLSearchParams(sp.toString());
+    if (v === fallback) u.delete(param); else u.set(param, v);
+    for (const k of drop) u.delete(k);
+    // Saved before moving, so the next visit without ?view= opens it (AC26).
+    if (prefKey) await setPref(slug, prefKey, v);
+    start(() => router.push(`${path}${u.size ? `?${u}` : ""}`, { scroll: false }));
+  };
+  return <span data-view-switch><ViewSwitch label={t("view.label")} options={options} value={value} onChange={change} /></span>;
+}
+
+/** Display: group by, sort and fields for the chosen view, in a popover after the view switch. */
+export function DisplayMenu({ children }: { children: React.ReactNode }) {
+  const t = useT();
+  return (
+    <Popover.Root>
+      <Popover.Trigger className="flex h-9 items-center gap-2 rounded-control border border-line-input bg-surface px-3 text-sm font-semibold text-fg hover:bg-soft" data-display>
+        <Icon name="display" size={16} />{t("display.label")}
+      </Popover.Trigger>
+      <Popover.Portal>
+        <Popover.Content sideOffset={6} align="end" aria-label={t("display.label")} className="z-50 flex w-(--size-popover) flex-col gap-4 rounded-control border border-line bg-surface p-4 text-sm text-fg-2 shadow-pop" data-display-menu>
+          {children}
+        </Popover.Content>
+      </Popover.Portal>
+    </Popover.Root>
+  );
+}
+
+/** One labelled block inside Display (Group by, Sort, Fields). */
+export function DisplaySection({ label, children }: { label: string; children: React.ReactNode }) {
+  return <div className="flex flex-col gap-2"><span className="text-xs font-bold uppercase tracking-caps text-fg-muted">{label}</span>{children}</div>;
+}
+
+/** The header's ⋯ menu for rare actions (Export …): links, so they work without script state. */
+export function MoreMenu({ items }: { items: { label: string; href: string; download?: boolean }[] }) {
+  const t = useT();
+  return (
+    <Menu.Root>
+      <Menu.Trigger className="grid h-10 w-10 place-items-center rounded-control border border-line-input bg-surface text-fg hover:bg-soft" aria-label={t("common.more")} data-more-menu>
+        <Icon name="more-horizontal" size={18} />
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Content align="end" sideOffset={6} className="z-50 min-w-48 rounded-control border border-line bg-surface p-1 shadow-pop">
+          {items.map((i) => (
+            <Menu.Item key={i.href} asChild>
+              <a href={i.href} download={i.download || undefined} className="block rounded-control px-3 py-2 text-sm text-fg outline-none hover:bg-soft focus:bg-soft">{i.label}</a>
+            </Menu.Item>
+          ))}
+        </Menu.Content>
+      </Menu.Portal>
+    </Menu.Root>
+  );
+}

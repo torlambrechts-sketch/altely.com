@@ -11,6 +11,7 @@ import { UnitTag } from "../UnitTag";
 import { EmptyState } from "../EmptyState";
 import { ConfirmDelete } from "../Modal";
 import { ViewSwitch } from "../ViewSwitch";
+import { DisplayMenu, DisplaySection, MoreMenu } from "../PageToolbar";
 import { SectionTabs } from "../SectionTabs";
 import { CardKicker, CardTitle, CardText } from "../CardGrid";
 import { useToast } from "../Toast";
@@ -138,6 +139,10 @@ export function Catalogue() {
           <Row label="ViewSwitch / SectionTabs">
             <ViewSwitch label={t("view.label")} options={[{ value: "table", label: t("view.table") }, { value: "board", label: t("view.board") }, { value: "cards", label: t("view.cards") }]} value={view} onChange={setView} />
             <SectionTabs label={t("dev.tabs")} tabs={[{ value: "table", label: t("view.table") }, { value: "board", label: t("view.board"), badge: "3" }]} value={view === "board" ? "board" : "table"} onChange={setView} />
+          </Row>
+          <Row label="Page toolbar: Display / ⋯ menu">
+            <DisplayMenu><DisplaySection label={t("display.group")}><Select width="md" options={[{ value: "a", label: "Option A" }, { value: "b", label: "Option B" }]} value={sel} onChange={setSel} /></DisplaySection></DisplayMenu>
+            <MoreMenu items={[{ label: t("export.csv"), href: "#" }]} />
           </Row>
         </div>
       </ContentBox>

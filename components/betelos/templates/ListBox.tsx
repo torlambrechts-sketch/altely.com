@@ -19,7 +19,7 @@ export type ListFilter<R> = { key: string; label: string; options: Option[]; tes
  * The one list section: ContentBox + FilterBar (search, filters, count, view switch) + table / board / cards, and the item's DetailDrawer.
  * Give it rows, columns and how to search and filter; give it `detail` and rows open in the drawer (?open=<kind>:<id>).
  */
-export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, filters = [], initialFilters, kind, opens, openKey, detail, indent, tree, board, cards, views: extra = [], linkable = false, action, tools, children, view: startView = "table", only = false }: {
+export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, filters = [], initialFilters, kind, opens, openKey, detail, indent, tree, board, cards, views: extra = [], linkable = false, action, tools, toolbar, selection, children, view: startView = "table", only = false }: {
   boxKey: string; title: string; sub?: string;
   rows: R[]; columns: Column<R>[]; rowKey: (r: R) => string;
   search: { placeholder: string; text: (r: R) => string };
@@ -40,7 +40,7 @@ export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, 
   /** Optional board view: columns and which column a row sits in. */
   board?: { columns: KanbanColumn[]; column: (r: R) => string; card: (r: R) => React.ReactNode; onMove?: (r: R, to: string) => void };
   /** Start in this view (and with `only`, show no view switch): e.g. a page tab that is a board. */
-  view?: "table" | "board" | "cards"; only?: boolean;
+  view?: string; only?: boolean;
   /** Optional cards view. */
   cards?: (r: R) => React.ReactNode;
   /** More views (e.g. Timeline, Columns), each rendering the rows that pass search and filters. */
@@ -50,6 +50,10 @@ export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, 
   action?: React.ReactNode;
   /** A second toolbar row under the filter bar (group, export, bulk edit). */
   tools?: React.ReactNode;
+  /** Page toolbar mode (spec v15): search and filters sit above the box, outside it, with these on the right (the page's view switch and Display). */
+  toolbar?: React.ReactNode;
+  /** While rows are selected: the selection bar (count, Bulk edit) shown over the toolbar's left side (AC42). */
+  selection?: React.ReactNode;
   /** Extra content under the table, e.g. a confirm dialog. */
   children?: React.ReactNode;
 }) {
@@ -74,17 +78,20 @@ export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, 
 
   const views = [{ value: "table", label: t("view.table") }, ...(board ? [{ value: "board", label: t("view.board") }] : []), ...(cards ? [{ value: "cards", label: t("view.cards") }] : []), ...extra.map(({ value, label }) => ({ value, label }))];
   const known = (v: unknown): v is string => typeof v === "string" && views.some((x) => x.value === v);
-  const [view, setViewState] = useState<string>(() => { const l = fromLink("view"); const p = prefs[`view:${boxKey}`]; return only ? startView : known(l) ? l : known(p) ? p : startView; });
+  const [chosen, setViewState] = useState<string>(() => { const l = fromLink("view"); const p = prefs[`view:${boxKey}`]; return only ? startView : known(l) ? l : known(p) ? p : startView; });
+  // With `only`, the page owns the view (its toolbar's view switch), so follow it.
+  const view = only ? startView : chosen;
   const setView = (v: string) => { setViewState(v); if (!only) void setPref(slug, `view:${boxKey}`, v); };
   // A linkable list writes its view, search and filters into the address, so the link can be shared as it is.
   useEffect(() => {
     if (!linkable) return;
     const u = new URL(window.location.href);
     const put = (k: string, v: string | null | undefined) => (v ? u.searchParams.set(k, v) : u.searchParams.delete(k));
-    put("view", view === startView ? null : view); put("q", q);
+    if (!only) put("view", view === startView ? null : view);
+    put("q", q);
     for (const x of filters) put(`f.${x.key}`, f[x.key]);
     if (u.href !== window.location.href) window.history.replaceState(window.history.state, "", u.href);
-  }, [linkable, view, q, f, filters, startView]);
+  }, [linkable, only, view, q, f, filters, startView]);
 
   const { selected, close } = useItem();
   const prefix = typeof kind === "string" ? `${kind}:` : null;
@@ -93,12 +100,11 @@ export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, 
   const kindOf = typeof kind === "function" ? kind : kind ? () => kind : null;
   const itemKey = openKey ?? (kindOf ? (r: R) => (!opens || opens(r) ? `${kindOf(r)}:${rowKey(r)}` : null) : undefined);
 
-  return (
-    <ContentBox boxKey={boxKey} title={title} sub={sub}
-      bar={<FilterBar filterSetId={boxKey} placeholder={search.placeholder} q={q} onQ={setQ}
-        filters={filters.map(({ key, label, options }) => ({ key, label, options }))} values={f} onValues={setF}
-        count={t("common.showing", { n: shown.length })}
-        action={<>{views.length > 1 && !only && <ViewSwitch label={t("view.label")} options={views} value={view} onChange={setView} />}{action}</>} />}>
+  const bar = <FilterBar filterSetId={boxKey} placeholder={search.placeholder} q={q} onQ={setQ}
+    filters={filters.map(({ key, label, options }) => ({ key, label, options }))} values={f} onValues={setF}
+    count={t("common.showing", { n: shown.length })}
+    action={toolbar ? <>{action}{toolbar}</> : <>{views.length > 1 && !only && <ViewSwitch label={t("view.label")} options={views} value={view} onChange={setView} />}{action}</>} />;
+  const content = (<>
       {tools && <div className="flex flex-wrap items-center justify-end gap-2 border-b border-line-subtle px-6 py-2" data-list-tools>{tools}</div>}
       {view === "table" && <DataTable label={title} columns={columns} rows={shown} rowKey={rowKey} itemKey={itemKey} indent={filtered ? undefined : indent}
         tree={tree ? { parent: tree.parent, collapseLabel: t("common.collapse"), expandLabel: t("common.expand") } : undefined} />}
@@ -107,6 +113,12 @@ export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, 
       {extra.find((x) => x.value === view)?.render(shown)}
       {children}
       {prefix && detail && <DetailDrawer open={!!open} onClose={onClose} item={open ? detail(open) : null} />}
-    </ContentBox>
+  </>);
+  if (toolbar) return (
+    <>
+      <div data-page-toolbar>{selection ? <div className="flex h-12 items-center gap-3 rounded-control bg-selected px-4" data-selection-bar>{selection}<span className="ml-auto flex items-center gap-3">{toolbar}</span></div> : bar}</div>
+      <ContentBox boxKey={boxKey} title={title} sub={sub}>{content}</ContentBox>
+    </>
   );
+  return <ContentBox boxKey={boxKey} title={title} sub={sub} bar={bar}>{content}</ContentBox>;
 }

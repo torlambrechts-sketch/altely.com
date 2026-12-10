@@ -59,6 +59,7 @@ test("the Key results layer is kept on the next visit and in the link (AC36)", a
   await page.locator("[data-layers]").getByLabel("Key results").check();
   await expect(map.locator("[data-map-card^='kr:']").first()).toBeVisible();
   await expect(page).toHaveURL(/layers=krs/);
+  await page.waitForLoadState("networkidle");
   await page.goto("/northwind/strategy?tab=company");
   await expect(page.getByRole("application", { name: "Company map" }).locator("[data-map-card^='kr:']").first()).toBeVisible();
   await page.locator("[data-layers]").getByLabel("Key results").uncheck();

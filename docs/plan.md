@@ -53,6 +53,7 @@ Every slice is the smallest version that meets the spec's acceptance criteria (A
 | 51 | ✅ **Org settings v2**: terminology (Objective/Goal…), status thresholds, templates save and publish | F17, F19 | org settings | — |
 | 52 | ✅ **More integrations**: Excel import, Google Sheets, HubSpot, Salesforce sources, Slack inline check-ins, write API, SSO | F15, F13 | — | — |
 | 53 | ✅ **List and alignment views** (spec P2, P3): Outline first among the OKR views, group by team / owner / status, Cards view, CSV export, bulk owner edit; Alignment Tree and Chart views beside the Matrix; Foundation discussion | P2, P3, F5 | — | — |
+| 54 | ✅ **Page anatomy** (spec v15): page tabs are pages, one toolbar view switch, Display (group by strategic priority / team / owner / status, sort, fields), Export in ⋯, selection bar with Bulk edit, no section sidebar; spec listener Action | AC39–AC42, P2 | — | — |
 
 ## Not in this MVP
 The spec marks these as later: mobile layouts, guest access, performance reviews. Configuration Tor sets in Vercel:

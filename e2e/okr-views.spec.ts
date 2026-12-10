@@ -14,65 +14,108 @@ test("Foundation has the discussion box and a Share link", async ({ page }) => {
   await noSeriousA11y(page);
 });
 
-test("Execution: Outline first, then Strategy, Kanban, Heat map and Map; the cycle tabs live under Cycle", async ({ page }) => {
+test("page anatomy: tabs are pages, views only in the toolbar, groups in one box; changing the view keeps the rest (AC39–AC41)", async ({ page }) => {
   await page.goto("/northwind/execution?scope=all");
-  const tabs = page.getByRole("navigation").last();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Outline");
-  await expect(page.locator("[data-box='execution.outline']")).toBeVisible();
-
-  await page.getByRole("link", { name: "Strategy", exact: true }).last().click();
-  await expect(page).toHaveURL(/tab=strategy/);
-  await expect(page.locator("[data-box^='execution.strategy.']").first()).toBeVisible();
-  await expect(page.locator("[data-box^='execution.strategy.']", { hasText: "Win mid-market managed services" })).toContainText("Grow in DACH");
+  // Page tabs are the module's pages; the breadcrumb does not repeat a word; there is no section sidebar.
+  await expect(page.locator("[role=tablist] a[role=tab]")).toHaveText(["Execution", "Cycle"]);
+  await expect(page.locator("[data-breadcrumb]")).toHaveText("Altely / Execution");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Execution");
+  // Views only in the toolbar's one view switch, outside the box (AC39).
+  const sw = page.locator("[data-view-switch]");
+  await expect(sw).toHaveCount(1);
+  await expect(sw.getByRole("tab")).toHaveText(["Table", "Cards", "Kanban", "Timeline", "Columns", "Heat map", "Map"]);
+  await expect(page.locator("[data-box] [data-view-switch], [data-box] [data-filterset]")).toHaveCount(0);
+  // Group by strategic priority in Display: collapsible sections inside one box (AC40).
+  await page.locator("[data-display]").click();
+  await page.locator("[data-display-menu]").getByRole("combobox").first().selectOption("pillar");
+  await page.keyboard.press("Escape");
+  const box = page.locator("[data-box='execution.outline']");
+  await expect(page.locator("[data-box]")).toHaveCount(1);
+  await expect(box.locator("[data-outline-group='Win mid-market managed services']")).toBeVisible();
+  await expect(page).toHaveURL(/group=pillar/);
   await noSeriousA11y(page);
+  // Changing the view changes only the content and the view part of the address (AC41).
+  await page.locator("[data-page-toolbar]").getByRole("textbox").first().fill("DACH");
+  await sw.getByRole("tab", { name: "Cards" }).click();
+  await expect(page).toHaveURL(/view=cards/);
+  await expect(page).toHaveURL(/scope=all/);
+  await expect(page).toHaveURL(/q=DACH/);
+  await expect(page.locator("[data-page-toolbar]").getByRole("textbox").first()).toHaveValue("DACH");
+  await expect(page.locator("[data-breadcrumb]")).toHaveText("Altely / Execution");
 
-  await page.goto("/northwind/execution?tab=heatmap");
+  await sw.getByRole("tab", { name: "Heat map" }).click();
   await expect(page.locator("[data-okr-heat] th", { hasText: "Security at the core" })).toBeVisible();
-  await expect(page.locator("[data-okr-heat] [data-heat]").first()).toBeVisible();
   await noSeriousA11y(page);
-
-  await page.goto("/northwind/execution?tab=map");
+  await sw.getByRole("tab", { name: "Map", exact: true }).click();
   await expect(page.locator("[data-box='strategy.map']")).toBeVisible();
-
-  await page.goto("/northwind/execution?tab=library");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Library");
-  await expect(page.getByRole("link", { name: "Trash", exact: true }).last()).toBeVisible();
-  void tabs;
+  // Old links still open the right view: Strategy is Table grouped by strategic priority.
+  await page.goto("/northwind/execution?tab=strategy&scope=all");
+  await expect(page.locator("[data-outline-group='Security at the core']")).toBeVisible();
+  // Cycle: its stages in the same view switch.
+  await page.getByRole("tab", { name: "Cycle" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cycle");
+  await page.locator("[data-view-switch]").getByRole("tab", { name: "Library" }).click();
+  await expect(page).toHaveURL(/tab=library/);
+  await expect(page.locator("[data-view-switch]").getByRole("tab", { name: "Trash" })).toBeVisible();
+  // Leave the person's view on Table for the other specs.
+  await page.goto("/northwind/execution?view=table&group=none");
+  await page.locator("[data-display]").click();
+  await page.locator("[data-display-menu]").getByRole("combobox").first().selectOption("none");
+  await page.keyboard.press("Escape");
+  await page.locator("[data-view-switch]").getByRole("tab", { name: "Cards" }).click();
+  await expect(page).toHaveURL(/view=cards/);
+  await page.locator("[data-view-switch]").getByRole("tab", { name: "Table" }).click();
+  await expect(page).not.toHaveURL(/view=/);
 });
 
-test("Outline: group by status, Cards view, export CSV, and bulk edit owners with Undo (P2)", async ({ page }) => {
-  await page.goto("/northwind/execution?scope=all");
+test("Table: selecting key results shows the selection bar with Bulk edit, Esc clears; Display sorts cards; Export is in ⋯ (AC42, P2)", async ({ page }) => {
+  await page.goto("/northwind/execution?scope=all&view=table");
   const box = page.locator("[data-box='execution.outline']");
-  await box.getByLabel("Group").selectOption("status");
+  await page.locator("[data-display]").click();
+  await page.locator("[data-display-menu]").getByRole("combobox").first().selectOption("status");
+  await page.keyboard.press("Escape");
   await expect(box.locator("[data-outline-group='Off track']")).toBeVisible();
-  await box.getByLabel("Group").selectOption("team");
-  await expect(box.locator("[data-outline-group='Security Operations']")).toBeVisible();
-  await noSeriousA11y(page);
 
   const dl = page.waitForEvent("download");
-  await box.getByRole("button", { name: "Export CSV" }).click();
+  await page.locator("[data-more-menu]").click();
+  await page.getByRole("menuitem", { name: "Export CSV" }).click();
   expect((await dl).suggestedFilename()).toBe("okrs.csv");
 
-  await box.getByRole("button", { name: "Bulk edit" }).click();
+  // No standing Bulk edit button: it comes with a selection, and Esc clears it.
+  await expect(page.getByRole("button", { name: "Bulk edit" })).toHaveCount(0);
+  await box.getByRole("checkbox", { name: "Select Gross margin" }).check();
+  await expect(page.locator("[data-selection-bar]")).toContainText("1 selected");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-selection-bar]")).toHaveCount(0);
+  await expect(box.getByRole("checkbox", { name: "Select Gross margin" })).not.toBeChecked();
+
   await box.getByRole("checkbox", { name: "Select Gross margin" }).check();
   await box.getByRole("checkbox", { name: "Select Cash conversion" }).check();
-  await expect(box.locator("[data-bulk-bar]")).toContainText("2 selected");
-  await box.getByLabel("New owner").selectOption({ label: "Paul W." });
-  await box.getByLabel("New cadence").selectOption("monthly");
-  await box.getByRole("button", { name: "Apply" }).click();
+  await expect(page.locator("[data-selection-bar]")).toContainText("2 selected");
+  await page.locator("[data-selection-bar]").getByRole("button", { name: "Bulk edit" }).click();
+  const form = page.locator("[data-bulk-bar]");
+  await form.getByLabel("New owner").selectOption({ label: "Paul W." });
+  await form.getByLabel("New cadence").selectOption("monthly");
+  await noSeriousA11y(page);
+  await form.getByRole("button", { name: "Apply" }).click();
   await expect(page.getByText("Updated 2 key results")).toBeVisible();
   await expect.poll(async () => (await page.getByRole("row", { name: /Cash conversion/ }).first().textContent()) ?? "").toContain("PW");
   await page.locator("[data-toasts] > *", { hasText: "Updated 2 key results" }).getByRole("button", { name: "Undo" }).click();
   await page.waitForLoadState("networkidle");
   await expect.poll(async () => { await page.reload(); return page.getByRole("row", { name: /Cash conversion/ }).first().textContent(); }).toContain("HS");
 
-  await page.locator("[data-box='execution.outline']").getByRole("tab", { name: "Cards" }).click();
+  await page.locator("[data-view-switch]").getByRole("tab", { name: "Cards" }).click();
   await expect(page.locator("[data-objective-card='Healthy margins']")).toBeVisible();
+  await page.locator("[data-display]").click();
   await page.getByLabel("Sort cards").selectOption("progress");
+  await page.keyboard.press("Escape");
   const order = await page.locator("[data-objective-card]").evaluateAll((els) => els.map((e) => e.getAttribute("data-objective-card")));
   expect(order.indexOf("Build the DACH sales engine")).toBeLessThan(order.indexOf("Best-in-class security operations"));
-  // The view is kept per person: leave Outline on Table for the other specs.
-  await page.locator("[data-box='execution.outline']").getByRole("tab", { name: "Table" }).click();
+  // Leave the person's view and grouping as they were for the other specs.
+  await page.locator("[data-view-switch]").getByRole("tab", { name: "Table" }).click();
+  await page.locator("[data-display]").click();
+  await page.locator("[data-display-menu]").getByRole("combobox").first().selectOption("none");
+  await page.keyboard.press("Escape");
   await expect(page.getByRole("row", { name: /Healthy margins/ }).first()).toBeVisible();
 });
 

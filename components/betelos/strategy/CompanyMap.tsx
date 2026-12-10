@@ -5,7 +5,6 @@ import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
 import { useItem } from "../drawer/useItem";
 import { ContentBox } from "../ContentBox";
-import { ViewSwitch } from "../ViewSwitch";
 import { Button } from "../Button";
 import { Modal } from "../Modal";
 import { Field, Select } from "../Field";
@@ -22,23 +21,6 @@ export type CompanyMapData = { company: { name: string; period: string }; pillar
 type Layers = MapLayers & { lines: boolean };
 const LAYER_KEYS = ["krs", "teams", "lines", "gapsOnly"] as const;
 const DEFAULT: Layers = { krs: false, teams: true, lines: true, gapsOnly: false };
-
-/** Strategy › Company OKRs: Rows | Map. The choice is kept per person and in the link (?view=map). */
-export function CompanyViews({ rows, map, objectives, krs }: { rows: React.ReactNode; map: CompanyMapData; objectives: ObjectiveRow[]; krs: KrRow[] }) {
-  const t = useT();
-  const { slug, prefs } = useApp();
-  const sp = useSearchParams();
-  const [view, setView] = useState(() => sp.get("view") ?? (prefs["view:strategy.company"] as string | undefined) ?? "rows");
-  const pick = (v: string) => {
-    setView(v); void setPref(slug, "view:strategy.company", v);
-    const u = new URL(window.location.href); if (v === "rows") u.searchParams.delete("view"); else u.searchParams.set("view", v);
-    window.history.replaceState(window.history.state, "", u.href);
-  };
-  return <>
-    <div className="flex justify-end"><ViewSwitch label={t("map.views")} value={view} onChange={pick} options={[{ value: "rows", label: t("map.rows") }, { value: "map", label: t("map.map") }]} /></div>
-    {view === "map" ? <CompanyMap map={map} objectives={objectives} krs={krs} /> : rows}
-  </>;
-}
 
 export function CompanyMap({ map, objectives, krs }: { map: CompanyMapData; objectives: ObjectiveRow[]; krs: KrRow[] }) {
   const t = useT();

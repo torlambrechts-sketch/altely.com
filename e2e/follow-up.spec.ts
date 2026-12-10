@@ -15,7 +15,7 @@ test("Follow-up › For me: my actions and asks, overdue first, with the overdue
   await be(page, /Paul W\./);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("For me");
   await expect(page.getByRole("link", { name: /Follow-up/ }).first()).toBeVisible();
-  await expect(page.getByText("1 overdue").first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Follow-up, 1 unread" })).toBeVisible();
   const rows = page.locator("[data-box='follow.mine'] tbody tr");
   await expect(rows.first()).toContainText("MDR partner offer we can show HanseNet");
   await expect(rows.first()).toContainText("Overdue");

@@ -33,7 +33,7 @@ test.describe.serial("Strategy and Execution", () => {
     await page.getByRole("menuitem", { name: /Paul W\./ }).click();
     await expect(page.locator(".kicker").first()).toContainText("Paul W.");
     await page.goto("/northwind/execution");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Outline");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Execution");
     await expect(page.locator(".kicker").first()).toContainText("Northwind Germany GmbH");
     const tree = page.getByRole("treegrid");
     await expect(tree.getByRole("row", { name: /Hamburg partners signed/ })).toBeVisible();
