@@ -6,68 +6,79 @@
 <title>Betelos OKR feature specification · Betelos</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --navy: #0f2a4a; --navy-2: #173a63; --navy-ink: #e8eef6; --navy-muted: #9fb3cc;
-    --page: #f5f7fa; --surface: #ffffff; --fg: #1b2430; --fg-2: #4a5566; --line: #dde3ea; --soft: #eef2f7;
-    --accent: #2563eb; --on: #15803d; --on-bg: #e8f5ec; --risk: #b45309; --risk-bg: #fdf3e1; --off: #b91c1c; --off-bg: #fdecec;
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { margin: 0; font-family: "Source Sans 3", "Source Sans Pro", system-ui, sans-serif; font-size: 15px; line-height: 1.55; color: var(--fg); background: var(--page); }
-  .rail { position: fixed; inset: 0 auto 0 0; width: 280px; background: var(--navy); color: var(--navy-ink); overflow-y: auto; padding: 20px 0 32px; }
-  .brand { font-weight: 700; font-size: 18px; padding: 0 20px 4px; }
-  .brand small { display: block; font-weight: 400; font-size: 13px; color: var(--navy-muted); }
-  .rail nav { margin-top: 16px; }
-  .rail a { display: block; color: var(--navy-ink); text-decoration: none; padding: 5px 20px; border-left: 3px solid transparent; }
-  .rail a.t2 { font-weight: 600; margin-top: 6px; }
-  .rail a.t3 { padding-left: 34px; font-size: 13.5px; color: var(--navy-muted); }
-  .rail a:hover { background: var(--navy-2); }
-  .rail a.active { border-left-color: #7fb0ff; background: var(--navy-2); color: #fff; }
-  .topbar { position: sticky; top: 0; z-index: 2; margin-left: 280px; height: 52px; display: flex; align-items: center; gap: 12px; padding: 0 32px; background: var(--surface); border-bottom: 1px solid var(--line); }
-  .topbar .crumb { color: var(--fg-2); }
-  .topbar .chip-org { margin-left: auto; border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font-size: 13px; color: var(--fg-2); }
-  main { margin-left: 280px; padding: 28px 32px 80px; }
-  .doc { max-width: 1080px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 32px 40px 48px; }
-  h1 { font-size: 28px; margin: 0 0 4px; }
-  .byline { color: var(--fg-2); margin: 0 0 8px; }
-  h2 { font-size: 22px; margin: 40px 0 10px; padding-top: 16px; border-top: 1px solid var(--line); scroll-margin-top: 64px; }
-  h3 { font-size: 17px; margin: 26px 0 8px; scroll-margin-top: 64px; }
-  p, li { max-width: 860px; }
-  a { color: var(--accent); }
-  code { background: var(--soft); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
-  .tbl { overflow-x: auto; margin: 12px 0 18px; border: 1px solid var(--line); border-radius: 8px; }
-  table { border-collapse: collapse; width: 100%; font-size: 14px; }
-  th { text-align: left; background: var(--soft); font-weight: 600; white-space: nowrap; }
-  th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  tr:last-child td { border-bottom: 0; }
-  tbody tr:hover { background: #fafbfd; }
-  .chip { display: inline-block; border-radius: 6px; padding: 0 8px; font-size: 13px; font-weight: 600; white-space: nowrap; }
-  .chip.on { color: var(--on); background: var(--on-bg); }
-  .chip.risk { color: var(--risk); background: var(--risk-bg); }
-  .chip.off { color: var(--off); background: var(--off-bg); }
-  .formula { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 17px; background: var(--soft); border-left: 3px solid var(--navy); padding: 10px 16px; margin: 10px 0 14px; border-radius: 0 8px 8px 0; display: inline-block; }
-  figure { margin: 18px 0 24px; }
-  figure img { display: block; width: 100%; max-width: 900px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
-  figcaption { color: var(--fg-2); font-size: 13px; margin-top: 6px; }
-  @media (max-width: 900px) { .rail { display: none; } .topbar, main { margin-left: 0; } main { padding: 16px; } .doc { padding: 20px; } }
-  @media print { .rail, .topbar { display: none; } main { margin: 0; padding: 0; } .doc { border: 0; } }
+<style>:root {
+  --navy: #0f2a4a; --navy-2: #1f4a7a; --navy-ink: #e8eef6; --navy-muted: #9fb3cc;
+  --page: #f5f7fa; --surface: #ffffff; --fg: #1b2430; --fg-2: #4a5566; --line: #dde3ea; --soft: #eef2f7;
+  --accent: #2563eb; --on: #15803d; --on-bg: #e8f5ec; --risk: #b45309; --risk-bg: #fdf3e1; --off: #b91c1c; --off-bg: #fdecec;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; font-family: "Source Sans 3", "Source Sans Pro", system-ui, sans-serif; font-size: 15px; line-height: 1.55; color: var(--fg); background: var(--page); }
+.rail { position: fixed; inset: 0 auto 0 0; width: 290px; background: var(--navy); color: var(--navy-ink); overflow-y: auto; padding: 18px 0 40px; }
+.brand { font-weight: 700; font-size: 18px; padding: 0 20px; }
+.brand small { display: block; font-weight: 400; font-size: 13px; color: var(--navy-muted); }
+#filter { margin: 14px 16px 6px; width: calc(100% - 32px); padding: 7px 10px; border-radius: 8px; border: 1px solid var(--navy-2); background: #16365c; color: #fff; font: inherit; font-size: 13.5px; }
+#filter::placeholder { color: var(--navy-muted); }
+.grp { text-transform: uppercase; letter-spacing: .06em; font-size: 11px; font-weight: 700; color: var(--navy-muted); padding: 16px 20px 4px; }
+.rail a { display: block; color: var(--navy-ink); text-decoration: none; padding: 5px 20px; border-left: 3px solid transparent; }
+.rail a.t2 { font-weight: 600; font-size: 14px; }
+.rail a.t3 { padding: 3px 20px 3px 34px; font-size: 13px; color: var(--navy-muted); }
+.rail a:hover { background: var(--navy-2); }
+.rail a.active { border-left-color: #7fb0ff; background: var(--navy-2); color: #fff; }
+.kids { display: none; }
+.kids.open { display: block; }
+.topbar { position: sticky; top: 0; z-index: 2; margin-left: 290px; height: 52px; display: flex; align-items: center; gap: 18px; padding: 0 32px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.topbar .crumb { color: var(--fg-2); white-space: nowrap; }
+.quick { display: flex; gap: 14px; overflow-x: auto; white-space: nowrap; }
+.quick a, .topbar .top { color: var(--fg-2); text-decoration: none; font-size: 13.5px; }
+.quick a:hover, .topbar .top:hover { color: var(--accent); }
+.topbar .top { margin-left: auto; }
+main { margin-left: 290px; padding: 28px 32px 80px; }
+.doc { max-width: 1080px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 32px 40px 48px; }
+h1 { font-size: 30px; margin: 0 0 4px; }
+.byline { color: var(--fg-2); margin: 0 0 8px; }
+section { scroll-margin-top: 64px; }
+section.feature { border: 1px solid var(--line); border-radius: 12px; padding: 4px 24px 20px; margin: 34px -8px 0; background: #fcfdfe; }
+section.feature > h2 { border-top: 0; margin-top: 18px; padding-top: 0; }
+section.feature > h2::before { content: "Feature"; display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 2px; }
+h2 { font-size: 24px; margin: 44px 0 10px; padding-top: 18px; border-top: 1px solid var(--line); scroll-margin-top: 64px; }
+h3 { font-size: 17px; margin: 26px 0 8px; scroll-margin-top: 64px; padding-bottom: 4px; border-bottom: 1px solid var(--soft); }
+p, li { max-width: 880px; }
+a { color: var(--accent); }
+code { background: var(--soft); border-radius: 4px; padding: 1px 5px; font-size: 13px; }
+.tbl { overflow-x: auto; margin: 12px 0 18px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th { text-align: left; background: var(--soft); font-weight: 600; white-space: nowrap; }
+th, td { padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+.chip { display: inline-block; border-radius: 6px; padding: 0 8px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.chip.on { color: var(--on); background: var(--on-bg); } .chip.risk { color: var(--risk); background: var(--risk-bg); } .chip.off { color: var(--off); background: var(--off-bg); }
+.formula { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 17px; background: var(--soft); border-left: 3px solid var(--navy); padding: 10px 16px; margin: 10px 0 14px; border-radius: 0 8px 8px 0; display: inline-block; }
+figure { margin: 18px 0 26px; }
+figure img { display: block; width: 100%; max-width: 900px; border: 1px solid var(--line); border-radius: 8px; background: #fff; }
+figcaption { color: var(--fg-2); font-size: 13px; margin-top: 6px; }
+.lead { color: var(--fg-2); margin-bottom: 8px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin: 8px 0 24px; }
+.card { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: var(--fg); background: #fff; font-weight: 600; font-size: 14px; }
+.card:hover { border-color: var(--accent); background: #f5f8ff; }
+.card .num { flex: none; min-width: 34px; text-align: center; padding: 2px 6px; border-radius: 6px; background: var(--navy); color: #fff; font-size: 12px; }
+@media (max-width: 900px) { .rail { display: none; } .topbar, main { margin-left: 0; } main { padding: 16px; } .doc { padding: 20px; } .quick { display: none; } }
+@media print { .rail, .topbar { display: none; } main { margin: 0; padding: 0; } .doc { border: 0; } section.feature { break-before: page; } }
 </style>
 </head>
 <body>
 <aside class="rail">
   <div class="brand">Betelos<small>OKR feature specification</small></div>
-  <nav id="toc">
-    <a class="t2" href="#summary">Summary</a><a class="t2" href="#research-foundations">Research foundations</a><a class="t3" href="#where-okrs-come-from">Where OKRs come from</a><a class="t3" href="#goal-setting-theory-what-the-evidence-supports">Goal-setting theory: what the evidence supports</a><a class="t3" href="#strategy-execution-research">Strategy execution research</a><a class="t3" href="#design-implications-for-betelos">Design implications for Betelos</a><a class="t2" href="#benchmark-of-20-platforms">Benchmark of 20 platforms</a><a class="t3" href="#feature-matrix">Feature matrix</a><a class="t3" href="#what-the-best-ones-do-well">What the best ones do well</a><a class="t3" href="#common-gaps-betelos-closes">Common gaps Betelos closes</a><a class="t2" href="#information-architecture">Information architecture</a><a class="t3" href="#pages">Pages</a><a class="t3" href="#shared-components-reused-not-rebuilt">Shared components (reused, not rebuilt)</a><a class="t2" href="#feature-specifications">Feature specifications</a><a class="t3" href="#collaboration-model-applies-to-every-feature">Collaboration model (applies to every feature)</a><a class="t3" href="#f1-cycles">F1 Cycles</a><a class="t3" href="#f2-objectives">F2 Objectives</a><a class="t3" href="#f3-key-results">F3 Key results</a><a class="t3" href="#f4-initiatives-and-linked-work">F4 Initiatives and linked work</a><a class="t3" href="#f5-alignment-and-dependencies">F5 Alignment and dependencies</a><a class="t3" href="#f6-weekly-check-ins">F6 Weekly check-ins</a><a class="t3" href="#f7-progress-status-and-confidence">F7 Progress, status and confidence</a><a class="t3" href="#f8-quality-checker-and-ai-assistance">F8 Quality checker and AI assistance</a><a class="t3" href="#f9-planning-and-approval">F9 Planning and approval</a><a class="t3" href="#f10-reviews-mid-cycle-close-and-retrospective">F10 Reviews: mid-cycle, close and retrospective</a><a class="t3" href="#f11-dashboards-and-reports">F11 Dashboards and reports</a><a class="t3" href="#f12-notifications-and-digests">F12 Notifications and digests</a><a class="t3" href="#f13-permissions-and-visibility">F13 Permissions and visibility</a><a class="t3" href="#f14-history-and-audit">F14 History and audit</a><a class="t3" href="#f15-integrations">F15 Integrations</a><a class="t3" href="#f16-health-metrics">F16 Health metrics</a><a class="t3" href="#f17-okr-library-and-templates">F17 OKR library and templates</a><a class="t3" href="#f18-discussion-and-recognition">F18 Discussion and recognition</a><a class="t2" href="#user-flows">User flows</a><a class="t3" href="#uf1-first-time-setup-and-import-admin-20-minutes">UF1 First-time setup and import (admin, 20 minutes)</a><a class="t3" href="#uf2-draft-a-team-okr-team-lead-10-minutes-per-objective">UF2 Draft a team OKR (team lead, 10 minutes per objective)</a><a class="t3" href="#uf3-review-and-approve-an-okr-set-department-lead-or-ceo">UF3 Review and approve an OKR set (department lead or CEO)</a><a class="t3" href="#uf4-friday-check-in-kr-owner-2-minutes">UF4 Friday check-in (KR owner, 2 minutes)</a><a class="t3" href="#uf5-change-a-target-mid-cycle-kr-owner-approver">UF5 Change a target mid-cycle (KR owner + approver)</a><a class="t3" href="#uf6-ask-another-team-for-help-dependency">UF6 Ask another team for help (dependency)</a><a class="t3" href="#uf7-mid-cycle-review-leadership-60-minutes">UF7 Mid-cycle review (leadership, 60 minutes)</a><a class="t3" href="#uf8-close-grade-and-retrospect-owners-team-lead-30-minutes-per-team">UF8 Close, grade and retrospect (owners, team lead, 30 minutes per team)</a><a class="t3" href="#uf9-board-report-ceo-10-minutes">UF9 Board report (CEO, 10 minutes)</a><a class="t3" href="#uf10-contributors-day-1">UF10 Contributor's day 1</a><a class="t3" href="#uf11-team-planning-session-whole-team-90-minutes">UF11 Team planning session (whole team, 90 minutes)</a><a class="t3" href="#how-the-flows-connect">How the flows connect</a><a class="t2" href="#mockups">Mockups</a><a class="t3" href="#p1-okrs-overview">P1 OKRs › Overview</a><a class="t3" href="#p8-key-result-side-window">P8 Key result side window</a><a class="t3" href="#p4-friday-check-in">P4 Friday check-in</a><a class="t3" href="#p3-alignment-tree">P3 Alignment tree</a><a class="t3" href="#p11-cycle-planning-board">P11 Cycle planning board</a><a class="t3" href="#pages_1">Pages</a><a class="t3" href="#forms">Forms</a><a class="t3" href="#graphs">Graphs</a><a class="t3" href="#views-and-states">Views and states</a><a class="t2" href="#data-model-and-rules">Data model and rules</a><a class="t3" href="#objects">Objects</a><a class="t3" href="#progress-formulas">Progress formulas</a><a class="t3" href="#expected-progress-and-status">Expected progress and status</a><a class="t3" href="#scoring-at-close">Scoring at close</a><a class="t3" href="#business-rules">Business rules</a><a class="t3" href="#history-queries-the-event-log-must-answer">History queries the event log must answer</a><a class="t2" href="#acceptance-criteria-and-delivery">Acceptance criteria and delivery</a><a class="t3" href="#acceptance-criteria">Acceptance criteria</a><a class="t3" href="#non-functional-requirements">Non-functional requirements</a><a class="t3" href="#delivery-roadmap">Delivery roadmap</a><a class="t3" href="#open-questions">Open questions</a><a class="t2" href="#sources">Sources</a>
-  </nav>
+  <input id="filter" type="search" placeholder="Filter sections…" aria-label="Filter sections">
+  <nav id="toc"><div class="grp">Overview</div><a class="t2" href="#summary" data-sec="summary">Summary</a><a class="t2" href="#navigation-and-site-structure" data-sec="navigation-and-site-structure">Navigation and site structure</a><div class="kids" data-for="navigation-and-site-structure"><a class="t3" href="#site-map">Site map</a><a class="t3" href="#navigation-model">Navigation model</a><a class="t3" href="#where-each-feature-lives">Where each feature lives</a><a class="t3" href="#pages">Pages</a><a class="t3" href="#shared-components-reused-not-rebuilt">Shared components (reused, not rebuilt)</a></div><div class="grp">Research</div><a class="t2" href="#research-foundations" data-sec="research-foundations">Research foundations</a><div class="kids" data-for="research-foundations"><a class="t3" href="#where-okrs-come-from">Where OKRs come from</a><a class="t3" href="#goal-setting-theory-what-the-evidence-supports">Goal-setting theory: what the evidence supports</a><a class="t3" href="#strategy-execution-research">Strategy execution research</a><a class="t3" href="#design-implications-for-betelos">Design implications for Betelos</a></div><a class="t2" href="#benchmark-of-20-platforms" data-sec="benchmark-of-20-platforms">Benchmark of 20 platforms</a><div class="kids" data-for="benchmark-of-20-platforms"><a class="t3" href="#feature-matrix">Feature matrix</a><a class="t3" href="#what-the-best-ones-do-well">What the best ones do well</a><a class="t3" href="#common-gaps-betelos-closes">Common gaps Betelos closes</a></div><div class="grp">Features</div><a class="t2" href="#feature-specifications-shared-rules" data-sec="feature-specifications-shared-rules">Shared rules</a><div class="kids" data-for="feature-specifications-shared-rules"><a class="t3" href="#collaboration-model-applies-to-every-feature">Collaboration model (applies to every feature)</a><a class="t3" href="#empty-loading-and-error-states">Empty, loading and error states</a></div><a class="t2" href="#f1-cycles" data-sec="f1-cycles">F1 Cycles</a><div class="kids" data-for="f1-cycles"><a class="t3" href="#purpose-and-behaviour">Purpose and behaviour</a><a class="t3" href="#collaboration-status-sharing-and-team-planning">Collaboration, status, sharing and team planning</a><a class="t3" href="#where-it-lives-screens-and-flows">Where it lives, screens and flows</a><a class="t3" href="#screens">Screens</a><a class="t3" href="#acceptance-criteria">Acceptance criteria</a></div><a class="t2" href="#f2-objectives" data-sec="f2-objectives">F2 Objectives</a><div class="kids" data-for="f2-objectives"><a class="t3" href="#purpose-and-behaviour_1">Purpose and behaviour</a><a class="t3" href="#collaboration-status-sharing-and-team-planning_1">Collaboration, status, sharing and team planning</a><a class="t3" href="#where-it-lives-screens-and-flows_1">Where it lives, screens and flows</a><a class="t3" href="#screens_1">Screens</a><a class="t3" href="#acceptance-criteria_1">Acceptance criteria</a></div><a class="t2" href="#f3-key-results" data-sec="f3-key-results">F3 Key results</a><div class="kids" data-for="f3-key-results"><a class="t3" href="#purpose-and-behaviour_2">Purpose and behaviour</a><a class="t3" href="#collaboration-status-sharing-and-team-planning_2">Collaboration, status, sharing and team planning</a><a class="t3" href="#where-it-lives-screens-and-flows_2">Where it lives, screens and flows</a><a class="t3" href="#screens_2">Screens</a><a class="t3" href="#acceptance-criteria_2">Acceptance criteria</a></div><a class="t2" href="#f4-initiatives-and-linked-work" data-sec="f4-initiatives-and-linked-work">F4 Initiatives and linked work</a><div class="kids" data-for="f4-initiatives-and-linked-work"><a class="t3" href="#purpose-and-behaviour_3">Purpose and behaviour</a><a class="t3" href="#collaboration-status-sharing-and-team-planning_3">Collaboration, status, sharing and team planning</a><a class="t3" href="#where-it-lives-screens-and-flows_3">Where it lives, screens and flows</a><a class="t3" href="#screens_3">Screens</a></div><a class="t2" href="#f5-alignment-and-dependencies" data-sec="f5-alignment-and-dependencies">F5 Alignment and dependencies</a><div class="kids" data-for="f5-alignment-and-dependencies"><a class="t3" href="#purpose-and-behaviour_4">Purpose and behaviour</a><a class="t3" href="#collaboration-status-sharing-and-team-planning_4">Collaboration, status, sharing and team planning</a><a class="t3" href="#where-it-lives-screens-and-flows_4">Where it lives, screens and flows</a><a class="t3" href="#screens_4">Screens</a><a class="t3" href="#acceptance-criteria_3">Acceptance criteria</a></div><a class="t2" href="#f6-weekly-check-ins" data-sec="f6-weekly-check-ins">F6 Weekly check-ins</a><div class="kids" data-for="f6-weekly-check-ins"><a class="t3" href="#purpose-and-behaviour_5">Purpose and behaviour</a><a class="t3" href="#collaboration-status-sharing-and-team-planning_5">Collaboration, status, sharing and team planning</a><a class="t3" href="#where-it-lives-screens-and-flows_5">Where it lives, screens and flows</a><a class="t3" href="#screens_5">Screens</a><a class="t3" href="#acceptance-criteria_4">Acceptance criteria</a></div><a class="t2" href="#f7-progress-status-and-confidence" data-sec="f7-progress-status-and-confidence">F7 Progress, status and confidence</a><div class="kids" data-for="f7-progress-status-and-confidence"><a class="t3" href="#purpose-and-behaviour_6">Purpose and behaviour</a><a class="t3" href="#collaboration-status-sharing-and-team-planning_6">Collaboration, status, sharing and team planning</a><a class="t3" href="#where-it-lives-screens-and-flows_6">Where it lives, screens and flows</a><a class="t3" href="#screens_6">Screens</a><a class="t3" href="#acceptance-criteria_5">Acceptance criteria</a></div><a class="t2" href="#f8-quality-checker-and-ai-assistance" data-sec="f8-quality-checker-and-ai-assistance">F8 Quality checker and AI assistance</a><div class="kids" data-for="f8-quality-checker-and-ai-assistance"><a class="t3" href="#purpose-and-behaviour_7">Purpose and behaviour</a><a class="t3" href="#collaboration-status-sharing-and-team-planning_7">Collaboration, status, sharing and team planning</a><a class="t3" href="#where-it-lives-screens-and-flows_7">Where it lives, screens and flows</a><a class="t3" href="#screens_7">Screens</a><a class="t3" href="#acceptance-criteria_6">Acceptance criteria</a></div><a class="t2" href="#f9-planning-and-approval" data-sec="f9-planning-and-approval">F9 Planning and approval</a><div class="kids" data-for="f9-planning-and-approval"><a class="t3" href="#purpose-and-behaviour_8">Purpose and behaviour</a><a class="t3" href="#collaboration-status-sharing-and-team-planning_8">Collaboration, status, sharing and team planning</a><a class="t3" href="#where-it-lives-screens-and-flows_8">Where it lives, screens and flows</a><a class="t3" href="#screens_8">Screens</a><a class="t3" href="#acceptance-criteria_7">Acceptance criteria</a></div><a class="t2" href="#f10-reviews-mid-cycle-close-and-retrospective" data-sec="f10-reviews-mid-cycle-close-and-retrospective">F10 Reviews: mid-cycle, close and retrospective</a><div class="kids" data-for="f10-reviews-mid-cycle-close-and-retrospective"><a class="t3" href="#purpose-and-behaviour_9">Purpose and behaviour</a><a class="t3" href="#collaboration-status-sharing-and-team-planning_9">Collaboration, status, sharing and team planning</a><a class="t3" href="#where-it-lives-screens-and-flows_9">Where it lives, screens and flows</a><a class="t3" href="#screens_9">Screens</a><a class="t3" href="#acceptance-criteria_8">Acceptance criteria</a></div><a class="t2" href="#f11-dashboards-and-reports" data-sec="f11-dashboards-and-reports">F11 Dashboards and reports</a><div class="kids" data-for="f11-dashboards-and-reports"><a class="t3" href="#purpose-and-behaviour_10">Purpose and behaviour</a><a class="t3" href="#collaboration-status-sharing-and-team-planning_10">Collaboration, status, sharing and team planning</a><a class="t3" href="#where-it-lives-screens-and-flows_10">Where it lives, screens and flows</a><a class="t3" href="#screens_10">Screens</a><a class="t3" href="#acceptance-criteria_9">Acceptance criteria</a></div><a class="t2" href="#f12-notifications-and-digests" data-sec="f12-notifications-and-digests">F12 Notifications and digests</a><div class="kids" data-for="f12-notifications-and-digests"><a class="t3" href="#triggers-and-channels">Triggers and channels</a><a class="t3" href="#collaboration-status-sharing-and-team-planning_11">Collaboration, status, sharing and team planning</a><a class="t3" href="#where-it-lives-screens-and-flows_11">Where it lives, screens and flows</a><a class="t3" href="#screens_11">Screens</a><a class="t3" href="#acceptance-criteria_10">Acceptance criteria</a></div><a class="t2" href="#f13-permissions-and-visibility" data-sec="f13-permissions-and-visibility">F13 Permissions and visibility</a><div class="kids" data-for="f13-permissions-and-visibility"><a class="t3" href="#roles-and-rights">Roles and rights</a><a class="t3" href="#collaboration-status-sharing-and-team-planning_12">Collaboration, status, sharing and team planning</a><a class="t3" href="#where-it-lives-screens-and-flows_12">Where it lives, screens and flows</a><a class="t3" href="#screens_12">Screens</a><a class="t3" href="#acceptance-criteria_11">Acceptance criteria</a></div><a class="t2" href="#f14-history-and-audit" data-sec="f14-history-and-audit">F14 History and audit</a><div class="kids" data-for="f14-history-and-audit"><a class="t3" href="#purpose-and-behaviour_11">Purpose and behaviour</a><a class="t3" href="#collaboration-status-sharing-and-team-planning_13">Collaboration, status, sharing and team planning</a><a class="t3" href="#where-it-lives-screens-and-flows_13">Where it lives, screens and flows</a><a class="t3" href="#screens_13">Screens</a><a class="t3" href="#acceptance-criteria_12">Acceptance criteria</a></div><a class="t2" href="#f15-integrations" data-sec="f15-integrations">F15 Integrations</a><div class="kids" data-for="f15-integrations"><a class="t3" href="#integrations-by-wave">Integrations by wave</a><a class="t3" href="#collaboration-status-sharing-and-team-planning_14">Collaboration, status, sharing and team planning</a><a class="t3" href="#where-it-lives-screens-and-flows_14">Where it lives, screens and flows</a><a class="t3" href="#screens_14">Screens</a><a class="t3" href="#acceptance-criteria_13">Acceptance criteria</a></div><a class="t2" href="#f16-health-metrics" data-sec="f16-health-metrics">F16 Health metrics</a><div class="kids" data-for="f16-health-metrics"><a class="t3" href="#purpose-and-behaviour_12">Purpose and behaviour</a><a class="t3" href="#collaboration-status-sharing-and-team-planning_15">Collaboration, status, sharing and team planning</a><a class="t3" href="#where-it-lives-screens-and-flows_15">Where it lives, screens and flows</a><a class="t3" href="#screens_15">Screens</a></div><a class="t2" href="#f17-okr-library-and-templates" data-sec="f17-okr-library-and-templates">F17 OKR library and templates</a><div class="kids" data-for="f17-okr-library-and-templates"><a class="t3" href="#purpose-and-behaviour_13">Purpose and behaviour</a><a class="t3" href="#collaboration-status-sharing-and-team-planning_16">Collaboration, status, sharing and team planning</a><a class="t3" href="#where-it-lives-screens-and-flows_16">Where it lives, screens and flows</a><a class="t3" href="#screens_16">Screens</a></div><a class="t2" href="#f18-discussion-and-recognition" data-sec="f18-discussion-and-recognition">F18 Discussion and recognition</a><div class="kids" data-for="f18-discussion-and-recognition"><a class="t3" href="#purpose-and-behaviour_14">Purpose and behaviour</a><a class="t3" href="#collaboration-status-sharing-and-team-planning_17">Collaboration, status, sharing and team planning</a><a class="t3" href="#where-it-lives-screens-and-flows_17">Where it lives, screens and flows</a><a class="t3" href="#screens_17">Screens</a><a class="t3" href="#acceptance-criteria_14">Acceptance criteria</a></div><div class="grp">Flows and screens</div><a class="t2" href="#user-flows" data-sec="user-flows">User flows</a><div class="kids" data-for="user-flows"><a class="t3" href="#uf1-first-time-setup-and-import-admin-20-minutes">UF1 First-time setup and import (admin, 20 minutes)</a><a class="t3" href="#uf2-draft-a-team-okr-team-lead-10-minutes-per-objective">UF2 Draft a team OKR (team lead, 10 minutes per objective)</a><a class="t3" href="#uf3-review-and-approve-an-okr-set-department-lead-or-ceo">UF3 Review and approve an OKR set (department lead or CEO)</a><a class="t3" href="#uf4-friday-check-in-kr-owner-2-minutes">UF4 Friday check-in (KR owner, 2 minutes)</a><a class="t3" href="#uf5-change-a-target-mid-cycle-kr-owner-approver">UF5 Change a target mid-cycle (KR owner + approver)</a><a class="t3" href="#uf6-ask-another-team-for-help-dependency">UF6 Ask another team for help (dependency)</a><a class="t3" href="#uf7-mid-cycle-review-leadership-60-minutes">UF7 Mid-cycle review (leadership, 60 minutes)</a><a class="t3" href="#uf8-close-grade-and-retrospect-owners-team-lead-30-minutes-per-team">UF8 Close, grade and retrospect (owners, team lead, 30 minutes per team)</a><a class="t3" href="#uf9-board-report-ceo-10-minutes">UF9 Board report (CEO, 10 minutes)</a><a class="t3" href="#uf10-contributors-day-1">UF10 Contributor&#x27;s day 1</a><a class="t3" href="#uf11-team-planning-session-whole-team-90-minutes">UF11 Team planning session (whole team, 90 minutes)</a><a class="t3" href="#how-the-flows-connect">How the flows connect</a></div><a class="t2" href="#screen-index" data-sec="screen-index">Screen index</a><div class="grp">Build</div><a class="t2" href="#data-model-and-rules" data-sec="data-model-and-rules">Data model and rules</a><div class="kids" data-for="data-model-and-rules"><a class="t3" href="#objects">Objects</a><a class="t3" href="#progress-formulas">Progress formulas</a><a class="t3" href="#expected-progress-and-status">Expected progress and status</a><a class="t3" href="#scoring-at-close">Scoring at close</a><a class="t3" href="#business-rules">Business rules</a><a class="t3" href="#history-queries-the-event-log-must-answer">History queries the event log must answer</a></div><a class="t2" href="#acceptance-criteria-and-delivery" data-sec="acceptance-criteria-and-delivery">Acceptance criteria and delivery</a><div class="kids" data-for="acceptance-criteria-and-delivery"><a class="t3" href="#acceptance-criteria_15">Acceptance criteria</a><a class="t3" href="#non-functional-requirements">Non-functional requirements</a><a class="t3" href="#delivery-roadmap">Delivery roadmap</a><a class="t3" href="#open-questions">Open questions</a></div><a class="t2" href="#sources" data-sec="sources">Sources</a></nav>
 </aside>
-<div class="topbar"><span class="crumb">Specs › OKRs</span><span class="chip-org">Northwind (sample data)</span></div>
+<header class="topbar"><span class="crumb">Specs › OKRs</span><nav class="quick"><a href="#summary">Summary</a> <a href="#navigation-and-site-structure">Navigation and site structure</a> <a href="#feature-specifications-shared-rules">Feature specifications</a> <a href="#user-flows">User flows</a> <a href="#screen-index">Screen index</a> <a href="#data-model-and-rules">Data model and rules</a> <a href="#acceptance-criteria-and-delivery">Acceptance criteria and delivery</a></nav><a class="top" href="#">Top ↑</a></header>
 <main>
 <article class="doc">
 <h1>Betelos OKR feature specification</h1>
 
-<p class="byline">Version 1 · 10 December 2026 · Tor</p>
-<h2 id="summary">Summary</h2>
+<p class="byline">Version 4 · 10 December 2026 · Tor</p>
+<section class="part" id="sec-summary"><h2 id="summary">Summary</h2>
 <p>The Betelos OKR feature turns the company strategy into team-owned objectives and key results, tracked through a weekly Friday check-in and closed with a graded retrospective every quarter. It is built team-first: teams own most OKRs, company OKRs set direction, and every key result links back to a strategic priority or initiative, so the line from strategy to daily work is never broken.</p>
 <p><strong>Scope of this specification</strong></p>
 <ul>
@@ -129,7 +140,7 @@
 </tr>
 </tbody>
 </table></div>
-<h2 id="research-foundations">Research foundations</h2>
+</section><section class="part" id="sec-research-foundations"><h2 id="research-foundations">Research foundations</h2>
 <p>The evidence says goals work when they are specific, hard, accepted and paired with frequent feedback. Strategy fails less on alignment than on understanding, coordination across teams and adapting mid-course. Betelos is designed around those findings rather than around OKR ritual.</p>
 <h3 id="where-okrs-come-from">Where OKRs come from</h3>
 <div class="tbl"><table>
@@ -226,7 +237,7 @@
 </tr>
 </tbody>
 </table></div>
-<h2 id="benchmark-of-20-platforms">Benchmark of 20 platforms</h2>
+</section><section class="part" id="sec-benchmark-of-20-platforms"><h2 id="benchmark-of-20-platforms">Benchmark of 20 platforms</h2>
 <p>No platform joins strategy, team OKRs, weekly check-ins and the actual work in one place for companies of 100–1,000 people. Enterprise suites (WorkBoard, Workpath, Cascade) are heavy and quote-only. Light tools (Tability, Perdoo, Weekdone) stop at goals. Work tools (Asana, Atlassian, ClickUp, monday.com) treat goals as a side feature. That gap is Betelos's position.</p>
 <p><strong>Market changes to note:</strong> Microsoft retired Viva Goals on 31 December 2025 (<a href="https://learn.microsoft.com/en-gb/viva/goals/goals-retirement">Microsoft Learn</a>). WorkBoard bought Quantive on 28 May 2025, and Quantive is no longer sold on its own (<a href="https://resources.rework.com/ja/tools/performance-management/best-okr-software-2026">Rework</a>, <a href="https://hackceleration.com/labs/best/okr-software">Hackceleration</a>). Both leave customers looking for a new home.</p>
 <h3 id="feature-matrix">Feature matrix</h3>
@@ -557,9 +568,161 @@
 <li>Cross-team dependencies are comments, not objects with an accepting owner.</li>
 <li>Mid-market buyers get either a toy or an enterprise project with quote-only pricing.</li>
 </ol>
-<h2 id="information-architecture">Information architecture</h2>
+</section><section class="part" id="sec-navigation-and-site-structure"><h2 id="navigation-and-site-structure">Navigation and site structure</h2>
 <p>OKRs get their own rail item with six tabs, plus an OKR tab on every team page, a My OKRs block on Home and an OKR section in Settings. Every objective and key result opens in the same side window from any page.</p>
 <p><strong>Rail (labelled, navy):</strong> Home · Strategy · <strong>OKRs</strong> · Teams · Work · Meetings · Insights · Settings. The top bar keeps Ask Betelos, the cycle picker (for example "Q1 2027") and the org chip. The unit picker in the top bar switches all OKR pages to a department or team.</p>
+<h3 id="site-map">Site map</h3>
+<figure><a href="okr/sitemap.png"><img src="okr/sitemap.png" width="1520" height="1120" style="height:auto" alt="Site structure for the OKR feature" loading="lazy"></a><figcaption>Site structure for the OKR feature</figcaption></figure>
+
+<h3 id="navigation-model">Navigation model</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Where</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rail</td>
+<td>Left, always visible, labelled, navy</td>
+<td>Home · Strategy · OKRs · Teams · Work · Meetings · Insights · Settings; the current item is highlighted</td>
+</tr>
+<tr>
+<td>Top bar</td>
+<td>Top of every page</td>
+<td>Ask Betelos (search and questions), cycle picker, unit picker (switches every OKR page to a department or team), org chip, inbox</td>
+</tr>
+<tr>
+<td>Page tabs</td>
+<td>Under the page title, underlined</td>
+<td>OKRs: Overview · List · Alignment · Check-ins · Reviews · Reports; Team: Overview · OKRs · Work · Rhythm · Members</td>
+</tr>
+<tr>
+<td>View switch</td>
+<td>Right end of the search and filter line</td>
+<td>List, board, tree, chart, matrix, as the page allows; the choice is remembered per person</td>
+</tr>
+<tr>
+<td>Side window</td>
+<td>Opens over the page from the right</td>
+<td>Objective (P7), key result (P8) and every form; the list row stays highlighted; Esc or × closes it</td>
+</tr>
+<tr>
+<td>Breadcrumb</td>
+<td>Above the title on nested pages</td>
+<td>Teams › Sales › Planning; each part is a link</td>
+</tr>
+<tr>
+<td>Deep links</td>
+<td>Every page, tab, view and side window has its own URL</td>
+<td>Share links open the same place with the viewer's permissions, for example <code>/s/okrs/list?okr=O-142</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="where-each-feature-lives">Where each feature lives</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Main place in the app</th>
+<th>Also appears in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1 Cycles</td>
+<td>Settings › OKRs (P13)</td>
+<td>Cycle picker in the top bar, planning board (P11)</td>
+</tr>
+<tr>
+<td>F2 Objectives</td>
+<td>OKRs › List (P2), objective side window (P7)</td>
+<td>Overview (P1), Team › OKRs (P9), Home (P10)</td>
+</tr>
+<tr>
+<td>F3 Key results</td>
+<td>Key result side window (P8)</td>
+<td>List (P2), check-ins (P4), Home (P10)</td>
+</tr>
+<tr>
+<td>F4 Initiatives and linked work</td>
+<td>Key result side window › Work tab</td>
+<td>Strategy › Initiatives, Work module</td>
+</tr>
+<tr>
+<td>F5 Alignment and dependencies</td>
+<td>OKRs › Alignment (P3)</td>
+<td>Planning board (P11), check-ins (P4)</td>
+</tr>
+<tr>
+<td>F6 Weekly check-ins</td>
+<td>OKRs › Check-ins (P4)</td>
+<td>Home (P10), Team › Rhythm (check-in mode)</td>
+</tr>
+<tr>
+<td>F7 Progress, status and confidence</td>
+<td>Every OKR row and side window</td>
+<td>Overview box on P1, reports (P6)</td>
+</tr>
+<tr>
+<td>F8 Quality checker and AI</td>
+<td>Objective and key result forms</td>
+<td>Planning session (P14), reviews (P5)</td>
+</tr>
+<tr>
+<td>F9 Planning and approval</td>
+<td>Planning board (P11)</td>
+<td>Team planning session (P14)</td>
+</tr>
+<tr>
+<td>F10 Reviews</td>
+<td>OKRs › Reviews (P5)</td>
+<td>Meetings agenda, board pack</td>
+</tr>
+<tr>
+<td>F11 Dashboards and reports</td>
+<td>OKRs › Reports (P6)</td>
+<td>Overview (P1), Team › OKRs (P9)</td>
+</tr>
+<tr>
+<td>F12 Notifications and digests</td>
+<td>Inbox (top bar)</td>
+<td>Email, Slack, Teams</td>
+</tr>
+<tr>
+<td>F13 Permissions and visibility</td>
+<td>Share window, Settings › OKRs (P13)</td>
+<td>Every side window</td>
+</tr>
+<tr>
+<td>F14 History and audit</td>
+<td>History tab in each side window</td>
+<td>Reports › Compare (P6)</td>
+</tr>
+<tr>
+<td>F15 Integrations</td>
+<td>Settings › Integrations, import</td>
+<td>Slack and Teams</td>
+</tr>
+<tr>
+<td>F16 Health metrics</td>
+<td>Team › OKRs (P9)</td>
+<td>Check-ins (P4), planning session (P14)</td>
+</tr>
+<tr>
+<td>F17 OKR library</td>
+<td>OKR library (P12)</td>
+<td>Forms and planning session</td>
+</tr>
+<tr>
+<td>F18 Discussion and recognition</td>
+<td>Discussion tab in each side window</td>
+<td>Team feed (P9), inbox</td>
+</tr>
+</tbody>
+</table></div>
 <h3 id="pages">Pages</h3>
 <div class="tbl"><table>
 <thead>
@@ -696,7 +859,8 @@
 <li>Side window for item detail; no right-hand sidebar on pages.</li>
 <li>Square buttons in one size; searchable dropdowns wherever there are more than three options.</li>
 </ul>
-<h2 id="feature-specifications">Feature specifications</h2>
+</section><section class="part" id="sec-feature-specifications-shared-rules"><h2 id="feature-specifications-shared-rules">Feature specifications: shared rules</h2>
+<p class="lead">Jump to a feature:</p><div class="cards"><a class="card" href="#f1-cycles"><span class="num">F1</span><span>Cycles</span></a><a class="card" href="#f2-objectives"><span class="num">F2</span><span>Objectives</span></a><a class="card" href="#f3-key-results"><span class="num">F3</span><span>Key results</span></a><a class="card" href="#f4-initiatives-and-linked-work"><span class="num">F4</span><span>Initiatives and linked work</span></a><a class="card" href="#f5-alignment-and-dependencies"><span class="num">F5</span><span>Alignment and dependencies</span></a><a class="card" href="#f6-weekly-check-ins"><span class="num">F6</span><span>Weekly check-ins</span></a><a class="card" href="#f7-progress-status-and-confidence"><span class="num">F7</span><span>Progress, status and confidence</span></a><a class="card" href="#f8-quality-checker-and-ai-assistance"><span class="num">F8</span><span>Quality checker and AI assistance</span></a><a class="card" href="#f9-planning-and-approval"><span class="num">F9</span><span>Planning and approval</span></a><a class="card" href="#f10-reviews-mid-cycle-close-and-retrospective"><span class="num">F10</span><span>Reviews: mid-cycle, close and retrospective</span></a><a class="card" href="#f11-dashboards-and-reports"><span class="num">F11</span><span>Dashboards and reports</span></a><a class="card" href="#f12-notifications-and-digests"><span class="num">F12</span><span>Notifications and digests</span></a><a class="card" href="#f13-permissions-and-visibility"><span class="num">F13</span><span>Permissions and visibility</span></a><a class="card" href="#f14-history-and-audit"><span class="num">F14</span><span>History and audit</span></a><a class="card" href="#f15-integrations"><span class="num">F15</span><span>Integrations</span></a><a class="card" href="#f16-health-metrics"><span class="num">F16</span><span>Health metrics</span></a><a class="card" href="#f17-okr-library-and-templates"><span class="num">F17</span><span>OKR library and templates</span></a><a class="card" href="#f18-discussion-and-recognition"><span class="num">F18</span><span>Discussion and recognition</span></a></div>
 <p>Eighteen features make up the OKR module. Each spec gives the purpose, the behaviour, the rules, the edge cases and how a team collaborates on it (status, sharing, working together and team planning); the calculations are in <em>Data model and rules</em> and the testable statements in <em>Acceptance criteria</em>.</p>
 <h3 id="collaboration-model-applies-to-every-feature">Collaboration model (applies to every feature)</h3>
 <p>Every OKR object is built for a team, not a single owner: anyone can discuss it, everyone sees the same status, it can be shared with the right people, several people can work on it at once, and teams plan it together. The five parts below are shared components, so each feature only adds what is specific to it.</p>
@@ -731,7 +895,12 @@
 </tbody>
 </table></div>
 <p><strong>Roles in collaboration:</strong> owner (accountable), co-owner (same edit rights), contributor (checks in on assigned KRs, edits linked work), commenter (comments and suggests, cannot edit), viewer (reads). A team lead can raise any team member to contributor for one cycle.</p>
-<h3 id="f1-cycles">F1 Cycles</h3>
+<h3 id="empty-loading-and-error-states">Empty, loading and error states</h3>
+<p>Every list and page handles these three states the same way.</p>
+<figure><a href="okr/v-states.png"><img src="okr/v-states.png" width="1520" height="760" style="height:auto" alt="View: Empty, loading and error states for the OKR list" loading="lazy"></a><figcaption>View: Empty, loading and error states for the OKR list</figcaption></figure>
+
+</section><section class="feature" id="sec-f1-cycles"><h2 id="f1-cycles">F1 Cycles</h2>
+<h3 id="purpose-and-behaviour">Purpose and behaviour</h3>
 <p><strong>Purpose:</strong> a shared time box for setting, tracking and closing OKRs.</p>
 <ul>
 <li>Default: quarterly cycles inside a yearly cycle. Admins can add custom lengths (4–26 weeks) and a separate annual cycle for company objectives.</li>
@@ -741,7 +910,7 @@
 <li>Carry over at close copies an OKR into the next cycle with a link to its origin; the history of the original is kept.</li>
 <li>Edge cases: a team created mid-cycle can add OKRs in an Active cycle (flagged "added late"); a cycle cannot be deleted once it has check-ins, only archived.</li>
 </ul>
-<p><strong>Collaboration, status, sharing and team planning</strong></p>
+<h3 id="collaboration-status-sharing-and-team-planning"><strong>Collaboration, status, sharing and team planning</strong></h3>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -772,7 +941,39 @@
 </tr>
 </tbody>
 </table></div>
-<h3 id="f2-objectives">F2 Objectives</h3>
+<h3 id="where-it-lives-screens-and-flows">Where it lives, screens and flows</h3>
+<ul>
+<li><strong>Navigation:</strong> Settings › OKRs (P13); cycle picker in the top bar; planning board (P11)</li>
+<li><strong>Screens:</strong> Cycle setup, Settings › OKRs</li>
+<li><strong>Flows:</strong> <a href="#uf1-first-time-setup-and-import-admin-20-minutes">UF1</a>, <a href="#uf3-review-and-approve-an-okr-set-department-lead-or-ceo">UF3</a>, <a href="#uf8-close-grade-and-retrospect-owners-team-lead-30-minutes-per-team">UF8</a></li>
+<li><strong>Acceptance criteria:</strong> AC1</li>
+</ul>
+<h3 id="screens">Screens</h3>
+<figure><a href="okr/f-cycle-setup.png"><img src="okr/f-cycle-setup.png" width="1520" height="940" style="height:auto" alt="Form: Cycle setup with dates and the cycle timeline" loading="lazy"></a><figcaption>Form: Cycle setup with dates and the cycle timeline</figcaption></figure>
+
+<figure><a href="okr/p13-settings.png"><img src="okr/p13-settings.png" width="1520" height="1180" style="height:auto" alt="P13 Settings › OKRs: cycles, rules, scoring, check-ins and permissions" loading="lazy"></a><figcaption>P13 Settings › OKRs: cycles, rules, scoring, check-ins and permissions</figcaption></figure>
+
+<h3 id="acceptance-criteria">Acceptance criteria</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>When …</th>
+<th>Then …</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC1</td>
+<td>F1</td>
+<td>an admin publishes a cycle</td>
+<td>its state becomes Active, every OKR in it is Published and each owner is notified within 1 minute</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="feature" id="sec-f2-objectives"><h2 id="f2-objectives">F2 Objectives</h2>
+<h3 id="purpose-and-behaviour_1">Purpose and behaviour</h3>
 <p><strong>Purpose:</strong> a qualitative, motivating statement of what to achieve this cycle.</p>
 <div class="tbl"><table>
 <thead>
@@ -856,7 +1057,7 @@
 <li>Soft limits: 3 objectives per unit per cycle (warning at 4, admin setting for the hard cap).</li>
 <li>Delete: allowed for everyone with edit rights; an objective with check-ins is moved to trash for 30 days and logged.</li>
 </ul>
-<p><strong>Collaboration, status, sharing and team planning</strong></p>
+<h3 id="collaboration-status-sharing-and-team-planning_1"><strong>Collaboration, status, sharing and team planning</strong></h3>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -887,7 +1088,57 @@
 </tr>
 </tbody>
 </table></div>
-<h3 id="f3-key-results">F3 Key results</h3>
+<h3 id="where-it-lives-screens-and-flows_1">Where it lives, screens and flows</h3>
+<ul>
+<li><strong>Navigation:</strong> OKRs › Overview (P1), OKRs › List (P2), objective side window (P7), Team › OKRs (P9)</li>
+<li><strong>Screens:</strong> P1 Overview, P2 List, P7 Objective side window, New objective form, Board view</li>
+<li><strong>Flows:</strong> <a href="#uf2-draft-a-team-okr-team-lead-10-minutes-per-objective">UF2</a>, <a href="#uf3-review-and-approve-an-okr-set-department-lead-or-ceo">UF3</a>, <a href="#uf10-contributors-day-1">UF10</a></li>
+<li><strong>Acceptance criteria:</strong> AC2, AC16, AC21</li>
+</ul>
+<h3 id="screens_1">Screens</h3>
+<figure><a href="okr/p1-overview.png"><img src="okr/p1-overview.png" width="1344" height="954" style="height:auto" alt="P1 OKRs › Overview: progress against expected, then objectives as expandable rows" loading="lazy"></a><figcaption>P1 OKRs › Overview: progress against expected, then objectives as expandable rows</figcaption></figure>
+
+<figure><a href="okr/p2-list.png"><img src="okr/p2-list.png" width="1520" height="1280" style="height:auto" alt="P2 OKRs › List: outliner grouped by team" loading="lazy"></a><figcaption>P2 OKRs › List: outliner grouped by team</figcaption></figure>
+
+<figure><a href="okr/p7-objective.png"><img src="okr/p7-objective.png" width="1520" height="1120" style="height:auto" alt="P7 Objective side window with presence, supports chain and key results" loading="lazy"></a><figcaption>P7 Objective side window with presence, supports chain and key results</figcaption></figure>
+
+<figure><a href="okr/f-new-objective.png"><img src="okr/f-new-objective.png" width="1520" height="1280" style="height:auto" alt="Form: New objective (side window) with supports link and live quality score" loading="lazy"></a><figcaption>Form: New objective (side window) with supports link and live quality score</figcaption></figure>
+
+<figure><a href="okr/v-board.png"><img src="okr/v-board.png" width="1520" height="940" style="height:auto" alt="View: OKRs › List as a board grouped by status" loading="lazy"></a><figcaption>View: OKRs › List as a board grouped by status</figcaption></figure>
+
+<h3 id="acceptance-criteria_1">Acceptance criteria</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>When …</th>
+<th>Then …</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC2</td>
+<td>F2</td>
+<td>a team objective has no supports link</td>
+<td>Send to review is disabled and the reason is shown</td>
+</tr>
+<tr>
+<td>AC16</td>
+<td>F2</td>
+<td>an objective with check-ins is deleted</td>
+<td>it moves to trash for 30 days, a delete event is logged, and it can be restored</td>
+</tr>
+<tr>
+<td>AC21</td>
+<td>F2</td>
+<td>a team member without edit rights suggests a new title</td>
+<td>the owner gets the suggestion and can accept or decline; the decision is logged</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="feature" id="sec-f3-key-results"><h2 id="f3-key-results">F3 Key results</h2>
+<h3 id="purpose-and-behaviour_2">Purpose and behaviour</h3>
 <p><strong>Purpose:</strong> the measurable outcomes that prove the objective is met.</p>
 <div class="tbl"><table>
 <thead>
@@ -978,7 +1229,7 @@
 <li>A KR can be <strong>shared</strong>: one owner team, other teams listed as contributors with the share they deliver.</li>
 <li>Edge cases: a target that is already met at creation is flagged; a decrease KR with baseline below target is refused with a hint.</li>
 </ul>
-<p><strong>Collaboration, status, sharing and team planning</strong></p>
+<h3 id="collaboration-status-sharing-and-team-planning_2"><strong>Collaboration, status, sharing and team planning</strong></h3>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1009,7 +1260,51 @@
 </tr>
 </tbody>
 </table></div>
-<h3 id="f4-initiatives-and-linked-work">F4 Initiatives and linked work</h3>
+<h3 id="where-it-lives-screens-and-flows_2">Where it lives, screens and flows</h3>
+<ul>
+<li><strong>Navigation:</strong> key result side window (P8), opened from any list; check-ins (P4); Home (P10)</li>
+<li><strong>Screens:</strong> P8 Key result side window, New key result form</li>
+<li><strong>Flows:</strong> <a href="#uf2-draft-a-team-okr-team-lead-10-minutes-per-objective">UF2</a>, <a href="#uf4-friday-check-in-kr-owner-2-minutes">UF4</a></li>
+<li><strong>Acceptance criteria:</strong> AC3, AC4, AC22</li>
+</ul>
+<h3 id="screens_2">Screens</h3>
+<figure><a href="okr/p8-key-result.png"><img src="okr/p8-key-result.png" width="1344" height="1004" style="height:auto" alt="P8 Key result side window: progress chart, latest check-in and linked work" loading="lazy"></a><figcaption>P8 Key result side window: progress chart, latest check-in and linked work</figcaption></figure>
+
+<figure><a href="okr/f-new-kr.png"><img src="okr/f-new-kr.png" width="1520" height="1320" style="height:auto" alt="Form: New key result with metric, direction, baseline, target, links and live preview" loading="lazy"></a><figcaption>Form: New key result with metric, direction, baseline, target, links and live preview</figcaption></figure>
+
+<h3 id="acceptance-criteria_2">Acceptance criteria</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>When …</th>
+<th>Then …</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC3</td>
+<td>F3</td>
+<td>a KR has no linked initiative or priority</td>
+<td>the objective cannot leave Draft</td>
+</tr>
+<tr>
+<td>AC4</td>
+<td>F3</td>
+<td>the first check-in is saved</td>
+<td>the baseline field is locked and shows a lock icon with the date</td>
+</tr>
+<tr>
+<td>AC22</td>
+<td>F3</td>
+<td>a shared KR has contributors from 2 teams</td>
+<td>each team checks in its own share and the owner's chart shows the roll-up and the confidence spread</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="feature" id="sec-f4-initiatives-and-linked-work"><h2 id="f4-initiatives-and-linked-work">F4 Initiatives and linked work</h2>
+<h3 id="purpose-and-behaviour_3">Purpose and behaviour</h3>
 <p><strong>Purpose:</strong> connect outcomes to the effort that should move them.</p>
 <ul>
 <li>Initiatives are the existing Betelos Strategy object; a key result links to one or more initiatives, and an initiative can serve several key results.</li>
@@ -1018,7 +1313,7 @@
 <li><strong>Effort vs progress signal:</strong> when more than 50% of the linked work is done but the key result is below 25% progress, the KR shows "Work done, outcome not moving".</li>
 <li>Initiatives keep their own status; they never set the KR progress unless the KR progress source is "initiatives" (then progress = weighted share of initiative milestones done).</li>
 </ul>
-<p><strong>Collaboration, status, sharing and team planning</strong></p>
+<h3 id="collaboration-status-sharing-and-team-planning_3"><strong>Collaboration, status, sharing and team planning</strong></h3>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1049,7 +1344,17 @@
 </tr>
 </tbody>
 </table></div>
-<h3 id="f5-alignment-and-dependencies">F5 Alignment and dependencies</h3>
+<h3 id="where-it-lives-screens-and-flows_3">Where it lives, screens and flows</h3>
+<ul>
+<li><strong>Navigation:</strong> key result side window › Work tab; Strategy › Initiatives; Work module</li>
+<li><strong>Screens:</strong> New key result form (linked initiative), Capacity vs planned work</li>
+<li><strong>Flows:</strong> <a href="#uf2-draft-a-team-okr-team-lead-10-minutes-per-objective">UF2</a>, <a href="#uf11-team-planning-session-whole-team-90-minutes">UF11</a></li>
+</ul>
+<h3 id="screens_3">Screens</h3>
+<figure><a href="okr/g-capacity.png"><img src="okr/g-capacity.png" width="1520" height="660" style="height:auto" alt="Graph: Planned hours vs team capacity during planning" loading="lazy"></a><figcaption>Graph: Planned hours vs team capacity during planning</figcaption></figure>
+
+</section><section class="feature" id="sec-f5-alignment-and-dependencies"><h2 id="f5-alignment-and-dependencies">F5 Alignment and dependencies</h2>
+<h3 id="purpose-and-behaviour_4">Purpose and behaviour</h3>
 <p><strong>Purpose:</strong> show how every OKR supports the strategy, and make cross-team needs explicit.</p>
 <ul>
 <li><strong>Supports link:</strong> team and department objectives link to a company objective, a strategic priority or a must-win battle. Links are many-to-many.</li>
@@ -1059,7 +1364,7 @@
 <li><strong>Dependencies:</strong> a key result can request help from another team. The request has a description, a due date and a requested owner. States: Requested → Accepted / Declined (reason required) → Delivered. Accepted requests appear in the other team's OKRs tab and in both teams' check-ins.</li>
 <li>A declined dependency sets the requesting KR's risk flag and is surfaced in the next review.</li>
 </ul>
-<p><strong>Collaboration, status, sharing and team planning</strong></p>
+<h3 id="collaboration-status-sharing-and-team-planning_4"><strong>Collaboration, status, sharing and team planning</strong></h3>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1090,7 +1395,43 @@
 </tr>
 </tbody>
 </table></div>
-<h3 id="f6-weekly-check-ins">F6 Weekly check-ins</h3>
+<h3 id="where-it-lives-screens-and-flows_4">Where it lives, screens and flows</h3>
+<ul>
+<li><strong>Navigation:</strong> OKRs › Alignment (P3) with Tree, Chart and Matrix views; planning board (P11)</li>
+<li><strong>Screens:</strong> P3 Alignment tree, Alignment › Chart, Coverage matrix, Help request between teams</li>
+<li><strong>Flows:</strong> <a href="#uf6-ask-another-team-for-help-dependency">UF6</a></li>
+<li><strong>Acceptance criteria:</strong> AC10</li>
+</ul>
+<h3 id="screens_4">Screens</h3>
+<figure><a href="okr/p3-alignment.png"><img src="okr/p3-alignment.png" width="1344" height="1024" style="height:auto" alt="P3 Alignment tree: priorities to company to team objectives" loading="lazy"></a><figcaption>P3 Alignment tree: priorities to company to team objectives</figcaption></figure>
+
+<figure><a href="okr/v-orgchart.png"><img src="okr/v-orgchart.png" width="1520" height="1040" style="height:auto" alt="View: Alignment › Chart (org chart with OKR counts and status)" loading="lazy"></a><figcaption>View: Alignment › Chart (org chart with OKR counts and status)</figcaption></figure>
+
+<figure><a href="okr/g-coverage.png"><img src="okr/g-coverage.png" width="1520" height="740" style="height:auto" alt="Graph: Coverage matrix of teams × strategic priorities (Alignment › Matrix view)" loading="lazy"></a><figcaption>Graph: Coverage matrix of teams × strategic priorities (Alignment › Matrix view)</figcaption></figure>
+
+<figure><a href="okr/f-dependency.png"><img src="okr/f-dependency.png" width="1520" height="1000" style="height:auto" alt="Form: Help request to another team, and the receiving side" loading="lazy"></a><figcaption>Form: Help request to another team, and the receiving side</figcaption></figure>
+
+<h3 id="acceptance-criteria_3">Acceptance criteria</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>When …</th>
+<th>Then …</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC10</td>
+<td>F5</td>
+<td>a dependency is declined</td>
+<td>a reason is required and the requesting KR shows a risk flag</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="feature" id="sec-f6-weekly-check-ins"><h2 id="f6-weekly-check-ins">F6 Weekly check-ins</h2>
+<h3 id="purpose-and-behaviour_5">Purpose and behaviour</h3>
 <p><strong>Purpose:</strong> keep the feedback loop short, so goals keep working.</p>
 <ul>
 <li>Check-in day is set per organisation (default Friday). Key results due show on Home, on P4 and in the Friday reminder.</li>
@@ -1103,7 +1444,7 @@
 <li>Contributors on a shared KR can check in; the owner sees who entered each value.</li>
 <li>Slack and Teams: a Friday message with the due KRs and inline fields (wave 2).</li>
 </ul>
-<p><strong>Collaboration, status, sharing and team planning</strong></p>
+<h3 id="collaboration-status-sharing-and-team-planning_5"><strong>Collaboration, status, sharing and team planning</strong></h3>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1134,7 +1475,53 @@
 </tr>
 </tbody>
 </table></div>
-<h3 id="f7-progress-status-and-confidence">F7 Progress, status and confidence</h3>
+<h3 id="where-it-lives-screens-and-flows_5">Where it lives, screens and flows</h3>
+<ul>
+<li><strong>Navigation:</strong> OKRs › Check-ins (P4); Home (P10); Team › Rhythm › weekly check-in mode</li>
+<li><strong>Screens:</strong> P4 Friday check-in, Team check-in mode, Check-in rate by team and week</li>
+<li><strong>Flows:</strong> <a href="#uf4-friday-check-in-kr-owner-2-minutes">UF4</a></li>
+<li><strong>Acceptance criteria:</strong> AC5, AC6, AC18</li>
+</ul>
+<h3 id="screens_5">Screens</h3>
+<figure><a href="okr/p4-checkin.png"><img src="okr/p4-checkin.png" width="1344" height="1188" style="height:auto" alt="P4 Friday check-in: all due key results in one form" loading="lazy"></a><figcaption>P4 Friday check-in: all due key results in one form</figcaption></figure>
+
+<figure><a href="okr/v-team-checkin.png"><img src="okr/v-team-checkin.png" width="1520" height="900" style="height:auto" alt="View: Team check-in mode for the weekly meeting" loading="lazy"></a><figcaption>View: Team check-in mode for the weekly meeting</figcaption></figure>
+
+<figure><a href="okr/g-checkin-rate.png"><img src="okr/g-checkin-rate.png" width="1520" height="660" style="height:auto" alt="Graph: Check-in rate by team and week (heat map)" loading="lazy"></a><figcaption>Graph: Check-in rate by team and week (heat map)</figcaption></figure>
+
+<h3 id="acceptance-criteria_4">Acceptance criteria</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>When …</th>
+<th>Then …</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC5</td>
+<td>F6</td>
+<td>an owner submits 5 check-ins with Submit all</td>
+<td>5 check-in rows and 5+ events are stored, statuses update on every page in the same session, and the team feed shows the update with who and when</td>
+</tr>
+<tr>
+<td>AC6</td>
+<td>F6</td>
+<td>a check-in is back-dated 10 days</td>
+<td>it is stored with effective date and entry time, and the chart places it on the effective date</td>
+</tr>
+<tr>
+<td>AC18</td>
+<td>F12</td>
+<td>a KR owner misses Friday</td>
+<td>a reminder goes out Monday 09:00 local time; after a second miss the team lead is told</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="feature" id="sec-f7-progress-status-and-confidence"><h2 id="f7-progress-status-and-confidence">F7 Progress, status and confidence</h2>
+<h3 id="purpose-and-behaviour_6">Purpose and behaviour</h3>
 <p><strong>Purpose:</strong> one honest signal per OKR that everyone reads the same way.</p>
 <ul>
 <li><strong>Progress</strong> (0–100%) comes from the KR value against baseline and target; objective progress is the weighted average of its KRs (formulas in <em>Data model and rules</em>).</li>
@@ -1144,7 +1531,7 @@
 <li><strong>Confidence</strong> is never averaged into progress. It is shown beside it, and a drop of 3 or more points in one week raises a "Confidence drop" flag for the team lead.</li>
 <li>Status rolls up to objectives as the worst status of committed KRs, unless the owner overrides.</li>
 </ul>
-<p><strong>Collaboration, status, sharing and team planning</strong></p>
+<h3 id="collaboration-status-sharing-and-team-planning_6"><strong>Collaboration, status, sharing and team planning</strong></h3>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1175,7 +1562,51 @@
 </tr>
 </tbody>
 </table></div>
-<h3 id="f8-quality-checker-and-ai-assistance">F8 Quality checker and AI assistance</h3>
+<h3 id="where-it-lives-screens-and-flows_6">Where it lives, screens and flows</h3>
+<ul>
+<li><strong>Navigation:</strong> every OKR row and side window; overview box on P1</li>
+<li><strong>Screens:</strong> Status override, Confidence history and spread, List as a board</li>
+<li><strong>Flows:</strong> <a href="#uf4-friday-check-in-kr-owner-2-minutes">UF4</a></li>
+<li><strong>Acceptance criteria:</strong> AC7, AC8, AC9</li>
+</ul>
+<h3 id="screens_6">Screens</h3>
+<figure><a href="okr/f-override.png"><img src="okr/f-override.png" width="1520" height="840" style="height:auto" alt="Form: Status override with a required reason" loading="lazy"></a><figcaption>Form: Status override with a required reason</figcaption></figure>
+
+<figure><a href="okr/g-confidence.png"><img src="okr/g-confidence.png" width="1520" height="680" style="height:auto" alt="Graph: Confidence history and contributor spread for a shared key result" loading="lazy"></a><figcaption>Graph: Confidence history and contributor spread for a shared key result</figcaption></figure>
+
+<h3 id="acceptance-criteria_5">Acceptance criteria</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>When …</th>
+<th>Then …</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC7</td>
+<td>F7</td>
+<td>progress is 30 points below expected</td>
+<td>status shows Off track on P1, P2, P7 and Home</td>
+</tr>
+<tr>
+<td>AC8</td>
+<td>F7</td>
+<td>an owner overrides status</td>
+<td>a reason is required, a marker shows on the status chip, and the override clears at the next check-in</td>
+</tr>
+<tr>
+<td>AC9</td>
+<td>F7</td>
+<td>confidence drops by 3+ points in a week</td>
+<td>the team lead gets an in-app alert</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="feature" id="sec-f8-quality-checker-and-ai-assistance"><h2 id="f8-quality-checker-and-ai-assistance">F8 Quality checker and AI assistance</h2>
+<h3 id="purpose-and-behaviour_7">Purpose and behaviour</h3>
 <p><strong>Purpose:</strong> help people write good OKRs and save time on reporting, without writing the OKRs for them.</p>
 <ul>
 <li><strong>Rule-based checks (wave 1),</strong> shown as hints while typing and as a score A–D on the draft:</li>
@@ -1190,7 +1621,7 @@
 <li><strong>AI summaries (wave 2):</strong> weekly team digest and the review draft: what moved, what is at risk and why (from check-in notes), decisions needed. Every sentence links to the check-ins it came from.</li>
 <li><strong>AI never</strong> changes values, statuses or targets on its own.</li>
 </ul>
-<p><strong>Collaboration, status, sharing and team planning</strong></p>
+<h3 id="collaboration-status-sharing-and-team-planning_7"><strong>Collaboration, status, sharing and team planning</strong></h3>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1221,7 +1652,37 @@
 </tr>
 </tbody>
 </table></div>
-<h3 id="f9-planning-and-approval">F9 Planning and approval</h3>
+<h3 id="where-it-lives-screens-and-flows_7">Where it lives, screens and flows</h3>
+<ul>
+<li><strong>Navigation:</strong> objective and key result forms; planning session (P14); reviews (P5)</li>
+<li><strong>Screens:</strong> New objective form (quality score), Write key results in the session</li>
+<li><strong>Flows:</strong> <a href="#uf2-draft-a-team-okr-team-lead-10-minutes-per-objective">UF2</a>, <a href="#uf11-team-planning-session-whole-team-90-minutes">UF11</a></li>
+<li><strong>Acceptance criteria:</strong> AC11</li>
+</ul>
+<h3 id="screens_7">Screens</h3>
+<figure><a href="okr/f-write-krs.png"><img src="okr/f-write-krs.png" width="1520" height="1040" style="height:auto" alt="Form: Team session step ‘Write KRs’ with live hints and confidence poll" loading="lazy"></a><figcaption>Form: Team session step ‘Write KRs’ with live hints and confidence poll</figcaption></figure>
+
+<h3 id="acceptance-criteria_6">Acceptance criteria</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>When …</th>
+<th>Then …</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC11</td>
+<td>F8</td>
+<td>a KR title starts with "Launch"</td>
+<td>the quality hint "This reads like a task" appears before saving</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="feature" id="sec-f9-planning-and-approval"><h2 id="f9-planning-and-approval">F9 Planning and approval</h2>
+<h3 id="purpose-and-behaviour_8">Purpose and behaviour</h3>
 <p><strong>Purpose:</strong> a short, structured planning week that ends with a published, linked set of OKRs.</p>
 <ul>
 <li>Planning board (P11) shows every unit as a column with its OKR set and a state: <strong>Draft → In review → Approved → Published</strong>.</li>
@@ -1231,7 +1692,7 @@
 <li>Dependencies raised in planning must be accepted or declined before the cycle starts; open requests are listed on the board.</li>
 <li>"Publish cycle" moves the cycle to Active and notifies everyone. OKRs approved later are published one by one.</li>
 </ul>
-<p><strong>Collaboration, status, sharing and team planning</strong></p>
+<h3 id="collaboration-status-sharing-and-team-planning_8"><strong>Collaboration, status, sharing and team planning</strong></h3>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1262,7 +1723,45 @@
 </tr>
 </tbody>
 </table></div>
-<h3 id="f10-reviews-mid-cycle-close-and-retrospective">F10 Reviews: mid-cycle, close and retrospective</h3>
+<h3 id="where-it-lives-screens-and-flows_8">Where it lives, screens and flows</h3>
+<ul>
+<li><strong>Navigation:</strong> OKRs › Planning board (P11); Team › Start planning session (P14)</li>
+<li><strong>Screens:</strong> P11 Cycle planning board, P14 Team planning session, Write key results in the session, Capacity vs planned work</li>
+<li><strong>Flows:</strong> <a href="#uf3-review-and-approve-an-okr-set-department-lead-or-ceo">UF3</a>, <a href="#uf11-team-planning-session-whole-team-90-minutes">UF11</a></li>
+<li><strong>Acceptance criteria:</strong> AC23, AC25</li>
+</ul>
+<h3 id="screens_8">Screens</h3>
+<figure><a href="okr/p11-planning.png"><img src="okr/p11-planning.png" width="1344" height="820" style="height:auto" alt="P11 Cycle planning board: team sets from draft to approved" loading="lazy"></a><figcaption>P11 Cycle planning board: team sets from draft to approved</figcaption></figure>
+
+<figure><a href="okr/p14-session.png"><img src="okr/p14-session.png" width="1520" height="1000" style="height:auto" alt="P14 Team planning session: ideas board, voting and session steps" loading="lazy"></a><figcaption>P14 Team planning session: ideas board, voting and session steps</figcaption></figure>
+
+<h3 id="acceptance-criteria_7">Acceptance criteria</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>When …</th>
+<th>Then …</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC23</td>
+<td>F9</td>
+<td>a draft set is shared for feedback</td>
+<td>peers can comment but not edit, and the set shows "Peer feedback" on the planning board</td>
+</tr>
+<tr>
+<td>AC25</td>
+<td>UF11</td>
+<td>a team runs a planning session and submits</td>
+<td>the set appears on the planning board, votes and decisions are stored with the session, and each new owner is notified</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="feature" id="sec-f10-reviews-mid-cycle-close-and-retrospective"><h2 id="f10-reviews-mid-cycle-close-and-retrospective">F10 Reviews: mid-cycle, close and retrospective</h2>
+<h3 id="purpose-and-behaviour_9">Purpose and behaviour</h3>
 <p><strong>Purpose:</strong> adapt in the middle, learn at the end.</p>
 <ul>
 <li><strong>Mid-cycle review</strong> (default week 6 of 13): auto-drafted page with progress vs expected for each OKR, confidence trend, at-risk list, declined dependencies and stale KRs (no check-in in 14 days).</li>
@@ -1272,7 +1771,7 @@
 <li><strong>Team retrospective:</strong> three questions plus the team's average confidence accuracy (how well confidence predicted the final score).</li>
 <li>Published review becomes a read-only page under Reviews and can be added to a Meetings agenda or the board pack.</li>
 </ul>
-<p><strong>Collaboration, status, sharing and team planning</strong></p>
+<h3 id="collaboration-status-sharing-and-team-planning_9"><strong>Collaboration, status, sharing and team planning</strong></h3>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1303,7 +1802,49 @@
 </tr>
 </tbody>
 </table></div>
-<h3 id="f11-dashboards-and-reports">F11 Dashboards and reports</h3>
+<h3 id="where-it-lives-screens-and-flows_9">Where it lives, screens and flows</h3>
+<ul>
+<li><strong>Navigation:</strong> OKRs › Reviews (P5); added to Meetings agendas and the board pack</li>
+<li><strong>Screens:</strong> P5 Mid-cycle review, P5 Close, Target change request, Confidence accuracy</li>
+<li><strong>Flows:</strong> <a href="#uf5-change-a-target-mid-cycle-kr-owner-approver">UF5</a>, <a href="#uf7-mid-cycle-review-leadership-60-minutes">UF7</a>, <a href="#uf8-close-grade-and-retrospect-owners-team-lead-30-minutes-per-team">UF8</a></li>
+<li><strong>Acceptance criteria:</strong> AC12, AC13</li>
+</ul>
+<h3 id="screens_9">Screens</h3>
+<figure><a href="okr/p5-mid-review.png"><img src="okr/p5-mid-review.png" width="1520" height="1200" style="height:auto" alt="P5 Reviews › Mid-cycle review: draft summary, at-risk list and change requests" loading="lazy"></a><figcaption>P5 Reviews › Mid-cycle review: draft summary, at-risk list and change requests</figcaption></figure>
+
+<figure><a href="okr/p5-close.png"><img src="okr/p5-close.png" width="1520" height="1180" style="height:auto" alt="P5 Reviews › Close: grading, retrospective and decision per OKR" loading="lazy"></a><figcaption>P5 Reviews › Close: grading, retrospective and decision per OKR</figcaption></figure>
+
+<figure><a href="okr/f-change-request.png"><img src="okr/f-change-request.png" width="1520" height="880" style="height:auto" alt="Form: Target change request with approver on a committed OKR" loading="lazy"></a><figcaption>Form: Target change request with approver on a committed OKR</figcaption></figure>
+
+<figure><a href="okr/g-accuracy.png"><img src="okr/g-accuracy.png" width="1520" height="740" style="height:auto" alt="Graph: Confidence accuracy, mid-cycle confidence vs final score" loading="lazy"></a><figcaption>Graph: Confidence accuracy, mid-cycle confidence vs final score</figcaption></figure>
+
+<h3 id="acceptance-criteria_8">Acceptance criteria</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>When …</th>
+<th>Then …</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC12</td>
+<td>F10</td>
+<td>a target change is requested on a committed OKR</td>
+<td>the approver receives a request; on approval the chart shows a marker on the effective date</td>
+</tr>
+<tr>
+<td>AC13</td>
+<td>F10</td>
+<td>the cycle is closed</td>
+<td>every KR has a score, each OKR has a decision, and carry-overs exist as drafts in the next cycle with an origin link</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="feature" id="sec-f11-dashboards-and-reports"><h2 id="f11-dashboards-and-reports">F11 Dashboards and reports</h2>
+<h3 id="purpose-and-behaviour_10">Purpose and behaviour</h3>
 <p><strong>Purpose:</strong> answer the leadership questions without a spreadsheet.</p>
 <div class="tbl"><table>
 <thead>
@@ -1360,7 +1901,7 @@
 <li>Every report filters by cycle, unit, owner, priority, status and type on the line with search.</li>
 <li>Exports: PDF (board pack layout), CSV and a share link with the viewer's permissions.</li>
 </ul>
-<p><strong>Collaboration, status, sharing and team planning</strong></p>
+<h3 id="collaboration-status-sharing-and-team-planning_10"><strong>Collaboration, status, sharing and team planning</strong></h3>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1391,7 +1932,43 @@
 </tr>
 </tbody>
 </table></div>
-<h3 id="f12-notifications-and-digests">F12 Notifications and digests</h3>
+<h3 id="where-it-lives-screens-and-flows_10">Where it lives, screens and flows</h3>
+<ul>
+<li><strong>Navigation:</strong> OKRs › Reports (P6) with a report picker; overview boxes on P1 and P9</li>
+<li><strong>Screens:</strong> P6 Reports, Progress trend, Cycle comparison, What changed between two dates</li>
+<li><strong>Flows:</strong> <a href="#uf9-board-report-ceo-10-minutes">UF9</a></li>
+<li><strong>Acceptance criteria:</strong> AC24</li>
+</ul>
+<h3 id="screens_10">Screens</h3>
+<figure><a href="okr/p6-reports.png"><img src="okr/p6-reports.png" width="1520" height="1280" style="height:auto" alt="P6 Reports › Cycle overview: progress vs expected and status by team" loading="lazy"></a><figcaption>P6 Reports › Cycle overview: progress vs expected and status by team</figcaption></figure>
+
+<figure><a href="okr/g-trend.png"><img src="okr/g-trend.png" width="1520" height="720" style="height:auto" alt="Graph: Progress trend per objective against the expected line" loading="lazy"></a><figcaption>Graph: Progress trend per objective against the expected line</figcaption></figure>
+
+<figure><a href="okr/g-cycles.png"><img src="okr/g-cycles.png" width="1520" height="700" style="height:auto" alt="Graph: Cycle comparison of score, completion and check-in rate" loading="lazy"></a><figcaption>Graph: Cycle comparison of score, completion and check-in rate</figcaption></figure>
+
+<figure><a href="okr/g-compare.png"><img src="okr/g-compare.png" width="1520" height="960" style="height:auto" alt="View: What changed between two dates (Reports › Compare)" loading="lazy"></a><figcaption>View: What changed between two dates (Reports › Compare)</figcaption></figure>
+
+<h3 id="acceptance-criteria_9">Acceptance criteria</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>When …</th>
+<th>Then …</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC24</td>
+<td>F11</td>
+<td>a report link is shared with a board viewer</td>
+<td>the viewer sees only company OKRs and published reviews</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="feature" id="sec-f12-notifications-and-digests"><h2 id="f12-notifications-and-digests">F12 Notifications and digests</h2>
+<h3 id="triggers-and-channels">Triggers and channels</h3>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1462,7 +2039,7 @@
 <li>Each person can mute any trigger except dependency requests addressed to them.</li>
 <li>Quiet hours follow the user's time zone; reminders never go out at weekends.</li>
 </ul>
-<p><strong>Collaboration, status, sharing and team planning</strong></p>
+<h3 id="collaboration-status-sharing-and-team-planning_11"><strong>Collaboration, status, sharing and team planning</strong></h3>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1493,7 +2070,39 @@
 </tr>
 </tbody>
 </table></div>
-<h3 id="f13-permissions-and-visibility">F13 Permissions and visibility</h3>
+<h3 id="where-it-lives-screens-and-flows_11">Where it lives, screens and flows</h3>
+<ul>
+<li><strong>Navigation:</strong> inbox in the top bar; Settings › Notifications; email, Slack and Teams</li>
+<li><strong>Screens:</strong> Inbox and Monday digest</li>
+<li><strong>Flows:</strong> <a href="#uf4-friday-check-in-kr-owner-2-minutes">UF4</a></li>
+<li><strong>Acceptance criteria:</strong> AC18</li>
+</ul>
+<h3 id="screens_11">Screens</h3>
+<figure><a href="okr/v-inbox.png"><img src="okr/v-inbox.png" width="1520" height="920" style="height:auto" alt="View: Notifications inbox and the Monday digest email" loading="lazy"></a><figcaption>View: Notifications inbox and the Monday digest email</figcaption></figure>
+
+<figure><a href="okr/p10-home.png"><img src="okr/p10-home.png" width="1520" height="1080" style="height:auto" alt="P10 Home › My OKRs: check-ins due, key results I own and items needing me" loading="lazy"></a><figcaption>P10 Home › My OKRs: check-ins due, key results I own and items needing me</figcaption></figure>
+
+<h3 id="acceptance-criteria_10">Acceptance criteria</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>When …</th>
+<th>Then …</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC18</td>
+<td>F12</td>
+<td>a KR owner misses Friday</td>
+<td>a reminder goes out Monday 09:00 local time; after a second miss the team lead is told</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="feature" id="sec-f13-permissions-and-visibility"><h2 id="f13-permissions-and-visibility">F13 Permissions and visibility</h2>
+<h3 id="roles-and-rights">Roles and rights</h3>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1594,7 +2203,7 @@
 <li>Private OKRs are visible to the owner, the owning unit's lead, the approver and admins, and are left out of public reports (counted as "private").</li>
 <li>Board viewers get a read-only role limited to company OKRs and published reviews.</li>
 </ul>
-<p><strong>Collaboration, status, sharing and team planning</strong></p>
+<h3 id="collaboration-status-sharing-and-team-planning_12"><strong>Collaboration, status, sharing and team planning</strong></h3>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1625,7 +2234,42 @@
 </tr>
 </tbody>
 </table></div>
-<h3 id="f14-history-and-audit">F14 History and audit</h3>
+<h3 id="where-it-lives-screens-and-flows_12">Where it lives, screens and flows</h3>
+<ul>
+<li><strong>Navigation:</strong> Share in every side window; Settings › OKRs › Approvals and permissions</li>
+<li><strong>Screens:</strong> Share, Settings › OKRs</li>
+<li><strong>Acceptance criteria:</strong> AC15, AC24</li>
+</ul>
+<h3 id="screens_12">Screens</h3>
+<figure><a href="okr/f-share.png"><img src="okr/f-share.png" width="1520" height="1000" style="height:auto" alt="Form: Share an OKR with people, teams, channels or a link" loading="lazy"></a><figcaption>Form: Share an OKR with people, teams, channels or a link</figcaption></figure>
+
+<h3 id="acceptance-criteria_11">Acceptance criteria</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>When …</th>
+<th>Then …</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC15</td>
+<td>F13</td>
+<td>a viewer opens a private OKR link</td>
+<td>access is denied and nothing about the OKR is shown</td>
+</tr>
+<tr>
+<td>AC24</td>
+<td>F11</td>
+<td>a report link is shared with a board viewer</td>
+<td>the viewer sees only company OKRs and published reviews</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="feature" id="sec-f14-history-and-audit"><h2 id="f14-history-and-audit">F14 History and audit</h2>
+<h3 id="purpose-and-behaviour_11">Purpose and behaviour</h3>
 <p><strong>Purpose:</strong> answer "what changed, when, and who changed it" for any date range.</p>
 <ul>
 <li>Every create, edit, delete, check-in, status override, link change and approval writes an event: actor, time, object, field, value before, value after, source (web, Slack, API, AI-accepted) and reason where required.</li>
@@ -1634,7 +2278,7 @@
 <li>"Compare two dates" (P6, and the History tab): values, statuses and the OKR set on date A vs date B, with the change list between them.</li>
 <li>Events are append-only. Deletions are soft for 30 days, then the object is removed but its events are kept, pseudonymised if the user is deleted.</li>
 </ul>
-<p><strong>Collaboration, status, sharing and team planning</strong></p>
+<h3 id="collaboration-status-sharing-and-team-planning_13"><strong>Collaboration, status, sharing and team planning</strong></h3>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1665,7 +2309,37 @@
 </tr>
 </tbody>
 </table></div>
-<h3 id="f15-integrations">F15 Integrations</h3>
+<h3 id="where-it-lives-screens-and-flows_13">Where it lives, screens and flows</h3>
+<ul>
+<li><strong>Navigation:</strong> History tab in each side window; Reports › Compare (P6)</li>
+<li><strong>Screens:</strong> History tab, What changed between two dates</li>
+<li><strong>Flows:</strong> <a href="#uf5-change-a-target-mid-cycle-kr-owner-approver">UF5</a></li>
+<li><strong>Acceptance criteria:</strong> AC14</li>
+</ul>
+<h3 id="screens_13">Screens</h3>
+<figure><a href="okr/v-history.png"><img src="okr/v-history.png" width="1520" height="1160" style="height:auto" alt="View: History tab timeline on a key result" loading="lazy"></a><figcaption>View: History tab timeline on a key result</figcaption></figure>
+
+<h3 id="acceptance-criteria_12">Acceptance criteria</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>When …</th>
+<th>Then …</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC14</td>
+<td>F14</td>
+<td>a user picks two dates in Compare</td>
+<td>the page lists every changed value, status and OKR with before, after, actor and time</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="feature" id="sec-f15-integrations"><h2 id="f15-integrations">F15 Integrations</h2>
+<h3 id="integrations-by-wave">Integrations by wave</h3>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1715,7 +2389,7 @@
 <ul>
 <li>A KR fed by a connector still accepts a confidence and a note each week; a failed sync shows the KR as stale after 7 days.</li>
 </ul>
-<p><strong>Collaboration, status, sharing and team planning</strong></p>
+<h3 id="collaboration-status-sharing-and-team-planning_14"><strong>Collaboration, status, sharing and team planning</strong></h3>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1746,14 +2420,44 @@
 </tr>
 </tbody>
 </table></div>
-<h3 id="f16-health-metrics">F16 Health metrics</h3>
+<h3 id="where-it-lives-screens-and-flows_14">Where it lives, screens and flows</h3>
+<ul>
+<li><strong>Navigation:</strong> Settings › Integrations; Settings › OKRs › Import</li>
+<li><strong>Screens:</strong> Import</li>
+<li><strong>Flows:</strong> <a href="#uf1-first-time-setup-and-import-admin-20-minutes">UF1</a></li>
+<li><strong>Acceptance criteria:</strong> AC17</li>
+</ul>
+<h3 id="screens_14">Screens</h3>
+<figure><a href="okr/f-import.png"><img src="okr/f-import.png" width="1520" height="1200" style="height:auto" alt="Form: Import OKRs from CSV or another tool, with column mapping and row errors" loading="lazy"></a><figcaption>Form: Import OKRs from CSV or another tool, with column mapping and row errors</figcaption></figure>
+
+<h3 id="acceptance-criteria_13">Acceptance criteria</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>When …</th>
+<th>Then …</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC17</td>
+<td>F15</td>
+<td>a CSV import has 3 bad rows</td>
+<td>the preview lists the 3 rows with the error per row and imports the rest only on confirm</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="feature" id="sec-f16-health-metrics"><h2 id="f16-health-metrics">F16 Health metrics</h2>
+<h3 id="purpose-and-behaviour_12">Purpose and behaviour</h3>
 <p><strong>Purpose:</strong> keep watching what must not break while the OKRs push for change (the OKR vs KPI separation).</p>
 <ul>
 <li>A unit can track up to 8 health metrics with a green/amber/red threshold (for example churn below 2%, uptime above 99.9%).</li>
 <li>Health metrics are checked in on the same Friday form but are not OKRs and have no score.</li>
 <li>A health metric in red for 2 weeks suggests creating a key result for it next cycle.</li>
 </ul>
-<p><strong>Collaboration, status, sharing and team planning</strong></p>
+<h3 id="collaboration-status-sharing-and-team-planning_15"><strong>Collaboration, status, sharing and team planning</strong></h3>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1784,13 +2488,25 @@
 </tr>
 </tbody>
 </table></div>
-<h3 id="f17-okr-library-and-templates">F17 OKR library and templates</h3>
+<h3 id="where-it-lives-screens-and-flows_15">Where it lives, screens and flows</h3>
+<ul>
+<li><strong>Navigation:</strong> Team › OKRs (P9); Friday check-in form (P4)</li>
+<li><strong>Screens:</strong> Health metrics panel, P9 Team › OKRs tab</li>
+<li><strong>Flows:</strong> <a href="#uf4-friday-check-in-kr-owner-2-minutes">UF4</a>, <a href="#uf11-team-planning-session-whole-team-90-minutes">UF11</a></li>
+</ul>
+<h3 id="screens_15">Screens</h3>
+<figure><a href="okr/v-health.png"><img src="okr/v-health.png" width="1520" height="960" style="height:auto" alt="View: Health metrics panel with thresholds and trend" loading="lazy"></a><figcaption>View: Health metrics panel with thresholds and trend</figcaption></figure>
+
+<figure><a href="okr/p9-team.png"><img src="okr/p9-team.png" width="1520" height="1240" style="height:auto" alt="P9 Team › OKRs tab: priorities supported, team OKRs, health metrics and team feed" loading="lazy"></a><figcaption>P9 Team › OKRs tab: priorities supported, team OKRs, health metrics and team feed</figcaption></figure>
+
+</section><section class="feature" id="sec-f17-okr-library-and-templates"><h2 id="f17-okr-library-and-templates">F17 OKR library and templates</h2>
+<h3 id="purpose-and-behaviour_13">Purpose and behaviour</h3>
 <ul>
 <li>Templates by function (sales, product, engineering, customer success, people, finance, operations) and by priority type (grow revenue, enter a market, improve retention, ISO certification).</li>
 <li>Each template holds an objective, 3–4 key results with suggested metrics (baselines blank) and suggested initiatives.</li>
 <li>Company templates: anyone can draft, admins publish, in the central Templates library.</li>
 </ul>
-<p><strong>Collaboration, status, sharing and team planning</strong></p>
+<h3 id="collaboration-status-sharing-and-team-planning_16"><strong>Collaboration, status, sharing and team planning</strong></h3>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1821,13 +2537,23 @@
 </tr>
 </tbody>
 </table></div>
-<h3 id="f18-discussion-and-recognition">F18 Discussion and recognition</h3>
+<h3 id="where-it-lives-screens-and-flows_16">Where it lives, screens and flows</h3>
+<ul>
+<li><strong>Navigation:</strong> OKRs › OKR library (P12); “Start from template” in forms and the planning session</li>
+<li><strong>Screens:</strong> P12 OKR library</li>
+<li><strong>Flows:</strong> <a href="#uf2-draft-a-team-okr-team-lead-10-minutes-per-objective">UF2</a>, <a href="#uf11-team-planning-session-whole-team-90-minutes">UF11</a></li>
+</ul>
+<h3 id="screens_16">Screens</h3>
+<figure><a href="okr/p12-library.png"><img src="okr/p12-library.png" width="1520" height="900" style="height:auto" alt="P12 OKR library: templates by function and priority type" loading="lazy"></a><figcaption>P12 OKR library: templates by function and priority type</figcaption></figure>
+
+</section><section class="feature" id="sec-f18-discussion-and-recognition"><h2 id="f18-discussion-and-recognition">F18 Discussion and recognition</h2>
+<h3 id="purpose-and-behaviour_14">Purpose and behaviour</h3>
 <ul>
 <li>Comment threads on objectives, KRs and single check-ins; mentions notify; resolved threads collapse.</li>
 <li>Reactions on check-ins (a small set) to make progress visible without a meeting.</li>
 <li>"Kudos" on a done KR posts to the team feed and the weekly digest.</li>
 </ul>
-<p><strong>Collaboration, status, sharing and team planning</strong></p>
+<h3 id="collaboration-status-sharing-and-team-planning_17"><strong>Collaboration, status, sharing and team planning</strong></h3>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1858,7 +2584,35 @@
 </tr>
 </tbody>
 </table></div>
-<h2 id="user-flows">User flows</h2>
+<h3 id="where-it-lives-screens-and-flows_17">Where it lives, screens and flows</h3>
+<ul>
+<li><strong>Navigation:</strong> Discussion tab in each side window; Team › OKRs feed (P9); inbox</li>
+<li><strong>Screens:</strong> Discussion and suggested edit, P7 Objective side window, P9 Team › OKRs tab</li>
+<li><strong>Acceptance criteria:</strong> AC21</li>
+</ul>
+<h3 id="screens_17">Screens</h3>
+<figure><a href="okr/f-discussion.png"><img src="okr/f-discussion.png" width="1520" height="940" style="height:auto" alt="Form: Discussion thread with mention and a suggested edit" loading="lazy"></a><figcaption>Form: Discussion thread with mention and a suggested edit</figcaption></figure>
+
+<h3 id="acceptance-criteria_14">Acceptance criteria</h3>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feature</th>
+<th>When …</th>
+<th>Then …</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AC21</td>
+<td>F2</td>
+<td>a team member without edit rights suggests a new title</td>
+<td>the owner gets the suggestion and can accept or decline; the decision is logged</td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="part" id="sec-user-flows"><h2 id="user-flows">User flows</h2>
 <p>Eleven flows cover the whole cycle, from first import to the board report. Each step names the page and the result; the cycle diagram at the end of this section shows how they connect.</p>
 <h3 id="uf1-first-time-setup-and-import-admin-20-minutes">UF1 First-time setup and import (admin, 20 minutes)</h3>
 <ol>
@@ -1945,141 +2699,178 @@
 <li>Result: one team set on the planning board, decisions and votes kept in the session record, and every participant notified of what they own.</li>
 </ol>
 <h3 id="how-the-flows-connect">How the flows connect</h3>
-<figure><a href="okr/cycle.png"><img src="okr/cycle.png" alt="How the ten flows connect" loading="lazy"></a><figcaption>How the ten flows connect</figcaption></figure>
+<figure><a href="okr/cycle.png"><img src="okr/cycle.png" width="1344" height="526" style="height:auto" alt="How the flows connect" loading="lazy"></a><figcaption>How the flows connect</figcaption></figure>
 
 <p>The Friday check-in runs every week; the mid-cycle review changes it through approved requests, and the close feeds carry-overs and lessons into the next plan.</p>
-<h2 id="mockups">Mockups</h2>
-<p>Forty wireframes cover every page, form, graph and view of the OKR feature in the Betelos layout: labelled rail, top bar with Ask Betelos, the cycle picker and the org chip, underline tabs, the navy overview box and the content box with search and filters on one line. Colours here are the document's theme tokens; the build uses the Betelos navy palette. All names and numbers are Northwind sample data.</p>
-<h3 id="p1-okrs-overview">P1 OKRs › Overview</h3>
-<figure><a href="okr/p1-overview.png"><img src="okr/p1-overview.png" alt="P1 OKRs › Overview, wireframe with sample data" loading="lazy"></a><figcaption>P1 OKRs › Overview, wireframe with sample data</figcaption></figure>
-
-<p>The overview box answers "are we on track" in four numbers; the scoreboard rows expand to key results, and clicking any row opens the side window.</p>
-<h3 id="p8-key-result-side-window">P8 Key result side window</h3>
-<figure><a href="okr/p8-key-result.png"><img src="okr/p8-key-result.png" alt="P8 Key result side window, wireframe with sample data" loading="lazy"></a><figcaption>P8 Key result side window, wireframe with sample data</figcaption></figure>
-
-<p>The side window opens over any list and keeps the row highlighted. The chart shows the gap to the expected line and a marker where the target changed; baseline is locked after the first check-in.</p>
-<h3 id="p4-friday-check-in">P4 Friday check-in</h3>
-<figure><a href="okr/p4-checkin.png"><img src="okr/p4-checkin.png" alt="P4 Friday check-in form, wireframe with sample data" loading="lazy"></a><figcaption>P4 Friday check-in form, wireframe with sample data</figcaption></figure>
-
-<p>One form for all due key results: the last and expected values sit beside the input, the status updates live, and an At risk result asks for the blocker and offers Request help.</p>
-<h3 id="p3-alignment-tree">P3 Alignment tree</h3>
-<figure><a href="okr/p3-alignment.png"><img src="okr/p3-alignment.png" alt="P3 Alignment tree, wireframe with sample data" loading="lazy"></a><figcaption>P3 Alignment tree, wireframe with sample data</figcaption></figure>
-
-<p>The tree reads left to right from strategy to teams; each priority shows how many team OKRs support it, and unlinked OKRs are listed apart until someone links them.</p>
-<h3 id="p11-cycle-planning-board">P11 Cycle planning board</h3>
-<figure><a href="okr/p11-planning.png"><img src="okr/p11-planning.png" alt="P11 Cycle planning board, wireframe with sample data" loading="lazy"></a><figcaption>P11 Cycle planning board, wireframe with sample data</figcaption></figure>
-
-<p>Each team's set moves Draft → In review → Approved; quality issues, open dependencies and uncovered priorities are visible before anyone can publish the cycle.</p>
-<h3 id="pages_1">Pages</h3>
-<p><strong>P2 OKRs › List</strong> (F2, F3, F7): outliner grouped by team, search and filters on one line, bulk edit.</p>
-<figure><a href="okr/p2-list.png"><img src="okr/p2-list.png" alt="P2 OKRs List" loading="lazy"></a></figure>
-
-<p><strong>P7 Objective side window</strong> (F2, F5, F18): presence avatars, supports chain, key results and the latest discussion.</p>
-<figure><a href="okr/p7-objective.png"><img src="okr/p7-objective.png" alt="P7 Objective side window" loading="lazy"></a></figure>
-
-<p><strong>P5 Reviews › Mid-cycle review</strong> (F10): drafted summary, at-risk list with a decision per item, change requests to approve.</p>
-<figure><a href="okr/p5-mid-review.png"><img src="okr/p5-mid-review.png" alt="P5 Mid-cycle review" loading="lazy"></a></figure>
-
-<p><strong>P5 Reviews › Close</strong> (F10): final value, score, adjustment with reason, decision, and the retrospective per OKR.</p>
-<figure><a href="okr/p5-close.png"><img src="okr/p5-close.png" alt="P5 Close and grade" loading="lazy"></a></figure>
-
-<p><strong>P6 Reports › Cycle overview</strong> (F11): progress vs expected by week and status by team.</p>
-<figure><a href="okr/p6-reports.png"><img src="okr/p6-reports.png" alt="P6 Reports" loading="lazy"></a></figure>
-
-<p><strong>P9 Team › OKRs tab</strong> (F2, F16, F18): priorities supported, team OKRs, health metrics and the team feed.</p>
-<figure><a href="okr/p9-team.png"><img src="okr/p9-team.png" alt="P9 Team OKRs tab" loading="lazy"></a></figure>
-
-<p><strong>P10 Home › My OKRs</strong> (F6, F12): check-ins due, my key results, items waiting on me, company priorities.</p>
-<figure><a href="okr/p10-home.png"><img src="okr/p10-home.png" alt="P10 Home" loading="lazy"></a></figure>
-
-<p><strong>P12 OKR library</strong> (F17): templates by function and priority type, with usage and average score.</p>
-<figure><a href="okr/p12-library.png"><img src="okr/p12-library.png" alt="P12 OKR library" loading="lazy"></a></figure>
-
-<p><strong>P13 Settings › OKRs</strong> (F1, F7, F13): cycles and rhythm, limits and quality, status rules, approvals.</p>
-<figure><a href="okr/p13-settings.png"><img src="okr/p13-settings.png" alt="P13 Settings" loading="lazy"></a></figure>
-
-<p><strong>P14 Team planning session</strong> (UF11, F9): session steps, timer, presence and dot voting on candidate objectives.</p>
-<figure><a href="okr/p14-session.png"><img src="okr/p14-session.png" alt="P14 Team planning session" loading="lazy"></a></figure>
-
-<h3 id="forms">Forms</h3>
-<p><strong>New objective</strong> (F2, F8): supports link, live quality score, type, owner and co-owners, visibility.</p>
-<figure><a href="okr/f-new-objective.png"><img src="okr/f-new-objective.png" alt="New objective form" loading="lazy"></a></figure>
-
-<p><strong>New key result</strong> (F3, F4): metric type, direction, baseline, target, unit, weight, progress source, linked initiative, contributing teams, with a live progress preview.</p>
-<figure><a href="okr/f-new-kr.png"><img src="okr/f-new-kr.png" alt="New key result form" loading="lazy"></a></figure>
-
-<p><strong>Status override</strong> (F7): new status and a required reason, which expires at the next check-in.</p>
-<figure><a href="okr/f-override.png"><img src="okr/f-override.png" alt="Status override" loading="lazy"></a></figure>
-
-<p><strong>Target change request</strong> (F10): current and new target, effective date, reason and approver.</p>
-<figure><a href="okr/f-change-request.png"><img src="okr/f-change-request.png" alt="Target change request" loading="lazy"></a></figure>
-
-<p><strong>Help request between teams</strong> (F5): the request form and the receiving team's accept or decline.</p>
-<figure><a href="okr/f-dependency.png"><img src="okr/f-dependency.png" alt="Dependency request" loading="lazy"></a></figure>
-
-<p><strong>Share</strong> (F13): people, teams and channels with roles, general access, post to channel, copy link.</p>
-<figure><a href="okr/f-share.png"><img src="okr/f-share.png" alt="Share dialog" loading="lazy"></a></figure>
-
-<p><strong>Discussion and suggested edit</strong> (F18): accept or decline a suggestion, threaded replies with mentions.</p>
-<figure><a href="okr/f-discussion.png"><img src="okr/f-discussion.png" alt="Discussion thread" loading="lazy"></a></figure>
-
-<p><strong>Cycle setup</strong> (F1): name, type, dates and the cycle timeline with the mid-cycle review.</p>
-<figure><a href="okr/f-cycle-setup.png"><img src="okr/f-cycle-setup.png" alt="Cycle setup" loading="lazy"></a></figure>
-
-<p><strong>Import</strong> (F15): column mapping and a preview with errors per row.</p>
-<figure><a href="okr/f-import.png"><img src="okr/f-import.png" alt="Import mapping" loading="lazy"></a></figure>
-
-<p><strong>Write key results in the session</strong> (UF11, F8): live quality hints, co-editing and the confidence poll.</p>
-<figure><a href="okr/f-write-krs.png"><img src="okr/f-write-krs.png" alt="Write KRs step" loading="lazy"></a></figure>
-
-<h3 id="graphs">Graphs</h3>
-<p><strong>Progress trend</strong> (F11): each objective against the expected line.</p>
-<figure><a href="okr/g-trend.png"><img src="okr/g-trend.png" alt="Progress trend" loading="lazy"></a></figure>
-
-<p><strong>Confidence history and spread</strong> (F7): median confidence and the lowest–highest band of contributors.</p>
-<figure><a href="okr/g-confidence.png"><img src="okr/g-confidence.png" alt="Confidence history" loading="lazy"></a></figure>
-
-<p><strong>Check-in rate by team and week</strong> (F6, F11).</p>
-<figure><a href="okr/g-checkin-rate.png"><img src="okr/g-checkin-rate.png" alt="Check-in rate heat map" loading="lazy"></a></figure>
-
-<p><strong>Confidence accuracy</strong> (F10): mid-cycle confidence against the final score.</p>
-<figure><a href="okr/g-accuracy.png"><img src="okr/g-accuracy.png" alt="Confidence accuracy" loading="lazy"></a></figure>
-
-<p><strong>Cycle comparison</strong> (F11): score, completion and check-in rate over four cycles.</p>
-<figure><a href="okr/g-cycles.png"><img src="okr/g-cycles.png" alt="Cycle comparison" loading="lazy"></a></figure>
-
-<p><strong>Coverage matrix</strong> (F5, Alignment › Matrix): teams × priorities.</p>
-<figure><a href="okr/g-coverage.png"><img src="okr/g-coverage.png" alt="Coverage matrix" loading="lazy"></a></figure>
-
-<p><strong>Capacity vs planned work</strong> (F4, F9): planned hours on linked initiatives against team capacity.</p>
-<figure><a href="okr/g-capacity.png"><img src="okr/g-capacity.png" alt="Capacity" loading="lazy"></a></figure>
-
-<p><strong>What changed between two dates</strong> (F14, Reports › Compare).</p>
-<figure><a href="okr/g-compare.png"><img src="okr/g-compare.png" alt="Compare two dates" loading="lazy"></a></figure>
-
-<h3 id="views-and-states">Views and states</h3>
-<p><strong>Alignment › Chart</strong> (F5): org chart with OKR status counts per unit.</p>
-<figure><a href="okr/v-orgchart.png"><img src="okr/v-orgchart.png" alt="Alignment chart view" loading="lazy"></a></figure>
-
-<p><strong>List as a board</strong> (F7): OKRs grouped by status.</p>
-<figure><a href="okr/v-board.png"><img src="okr/v-board.png" alt="Board view" loading="lazy"></a></figure>
-
-<p><strong>History tab</strong> (F14): timeline of every change with who, when and why.</p>
-<figure><a href="okr/v-history.png"><img src="okr/v-history.png" alt="History timeline" loading="lazy"></a></figure>
-
-<p><strong>Inbox and Monday digest</strong> (F12).</p>
-<figure><a href="okr/v-inbox.png"><img src="okr/v-inbox.png" alt="Inbox and digest" loading="lazy"></a></figure>
-
-<p><strong>Health metrics panel</strong> (F16): thresholds, trend and the suggestion to make a red metric a key result.</p>
-<figure><a href="okr/v-health.png"><img src="okr/v-health.png" alt="Health metrics" loading="lazy"></a></figure>
-
-<p><strong>Empty, loading and error states</strong> (all pages).</p>
-<figure><a href="okr/v-states.png"><img src="okr/v-states.png" alt="Empty, loading and error states" loading="lazy"></a></figure>
-
-<p><strong>Team check-in mode</strong> (F6): the weekly meeting view with agenda, live editing and next steps.</p>
-<figure><a href="okr/v-team-checkin.png"><img src="okr/v-team-checkin.png" alt="Team check-in mode" loading="lazy"></a></figure>
-
-<h2 id="data-model-and-rules">Data model and rules</h2>
+</section><section class="part" id="sec-screen-index"><h2 id="screen-index">Screen index</h2>
+<p>Every wireframe sits in the section of the feature it belongs to. Use this index to jump to a screen.</p>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Screen</th>
+<th>Feature section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Form</td>
+<td><a href="#f1-cycles">F1 Cycles</a></td>
+</tr>
+<tr>
+<td>P13 Settings › OKRs</td>
+<td><a href="#f1-cycles">F1 Cycles</a></td>
+</tr>
+<tr>
+<td>P1 OKRs › Overview</td>
+<td><a href="#f2-objectives">F2 Objectives</a></td>
+</tr>
+<tr>
+<td>P2 OKRs › List</td>
+<td><a href="#f2-objectives">F2 Objectives</a></td>
+</tr>
+<tr>
+<td>P7 Objective side window with presence, supports chain and key results</td>
+<td><a href="#f2-objectives">F2 Objectives</a></td>
+</tr>
+<tr>
+<td>Form</td>
+<td><a href="#f2-objectives">F2 Objectives</a></td>
+</tr>
+<tr>
+<td>View</td>
+<td><a href="#f2-objectives">F2 Objectives</a></td>
+</tr>
+<tr>
+<td>P8 Key result side window</td>
+<td><a href="#f3-key-results">F3 Key results</a></td>
+</tr>
+<tr>
+<td>Form</td>
+<td><a href="#f3-key-results">F3 Key results</a></td>
+</tr>
+<tr>
+<td>Graph</td>
+<td><a href="#f4-initiatives-and-linked-work">F4 Initiatives and linked work</a></td>
+</tr>
+<tr>
+<td>P3 Alignment tree</td>
+<td><a href="#f5-alignment-and-dependencies">F5 Alignment and dependencies</a></td>
+</tr>
+<tr>
+<td>View</td>
+<td><a href="#f5-alignment-and-dependencies">F5 Alignment and dependencies</a></td>
+</tr>
+<tr>
+<td>Graph</td>
+<td><a href="#f5-alignment-and-dependencies">F5 Alignment and dependencies</a></td>
+</tr>
+<tr>
+<td>Form</td>
+<td><a href="#f5-alignment-and-dependencies">F5 Alignment and dependencies</a></td>
+</tr>
+<tr>
+<td>P4 Friday check-in</td>
+<td><a href="#f6-weekly-check-ins">F6 Weekly check-ins</a></td>
+</tr>
+<tr>
+<td>View</td>
+<td><a href="#f6-weekly-check-ins">F6 Weekly check-ins</a></td>
+</tr>
+<tr>
+<td>Graph</td>
+<td><a href="#f6-weekly-check-ins">F6 Weekly check-ins</a></td>
+</tr>
+<tr>
+<td>Form</td>
+<td><a href="#f7-progress-status-and-confidence">F7 Progress, status and confidence</a></td>
+</tr>
+<tr>
+<td>Graph</td>
+<td><a href="#f7-progress-status-and-confidence">F7 Progress, status and confidence</a></td>
+</tr>
+<tr>
+<td>Form</td>
+<td><a href="#f8-quality-checker-and-ai-assistance">F8 Quality checker and AI assistance</a></td>
+</tr>
+<tr>
+<td>P11 Cycle planning board</td>
+<td><a href="#f9-planning-and-approval">F9 Planning and approval</a></td>
+</tr>
+<tr>
+<td>P14 Team planning session</td>
+<td><a href="#f9-planning-and-approval">F9 Planning and approval</a></td>
+</tr>
+<tr>
+<td>P5 Reviews › Mid-cycle review</td>
+<td><a href="#f10-reviews-mid-cycle-close-and-retrospective">F10 Reviews: mid-cycle, close and retrospective</a></td>
+</tr>
+<tr>
+<td>P5 Reviews › Close</td>
+<td><a href="#f10-reviews-mid-cycle-close-and-retrospective">F10 Reviews: mid-cycle, close and retrospective</a></td>
+</tr>
+<tr>
+<td>Form</td>
+<td><a href="#f10-reviews-mid-cycle-close-and-retrospective">F10 Reviews: mid-cycle, close and retrospective</a></td>
+</tr>
+<tr>
+<td>Graph</td>
+<td><a href="#f10-reviews-mid-cycle-close-and-retrospective">F10 Reviews: mid-cycle, close and retrospective</a></td>
+</tr>
+<tr>
+<td>P6 Reports › Cycle overview</td>
+<td><a href="#f11-dashboards-and-reports">F11 Dashboards and reports</a></td>
+</tr>
+<tr>
+<td>Graph</td>
+<td><a href="#f11-dashboards-and-reports">F11 Dashboards and reports</a></td>
+</tr>
+<tr>
+<td>Graph</td>
+<td><a href="#f11-dashboards-and-reports">F11 Dashboards and reports</a></td>
+</tr>
+<tr>
+<td>View</td>
+<td><a href="#f11-dashboards-and-reports">F11 Dashboards and reports</a></td>
+</tr>
+<tr>
+<td>View</td>
+<td><a href="#f12-notifications-and-digests">F12 Notifications and digests</a></td>
+</tr>
+<tr>
+<td>P10 Home › My OKRs</td>
+<td><a href="#f12-notifications-and-digests">F12 Notifications and digests</a></td>
+</tr>
+<tr>
+<td>Form</td>
+<td><a href="#f13-permissions-and-visibility">F13 Permissions and visibility</a></td>
+</tr>
+<tr>
+<td>View</td>
+<td><a href="#f14-history-and-audit">F14 History and audit</a></td>
+</tr>
+<tr>
+<td>Form</td>
+<td><a href="#f15-integrations">F15 Integrations</a></td>
+</tr>
+<tr>
+<td>View</td>
+<td><a href="#f16-health-metrics">F16 Health metrics</a></td>
+</tr>
+<tr>
+<td>P9 Team › OKRs tab</td>
+<td><a href="#f16-health-metrics">F16 Health metrics</a></td>
+</tr>
+<tr>
+<td>P12 OKR library</td>
+<td><a href="#f17-okr-library-and-templates">F17 OKR library and templates</a></td>
+</tr>
+<tr>
+<td>Form</td>
+<td><a href="#f18-discussion-and-recognition">F18 Discussion and recognition</a></td>
+</tr>
+</tbody>
+</table></div>
+</section><section class="part" id="sec-data-model-and-rules"><h2 id="data-model-and-rules">Data model and rules</h2>
 <p>Nine tables hold the OKR module, and one append-only event table records every change; progress, status and scores are always derived from the stored values, never typed in.</p>
 <h3 id="objects">Objects</h3>
 <div class="tbl"><table>
@@ -2223,9 +3014,9 @@
 <li>Which targets were changed in the cycle, by how much, and why?</li>
 <li>How many check-ins were due vs entered, per team and week?</li>
 </ul>
-<h2 id="acceptance-criteria-and-delivery">Acceptance criteria and delivery</h2>
+</section><section class="part" id="sec-acceptance-criteria-and-delivery"><h2 id="acceptance-criteria-and-delivery">Acceptance criteria and delivery</h2>
 <p>The module ships in three waves: wave 1 is the core loop (cycle, OKRs, check-ins, status, history), wave 2 adds planning approval, reviews, AI and chat tools, and wave 3 adds data connectors and the API. The statements below become the tests.</p>
-<h3 id="acceptance-criteria">Acceptance criteria</h3>
+<h3 id="acceptance-criteria_15">Acceptance criteria</h3>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -2445,7 +3236,7 @@
 </tbody>
 </table></div>
 <h3 id="delivery-roadmap">Delivery roadmap</h3>
-<figure><a href="okr/roadmap.png"><img src="okr/roadmap.png" alt="Delivery roadmap: three waves with proposed gates" loading="lazy"></a><figcaption>Delivery roadmap: three waves with proposed gates</figcaption></figure>
+<figure><a href="okr/roadmap.png"><img src="okr/roadmap.png" width="1344" height="684" style="height:auto" alt="Delivery roadmap: three waves with proposed gates" loading="lazy"></a><figcaption>Delivery roadmap: three waves with proposed gates</figcaption></figure>
 
 <p>Each wave ends with a proposed gate; no dates are set yet, so the bands show order, not time.</p>
 <h3 id="open-questions">Open questions</h3>
@@ -2454,7 +3245,7 @@
 <li>Which approver applies when a team sits under two departments?</li>
 <li>Are back-loaded expected-progress curves needed in wave 1, or only the straight line?</li>
 </ul>
-<h2 id="sources">Sources</h2>
+</section><section class="part" id="sec-sources"><h2 id="sources">Sources</h2>
 <ul>
 <li><a href="https://goal-lab.psych.umn.edu/orgpsych/2020/readings/5.%20Motivation/Locke%20&amp;%20Latham%20(2002).pdf">Locke &amp; Latham (2002), Building a practically useful theory of goal setting, American Psychologist</a></li>
 <li><a href="https://home.ubalt.edu/tmitch/642/Articles%20syllabus/locke%20latham%20new%20dir%20GS%20curr%20dir%20psy%20sci%202006.pdf">Locke &amp; Latham (2006), New directions in goal-setting theory</a></li>
@@ -2469,28 +3260,40 @@
 <li><a href="https://www.tability.io/compare/overall-best">Tability: OKR software benchmark 2026</a></li>
 <li><a href="https://mooncamp.com/blog/best-okr-software">Mooncamp: 27 best OKR software in 2026</a></li>
 <li><a href="https://www.capterra.com/p/156365/Gtmhub/">Capterra: Quantive StrategyAI</a></li>
-</ul>
+</ul></section>
 </article>
 </main>
 <script>
-  // Highlight the section in view in the rail
-  const links = [...document.querySelectorAll('#toc a')];
-  const byId = Object.fromEntries(links.map(a => [a.getAttribute('href').slice(1), a]));
-  const obs = new IntersectionObserver(entries => {
-    entries.forEach(e => {
-      if (e.isIntersecting) {
-        links.forEach(a => a.classList.remove('active'));
-        const a = byId[e.target.id];
-        if (a) {
-          a.classList.add('active');
-          const rail = document.querySelector('.rail');
-          const top = a.offsetTop, bottom = top + a.offsetHeight;
-          if (top < rail.scrollTop + 60 || bottom > rail.scrollTop + rail.clientHeight - 60) rail.scrollTop = top - rail.clientHeight / 3;
-        }
-      }
-    });
-  }, {rootMargin: '-60px 0px -75% 0px'});
-  document.querySelectorAll('h2[id], h3[id]').forEach(h => obs.observe(h));
+// Rail: highlight the section in view, open its sub-headings, and filter by text.
+const rail = document.querySelector('.rail');
+const links = [...document.querySelectorAll('#toc a')];
+const byId = Object.fromEntries(links.map(a => [a.getAttribute('href').slice(1), a]));
+const kids = [...document.querySelectorAll('.kids')];
+function openFor(h2id) {
+  kids.forEach(k => k.classList.toggle('open', k.dataset.for === h2id));
+}
+function keepVisible(a) {
+  const top = a.offsetTop, bottom = top + a.offsetHeight;
+  if (top < rail.scrollTop + 80 || bottom > rail.scrollTop + rail.clientHeight - 60) rail.scrollTop = top - rail.clientHeight / 3;
+}
+let currentH2 = null;
+const obs = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const id = e.target.id;
+    if (e.target.tagName === 'H2') { currentH2 = id; openFor(id); }
+    links.forEach(a => a.classList.remove('active'));
+    const a = byId[id] || byId[currentH2];
+    if (a) { a.classList.add('active'); keepVisible(a); }
+  });
+}, { rootMargin: '-60px 0px -75% 0px' });
+document.querySelectorAll('h2[id], h3[id]').forEach(h => obs.observe(h));
+document.getElementById('filter').addEventListener('input', e => {
+  const q = e.target.value.trim().toLowerCase();
+  links.forEach(a => { a.style.display = !q || a.textContent.toLowerCase().includes(q) ? '' : 'none'; });
+  kids.forEach(k => k.classList.toggle('open', !!q));
+  document.querySelectorAll('.grp').forEach(g => { g.style.display = q ? 'none' : ''; });
+});
 </script>
 </body>
 </html>
