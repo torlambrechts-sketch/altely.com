@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { weekOf, addWeeks, lastWeeks, isoWeek, progress, confidence, krState, health, confidenceSeries, dueFor, biggestMove, worst, formatValue, type Kr, type CheckIn } from "./okr";
+import { avgProgress, weekOf, addWeeks, lastWeeks, isoWeek, progress, confidence, krState, health, confidenceSeries, dueFor, biggestMove, worst, formatValue, type Kr, type CheckIn } from "./okr";
 
 const kr = (id: string, p: Partial<Kr> = {}): Kr => ({ id, objectiveId: "o", unitId: "u", title: id, ownerId: "p1", contributorIds: [], format: "count", startValue: 0, target: 10, ...p });
 let n = 0;
@@ -79,5 +79,45 @@ describe("Kanban columns", () => {
     expect(BOARD_COLUMNS.map((c) => c.value)).toEqual(["none", "on_track", "at_risk", "off_track"]);
     expect(boardColumn(null)).toBe("none");
     expect(boardColumn("at_risk")).toBe("at_risk");
+  });
+});
+
+import { confidenceBand, confidenceDrop } from "./okr";
+describe("check-in v2", () => {
+  const c = (week: string, confidence: number | null, at = 0): CheckIn => ({ id: week + at, keyResultId: "k", authorId: null, week, value: 1, status: "on_track", note: "", createdAt: new Date(at), confidence });
+  it("bands confidence", () => {
+    expect([confidenceBand(9), confidenceBand(5), confidenceBand(4), confidenceBand(null)]).toEqual(["high", "medium", "low", null]);
+  });
+  it("flags a drop of 3+ points in the latest week only", () => {
+    expect(confidenceDrop("k", [c("2026-11-30", 8), c("2026-12-07", 5)], "2026-12-07")).toBe(true);
+    expect(confidenceDrop("k", [c("2026-11-30", 8), c("2026-12-07", 6)], "2026-12-07")).toBe(false);
+    expect(confidenceDrop("k", [c("2026-11-30", 8), c("2026-12-07", 4)], "2026-12-14")).toBe(false);
+    expect(confidenceDrop("k", [c("2026-11-30", 8), c("2026-12-07", null)], "2026-12-07")).toBe(false);
+  });
+
+});
+
+describe("directions and weights", () => {
+  it("scores stay-above and stay-below as all or nothing", () => {
+    expect(progress({ startValue: 0, target: 99, direction: "above" }, 99.5)).toBe(100);
+    expect(progress({ startValue: 0, target: 99, direction: "above" }, 98)).toBe(0);
+    expect(progress({ startValue: 5, target: 2, direction: "below" }, 1.5)).toBe(100);
+  });
+  it("weights the objective's progress", () => {
+    const a = kr("a", { target: 10, weight: 3 }), b = kr("b", { target: 10, weight: 1 });
+    const cis = [ci("a", "2026-12-07", 10, "on_track"), ci("b", "2026-12-07", 0, "off_track")];
+    expect(avgProgress([a, b], cis, "2026-12-07")).toBe(75);
+  });
+});
+
+import { calcStatus, expectedPct } from "./okr";
+describe("calculated status", () => {
+  it("compares progress with the expected line", () => {
+    expect(expectedPct(10, 13)).toBe(77);
+    expect(calcStatus({ progress: 70, expected: 77 })).toBe("on_track");
+    expect(calcStatus({ progress: 60, expected: 77 })).toBe("at_risk");
+    expect(calcStatus({ progress: 47, expected: 77 })).toBe("off_track");
+    expect(calcStatus({ progress: 80, expected: 77, confidence: 4 })).toBe("at_risk");
+    expect(calcStatus({ progress: 100, expected: 100, confidence: 2 })).toBe("on_track");
   });
 });

@@ -18,18 +18,25 @@ test("a team lead creates an objective with a key result, edits it, deletes it a
   await of.getByLabel("Team").selectOption({ label: "Northwind Germany GmbH" });
   await of.getByLabel("Title").fill("Make Hamburg our second home");
   await of.getByLabel("Owner").selectOption({ label: "Paul W." });
+  await of.getByLabel("Type").selectOption("aspirational");
   await noSeriousA11y(page);
   await of.getByRole("button", { name: "Create" }).click();
   await expect(page.getByText("Objective added: Make Hamburg our second home")).toBeVisible();
 
   const drawer = page.getByRole("complementary", { name: "Make Hamburg our second home" });
   await expect(drawer).toBeVisible();
+  await expect(drawer.locator("[data-objective-kind]")).toContainText("Aspirational");
   await drawer.getByRole("button", { name: "Add key result" }).click();
   const kf = page.locator("[data-kr-form]");
   await kf.getByLabel("Title").fill("Hamburg office open");
   await kf.getByLabel("Owner").selectOption({ label: "Emma B." });
   await kf.getByLabel("Add a contributor").selectOption({ label: "Kari N." });
+  await kf.getByLabel("Direction").selectOption("decrease");
   await kf.getByLabel("Target").fill("1");
+  await kf.getByRole("button", { name: "Create" }).click();
+  await expect(kf.getByRole("alert")).toContainText("To decrease, the target must be below the start");
+  await kf.getByLabel("Direction").selectOption("increase");
+  await kf.getByLabel("Weight").selectOption("2");
   await kf.getByRole("button", { name: "Create" }).click();
   await expect(page.getByText("Key result added: Hamburg office open")).toBeVisible();
   await expect(drawer.locator("[data-objective-krs]")).toContainText("Hamburg office open");
@@ -86,4 +93,16 @@ test("people who don't lead the team or own the objective can't edit it", async 
   const kd = page.getByRole("complementary", { name: "Partner pipeline" });
   await expect(kd.getByRole("button", { name: /Check in|check-in/ })).toBeVisible();
   await expect(kd.getByRole("button", { name: "Edit" })).toHaveCount(0);
+});
+
+test("the start value is locked once a key result has check-ins", async ({ page }) => {
+  await page.goto("/northwind/home?tab=me");
+  await be(page, /Paul W\./);
+  await page.locator("[data-box='home.me.due']").getByRole("button", { name: /Hamburg partners signed/ }).click();
+  const kd = page.getByRole("complementary", { name: "Hamburg partners signed" });
+  await kd.getByRole("button", { name: "Edit" }).click();
+  const kf = page.locator("[data-kr-form]");
+  await expect(kf.getByLabel("Start")).toBeDisabled();
+  await expect(kf.locator("[data-baseline-locked]")).toContainText("Start locked since");
+  await noSeriousA11y(page);
 });

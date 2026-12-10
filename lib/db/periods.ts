@@ -12,7 +12,7 @@ export const getPeriods = (orgId: string) => db.select().from(periods).where(eq(
 export async function objectivePeriod(ctx: Ctx, objectiveId: string) {
   const [o] = await db.select({ periodId: objectives.periodId }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.id, objectiveId)));
   if (!o?.periodId) return null;
-  const [p] = await db.select({ state: periods.state }).from(periods).where(and(eq(periods.orgId, ctx.org.id), eq(periods.id, o.periodId)));
+  const [p] = await db.select({ state: periods.state, startOn: periods.startOn, weeks: periods.weeks }).from(periods).where(and(eq(periods.orgId, ctx.org.id), eq(periods.id, o.periodId)));
   return p ?? null;
 }
 /** Is the objective's period still open (not closed)? */

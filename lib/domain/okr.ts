@@ -1,11 +1,13 @@
 // OKR rules: progress, confidence, health, rollups and what is due. Pure functions over plain rows.
-import type { CheckinStatus, KrFormat } from "./enums";
+import type { CheckinStatus, KrFormat, KrDirection } from "./enums";
 
 export type Kr = {
   id: string; objectiveId: string; unitId: string; title: string; ownerId: string | null; contributorIds: string[];
   format: KrFormat; startValue: number; target: number;
+  /** Default: increase (or decrease when the target is below the start). */ direction?: KrDirection;
+  /** 1–3, default 1. */ weight?: number;
 };
-export type CheckIn = { id: string; keyResultId: string; authorId: string | null; week: string; value: number; status: CheckinStatus; note: string; createdAt: Date };
+export type CheckIn = { id: string; keyResultId: string; authorId: string | null; week: string; value: number; status: CheckinStatus; note: string; createdAt: Date; confidence?: number | null; skipped?: boolean };
 export type Health = { on: number; risk: number; off: number; none: number; total: number };
 
 const DAY = 86_400_000;
@@ -28,7 +30,10 @@ export function isoWeek(week: string): number {
 
 const clamp = (n: number) => Math.max(0, Math.min(100, n));
 /** Progress from start to target, 0–100. Works for targets below the start (e.g. response time down). */
-export function progress(kr: Pick<Kr, "startValue" | "target">, value: number): number {
+export function progress(kr: Pick<Kr, "startValue" | "target" | "direction">, value: number): number {
+  // Stay above / below a threshold: 100 while on the right side, else 0.
+  if (kr.direction === "above") return value >= kr.target ? 100 : 0;
+  if (kr.direction === "below") return value <= kr.target ? 100 : 0;
   if (kr.target === kr.startValue) return value === kr.target ? 100 : 0;
   return Math.round(clamp(((value - kr.startValue) / (kr.target - kr.startValue)) * 100));
 }
@@ -63,8 +68,11 @@ export function health(krs: Kr[], checkIns: CheckIn[], week: string): Health {
 }
 
 export const confidenceOf = (krs: Kr[], checkIns: CheckIn[], week: string) => confidence(krs.map((k) => krState(k, checkIns, week).status));
-export const avgProgress = (krs: Kr[], checkIns: CheckIn[], week: string) =>
-  krs.length ? Math.round(krs.reduce((s, k) => s + krState(k, checkIns, week).progress, 0) / krs.length) : 0;
+/** Weighted average progress: Σ(weight × progress) ÷ Σ weight. */
+export const avgProgress = (krs: Kr[], checkIns: CheckIn[], week: string) => {
+  const w = krs.reduce((s, k) => s + (k.weight ?? 1), 0);
+  return w ? Math.round(krs.reduce((s, k) => s + (k.weight ?? 1) * krState(k, checkIns, week).progress, 0) / w) : 0;
+};
 
 /** Confidence for each of the given weeks. */
 export const confidenceSeries = (krs: Kr[], checkIns: CheckIn[], weeks: string[]) => weeks.map((w) => ({ week: w, value: confidenceOf(krs, checkIns, w) }));
@@ -116,3 +124,32 @@ export const BOARD_COLUMNS = [
   { value: "off_track", tone: "off" },
 ] as const;
 export const boardColumn = (status: CheckinStatus | null): (typeof BOARD_COLUMNS)[number]["value"] => status ?? "none";
+
+/** Confidence band of a 1–10 score: High 8–10, Medium 5–7, Low 1–4. */
+export const confidenceBand = (n: number | null | undefined): "high" | "medium" | "low" | null =>
+  n == null ? null : n >= 8 ? "high" : n >= 5 ? "medium" : "low";
+
+/** The two latest check-ins with a confidence, newest first. */
+const withConfidence = (krId: string, checkIns: CheckIn[], week: string) => history(krId, checkIns, week).filter((c) => c.confidence != null);
+
+/** "Confidence drop": the latest confidence is 3 or more points below the one before (F7). */
+export function confidenceDrop(krId: string, checkIns: CheckIn[], week: string): boolean {
+  const [now, before] = withConfidence(krId, checkIns, week);
+  return !!now && !!before && now.week === week && before.confidence! - now.confidence! >= 3;
+}
+
+
+/** Expected progress (0–100) at the end of week `n` of a period of `weeks` weeks: a straight line (F7). */
+export const expectedPct = (n: number, weeks: number) => Math.round(Math.max(0, Math.min(1, n / Math.max(1, weeks))) * 100);
+
+/**
+ * Calculated status (F7): gap = progress − expected. On track when gap ≥ −10, at risk when −25 ≤ gap < −10 or confidence ≤ 4, off track below −25.
+ * A met target is on track.
+ */
+export function calcStatus(o: { progress: number; expected: number; confidence?: number | null }): CheckinStatus {
+  if (o.progress >= 100) return "on_track";
+  const gap = o.progress - o.expected;
+  if (gap < -25) return "off_track";
+  if (gap < -10 || (o.confidence != null && o.confidence <= 4)) return "at_risk";
+  return "on_track";
+}

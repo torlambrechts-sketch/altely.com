@@ -14,7 +14,7 @@ import { DetailDrawer } from "../templates/DetailDrawer";
 import { useItem, useItemProps } from "../drawer/useItem";
 import { ConfidenceRing, TrendLine } from "../overview/Charts";
 import type { CheckinStatus } from "@/lib/domain/enums";
-import { statusTone, type Tone } from "@/lib/domain/okr";
+import { statusTone, confidenceBand, type Tone } from "@/lib/domain/okr";
 import type { KrRow, FeedRow, MemberLine, UnitLine, Tile, P } from "./types";
 import { CheckInForm } from "./CheckInForm";
 import { FollowUpSection } from "./FollowUps";
@@ -26,10 +26,12 @@ const pillStatus = (s: CheckinStatus | null) => s ?? "not_started";
 const barStatus = (s: CheckinStatus | null) => s ?? "not_started";
 const signed = (v: number | null) => (v === null ? "—" : `${v > 0 ? "" : v < 0 ? "−" : ""}${Math.abs(v)}`);
 
-/** Status chip for a key result's latest check-in ("No check-in" when it has none). */
-export function KrStatus({ status }: { status: CheckinStatus | null }) {
+/** Status chip for a key result's latest check-in ("No check-in" when it has none). An owner override adds a marker and its reason. */
+export function KrStatus({ status, override }: { status: CheckinStatus | null; override?: string | null }) {
   const t = useT();
-  return <StatusPill status={pillStatus(status)} label={t(`okr.status.${status ?? "none"}`)} dot />;
+  const label = t(`okr.status.${status ?? "none"}`);
+  if (!override) return <StatusPill status={pillStatus(status)} label={label} dot />;
+  return <span title={t("checkin.overriddenWhy", { reason: override })} data-override><StatusPill status={pillStatus(status)} label={`${label} · ${t("checkin.overridden")}`} dot /></span>;
 }
 
 /** A small square in the status colour, with the status as its accessible name. */
@@ -207,7 +209,10 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
             <b className="text-lg leading-tight" style={{ color: `var(--st-${kr.tone}-tx)` }}>{kr.valueText}</b>
             <ProgressBar value={kr.progress} status={barStatus(kr.status)} width={240} label={t("okr.progressOf", { n: kr.progress })} />
           </span>
-          <span className="flex flex-col items-end gap-1"><KrStatus status={kr.status} /><span className="text-xs text-fg-muted">{kr.progress}% · {kr.lastCheckIn ?? "—"}</span></span>
+          <span className="flex flex-col items-end gap-1">
+            <span className="flex items-center gap-2">{kr.confidenceDrop && <StatusPill status="off_track" label={t("checkin.drop")} />}<KrStatus status={kr.status} override={kr.override} /></span>
+            <span className="text-xs text-fg-muted" data-kr-confidence>{[`${kr.progress}%`, kr.confidence ? t("checkin.confidenceOf", { n: kr.confidence, band: t(`checkin.band.${kr.confidenceBand}`) }) : "", kr.lastCheckIn ?? "—"].filter(Boolean).join(" · ")}</span>
+          </span>
         </section>
         {form && <CheckInForm kr={kr} onDone={() => setForm(false)} />}
         <FollowUpSection key={kr.id} kr={kr} />
@@ -228,7 +233,7 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
                 <li key={c.id} className="flex gap-3 border-b border-line-subtle pb-3 last:border-0">
                   <span className="w-12 shrink-0 text-xs font-semibold text-fg-muted">{c.weekLabel}</span>
                   <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 text-sm"><KrStatus status={c.status} /><span className="text-fg-2">{c.valueText}</span></div>
+                    <div className="flex items-center gap-2 text-sm">{c.skipped ? <StatusPill status="not_started" label={t("checkin.skipped")} /> : <KrStatus status={c.status} override={c.overrideReason} />}<span className="text-fg-2">{c.valueText}</span>{c.confidence ? <span className="text-xs text-fg-muted">{t("checkin.confidenceOf", { n: c.confidence, band: t(`checkin.band.${confidenceBand(c.confidence)}`) })}</span> : null}</div>
                     {c.note && <p className="m-0 mt-1 text-sm text-fg-2">{c.note}</p>}
                     <div className="mt-1 text-xs text-fg-muted">{[c.author?.name, c.atLabel].filter(Boolean).join(" · ")}</div>
                   </div>

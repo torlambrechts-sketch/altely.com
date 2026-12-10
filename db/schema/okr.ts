@@ -1,7 +1,7 @@
 import { sqliteTable, text, real, integer, index, uniqueIndex, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { base, units, people } from "./app";
 import { pillars, periods } from "./strategy";
-import { CHECKIN_STATUSES, KR_FORMATS, FOLLOW_UP_KINDS, FOLLOW_UP_STATUSES, DECISIONS } from "../../lib/domain/enums";
+import { CHECKIN_STATUSES, KR_FORMATS, FOLLOW_UP_KINDS, FOLLOW_UP_STATUSES, DECISIONS, KR_DIRECTIONS, OBJECTIVE_KINDS } from "../../lib/domain/enums";
 
 /** An objective of one unit. A team objective can support a company (or parent unit) key result. */
 export const objectives = sqliteTable("objectives", {
@@ -19,6 +19,7 @@ export const objectives = sqliteTable("objectives", {
   /** Close: Done / Carry over / Drop, and one line of what we learned. Graded = decision set. */
   decision: text("decision", { enum: DECISIONS }),
   learning: text("learning").notNull().default(""),
+  kind: text("kind", { enum: OBJECTIVE_KINDS }).notNull().default("committed"),
   sort: integer("sort").notNull().default(0),
 }, (t) => [index("objectives_unit").on(t.unitId), index("objectives_period").on(t.periodId)]);
 
@@ -32,6 +33,9 @@ export const keyResults = sqliteTable("key_results", {
   format: text("format", { enum: KR_FORMATS }).notNull().default("count"),
   startValue: real("start_value").notNull().default(0),
   target: real("target").notNull(),
+  direction: text("direction", { enum: KR_DIRECTIONS }).notNull().default("increase"),
+  /** 1–3: its share in the objective's progress. */
+  weight: integer("weight").notNull().default(1),
   /** Close: an adjusted score (0.0–1.0) and why; null = the calculated score counts. */
   score: real("score"),
   scoreReason: text("score_reason").notNull().default(""),
@@ -54,6 +58,12 @@ export const checkIns = sqliteTable("check_ins", {
   value: real("value").notNull(),
   status: text("status", { enum: CHECKIN_STATUSES }).notNull(),
   note: text("note").notNull().default(""),
+  /** Confidence 1–10 (High 8–10, Medium 5–7, Low 1–4); null on old rows. */
+  confidence: integer("confidence"),
+  /** A skipped week: value and status carried from the last check-in; the note holds the reason. */
+  skipped: integer("skipped", { mode: "boolean" }).notNull().default(false),
+  /** Set when the owner overrode the calculated status: why. Empty = calculated. Clears with the next check-in. */
+  overrideReason: text("override_reason").notNull().default(""),
 }, (t) => [index("check_ins_kr_week").on(t.keyResultId, t.week)]);
 
 /** Follow-up on a key result: an action we do ourselves, or an ask to another team. `due_on` is YYYY-MM-DD. */

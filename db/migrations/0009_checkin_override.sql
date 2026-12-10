@@ -1,0 +1,1 @@
+ALTER TABLE `check_ins` ADD `override_reason` text DEFAULT '' NOT NULL;

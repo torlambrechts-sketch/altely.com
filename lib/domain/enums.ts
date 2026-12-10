@@ -29,5 +29,11 @@ export const FOLLOW_UP_STATUSES = ["open", "accepted", "done"] as const;
 export type FollowUpStatus = (typeof FOLLOW_UP_STATUSES)[number];
 export const PERIOD_STATES = ["closed", "current", "next"] as const;
 export type PeriodState = (typeof PERIOD_STATES)[number];
+/** How a key result moves: up or down to its target, or stay above / below a threshold (target). */
+export const KR_DIRECTIONS = ["increase", "decrease", "above", "below"] as const;
+export type KrDirection = (typeof KR_DIRECTIONS)[number];
+/** Committed objectives are expected at 1.0; aspirational ones at about 0.7. */
+export const OBJECTIVE_KINDS = ["committed", "aspirational"] as const;
+export type ObjectiveKind = (typeof OBJECTIVE_KINDS)[number];
 export const DECISIONS = ["done", "carry", "drop"] as const;
 export type Decision = (typeof DECISIONS)[number];
