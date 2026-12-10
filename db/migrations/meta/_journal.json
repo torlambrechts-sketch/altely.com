@@ -134,6 +134,13 @@
       "when": 1796919781014,
       "tag": "0018_health",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "6",
+      "when": 1796922040643,
+      "tag": "0019_session",
+      "breakpoints": true
     }
   ]
 }

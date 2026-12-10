@@ -1,4 +1,5 @@
-import { ListPage, OutlineTree, UnitPicker, KrDrawer, ContentBox, EmptyState, KrKanban, NewObjectiveButton, ObjectiveDrawer, PeriodPicker, ClosedNote, CloseList, PlanningBoard, RetroList, AccuracyBox, TrashList, OkrLibrary } from "@/components/betelos";
+import { ListPage, OutlineTree, UnitPicker, KrDrawer, ContentBox, EmptyState, KrKanban, NewObjectiveButton, ObjectiveDrawer, PeriodPicker, ClosedNote, CloseList, PlanningBoard, RetroList, AccuracyBox, TrashList, OkrLibrary, PlanningSession } from "@/components/betelos";
+import { sessionData } from "@/lib/db/session";
 import { getPeriods } from "@/lib/db/periods";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
@@ -7,22 +8,25 @@ import { trashList } from "@/lib/db/trash";
 import { fill } from "@/lib/domain/format";
 
 /** Execution › Outline and Kanban: objectives → key results for my teams, the whole organisation or one unit, in one period (?period=, default the current one). */
-export default async function Execution({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ scope?: string; tab?: string; period?: string }> }) {
+export default async function Execution({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ scope?: string; tab?: string; period?: string; team?: string }> }) {
   const { org } = await params;
   const sp = await searchParams;
   const ctx = await getCtx(org);
   const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
-  const view = sp.tab === "kanban" || sp.tab === "close" || sp.tab === "planning" || sp.tab === "trash" || sp.tab === "library" ? sp.tab : "outline";
+  const view = sp.tab === "kanban" || sp.tab === "close" || sp.tab === "planning" || sp.tab === "trash" || sp.tab === "library" || sp.tab === "session" ? sp.tab : "outline";
   const info = await pageInfo(ctx, "execution", { tab: view });
   const tabs = (info.page?.children ?? []).filter((c) => c.kind === "tab").map((c) => ({ id: c.id, label: c.label, route: c.route }));
   // Planning works on the next period (all units by default, so reviewers see every set).
   const next = view === "planning" ? (await getPeriods(ctx.org.id)).find((p) => p.state === "next") ?? null : null;
   const d = await outline(ctx, sp.scope ?? (view === "planning" ? "all" : "mine"), next?.id ?? sp.period, { retros: view === "close" });
+  const s = view === "session" ? await sessionData(ctx, sp.team) : null;
   return (
-    <ListPage kicker={d.kicker} title={info.item?.label ?? info.page?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")} tabs={tabs} keepTabs activeTab={info.item?.id ?? null}
-      actions={<>{view !== "planning" && <PeriodPicker period={d.period} />}<UnitPicker label={t("outline.scope")} options={d.options} value={d.scope} param="scope" /><NewObjectiveButton options={d.edit} /></>}>
+    <ListPage kicker={s?.next && s.unit ? t("session.kicker", { team: s.unit.name, period: s.next.label }) : d.kicker} title={info.item?.label ?? info.page?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")} tabs={tabs} keepTabs activeTab={info.item?.id ?? null}
+      actions={s ? <UnitPicker label={t("session.team")} options={s.options} value={s.unit?.id ?? ""} param="team" />
+        : <>{view !== "planning" && <PeriodPicker period={d.period} />}<UnitPicker label={t("outline.scope")} options={d.options} value={d.scope} param="scope" /><NewObjectiveButton options={d.edit} /></>}>
       <ClosedNote period={d.period} />
-      {view === "trash" ? <TrashList rows={await trashList(ctx)} />
+      {s ? (s.next && s.unit ? <PlanningSession data={s} /> : <ContentBox boxKey="execution.session" title={t("session.title")}><EmptyState title={t("approval.noNext")} /></ContentBox>)
+        : view === "trash" ? <TrashList rows={await trashList(ctx)} />
         : view === "library" ? <OkrLibrary options={d.edit} />
         : view === "planning" ? (next ? <PlanningBoard objectives={d.objectives} periodId={next.id} periodLabel={next.label} canPublish={ctx.actor.isAdmin} />
           : <ContentBox boxKey="execution.planning" title={t("approval.boardEmpty")}><EmptyState title={t("approval.noNext")} /></ContentBox>)

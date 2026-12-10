@@ -41,7 +41,7 @@ export { Catalogue } from "./dev/Catalogue";
 export { OverviewPage } from "./templates/OverviewPage";
 // Charts and Home (OKR overview) pieces.
 export { WeekBars, HealthDonut, ConfidenceRing, TrendLine, HeatMap, AccuracyScatter, type DonutSlice } from "./overview/Charts";
-export { ReportTable, ExportButton, ReviewObjectives, AttentionList } from "./lists/Reports";
+export { ReportTable, ExportButton, PrintButton, ReviewObjectives, AttentionList } from "./lists/Reports";
 export { AnswerTile, KrLine, KrStatus, Avatars, FeedItem, MemberRow, TeamHeader, UnitLines, KrList, KrDrawer } from "./home/Okr";
 export { TeamTree } from "./home/TeamTree";
 export { AsksToUs } from "./home/FollowUps";
@@ -61,3 +61,4 @@ export { RetroList, AccuracyBox } from "./strategy/Retro";
 export { TrashList } from "./lists/Trash";
 export { HealthPanel } from "./home/Health";
 export { OkrLibrary } from "./lists/Library";
+export { PlanningSession } from "./strategy/Session";

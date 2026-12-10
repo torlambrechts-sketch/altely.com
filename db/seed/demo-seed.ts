@@ -1,7 +1,7 @@
 // The demo seed, shared by `npm run db:seed` and the weekly re-seed job (app/api/cron/reseed-demo).
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { db } from "../client";
-import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods, notifications, comments, events, changeRequests, retros, healthMetrics, healthCheckIns } from "../schema";
+import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods, notifications, comments, events, changeRequests, retros, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes } from "../schema";
 import { DEMO_STRATEGY, DEMO_PILLARS } from "./demo-strategy";
 import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT } from "./demo";
 import { DEMO_OKRS, DEMO_FOLLOW_UPS, DEMO_HISTORY, type DemoObjective } from "./demo-okr";
@@ -66,6 +66,15 @@ export async function seedDemo() {
   // Last quarter's retrospective for Security Operations (F10).
   await db.insert(retros).values({ orgId, periodId: periodIds.closed, unitId: unitIds["u3"]!, authorId: personIds["SO"]!,
     worked: "Hiring from our own service desk filled the night shift in six weeks.", notWorked: "MFA for the last three legacy accounts slipped twice.", change: "Agree MFA dates with account owners in week 1." });
+  // Team planning session for Q3 (F9, P14): Security Operations has four ideas with dot votes, and a confidence poll with a wide spread.
+  const ideas = await db.insert(sessionIdeas).values([
+    { title: "Cut false positives in half", author: "RA" }, { title: "MFA on every legacy account", author: "SO" },
+    { title: "24/7 coverage without overtime", author: "ES" }, { title: "Self-service threat reports for customers", author: "ES" },
+  ].map((x) => ({ orgId, periodId: periodIds.next, unitId: unitIds["u3"]!, title: x.title, authorId: personIds[x.author]! }))).returning();
+  const dots: [number, string][] = [[0, "SO"], [0, "RA"], [0, "ES"], [1, "SO"], [1, "RA"], [2, "ES"], [3, "ES"]];
+  await db.insert(sessionVotes).values(dots.map(([i, who]) => ({ orgId, ideaId: ideas[i]!.id, personId: personIds[who]! })));
+  const [triage] = await db.select({ id: keyResults.id }).from(keyResults).where(and(eq(keyResults.orgId, orgId), eq(keyResults.title, "Alerts closed without a person")));
+  if (triage) await db.insert(confidenceVotes).values([["SO", 8], ["ES", 3], ["RA", 6]].map(([who, v]) => ({ orgId, keyResultId: triage.id, personId: personIds[who as string]!, value: v as number })));
   // Health metrics (F16): Security Operations (false positives red for two weeks) and Germany (no value yet this week).
   const thisWeek = weekOf(new Date());
   const metrics = [
