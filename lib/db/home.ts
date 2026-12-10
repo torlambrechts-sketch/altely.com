@@ -4,6 +4,8 @@ import { db } from "@/db/client";
 import { objectives, keyResults, krContributors, checkIns, strategies, followUps, pillars } from "@/db/schema";
 import type { Ctx } from "./context";
 import { getPeople, getUnits, getMembers, getMemberships } from "./queries";
+import { getPeriods } from "./periods";
+import { pickPeriod, evalWeek, isOpen, takesCheckIns } from "@/lib/domain/periods";
 import { trend, periodWeek, type Period } from "@/lib/domain/strategy";
 import { canCheckIn } from "@/lib/domain/permissions";
 import { canEditObjective, creatableUnits } from "@/lib/domain/okrEdit";
@@ -18,10 +20,16 @@ import type { FollowUpRow, Trend, P, KrRow, ObjectiveRow, OkrOptions, FeedRow, M
 
 const day = (d: Date) => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 
-/** All OKR data of the org (read-only for now), plus lookups. Small orgs only: everything is loaded once per request. */
-export async function load(ctx: Ctx) {
+/** Picker choices for the periods: "Q2 FY27 · current". */
+export const periodOptions = (ps: { id: string; label: string; state: string }[], t: (k: string) => string) => ps.map((p) => ({ value: p.id, label: `${p.label} · ${t(`period.state.${p.state}`)}` }));
+
+/**
+ * All OKR data of one period (`periodId`, else the current one), plus lookups. Small orgs only: everything is loaded once per request.
+ * A closed period is judged at its last week and is read-only: no check-ins, follow-ups or edits.
+ */
+export async function load(ctx: Ctx, periodId?: string | null) {
   const org = ctx.org.id;
-  const [objs, krRows, contribs, cis, people, units, [strategy], fus, mine] = await Promise.all([
+  const [allObjs, krRows, contribs, cis, people, units, [strategy], fus, mine, ps] = await Promise.all([
     db.select().from(objectives).where(eq(objectives.orgId, org)).orderBy(asc(objectives.sort)),
     db.select().from(keyResults).where(eq(keyResults.orgId, org)).orderBy(asc(keyResults.sort)),
     db.select().from(krContributors).where(eq(krContributors.orgId, org)),
@@ -30,18 +38,23 @@ export async function load(ctx: Ctx) {
     db.select().from(strategies).where(eq(strategies.orgId, org)).limit(1),
     db.select().from(followUps).where(eq(followUps.orgId, org)).orderBy(asc(followUps.dueOn)),
     getMemberships(org, ctx.me.id),
+    getPeriods(org),
   ]);
-  const krs: Kr[] = krRows.map((k) => ({ id: k.id, objectiveId: k.objectiveId, unitId: k.unitId, title: k.title, ownerId: k.ownerId, contributorIds: contribs.filter((c) => c.keyResultId === k.id).map((c) => c.personId), format: k.format, startValue: k.startValue, target: k.target }));
+  const per = pickPeriod(ps, periodId);
+  const open = isOpen(per);
+  const objs = per ? allObjs.filter((o) => o.periodId === per.id || (!o.periodId && per.state === "current")) : allObjs;
+  const objIds = new Set(objs.map((o) => o.id));
+  const krs: Kr[] = krRows.filter((k) => objIds.has(k.objectiveId)).map((k) => ({ id: k.id, objectiveId: k.objectiveId, unitId: k.unitId, title: k.title, ownerId: k.ownerId, contributorIds: contribs.filter((c) => c.keyResultId === k.id).map((c) => c.personId), format: k.format, startValue: k.startValue, target: k.target }));
   const ci: CheckIn[] = cis.map((c) => ({ id: c.id, keyResultId: c.keyResultId, authorId: c.authorId, week: c.week, value: c.value, status: c.status, note: c.note, createdAt: c.createdAt }));
   const person = new Map(people.map((p) => [p.id, { id: p.id, name: p.name, initials: p.initials, color: p.color } satisfies P]));
   const p = (id: string | null) => (id ? person.get(id) ?? null : null);
-  const week = weekOf(new Date());
+  const week = per ? evalWeek(per, weekOf(new Date())) : weekOf(new Date());
   const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
   const objById = new Map(objs.map((o) => [o.id, o]));
   const unitById = new Map(units.map((u) => [u.id, u]));
   const krById = new Map(krs.map((k) => [k.id, k]));
 
-  const period: Period | null = strategy?.periodStart ? { start: strategy.periodStart, weeks: strategy.periodWeeks } : null;
+  const period: Period | null = per ? { start: per.startOn, weeks: per.weeks } : null;
   const trendOf = (k: Kr): Trend | undefined => {
     if (!period) return undefined;
     const f = (v: number) => formatValue(Math.round(v * 10) / 10, k.format);
@@ -58,7 +71,7 @@ export async function load(ctx: Ctx) {
     return {
       id: f.id, kind: f.kind, text: f.text, owner: p(f.ownerId), toUnit: f.toUnitId ? unitById.get(f.toUnitId)?.name ?? null : null,
       dueLabel: dueLabel(f.dueOn), overdue: isOverdue(f, today), status: f.status, krId: k.id, krTitle: k.title,
-      canAccept: canAccept(f, myUnits), canFinish: canFinish(ctx.actor, f, k, myUnits),
+      canAccept: open && canAccept(f, myUnits), canFinish: open && canFinish(ctx.actor, f, k, myUnits),
     };
   };
   const followOf = (k: Kr) => fus.filter((f) => f.keyResultId === k.id);
@@ -73,8 +86,8 @@ export async function load(ctx: Ctx) {
       id: k.id, title: k.title, objective: objById.get(k.objectiveId)?.title ?? "", unitId: k.unitId, unitName: unitById.get(k.unitId)?.name ?? "",
       owner: p(k.ownerId), contributors: k.contributorIds.map(p).filter((x): x is P => !!x),
       status: s.status, tone: statusTone(s.status), valueText: valueText(k, s.value), progress: s.progress,
-      lastCheckIn: s.lastCheckIn ? day(s.lastCheckIn.createdAt) : null, checkedInThisWeek: s.checkedInThisWeek, history: hist, trend: trendOf(k), canCheckIn: canCheckIn(ctx.actor, k), value: s.value, targetText: formatValue(k.target, k.format), valueShort: `${formatValue(s.value, k.format)} / ${formatValue(k.target, k.format)}`, followUps: followOf(k).map(followRow), follow: followUpSummary(followOf(k), today), canAddFollowUp: canAddFollowUp(ctx.actor, k),
-      canEdit: objById.has(k.objectiveId) && canEditObjective(ctx.actor, objById.get(k.objectiveId)!),
+      lastCheckIn: s.lastCheckIn ? day(s.lastCheckIn.createdAt) : null, checkedInThisWeek: s.checkedInThisWeek, history: hist, trend: trendOf(k), canCheckIn: takesCheckIns(per) && canCheckIn(ctx.actor, k), value: s.value, targetText: formatValue(k.target, k.format), valueShort: `${formatValue(s.value, k.format)} / ${formatValue(k.target, k.format)}`, followUps: followOf(k).map(followRow), follow: followUpSummary(followOf(k), today), canAddFollowUp: open && canAddFollowUp(ctx.actor, k),
+      canEdit: open && objById.has(k.objectiveId) && canEditObjective(ctx.actor, objById.get(k.objectiveId)!),
       edit: { objectiveId: k.objectiveId, ownerId: k.ownerId, contributorIds: k.contributorIds, format: k.format, startValue: k.startValue, target: k.target },
     };
   };
@@ -84,7 +97,7 @@ export async function load(ctx: Ctx) {
     return {
       id: o.id, title: o.title, owner: p(o.ownerId), unitId: o.unitId, unitName: unitById.get(o.unitId)?.name ?? "", krIds,
       supports: sup ? { krId: sup.id, title: sup.title, unitName: unitById.get(sup.unitId)?.name ?? "" } : null,
-      ownerId: o.ownerId, supportsKrId: o.supportsKrId, pillarId: o.pillarId, canEdit: canEditObjective(ctx.actor, o),
+      ownerId: o.ownerId, supportsKrId: o.supportsKrId, pillarId: o.pillarId, canEdit: open && canEditObjective(ctx.actor, o),
     };
   };
   const under = (unitId: string) => { const ids = new Set(descendantIds(units, unitId)); return krs.filter((k) => ids.has(k.unitId)); };
@@ -95,9 +108,14 @@ export async function load(ctx: Ctx) {
       return { id: c.id, krId: k.id, krTitle: k.title, author: p(c.authorId), atLabel: c.createdAt.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" }), valueText: valueText(k, c.value), status: c.status, note: c.note };
     });
   };
-  return { krs, ci, objs, people, units, week, t, p, row, objRow, under, feed, unitById, krById, strategy: strategy ?? null, period, asksTo };
+  return { krs, ci, objs, people, units, week, t, p, row, objRow, under, feed, unitById, krById, strategy: strategy ?? null, period, asksTo,
+    /** The period shown, whether it is open, and the picker's choices. */
+    per: per ? { id: per.id, label: per.label, state: per.state, open, options: periodOptions(ps, t) } : null };
 }
 
+
+/** What the period picker and the "closed" note need. */
+export const periodPick = (d: Awaited<ReturnType<typeof load>>) => (d.per ? { value: d.per.id, options: d.per.options, open: d.per.open, label: d.per.label } : null);
 
 /** Kicker for Home: who is looking, today and the week number ("Paul W. · Tue 8 Dec · Week 50"). */
 export function homeKicker(ctx: Ctx) {
@@ -106,8 +124,8 @@ export function homeKicker(ctx: Ctx) {
 }
 
 /** Company tab: the top unit's key results (answer tiles, confidence over 8 weeks, health), every department and company on one line. */
-export async function companyHome(ctx: Ctx) {
-  const d = await load(ctx);
+export async function companyHome(ctx: Ctx, periodId?: string) {
+  const d = await load(ctx, periodId);
   const { ci, week, t } = d;
   const root = d.units.find((u) => !u.parentId) ?? null;
   const krs = root ? d.krs.filter((k) => k.unitId === root.id) : [];
@@ -149,7 +167,7 @@ export async function companyHome(ctx: Ctx) {
       detail: badRow ? `${t(`okr.status.${badRow.status ?? "none"}`)}: ${badRow.valueText}.` : "", action: bad ? t("home.a.openDetail") : undefined, openKr: bad?.id },
   ];
   const series = confidenceSeries(krs, ci, lastWeeks(week, 8)).map((x) => ({ label: t("okr.week", { n: isoWeek(x.week) }), value: x.value }));
-  return { tiles, series, health: h, lines, krs: krs.map(d.row), confidence: conf };
+  return { tiles, series, health: h, lines, krs: krs.map(d.row), confidence: conf, period: periodPick(d) };
 }
 
 /** The units the viewer is a member of, home unit first. */
@@ -161,8 +179,8 @@ export async function myTeams(ctx: Ctx) {
 }
 
 /** My team tab: one of the viewer's teams (`teamId`, else the home unit) with its OKRs, members and this week's check-ins. */
-export async function teamHome(ctx: Ctx, teamId?: string) {
-  const d = await load(ctx);
+export async function teamHome(ctx: Ctx, teamId?: string, periodId?: string) {
+  const d = await load(ctx, periodId);
   const { ci, week } = d;
   const mine = await myTeams(ctx);
   const pick = mine.find((u) => u.id === teamId) ?? mine[0];
@@ -184,7 +202,7 @@ export async function teamHome(ctx: Ctx, teamId?: string) {
   const asks = d.asksTo([unit.id]);
   const shown = new Set([...asks.map((a) => a.krId), ...own.map((k) => k.id), ...objs.flatMap((o) => (o.supports ? [o.supports.krId] : [])), ...ks.map((k) => k.id)]);
   return {
-    teams: mine,
+    teams: mine, period: periodPick(d),
     unit: { id: unit.id, name: unit.name, type: unit.type, people: memberRows.length, lead, confidence: conf, tone: confidenceTone(conf), progress: avgProgress(ks, ci, week), krCount: ks.length },
     asks,
     edit: await okrOptions(ctx, d),
@@ -193,12 +211,12 @@ export async function teamHome(ctx: Ctx, teamId?: string) {
 }
 
 /** Me tab: key results I own or contribute to, and the check-ins I still owe this week. */
-export async function meHome(ctx: Ctx) {
-  const d = await load(ctx);
+export async function meHome(ctx: Ctx, periodId?: string) {
+  const d = await load(ctx, periodId);
   const mine = d.krs.filter((k) => k.ownerId === ctx.me.id || k.contributorIds.includes(ctx.me.id));
   const due = new Set(dueFor(ctx.me.id, d.krs, d.ci, d.week).map((k) => k.id));
   const rows = mine.map(d.row);
-  return { krs: rows, due: rows.filter((r) => due.has(r.id)) };
+  return { krs: rows, due: d.per && !d.per.open ? [] : rows.filter((r) => due.has(r.id)), period: periodPick(d) };
 }
 
 /** Choices for the objective and key result forms: units the viewer may create objectives in, key results to support, pillars (company objectives). */
@@ -206,7 +224,8 @@ export async function okrOptions(ctx: Ctx, d: Awaited<ReturnType<typeof load>>):
   const ps = await db.select().from(pillars).where(eq(pillars.orgId, ctx.org.id)).orderBy(asc(pillars.sort));
   const ordered = treeOrder(d.units);
   return {
-    units: creatableUnits(ctx.actor, ordered).map((u) => ({ value: u.id, label: u.name })),
+    units: d.per && !d.per.open ? [] : creatableUnits(ctx.actor, ordered).map((u) => ({ value: u.id, label: u.name })),
+    periodId: d.per?.id ?? null,
     krs: ordered.flatMap((u) => d.krs.filter((k) => k.unitId === u.id).map((k) => ({ value: k.id, label: `${u.name} · ${k.title}` }))),
     pillars: ps.map((x) => ({ value: x.id, label: x.title })),
     rootUnitId: d.units.find((u) => !u.parentId)?.id ?? null,

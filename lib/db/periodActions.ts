@@ -1,0 +1,27 @@
+"use server";
+import { getCtx } from "./context";
+import { getPeriods } from "./periods";
+import { signUndo } from "./undoToken";
+import { writeWithEvents, type UndoOp } from "./writeWithEvents";
+import { canManageOrg } from "@/lib/domain/permissions";
+import { startNext } from "@/lib/domain/periods";
+import { fill } from "@/lib/domain/format";
+import type { Result } from "./actions";
+
+/** Close the current period and start the next one (a new next period follows it). Admins only. Undo reopens the old one. */
+export async function startNextPeriod(slug: string): Promise<Result> {
+  const ctx = await getCtx(slug);
+  const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
+  if (!canManageOrg(ctx.actor)) return { ok: false, message: t("period.err.notAllowed") };
+  const ps = await getPeriods(ctx.org.id);
+  const plan = startNext(ps);
+  if (!plan.close && !plan.promote) return { ok: false, message: t("period.err.none") };
+  const meta = { section: "periods" };
+  const ops: UndoOp[] = [];
+  if (plan.close) ops.push(...(await writeWithEvents.update(ctx, "periods", plan.close, { state: "closed" }, meta)));
+  if (plan.promote) ops.push(...(await writeWithEvents.update(ctx, "periods", plan.promote, { state: "current" }, meta)));
+  for (const c of plan.create) ops.push(...(await writeWithEvents.insert(ctx, "periods", { ...c, label: c.label }, meta)).undo);
+  const now = plan.promote ? ps.find((p) => p.id === plan.promote)!.label : plan.create.find((c) => c.state === "current")!.label;
+  // Undo in reverse: remove the new periods first, then restore the states.
+  return { ok: true, message: t("period.toast.started", { label: now }), undo: signUndo({ kind: "ops", ops: ops.reverse() }) };
+}

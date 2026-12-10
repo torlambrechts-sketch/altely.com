@@ -1,0 +1,47 @@
+import "server-only";
+import { and, asc, eq } from "drizzle-orm";
+import { db } from "@/db/client";
+import { periods, objectives, keyResults } from "@/db/schema";
+import { isOpen, pickPeriod, lastWeek, startNext } from "@/lib/domain/periods";
+import type { Ctx } from "./context";
+
+/** The org's periods, oldest first. */
+export const getPeriods = (orgId: string) => db.select().from(periods).where(eq(periods.orgId, orgId)).orderBy(asc(periods.startOn));
+
+/** The period of an objective (`null` for old rows without one, which count as current). */
+export async function objectivePeriod(ctx: Ctx, objectiveId: string) {
+  const [o] = await db.select({ periodId: objectives.periodId }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.id, objectiveId)));
+  if (!o?.periodId) return null;
+  const [p] = await db.select({ state: periods.state }).from(periods).where(and(eq(periods.orgId, ctx.org.id), eq(periods.id, o.periodId)));
+  return p ?? null;
+}
+/** Is the objective's period still open (not closed)? */
+export const objectiveOpen = async (ctx: Ctx, objectiveId: string) => isOpen(await objectivePeriod(ctx, objectiveId));
+
+/** The period of a key result (through its objective). */
+export async function krPeriod(ctx: Ctx, krId: string) {
+  const [k] = await db.select({ objectiveId: keyResults.objectiveId }).from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
+  return k ? objectivePeriod(ctx, k.objectiveId) : null;
+}
+
+/** The period a new objective goes into: the one asked for if it is open, else the current one. `false` = asked for a closed or unknown period. */
+export async function periodForNew(ctx: Ctx, periodId?: string | null): Promise<string | null | false> {
+  const ps = await getPeriods(ctx.org.id);
+  if (periodId) { const p = ps.find((x) => x.id === periodId); return p && isOpen(p) ? p.id : false; }
+  return pickPeriod(ps)?.id ?? null;
+}
+
+const fmt = (iso: string, year = false) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}), timeZone: "UTC" });
+const endOf = (p: { startOn: string; weeks: number }) => new Date(Date.parse(`${lastWeek(p)}T00:00:00Z`) + 6 * 86_400_000).toISOString().slice(0, 10);
+
+/** Settings › Periods: every period, newest first, and what "Start next period" would do (labels for the confirm). */
+export async function periodList(ctx: Ctx) {
+  const [ps, objs] = await Promise.all([getPeriods(ctx.org.id), db.select({ periodId: objectives.periodId }).from(objectives).where(eq(objectives.orgId, ctx.org.id))]);
+  const plan = startNext(ps);
+  const cur = ps.find((p) => p.id === plan.close);
+  const becomes = plan.promote ? ps.find((p) => p.id === plan.promote)?.label : plan.create.find((c) => c.state === "current")?.label;
+  return {
+    rows: [...ps].reverse().map((p) => ({ id: p.id, label: p.label, state: p.state, dates: `${fmt(p.startOn)} – ${fmt(endOf(p), true)}`, objectives: objs.filter((o) => o.periodId === p.id).length })),
+    start: cur && becomes ? { current: cur.label, next: becomes } : null,
+  };
+}

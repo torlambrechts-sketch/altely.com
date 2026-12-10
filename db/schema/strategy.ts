@@ -1,7 +1,8 @@
 import { sqliteTable, text, integer, index, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { base, people } from "./app";
+import { PERIOD_STATES } from "../../lib/domain/enums";
 
-/** The org's strategy foundation: purpose, ambition, how we work and the current period. One per org. */
+/** The org's strategy foundation: purpose, ambition and how we work. One per org. Periods live in `periods`. */
 export const strategies = sqliteTable("strategies", {
   ...base(),
   purpose: text("purpose").notNull().default(""),
@@ -10,10 +11,6 @@ export const strategies = sqliteTable("strategies", {
   horizon: text("horizon").notNull().default(""),
   horizonStart: text("horizon_start"),
   horizonEnd: text("horizon_end"),
-  /** Current period (quarter): label, first Monday (YYYY-MM-DD) and length in weeks. */
-  periodLabel: text("period_label").notNull().default(""),
-  periodStart: text("period_start"),
-  periodWeeks: integer("period_weeks").notNull().default(13),
   nextReview: text("next_review").notNull().default(""),
   nextReviewOn: text("next_review_on"),
   ownerId: text("owner_id").references(() => people.id, { onDelete: "set null" }),
@@ -31,3 +28,12 @@ export const pillars = sqliteTable("pillars", {
   tone: integer("tone").notNull().default(1),
   sort: integer("sort").notNull().default(0),
 }, (t) => [index("pillars_org").on(t.orgId)]);
+
+/** An OKR period (quarter): label, first Monday (YYYY-MM-DD) and length in weeks. One current and at most one next per org; the rest are closed (history). */
+export const periods = sqliteTable("periods", {
+  ...base(),
+  label: text("label").notNull(),
+  startOn: text("start_on").notNull(),
+  weeks: integer("weeks").notNull().default(13),
+  state: text("state", { enum: PERIOD_STATES }).notNull(),
+}, (t) => [index("periods_org").on(t.orgId)]);

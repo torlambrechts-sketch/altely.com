@@ -27,3 +27,5 @@ export const FOLLOW_UP_KINDS = ["action", "ask"] as const;
 export type FollowUpKind = (typeof FOLLOW_UP_KINDS)[number];
 export const FOLLOW_UP_STATUSES = ["open", "accepted", "done"] as const;
 export type FollowUpStatus = (typeof FOLLOW_UP_STATUSES)[number];
+export const PERIOD_STATES = ["closed", "current", "next"] as const;
+export type PeriodState = (typeof PERIOD_STATES)[number];

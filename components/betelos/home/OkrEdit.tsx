@@ -40,7 +40,7 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId 
     e.preventDefault();
     if (!title.trim()) { setError(t("okrEdit.err.title")); return; }
     const input = { unitId, title, ownerId: ownerId || null, supportsKrId: supportsKrId || null, pillarId: isCompany ? pillarId || null : null };
-    const r = obj ? await run(() => updateObjective(slug, obj.id, input)) : await run(() => createObjective(slug, input));
+    const r = obj ? await run(() => updateObjective(slug, obj.id, input)) : await run(() => createObjective(slug, { ...input, periodId: options.periodId ?? null }));
     if (!r.ok) { setError(r.message); return; }
     onOpenChange(false);
     if (!obj && "id" in r && typeof r.id === "string") openItem(`obj:${r.id}`);

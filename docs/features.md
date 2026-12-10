@@ -97,3 +97,11 @@ The product is rebuilt one feature at a time. Each entry: date, what it does, wh
 - Strategy has tabs: Foundation | Company OKRs. Company OKRs lists the top unit's objectives grouped by pillar (one box per pillar, in pillar order; objectives without a pillar under "No pillar"), as the same tree as Outline (progress, people, follow-up, last check-in). Each objective shows "Supported by N team objectives". Rows open the same drawers; New objective for admins.
 - `supportCount` / `byPillar` in `lib/domain/strategy.ts` (unit-tested); `companyOkrs(ctx)` in `lib/db/strategy.ts`. OutlineTree takes `boxKey` and `title`.
 - Left out: History (comes with Quarters), Discussion, Share, Edit strategy, Readers.
+
+## 13. Quarters + History v1 (2026-12-10)
+- New `periods` table (label, first Monday, weeks, state closed | current | next) and `objectives.period_id`. Migration `0004_periods` moves each org's period from `strategies` into `periods` and puts existing objectives in it; the period columns leave `strategies`.
+- Period picker (`?period=`, shown when there is more than one period) on Outline, Kanban, Company OKRs and every Home tab. A closed period is judged at its last week and is read-only: a note says so, and there are no check-ins, follow-up changes or edits. Server actions enforce this too. Check-ins go into the current period only. The next period can be planned: New objective puts objectives into the period on screen.
+- Strategy › History: one box per closed period with progress, on track / at risk / off track, counts and its company objectives (each opens its drawer), plus Open in Outline.
+- Settings › Organization › Periods: every period with its dates, state and objective count. Admins can Start next period (it asks first): the current period closes, the next one becomes current, and a new next period follows. The toast has Undo.
+- Rules in `lib/domain/periods.ts` (unit-tested): pickPeriod, evalWeek, isOpen, takesCheckIns, nextLabel, startNext. Demo: Q1 FY27 (closed, with 13 weeks of check-ins), Q2 FY27 (current) and Q3 FY27 (next, empty).
+- Left out: carry-over of unfinished objectives, editing period dates or labels, automatic close on the end date, period retrospectives or notes, comparing periods.

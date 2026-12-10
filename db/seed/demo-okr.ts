@@ -64,3 +64,27 @@ export const DEMO_FOLLOW_UPS: { kr: string; kind: "action" | "ask"; text: string
   { kr: "refs", kind: "ask", text: "A bundle customer in Germany willing to be named", owner: "EB", to: "u4", dueIn: 4, status: "accepted" },
   { kr: "de-eng", kind: "ask", text: "Two SOC engineers for German-speaking on-call", owner: "KN", to: "u8", dueIn: 6, status: "open" },
 ];
+
+/** Last quarter (Q1 FY27, closed): what Northwind set out to do and where it ended. `weeks` covers all 13 weeks; the last letter is the final week. */
+export const DEMO_HISTORY: DemoObjective[] = [
+  { unit: "u1", title: "Open the DACH market", owner: "TL", pillar: "grow", krs: [
+    { key: "h-first", title: "First German customers", owner: "MO", contributors: ["PW"], format: "count", start: 0, target: 5, now: 4, weeks: "ooooorrrrrroo", note: "Four signed; the fifth moved to January." },
+    { key: "h-entity", title: "German entity and bank in place", owner: "JH", format: "count", start: 0, target: 1, now: 1, weeks: "oooooooooooo-" },
+  ] },
+  { unit: "u1", title: "Secure by default", owner: "SO", pillar: "secure", krs: [
+    { key: "h-mttr", title: "Median response time", owner: "SO", contributors: ["RA"], format: "minutes", start: 75, target: 60, now: 60, weeks: "rrroooooooooo", note: "Hit 60 minutes in the last week of the quarter." },
+    { key: "h-mfa", title: "Customers with MFA everywhere", owner: "ES", format: "percent", start: 40, target: 90, now: 81, weeks: "oooorrrrrrxxr" },
+  ] },
+  { unit: "u1", title: "Engaged teams", owner: "IL", pillar: "people", krs: [
+    { key: "h-enps", title: "Employee NPS", owner: "IL", format: "count", start: 10, target: 30, now: 24, weeks: "ooooooorrrrrr" },
+  ] },
+  { unit: "u3", title: "Stand up a 24/7 SOC", owner: "SO", supports: "h-mttr", krs: [
+    { key: "h-night", title: "Night shift fully staffed", owner: "RA", format: "count", start: 0, target: 6, now: 6, weeks: "rrrrooooooooo" },
+  ] },
+  { unit: "u7", title: "Map the German partner market", owner: "PW", supports: "h-first", krs: [
+    { key: "h-talks", title: "Partner conversations held", owner: "PW", contributors: ["EB"], format: "count", start: 0, target: 20, now: 22, weeks: "ooooooooooooo", note: "22 conversations; 6 want a second meeting." },
+  ] },
+  { unit: "u4", title: "Bundles ready to sell", owner: "LV", supports: "h-first", krs: [
+    { key: "h-bundles", title: "Bundles launched", owner: "LV", contributors: ["KN"], format: "count", start: 0, target: 3, now: 3, weeks: "oooorrrrooooo" },
+  ] },
+];

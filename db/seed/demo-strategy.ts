@@ -3,7 +3,8 @@ export const DEMO_STRATEGY = {
   purpose: "Keep mid-sized European companies running and safe.",
   ambition: "The managed-services partner of choice for the DACH and Nordic mid-market.",
   horizon: "FY27", horizonStart: "2026-09-01", horizonEnd: "2027-08-31",
-  periodLabel: "Q2 FY27",
+  /** Last quarter (closed), this quarter, next quarter. */
+  periods: ["Q1 FY27", "Q2 FY27", "Q3 FY27"] as const,
   /** The current period started this many weeks before this week (this week = week 10 of 13). */
   periodWeeksAgo: 9, periodWeeks: 13,
   nextReview: "Quarterly strategy review",
