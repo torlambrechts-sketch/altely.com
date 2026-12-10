@@ -92,3 +92,8 @@ The product is rebuilt one feature at a time. Each entry: date, what it does, wh
 - Kanban: the key results in scope in four columns, No check-in, On track, At risk, Off track (`BOARD_COLUMNS` / `boardColumn` in `lib/domain/okr.ts`, unit-tested). Cards show the team, title, value / target, last check-in, progress, people and follow-ups; they open the key result drawer. Search and a team filter above. A check-in moves the card; Undo moves it back.
 - UI system: ListBox can start in a view and hide the view switch (`view`, `only`), for a page tab that is a board.
 - Left out: dragging cards (status comes from check-ins), swimlanes, objective cards, Heat map / Canvas / Map / Plan map / History tabs, saved views, Group by.
+
+## 12. Strategy tabs v1: Company OKRs (2026-12-10)
+- Strategy has tabs: Foundation | Company OKRs. Company OKRs lists the top unit's objectives grouped by pillar (one box per pillar, in pillar order; objectives without a pillar under "No pillar"), as the same tree as Outline (progress, people, follow-up, last check-in). Each objective shows "Supported by N team objectives". Rows open the same drawers; New objective for admins.
+- `supportCount` / `byPillar` in `lib/domain/strategy.ts` (unit-tested); `companyOkrs(ctx)` in `lib/db/strategy.ts`. OutlineTree takes `boxKey` and `title`.
+- Left out: History (comes with Quarters), Discussion, Share, Edit strategy, Readers.

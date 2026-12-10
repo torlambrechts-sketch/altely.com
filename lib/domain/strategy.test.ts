@@ -27,3 +27,12 @@ describe("strategy period", () => {
     expect(t[12]!.ideal).toBe(13);
   });
 });
+
+describe("Company OKRs", () => {
+  it("counts supporting objectives and groups by pillar", async () => {
+    const { supportCount, byPillar } = await import("./strategy");
+    expect(supportCount(["k1", "k2"], [{ supportsKrId: "k1" }, { supportsKrId: "k2" }, { supportsKrId: "k9" }, { supportsKrId: null }])).toBe(2);
+    const g = byPillar(["p1", "p2"], [{ id: "a", pillarId: "p2" }, { id: "b", pillarId: null }, { id: "c", pillarId: "p1" }]);
+    expect(g.map((x) => [x.pillarId, x.objs.map((o) => o.id)])).toEqual([["p1", ["c"]], ["p2", ["a"]], [null, ["b"]]]);
+  });
+});

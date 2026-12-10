@@ -6,7 +6,7 @@ import type { Ctx } from "./context";
 import { load, myTeams, okrOptions } from "./home";
 import { treeOrder, descendantIds } from "@/lib/domain/units";
 import { avgProgress } from "@/lib/domain/okr";
-import { periodWeek } from "@/lib/domain/strategy";
+import { periodWeek, supportCount, byPillar } from "@/lib/domain/strategy";
 import type { KrRow, ObjectiveRow, PillarCard, P } from "@/components/betelos/home/types";
 
 const DAY = 86_400_000;
@@ -78,5 +78,29 @@ export async function outline(ctx: Ctx, scope: OutlineScope) {
       { value: "all", label: d.t("outline.all") },
       ...ordered.map((u) => ({ value: u.id, label: `${"  ".repeat(u.depth)}${u.name}` })),
     ],
+  };
+}
+
+/** Strategy › Company OKRs: the top unit's objectives grouped by pillar, each with how many objectives support it. */
+export async function companyOkrs(ctx: Ctx) {
+  const d = await load(ctx);
+  const top = treeOrder(d.units)[0];
+  const ps = await db.select().from(pillars).where(eq(pillars.orgId, ctx.org.id)).orderBy(asc(pillars.sort));
+  const own = top ? d.objs.filter((o) => o.unitId === top.id).sort((a, b) => a.sort - b.sort) : [];
+  const toRow = (o: (typeof own)[number]): ObjectiveRow => {
+    const ks = d.krs.filter((k) => k.objectiveId === o.id);
+    const krIds = ks.map((k) => k.id);
+    return { ...d.objRow(o, krIds), progress: avgProgress(ks, d.ci, d.week), supportedBy: supportCount(krIds, d.objs) };
+  };
+  const groups = byPillar(ps.map((p) => p.id), own).map((g) => {
+    const p = ps.find((x) => x.id === g.pillarId);
+    return { id: g.pillarId ?? "none", title: p?.title ?? d.t("company.noPillar"), owner: p ? d.p(p.ownerId) : null, objectives: g.objs.map(toRow) };
+  }).filter((g) => g.id !== "none" || g.objectives.length);
+  const ids = new Set(groups.flatMap((g) => g.objectives.flatMap((o) => o.krIds)));
+  const per = d.period;
+  return {
+    edit: await okrOptions(ctx, d), groups, krs: d.krs.filter((k) => ids.has(k.id)).map(d.row),
+    objectives: groups.flatMap((g) => g.objectives),
+    kicker: [top?.name, d.strategy?.periodLabel, per ? d.t("strategy.weekOf", { n: periodWeek(per, d.week), of: per.weeks }) : ""].filter(Boolean).join(" · "),
   };
 }
