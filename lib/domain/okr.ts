@@ -107,3 +107,12 @@ export type Tone = "on" | "risk" | "off" | "ns";
 export const confidenceTone = (v: number | null): Tone => (v === null ? "ns" : v >= 40 ? "on" : v >= 0 ? "risk" : "off");
 /** Status key for colour tokens (--st-<key>-*). */
 export const statusTone = (s: CheckinStatus | null): Tone => (s === "on_track" ? "on" : s === "at_risk" ? "risk" : s === "off_track" ? "off" : "ns");
+
+/** Kanban columns for key results, in reading order: not yet checked in, then on track → off track. */
+export const BOARD_COLUMNS = [
+  { value: "none", tone: "ns" },
+  { value: "on_track", tone: "on" },
+  { value: "at_risk", tone: "risk" },
+  { value: "off_track", tone: "off" },
+] as const;
+export const boardColumn = (status: CheckinStatus | null): (typeof BOARD_COLUMNS)[number]["value"] => status ?? "none";

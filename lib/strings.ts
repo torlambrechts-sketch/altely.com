@@ -532,4 +532,7 @@ export const UI: Record<string, string> = {
   "email.askDone.body1": "Hi {name}, {by} in {team} marked your ask as done: “{text}”",
   "email.askDone.body2": "Key result: {kr}.",
   "email.askDone.button": "Open the key result",
+  "kanban.title": "Key results by status",
+  "kanban.search": "Search key results",
+  "kanban.team": "Team",
 };

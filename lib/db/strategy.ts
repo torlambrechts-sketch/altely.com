@@ -69,6 +69,8 @@ export async function outline(ctx: Ctx, scope: OutlineScope) {
   return {
     edit: await okrOptions(ctx, d),
     objectives, krs: d.krs.filter((k) => ids.has(k.id)).map(d.row),
+    /** The key results in scope (not the ones they support), for the Kanban. */
+    boardKrIds: objectives.flatMap((o) => o.krIds),
     kicker: [scopeName, d.strategy?.periodLabel, p ? d.t("strategy.weekOf", { n: periodWeek(p, d.week), of: p.weeks }) : ""].filter(Boolean).join(" · "),
     scope: scope === "all" || (scope !== "mine" && d.unitById.has(scope)) ? scope : "mine",
     options: [
