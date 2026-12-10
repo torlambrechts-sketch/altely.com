@@ -30,3 +30,15 @@ test("Reports: overview by week and pillar, teams with the heat map, cycles, and
   await expect(cycles.getByRole("row", { name: /current/ })).toBeVisible();
   await expect(cycles.getByRole("row", { name: /closed/ }).locator("[data-report-score]")).not.toHaveText("—");
 });
+
+test("board pack: company OKRs only, with a print button (F11)", async ({ page }) => {
+  await page.goto("/northwind/reports?tab=board");
+  await expect(page.getByText(/board pack · Q2 FY27 · as of/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Print or save as PDF" })).toBeVisible();
+  const objs = page.locator("[data-box='reports.review.objectives']");
+  await expect(objs.getByRole("row", { name: /Grow in DACH/ })).toBeVisible();
+  await expect(objs.getByRole("row", { name: /A faster, calmer SOC/ })).toHaveCount(0);
+  await page.emulateMedia({ media: "print" });
+  await expect(page.getByRole("button", { name: "Print or save as PDF" })).toBeHidden();
+  await expect(objs).toBeVisible();
+});

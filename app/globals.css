@@ -68,3 +68,14 @@ body { font-family: var(--font-sans); font-size: 16px; line-height: 24px; min-wi
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* Board pack (F11): printing a page (or saving it as PDF) leaves out the app chrome, tabs, filters and buttons. */
+@page { size: A4 landscape; margin: 12mm; }
+@media print {
+  body { min-width: 0 !important; zoom: 0.75; }
+  [data-shell-topbar], [role="tablist"], [data-filterset], button, select, [data-no-print] { display: none !important; }
+  th button { display: inline !important; }
+  main { max-width: none !important; padding: 0 !important; }
+  body, section { background: white !important; box-shadow: none !important; }
+  section { break-inside: avoid; }
+}

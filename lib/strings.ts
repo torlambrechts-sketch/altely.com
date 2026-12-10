@@ -1230,4 +1230,6 @@ export const UI: Record<string, string> = {
   "session.toast.objective": "Draft objective created: {title}",
   "session.toast.poll": "Your confidence in {kr}: {n}",
   "session.kicker": "{team} · planning {period}",
+  "board.kicker": "{org} \u00b7 board pack \u00b7 {period} \u00b7 as of {date}",
+  "board.print": "Print or save as PDF",
 };

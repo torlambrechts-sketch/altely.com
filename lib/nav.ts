@@ -43,12 +43,13 @@ const NAV_SEED: NavSeed[] = [
     ] },
   ] },
   { key: "reports", kind: "module", label: "Reports", icon: "chart-line", route: "reports", children: [
-    { key: "reports.main", kind: "page", label: "Reports", route: "reports", help: "How the period is going, in numbers. Overview: progress, health and check-in rate by week, and the period by strategic pillar, with CSV export. Teams: each team's key results and a heat map of check-ins by week. Cycles: periods side by side. Compare: every key result on two dates and the edits in between; the dates are in the link, so you can share a comparison. Mid-cycle review: objectives against the expected pace, the key results that need attention and why, and confidence by week.", children: [
+    { key: "reports.main", kind: "page", label: "Reports", route: "reports", help: "How the period is going, in numbers. Overview: progress, health and check-in rate by week, and the period by strategic pillar, with CSV export. Teams: each team's key results and a heat map of check-ins by week. Cycles: periods side by side. Compare: every key result on two dates and the edits in between; the dates are in the link, so you can share a comparison. Mid-cycle review: objectives against the expected pace, the key results that need attention and why, and confidence by week. Board pack: the same for company OKRs only, laid out to print or save as PDF for the board.", children: [
       { key: "reports.overview", kind: "tab", label: "Overview", route: "reports?tab=overview" },
       { key: "reports.teams", kind: "tab", label: "Teams", route: "reports?tab=teams" },
       { key: "reports.cycles", kind: "tab", label: "Cycles", route: "reports?tab=cycles" },
       { key: "reports.compare", kind: "tab", label: "Compare", route: "reports?tab=compare" },
       { key: "reports.review", kind: "tab", label: "Mid-cycle review", route: "reports?tab=review" },
+      { key: "reports.board", kind: "tab", label: "Board pack", route: "reports?tab=board" },
     ] },
   ] },
   { key: "settings", kind: "module", label: "Settings", icon: "settings", route: "settings/organization", children: [

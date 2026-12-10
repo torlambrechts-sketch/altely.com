@@ -399,3 +399,8 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
   - step 5: a link to the planning board to send the set to review. Every step has Undo.
 - **Data:** `session_ideas`, `session_votes`, `confidence_votes` (migration 0019); rules in `lib/domain/session.ts` (unit-tested). Demo: Security Operations has 4 ideas with votes and a poll with a wide spread.
 - **Left out:** live presence, the timer and facilitator/scribe roles (need a realtime service), grouping duplicate ideas, template packs beside the board, and the capacity bar.
+
+## 2026-12-10 — Board pack (slice 37, spec F11 / UF9)
+- **What it does:** Reports › Board pack: the mid-cycle review for company OKRs only (where we are, expected by now, objectives on pace, what needs attention, confidence by week), with an "as of" date and a "Print or save as PDF" button. Printing leaves out the app chrome, tabs, filters and buttons and lays the page out A4 landscape.
+- **Data:** none new (`reportReview` with a company-only option).
+- **Left out:** a server-made PDF file, scheduled email of the pack, and adding published reviews and meeting notes to it.

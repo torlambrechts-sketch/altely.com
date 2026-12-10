@@ -33,6 +33,11 @@ export function ExportButton({ what, period, label }: { what: "krs" | "teams"; p
   return <Button onClick={() => { window.location.href = `/${slug}/reports/export?what=${what}${period ? `&period=${period}` : ""}`; }}>{label}</Button>;
 }
 
+/** Board pack (F11): print the page or save it as PDF from the browser's print dialog. */
+export function PrintButton({ label }: { label: string }) {
+  return <Button variant="primary" onClick={() => window.print()}>{label}</Button>;
+}
+
 /** Mid-cycle review: objectives against the expected pace, furthest behind first. */
 export function ReviewObjectives({ rows }: { rows: ReviewObjective[] }) {
   const t = useT();

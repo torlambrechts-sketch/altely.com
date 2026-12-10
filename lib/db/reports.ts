@@ -91,8 +91,11 @@ export async function reportCsv(ctx: Ctx, what: "krs" | "teams", periodId?: stri
 
 
 /** Reports › Mid-cycle review (F10): the week against the period, objectives against the expected pace, what needs attention and confidence by week. */
-export async function reportReview(ctx: Ctx, periodId?: string) {
-  const d = await load(ctx, periodId);
+export async function reportReview(ctx: Ctx, periodId?: string, opts: { company?: boolean } = {}) {
+  const all = await load(ctx, periodId);
+  // Board pack: only the top unit's (company) objectives and their key results.
+  const top = new Set(all.objs.filter((o) => !all.unitById.get(o.unitId)?.parentId).map((o) => o.id));
+  const d = opts.company ? { ...all, objs: all.objs.filter((o) => top.has(o.id)), krs: all.krs.filter((k) => top.has(k.objectiveId)) } : all;
   const { t, ci, week } = d;
   if (!d.period) return { period: d.per, week: 0, weeks: 0, expected: 0, objectives: [], attention: [], confidence: [], krs: [] };
   const n = Math.min(d.period.weeks, Math.max(1, periodWeek(d.period, week)));

@@ -1,4 +1,4 @@
-import { ListPage, OverviewPage, ContentBox, AnswerTile, WeekBars, HealthDonut, HeatMap, ReportTable, ExportButton, KrDrawer, CompareDates, PeriodPicker, ReviewObjectives, AttentionList, EmptyState } from "@/components/betelos";
+import { ListPage, OverviewPage, ContentBox, AnswerTile, WeekBars, HealthDonut, HeatMap, ReportTable, ExportButton, KrDrawer, CompareDates, PeriodPicker, ReviewObjectives, AttentionList, EmptyState, PrintButton } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { compare } from "@/lib/db/history";
@@ -11,7 +11,7 @@ type SP = { tab?: string; from?: string; to?: string; period?: string };
 export default async function Reports({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<SP> }) {
   const { org } = await params;
   const sp = await searchParams;
-  const tab = ["teams", "cycles", "compare", "review"].includes(sp.tab ?? "") ? sp.tab! : "overview";
+  const tab = ["teams", "cycles", "compare", "review", "board"].includes(sp.tab ?? "") ? sp.tab! : "overview";
   const ctx = await getCtx(org);
   const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
   const info = await pageInfo(ctx, "reports", { tab });
@@ -61,12 +61,14 @@ export default async function Reports({ params, searchParams }: { params: Promis
       </ListPage>
     );
   }
-  if (tab === "review") {
-    const d = await reportReview(ctx, sp.period);
+  if (tab === "review" || tab === "board") {
+    const board = tab === "board";
+    const d = await reportReview(ctx, sp.period, { company: board });
     const behind = d.objectives.filter((o) => o.gap < 0).length;
     const lastConf = d.confidence[d.confidence.length - 1]?.value ?? null;
     return (
-      <OverviewPage kicker={d.period?.label ?? ""} {...head} actions={picker(d.period)}
+      <OverviewPage kicker={board ? t("board.kicker", { org: ctx.org.name, period: d.period?.label ?? "", date: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) }) : d.period?.label ?? ""} {...head}
+        actions={board ? <>{picker(d.period)}<PrintButton label={t("board.print")} /></> : picker(d.period)}
         tiles={d.weeks ? [
           <AnswerTile key="week" tile={{ id: "week", question: t("review.q.where"), answer: t("review.week", { week: d.week, weeks: d.weeks }), tone: "ns", detail: t("review.a.left", { n: d.weeks - d.week }) }} />,
           <AnswerTile key="expected" tile={{ id: "expected", question: t("review.expected"), answer: `${d.expected}%`, tone: "ns", detail: t("review.expectedHelp") }} />,
