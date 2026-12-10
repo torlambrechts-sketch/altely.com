@@ -133,3 +133,17 @@ test("Alignment has Matrix, Tree and Chart views (P3)", async ({ page }) => {
   await expect(page.locator("[data-box='strategy.map']")).toBeVisible();
   await page.getByRole("tab", { name: "Matrix" }).click();
 });
+
+test("below 1024 px the view switch is one View menu that changes the view (spec v15)", async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 900 });
+  await page.goto("/northwind/execution");
+  await expect(page.locator("[data-view-switch]")).toBeHidden();
+  await page.getByRole("button", { name: "View: Table" }).click();
+  await page.getByRole("menuitemradio", { name: "Kanban" }).click();
+  await expect(page).toHaveURL(/view=kanban/);
+  await expect(page.getByRole("button", { name: "View: Kanban" })).toBeVisible();
+  // The choice is saved per person; put Table back for the tests that follow.
+  await page.getByRole("button", { name: "View: Kanban" }).click();
+  await page.getByRole("menuitemradio", { name: "Table" }).click();
+  await expect(page.getByRole("button", { name: "View: Table" })).toBeVisible();
+});

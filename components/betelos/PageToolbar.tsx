@@ -41,7 +41,29 @@ export function PageViewSwitch({ options, value, param = "view", prefKey, fallba
     if (prefKey) await setPref(slug, prefKey, v);
     start(() => router.push(`${path}${u.size ? `?${u}` : ""}`, { scroll: false }));
   };
-  return <span data-view-switch><ViewSwitch label={t("view.label")} options={options} value={value} onChange={change} /></span>;
+  const current = options.find((o) => o.value === value)?.label ?? value;
+  return (
+    <>
+      <span className="hidden lg:inline-flex" data-view-switch><ViewSwitch label={t("view.label")} options={options} value={value} onChange={change} /></span>
+      {/* Below 1024 px the switch collapses to one menu (spec v15 page anatomy). */}
+      <span className="lg:hidden" data-view-menu>
+        <Menu.Root>
+          <Menu.Trigger className="flex h-9 items-center gap-2 rounded-control border border-line-input bg-surface px-3 text-sm font-semibold text-fg hover:bg-soft">
+            {t("view.menu", { view: current })}<Icon name="chevron-down" size={16} />
+          </Menu.Trigger>
+          <Menu.Portal>
+            <Menu.Content align="end" sideOffset={6} className="z-50 min-w-48 rounded-control border border-line bg-surface p-1 shadow-pop">
+              <Menu.RadioGroup value={value} onValueChange={change}>
+                {options.map((o) => (
+                  <Menu.RadioItem key={o.value} value={o.value} className="flex cursor-pointer items-center rounded-control px-3 py-2 text-sm text-fg outline-none data-[highlighted]:bg-soft data-[state=checked]:font-semibold">{o.label}</Menu.RadioItem>
+                ))}
+              </Menu.RadioGroup>
+            </Menu.Content>
+          </Menu.Portal>
+        </Menu.Root>
+      </span>
+    </>
+  );
 }
 
 /** Display: group by, sort and fields for the chosen view, in a popover after the view switch. */

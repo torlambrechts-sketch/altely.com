@@ -1771,4 +1771,5 @@ export const UI: Record<string, string> = {
   "session.n.submitted": "{team} submitted its planning session for {period}: {n} draft objectives",
   "session.toast.submitted": "Session of {team} submitted",
   "approval.sessionDone": "Session submitted {date}",
+  "view.menu": "View: {view}",
 };
