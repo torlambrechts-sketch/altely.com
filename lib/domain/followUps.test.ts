@@ -31,3 +31,25 @@ describe("follow-ups", () => {
     expect(followUpSummary([ask, action, { ...action, status: "done" }], "2026-12-09")).toEqual({ asks: 1, actions: 1, overdue: true });
   });
 });
+
+describe("follow-up page", () => {
+  const base = { ownerId: "me", toUnitId: null, dueOn: "2026-12-10", status: "open" as const };
+  it("knows why an item is mine", async () => {
+    const { whyMine } = await import("./followUps");
+    expect(whyMine({ ...base, kind: "action" }, "me", [])).toBe("action");
+    expect(whyMine({ ...base, kind: "action", ownerId: "x" }, "me", [])).toBeNull();
+    expect(whyMine({ ...base, kind: "ask", ownerId: "x", toUnitId: "u3" }, "me", ["u3"])).toBe("toUs");
+    expect(whyMine({ ...base, kind: "ask", toUnitId: "u4" }, "me", ["u3"])).toBe("sent");
+    expect(whyMine({ ...base, kind: "ask", toUnitId: "u3", status: "done" }, "me", ["u3"])).toBeNull();
+  });
+  it("orders overdue first, then by due day, done last", async () => {
+    const { followOrder } = await import("./followUps");
+    const xs = [
+      { id: "done", status: "done" as const, dueOn: "2026-12-01" },
+      { id: "later", status: "open" as const, dueOn: "2026-12-20" },
+      { id: "soon", status: "accepted" as const, dueOn: "2026-12-11" },
+      { id: "late", status: "open" as const, dueOn: "2026-12-08" },
+    ];
+    expect([...xs].sort(followOrder("2026-12-10")).map((x) => x.id)).toEqual(["late", "soon", "later", "done"]);
+  });
+});

@@ -26,3 +26,17 @@ export function followUpSummary(items: FollowUp[], today: string) {
   const open = items.filter((f) => f.status !== "done");
   return { asks: open.filter((f) => f.kind === "ask").length, actions: open.filter((f) => f.kind === "action").length, overdue: open.some((f) => isOverdue(f, today)) };
 }
+
+/** Why a follow-up is on my list: an action I own, an ask to one of my teams, or an ask I sent. `null` = not mine (or done). */
+export function whyMine(f: FollowUp, me: string, myUnitIds: string[]): "action" | "toUs" | "sent" | null {
+  if (f.status === "done") return null;
+  if (f.kind === "action") return f.ownerId === me ? "action" : null;
+  if (f.toUnitId && myUnitIds.includes(f.toUnitId)) return "toUs";
+  return f.ownerId === me ? "sent" : null;
+}
+
+/** List order: open before done, overdue first, then by due day. */
+export function followOrder(today: string) {
+  return (a: Pick<FollowUp, "status" | "dueOn">, b: Pick<FollowUp, "status" | "dueOn">) =>
+    Number(a.status === "done") - Number(b.status === "done") || Number(isOverdue(b, today)) - Number(isOverdue(a, today)) || a.dueOn.localeCompare(b.dueOn);
+}

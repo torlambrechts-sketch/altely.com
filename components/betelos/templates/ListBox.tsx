@@ -17,7 +17,7 @@ export type ListFilter<R> = { key: string; label: string; options: Option[]; tes
  * The one list section: ContentBox + FilterBar (search, filters, count, view switch) + table / board / cards, and the item's DetailDrawer.
  * Give it rows, columns and how to search and filter; give it `detail` and rows open in the drawer (?open=<kind>:<id>).
  */
-export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, filters = [], initialFilters, kind, opens, detail, indent, tree, board, cards, action, children, view: startView = "table", only = false }: {
+export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, filters = [], initialFilters, kind, opens, openKey, detail, indent, tree, board, cards, action, children, view: startView = "table", only = false }: {
   boxKey: string; title: string; sub?: string;
   rows: R[]; columns: Column<R>[]; rowKey: (r: R) => string;
   search: { placeholder: string; text: (r: R) => string };
@@ -28,6 +28,8 @@ export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, 
   kind?: string | ((r: R) => string);
   /** Which rows open the drawer (default: all). */
   opens?: (r: R) => boolean;
+  /** The item a row opens when it is not the row itself, e.g. a follow-up row opens its key result ("kr:<id>"). */
+  openKey?: (r: R) => string | null;
   detail?: (r: R) => DrawerContent;
   /** Tree indent; ignored while searching or filtering. */
   indent?: (r: R) => number;
@@ -64,7 +66,7 @@ export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, 
   const open = prefix && selected?.startsWith(prefix) ? rows.find((r) => rowKey(r) === selected.slice(prefix.length)) : undefined;
   const onClose = useCallback(() => close(), [close]);
   const kindOf = typeof kind === "function" ? kind : kind ? () => kind : null;
-  const itemKey = kindOf ? (r: R) => (!opens || opens(r) ? `${kindOf(r)}:${rowKey(r)}` : null) : undefined;
+  const itemKey = openKey ?? (kindOf ? (r: R) => (!opens || opens(r) ? `${kindOf(r)}:${rowKey(r)}` : null) : undefined);
 
   return (
     <ContentBox boxKey={boxKey} title={title} sub={sub}

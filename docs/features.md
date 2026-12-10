@@ -105,3 +105,10 @@ The product is rebuilt one feature at a time. Each entry: date, what it does, wh
 - Settings › Organization › Periods: every period with its dates, state and objective count. Admins can Start next period (it asks first): the current period closes, the next one becomes current, and a new next period follows. The toast has Undo.
 - Rules in `lib/domain/periods.ts` (unit-tested): pickPeriod, evalWeek, isOpen, takesCheckIns, nextLabel, startNext. Demo: Q1 FY27 (closed, with 13 weeks of check-ins), Q2 FY27 (current) and Q3 FY27 (next, empty).
 - Left out: carry-over of unfinished objectives, editing period dates or labels, automatic close on the end date, period retrospectives or notes, comparing periods.
+
+## 14. Follow-up page v1 (2026-12-10)
+- New rail module Follow-up with tabs For me and All. One table of actions and asks on the current period's key results: the item and its key result, team (asker → asked team), owner, due day (red when overdue), status, and Accept / Done in the row (toast with Undo). Rows open the key result drawer.
+- For me lists my open actions, open asks to my teams and open asks I sent. All lists everyone's, done items last. Order: overdue first, then by due day. Search, plus filters for type, team, status (including Overdue) and, on For me, why it is mine.
+- The rail icon and sidebar show my overdue count ("1 overdue"), using a new alert-with-text badge form (`!key|ui.string`).
+- Rules `whyMine` / `followOrder` in `lib/domain/followUps.ts` (unit-tested). ListBox takes `openKey`, so a row can open another item. No schema change.
+- Left out: editing or deleting follow-ups, decline / reassign, comments, past periods, digests and reminders.

@@ -10,7 +10,7 @@ import { trend, periodWeek, type Period } from "@/lib/domain/strategy";
 import { canCheckIn } from "@/lib/domain/permissions";
 import { canEditObjective, creatableUnits } from "@/lib/domain/okrEdit";
 import { treeOrder, descendantIds } from "@/lib/domain/units";
-import { canAddFollowUp, canAccept, canFinish, isOverdue, followUpSummary } from "@/lib/domain/followUps";
+import { canAddFollowUp, canAccept, canFinish, isOverdue, followUpSummary, whyMine, followOrder } from "@/lib/domain/followUps";
 import { fill } from "@/lib/domain/format";
 import {
   type Kr, type CheckIn, weekOf, lastWeeks, isoWeek, krState, health, confidenceOf, avgProgress, confidenceSeries,
@@ -71,12 +71,15 @@ export async function load(ctx: Ctx, periodId?: string | null) {
     return {
       id: f.id, kind: f.kind, text: f.text, owner: p(f.ownerId), toUnit: f.toUnitId ? unitById.get(f.toUnitId)?.name ?? null : null,
       dueLabel: dueLabel(f.dueOn), overdue: isOverdue(f, today), status: f.status, krId: k.id, krTitle: k.title,
+      dueOn: f.dueOn, fromUnit: unitById.get(k.unitId)?.name ?? "", why: whyMine(f, ctx.me.id, myUnits),
       canAccept: open && canAccept(f, myUnits), canFinish: open && canFinish(ctx.actor, f, k, myUnits),
     };
   };
   const followOf = (k: Kr) => fus.filter((f) => f.keyResultId === k.id);
   /** Open asks to these units, for "Asks to us". */
   const asksTo = (unitIds: string[]) => fus.filter((f) => f.kind === "ask" && f.status !== "done" && f.toUnitId && unitIds.includes(f.toUnitId) && krById.has(f.keyResultId)).map(followRow);
+  /** Every follow-up in the period, in list order (open, overdue first, by due day). */
+  const followUpRows = () => fus.filter((f) => krById.has(f.keyResultId)).sort(followOrder(today)).map(followRow);
   const valueText = (k: Kr, v: number) => t("okr.valueOf", { value: formatValue(v, k.format), target: formatValue(k.target, k.format) });
   const row = (k: Kr): KrRow => {
     const s = krState(k, ci, week);
@@ -108,7 +111,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
       return { id: c.id, krId: k.id, krTitle: k.title, author: p(c.authorId), atLabel: c.createdAt.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" }), valueText: valueText(k, c.value), status: c.status, note: c.note };
     });
   };
-  return { krs, ci, objs, people, units, week, t, p, row, objRow, under, feed, unitById, krById, strategy: strategy ?? null, period, asksTo,
+  return { krs, ci, objs, people, units, week, t, p, row, objRow, under, feed, unitById, krById, strategy: strategy ?? null, period, asksTo, followUpRows,
     /** The period shown, whether it is open, and the picker's choices. */
     per: per ? { id: per.id, label: per.label, state: per.state, open, options: periodOptions(ps, t) } : null };
 }
