@@ -124,3 +124,11 @@ The product is rebuilt one feature at a time. Each entry: date, what it does, wh
 - `canCarry` / `carriedKrs` in `lib/domain/carryOver.ts` (unit-tested). e2e: carry, Undo, carry again, find the copy in the next period, delete it.
 - Spec v7 (F1/F10) places carry-over in the quarter close as one decision (Done / Carry over / Drop). The close step can call the same action later.
 - Left out: carrying a whole team at once, picking key results, carrying from closed periods, copying "supports" links (they must be set again).
+
+## 17. Close and grade v1 (2026-12-10)
+- New Execution tab, Close: the current period's objectives (with the scope picker) and how many are graded. Grade opens a form with each key result's final value and a calculated score (progress as 0.0–1.0, red / amber / green). The owner or a team lead can change a score, but a changed score needs a reason.
+- Each objective gets a decision (Done / Carry over / Drop) and one line of what we learned. Carry over runs the existing carry-over in the same save. Every save shows a toast with Undo.
+- History shows final scores per objective and per period, plus the decision. Start next period warns (does not block) when objectives in the current period are ungraded.
+- New columns `key_results.score`, `score_reason`, `objectives.decision`, `learning` (migration `0006_grading`); a score is stored only when it differs from the calculated one. The demo's Q1 history is graded.
+- Rules in `lib/domain/grading.ts` (unit-tested). e2e: grade with an adjusted score and reason, Undo; History shows scores and decisions.
+- Left out: a separate Closing state, team retrospective, confidence accuracy, team-lead confirmation, mid-cycle review, PDF export.

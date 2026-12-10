@@ -4,8 +4,8 @@
 // Values rise in a straight line from `start` to `now`; `note` is this week's (or the latest) check-in note.
 import type { KrFormat } from "../../lib/domain/enums";
 
-export type DemoKr = { key: string; title: string; owner: string; contributors?: string[]; format: KrFormat; start: number; target: number; now: number; weeks: string; note?: string };
-export type DemoObjective = { unit: string; title: string; owner: string; supports?: string; pillar?: string; krs: DemoKr[] };
+export type DemoKr = { key: string; title: string; owner: string; contributors?: string[]; format: KrFormat; start: number; target: number; now: number; weeks: string; note?: string; score?: number; scoreReason?: string };
+export type DemoObjective = { unit: string; title: string; owner: string; supports?: string; pillar?: string; decision?: "done" | "carry" | "drop"; learning?: string; krs: DemoKr[] };
 
 export const DEMO_OKRS: DemoObjective[] = [
   // ── Company (Northwind Group) ──
@@ -67,24 +67,24 @@ export const DEMO_FOLLOW_UPS: { kr: string; kind: "action" | "ask"; text: string
 
 /** Last quarter (Q1 FY27, closed): what Northwind set out to do and where it ended. `weeks` covers all 13 weeks; the last letter is the final week. */
 export const DEMO_HISTORY: DemoObjective[] = [
-  { unit: "u1", title: "Open the DACH market", owner: "TL", pillar: "grow", krs: [
+  { unit: "u1", title: "Open the DACH market", owner: "TL", pillar: "grow", decision: "done", learning: "Partners open doors faster than cold outreach.", krs: [
     { key: "h-first", title: "First German customers", owner: "MO", contributors: ["PW"], format: "count", start: 0, target: 5, now: 4, weeks: "ooooorrrrrroo", note: "Four signed; the fifth moved to January." },
     { key: "h-entity", title: "German entity and bank in place", owner: "JH", format: "count", start: 0, target: 1, now: 1, weeks: "oooooooooooo-" },
   ] },
-  { unit: "u1", title: "Secure by default", owner: "SO", pillar: "secure", krs: [
+  { unit: "u1", title: "Secure by default", owner: "SO", pillar: "secure", decision: "done", learning: "Every new customer starts with MFA; three legacy accounts are the gap.", krs: [
     { key: "h-mttr", title: "Median response time", owner: "SO", contributors: ["RA"], format: "minutes", start: 75, target: 60, now: 60, weeks: "rrroooooooooo", note: "Hit 60 minutes in the last week of the quarter." },
-    { key: "h-mfa", title: "Customers with MFA everywhere", owner: "ES", format: "percent", start: 40, target: 90, now: 81, weeks: "oooorrrrrrxxr" },
+    { key: "h-mfa", title: "Customers with MFA everywhere", owner: "ES", format: "percent", start: 40, target: 90, now: 81, weeks: "oooorrrrrrxxr", score: 0.8, scoreReason: "The three accounts left signed MFA plans for January." },
   ] },
-  { unit: "u1", title: "Engaged teams", owner: "IL", pillar: "people", krs: [
+  { unit: "u1", title: "Engaged teams", owner: "IL", pillar: "people", decision: "drop", learning: "eNPS moves slowly; we track it as a health metric instead.", krs: [
     { key: "h-enps", title: "Employee NPS", owner: "IL", format: "count", start: 10, target: 30, now: 24, weeks: "ooooooorrrrrr" },
   ] },
-  { unit: "u3", title: "Stand up a 24/7 SOC", owner: "SO", supports: "h-mttr", krs: [
+  { unit: "u3", title: "Stand up a 24/7 SOC", owner: "SO", supports: "h-mttr", decision: "done", learning: "Hiring from our own service desk filled the night shift fastest.", krs: [
     { key: "h-night", title: "Night shift fully staffed", owner: "RA", format: "count", start: 0, target: 6, now: 6, weeks: "rrrrooooooooo" },
   ] },
-  { unit: "u7", title: "Map the German partner market", owner: "PW", supports: "h-first", krs: [
+  { unit: "u7", title: "Map the German partner market", owner: "PW", supports: "h-first", decision: "done", learning: "Hamburg is the strongest partner market; six partners want a second meeting.", krs: [
     { key: "h-talks", title: "Partner conversations held", owner: "PW", contributors: ["EB"], format: "count", start: 0, target: 20, now: 22, weeks: "ooooooooooooo", note: "22 conversations; 6 want a second meeting." },
   ] },
-  { unit: "u4", title: "Bundles ready to sell", owner: "LV", supports: "h-first", krs: [
+  { unit: "u4", title: "Bundles ready to sell", owner: "LV", supports: "h-first", decision: "done", learning: "Three bundles were enough; customers asked for the security one first.", krs: [
     { key: "h-bundles", title: "Bundles launched", owner: "LV", contributors: ["KN"], format: "count", start: 0, target: 3, now: 3, weeks: "oooorrrrooooo" },
   ] },
 ];

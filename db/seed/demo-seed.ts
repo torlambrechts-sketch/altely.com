@@ -93,9 +93,9 @@ async function seedOkrs(orgId: string, person: Record<string, string>, unit: Rec
   // Company objectives first, so team objectives can point at the company key result they support.
   const ordered = [...list].sort((a, b) => (a.supports ? 1 : 0) - (b.supports ? 1 : 0));
   for (const [i, o] of ordered.entries()) {
-    const [obj] = await db.insert(objectives).values({ orgId, unitId: unit[o.unit]!, title: o.title, ownerId: person[o.owner]!, supportsKrId: o.supports ? krIds[o.supports]! : null, pillarId: o.pillar ? pillar[o.pillar]! : null, periodId, sort: i }).returning();
+    const [obj] = await db.insert(objectives).values({ orgId, unitId: unit[o.unit]!, title: o.title, ownerId: person[o.owner]!, supportsKrId: o.supports ? krIds[o.supports]! : null, pillarId: o.pillar ? pillar[o.pillar]! : null, periodId, decision: o.decision ?? null, learning: o.learning ?? "", sort: i }).returning();
     for (const [j, k] of o.krs.entries()) {
-      const [kr] = await db.insert(keyResults).values({ orgId, objectiveId: obj!.id, unitId: unit[o.unit]!, title: k.title, ownerId: person[k.owner]!, format: k.format, startValue: k.start, target: k.target, sort: j }).returning();
+      const [kr] = await db.insert(keyResults).values({ orgId, objectiveId: obj!.id, unitId: unit[o.unit]!, title: k.title, ownerId: person[k.owner]!, format: k.format, startValue: k.start, target: k.target, score: k.score ?? null, scoreReason: k.scoreReason ?? "", sort: j }).returning();
       krIds[k.key] = kr!.id;
       if (k.contributors?.length) await db.insert(krContributors).values(k.contributors.map((p) => ({ orgId, keyResultId: kr!.id, personId: person[p]! })));
       const weeks = [...k.weeks];

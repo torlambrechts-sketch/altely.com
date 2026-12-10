@@ -19,9 +19,10 @@ const NAV_SEED: NavSeed[] = [
     ] },
   ] },
   { key: "execution", kind: "module", label: "Execution", icon: "align-left", route: "execution", children: [
-    { key: "execution.main", kind: "page", label: "Execution", route: "execution", help: "Every objective and key result, in several views. Outline is the tree: objectives with their key results, progress, people and the latest check-in. Kanban shows the key results by status. Pick a period to see past quarters (read-only) or plan the next one.", children: [
+    { key: "execution.main", kind: "page", label: "Execution", route: "execution", help: "Every objective and key result, in several views. Outline is the tree: objectives with their key results, progress, people and the latest check-in. Kanban shows the key results by status. Close is where each objective gets its final scores, a decision (Done, Carry over, Drop) and what we learned. Pick a period to see past quarters (read-only) or plan the next one.", children: [
       { key: "execution.outline", kind: "tab", label: "Outline", route: "execution?tab=outline" },
       { key: "execution.kanban", kind: "tab", label: "Kanban", route: "execution?tab=kanban" },
+      { key: "execution.close", kind: "tab", label: "Close", route: "execution?tab=close" },
     ] },
   ] },
   { key: "follow", kind: "module", label: "Follow-up", icon: "square-check", route: "follow-up", children: [

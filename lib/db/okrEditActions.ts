@@ -7,11 +7,12 @@ import { getCtx, type Ctx } from "./context";
 import { signUndo } from "./undoToken";
 import { writeWithEvents, type UndoOp } from "./writeWithEvents";
 import { canCreateObjective, canEditObjective, cleanContributors, contributorDiff } from "@/lib/domain/okrEdit";
-import { KR_FORMATS } from "@/lib/domain/enums";
+import { KR_FORMATS, DECISIONS } from "@/lib/domain/enums";
 import { fill } from "@/lib/domain/format";
 import type { Result } from "./actions";
 import { objectiveOpen, periodForNew, objectivePeriod, getPeriods } from "./periods";
 import { canCarry, carriedKrs } from "@/lib/domain/carryOver";
+import { canGrade, needsReason } from "@/lib/domain/grading";
 import { latest, progress, weekOf } from "@/lib/domain/okr";
 
 const id = z.string().min(1);
@@ -144,19 +145,15 @@ export async function deleteKr(slug: string, krId: string): Promise<Result> {
   return { ok: true, message: t("okrEdit.toast.deleted", { title: k.title }), undo: signUndo({ kind: "ops", ops: [...ops, ...links] }) };
 }
 
-/** Carry an objective of the current period into the next one, with its unfinished key results (start = latest value, same target). Undo removes the copy. */
-export async function carryOver(slug: string, objId: string): Promise<Result & { id?: string }> {
-  const ctx = await getCtx(slug); const t = tr(ctx);
-  const o = await getObjective(ctx, objId);
-  if (!o) return { ok: false, message: t("checkin.err.notFound") };
+/** Copy an objective into the next period with its unfinished key results. Returns the undo ops, or an error string key. */
+async function carryInto(ctx: Ctx, o: typeof objectives.$inferSelect): Promise<{ error: string } | { ops: UndoOp[]; id: string; label: string; n: number }> {
   const [per, ps, already] = await Promise.all([
-    objectivePeriod(ctx, objId), getPeriods(ctx.org.id),
-    db.select({ id: objectives.id }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.carriedFromId, objId))),
+    objectivePeriod(ctx, o.id), getPeriods(ctx.org.id),
+    db.select({ id: objectives.id }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.carriedFromId, o.id))),
   ]);
   const next = ps.find((p) => p.state === "next");
-  if (!canEditObjective(ctx.actor, o)) return { ok: false, message: t("okrEdit.err.notAllowed") };
-  if (!canCarry({ periodState: per?.state ?? "current", hasNext: !!next, carried: already.length > 0, canEdit: true })) return { ok: false, message: t(already.length ? "carry.err.done" : "carry.err.notNow") };
-  const ks = await db.select().from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.objectiveId, objId)));
+  if (!canCarry({ periodState: per?.state ?? "current", hasNext: !!next, carried: already.length > 0, canEdit: true })) return { error: already.length ? "carry.err.done" : "carry.err.notNow" };
+  const ks = await db.select().from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.objectiveId, o.id)));
   const ids = ks.map((k) => k.id);
   const [cs, cis] = ids.length ? await Promise.all([
     db.select().from(krContributors).where(and(eq(krContributors.orgId, ctx.org.id), inArray(krContributors.keyResultId, ids))),
@@ -174,5 +171,52 @@ export async function carryOver(slug: string, objId: string): Promise<Result & {
     for (const pid of k.contributorIds) await writeWithEvents.insert(ctx, "krContributors", { keyResultId: kr.id, personId: pid }, meta);
   }
   // Deleting the copied objective takes its key results and contributors with it.
-  return { ok: true, id: r.id, message: t("carry.toast", { title: o.title, label: next!.label, n: plan.length }), undo: signUndo({ kind: "ops", ops: r.undo }) };
+  return { ops: r.undo, id: r.id, label: next!.label, n: plan.length };
+}
+
+/** Carry an objective of the current period into the next one, with its unfinished key results (start = latest value, same target). Undo removes the copy. */
+export async function carryOver(slug: string, objId: string): Promise<Result & { id?: string }> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const o = await getObjective(ctx, objId);
+  if (!o) return { ok: false, message: t("checkin.err.notFound") };
+  if (!canEditObjective(ctx.actor, o)) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  const c = await carryInto(ctx, o);
+  if ("error" in c) return { ok: false, message: t(c.error) };
+  return { ok: true, id: c.id, message: t("carry.toast", { title: o.title, label: c.label, n: c.n }), undo: signUndo({ kind: "ops", ops: c.ops }) };
+}
+
+const GradeInput = z.object({
+  decision: z.enum(DECISIONS),
+  learning: z.string().trim().max(200).default(""),
+  krs: z.array(z.object({ id, score: z.coerce.number().min(0).max(1), reason: z.string().trim().max(200).default("") })).max(20),
+});
+
+/** Grade an objective at close: a score per key result (adjusted ones need a reason), a decision and what we learned. "Carry over" also carries it. Undo reverses all of it. */
+export async function gradeObjective(slug: string, objId: string, input: z.input<typeof GradeInput>): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const v = GradeInput.safeParse(input);
+  if (!v.success) return { ok: false, message: t("grade.err.invalid") };
+  const o = await getObjective(ctx, objId);
+  if (!o) return { ok: false, message: t("checkin.err.notFound") };
+  if (!canGrade(ctx.actor, o, (await objectivePeriod(ctx, objId))?.state ?? null)) return { ok: false, message: t("grade.err.notAllowed") };
+  const ks = await db.select().from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.objectiveId, objId)));
+  const cis = ks.length ? await db.select().from(checkIns).where(and(eq(checkIns.orgId, ctx.org.id), inArray(checkIns.keyResultId, ks.map((k) => k.id)))) : [];
+  const week = weekOf(new Date());
+  const meta = { section: "close", unitId: o.unitId };
+  const ops: UndoOp[] = [];
+  for (const g of v.data.krs) {
+    const k = ks.find((x) => x.id === g.id);
+    if (!k) return { ok: false, message: t("grade.err.invalid") };
+    const p = progress(k, latest(k.id, cis, week)?.value ?? k.startValue);
+    const adjusted = needsReason(g.score, p);
+    if (adjusted && g.reason.length < 3) return { ok: false, message: t("grade.err.reason", { title: k.title }) };
+    ops.push(...(await writeWithEvents.update(ctx, "keyResults", k.id, { score: adjusted ? g.score : null, scoreReason: adjusted ? g.reason : "" }, meta)));
+  }
+  ops.push(...(await writeWithEvents.update(ctx, "objectives", objId, { decision: v.data.decision, learning: v.data.learning }, meta)));
+  let carried = "";
+  if (v.data.decision === "carry") {
+    const c = await carryInto(ctx, o);
+    if ("ops" in c) { ops.push(...c.ops); carried = c.label; }
+  }
+  return { ok: true, message: t(carried ? "grade.toastCarried" : "grade.toast", { title: o.title, label: carried }), undo: signUndo({ kind: "ops", ops }) };
 }

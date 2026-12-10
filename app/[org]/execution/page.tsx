@@ -1,4 +1,4 @@
-import { ListPage, OutlineTree, UnitPicker, KrDrawer, ContentBox, EmptyState, KrKanban, NewObjectiveButton, ObjectiveDrawer, PeriodPicker, ClosedNote } from "@/components/betelos";
+import { ListPage, OutlineTree, UnitPicker, KrDrawer, ContentBox, EmptyState, KrKanban, NewObjectiveButton, ObjectiveDrawer, PeriodPicker, ClosedNote, CloseList } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { outline } from "@/lib/db/strategy";
@@ -10,14 +10,16 @@ export default async function Execution({ params, searchParams }: { params: Prom
   const sp = await searchParams;
   const ctx = await getCtx(org);
   const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
-  const info = await pageInfo(ctx, "execution", { tab: sp.tab === "kanban" ? "kanban" : "outline" });
+  const view = sp.tab === "kanban" || sp.tab === "close" ? sp.tab : "outline";
+  const info = await pageInfo(ctx, "execution", { tab: view });
   const tabs = (info.page?.children ?? []).filter((c) => c.kind === "tab").map((c) => ({ id: c.id, label: c.label, route: c.route }));
   const d = await outline(ctx, sp.scope ?? "mine", sp.period);
   return (
     <ListPage kicker={d.kicker} title={info.item?.label ?? info.page?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")} tabs={tabs} keepTabs activeTab={info.item?.id ?? null}
       actions={<><PeriodPicker period={d.period} /><UnitPicker label={t("outline.scope")} options={d.options} value={d.scope} param="scope" /><NewObjectiveButton options={d.edit} /></>}>
       <ClosedNote period={d.period} />
-      {d.objectives.length && sp.tab === "kanban" ? <KrKanban krs={d.krs} only={d.boardKrIds} />
+      {view === "close" ? <CloseList objectives={d.objectives} krs={d.krs} nextLabel={d.nextLabel} />
+        : d.objectives.length && view === "kanban" ? <KrKanban krs={d.krs} only={d.boardKrIds} />
         : d.objectives.length ? <OutlineTree objectives={d.objectives} krs={d.krs} />
         : <ContentBox boxKey="execution.outline" title={t("outline.title")}><EmptyState title={t("outline.empty")} /></ContentBox>}
       <KrDrawer krs={d.krs} />

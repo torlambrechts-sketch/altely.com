@@ -8,6 +8,7 @@ import { getPeriods } from "./periods";
 import { lastWeek } from "@/lib/domain/periods";
 import { treeOrder, descendantIds } from "@/lib/domain/units";
 import { avgProgress, health } from "@/lib/domain/okr";
+import { objectiveScore } from "@/lib/domain/grading";
 import { periodWeek, supportCount, byPillar } from "@/lib/domain/strategy";
 import type { KrRow, ObjectiveRow, PillarCard, P } from "@/components/betelos/home/types";
 
@@ -81,7 +82,7 @@ export async function outline(ctx: Ctx, scope: OutlineScope, periodId?: string) 
     /** The key results in scope (not the ones they support), for the Kanban. */
     boardKrIds: objectives.flatMap((o) => o.krIds),
     kicker: [scopeName, periodText(d)].filter(Boolean).join(" · "),
-    period: periodPick(d),
+    period: periodPick(d), nextLabel: d.nextLabel,
     scope: scope === "all" || (scope !== "mine" && d.unitById.has(scope)) ? scope : "mine",
     options: [
       { value: "mine", label: d.t("outline.mine") },
@@ -129,6 +130,7 @@ export async function history(ctx: Ctx) {
     return {
       id: p.id, label: p.label, dates: `${dm(p.startOn)} – ${date(plusDays(lastWeek(p), 6), { day: "numeric", month: "short", year: "numeric" })}`,
       objectives: d.objs.length, krCount: d.krs.length, progress: avgProgress(d.krs, d.ci, d.week), health: health(d.krs, d.ci, d.week),
+      score: objectiveScore(d.krs.map((k) => d.row(k).score ?? 0)),
       company, krs: d.krs.filter((k) => ids.has(k.id)).map(d.row),
     };
   }));

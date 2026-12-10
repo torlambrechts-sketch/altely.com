@@ -29,3 +29,5 @@ export const FOLLOW_UP_STATUSES = ["open", "accepted", "done"] as const;
 export type FollowUpStatus = (typeof FOLLOW_UP_STATUSES)[number];
 export const PERIOD_STATES = ["closed", "current", "next"] as const;
 export type PeriodState = (typeof PERIOD_STATES)[number];
+export const DECISIONS = ["done", "carry", "drop"] as const;
+export type Decision = (typeof DECISIONS)[number];

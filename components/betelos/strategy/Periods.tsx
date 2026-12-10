@@ -14,6 +14,7 @@ import { PersonAvatar } from "../PersonAvatar";
 import { useItemProps } from "../drawer/useItem";
 import { startNextPeriod } from "@/lib/db/periodActions";
 import type { ObjectiveRow } from "../home/types";
+import { ScoreChip } from "./Close";
 
 export type PeriodPick = { value: string; options: { value: string; label: string }[]; open: boolean; label: string } | null;
 
@@ -32,7 +33,7 @@ export function ClosedNote({ period }: { period: PeriodPick }) {
 }
 
 export type HistoryPeriod = {
-  id: string; label: string; dates: string; objectives: number; krCount: number; progress: number;
+  id: string; label: string; dates: string; objectives: number; krCount: number; progress: number; score: number | null;
   health: { on: number; risk: number; off: number; none: number; total: number }; company: ObjectiveRow[];
 };
 
@@ -46,8 +47,9 @@ function HistoryObjective({ o }: { o: ObjectiveRow }) {
         <span className="min-w-0 flex-1 text-sm font-semibold text-fg">{o.title}</span>
         {o.owner && <PersonAvatar initials={o.owner.initials} color={o.owner.color} size={24} />}
         <span className="w-24 shrink-0 text-xs text-fg-muted">{o.supportedBy ? t("history.supported", { n: o.supportedBy }) : ""}</span>
+        <span className="w-24 shrink-0 text-xs font-semibold text-fg-2">{o.decision ? t(`grade.decision.${o.decision}`) : t("grade.notGraded")}</span>
         <ProgressBar value={p} status={p >= 100 ? "completed" : p >= 70 ? "on_track" : p >= 40 ? "at_risk" : "off_track"} width={120} label={t("history.progress", { n: p })} />
-        <span className="w-12 shrink-0 text-right text-sm font-semibold text-fg-2">{p} %</span>
+        <span className="w-12 shrink-0 text-right"><ScoreChip score={o.score} /></span>
       </div>
     </li>
   );
@@ -64,6 +66,7 @@ export function PeriodHistory({ periods }: { periods: HistoryPeriod[] }) {
       <div className="flex flex-col gap-4 p-4" data-history-period={p.label}>
         <div className="flex flex-wrap items-center gap-6 text-sm text-fg-2">
           <span className="text-xl font-bold text-fg">{t("history.progress", { n: p.progress })}</span>
+          {p.score !== null && <span className="flex items-center gap-2" data-period-score>{t("grade.score")} <ScoreChip score={p.score} /></span>}
           <span>{t("history.health", { on: p.health.on, risk: p.health.risk, off: p.health.off })}</span>
           <span className="text-fg-muted">{t("history.counts", { objectives: p.objectives, krs: p.krCount })}</span>
         </div>
@@ -79,14 +82,14 @@ export function PeriodHistory({ periods }: { periods: HistoryPeriod[] }) {
 export type PeriodLine = { id: string; label: string; dates: string; state: "closed" | "current" | "next"; objectives: number };
 
 /** "Start next period" (admins): asks first, then closes the current period. The toast has Undo. */
-export function StartNextPeriodButton({ current, next }: { current: string; next: string }) {
+export function StartNextPeriodButton({ current, next, ungraded = 0 }: { current: string; next: string; ungraded?: number }) {
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
   const [open, setOpen] = useState(false);
   return <>
     <Button variant="primary" onClick={() => setOpen(true)}>{t("period.start")}</Button>
-    <ConfirmDelete open={open} onOpenChange={setOpen} title={t("period.startTitle", { label: next })} body={t("period.startBody", { current, label: next })}
+    <ConfirmDelete open={open} onOpenChange={setOpen} title={t("period.startTitle", { label: next })} body={[t("period.startBody", { current, label: next }), ungraded ? t("period.ungraded", { n: ungraded, current }) : ""].filter(Boolean).join(" ")}
       confirmLabel={t("period.startConfirm", { label: next })} onConfirm={() => run(() => startNextPeriod(slug))} />
   </>;
 }

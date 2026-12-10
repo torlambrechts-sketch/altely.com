@@ -9,6 +9,8 @@ export type KrRow = {
   owner: P | null; contributors: P[];
   status: CheckinStatus | null; tone: Tone; valueText: string; progress: number;
   lastCheckIn: string | null; checkedInThisWeek: boolean; history: CheckInRow[];
+  /** Close: the score that counts (0.0–1.0), the calculated one, and the reason when it was adjusted. */
+  score?: number; scoreCalc?: number; scoreReason?: string; adjusted?: boolean;
   /** Value by week of the current period against the ideal path (when the org has a strategy period). */
   trend?: Trend;
   /** For the check-in form: whether the viewer may check in, the current value and the target as text. */
@@ -30,7 +32,9 @@ export type ObjectiveRow = { id: string; title: string; owner: P | null; support
   /** Company OKRs: how many objectives support one of its key results. */
   supportedBy?: number;
   /** Carry-over: the next period's label when it can be carried now; where it went, or where it came from. */
-  carryTo?: string | null; carriedTo?: string | null; carriedFrom?: string | null };
+  carryTo?: string | null; carriedTo?: string | null; carriedFrom?: string | null;
+  /** Close: decision, learning, objective score and whether the viewer may grade it now. */
+  decision?: "done" | "carry" | "drop" | null; learning?: string; score?: number | null; canGrade?: boolean };
 export type PillarCard = { id: string; title: string; tone: number; owner: P | null; objectives: { id: string; title: string; krs: KrRow[] }[] };
 export type FeedRow = { id: string; krId: string; krTitle: string; author: P | null; atLabel: string; valueText: string; status: CheckinStatus; note: string };
 export type MemberLine = { person: P; title: string; owns: number; contributes: number; due: number; lead: boolean };

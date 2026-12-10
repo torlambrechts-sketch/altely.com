@@ -36,7 +36,7 @@ export default async function Organization({ params, searchParams }: { params: P
       title={ctx.org.name}
       help={info.page?.help}
       helpLabel={t("app.help")}
-      actions={tab === "users" ? invite : pl ? (edit && pl.start ? <StartNextPeriodButton current={pl.start.current} next={pl.start.next} /> : null) : addUnit}
+      actions={tab === "users" ? invite : pl ? (edit && pl.start ? <StartNextPeriodButton current={pl.start.current} next={pl.start.next} ungraded={pl.start.ungraded} /> : null) : addUnit}
       tabs={tabs}
       activeTab={info.item?.kind === "tab" ? info.item.id : null}
     >

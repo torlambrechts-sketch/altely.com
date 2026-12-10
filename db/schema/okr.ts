@@ -1,7 +1,7 @@
 import { sqliteTable, text, real, integer, index, uniqueIndex, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { base, units, people } from "./app";
 import { pillars, periods } from "./strategy";
-import { CHECKIN_STATUSES, KR_FORMATS, FOLLOW_UP_KINDS, FOLLOW_UP_STATUSES } from "../../lib/domain/enums";
+import { CHECKIN_STATUSES, KR_FORMATS, FOLLOW_UP_KINDS, FOLLOW_UP_STATUSES, DECISIONS } from "../../lib/domain/enums";
 
 /** An objective of one unit. A team objective can support a company (or parent unit) key result. */
 export const objectives = sqliteTable("objectives", {
@@ -16,6 +16,9 @@ export const objectives = sqliteTable("objectives", {
   periodId: text("period_id").references(() => periods.id, { onDelete: "cascade" }),
   /** The objective this one was carried over from (previous period). */
   carriedFromId: text("carried_from_id").references((): AnySQLiteColumn => objectives.id, { onDelete: "set null" }),
+  /** Close: Done / Carry over / Drop, and one line of what we learned. Graded = decision set. */
+  decision: text("decision", { enum: DECISIONS }),
+  learning: text("learning").notNull().default(""),
   sort: integer("sort").notNull().default(0),
 }, (t) => [index("objectives_unit").on(t.unitId), index("objectives_period").on(t.periodId)]);
 
@@ -29,6 +32,9 @@ export const keyResults = sqliteTable("key_results", {
   format: text("format", { enum: KR_FORMATS }).notNull().default("count"),
   startValue: real("start_value").notNull().default(0),
   target: real("target").notNull(),
+  /** Close: an adjusted score (0.0–1.0) and why; null = the calculated score counts. */
+  score: real("score"),
+  scoreReason: text("score_reason").notNull().default(""),
   sort: integer("sort").notNull().default(0),
 }, (t) => [index("key_results_objective").on(t.objectiveId), index("key_results_unit").on(t.unitId)]);
 
