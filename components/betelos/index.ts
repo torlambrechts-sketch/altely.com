@@ -1,4 +1,4 @@
-// Betelos components: pages compose from these only. Extend them rather than building one-offs.
+// Altely components (folder keeps the working name betelos): pages compose from these only. Extend them rather than building one-offs.
 export { AppProvider, useT, useApp } from "./Strings";
 export { ToastProvider, useToast } from "./Toast";
 export { WriteProvider, useWrite } from "./useWrite";
@@ -48,3 +48,4 @@ export { OutlineTree } from "./strategy/Outline";
 export { PeriodPicker, ClosedNote, PeriodHistory, PeriodsList, StartNextPeriodButton, type PeriodPick, type HistoryPeriod, type PeriodLine } from "./strategy/Periods";
 export { KrKanban } from "./strategy/Kanban";
 export { FollowUpList } from "./lists/FollowUpList";
+export { Logo } from "./Logo";

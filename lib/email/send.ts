@@ -18,7 +18,7 @@ export async function sendEmail(m: Mail): Promise<{ sent: boolean; status?: numb
   const r = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: { "api-key": key, "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ sender: { email: from, name: process.env.EMAIL_FROM_NAME || APP_NAME }, to: [{ email: m.to, ...(m.toName ? { name: m.toName } : {}) }], subject: m.subject, htmlContent: m.html, textContent: m.text }),
+    body: JSON.stringify({ sender: { email: from, name: APP_NAME }, to: [{ email: m.to, ...(m.toName ? { name: m.toName } : {}) }], subject: m.subject, htmlContent: m.html, textContent: m.text }),
   });
   if (!r.ok) console.error(`[email] Brevo ${r.status}: ${(await r.text()).slice(0, 300)}`);
   return { sent: r.ok, status: r.status };
