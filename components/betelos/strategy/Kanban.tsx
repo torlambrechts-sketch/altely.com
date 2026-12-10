@@ -16,7 +16,7 @@ import { BOARD_COLUMNS, boardColumn } from "@/lib/domain/okr";
 import type { KrRow } from "../home/types";
 
 /** Execution › Kanban: the key results in scope by status. Cards open the key result drawer; search and team filter above. */
-export function KrKanban({ krs: all, only }: { krs: KrRow[]; only: string[] }) {
+export function KrKanban({ krs: all, only, switcher }: { krs: KrRow[]; only: string[]; switcher?: React.ReactNode }) {
   const t = useT();
   const krs = useMemo(() => all.filter((k) => only.includes(k.id)), [all, only]);
   const teams = useMemo(() => [...new Map(krs.map((k) => [k.unitId, k.unitName])).entries()].map(([value, label]) => ({ value, label })), [krs]);
@@ -24,7 +24,7 @@ export function KrKanban({ krs: all, only }: { krs: KrRow[]; only: string[] }) {
   const [move, setMove] = useState<{ kr: KrRow; to: CheckinStatus } | null>(null);
   return (<>
     <ListBox<KrRow> boxKey="execution.kanban" title={t("kanban.title")} sub={t(krs.length === 1 ? "home.tree.kr1" : "home.tree.krN", { n: krs.length })}
-      rows={krs} rowKey={(k) => k.id} columns={[]} kind="kr" view="board" only
+      rows={krs} rowKey={(k) => k.id} columns={[]} kind="kr" view="board" only toolbar={switcher}
       search={{ placeholder: t("kanban.search"), text: (k) => `${k.title} ${k.objective} ${k.unitName}` }} filters={filters}
       board={{
         columns: BOARD_COLUMNS.map((c) => ({ value: c.value, tone: c.tone, label: t(`okr.status.${c.value}`) })),

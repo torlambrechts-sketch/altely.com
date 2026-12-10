@@ -1,51 +1,76 @@
-import { ListPage, OutlineTree, UnitPicker, KrDrawer, ContentBox, EmptyState, KrKanban, NewObjectiveButton, ObjectiveDrawer, PeriodPicker, ClosedNote, CloseList, PlanningBoard, RetroList, AccuracyBox, TrashList, OkrLibrary, PlanningSession, OkrHeatMap, CompanyMap, ShareLinkButton } from "@/components/betelos";
-import { orgTemplatesFor } from "@/lib/db/queries";
+import { ListPage, OutlineTree, UnitPicker, KrDrawer, ContentBox, EmptyState, KrKanban, NewObjectiveButton, ObjectiveDrawer, PeriodPicker, ClosedNote, CloseList, PlanningBoard, RetroList, AccuracyBox, TrashList, OkrLibrary, PlanningSession, OkrHeatMap, CompanyMap, ShareLinkButton, PageToolbar, PageViewSwitch, MoreMenu } from "@/components/betelos";
+import { orgTemplatesFor, getPrefs } from "@/lib/db/queries";
 import { sessionData } from "@/lib/db/session";
 import { getPeriods } from "@/lib/db/periods";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
-import { outline, pillarGroups, okrHeatMap, companyOkrs } from "@/lib/db/strategy";
+import { outline, pillarMap, okrHeatMap, companyOkrs } from "@/lib/db/strategy";
 import { trashList } from "@/lib/db/trash";
 import { fill } from "@/lib/domain/format";
+import { OUTLINE_GROUPS, type OutlineGroup } from "@/lib/domain/outline";
 
-/** Execution › Outline and Kanban: objectives → key results for my teams, the whole organisation or one unit, in one period (?period=, default the current one). */
-export default async function Execution({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ scope?: string; tab?: string; period?: string; team?: string }> }) {
+/** The OKR views of the Execution page: one view switch at the right end of the page toolbar (spec v15, AC39). */
+const OKR_VIEWS = ["table", "cards", "kanban", "timeline", "columns", "heatmap", "map"] as const;
+type OkrView = (typeof OKR_VIEWS)[number];
+/** The Cycle page's stages, shown in the same place: its view switch. */
+const STAGES = ["planning", "session", "close", "library", "trash"] as const;
+/** Links from before v15 (?tab=outline …) still open the right view; Strategy is now Table grouped by strategic priority. */
+const LEGACY: Record<string, OkrView> = { outline: "table", strategy: "table", kanban: "kanban", heatmap: "heatmap", map: "map" };
+
+/**
+ * Strategy › Execution: every objective and key result for my teams, the whole organisation or one unit, in one period (?period=).
+ * Page tabs: Execution · Cycle. Views (Table · Cards · Kanban · Timeline · Columns · Heat map · Map) sit in the toolbar's view switch,
+ * kept per person and in the link (?view=); group by, sort and fields are in Display. Cycle (?tab=planning|session|close|library|trash)
+ * runs the OKR cycle, its stages in the same view switch.
+ */
+export default async function Execution({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ scope?: string; tab?: string; view?: string; group?: string; period?: string; team?: string }> }) {
   const { org } = await params;
   const sp = await searchParams;
   const ctx = await getCtx(org);
   const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
-  const VIEWS = ["kanban", "strategy", "heatmap", "map", "close", "planning", "trash", "library", "session"];
-  const view = VIEWS.includes(sp.tab ?? "") ? sp.tab! : "outline";
-  const info = await pageInfo(ctx, "execution", { tab: view });
-  const tabs = (info.page?.children ?? []).filter((c) => c.kind === "tab").map((c) => ({ id: c.id, label: c.label, route: c.route }));
+  const prefs = await getPrefs(ctx);
+  const stage = (STAGES as readonly string[]).includes(sp.tab ?? "") ? (sp.tab as (typeof STAGES)[number]) : null;
+  const isView = (v: unknown): v is OkrView => typeof v === "string" && (OKR_VIEWS as readonly string[]).includes(v);
+  const view: OkrView | null = stage ? null : isView(sp.view) ? sp.view : LEGACY[sp.tab ?? ""] ?? (isView(prefs["view:execution"]) ? prefs["view:execution"] : "table");
+  const isGroup = (g: unknown): g is OutlineGroup => typeof g === "string" && (OUTLINE_GROUPS as readonly string[]).includes(g);
+  const group: OutlineGroup = isGroup(sp.group) ? sp.group : sp.tab === "strategy" ? "pillar" : isGroup(prefs["group:execution.outline"]) ? prefs["group:execution.outline"] : "none";
+  const info = await pageInfo(ctx, "execution", { tab: stage ?? undefined });
   // Planning works on the next period (all units by default, so reviewers see every set).
-  const next = view === "planning" ? (await getPeriods(ctx.org.id)).find((p) => p.state === "next") ?? null : null;
-  const d = await outline(ctx, sp.scope ?? (view === "planning" ? "all" : "mine"), next?.id ?? sp.period, { retros: view === "close" });
-  const s = view === "session" ? await sessionData(ctx, sp.team) : null;
-  const groups = view === "strategy" ? await pillarGroups(ctx, d.objectives, d.period?.value) : null;
+  const next = stage === "planning" ? (await getPeriods(ctx.org.id)).find((p) => p.state === "next") ?? null : null;
+  const d = await outline(ctx, sp.scope ?? (stage === "planning" ? "all" : "mine"), next?.id ?? sp.period, { retros: stage === "close" });
+  const s = stage === "session" ? await sessionData(ctx, sp.team) : null;
+  const pillars = view === "table" || view === "cards" ? await pillarMap(ctx, d.period?.value) : {};
   const heat = view === "heatmap" ? await okrHeatMap(ctx, d.period?.value) : null;
   const map = view === "map" ? await companyOkrs(ctx, d.period?.value) : null;
-  const okrView = ["outline", "strategy", "kanban", "heatmap", "map"].includes(view);
+
+  const switcher = stage
+    ? <PageViewSwitch param="tab" value={stage} options={STAGES.map((v) => ({ value: v, label: t(`execution.stage.${v}`) }))} />
+    : <PageViewSwitch value={view!} fallback="table" drop={["tab"]} prefKey="view:execution" options={OKR_VIEWS.map((v) => ({ value: v, label: t(`view.${v}`) }))} />;
+  const exportHref = `/${org}/execution/export?${new URLSearchParams({ scope: d.scope, ...(d.period ? { period: d.period.value } : {}) })}`;
+  const list = view === "table" || view === "cards" || view === "timeline" || view === "columns" ? view : null;
+
   return (
-    <ListPage kicker={s?.next && s.unit ? t("session.kicker", { team: s.unit.name, period: s.next.label }) : d.kicker} title={info.item?.label ?? info.page?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")} tabs={tabs} keepTabs activeTab={info.item?.id ?? null}
+    <ListPage kicker={s?.next && s.unit ? t("session.kicker", { team: s.unit.name, period: s.next.label }) : d.kicker} title={info.page?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")}
       actions={s ? <UnitPicker label={t("session.team")} options={s.options} value={s.unit?.id ?? ""} param="team" />
-        : <>{view !== "planning" && <PeriodPicker period={d.period} />}{view !== "heatmap" && view !== "map" && <UnitPicker label={t("outline.scope")} options={d.options} value={d.scope} param="scope" />}{okrView && <ShareLinkButton label={t("share.view")} />}<NewObjectiveButton options={d.edit} /></>}>
+        : <>{stage !== "planning" && <PeriodPicker period={d.period} />}{view !== "heatmap" && view !== "map" && <UnitPicker label={t("outline.scope")} options={d.options} value={d.scope} param="scope" />}{view && <ShareLinkButton label={t("share.view")} />}<NewObjectiveButton options={d.edit} />{view && <MoreMenu items={[{ label: t("export.csv"), href: exportHref, download: true }]} />}</>}>
       <ClosedNote period={d.period} />
-      {s ? (s.next && s.unit ? <PlanningSession data={s} /> : <ContentBox boxKey="execution.session" title={t("session.title")}><EmptyState title={t("approval.noNext")} /></ContentBox>)
-        : view === "trash" ? <TrashList rows={await trashList(ctx)} />
-        : view === "library" ? <OkrLibrary options={d.edit} ours={await orgTemplatesFor(ctx)} />
-        : view === "planning" ? (next ? <PlanningBoard objectives={d.objectives} periodId={next.id} periodLabel={next.label} canPublish={ctx.actor.isAdmin} />
-          : <ContentBox boxKey="execution.planning" title={t("approval.boardEmpty")}><EmptyState title={t("approval.noNext")} /></ContentBox>)
-        : view === "close" ? <>
-          <CloseList objectives={d.objectives} krs={d.krs} nextLabel={d.nextLabel} />
-          {d.retros && d.period && <><RetroList rows={d.retros.rows} periodId={d.period.value} /><AccuracyBox points={d.retros.points} accuracy={d.retros.accuracy} /></>}
-        </>
-        : heat ? <OkrHeatMap cols={heat.cols} rows={heat.rows} />
-        : map ? (map.objectives.length ? <CompanyMap map={map.map} objectives={map.objectives} krs={map.krs} /> : <ContentBox boxKey="execution.map" title={t("map.map")}><EmptyState title={t("company.empty")} /></ContentBox>)
-        : groups && d.objectives.length ? <>{groups.map((g) => <OutlineTree key={g.id} boxKey={`execution.strategy.${g.id}`} title={g.title} objectives={g.objectives} krs={d.krs} />)}</>
-        : d.objectives.length && view === "kanban" ? <KrKanban krs={d.krs} only={d.boardKrIds} />
-        : d.objectives.length ? <OutlineTree objectives={d.objectives} krs={d.krs} linkable />
-        : <ContentBox boxKey="execution.outline" title={t("outline.title")}><EmptyState title={t("outline.empty")} /></ContentBox>}
+      {stage ? <>
+        <PageToolbar>{switcher}</PageToolbar>
+        {s ? (s.next && s.unit ? <PlanningSession data={s} /> : <ContentBox boxKey="execution.session" title={t("session.title")}><EmptyState title={t("approval.noNext")} /></ContentBox>)
+          : stage === "trash" ? <TrashList rows={await trashList(ctx)} />
+          : stage === "library" ? <OkrLibrary options={d.edit} ours={await orgTemplatesFor(ctx)} />
+          : stage === "planning" ? (next ? <PlanningBoard objectives={d.objectives} periodId={next.id} periodLabel={next.label} canPublish={ctx.actor.isAdmin} />
+            : <ContentBox boxKey="execution.planning" title={t("approval.boardEmpty")}><EmptyState title={t("approval.noNext")} /></ContentBox>)
+          : <>
+            <CloseList objectives={d.objectives} krs={d.krs} nextLabel={d.nextLabel} />
+            {d.retros && d.period && <><RetroList rows={d.retros.rows} periodId={d.period.value} /><AccuracyBox points={d.retros.points} accuracy={d.retros.accuracy} /></>}
+          </>}
+      </>
+        : heat ? <><PageToolbar>{switcher}</PageToolbar><OkrHeatMap cols={heat.cols} rows={heat.rows} /></>
+        : map ? <><PageToolbar>{switcher}</PageToolbar>{map.objectives.length ? <CompanyMap map={map.map} objectives={map.objectives} krs={map.krs} /> : <ContentBox boxKey="execution.map" title={t("map.map")}><EmptyState title={t("company.empty")} /></ContentBox>}</>
+        : !d.objectives.length ? <><PageToolbar>{switcher}</PageToolbar><ContentBox boxKey="execution.outline" title={t("outline.title")}><EmptyState title={t("outline.empty")} /></ContentBox></>
+        : view === "kanban" ? <KrKanban krs={d.krs} only={d.boardKrIds} switcher={switcher} />
+        : <OutlineTree objectives={d.objectives} krs={d.krs} linkable view={list ?? "table"} switcher={switcher} pillars={pillars} group={group} />}
       <KrDrawer krs={map ? map.krs : d.krs} />
       <ObjectiveDrawer objectives={map ? map.objectives : d.objectives} krs={map ? map.krs : d.krs} options={d.edit} />
     </ListPage>

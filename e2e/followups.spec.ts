@@ -49,9 +49,11 @@ test("the asked team accepts an ask from My team, and the owner ticks an action 
   await expect(page.getByText("Accepted: MDR partner offer we can show HanseNet")).toBeVisible();
   // Asks end as Delivered (F5).
   await ask.getByRole("button", { name: "Mark delivered" }).click();
-  await expect(page.getByText(/Delivered: MDR partner offer/).or(ask.getByText("Delivered")).first()).toBeVisible();
-  await page.locator("[data-toasts] > *", { hasText: "MDR partner offer" }).last().getByRole("button", { name: "Undo" }).click();
-  await expect(ask.getByRole("button", { name: "Mark delivered" })).toBeVisible();
+  const doneToast = page.locator("[data-toasts] > *", { hasText: "Done: MDR partner offer" });
+  await expect(doneToast).toBeVisible();
+  await doneToast.getByRole("button", { name: "Undo" }).click();
+  await page.waitForLoadState("networkidle");
+  await expect.poll(async () => { await page.reload(); return ask.getByRole("button", { name: "Mark delivered" }).count(); }).toBe(1);
 
   await page.goto("/northwind/home?tab=me");
   await be(page, /Paul W\./);

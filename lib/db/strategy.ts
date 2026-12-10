@@ -176,6 +176,14 @@ export async function alignmentMatrix(ctx: Ctx, periodId?: string) {
 }
 
 /** Execution › Strategy: the given objectives grouped under the pillar they serve (directly or through what they support); the rest last. */
+/** Each objective's strategic priority (pillar) this period, in pillar order; objectives under no pillar are left out. */
+export async function pillarMap(ctx: Ctx, periodId?: string): Promise<Record<string, { key: string; label: string; order: number }>> {
+  const a = await alignmentMatrix(ctx, periodId);
+  const out: Record<string, { key: string; label: string; order: number }> = {};
+  for (const r of a.rows) r.cells.forEach((cell, i) => cell.forEach((o) => { const c = a.cols[i]!; if (!out[o.id] && c.id !== "none") out[o.id] = { key: c.id, label: c.title, order: i }; }));
+  return out;
+}
+
 export async function pillarGroups(ctx: Ctx, objectives: ObjectiveRow[], periodId?: string) {
   const a = await alignmentMatrix(ctx, periodId);
   const pillarOf = new Map<string, string>();

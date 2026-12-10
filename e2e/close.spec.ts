@@ -9,7 +9,7 @@ const axe = async (page: Page) => {
 test("Close: grade an objective (adjusted score needs a reason), then Undo", async ({ page }) => {
   const obj = "Win our first German partners";
   await page.goto("/northwind/execution?tab=close&scope=all");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Close");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cycle");
   const row = page.getByRole("row", { name: new RegExp(obj) });
   await expect(row).toContainText("Not graded");
   await row.getByRole("button", { name: `Grade: ${obj}` }).click();

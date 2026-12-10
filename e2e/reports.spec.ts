@@ -20,12 +20,12 @@ test("Reports: overview by week and pillar, teams with the heat map, cycles, and
   expect(csv).toContain("Team,Objective,Key result,Owner");
   expect(csv).toContain("Hamburg partners signed");
 
-  await page.getByRole("link", { name: "Teams" }).click();
+  await page.getByRole("tab", { name: "Teams" }).click();
   await expect(page.locator("[data-box='reports.teams']").getByRole("row", { name: /Sales & Marketing/ })).toBeVisible();
   await expect(page.locator("[data-chart='heat-map'] [data-heat]").first()).toBeVisible();
   await noSeriousA11y(page);
 
-  await page.getByRole("link", { name: "Cycles" }).click();
+  await page.getByRole("tab", { name: "Cycles" }).click();
   const cycles = page.locator("[data-box='reports.cycles']");
   await expect(cycles.getByRole("row", { name: /current/ })).toBeVisible();
   await expect(cycles.getByRole("row", { name: /closed/ }).locator("[data-report-score]")).not.toHaveText("—");

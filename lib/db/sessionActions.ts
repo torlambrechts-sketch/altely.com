@@ -8,6 +8,7 @@ import { signUndo } from "./undoToken";
 import { writeWithEvents, type UndoOp } from "./writeWithEvents";
 import { getPeriods } from "./periods";
 import { getUnits } from "./queries";
+import { notify } from "./notify";
 import { ancestors } from "@/lib/domain/approval";
 import { canJoinSession, voteError } from "@/lib/domain/session";
 import { canCreateObjective } from "@/lib/domain/okrEdit";
@@ -63,6 +64,8 @@ export async function ideaToObjective(slug: string, ideaId: string, ownerId: str
   const [owner] = await db.select({ id: people.id }).from(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, ownerId)));
   const r = await writeWithEvents.insert(ctx, "objectives", { unitId: idea.unitId, title: idea.title, ownerId: owner?.id ?? null, periodId: idea.periodId, approval: "draft", sort: 900 }, { section: "okrs", unitId: idea.unitId });
   const ops = await writeWithEvents.update(ctx, "sessionIdeas", idea.id, { objectiveId: r.id }, { unitId: idea.unitId });
+  // AC25: the new owner hears about it (not when they made it themselves).
+  await notify(ctx.org.id, [owner?.id], "review", { title: t("session.n.owner", { title: idea.title }), link: `execution?tab=planning&open=obj:${r.id}` }, ctx.me.id);
   return ok(ctx, "session.toast.objective", { title: idea.title }, [...ops, ...r.undo]);
 }
 

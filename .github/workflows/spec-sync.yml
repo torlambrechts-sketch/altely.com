@@ -1,0 +1,125 @@
+# Spec listener: when a design specification on main changes (public/specs/**), Claude Code reads the change,
+# updates the application on a new branch, runs the checks and opens a pull request for review. It never merges.
+# Needs the repository secret ANTHROPIC_API_KEY (Settings › Secrets and variables › Actions).
+name: Spec sync
+
+on:
+  push:
+    branches: [main]
+    paths: ["public/specs/**"]
+  workflow_dispatch:
+    inputs:
+      since:
+        description: "Commit to compare the specs against (default: the commit before the latest on main)"
+        required: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+concurrency:
+  group: spec-sync
+  cancel-in-progress: false
+
+jobs:
+  implement:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Collect the spec change
+        id: diff
+        env:
+          BEFORE: ${{ inputs.since || github.event.before }}
+        run: |
+          if [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then BEFORE=$(git rev-parse HEAD~1); fi
+          git diff --stat "$BEFORE" HEAD -- public/specs > "$RUNNER_TEMP/spec-stat.txt"
+          git diff "$BEFORE" HEAD -- 'public/specs/*.html' 'public/specs/**/*.md' > "$RUNNER_TEMP/spec.diff"
+          git log --format='%h %s' "$BEFORE..HEAD" -- public/specs > "$RUNNER_TEMP/spec-log.txt"
+          if [ ! -s "$RUNNER_TEMP/spec-stat.txt" ]; then echo "none=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "branch=spec-sync/$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
+          echo "title=$(head -1 "$RUNNER_TEMP/spec-log.txt" | cut -d' ' -f2-)" >> "$GITHUB_OUTPUT"
+          git checkout -b "spec-sync/$(git rev-parse --short HEAD)"
+
+      - name: Update the application
+        if: steps.diff.outputs.none != 'true'
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          claude_args: >-
+            --max-turns 250
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(npm:*),Bash(npx:*),Bash(node:*),Bash(git diff:*),Bash(git status:*),Bash(git log:*),Bash(git show:*),Bash(cat:*),Bash(ls:*),Bash(grep:*),Bash(sed:*),Bash(python3:*)"
+          prompt: |
+            You are the lead developer of Altely (code name Betelos). A design specification on main has changed.
+            Read CLAUDE.md first and follow it exactly (shared components, tokens, strings, tenant scoping, permissions, Undo, tests).
+
+            The change:
+            - commits: ${{ runner.temp }}/spec-log.txt
+            - files changed (images included): ${{ runner.temp }}/spec-stat.txt
+            - text diff of the specification: ${{ runner.temp }}/spec.diff
+            The full current specification is public/specs/okr-feature-spec.html; its mockups are in public/specs/okr/ (read the
+            changed images as they show the intended screens). The changelog at the top of the spec says what changed and why.
+
+            Do this:
+            1. Work out what the new version asks for that the application does not do yet: new or changed acceptance criteria,
+               features, screens and rules. Compare against the code, not against your memory.
+            2. Implement it in the application. Keep it an MVP: the smallest change that meets the spec, no extra features.
+               Do not edit anything under public/specs/ and do not edit .github/.
+            3. Add or update a unit test for new lib/domain logic and an e2e spec (Playwright + axe) for each new happy path, including Undo.
+            4. Log the change in docs/features.md (date, spec summary, what was left out and why).
+            5. Run `npm run check` and fix until it passes. Then run `npm run build`.
+            6. Do not commit or push; the workflow does that.
+            7. Write a short summary for reviewers to ${{ runner.temp }}/summary.md: what the spec changed, what you built
+               (with the acceptance criteria it covers), what you left out and why, and anything a human must decide.
+
+      - name: Run the end-to-end tests
+        id: e2e
+        if: steps.diff.outputs.none != 'true'
+        continue-on-error: true
+        run: |
+          npx playwright install --with-deps chromium
+          npm run build
+          npx playwright test --trace off --reporter=line 2>&1 | tee "$RUNNER_TEMP/e2e.txt"
+          exit ${PIPESTATUS[0]}
+
+      - name: Open a pull request
+        if: steps.diff.outputs.none != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.diff.outputs.branch }}
+          TITLE: ${{ steps.diff.outputs.title }}
+          E2E: ${{ steps.e2e.outcome }}
+        run: |
+          git checkout -- tsconfig.tsbuildinfo 2>/dev/null || true
+          if git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then echo "No application changes needed."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Spec sync: ${TITLE:-design specification update}"
+          git push -u origin "$BRANCH"
+          {
+            echo "Automatic update for the specification change on main."
+            echo
+            cat "$RUNNER_TEMP/summary.md" 2>/dev/null || echo "(Claude left no summary.)"
+            echo
+            echo "### Checks"
+            echo "- npm run check: run by Claude until it passed"
+            if [ "$E2E" = "success" ]; then echo "- e2e: passed"; else echo "- e2e: **failed**, see the tail below"; echo; echo '```'; tail -40 "$RUNNER_TEMP/e2e.txt" 2>/dev/null; echo '```'; fi
+            echo
+            echo "### Spec commits"
+            sed 's/^/- /' "$RUNNER_TEMP/spec-log.txt"
+            echo
+            echo "Review before merging: this pull request was written by Claude Code and is not merged automatically."
+          } > "$RUNNER_TEMP/body.md"
+          gh api "repos/${GITHUB_REPOSITORY}/pulls" -f title="Spec sync: ${TITLE:-design specification update}" -f head="$BRANCH" -f base=main -F body=@"$RUNNER_TEMP/body.md" --jq .html_url

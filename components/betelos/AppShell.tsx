@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "./Icon";
-import { useApp, useT } from "./Strings";
+import { useT } from "./Strings";
 import { cn } from "./cn";
 import { href, locate, tabPages, subTabs, type NavItem } from "./nav";
 import { UnitSwitch, type SwitchUnit } from "./UnitSwitch";
@@ -16,10 +16,9 @@ export type ShellProps = {
   units: SwitchUnit[]; me: MenuPerson; people: MenuPerson[]; isDemo: boolean; children: React.ReactNode;
 };
 
-/** Icon rail (modules) + section sidebar (pages) + top bar + top tabs. Everything comes from lib/nav.ts. */
+/** Icon rail (modules) + top bar (collapse, breadcrumb Altely / Module / Page) + the module's page tabs. No section sidebar (spec v15 page anatomy). Everything comes from lib/nav.ts. */
 export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo, children }: ShellProps) {
   const t = useT();
-  const { t: strings } = useApp();
   const path = usePathname().replace(`/${slug}/`, "").replace(`/${slug}`, "");
   const query = useSearchParams();
   const unit = query.get("unit");
@@ -38,7 +37,6 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo
   // "a,b|ui.string" fills {n} and {m} from two counts (e.g. "3 · 4").
   const keys = (b: string) => b.replace(/^!/, "").split("|")[0]!.split(",");
   const badge = (b: string | null) => (b ? badges[keys(b)[0]!] : undefined);
-  const badgeText = (b: string, n: number) => (b.startsWith("!") && !b.includes("|") ? t("app.newN", { n }) : b.includes("|") ? t(b.split("|")[1]!, { n, m: badges[keys(b)[1] ?? ""] ?? 0 }) : n);
   const alertOf = (items: NavItem[]): number => items.reduce((n, i) => n + (i.badge?.startsWith("!") ? badge(i.badge) ?? 0 : 0) + alertOf(i.children), 0);
   const isOn = (i: NavItem) => here?.item.id === i.id || here?.page?.id === i.id;
 
@@ -53,36 +51,13 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo
   return (
     <div className="flex min-h-screen">
       <nav data-no-print className="sticky top-0 flex h-screen shrink-0" aria-label={orgName}>
-        <div className="flex w-(--size-rail) flex-col items-center gap-2 bg-accent py-4">
+        <div className={cn("flex w-(--size-rail) flex-col items-center gap-2 bg-accent py-4", collapsed && "hidden")} data-rail>
           <Link prefetch={false} href={`/${slug}/home`} className="mb-3 grid h-10 w-10 place-items-center rounded-box bg-surface" aria-label={`${APP_NAME} · ${orgName}`}>
             <Logo size={24} />
           </Link>
           {main.map(railBtn)}
           <div className="mt-auto">{bottom.map(railBtn)}</div>
         </div>
-        {!collapsed && mod && (
-          <div className="w-(--size-sidebar) overflow-y-auto border-r border-line bg-surface px-4 py-5">
-            <div className="flex items-start justify-between px-3">
-              <div>
-                <div className="text-xs font-semibold uppercase tracking-caps text-fg-muted">{orgName}</div>
-                <div className="mt-1 text-lg font-bold text-accent">{mod.label}</div>
-              </div>
-              <button onClick={() => setCollapsed(true)} aria-label={t("app.collapseMenu")} className="mt-1 text-fg-muted hover:text-accent"><Icon name="chevron-left" size={18} /></button>
-            </div>
-            <ul className="mt-5 flex list-none flex-col gap-1 p-0">
-              {mod.children.map((c) =>
-                c.kind === "section" ? (
-                  <li key={c.id} className="mt-3">
-                    <div className="kicker px-3 pb-2">{c.label}</div>
-                    <ul className="flex list-none flex-col gap-1 p-0">{c.children.map((p) => <SideLink key={p.id} item={p} />)}</ul>
-                  </li>
-                ) : (
-                  <SideLink key={c.id} item={c} />
-                ),
-              )}
-            </ul>
-          </div>
-        )}
       </nav>
 
       <div className="min-w-0 flex-1">
@@ -90,9 +65,11 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo
           <button onClick={() => setCollapsed((c) => !c)} aria-label={t("app.collapseMenu")} className="grid h-10 w-10 place-items-center rounded-control border border-line-input text-fg hover:bg-soft">
             <Icon name="panel-left-close" size={18} />
           </button>
-          <div className="flex-1 text-base text-fg-2">
-            {mod?.label}{here?.page && <> / <b className="font-semibold text-fg">{here.page.label}</b></>}
-          </div>
+          <nav className="flex-1 text-base text-fg-2" aria-label={t("app.breadcrumb")} data-breadcrumb>
+            <Link prefetch={false} href={`/${slug}/home`} className="hover:text-accent">{APP_NAME}</Link>
+            {mod && <> / {here?.page && here.page.label !== mod.label ? <Link prefetch={false} href={href(slug, mod.route, unit)} className="hover:text-accent">{mod.label}</Link> : <b className="font-semibold text-fg">{mod.label}</b>}</>}
+            {here?.page && here.page.label !== mod?.label && <> / <b className="font-semibold text-fg">{here.page.label}</b></>}
+          </nav>
           <UnitSwitch units={units} selectedId={unitId} />
           <PersonMenu me={me} people={people} isDemo={isDemo} />
         </header>
@@ -122,30 +99,4 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo
       </div>
     </div>
   );
-
-  function SideLink({ item }: { item: NavItem }) {
-    const n = badge(item.badge);
-    // A short line under the label when ui_strings has one (nav.sub.<key>, e.g. the Map views).
-    const sub = strings[`nav.sub.${item.key}`];
-    const tabs = item.children.filter((c) => c.kind === "tab");
-    const open = isOn(item) || tabs.some(isOn);
-    return (
-      <li>
-        <Link prefetch={false} href={href(slug, item.route, unit)} aria-current={here?.item.id === item.id ? "page" : undefined}
-          className={cn("flex items-center justify-between rounded-control px-3 py-2 text-base text-fg hover:bg-soft", open && "bg-selected font-semibold text-accent")}>
-          {sub ? <span className="flex flex-col"><span>{item.label}</span><span className="text-xs font-normal text-fg-2">{sub}</span></span> : item.label}
-          {n !== undefined && (!item.badge?.startsWith("!") || n > 0) && <span className="text-sm font-normal text-fg-muted">{badgeText(item.badge!, n)}</span>}
-        </Link>
-        {open && tabs.length > 0 && (
-          <ul className="mt-1 flex list-none flex-col gap-0.5 p-0 pl-4">
-            {tabs.slice(1).map((tb) => (
-              <li key={tb.id}>
-                <Link prefetch={false} href={href(slug, tb.route, unit)} className={cn("block rounded-control px-3 py-2 text-sm text-fg-2 hover:bg-soft", here?.item.id === tb.id && "bg-selected font-semibold text-accent")}>{tb.label}</Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </li>
-    );
-  }
 }

@@ -12,7 +12,7 @@ async function be(page: Page, who: RegExp) {
 }
 const undo = (page: Page, text: string) => page.locator("[data-toasts] > *", { hasText: text }).getByRole("button", { name: "Undo" }).click();
 
-test("planning session: add an idea, dot-vote (3 each), make a top idea a draft objective; Undo (P14)", async ({ page }) => {
+test("planning session: add an idea, dot-vote (3 each), make a top idea a draft objective, its owner is told (AC25); Undo (P14)", async ({ page, browser }) => {
   await page.goto("/northwind/execution?tab=session");
   await be(page, /Samuel O\./);
   await page.goto("/northwind/execution?tab=session");
@@ -43,6 +43,11 @@ test("planning session: add an idea, dot-vote (3 each), make a top idea a draft 
   const p2 = await page.context().newPage();
   await p2.goto("/northwind/execution?tab=planning");
   await expect(p2.locator("[data-box='execution.planning'] [data-column='draft']").getByText("Cut false positives in half")).toBeVisible();
+  const rui = await (await browser.newContext()).newPage();
+  await rui.goto("/northwind/inbox");
+  await be(rui, /Rui A\./);
+  await rui.goto("/northwind/inbox");
+  await expect(rui.getByText("You own a new draft objective from the planning session: Cut false positives in half")).toBeVisible();
   await undo(page, "Draft objective created");
   await expect(top.getByRole("button", { name: "Make draft objective: Cut false positives in half" })).toBeVisible();
   await p2.reload();

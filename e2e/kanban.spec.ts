@@ -10,10 +10,10 @@ test("Kanban: key results by status, scope kept, a check-in moves the card and U
   await page.goto("/northwind/execution?scope=all");
   await page.getByRole("button", { name: /signed in as/i }).click();
   await page.getByRole("menuitem", { name: /Paul W\./ }).click();
-  await page.getByRole("tab", { name: "Kanban" }).click();
-  await expect(page).toHaveURL(/tab=kanban/);
+  await page.locator("[data-view-switch]").getByRole("tab", { name: "Kanban" }).click();
+  await expect(page).toHaveURL(/view=kanban/);
   await expect(page).toHaveURL(/scope=all/);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Kanban");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Execution");
 
   const col = (s: string) => page.locator(`[data-column=${s}]`);
   const card = "[data-card='Hamburg partners signed']";
@@ -29,4 +29,7 @@ test("Kanban: key results by status, scope kept, a check-in moves the card and U
   await expect(col("on_track").locator(card)).toBeVisible();
   await page.getByRole("button", { name: "Undo" }).last().click();
   await expect(col("at_risk").locator(card)).toBeVisible();
+  // The view is kept per person: leave Execution on Table for the other specs.
+  await page.locator("[data-view-switch]").getByRole("tab", { name: "Table" }).click();
+  await expect(page).not.toHaveURL(/view=/);
 });

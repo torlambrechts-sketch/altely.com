@@ -4,6 +4,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useApp, useT } from "../Strings";
 import { ContentBox } from "../ContentBox";
 import { ViewSwitch } from "../ViewSwitch";
+import { PageToolbar } from "../PageToolbar";
 import { MapCanvas, type MapNode } from "../MapCanvas";
 import { href } from "../nav";
 import { setPref } from "@/lib/db/actions";
@@ -27,7 +28,7 @@ export function AlignmentViews({ matrix, map, objectives, krs, units }: { matrix
     window.history.replaceState(window.history.state, "", u.href);
   };
   return <>
-    <div className="flex justify-end"><ViewSwitch label={t("align.views")} value={view} onChange={pick} options={[{ value: "matrix", label: t("align.matrix") }, { value: "tree", label: t("align.tree") }, { value: "chart", label: t("align.chart") }]} /></div>
+    <PageToolbar><ViewSwitch label={t("align.views")} value={view} onChange={pick} options={[{ value: "matrix", label: t("align.matrix") }, { value: "tree", label: t("align.tree") }, { value: "chart", label: t("align.chart") }]} /></PageToolbar>
     {view === "tree" ? <CompanyMap map={map} objectives={objectives} krs={krs} /> : view === "chart" ? <OrgChart units={units} /> : matrix}
   </>;
 }
