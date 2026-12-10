@@ -26,7 +26,7 @@ The product is rebuilt one feature at a time. Each entry: date, what it does, wh
 - UI system: OverviewPage template; AnswerTile, WeekBars, HealthDonut, ConfidenceRing, MemberRow, FeedItem in the catalogue; chart tokens. ListBox can start with filters and leave the drawer to the page.
 - The demo stays current: a weekly job (Vercel cron, Mondays 03:00 UTC, `/api/cron/reseed-demo`, needs `CRON_SECRET`) rebuilds Northwind so its check-ins end in the current week. Changes made in the demo reset weekly.
 - Polish to match the mockups (same day): tab titles with a person · date · week kicker; Company counts only company-level key results; tiles with a tone edge, a sentence and a link; values on every confidence bar; teams as lines; OBJ and supports chips, status marks and feed sentences on My team.
-- Left out: editing OKRs and check-ins, asks between teams, replies / reactions / mentions / wins, the written read, Ask Betelos and search, the team round button, the Updates / Asks / Wins switch, the new rail labels.
+- Left out: editing OKRs and check-ins, asks between teams, replies / reactions / mentions / wins, the written read, Ask Altely and search, the team round button, the Updates / Asks / Wins switch, the new rail labels.
 
 ## 3. Team view: one tree, OKRs ⇄ Members (2026-12-09)
 - Home › My team shows the team's key results as a tree table, full width, with a switch: OKRs (objective → key results, with what the objective supports) or Members (person → the key results they own or contribute to, with done / due).

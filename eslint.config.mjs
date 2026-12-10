@@ -41,7 +41,7 @@ const eslintConfig = [
     ignores: ["node_modules/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "reference/**", "playwright-report/**", "test-results/**"],
   },
   {
-    // Pages compose Betelos components only: no raw primitives, no direct database access.
+    // Pages compose Altely components only: no raw primitives, no direct database access.
     files: ["app/**/*.{ts,tsx}"],
     rules: {
       "no-restricted-imports": ["error", {

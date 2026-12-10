@@ -1,6 +1,6 @@
-# Betelos — instructions for Claude Code
+# Altely — instructions for Claude Code
 
-Betelos is being rebuilt one feature at a time, together with Tor. The earlier build lives on the `archive/v1` branch; it is history, not a spec.
+Altely (formerly Betelos) is being rebuilt one feature at a time, together with Tor. The earlier build lives on the `archive/v1` branch; it is history, not a spec.
 
 ## How we work
 - One feature at a time. Each feature starts with a short spec (what it does, what it does not do, the screens, the data) that Tor approves before any code.
