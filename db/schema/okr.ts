@@ -14,6 +14,8 @@ export const objectives = sqliteTable("objectives", {
   pillarId: text("pillar_id").references(() => pillars.id, { onDelete: "set null" }),
   /** The period (quarter) the objective belongs to. Every objective has one; the column is nullable only for old rows. */
   periodId: text("period_id").references(() => periods.id, { onDelete: "cascade" }),
+  /** The objective this one was carried over from (previous period). */
+  carriedFromId: text("carried_from_id").references((): AnySQLiteColumn => objectives.id, { onDelete: "set null" }),
   sort: integer("sort").notNull().default(0),
 }, (t) => [index("objectives_unit").on(t.unitId), index("objectives_period").on(t.periodId)]);
 

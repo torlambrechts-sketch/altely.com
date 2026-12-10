@@ -10,7 +10,7 @@ import { PersonAvatar } from "../PersonAvatar";
 import { EmptyState } from "../EmptyState";
 import { useItem } from "../drawer/useItem";
 import { KrStatus } from "./Okr";
-import { createObjective, updateObjective, deleteObjective, createKr, updateKr, deleteKr } from "@/lib/db/okrEditActions";
+import { createObjective, updateObjective, deleteObjective, createKr, updateKr, deleteKr, carryOver } from "@/lib/db/okrEditActions";
 import { KR_FORMATS, type KrFormat } from "@/lib/domain/enums";
 import type { KrRow, ObjectiveRow, OkrOptions } from "./types";
 
@@ -153,7 +153,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
   const onClose = useCallback(() => close(), [close]);
   const i = selected?.startsWith("obj:") ? objectives.findIndex((o) => o.id === selected.slice(4)) : -1;
   const obj = i >= 0 ? objectives[i] : undefined;
-  const [modal, setModal] = useState<"edit" | "kr" | "delete" | null>(null);
+  const [modal, setModal] = useState<"edit" | "kr" | "delete" | "carry" | null>(null);
   useEffect(() => setModal(null), [obj?.id]);
   const mine = obj ? obj.krIds.flatMap((id) => krs.filter((k) => k.id === id)) : [];
   const step = (j: number) => (objectives[j] ? () => open(`obj:${objectives[j]!.id}`) : undefined);
@@ -168,6 +168,8 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
         { label: t("okr.owner"), value: obj.owner ? <span className="flex items-center gap-2"><PersonAvatar initials={obj.owner.initials} color={obj.owner.color} size={24} />{obj.owner.name}</span> : null },
         { label: t("okrEdit.supports"), value: obj.supports ? <button type="button" className="rounded-control text-left text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent" onClick={() => open(`kr:${obj.supports!.krId}`)}>{obj.supports.title} · {obj.supports.unitName}</button> : null },
         ...(pillar ? [{ label: t("strategy.pillar"), value: pillar }] : []),
+        ...(obj.carriedTo ? [{ label: t("carry.field"), value: <span data-carried>{t("carry.carriedTo", { label: obj.carriedTo })}</span> }] : []),
+        ...(obj.carriedFrom ? [{ label: t("carry.field"), value: <span data-carried>{t("carried.from", { label: obj.carriedFrom })}</span> }] : []),
       ],
       content: (
         <section className="flex flex-col gap-2" data-objective-krs>
@@ -185,6 +187,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
       ),
       actions: obj.canEdit ? <>
         <Button variant="ghost" onClick={() => setModal("delete")}>{t("common.delete")}</Button>
+        {obj.carryTo && <Button onClick={() => setModal("carry")}>{t("carry.action", { label: obj.carryTo })}</Button>}
         <Button onClick={() => setModal("edit")}>{t("okrEdit.edit")}</Button>
         <Button variant="primary" onClick={() => setModal("kr")}>{t("okrEdit.addKr")}</Button>
       </> : undefined,
@@ -194,5 +197,8 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
     {obj && <ConfirmDelete open={modal === "delete"} onOpenChange={(o) => setModal(o ? "delete" : null)} title={t("okrEdit.deleteObjective", { title: obj.title })}
       body={t("okrEdit.deleteObjectiveBody", { krs: c.krs, checkIns: c.checkIns })}
       onConfirm={async () => { const r = await run(() => deleteObjective(slug, obj.id)); if (r.ok) close(); }} />}
+    {obj?.carryTo && <ConfirmDelete open={modal === "carry"} onOpenChange={(o) => setModal(o ? "carry" : null)} title={t("carry.confirmTitle", { label: obj.carryTo })}
+      body={t("carry.confirmBody", { title: obj.title, label: obj.carryTo, n: mine.filter((k) => k.progress < 100).length })} confirmLabel={t("carry.confirm")}
+      onConfirm={() => run(() => carryOver(slug, obj.id))} />}
   </>;
 }

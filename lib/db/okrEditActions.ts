@@ -10,7 +10,9 @@ import { canCreateObjective, canEditObjective, cleanContributors, contributorDif
 import { KR_FORMATS } from "@/lib/domain/enums";
 import { fill } from "@/lib/domain/format";
 import type { Result } from "./actions";
-import { objectiveOpen, periodForNew } from "./periods";
+import { objectiveOpen, periodForNew, objectivePeriod, getPeriods } from "./periods";
+import { canCarry, carriedKrs } from "@/lib/domain/carryOver";
+import { latest, progress, weekOf } from "@/lib/domain/okr";
 
 const id = z.string().min(1);
 const optId = z.string().nullable().transform((v) => v || null);
@@ -140,4 +142,37 @@ export async function deleteKr(slug: string, krId: string): Promise<Result> {
   const links = await supportLinks(ctx, [krId]);
   const ops = await writeWithEvents.remove(ctx, "keyResults", krId, await krChildren(ctx, [krId]), { section: "okrs" });
   return { ok: true, message: t("okrEdit.toast.deleted", { title: k.title }), undo: signUndo({ kind: "ops", ops: [...ops, ...links] }) };
+}
+
+/** Carry an objective of the current period into the next one, with its unfinished key results (start = latest value, same target). Undo removes the copy. */
+export async function carryOver(slug: string, objId: string): Promise<Result & { id?: string }> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const o = await getObjective(ctx, objId);
+  if (!o) return { ok: false, message: t("checkin.err.notFound") };
+  const [per, ps, already] = await Promise.all([
+    objectivePeriod(ctx, objId), getPeriods(ctx.org.id),
+    db.select({ id: objectives.id }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.carriedFromId, objId))),
+  ]);
+  const next = ps.find((p) => p.state === "next");
+  if (!canEditObjective(ctx.actor, o)) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  if (!canCarry({ periodState: per?.state ?? "current", hasNext: !!next, carried: already.length > 0, canEdit: true })) return { ok: false, message: t(already.length ? "carry.err.done" : "carry.err.notNow") };
+  const ks = await db.select().from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.objectiveId, objId)));
+  const ids = ks.map((k) => k.id);
+  const [cs, cis] = ids.length ? await Promise.all([
+    db.select().from(krContributors).where(and(eq(krContributors.orgId, ctx.org.id), inArray(krContributors.keyResultId, ids))),
+    db.select().from(checkIns).where(and(eq(checkIns.orgId, ctx.org.id), inArray(checkIns.keyResultId, ids))),
+  ]) : [[], []];
+  const week = weekOf(new Date());
+  const plan = carriedKrs(ks.map((k) => {
+    const value = latest(k.id, cis, week)?.value ?? k.startValue;
+    return { id: k.id, title: k.title, ownerId: k.ownerId, contributorIds: cs.filter((c) => c.keyResultId === k.id).map((c) => c.personId), format: k.format, target: k.target, value, progress: progress(k, value), sort: k.sort };
+  }));
+  const meta = { section: "okrs", unitId: o.unitId };
+  const r = await writeWithEvents.insert(ctx, "objectives", { unitId: o.unitId, title: o.title, ownerId: o.ownerId, pillarId: o.pillarId, periodId: next!.id, carriedFromId: o.id, sort: o.sort }, meta);
+  for (const k of plan) {
+    const kr = await writeWithEvents.insert(ctx, "keyResults", { objectiveId: r.id, unitId: o.unitId, title: k.title, ownerId: k.ownerId, format: k.format, startValue: k.startValue, target: k.target, sort: k.sort }, meta);
+    for (const pid of k.contributorIds) await writeWithEvents.insert(ctx, "krContributors", { keyResultId: kr.id, personId: pid }, meta);
+  }
+  // Deleting the copied objective takes its key results and contributors with it.
+  return { ok: true, id: r.id, message: t("carry.toast", { title: o.title, label: next!.label, n: plan.length }), undo: signUndo({ kind: "ops", ops: r.undo }) };
 }

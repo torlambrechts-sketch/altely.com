@@ -1,0 +1,1 @@
+ALTER TABLE `objectives` ADD `carried_from_id` text REFERENCES objectives(id) ON DELETE set null;
