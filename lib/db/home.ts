@@ -6,6 +6,7 @@ import type { Ctx } from "./context";
 import { getPeople, getUnits, getMembers, getMemberships } from "./queries";
 import { getPeriods } from "./periods";
 import { pickPeriod, evalWeek, isOpen, takesCheckIns } from "@/lib/domain/periods";
+import { canCarry } from "@/lib/domain/carryOver";
 import { trend, periodWeek, type Period } from "@/lib/domain/strategy";
 import { canCheckIn } from "@/lib/domain/permissions";
 import { canEditObjective, creatableUnits } from "@/lib/domain/okrEdit";
@@ -44,6 +45,11 @@ export async function load(ctx: Ctx, periodId?: string | null) {
   const open = isOpen(per);
   const objs = per ? allObjs.filter((o) => o.periodId === per.id || (!o.periodId && per.state === "current")) : allObjs;
   const objIds = new Set(objs.map((o) => o.id));
+  // Carry-over: the next period, and which objectives were carried where (and from where).
+  const next = ps.find((x) => x.state === "next") ?? null;
+  const periodLabel = new Map(ps.map((x) => [x.id, x.label]));
+  const carriedTo = new Map(allObjs.filter((o) => o.carriedFromId).map((o) => [o.carriedFromId!, periodLabel.get(o.periodId ?? "") ?? ""]));
+  const fromPeriod = new Map(allObjs.map((o) => [o.id, periodLabel.get(o.periodId ?? "") ?? ""]));
   const krs: Kr[] = krRows.filter((k) => objIds.has(k.objectiveId)).map((k) => ({ id: k.id, objectiveId: k.objectiveId, unitId: k.unitId, title: k.title, ownerId: k.ownerId, contributorIds: contribs.filter((c) => c.keyResultId === k.id).map((c) => c.personId), format: k.format, startValue: k.startValue, target: k.target }));
   const ci: CheckIn[] = cis.map((c) => ({ id: c.id, keyResultId: c.keyResultId, authorId: c.authorId, week: c.week, value: c.value, status: c.status, note: c.note, createdAt: c.createdAt }));
   const person = new Map(people.map((p) => [p.id, { id: p.id, name: p.name, initials: p.initials, color: p.color } satisfies P]));
@@ -101,6 +107,8 @@ export async function load(ctx: Ctx, periodId?: string | null) {
       id: o.id, title: o.title, owner: p(o.ownerId), unitId: o.unitId, unitName: unitById.get(o.unitId)?.name ?? "", krIds,
       supports: sup ? { krId: sup.id, title: sup.title, unitName: unitById.get(sup.unitId)?.name ?? "" } : null,
       ownerId: o.ownerId, supportsKrId: o.supportsKrId, pillarId: o.pillarId, canEdit: open && canEditObjective(ctx.actor, o),
+      carryTo: next && canCarry({ periodState: per?.state ?? "current", hasNext: true, carried: carriedTo.has(o.id), canEdit: canEditObjective(ctx.actor, o) }) ? next.label : null,
+      carriedTo: carriedTo.get(o.id) ?? null, carriedFrom: o.carriedFromId ? fromPeriod.get(o.carriedFromId) ?? null : null,
     };
   };
   const under = (unitId: string) => { const ids = new Set(descendantIds(units, unitId)); return krs.filter((k) => ids.has(k.unitId)); };

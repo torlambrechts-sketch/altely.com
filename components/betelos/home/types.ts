@@ -28,7 +28,9 @@ export type Trend = { points: TrendPoint[]; week: number; startText: string; tar
 export type ObjectiveRow = { id: string; title: string; owner: P | null; supports: { krId: string; title: string; unitName: string } | null; krIds: string[]; unitName?: string; progress?: number;
   unitId?: string; ownerId?: string | null; supportsKrId?: string | null; pillarId?: string | null; canEdit?: boolean;
   /** Company OKRs: how many objectives support one of its key results. */
-  supportedBy?: number };
+  supportedBy?: number;
+  /** Carry-over: the next period's label when it can be carried now; where it went, or where it came from. */
+  carryTo?: string | null; carriedTo?: string | null; carriedFrom?: string | null };
 export type PillarCard = { id: string; title: string; tone: number; owner: P | null; objectives: { id: string; title: string; krs: KrRow[] }[] };
 export type FeedRow = { id: string; krId: string; krTitle: string; author: P | null; atLabel: string; valueText: string; status: CheckinStatus; note: string };
 export type MemberLine = { person: P; title: string; owns: number; contributes: number; due: number; lead: boolean };

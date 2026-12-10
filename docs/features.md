@@ -117,3 +117,10 @@ The product is rebuilt one feature at a time. Each entry: date, what it does, wh
 - The product is now Altely, following OKR spec v6/v7. Changed: the app name (page titles, landing, sign-in and sign-up, email sender and subjects), the peak logo (Logo component: `light` on white tiles, `navy` on the accent tile) in the rail and site header, a favicon (`app/icon.svg`), the catalogue (new Logo box, baseline updated), README and CLAUDE.md.
 - The name is now fixed in `lib/config.ts`; the `NEXT_PUBLIC_APP_NAME` and `EMAIL_FROM_NAME` overrides are gone, so an old value in Vercel can no longer bring "Betelos" back.
 - Left out: the Vercel URL, the repository, folder and package names, the `betelos.error` log tag and the cookie names (all internal; renaming them would break links or sessions). Colours are unchanged.
+
+## 16. Carry-over v1 (2026-12-10)
+- People who can edit an objective in the current period see "Carry over to <next period>" in its drawer. After a confirm, the objective is copied into the next period with only its unfinished key results; each starts at its latest value with the same target, owner and contributors. The toast has Undo.
+- The original stays as history and shows "Carried over to Q3 FY27". The copy shows "Carried over from Q2 FY27" (new column `objectives.carried_from_id`, migration `0005_carry_over`). An objective can be carried once.
+- `canCarry` / `carriedKrs` in `lib/domain/carryOver.ts` (unit-tested). e2e: carry, Undo, carry again, find the copy in the next period, delete it.
+- Spec v7 (F1/F10) places carry-over in the quarter close as one decision (Done / Carry over / Drop). The close step can call the same action later.
+- Left out: carrying a whole team at once, picking key results, carrying from closed periods, copying "supports" links (they must be set again).

@@ -36,6 +36,13 @@
       "when": 1796893172551,
       "tag": "0004_periods",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796907490069,
+      "tag": "0005_carry_over",
+      "breakpoints": true
     }
   ]
 }
