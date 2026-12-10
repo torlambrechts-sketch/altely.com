@@ -40,6 +40,8 @@ export type ObjectiveRow = { id: string; title: string; owner: P | null; support
   unitId?: string; ownerId?: string | null; supportsKrId?: string | null; pillarId?: string | null; canEdit?: boolean;
   /** Company OKRs: how many objectives support one of its key results. */
   supportedBy?: number;
+  /** Planning (F9): approval state, the reviewer's note, why it cannot be sent to review, and what the viewer may do. */
+  approval?: "draft" | "in_review" | "approved" | "published"; reviewNote?: string; blockers?: string[]; canSubmit?: boolean; canReview?: boolean;
   /** Quality checker (F8): grade A–D and the hints behind it (a hint on a key result names it). */
   quality?: { grade: "A" | "B" | "C" | "D"; hints: { key: string; on: string | null }[] };
   /** Carry-over: the next period's label when it can be carried now; where it went, or where it came from. */

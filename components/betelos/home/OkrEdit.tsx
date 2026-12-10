@@ -13,6 +13,7 @@ import { KrStatus } from "./Okr";
 import { Discussion } from "./Discussion";
 import { HistoryTimeline } from "./History";
 import { QualityHints, QualityGrade } from "./Quality";
+import { ApprovalField, ApprovalActions } from "./Approval";
 import { krHints, objectiveHints } from "@/lib/domain/quality";
 import { createObjective, updateObjective, deleteObjective, createKr, updateKr, deleteKr, carryOver } from "@/lib/db/okrEditActions";
 import { KR_FORMATS, KR_DIRECTIONS, OBJECTIVE_KINDS, type KrFormat, type KrDirection, type ObjectiveKind } from "@/lib/domain/enums";
@@ -187,6 +188,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
         { label: t("okr.owner"), value: obj.owner ? <span className="flex items-center gap-2"><PersonAvatar initials={obj.owner.initials} color={obj.owner.color} size={24} />{obj.owner.name}</span> : null },
         { label: t("okrEdit.supports"), value: obj.supports ? <button type="button" className="rounded-control text-left text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent" onClick={() => open(`kr:${obj.supports!.krId}`)}>{obj.supports.title} · {obj.supports.unitName}</button> : null },
         ...(pillar ? [{ label: t("strategy.pillar"), value: pillar }] : []),
+        ...(obj.approval && obj.approval !== "published" ? [{ label: t("approval.label"), value: <ApprovalField obj={obj} /> }] : []),
         ...(obj.quality ? [{ label: t("quality.label"), value: <QualityGrade quality={obj.quality} /> }] : []),
         { label: t("okrEdit.kind"), value: <span data-objective-kind>{t(`okrEdit.kind.${obj.kind ?? "committed"}`)}</span> },
         ...(obj.carriedTo ? [{ label: t("carry.field"), value: <span data-carried>{t("carry.carriedTo", { label: obj.carriedTo })}</span> }] : []),
@@ -207,11 +209,12 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
         </section>
         <Discussion key={`d-${obj.id}`} on="objective" entityId={obj.id} threads={obj.discussion ?? []} />
       </>) }, { id: "history", label: t("history.tab.history"), content: <HistoryTimeline on="objective" id={obj.id} /> }],
-      actions: obj.canEdit ? <>
-        <Button variant="ghost" onClick={() => setModal("delete")}>{t("common.delete")}</Button>
-        {obj.carryTo && <Button onClick={() => setModal("carry")}>{t("carry.action", { label: obj.carryTo })}</Button>}
-        <Button onClick={() => setModal("edit")}>{t("okrEdit.edit")}</Button>
-        <Button variant="primary" onClick={() => setModal("kr")}>{t("okrEdit.addKr")}</Button>
+      actions: obj.canEdit || obj.canReview ? <>
+        {obj.canEdit && <Button variant="ghost" onClick={() => setModal("delete")}>{t("common.delete")}</Button>}
+        {obj.canEdit && obj.carryTo && <Button onClick={() => setModal("carry")}>{t("carry.action", { label: obj.carryTo })}</Button>}
+        {obj.canEdit && <Button onClick={() => setModal("edit")}>{t("okrEdit.edit")}</Button>}
+        {obj.canEdit && <Button variant={obj.canSubmit || obj.canReview ? "outline" : "primary"} onClick={() => setModal("kr")}>{t("okrEdit.addKr")}</Button>}
+        <ApprovalActions obj={obj} />
       </> : undefined,
     } : null} />
     {obj && modal === "edit" && <ObjectiveForm open onOpenChange={(o) => setModal(o ? "edit" : null)} options={options} obj={obj} />}

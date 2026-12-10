@@ -258,3 +258,24 @@ Slice 25 of `docs/plan.md` (spec F8, wave 1; AC11).
   - reviewer hints as comments;
   - the set check for a planning session (coverage, leading / lagging balance, owner workload);
   - "all key results are milestones" (there is no milestone type yet).
+
+## 26. Planning and approval (2026-12-10)
+Slice 26 of `docs/plan.md` (spec F9; AC2, AC3).
+- **Approval state** per objective: Draft → In review → Approved → Published.
+  - Objectives made in (or carried to) the next period start as drafts. Everything in the current period is published, so mid-cycle objectives skip review.
+  - The objective drawer shows the state and, after "Request changes", the reviewer's note.
+- **Send to review** (owner, admins, unit leads):
+  - disabled, with the reason shown, while the objective has no supports link (AC2), no key results, or a key result whose target equals its start (AC3, as far as our data goes);
+  - tells the lead of the unit above.
+- **Review:** admins and leads of any unit above can Approve (next period: Approved, waiting to publish; current period: published at once) or Request changes with a note (back to Draft). The owner is told in the inbox.
+- **Planning board:** Execution › Planning shows the next period's objectives by state, with search, a team filter, a grade, the first blocker and the owner. Cards open the drawer.
+- **Publish approved:** admins publish every approved objective of the next period in one step, and owners are told. Starting the period itself stays in Settings › Periods.
+- Every step shows a toast with Undo.
+- **Data:** `objectives.approval` and `objectives.review_note` (migration `0012_approval`; existing next-period objectives become drafts). The demo's Q3 has one draft without a link, one objective in review and one approved. Rules `sendBlockers`, `canReview`, `approvedState`, `newState` are unit-tested.
+- **Left out:**
+  - review on whole team sets and peer feedback;
+  - several reviewers and due dates;
+  - resolving the request-changes thread before resubmitting;
+  - checking open dependencies before the cycle starts;
+  - the planning session (P14);
+  - AC1's "publish cycle makes it Active" (publishing and starting stay two steps).

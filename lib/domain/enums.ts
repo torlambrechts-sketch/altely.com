@@ -46,3 +46,7 @@ export type CommentOn = (typeof COMMENT_ON)[number];
 export const REACTIONS = ["👍", "🎉", "👀"] as const;
 export const DECISIONS = ["done", "carry", "drop"] as const;
 export type Decision = (typeof DECISIONS)[number];
+
+/** Planning and approval (F9): an objective's state. Objectives made for the next period start as drafts; everything else is published. */
+export const APPROVAL_STATES = ["draft", "in_review", "approved", "published"] as const;
+export type ApprovalState = (typeof APPROVAL_STATES)[number];
