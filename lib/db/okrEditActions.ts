@@ -14,6 +14,7 @@ import { objectiveOpen, periodForNew, objectivePeriod, getPeriods } from "./peri
 import { canCarry, carriedKrs } from "@/lib/domain/carryOver";
 import { canGrade, needsReason } from "@/lib/domain/grading";
 import { latest, progress, weekOf } from "@/lib/domain/okr";
+import { newState } from "@/lib/domain/approval";
 
 const id = z.string().min(1);
 const optId = z.string().nullable().transform((v) => v || null);
@@ -57,7 +58,8 @@ export async function createObjective(slug: string, input: z.input<typeof Object
   const periodId = await periodForNew(ctx, v.data.periodId);
   if (periodId === false) return { ok: false, message: t("period.err.closed") };
   const [m] = await db.select({ n: max(objectives.sort) }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.unitId, v.data.unitId)));
-  const r = await writeWithEvents.insert(ctx, "objectives", { ...v.data, periodId, sort: (m?.n ?? 0) + 1 }, { section: "okrs", unitId: v.data.unitId });
+  const state = periodId ? (await getPeriods(ctx.org.id)).find((p) => p.id === periodId)?.state : null;
+  const r = await writeWithEvents.insert(ctx, "objectives", { ...v.data, periodId, approval: newState(state), sort: (m?.n ?? 0) + 1 }, { section: "okrs", unitId: v.data.unitId });
   return { ok: true, id: r.id, message: t("okrEdit.toast.objAdded", { title: v.data.title }), undo: signUndo({ kind: "ops", ops: r.undo }) };
 }
 
@@ -172,7 +174,7 @@ async function carryInto(ctx: Ctx, o: typeof objectives.$inferSelect): Promise<{
     return { id: k.id, title: k.title, ownerId: k.ownerId, contributorIds: cs.filter((c) => c.keyResultId === k.id).map((c) => c.personId), format: k.format, target: k.target, value, progress: progress(k, value), sort: k.sort, direction: k.direction, weight: k.weight };
   }));
   const meta = { section: "okrs", unitId: o.unitId };
-  const r = await writeWithEvents.insert(ctx, "objectives", { unitId: o.unitId, title: o.title, ownerId: o.ownerId, pillarId: o.pillarId, kind: o.kind, periodId: next!.id, carriedFromId: o.id, sort: o.sort }, meta);
+  const r = await writeWithEvents.insert(ctx, "objectives", { unitId: o.unitId, title: o.title, ownerId: o.ownerId, pillarId: o.pillarId, kind: o.kind, periodId: next!.id, carriedFromId: o.id, approval: "draft", sort: o.sort }, meta);
   for (const k of plan) {
     const kr = await writeWithEvents.insert(ctx, "keyResults", { objectiveId: r.id, unitId: o.unitId, title: k.title, ownerId: k.ownerId, format: k.format, startValue: k.startValue, target: k.target, direction: k.direction, weight: k.weight, sort: k.sort }, meta);
     for (const pid of k.contributorIds) await writeWithEvents.insert(ctx, "krContributors", { keyResultId: kr.id, personId: pid }, meta);

@@ -4,6 +4,7 @@ import { db } from "@/db/client";
 import { objectives, keyResults, krContributors, checkIns, strategies, followUps, pillars, comments } from "@/db/schema";
 import { threads, reactionCounts, canKudos } from "@/lib/domain/discussion";
 import { krHints, objectiveHints, grade } from "@/lib/domain/quality";
+import { sendBlockers, canReview } from "@/lib/domain/approval";
 import type { Ctx } from "./context";
 import { getPeople, getUnits, getMembers, getMemberships } from "./queries";
 import { getPeriods } from "./periods";
@@ -127,7 +128,10 @@ export async function load(ctx: Ctx, periodId?: string | null) {
       ...objectiveHints({ title: o.title, top: !unitById.get(o.unitId)?.parentId, supports: o.supportsKrId, krs: own.length, siblings: objs.filter((x) => x.unitId === o.unitId).length }).map((h) => ({ key: h, on: null })),
       ...own.flatMap((k) => krHints(k).map((h) => ({ key: h, on: k.title }))),
     ];
+    const top = !unitById.get(o.unitId)?.parentId;
     return {
+      approval: o.approval, reviewNote: o.reviewNote, blockers: sendBlockers({ top, supportsKrId: o.supportsKrId, krs: own }),
+      canSubmit: open && o.approval === "draft" && canEditObjective(ctx.actor, o), canReview: open && o.approval === "in_review" && canReview(ctx.actor, o, units),
       quality: { grade: grade(hints.length), hints },
       id: o.id, title: o.title, owner: p(o.ownerId), unitId: o.unitId, unitName: unitById.get(o.unitId)?.name ?? "", krIds,
       supports: sup ? { krId: sup.id, title: sup.title, unitName: unitById.get(sup.unitId)?.name ?? "" } : null,

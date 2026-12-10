@@ -1,7 +1,7 @@
 import { sqliteTable, text, real, integer, index, uniqueIndex, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { base, units, people } from "./app";
 import { pillars, periods } from "./strategy";
-import { CHECKIN_STATUSES, KR_FORMATS, FOLLOW_UP_KINDS, FOLLOW_UP_STATUSES, DECISIONS, KR_DIRECTIONS, OBJECTIVE_KINDS, COMMENT_KINDS, COMMENT_ON } from "../../lib/domain/enums";
+import { CHECKIN_STATUSES, KR_FORMATS, FOLLOW_UP_KINDS, FOLLOW_UP_STATUSES, DECISIONS, KR_DIRECTIONS, OBJECTIVE_KINDS, COMMENT_KINDS, COMMENT_ON, APPROVAL_STATES } from "../../lib/domain/enums";
 
 /** An objective of one unit. A team objective can support a company (or parent unit) key result. */
 export const objectives = sqliteTable("objectives", {
@@ -20,6 +20,9 @@ export const objectives = sqliteTable("objectives", {
   decision: text("decision", { enum: DECISIONS }),
   learning: text("learning").notNull().default(""),
   kind: text("kind", { enum: OBJECTIVE_KINDS }).notNull().default("committed"),
+  /** Planning (F9): Draft → In review → Approved → Published, and the reviewer's note when changes were requested. */
+  approval: text("approval", { enum: APPROVAL_STATES }).notNull().default("published"),
+  reviewNote: text("review_note").notNull().default(""),
   sort: integer("sort").notNull().default(0),
 }, (t) => [index("objectives_unit").on(t.unitId), index("objectives_period").on(t.periodId)]);
 

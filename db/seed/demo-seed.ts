@@ -62,6 +62,7 @@ export async function seedDemo() {
   await seedInbox(orgId, personIds, krIds);
   await seedDiscussion(orgId, personIds, krIds);
   await seedEvents(orgId, personIds, krIds);
+  await seedPlanning(orgId, personIds, unitIds, periodIds.next, krIds);
   console.log("demo org", DEMO_ORG.slug, orgId);
 }
 
@@ -75,7 +76,7 @@ async function seedStrategy(orgId: string, person: Record<string, string>) {
     ownerId: person[s.owner]!, ownerNote: s.ownerNote, publishedOn: s.publishedOn, howWeWork: s.howWeWork,
   });
   const w = s.periodWeeks;
-  const [closed, current] = await db.insert(periods).values([
+  const [closed, current, next] = await db.insert(periods).values([
     { orgId, label: s.periods[0], startOn: addWeeks(periodStart, -w), weeks: w, state: "closed" as const },
     { orgId, label: s.periods[1], startOn: periodStart, weeks: w, state: "current" as const },
     { orgId, label: s.periods[2], startOn: addWeeks(periodStart, w), weeks: w, state: "next" as const },
@@ -85,7 +86,7 @@ async function seedStrategy(orgId: string, person: Record<string, string>) {
     const [row] = await db.insert(pillars).values({ orgId, title: p.title, ownerId: person[p.owner]!, tone: p.tone, sort: i }).returning();
     ids[p.key] = row!.id;
   }
-  return { pillarIds: ids, periodIds: { closed: closed!.id, current: current!.id, currentStart: periodStart } };
+  return { pillarIds: ids, periodIds: { closed: closed!.id, current: current!.id, next: next!.id, currentStart: periodStart } };
 }
 
 /** Objectives, key results and their check-ins in one period. The last letter of each key result's `weeks` is week `lastWeek`. */
@@ -154,6 +155,19 @@ async function seedEvents(orgId: string, person: Record<string, string>, krIds: 
     e("hamburg", "PW", "target", 4, 3, 20, "Hamburg partners signed"),
     e("hamburg", "TL", "ownerId", person["EB"], person["PW"], 12, "Hamburg partners signed"),
   ]);
+}
+
+/** The next quarter's planning (F9): a draft without a supports link, one in review and one approved. */
+async function seedPlanning(orgId: string, person: Record<string, string>, unit: Record<string, string>, periodId: string, krIds: Record<string, string>) {
+  const plan = [
+    { unit: "u7", owner: "PW", title: "Open our Hamburg office", approval: "draft" as const, supports: null, krs: [{ title: "Hamburg team in place", owner: "PW", start: 0, target: 6 }] },
+    { unit: "u2", owner: "MO", title: "Make DACH our second home market", approval: "in_review" as const, supports: "rev-de", krs: [{ title: "German pipeline", owner: "MO", start: 0, target: 8_000_000, format: "currency" as const }, { title: "Reference customers in Germany", owner: "EB", start: 1, target: 5 }] },
+    { unit: "u3", owner: "SO", title: "Automate tier-1 triage", approval: "approved" as const, supports: "mttr", krs: [{ title: "Alerts closed without a person", owner: "SO", start: 62, target: 80, format: "percent" as const }] },
+  ];
+  for (const [i, o] of plan.entries()) {
+    const [obj] = await db.insert(objectives).values({ orgId, unitId: unit[o.unit]!, title: o.title, ownerId: person[o.owner]!, supportsKrId: o.supports ? krIds[o.supports]! : null, periodId, approval: o.approval, sort: i }).returning();
+    await db.insert(keyResults).values(o.krs.map((k, j) => ({ orgId, objectiveId: obj!.id, unitId: unit[o.unit]!, title: k.title, ownerId: person[k.owner]!, format: ("format" in k ? k.format : "count") as "count" | "currency" | "percent", startValue: k.start, target: k.target, sort: j })));
+  }
 }
 
 async function seedFollowUps(orgId: string, person: Record<string, string>, unit: Record<string, string>, krIds: Record<string, string>) {

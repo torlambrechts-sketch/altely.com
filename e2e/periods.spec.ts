@@ -17,7 +17,7 @@ test("Strategy › History: last quarter, how it ended, objectives open their dr
   await expect(page.getByRole("complementary", { name: "Secure by default" })).toBeVisible();
 });
 
-test("Outline: a closed period is read-only; the next one is empty", async ({ page }) => {
+test("Outline: a closed period is read-only; the next one holds the planning drafts", async ({ page }) => {
   await page.goto("/northwind/execution?scope=all");
   await page.getByRole("combobox", { name: "Period" }).selectOption({ label: "Q1 FY27 · closed" });
   await expect(page).toHaveURL(/period=/);
@@ -31,7 +31,8 @@ test("Outline: a closed period is read-only; the next one is empty", async ({ pa
   await expect(drawer.getByRole("button", { name: /check in/i })).toHaveCount(0);
   await page.keyboard.press("Escape");
   await page.getByRole("combobox", { name: "Period" }).selectOption({ label: "Q3 FY27 · next" });
-  await expect(page.getByText("No objectives", { exact: false })).toBeVisible();
+  await expect(page.getByText("Open our Hamburg office")).toBeVisible();
+  await expect(page.getByText("Grow in DACH")).toHaveCount(0);
 });
 
 test("Settings › Periods: start the next period, then Undo", async ({ page }) => {
