@@ -86,3 +86,9 @@ The product is rebuilt one feature at a time. Each entry: date, what it does, wh
 - Fix on the way: a unit's Lead (the Lead field on the team) now counts as its lead for permissions and My team, not only members with a leader role. Without it, the lead who got the email could not accept the ask.
 - e2e: in a new private org, an ask emails the team lead; the lead opens the link, accepts, and the asker gets the "accepted" email.
 - Left out: actions, opt-out and settings, digests, an in-app bell, reminders for overdue asks, a mail when an ask is undone.
+
+## 11. Execution views + Kanban v1 (2026-12-10)
+- Execution has view tabs: Outline and Kanban. The scope (my teams, whole organisation, one unit) stays when switching tabs (PageTabs keeps `?scope=`).
+- Kanban: the key results in scope in four columns, No check-in, On track, At risk, Off track (`BOARD_COLUMNS` / `boardColumn` in `lib/domain/okr.ts`, unit-tested). Cards show the team, title, value / target, last check-in, progress, people and follow-ups; they open the key result drawer. Search and a team filter above. A check-in moves the card; Undo moves it back.
+- UI system: ListBox can start in a view and hide the view switch (`view`, `only`), for a page tab that is a board.
+- Left out: dragging cards (status comes from check-ins), swimlanes, objective cards, Heat map / Canvas / Map / Plan map / History tabs, saved views, Group by.

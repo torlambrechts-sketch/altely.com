@@ -45,3 +45,4 @@ export { AsksToUs } from "./home/FollowUps";
 export { NewObjectiveButton, ObjectiveDrawer } from "./home/OkrEdit";
 export { StrategyStatement, PillarCard, PillarGrid, HowWeWork, StrategyPeriod, type PeriodInfo } from "./strategy/Foundation";
 export { OutlineTree } from "./strategy/Outline";
+export { KrKanban } from "./strategy/Kanban";

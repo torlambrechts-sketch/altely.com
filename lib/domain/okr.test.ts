@@ -72,3 +72,12 @@ describe("tones", () => {
     expect([statusTone("on_track"), statusTone("at_risk"), statusTone("off_track"), statusTone(null)]).toEqual(["on", "risk", "off", "ns"]);
   });
 });
+
+describe("Kanban columns", () => {
+  it("puts key results without a check-in first, then by status", async () => {
+    const { BOARD_COLUMNS, boardColumn } = await import("./okr");
+    expect(BOARD_COLUMNS.map((c) => c.value)).toEqual(["none", "on_track", "at_risk", "off_track"]);
+    expect(boardColumn(null)).toBe("none");
+    expect(boardColumn("at_risk")).toBe("at_risk");
+  });
+});

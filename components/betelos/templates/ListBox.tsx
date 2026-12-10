@@ -17,7 +17,7 @@ export type ListFilter<R> = { key: string; label: string; options: Option[]; tes
  * The one list section: ContentBox + FilterBar (search, filters, count, view switch) + table / board / cards, and the item's DetailDrawer.
  * Give it rows, columns and how to search and filter; give it `detail` and rows open in the drawer (?open=<kind>:<id>).
  */
-export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, filters = [], initialFilters, kind, opens, detail, indent, tree, board, cards, action, children }: {
+export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, filters = [], initialFilters, kind, opens, detail, indent, tree, board, cards, action, children, view: startView = "table", only = false }: {
   boxKey: string; title: string; sub?: string;
   rows: R[]; columns: Column<R>[]; rowKey: (r: R) => string;
   search: { placeholder: string; text: (r: R) => string };
@@ -35,6 +35,8 @@ export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, 
   tree?: { parent: (r: R) => string | null };
   /** Optional board view: columns and which column a row sits in. */
   board?: { columns: KanbanColumn[]; column: (r: R) => string; card: (r: R) => React.ReactNode };
+  /** Start in this view (and with `only`, show no view switch): e.g. a page tab that is a board. */
+  view?: "table" | "board" | "cards"; only?: boolean;
   /** Optional cards view. */
   cards?: (r: R) => React.ReactNode;
   action?: React.ReactNode;
@@ -54,7 +56,7 @@ export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, 
   }, [rows, q, f, search, filters, tree, rowKey]);
   const filtered = !!q || Object.values(f).some(Boolean);
 
-  const [view, setView] = useState<"table" | "board" | "cards">("table");
+  const [view, setView] = useState<"table" | "board" | "cards">(startView);
   const views = [{ value: "table", label: t("view.table") }, ...(board ? [{ value: "board", label: t("view.board") }] : []), ...(cards ? [{ value: "cards", label: t("view.cards") }] : [])];
 
   const { selected, close } = useItem();
@@ -69,7 +71,7 @@ export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, 
       bar={<FilterBar filterSetId={boxKey} placeholder={search.placeholder} q={q} onQ={setQ}
         filters={filters.map(({ key, label, options }) => ({ key, label, options }))} values={f} onValues={setF}
         count={t("common.showing", { n: shown.length })}
-        action={<>{views.length > 1 && <ViewSwitch label={t("view.label")} options={views} value={view} onChange={(v) => setView(v as typeof view)} />}{action}</>} />}>
+        action={<>{views.length > 1 && !only && <ViewSwitch label={t("view.label")} options={views} value={view} onChange={(v) => setView(v as typeof view)} />}{action}</>} />}>
       {view === "table" && <DataTable label={title} columns={columns} rows={shown} rowKey={rowKey} itemKey={itemKey} indent={filtered ? undefined : indent}
         tree={tree ? { parent: tree.parent, collapseLabel: t("common.collapse"), expandLabel: t("common.expand") } : undefined} />}
       {view === "board" && board && <KanbanBoard label={title} columns={board.columns} cards={shown} column={board.column} cardKey={rowKey} renderCard={board.card} itemKey={itemKey} />}
