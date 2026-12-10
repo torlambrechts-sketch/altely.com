@@ -31,6 +31,12 @@ const NAV_SEED: NavSeed[] = [
       { key: "follow.all", kind: "tab", label: "All", route: "follow-up?tab=all" },
     ] },
   ] },
+  { key: "inbox", kind: "module", label: "Inbox", icon: "bell", route: "inbox", children: [
+    { key: "inbox.main", kind: "page", label: "Inbox", route: "inbox", badge: "!unread", help: "What needs you: check-ins due or missed, status changes and confidence drops on your teams' key results, and asks for help. Settings lets you mute any of them except asks addressed to you.", children: [
+      { key: "inbox.list", kind: "tab", label: "Inbox", route: "inbox?tab=list" },
+      { key: "inbox.settings", kind: "tab", label: "Settings", route: "inbox?tab=settings" },
+    ] },
+  ] },
   { key: "settings", kind: "module", label: "Settings", icon: "settings", route: "settings/organization", children: [
     { key: "settings.organization", kind: "page", label: "Organization", route: "settings/organization", badge: "units", help: "Your organisation's structure: units (company, departments, teams) and the people in them. Periods are the quarters your OKRs run in; admins start the next one.", children: [
       { key: "settings.organization.structure", kind: "tab", label: "Structure", route: "settings/organization?tab=structure" },

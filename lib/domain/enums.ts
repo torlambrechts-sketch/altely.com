@@ -35,5 +35,8 @@ export type KrDirection = (typeof KR_DIRECTIONS)[number];
 /** Committed objectives are expected at 1.0; aspirational ones at about 0.7. */
 export const OBJECTIVE_KINDS = ["committed", "aspirational"] as const;
 export type ObjectiveKind = (typeof OBJECTIVE_KINDS)[number];
+/** In-app notification triggers (F12). Asks addressed to you cannot be muted. */
+export const NOTIFY_KINDS = ["checkin_due", "checkin_missed", "team_missed", "confidence_drop", "status_change", "ask", "mention", "review"] as const;
+export type NotifyKind = (typeof NOTIFY_KINDS)[number];
 export const DECISIONS = ["done", "carry", "drop"] as const;
 export type Decision = (typeof DECISIONS)[number];

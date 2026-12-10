@@ -1,0 +1,69 @@
+"use client";
+import { useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useApp, useT } from "../Strings";
+import { useWrite } from "../useWrite";
+import { ListBox, type ListFilter } from "../templates/ListBox";
+import type { Column } from "../DataTable";
+import { Button } from "../Button";
+import { ContentBox } from "../ContentBox";
+import { EmptyState } from "../EmptyState";
+import { markRead, markAllRead, setMuted } from "@/lib/db/inboxActions";
+import type { NotifyKind } from "@/lib/domain/enums";
+
+export type InboxRow = { id: string; kind: NotifyKind; title: string; body: string; link: string; atLabel: string; at: string; unread: boolean };
+
+/** The inbox (F12): newest first, unread in bold with a dot. Open marks it read and goes to the item; Mark all read has Undo. */
+export function InboxList({ rows }: { rows: InboxRow[] }) {
+  const t = useT();
+  const { slug } = useApp();
+  const { run } = useWrite();
+  const router = useRouter();
+  const open = async (r: InboxRow) => { if (r.unread) await markRead(slug, r.id); router.push(`/${slug}/${r.link}`); router.refresh(); };
+  const unread = rows.filter((r) => r.unread).length;
+  const columns: Column<InboxRow>[] = [
+    { key: "what", header: t("inbox.col.what"), cell: (r) => (
+      <span className="flex items-start gap-3 py-1" data-notification={r.kind} data-unread={r.unread || undefined}>
+        <i aria-hidden className="mt-2 inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: r.unread ? "var(--accent)" : "transparent" }} />
+        <span className="flex min-w-0 flex-col gap-1">
+          <span className={r.unread ? "font-bold text-fg" : "text-fg-2"}>{r.unread && <span className="sr-only">{t("inbox.unread")}: </span>}{r.title}</span>
+          {r.body && <span className="truncate text-xs text-fg-muted">{r.body}</span>}
+        </span>
+      </span>
+    ) },
+    { key: "kind", header: t("inbox.col.kind"), cell: (r) => <span className="whitespace-nowrap text-sm text-fg-2">{t(`inbox.kind.${r.kind}`)}</span> },
+    { key: "at", header: t("inbox.col.at"), sort: (r) => r.at, cell: (r) => <span className="whitespace-nowrap text-sm text-fg-muted">{r.atLabel}</span> },
+    { key: "open", header: t("inbox.col.open"), align: "right", cell: (r) => <Button size="sm" variant="outline" onClick={() => open(r)} aria-label={`${t("inbox.open")}: ${r.title}`}>{t("inbox.open")}</Button> },
+  ];
+  const filters = useMemo<ListFilter<InboxRow>[]>(() => [
+    { key: "read", label: t("inbox.filter.read"), options: [{ value: "unread", label: t("inbox.unread") }, { value: "read", label: t("inbox.read") }], test: (r, v) => (v === "unread" ? r.unread : !r.unread) },
+  ], [t]);
+  if (!rows.length) return <ContentBox boxKey="inbox.list" title={t("inbox.title")}><EmptyState title={t("inbox.empty")} sub={t("inbox.emptySub")} /></ContentBox>;
+  return (
+    <ListBox<InboxRow> boxKey="inbox.list" title={t("inbox.title")} sub={t("inbox.unreadN", { n: unread })} rows={rows} rowKey={(r) => r.id} columns={columns}
+      search={{ placeholder: t("inbox.search"), text: (r) => `${r.title} ${r.body}` }} filters={filters} opens={() => false}
+      action={unread ? <Button onClick={() => run(() => markAllRead(slug))}>{t("inbox.markAll")}</Button> : undefined} />
+  );
+}
+
+/** Settings › Notifications: which triggers to mute (asks to me cannot be muted). */
+export function NotifySettings({ kinds, muted }: { kinds: NotifyKind[]; muted: string[] }) {
+  const t = useT();
+  const { slug } = useApp();
+  const { run } = useWrite();
+  const [off, setOff] = useState<string[]>(muted);
+  return (
+    <ContentBox boxKey="inbox.settings" title={t("inbox.settings")} sub={t("inbox.settingsSub")}>
+      <form className="flex flex-col gap-3 p-6" data-notify-settings onSubmit={(e) => { e.preventDefault(); run(() => setMuted(slug, off)); }}>
+        {[...kinds, "ask" as const].map((k) => (
+          <label key={k} className="flex items-center gap-3 text-sm text-fg">
+            <input type="checkbox" className="h-4 w-4 accent-accent" checked={k === "ask" || !off.includes(k)} disabled={k === "ask"}
+              onChange={(e) => setOff((o) => (e.target.checked ? o.filter((x) => x !== k) : [...o, k]))} />
+            <span className="flex flex-col"><b>{t(`inbox.kind.${k}`)}</b><span className="text-xs text-fg-muted">{t(`inbox.kindHelp.${k}`)}</span></span>
+          </label>
+        ))}
+        <div><Button type="submit" variant="primary">{t("common.save")}</Button></div>
+      </form>
+    </ContentBox>
+  );
+}

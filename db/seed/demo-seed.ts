@@ -1,7 +1,7 @@
 // The demo seed, shared by `npm run db:seed` and the weekly re-seed job (app/api/cron/reseed-demo).
 import { eq } from "drizzle-orm";
 import { db } from "../client";
-import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods } from "../schema";
+import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods, notifications } from "../schema";
 import { DEMO_STRATEGY, DEMO_PILLARS } from "./demo-strategy";
 import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT } from "./demo";
 import { DEMO_OKRS, DEMO_FOLLOW_UPS, DEMO_HISTORY, type DemoObjective } from "./demo-okr";
@@ -59,6 +59,7 @@ export async function seedDemo() {
   await seedOkrs(orgId, personIds, unitIds, pillarIds, DEMO_HISTORY, periodIds.closed, addWeeks(periodIds.currentStart, -1));
   const krIds = await seedOkrs(orgId, personIds, unitIds, pillarIds, DEMO_OKRS, periodIds.current, weekOf(new Date()));
   await seedFollowUps(orgId, personIds, unitIds, krIds);
+  await seedInbox(orgId, personIds, krIds);
   console.log("demo org", DEMO_ORG.slug, orgId);
 }
 
@@ -115,6 +116,20 @@ async function seedOkrs(orgId: string, person: Record<string, string>, unit: Rec
     }
   }
   return krIds;
+}
+
+/** A few inbox items so the demo inbox is not empty (F12). Newest first; two unread. */
+async function seedInbox(orgId: string, person: Record<string, string>, krIds: Record<string, string>) {
+  const now = Date.now(), H = 3_600_000;
+  const n = (who: string, kind: typeof notifications.$inferInsert.kind, title: string, body: string, link: string, ago: number, read: boolean) =>
+    ({ orgId, personId: person[who]!, kind, title, body, link, createdAt: new Date(now - ago * H), readAt: read ? new Date(now - (ago - 1) * H) : null });
+  await db.insert(notifications).values([
+    n("TL", "status_change", "German revenue turned Off track", "Two of three German key results wait on the MDR partner offer.", `home?tab=company&open=kr:${krIds["rev-de"]}`, 3, false),
+    n("TL", "checkin_due", "1 check-in due this week", "New logos in DACH", "home?tab=me", 20, false),
+    n("TL", "confidence_drop", "Confidence dropped on Partner-sourced pipeline (8 → 6)", "", `home?tab=company&open=kr:${krIds["pipe"]}`, 50, true),
+    n("PW", "ask", "Marta O. asked for help on German revenue", "MDR partner offer we can show HanseNet", "follow-up?tab=mine", 5, false),
+    n("PW", "checkin_due", "1 check-in due this week", "Hamburg partners signed", "home?tab=me", 20, false),
+  ]);
 }
 
 async function seedFollowUps(orgId: string, person: Record<string, string>, unit: Record<string, string>, krIds: Record<string, string>) {
