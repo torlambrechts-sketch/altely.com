@@ -352,3 +352,13 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
   - Accept renames the item; Decline keeps it; the suggester is notified, and the decision is in the item's History; every step has Undo.
 - **Data:** `suggestions` (on, entity, field, value, note, suggested by, status, decided by and when), migration `0017_suggestions`. Rules `canSuggest`, `canDecide`, `suggestionError` are unit-tested.
 - **Left out:** suggestions on fields other than the title (targets go through change requests), inline tracked-changes view, and suggestions on comments or check-ins.
+
+## 2026-12-10 — Health metrics (slice 32, spec F16)
+- **What it does:**
+  - Home › My team has a "Health metrics" panel: up to 8 per team, each with an owner, whether higher or lower is better, and green and red thresholds (amber in between);
+  - each row shows this week's value and status, the last 4 weeks as coloured values, and a trend arrow (better, worse, flat);
+  - a metric red in each of the last two weeks shows "Red for 2 weeks: consider a key result for it next period";
+  - leads (and admins) add and delete metrics (with a confirm); the owner or a lead checks in this week's value; every write has Undo;
+  - the demo has two for Security Operations (false positives red for two weeks) and Partner NPS for Germany.
+- **Data:** `health_metrics`, `health_checkins` (one value per metric and week), migration `0018_health`. Rules `healthStatus`, `thresholdError`, `healthTrend`, `redForTwoWeeks`, `canManageHealth`, `canCheckInHealth` are unit-tested.
+- **Left out:** checking health metrics in on the KR check-in form, editing a metric (delete and add), the weekly digest and sharing, comments on a breach, and creating the suggested key result in one click.

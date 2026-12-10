@@ -57,3 +57,4 @@ export { Logo } from "./Logo";
 export { CloseList, ScoreChip } from "./strategy/Close";
 export { RetroList, AccuracyBox } from "./strategy/Retro";
 export { TrashList } from "./lists/Trash";
+export { HealthPanel } from "./home/Health";
