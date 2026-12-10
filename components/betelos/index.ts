@@ -3,6 +3,7 @@ export { AppProvider, useT, useApp } from "./Strings";
 export { ToastProvider, useToast } from "./Toast";
 export { WriteProvider, useWrite } from "./useWrite";
 export { AppShell } from "./AppShell";
+export { LogoMark } from "./Logo";
 export { PageHeader } from "./PageHeader";
 export { PageTabs } from "./PageTabs";
 export { SectionTabs } from "./SectionTabs";

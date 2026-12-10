@@ -1,4 +1,5 @@
 import { APP_NAME } from "@/lib/config";
+import { LogoMark } from "../Logo";
 import Link from "next/link";
 import { Icon } from "../Icon";
 import { fill } from "@/lib/domain/format";
@@ -13,7 +14,7 @@ export function SiteHeader({ t, appHref }: { t: T; appHref: string | null }) {
     <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
       <div className="mx-auto flex h-(--size-topbar) max-w-(--size-content) items-center gap-8 px-8">
         <Link href="/" className="flex items-center gap-3 text-lg font-extrabold text-accent">
-          <span className="grid h-9 w-9 place-items-center rounded-box bg-accent text-on-accent">{APP_NAME.slice(0, 1)}</span>
+          <span className="grid h-9 w-9 place-items-center rounded-box bg-accent"><LogoMark size={22} onDark /></span>
           {APP_NAME}
         </Link>
         <nav aria-label={tx(t, "landing.nav")} className="flex gap-6 text-base font-semibold text-fg-2">
