@@ -15,7 +15,7 @@ const owner = `owner.${stamp}@fjord.example`;
 const invitee = `ola.${stamp}@fjord.example`;
 let slug = "";
 
-test.describe.serial("email: verify, reset, invite, rate limit", () => {
+test.describe.serial("email: verify, invite, ask notifications, reset, rate limit", () => {
   test("sign-up sends a verification email; the link confirms the address", async ({ page }) => {
     await page.goto("/sign-up");
     await page.getByLabel("Your name").fill("Ingrid Fjord");
@@ -60,6 +60,68 @@ test.describe.serial("email: verify, reset, invite, rate limit", () => {
     await p2.goto(`/${slug}/settings/organization?tab=users`);
     await expect(p2.locator("tr", { hasText: "Ola Nordmann" })).toContainText("Active");
     await other.close();
+  });
+
+  test("an ask emails the asked team's lead, and accepting it emails the asker", async ({ page, browser }) => {
+    test.slow();
+    await page.goto("/sign-in");
+    await page.getByLabel("Email").fill(owner);
+    await page.getByLabel("Password").fill("fjord-pass-1");
+    await page.getByRole("button", { name: "Sign in" }).last().click();
+    await expect(page).toHaveURL(new RegExp(`/${slug}/home`));
+
+    // A team led by Ola, and a key result Ingrid owns.
+    await page.goto(`/${slug}/settings/organization`);
+    await page.getByRole("button", { name: "+ Add unit" }).first().click();
+    const u = page.getByRole("dialog");
+    await u.getByLabel("Name").fill("Fleet Operations");
+    await u.getByLabel("Lead").selectOption({ label: "Ola Nordmann" });
+    await u.getByRole("button", { name: "Save" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await page.goto(`/${slug}/execution?scope=all`);
+    await page.getByRole("button", { name: "New objective" }).click();
+    await page.locator("[data-objective-form]").getByLabel("Title").fill("Deliver on time");
+    await page.locator("[data-objective-form]").getByRole("button", { name: "Create" }).click();
+    const od = page.getByRole("complementary", { name: "Deliver on time" });
+    await od.getByRole("button", { name: "Add key result" }).click();
+    const kf = page.locator("[data-kr-form]");
+    await kf.getByLabel("Title").fill("On-time deliveries");
+    await kf.getByLabel("Owner").selectOption({ label: "Ingrid Fjord" });
+    await kf.getByLabel("Format").selectOption("percent");
+    await kf.getByLabel("Target").fill("95");
+    await kf.getByRole("button", { name: "Create" }).click();
+    await od.getByRole("button", { name: /On-time deliveries/ }).click();
+
+    const kd = page.getByRole("complementary", { name: "On-time deliveries" });
+    await kd.getByRole("button", { name: "Ask for help" }).click();
+    const af = kd.locator("[data-follow-form=ask]");
+    await af.getByLabel("What do you need").fill("Two extra drivers on Fridays");
+    await af.getByLabel("Ask team").selectOption({ label: "Fleet Operations" });
+    await af.getByRole("button", { name: "Send ask" }).click();
+    await expect(page.getByText("Ask sent")).toBeVisible();
+
+    const sent = await lastMailTo(invitee, /asks Fleet Operations for help/);
+    expect(sent.subject).toBe("Ingrid Fjord asks Fleet Operations for help");
+    expect(sent.text).toContain("Two extra drivers on Fridays");
+    expect(sent.text).toContain("On-time deliveries");
+
+    const other = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
+    const p2 = await other.newPage();
+    await p2.goto("/sign-in");
+    await p2.getByLabel("Email").fill(invitee);
+    await p2.getByLabel("Password").fill("ola-pass-123");
+    await p2.getByRole("button", { name: "Sign in" }).last().click();
+    await expect(p2).toHaveURL(new RegExp(`/${slug}/home`));
+    await p2.goto(new URL(sent.text.match(/https?:\/\/\S+/)![0]).pathname + new URL(sent.text.match(/https?:\/\/\S+/)![0]).search);
+    const ask = p2.getByRole("complementary", { name: "On-time deliveries" }).locator("[data-follow='Two extra drivers on Fridays']");
+    await ask.getByRole("button", { name: "Accept" }).click();
+    await expect(p2.getByText("Accepted: Two extra drivers on Fridays")).toBeVisible();
+    await shot(p2, "ask-accepted");
+    await other.close();
+
+    const back = await lastMailTo(owner, /accepted your ask/);
+    expect(back.subject).toBe("Fleet Operations accepted your ask");
+    expect(back.text).toContain("Ola Nordmann in Fleet Operations accepted");
   });
 
   test("forgot password: reset link sets a new password and signs you in", async ({ page }) => {
