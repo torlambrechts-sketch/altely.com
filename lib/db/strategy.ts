@@ -192,3 +192,14 @@ export async function okrHeatMap(ctx: Ctx, periodId?: string) {
     rows: a.rows.map((r) => ({ id: r.id, label: `${"  ".repeat(r.depth)}${r.name}`, cells: r.cells.map((cell) => (cell.length ? onTrackShare(sumCounts(cell.map((o) => o.status))) : null)) })),
   };
 }
+
+/** Alignment › Chart: the org chart, each unit with its objectives and key results this period and how they are doing. */
+export async function orgChart(ctx: Ctx, periodId?: string) {
+  const d = await load(ctx, periodId);
+  return d.units.map((u) => {
+    const objs = d.objs.filter((o) => o.unitId === u.id);
+    const ks = d.krs.filter((k) => objs.some((o) => o.id === k.objectiveId));
+    return { id: u.id, name: u.name, parentId: u.parentId ?? null, type: u.type, objectives: objs.length, krs: ks.length, health: health(ks, d.ci, d.week) };
+  });
+}
+export type OrgChartUnit = Awaited<ReturnType<typeof orgChart>>[number];

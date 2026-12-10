@@ -32,3 +32,14 @@ describe("company map (AC31–38)", () => {
     expect(gapCount(objs, new Set(["k1"]))).toEqual({ none: 2, all: 3 });
   });
 });
+
+import { treeLayout } from "./map";
+describe("org chart layout", () => {
+  it("centres a parent over its children", () => {
+    const p = treeLayout([{ id: "a", parentId: null }, { id: "b", parentId: "a" }, { id: "c", parentId: "a" }]);
+    const at = (id: string) => p.find((n) => n.id === id)!;
+    expect(at("a").x).toBe((at("b").x + at("c").x) / 2);
+    expect(at("b").y).toBeGreaterThan(at("a").y);
+    expect(at("c").parent).toBe("a");
+  });
+});

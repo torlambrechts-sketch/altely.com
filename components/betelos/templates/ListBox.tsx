@@ -19,7 +19,7 @@ export type ListFilter<R> = { key: string; label: string; options: Option[]; tes
  * The one list section: ContentBox + FilterBar (search, filters, count, view switch) + table / board / cards, and the item's DetailDrawer.
  * Give it rows, columns and how to search and filter; give it `detail` and rows open in the drawer (?open=<kind>:<id>).
  */
-export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, filters = [], initialFilters, kind, opens, openKey, detail, indent, tree, board, cards, views: extra = [], linkable = false, action, children, view: startView = "table", only = false }: {
+export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, filters = [], initialFilters, kind, opens, openKey, detail, indent, tree, board, cards, views: extra = [], linkable = false, action, tools, children, view: startView = "table", only = false }: {
   boxKey: string; title: string; sub?: string;
   rows: R[]; columns: Column<R>[]; rowKey: (r: R) => string;
   search: { placeholder: string; text: (r: R) => string };
@@ -48,6 +48,8 @@ export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, 
   /** Keep the view, search and filters in the link (?view=, ?q=, ?f.<key>=) so a shared link opens the same (AC30). The chosen view is also kept per person (AC26). */
   linkable?: boolean;
   action?: React.ReactNode;
+  /** A second toolbar row under the filter bar (group, export, bulk edit). */
+  tools?: React.ReactNode;
   /** Extra content under the table, e.g. a confirm dialog. */
   children?: React.ReactNode;
 }) {
@@ -97,6 +99,7 @@ export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, 
         filters={filters.map(({ key, label, options }) => ({ key, label, options }))} values={f} onValues={setF}
         count={t("common.showing", { n: shown.length })}
         action={<>{views.length > 1 && !only && <ViewSwitch label={t("view.label")} options={views} value={view} onChange={setView} />}{action}</>} />}>
+      {tools && <div className="flex flex-wrap items-center justify-end gap-2 border-b border-line-subtle px-6 py-2" data-list-tools>{tools}</div>}
       {view === "table" && <DataTable label={title} columns={columns} rows={shown} rowKey={rowKey} itemKey={itemKey} indent={filtered ? undefined : indent}
         tree={tree ? { parent: tree.parent, collapseLabel: t("common.collapse"), expandLabel: t("common.expand") } : undefined} />}
       {view === "board" && board && <KanbanBoard label={title} columns={board.columns} cards={shown} column={board.column} cardKey={rowKey} renderCard={board.card} onMove={board.onMove} itemKey={itemKey} />}

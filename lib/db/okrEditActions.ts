@@ -306,3 +306,22 @@ export async function gradeObjective(slug: string, objId: string, input: z.input
   }
   return { ok: true, message: t(carried ? "grade.toastCarried" : "grade.toast", { title: o.title, label: carried }), undo: signUndo({ kind: "ops", ops }) };
 }
+
+/** Bulk edit (P2): give several key results one owner in one step; each needs edit rights on its objective; one Undo puts every owner back. */
+export async function bulkSetKrOwner(slug: string, krIds: string[], ownerId: string): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const ids = z.array(z.string().min(1)).min(1).max(200).safeParse(krIds);
+  if (!ids.success || !z.string().min(1).safeParse(ownerId).success) return { ok: false, message: t("bulk.err.none") };
+  const [owner] = await db.select({ id: people.id }).from(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, ownerId)));
+  if (!owner) return { ok: false, message: t("checkin.err.notFound") };
+  const krs = await db.select().from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), inArray(keyResults.id, ids.data)));
+  if (krs.length !== ids.data.length) return { ok: false, message: t("checkin.err.notFound") };
+  for (const k of krs) {
+    const o = await getObjective(ctx, k.objectiveId);
+    if (!o || o.deletedAt || !canEditObjective(ctx.actor, o)) return { ok: false, message: t("bulk.err.notAllowed", { title: k.title }) };
+    if (!(await objectiveOpen(ctx, o.id))) return { ok: false, message: t("period.err.closed") };
+  }
+  const ops: UndoOp[] = [];
+  for (const k of krs) if (k.ownerId !== ownerId) ops.push(...(await writeWithEvents.update(ctx, "keyResults", k.id, { ownerId }, { section: "okrs" })));
+  return { ok: true, message: t("bulk.toast", { n: krs.length }), undo: signUndo({ kind: "ops", ops }) };
+}
