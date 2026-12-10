@@ -59,3 +59,8 @@ export type FollowUpRow = {
   /** Due day (YYYY-MM-DD), the key result's team, and why it is on my list (null = not mine). */
   dueOn?: string; fromUnit?: string; why?: "action" | "toUs" | "sent" | null;
 };
+
+/** One entry of an objective's or key result's history (F14): a check-in, a change (field before → after) or a comment. */
+export type TimelineRow = { id: string; type: "checkin" | "change" | "comment"; at: number; atLabel: string; actor: P | null; title: string; detail: string; subject: string | null; note?: string; status?: CheckinStatus | null };
+/** A key result on two dates (Reports › Compare). */
+export type CompareRow = { id: string; title: string; unitName: string; objective: string; fromText: string; toText: string; fromStatus: CheckinStatus | null; toStatus: CheckinStatus | null; delta: number; checkIns: number };

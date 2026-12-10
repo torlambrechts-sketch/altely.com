@@ -37,6 +37,11 @@ const NAV_SEED: NavSeed[] = [
       { key: "inbox.settings", kind: "tab", label: "Settings", route: "inbox?tab=settings" },
     ] },
   ] },
+  { key: "reports", kind: "module", label: "Reports", icon: "chart-line", route: "reports", children: [
+    { key: "reports.main", kind: "page", label: "Reports", route: "reports", help: "How the period is going, in numbers. Compare shows every key result on two dates (value, status and the change) and the edits made in between; the dates are in the link, so you can share a comparison.", children: [
+      { key: "reports.compare", kind: "tab", label: "Compare", route: "reports?tab=compare" },
+    ] },
+  ] },
   { key: "settings", kind: "module", label: "Settings", icon: "settings", route: "settings/organization", children: [
     { key: "settings.organization", kind: "page", label: "Organization", route: "settings/organization", badge: "units", help: "Your organisation's structure: units (company, departments, teams) and the people in them. Periods are the quarters your OKRs run in; admins start the next one.", children: [
       { key: "settings.organization.structure", kind: "tab", label: "Structure", route: "settings/organization?tab=structure" },

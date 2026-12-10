@@ -201,3 +201,21 @@ Slice 22 of `docs/plan.md` (spec F18; collaboration part of every feature).
   - an unanswered-questions count per team;
   - Slack / Teams posting;
   - live presence.
+
+## 23. History and Compare (2026-12-10)
+Slice 23 of `docs/plan.md` (spec F14, AC14).
+- **History tab** in the objective and key result drawers (next to Overview):
+  - one timeline, newest first, of check-ins (week, value, status, confidence, note), changes (field, before → after) and comments, replies and kudos;
+  - each line shows who and when; a "Show" filter limits it to check-ins, changes or comments;
+  - an objective's history includes its key results, each line naming its key result.
+- **Reports › Compare** (new Reports module in the rail):
+  - every key result of the current period on two dates: value and status on each date, the change in progress points and the check-ins in between;
+  - search, a "Moved" filter (status changed, up, down, no change), and rows open the key result drawer;
+  - below the table, the edits to objectives and key results between the dates, with before and after, who made them and when;
+  - the dates are in the link (`reports?tab=compare&from=…&to=…`) so a comparison can be shared; the default is period start to today.
+- **Data:** reads the existing `events` table (written by every tracked change), plus check-ins and comments; no migration. The demo has three past edits. Rules `timeline`, `compareRange`, `stateAt`, `compareKr` are unit-tested.
+- **Left out:**
+  - the rest of Reports (slice 24);
+  - comparing past periods (current period only);
+  - history for units, people and follow-ups;
+  - exporting the comparison.

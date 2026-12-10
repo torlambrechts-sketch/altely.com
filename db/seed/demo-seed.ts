@@ -1,7 +1,7 @@
 // The demo seed, shared by `npm run db:seed` and the weekly re-seed job (app/api/cron/reseed-demo).
 import { eq } from "drizzle-orm";
 import { db } from "../client";
-import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods, notifications, comments } from "../schema";
+import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods, notifications, comments, events } from "../schema";
 import { DEMO_STRATEGY, DEMO_PILLARS } from "./demo-strategy";
 import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT } from "./demo";
 import { DEMO_OKRS, DEMO_FOLLOW_UPS, DEMO_HISTORY, type DemoObjective } from "./demo-okr";
@@ -61,6 +61,7 @@ export async function seedDemo() {
   await seedFollowUps(orgId, personIds, unitIds, krIds);
   await seedInbox(orgId, personIds, krIds);
   await seedDiscussion(orgId, personIds, krIds);
+  await seedEvents(orgId, personIds, krIds);
   console.log("demo org", DEMO_ORG.slug, orgId);
 }
 
@@ -140,6 +141,18 @@ async function seedDiscussion(orgId: string, person: Record<string, string>, krI
   await db.insert(comments).values([
     { orgId, on: "kr", entityId: kr, authorId: person["PW"]!, parentId: a!.id, body: "The MDR partner offer. Security Operations has the ask.", createdAt: new Date(now - 28 * H) },
     { orgId, on: "kr", entityId: kr, authorId: person["EB"]!, body: "Partner deck in German is ready.", createdAt: new Date(now - 90 * H), resolvedAt: new Date(now - 80 * H) },
+  ]);
+}
+
+/** A few past edits so History and Reports › Compare have changes to show (F14). */
+async function seedEvents(orgId: string, person: Record<string, string>, krIds: Record<string, string>) {
+  const now = Date.now(), D = 86_400_000;
+  const e = (kr: string, who: string, field: string, before: unknown, after: unknown, ago: number, note: string) =>
+    ({ orgId, entityType: "key_result", entityId: krIds[kr]!, actorId: person[who]!, kind: "edited" as const, section: "okr", field, before, after, note, createdAt: new Date(now - ago * D) });
+  await db.insert(events).values([
+    e("pipe", "EB", "target", 2_500_000, 3_000_000, 40, "Partner-sourced pipeline"),
+    e("hamburg", "PW", "target", 4, 3, 20, "Hamburg partners signed"),
+    e("hamburg", "TL", "ownerId", person["EB"], person["PW"], 12, "Hamburg partners signed"),
   ]);
 }
 

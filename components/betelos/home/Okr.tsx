@@ -11,6 +11,7 @@ import { PersonAvatar } from "../PersonAvatar";
 import { EmptyState } from "../EmptyState";
 import { ListBox } from "../templates/ListBox";
 import { DetailDrawer } from "../templates/DetailDrawer";
+import { HistoryTimeline } from "./History";
 import { useItem, useItemProps } from "../drawer/useItem";
 import { ConfidenceRing, TrendLine } from "../overview/Charts";
 import type { CheckinStatus } from "@/lib/domain/enums";
@@ -196,15 +197,15 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
       title: kr.title,
       subtitle: kr.objective,
       nav: { prev: step(i - 1), next: step(i + 1) },
-      fields: [
-        { label: t("okr.owner"), value: kr.owner ? <span className="flex items-center gap-2"><PersonAvatar initials={kr.owner.initials} color={kr.owner.color} size={24} />{kr.owner.name}</span> : null },
-        { label: t("okr.with"), value: kr.contributors.length ? <span className="flex items-center gap-2"><Avatars people={kr.contributors} size={24} />{kr.contributors.map((c) => c.name).join(", ")}</span> : null },
-        { label: t("okr.objective"), value: kr.objective },
-      ],
       actions: (kr.canCheckIn && !form) || kr.canEdit ? <>
         <KrEditActions kr={kr} />
         {kr.canCheckIn && !form && <Button variant="primary" onClick={() => setForm(true)}>{kr.checkedInThisWeek ? t("checkin.update") : t("checkin.open")}</Button>}
       </> : undefined,
+      tabs: [{ id: "overview", label: t("history.tab.overview"), fields: [
+        { label: t("okr.owner"), value: kr.owner ? <span className="flex items-center gap-2"><PersonAvatar initials={kr.owner.initials} color={kr.owner.color} size={24} />{kr.owner.name}</span> : null },
+        { label: t("okr.with"), value: kr.contributors.length ? <span className="flex items-center gap-2"><Avatars people={kr.contributors} size={24} />{kr.contributors.map((c) => c.name).join(", ")}</span> : null },
+        { label: t("okr.objective"), value: kr.objective },
+      ],
       content: (<>
         <section className="flex items-center gap-4 rounded-box bg-page p-4" data-kr-summary>
           <span className="flex min-w-0 flex-1 flex-col gap-2">
@@ -247,7 +248,7 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
         </section>
         {kr.canKudos && <div className="flex justify-end" data-kudos><KudosButton krId={kr.id} /></div>}
         <Discussion key={`d-${kr.id}`} on="kr" entityId={kr.id} threads={kr.discussion ?? []} />
-      </>),
+      </>) }, { id: "history", label: t("history.tab.history"), content: <HistoryTimeline on="kr" id={kr.id} /> }],
     } : null} />
   );
 }
