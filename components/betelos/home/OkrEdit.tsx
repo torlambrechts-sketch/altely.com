@@ -1,4 +1,5 @@
 "use client";
+import { TEMPLATES } from "@/lib/domain/templates";
 import { SuggestButton, SuggestionList } from "./Suggestions";
 import { useCallback, useEffect, useState } from "react";
 import { useApp, useT } from "../Strings";
@@ -30,14 +31,16 @@ function useCounts() {
 }
 
 /** Create or edit an objective: team (create only), title, owner, the key result it supports, and a pillar for company objectives. */
-export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId }: { open: boolean; onOpenChange: (o: boolean) => void; options: OkrOptions; obj?: ObjectiveRow; defaultUnitId?: string }) {
+export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId, templateId: startTemplate }: { open: boolean; onOpenChange: (o: boolean) => void; options: OkrOptions; obj?: ObjectiveRow; defaultUnitId?: string; /** Start from this library template (F17). */ templateId?: string }) {
   const t = useT();
   const { slug, people = [] } = useApp();
   const { run } = useWrite();
   const { open: openItem } = useItem();
   const firstUnit = options.units.find((u) => u.value === defaultUnitId)?.value ?? options.units[0]?.value ?? "";
   const [unitId, setUnitId] = useState(obj?.unitId ?? firstUnit);
-  const [title, setTitle] = useState(obj?.title ?? "");
+  const [templateId, setTemplateId] = useState(startTemplate ?? "");
+  const tpl = TEMPLATES.find((x) => x.id === templateId);
+  const [title, setTitle] = useState(obj?.title ?? tpl?.title ?? "");
   const [ownerId, setOwnerId] = useState(obj?.ownerId ?? "");
   const [supportsKrId, setSupports] = useState(obj?.supportsKrId ?? "");
   const [pillarId, setPillar] = useState(obj?.pillarId ?? "");
@@ -50,7 +53,7 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId 
     e.preventDefault();
     if (!title.trim()) { setError(t("okrEdit.err.title")); return; }
     const input = { unitId, title, ownerId: ownerId || null, supportsKrId: supportsKrId || null, pillarId: isCompany ? pillarId || null : null, kind, visibility, privateReason };
-    const r = obj ? await run(() => updateObjective(slug, obj.id, input)) : await run(() => createObjective(slug, { ...input, periodId: options.periodId ?? null }));
+    const r = obj ? await run(() => updateObjective(slug, obj.id, input)) : await run(() => createObjective(slug, { ...input, periodId: options.periodId ?? null }, templateId || null));
     if (!r.ok) { setError(r.message); return; }
     onOpenChange(false);
     if (!obj && "id" in r && typeof r.id === "string") openItem(`obj:${r.id}`);
@@ -58,6 +61,9 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId 
   return (
     <Modal open={open} onOpenChange={onOpenChange} title={t(obj ? "okrEdit.editObjective" : "okrEdit.newObjective")}>
       <form onSubmit={save} className="flex flex-col gap-4" data-objective-form>
+        {!obj && <Field label={t("library.start")}><Select value={templateId} placeholder={t("library.none")} onChange={(v) => { setTemplateId(v); const x = TEMPLATES.find((y) => y.id === v); if (x) setTitle(x.title); }}
+          options={TEMPLATES.map((x) => ({ value: x.id, label: `${x.title} · ${t(`library.fn.${x.fn}`)}` }))} /></Field>}
+        {!obj && tpl && <p className="m-0 text-sm text-fg-2" data-template-krs>{t("library.willAdd", { krs: tpl.krs.map((k) => k.title).join(", ") })}</p>}
         {!obj && <Field label={t("okrEdit.team")}><Select value={unitId} onChange={setUnitId} options={options.units} /></Field>}
         <Field label={t("okrEdit.title")}><TextInput maxLength={120} value={title} onChange={(e) => { setTitle(e.target.value); setError(null); }} /></Field>
         <Field label={t("okr.owner")}><Select value={ownerId} onChange={setOwnerId} placeholder={t("common.none")} options={people.map((p) => ({ value: p.id, label: p.name }))} /></Field>

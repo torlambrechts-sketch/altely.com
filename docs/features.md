@@ -362,3 +362,11 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
   - the demo has two for Security Operations (false positives red for two weeks) and Partner NPS for Germany.
 - **Data:** `health_metrics`, `health_checkins` (one value per metric and week), migration `0018_health`. Rules `healthStatus`, `thresholdError`, `healthTrend`, `redForTwoWeeks`, `canManageHealth`, `canCheckInHealth` are unit-tested.
 - **Left out:** checking health metrics in on the KR check-in form, editing a metric (delete and add), the weekly digest and sharing, comments on a breach, and creating the suggested key result in one click.
+
+## 2026-12-10 — OKR library (slice 33, spec F17)
+- **What it does:**
+  - Execution › Library: 10 templates by function (sales, product, engineering, customer success, people, finance, operations) and priority type (grow revenue, enter a market, improve retention, certification); cards or table, search and filters;
+  - each template has an objective, 3–4 key results with suggested metrics and baselines, and suggested initiatives;
+  - "Use template" opens New objective pre-filled; New objective also has "Start from template"; creating adds the key results (owned by the objective's owner), with Undo for all of it.
+- **Data:** none new: the library is product data in `lib/domain/templates.ts` (unit-tested: every template has 3–4 valid key results; filters).
+- **Left out:** company templates written by users (draft, publish, retire), times used and average score, co-authors and comments, template packs for a planning session, and creating initiatives from the suggestions.
