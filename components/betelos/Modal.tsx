@@ -23,8 +23,8 @@ export function Modal({ open, onOpenChange, title, children, actions }: { open: 
   );
 }
 
-/** Confirm before deleting anything. */
-export function ConfirmDelete({ open, onOpenChange, title, body, onConfirm }: { open: boolean; onOpenChange: (o: boolean) => void; title: string; body: string; onConfirm: () => void }) {
+/** Confirm before deleting anything (or, with `confirmLabel`, before another big step such as closing a period). */
+export function ConfirmDelete({ open, onOpenChange, title, body, onConfirm, confirmLabel }: { open: boolean; onOpenChange: (o: boolean) => void; title: string; body: string; onConfirm: () => void; confirmLabel?: string }) {
   const t = useT();
   return (
     <Modal
@@ -34,7 +34,7 @@ export function ConfirmDelete({ open, onOpenChange, title, body, onConfirm }: { 
       actions={
         <>
           <Button onClick={() => onOpenChange(false)}>{t("common.cancel")}</Button>
-          <Button variant="danger" onClick={() => { onConfirm(); onOpenChange(false); }}>{t("common.delete")}</Button>
+          <Button variant={confirmLabel ? "primary" : "danger"} onClick={() => { onConfirm(); onOpenChange(false); }}>{confirmLabel ?? t("common.delete")}</Button>
         </>
       }
     >

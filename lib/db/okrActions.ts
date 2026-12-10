@@ -14,6 +14,8 @@ import { canCheckIn } from "@/lib/domain/permissions";
 import { weekOf } from "@/lib/domain/okr";
 import { CHECKIN_STATUSES, FOLLOW_UP_KINDS } from "@/lib/domain/enums";
 import type { Ctx } from "./context";
+import { krPeriod } from "./periods";
+import { isOpen, takesCheckIns } from "@/lib/domain/periods";
 import { fill } from "@/lib/domain/format";
 import type { Result } from "./actions";
 
@@ -33,6 +35,7 @@ export async function checkIn(slug: string, krId: string, input: z.input<typeof 
   if (!kr) return { ok: false, message: t("checkin.err.notFound") };
   const contributorIds = (await db.select({ id: krContributors.personId }).from(krContributors).where(and(eq(krContributors.orgId, ctx.org.id), eq(krContributors.keyResultId, krId)))).map((c) => c.id);
   if (!canCheckIn(ctx.actor, { ownerId: kr.ownerId, contributorIds })) return { ok: false, message: t("checkin.err.notAllowed") };
+  if (!takesCheckIns(await krPeriod(ctx, krId))) return { ok: false, message: t("period.err.checkIn") };
   const [obj] = await db.select({ unitId: objectives.unitId }).from(objectives).where(eq(objectives.id, kr.objectiveId));
   const week = weekOf(new Date());
   const [existing] = await db.select().from(checkIns).where(and(eq(checkIns.orgId, ctx.org.id), eq(checkIns.keyResultId, krId), eq(checkIns.week, week)));
@@ -67,6 +70,7 @@ export async function addFollowUp(slug: string, krId: string, input: z.input<typ
   const kr = await krPeople(ctx, krId);
   if (!kr) return { ok: false, message: t("checkin.err.notFound") };
   if (!canAddFollowUp(ctx.actor, kr)) return { ok: false, message: t("follow.err.notAllowed") };
+  if (!isOpen(await krPeriod(ctx, krId))) return { ok: false, message: t("period.err.closed") };
   if (v.data.toUnitId) {
     const [u] = await db.select({ id: units.id }).from(units).where(and(eq(units.orgId, ctx.org.id), eq(units.id, v.data.toUnitId)));
     if (!u) return { ok: false, message: t("follow.err.team") };
@@ -87,6 +91,7 @@ export async function setFollowUpStatus(slug: string, id: string, status: "accep
   const mine = [...new Set([...(await getMemberships(ctx.org.id, ctx.me.id)).map((m) => m.unitId), ...ctx.actor.leadOf])];
   const ok = status === "accepted" ? canAccept(f, mine) : !!kr && canFinish(ctx.actor, f, kr, mine);
   if (!ok) return { ok: false, message: t("follow.err.notAllowed") };
+  if (!isOpen(await krPeriod(ctx, f.keyResultId))) return { ok: false, message: t("period.err.closed") };
   const ops = await writeWithEvents.update(ctx, "followUps", id, { status }, { section: "follow-up", unitId: kr?.unitId ?? null });
   if (f.kind === "ask") after(() => sendAskMail(ctx, id, status));
   return { ok: true, message: t(status === "accepted" ? "follow.toast.accepted" : "follow.toast.done", { text: f.text }), undo: signUndo({ kind: "ops", ops }) };

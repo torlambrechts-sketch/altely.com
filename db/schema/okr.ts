@@ -1,6 +1,6 @@
 import { sqliteTable, text, real, integer, index, uniqueIndex, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { base, units, people } from "./app";
-import { pillars } from "./strategy";
+import { pillars, periods } from "./strategy";
 import { CHECKIN_STATUSES, KR_FORMATS, FOLLOW_UP_KINDS, FOLLOW_UP_STATUSES } from "../../lib/domain/enums";
 
 /** An objective of one unit. A team objective can support a company (or parent unit) key result. */
@@ -12,8 +12,10 @@ export const objectives = sqliteTable("objectives", {
   supportsKrId: text("supports_kr_id").references((): AnySQLiteColumn => keyResults.id, { onDelete: "set null" }),
   /** The strategic pillar a company objective serves. */
   pillarId: text("pillar_id").references(() => pillars.id, { onDelete: "set null" }),
+  /** The period (quarter) the objective belongs to. Every objective has one; the column is nullable only for old rows. */
+  periodId: text("period_id").references(() => periods.id, { onDelete: "cascade" }),
   sort: integer("sort").notNull().default(0),
-}, (t) => [index("objectives_unit").on(t.unitId)]);
+}, (t) => [index("objectives_unit").on(t.unitId), index("objectives_period").on(t.periodId)]);
 
 /** A measurable result under an objective, from start to target. Its current value and status are its latest check-in. */
 export const keyResults = sqliteTable("key_results", {

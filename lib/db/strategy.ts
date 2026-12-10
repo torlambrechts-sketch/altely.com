@@ -3,9 +3,11 @@ import { eq, asc } from "drizzle-orm";
 import { db } from "@/db/client";
 import { pillars } from "@/db/schema";
 import type { Ctx } from "./context";
-import { load, myTeams, okrOptions } from "./home";
+import { load, myTeams, okrOptions, periodPick } from "./home";
+import { getPeriods } from "./periods";
+import { lastWeek } from "@/lib/domain/periods";
 import { treeOrder, descendantIds } from "@/lib/domain/units";
-import { avgProgress } from "@/lib/domain/okr";
+import { avgProgress, health } from "@/lib/domain/okr";
 import { periodWeek, supportCount, byPillar } from "@/lib/domain/strategy";
 import type { KrRow, ObjectiveRow, PillarCard, P } from "@/components/betelos/home/types";
 
@@ -35,7 +37,7 @@ export async function foundation(ctx: Ctx) {
     purpose: s.purpose, ambition: s.ambition, horizon: s.horizon, pillars: cards, howWeWork: s.howWeWork, krs: [...rows.values()],
     period: {
       horizon: [s.horizon, s.horizonStart && s.horizonEnd ? `${my(s.horizonStart)} – ${my(s.horizonEnd)}` : ""].filter(Boolean).join(" · "),
-      current: period ? d.t("strategy.currentPeriod", { label: s.periodLabel, from: dm(period.start), to: dm(plusDays(period.start, period.weeks * 7 - 1)), n: periodWeek(period, d.week), of: period.weeks }) : s.periodLabel,
+      current: period && d.per ? d.t("strategy.currentPeriod", { label: d.per.label, from: dm(period.start), to: dm(plusDays(period.start, period.weeks * 7 - 1)), n: periodWeek(period, d.week), of: period.weeks }) : "",
       nextReview: [s.nextReview, s.nextReviewOn ? dm(s.nextReviewOn) : ""].filter(Boolean).join(" · "),
       owner, ownerNote: s.ownerNote,
       published: s.publishedOn ? dm(s.publishedOn) : null,
@@ -46,9 +48,17 @@ export async function foundation(ctx: Ctx) {
 /** Which units the Outline shows: my teams, the whole organisation, or one unit and everything under it. */
 export type OutlineScope = "mine" | "all" | string;
 
+type Loaded = Awaited<ReturnType<typeof load>>;
+/** "Q2 FY27 · week 10 of 13", "Q1 FY27 · closed", "Q3 FY27 · next". */
+const periodText = (d: Loaded) => {
+  if (!d.per) return "";
+  if (d.per.state !== "current" || !d.period) return `${d.per.label} · ${d.t(`period.state.${d.per.state}`)}`;
+  return `${d.per.label} · ${d.t("strategy.weekOf", { n: periodWeek(d.period, d.week), of: d.period.weeks })}`;
+};
+
 /** Execution › Outline: objectives → key results for the chosen units, in org-chart order. */
-export async function outline(ctx: Ctx, scope: OutlineScope) {
-  const d = await load(ctx);
+export async function outline(ctx: Ctx, scope: OutlineScope, periodId?: string) {
+  const d = await load(ctx, periodId);
   const mine = await myTeams(ctx);
   const ordered = treeOrder(d.units);
   const unitIds = new Set(
@@ -65,13 +75,13 @@ export async function outline(ctx: Ctx, scope: OutlineScope) {
   // Rows for the drawer: the shown key results plus the ones they support.
   const ids = new Set([...objectives.flatMap((o) => o.krIds), ...objectives.flatMap((o) => (o.supports ? [o.supports.krId] : []))]);
   const scopeName = scope === "all" ? d.t("outline.all") : scope !== "mine" && d.unitById.has(scope) ? d.unitById.get(scope)!.name : mine.map((u) => u.name).join(" + ");
-  const p = d.period;
   return {
     edit: await okrOptions(ctx, d),
     objectives, krs: d.krs.filter((k) => ids.has(k.id)).map(d.row),
     /** The key results in scope (not the ones they support), for the Kanban. */
     boardKrIds: objectives.flatMap((o) => o.krIds),
-    kicker: [scopeName, d.strategy?.periodLabel, p ? d.t("strategy.weekOf", { n: periodWeek(p, d.week), of: p.weeks }) : ""].filter(Boolean).join(" · "),
+    kicker: [scopeName, periodText(d)].filter(Boolean).join(" · "),
+    period: periodPick(d),
     scope: scope === "all" || (scope !== "mine" && d.unitById.has(scope)) ? scope : "mine",
     options: [
       { value: "mine", label: d.t("outline.mine") },
@@ -82,8 +92,8 @@ export async function outline(ctx: Ctx, scope: OutlineScope) {
 }
 
 /** Strategy › Company OKRs: the top unit's objectives grouped by pillar, each with how many objectives support it. */
-export async function companyOkrs(ctx: Ctx) {
-  const d = await load(ctx);
+export async function companyOkrs(ctx: Ctx, periodId?: string) {
+  const d = await load(ctx, periodId);
   const top = treeOrder(d.units)[0];
   const ps = await db.select().from(pillars).where(eq(pillars.orgId, ctx.org.id)).orderBy(asc(pillars.sort));
   const own = top ? d.objs.filter((o) => o.unitId === top.id).sort((a, b) => a.sort - b.sort) : [];
@@ -97,10 +107,29 @@ export async function companyOkrs(ctx: Ctx) {
     return { id: g.pillarId ?? "none", title: p?.title ?? d.t("company.noPillar"), owner: p ? d.p(p.ownerId) : null, objectives: g.objs.map(toRow) };
   }).filter((g) => g.id !== "none" || g.objectives.length);
   const ids = new Set(groups.flatMap((g) => g.objectives.flatMap((o) => o.krIds)));
-  const per = d.period;
   return {
     edit: await okrOptions(ctx, d), groups, krs: d.krs.filter((k) => ids.has(k.id)).map(d.row),
     objectives: groups.flatMap((g) => g.objectives),
-    kicker: [top?.name, d.strategy?.periodLabel, per ? d.t("strategy.weekOf", { n: periodWeek(per, d.week), of: per.weeks }) : ""].filter(Boolean).join(" · "),
+    kicker: [top?.name, periodText(d)].filter(Boolean).join(" · "),
+    period: periodPick(d),
   };
+}
+
+/** Strategy › History: each closed period, newest first, with how it ended (progress, status of its key results) and its company objectives. */
+export async function history(ctx: Ctx) {
+  const closed = (await getPeriods(ctx.org.id)).filter((p) => p.state === "closed").reverse();
+  return Promise.all(closed.map(async (p) => {
+    const d = await load(ctx, p.id);
+    const top = treeOrder(d.units)[0];
+    const company = d.objs.filter((o) => o.unitId === top?.id).sort((a, b) => a.sort - b.sort).map((o) => {
+      const ks = d.krs.filter((k) => k.objectiveId === o.id);
+      return { ...d.objRow(o, ks.map((k) => k.id)), progress: avgProgress(ks, d.ci, d.week), supportedBy: supportCount(ks.map((k) => k.id), d.objs) };
+    });
+    const ids = new Set(company.flatMap((o) => o.krIds));
+    return {
+      id: p.id, label: p.label, dates: `${dm(p.startOn)} – ${date(plusDays(lastWeek(p), 6), { day: "numeric", month: "short", year: "numeric" })}`,
+      objectives: d.objs.length, krCount: d.krs.length, progress: avgProgress(d.krs, d.ci, d.week), health: health(d.krs, d.ci, d.week),
+      company, krs: d.krs.filter((k) => ids.has(k.id)).map(d.row),
+    };
+  }));
 }

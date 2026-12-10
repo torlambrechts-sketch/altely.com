@@ -22,7 +22,7 @@ export type KrRow = {
 export type KrEdit = { objectiveId: string; ownerId: string | null; contributorIds: string[]; format: KrFormat; startValue: number; target: number };
 export type Option = { value: string; label: string };
 /** Choices for the OKR forms. */
-export type OkrOptions = { units: Option[]; krs: Option[]; pillars: Option[]; rootUnitId: string | null };
+export type OkrOptions = { units: Option[]; krs: Option[]; pillars: Option[]; rootUnitId: string | null; /** The period new objectives go into. */ periodId?: string | null };
 export type TrendPoint = { n: number; label: string; actual: number | null; ideal: number; actualText: string | null; idealText: string };
 export type Trend = { points: TrendPoint[]; week: number; startText: string; targetText: string };
 export type ObjectiveRow = { id: string; title: string; owner: P | null; supports: { krId: string; title: string; unitName: string } | null; krIds: string[]; unitName?: string; progress?: number;

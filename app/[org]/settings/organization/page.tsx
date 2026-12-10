@@ -1,12 +1,13 @@
-import { ListPage, KrDrawer, UnitsList, PeopleList, AddUnitButton, InvitePersonButton, ImportPeopleButton } from "@/components/betelos";
+import { ListPage, KrDrawer, UnitsList, PeopleList, AddUnitButton, InvitePersonButton, ImportPeopleButton, PeriodsList, StartNextPeriodButton } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { orgLists, pageInfo } from "@/lib/db/views";
 import { getBadges } from "@/lib/db/queries";
 import { teamInfo } from "@/lib/db/teams";
+import { periodList } from "@/lib/db/periods";
 import { canManageOrg } from "@/lib/domain/permissions";
 import { fill } from "@/lib/domain/format";
 
-const TABS = ["structure", "departments", "teams", "users"] as const;
+const TABS = ["structure", "departments", "teams", "users", "periods"] as const;
 
 export default async function Organization({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ tab?: string }> }) {
   const { org } = await params;
@@ -24,6 +25,7 @@ export default async function Organization({ params, searchParams }: { params: P
   const tabLabel = info.item?.kind === "tab" ? info.item.label : "";
 
   const team = tab === "teams" ? await teamInfo(ctx) : null;
+  const pl = tab === "periods" ? await periodList(ctx) : null;
   const units = tab === "departments" ? d.units.filter((u) => u.type === "department").map((u) => ({ ...u, depth: 0 }))
     : tab === "teams" ? d.units.filter((u) => u.memberCount > 0 || u.type === "team" || u.type === "company")
     : d.units;
@@ -34,11 +36,12 @@ export default async function Organization({ params, searchParams }: { params: P
       title={ctx.org.name}
       help={info.page?.help}
       helpLabel={t("app.help")}
-      actions={tab === "users" ? invite : addUnit}
+      actions={tab === "users" ? invite : pl ? (edit && pl.start ? <StartNextPeriodButton current={pl.start.current} next={pl.start.next} /> : null) : addUnit}
       tabs={tabs}
       activeTab={info.item?.kind === "tab" ? info.item.id : null}
     >
-      {tab !== "users" && (
+      {pl && <PeriodsList periods={pl.rows} />}
+      {tab !== "users" && !pl && (
         <UnitsList boxKey={`org-${tab}-units`} title={tab === "structure" ? t("org.units") : tabLabel} units={units} parents={d.parents} editable={edit}
           types={tab === "departments" ? ["department"] : undefined} teams={team?.teams} />
       )}

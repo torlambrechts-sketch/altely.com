@@ -12,23 +12,25 @@ const NAV_SEED: NavSeed[] = [
     ] },
   ] },
   { key: "strategy", kind: "module", label: "Strategy", icon: "star", route: "strategy", children: [
-    { key: "strategy.main", kind: "page", label: "Strategy", route: "strategy", help: "Why we exist, where we are going and the pillars our company objectives sit under. Company OKRs lists the company's objectives by pillar, with how many team objectives support each.", children: [
+    { key: "strategy.main", kind: "page", label: "Strategy", route: "strategy", help: "Why we exist, where we are going and the pillars our company objectives sit under. Company OKRs lists the company's objectives by pillar, with how many team objectives support each. History shows how past periods ended.", children: [
       { key: "strategy.foundation", kind: "tab", label: "Foundation", route: "strategy?tab=foundation" },
       { key: "strategy.company", kind: "tab", label: "Company OKRs", route: "strategy?tab=company" },
+      { key: "strategy.history", kind: "tab", label: "History", route: "strategy?tab=history" },
     ] },
   ] },
   { key: "execution", kind: "module", label: "Execution", icon: "align-left", route: "execution", children: [
-    { key: "execution.main", kind: "page", label: "Execution", route: "execution", help: "Every objective and key result, in several views. Outline is the tree: objectives with their key results, progress, people and the latest check-in. Kanban shows the key results by status.", children: [
+    { key: "execution.main", kind: "page", label: "Execution", route: "execution", help: "Every objective and key result, in several views. Outline is the tree: objectives with their key results, progress, people and the latest check-in. Kanban shows the key results by status. Pick a period to see past quarters (read-only) or plan the next one.", children: [
       { key: "execution.outline", kind: "tab", label: "Outline", route: "execution?tab=outline" },
       { key: "execution.kanban", kind: "tab", label: "Kanban", route: "execution?tab=kanban" },
     ] },
   ] },
   { key: "settings", kind: "module", label: "Settings", icon: "settings", route: "settings/organization", children: [
-    { key: "settings.organization", kind: "page", label: "Organization", route: "settings/organization", badge: "units", help: "Your organisation's structure: units (company, departments, teams) and the people in them.", children: [
+    { key: "settings.organization", kind: "page", label: "Organization", route: "settings/organization", badge: "units", help: "Your organisation's structure: units (company, departments, teams) and the people in them. Periods are the quarters your OKRs run in; admins start the next one.", children: [
       { key: "settings.organization.structure", kind: "tab", label: "Structure", route: "settings/organization?tab=structure" },
       { key: "settings.organization.departments", kind: "tab", label: "Departments", route: "settings/organization?tab=departments", badge: "departments" },
       { key: "settings.organization.teams", kind: "tab", label: "Teams", route: "settings/organization?tab=teams", badge: "teams" },
       { key: "settings.organization.users", kind: "tab", label: "Users", route: "settings/organization?tab=users", badge: "people" },
+      { key: "settings.organization.periods", kind: "tab", label: "Periods", route: "settings/organization?tab=periods" },
     ] },
   ] },
 ];

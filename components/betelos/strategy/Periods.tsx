@@ -1,0 +1,109 @@
+"use client";
+import { useState } from "react";
+import Link from "next/link";
+import { useApp, useT } from "../Strings";
+import { useWrite } from "../useWrite";
+import { UnitPicker } from "../UnitPicker";
+import { ContentBox } from "../ContentBox";
+import { EmptyState } from "../EmptyState";
+import { DataTable, type Column } from "../DataTable";
+import { Button } from "../Button";
+import { ConfirmDelete } from "../Modal";
+import { ProgressBar } from "../ProgressBar";
+import { PersonAvatar } from "../PersonAvatar";
+import { useItemProps } from "../drawer/useItem";
+import { startNextPeriod } from "@/lib/db/periodActions";
+import type { ObjectiveRow } from "../home/types";
+
+export type PeriodPick = { value: string; options: { value: string; label: string }[]; open: boolean; label: string } | null;
+
+/** Page-header period dropdown (?period=). Hidden when the org has only one period. */
+export function PeriodPicker({ period }: { period: PeriodPick }) {
+  const t = useT();
+  if (!period || period.options.length < 2) return null;
+  return <UnitPicker label={t("period.pick")} options={period.options} value={period.value} param="period" />;
+}
+
+/** A line above the content when the page shows a closed period. */
+export function ClosedNote({ period }: { period: PeriodPick }) {
+  const t = useT();
+  if (!period || period.open) return null;
+  return <p role="status" className="m-0 rounded-box border border-line bg-soft px-4 py-3 text-sm text-fg-2" data-closed-note>{t("period.closedNote", { label: period.label })}</p>;
+}
+
+export type HistoryPeriod = {
+  id: string; label: string; dates: string; objectives: number; krCount: number; progress: number;
+  health: { on: number; risk: number; off: number; none: number; total: number }; company: ObjectiveRow[];
+};
+
+function HistoryObjective({ o }: { o: ObjectiveRow }) {
+  const t = useT();
+  const props = useItemProps()(`obj:${o.id}`);
+  const p = o.progress ?? 0;
+  return (
+    <li>
+      <div {...props} role="button" className="flex items-center gap-4 rounded-control px-2 py-2 outline-none hover:bg-page focus-visible:ring-2 focus-visible:ring-accent">
+        <span className="min-w-0 flex-1 text-sm font-semibold text-fg">{o.title}</span>
+        {o.owner && <PersonAvatar initials={o.owner.initials} color={o.owner.color} size={24} />}
+        <span className="w-24 shrink-0 text-xs text-fg-muted">{o.supportedBy ? t("history.supported", { n: o.supportedBy }) : ""}</span>
+        <ProgressBar value={p} status={p >= 100 ? "completed" : p >= 70 ? "on_track" : p >= 40 ? "at_risk" : "off_track"} width={120} label={t("history.progress", { n: p })} />
+        <span className="w-12 shrink-0 text-right text-sm font-semibold text-fg-2">{p} %</span>
+      </div>
+    </li>
+  );
+}
+
+/** Strategy › History: one box per closed period with how it ended and its company objectives (rows open the objective). */
+export function PeriodHistory({ periods }: { periods: HistoryPeriod[] }) {
+  const t = useT();
+  const { slug } = useApp();
+  if (!periods.length) return <ContentBox boxKey="strategy.history" title={t("period.title")}><EmptyState title={t("history.empty")} sub={t("history.emptySub")} /></ContentBox>;
+  return <>{periods.map((p) => (
+    <ContentBox key={p.id} boxKey={`strategy.history.${p.id}`} title={p.label} sub={p.dates}
+      actions={<Link href={`/${slug}/execution?period=${p.id}&scope=all`} className="rounded-control text-sm font-semibold text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent">{t("history.openOutline")}</Link>}>
+      <div className="flex flex-col gap-4 p-4" data-history-period={p.label}>
+        <div className="flex flex-wrap items-center gap-6 text-sm text-fg-2">
+          <span className="text-xl font-bold text-fg">{t("history.progress", { n: p.progress })}</span>
+          <span>{t("history.health", { on: p.health.on, risk: p.health.risk, off: p.health.off })}</span>
+          <span className="text-fg-muted">{t("history.counts", { objectives: p.objectives, krs: p.krCount })}</span>
+        </div>
+        <section className="flex flex-col gap-1">
+          <h3 className="kicker m-0">{t("history.company")}</h3>
+          <ul className="m-0 flex list-none flex-col p-0">{p.company.map((o) => <HistoryObjective key={o.id} o={o} />)}</ul>
+        </section>
+      </div>
+    </ContentBox>
+  ))}</>;
+}
+
+export type PeriodLine = { id: string; label: string; dates: string; state: "closed" | "current" | "next"; objectives: number };
+
+/** "Start next period" (admins): asks first, then closes the current period. The toast has Undo. */
+export function StartNextPeriodButton({ current, next }: { current: string; next: string }) {
+  const t = useT();
+  const { slug } = useApp();
+  const { run } = useWrite();
+  const [open, setOpen] = useState(false);
+  return <>
+    <Button variant="primary" onClick={() => setOpen(true)}>{t("period.start")}</Button>
+    <ConfirmDelete open={open} onOpenChange={setOpen} title={t("period.startTitle", { label: next })} body={t("period.startBody", { current, label: next })}
+      confirmLabel={t("period.startConfirm", { label: next })} onConfirm={() => run(() => startNextPeriod(slug))} />
+  </>;
+}
+
+/** Settings › Organization › Periods: every period with its dates, state and objective count. */
+export function PeriodsList({ periods }: { periods: PeriodLine[] }) {
+  const t = useT();
+  const tone = { closed: "ns", current: "on", next: "done" } as const;
+  const columns: Column<PeriodLine>[] = [
+    { key: "label", header: t("period.col.label"), cell: (r) => <b className="text-fg">{r.label}</b> },
+    { key: "dates", header: t("period.col.dates"), cell: (r) => r.dates },
+    { key: "state", header: t("period.col.state"), cell: (r) => <span className="rounded-full px-2 text-xs font-bold" style={{ background: `var(--st-${tone[r.state]}-bg)`, color: `var(--st-${tone[r.state]}-tx)` }}>{t(`period.state.${r.state}`)}</span> },
+    { key: "objectives", header: t("period.col.objectives"), cell: (r) => r.objectives, align: "right" },
+  ];
+  return (
+    <ContentBox boxKey="org-periods" title={t("period.title")} sub={String(periods.length)}>
+      {periods.length ? <DataTable label={t("period.title")} columns={columns} rows={periods} rowKey={(r) => r.id} /> : <EmptyState title={t("history.empty")} />}
+    </ContentBox>
+  );
+}
