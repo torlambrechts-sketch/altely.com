@@ -41,12 +41,14 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId 
   const [supportsKrId, setSupports] = useState(obj?.supportsKrId ?? "");
   const [pillarId, setPillar] = useState(obj?.pillarId ?? "");
   const [kind, setKind] = useState<ObjectiveKind>(obj?.kind ?? "committed");
+  const [visibility, setVisibility] = useState<"public" | "private">(obj?.visibility ?? "public");
+  const [privateReason, setPrivateReason] = useState(obj?.privateReason ?? "");
   const [error, setError] = useState<string | null>(null);
   const isCompany = unitId === options.rootUnitId;
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) { setError(t("okrEdit.err.title")); return; }
-    const input = { unitId, title, ownerId: ownerId || null, supportsKrId: supportsKrId || null, pillarId: isCompany ? pillarId || null : null, kind };
+    const input = { unitId, title, ownerId: ownerId || null, supportsKrId: supportsKrId || null, pillarId: isCompany ? pillarId || null : null, kind, visibility, privateReason };
     const r = obj ? await run(() => updateObjective(slug, obj.id, input)) : await run(() => createObjective(slug, { ...input, periodId: options.periodId ?? null }));
     if (!r.ok) { setError(r.message); return; }
     onOpenChange(false);
@@ -60,6 +62,8 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId 
         <Field label={t("okr.owner")}><Select value={ownerId} onChange={setOwnerId} placeholder={t("common.none")} options={people.map((p) => ({ value: p.id, label: p.name }))} /></Field>
         <Field label={t("okrEdit.supports")}><Select value={supportsKrId} onChange={setSupports} placeholder={t("common.none")} options={options.krs.filter((k) => !obj || !obj.krIds.includes(k.value))} /></Field>
         <Field label={t("okrEdit.kind")}><Select value={kind} onChange={(v) => setKind(v as ObjectiveKind)} options={OBJECTIVE_KINDS.map((k) => ({ value: k, label: t(`okrEdit.kind.${k}`) }))} /></Field>
+        <Field label={t("visibility.label")}><Select value={visibility} onChange={(v) => { setVisibility(v as "public" | "private"); setError(null); }} options={[{ value: "public", label: t("visibility.public") }, { value: "private", label: t("visibility.private") }]} /></Field>
+        {visibility === "private" && <Field label={t("visibility.reason")}><TextInput maxLength={300} value={privateReason} onChange={(e) => { setPrivateReason(e.target.value); setError(null); }} /></Field>}
         {isCompany && options.pillars.length > 0 && <Field label={t("strategy.pillar")}><Select value={pillarId} onChange={setPillar} placeholder={t("common.none")} options={options.pillars} /></Field>}
         <QualityHints hints={objectiveHints({ title, top: isCompany, supports: supportsKrId || null })} />
         {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
@@ -190,6 +194,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
         ...(pillar ? [{ label: t("strategy.pillar"), value: pillar }] : []),
         ...(obj.approval && obj.approval !== "published" ? [{ label: t("approval.label"), value: <ApprovalField obj={obj} /> }] : []),
         ...(obj.quality ? [{ label: t("quality.label"), value: <QualityGrade quality={obj.quality} /> }] : []),
+        ...(obj.visibility === "private" ? [{ label: t("visibility.label"), value: <span data-private>{t("visibility.field", { reason: obj.privateReason ?? "" })}</span> }] : []),
         { label: t("okrEdit.kind"), value: <span data-objective-kind>{t(`okrEdit.kind.${obj.kind ?? "committed"}`)}</span> },
         ...(obj.carriedTo ? [{ label: t("carry.field"), value: <span data-carried>{t("carry.carriedTo", { label: obj.carriedTo })}</span> }] : []),
         ...(obj.carriedFrom ? [{ label: t("carry.field"), value: <span data-carried>{t("carried.from", { label: obj.carriedFrom })}</span> }] : []),

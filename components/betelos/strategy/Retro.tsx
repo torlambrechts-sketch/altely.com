@@ -21,7 +21,7 @@ export function RetroList({ rows, periodId }: { rows: RetroRow[]; periodId: stri
   const t = useT();
   const [editing, setEditing] = useState<string | null>(null);
   const columns: Column<RetroRow>[] = [
-    { key: "team", header: t("retro.col.team"), sort: (r) => r.name, cell: (r) => <span className="flex flex-col py-1"><b className="text-sm text-fg">{r.name}</b><span className="text-xs text-fg-muted">{t("retro.krsN", { n: r.krs })}</span></span> },
+    { key: "team", header: t("retro.col.team"), sort: (r) => r.name, cell: (r) => <span className="flex flex-col py-1"><b className="text-sm text-fg">{r.name}</b><span className="text-xs text-fg-muted">{t(r.krs === 1 ? "retro.krs1" : "retro.krsN", { n: r.krs })}</span></span> },
     { key: "mid", header: t("retro.col.mid"), align: "right", sort: (r) => r.midConfidence ?? -1, cell: (r) => <span className="text-sm text-fg-2">{r.midConfidence ?? "—"}</span> },
     { key: "score", header: t("retro.col.score"), sort: (r) => r.score ?? -1, cell: (r) => <ScoreChip score={r.score} /> },
     { key: "acc", header: t("retro.col.accuracy"), align: "right", sort: (r) => r.accuracy ?? -1, cell: (r) => <b className="text-sm" data-accuracy style={{ color: `var(--st-${tone(r.accuracy)}-tx)` }}>{r.accuracy === null ? "—" : `${r.accuracy}%`}</b> },

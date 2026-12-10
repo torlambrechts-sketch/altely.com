@@ -6,6 +6,7 @@ import { threads, reactionCounts, canKudos } from "@/lib/domain/discussion";
 import { krHints, objectiveHints, grade } from "@/lib/domain/quality";
 import { sendBlockers, canReview } from "@/lib/domain/approval";
 import { canApproveChange } from "@/lib/domain/changes";
+import { canSeeObjective } from "@/lib/domain/visibility";
 import type { Ctx } from "./context";
 import { getPeople, getUnits, getMembers, getMemberships } from "./queries";
 import { getPeriods } from "./periods";
@@ -50,7 +51,9 @@ export async function load(ctx: Ctx, periodId?: string | null) {
   ]);
   const per = pickPeriod(ps, periodId);
   const open = isOpen(per);
-  const objs = per ? allObjs.filter((o) => o.periodId === per.id || (!o.periodId && per.state === "current")) : allObjs;
+  // Visibility (F13): no trash, private only for those allowed, board viewers company OKRs only.
+  const seen = allObjs.filter((o) => canSeeObjective(ctx.actor, o, units));
+  const objs = per ? seen.filter((o) => o.periodId === per.id || (!o.periodId && per.state === "current")) : seen;
   const objIds = new Set(objs.map((o) => o.id));
   const krScore = new Map(krRows.map((k) => [k.id, { score: k.score, reason: k.scoreReason }]));
   // Carry-over: the next period, and which objectives were carried where (and from where).
@@ -137,6 +140,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
     ];
     const top = !unitById.get(o.unitId)?.parentId;
     return {
+      visibility: o.visibility, privateReason: o.privateReason,
       approval: o.approval, reviewNote: o.reviewNote, blockers: sendBlockers({ top, supportsKrId: o.supportsKrId, krs: own }),
       canSubmit: open && o.approval === "draft" && canEditObjective(ctx.actor, o), canReview: open && o.approval === "in_review" && canReview(ctx.actor, o, units),
       quality: { grade: grade(hints.length), hints },

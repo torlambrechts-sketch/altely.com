@@ -18,7 +18,7 @@ export async function seedDemo() {
 
   const roleIds: Record<string, string> = {};
   for (const [i, r] of DEMO_ROLES.entries()) {
-    const [row] = await db.insert(roles).values({ orgId, name: r.name, description: r.description, scope: r.scope, isAdmin: r.isAdmin ?? false, isSystem: true, sort: i }).returning();
+    const [row] = await db.insert(roles).values({ orgId, name: r.name, description: r.description, scope: r.scope, isAdmin: r.isAdmin ?? false, permissions: ("permissions" in r ? r.permissions : {}) as Record<string, string>, isSystem: true, sort: i }).returning();
     roleIds[r.key] = row!.id;
   }
 

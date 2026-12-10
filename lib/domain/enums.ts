@@ -12,6 +12,7 @@ export const STATUSES = ["on_track", "at_risk", "off_track", "completed", "not_s
 export type Status = (typeof STATUSES)[number];
 
 export const EVENT_KINDS = ["edited", "added", "removed"] as const;
+export const VISIBILITIES = ["public", "private"] as const;
 export type EventKind = (typeof EVENT_KINDS)[number];
 
 /** A check-in's status; a key result's health is its latest check-in's status. */

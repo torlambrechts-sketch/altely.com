@@ -13,7 +13,7 @@ export const DEMO_ROLES = [
   { key: "admin", name: "Admin", isAdmin: true, description: "Full access, including users, integrations and billing.", scope: "All units" },
   { key: "owner", name: "Strategy owner", description: "Owns parts of the plan: edits strategy, KPIs and governance for their area.", scope: "All units" },
   { key: "contrib", name: "Contributor", description: "Updates their own key results, initiatives and tasks.", scope: "Own units" },
-  { key: "board", name: "Board member", description: "Reads strategy, dashboards and board packs.", scope: "All units" },
+  { key: "board", name: "Board member", description: "Reads strategy, dashboards and board packs. Sees company OKRs only.", scope: "Company OKRs", permissions: { okrs: "company" } },
 ];
 
 // key, name, title, avatar colour, role, last active (days ago, null = never), status
