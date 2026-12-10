@@ -156,7 +156,7 @@ export async function companyHome(ctx: Ctx) {
 export async function myTeams(ctx: Ctx) {
   const [units, ms] = await Promise.all([getUnits(ctx.org.id), getMemberships(ctx.org.id, ctx.me.id)]);
   const homeUnitId = (await getPeople(ctx.org.id)).find((x) => x.id === ctx.me.id)?.homeUnitId ?? null;
-  const ids = [...new Set([homeUnitId, ...ms.map((m) => m.unitId)].filter((x): x is string => !!x))];
+  const ids = [...new Set([homeUnitId, ...ms.map((m) => m.unitId), ...ctx.actor.leadOf].filter((x): x is string => !!x))];
   return ids.map((id) => units.find((u) => u.id === id)).filter((u): u is (typeof units)[number] => !!u).map((u) => ({ id: u.id, name: u.name }));
 }
 

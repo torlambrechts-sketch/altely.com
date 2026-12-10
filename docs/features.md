@@ -79,3 +79,10 @@ The product is rebuilt one feature at a time. Each entry: date, what it does, wh
 - Rules in `lib/domain/okrEdit.ts` (unit-tested): admins and the team's leads create objectives in that team; they and the objective's owner edit and delete it and its key results. Server actions in `lib/db/okrEditActions.ts` check again, with Zod and `writeWithEvents`.
 - UI system: ListBox `kind` can be per row (objectives and key results in one tree).
 - Left out: reordering, moving to another team, drafts or approval, periods and quarters, templates and suggestions, bulk import, editing past check-ins.
+
+## 10. Ask notifications v1 (2026-12-10)
+- Email (Brevo, `lib/db/mail.ts` `sendAskMail`) when an ask is sent (to the asked team's Lead), accepted and done (both to the asker). The link opens the key result's drawer: the lead lands on My team for that team, the asker on Me.
+- Rules in `lib/domain/askMail.ts` (unit-tested): never to the person who did it, only active people with an email address; never in the demo organisation. Mails go out after the response (`after()`), so a mail problem never blocks or undoes the write; failures are logged.
+- Fix on the way: a unit's Lead (the Lead field on the team) now counts as its lead for permissions and My team, not only members with a leader role. Without it, the lead who got the email could not accept the ask.
+- e2e: in a new private org, an ask emails the team lead; the lead opens the link, accepts, and the asker gets the "accepted" email.
+- Left out: actions, opt-out and settings, digests, an in-app bell, reminders for overdue asks, a mail when an ask is undone.

@@ -5,7 +5,9 @@ import { db } from "@/db/client";
 import { keyResults, krContributors, checkIns, objectives, followUps, units } from "@/db/schema";
 import { getMemberships } from "./queries";
 import { canAddFollowUp, canAccept, canFinish } from "@/lib/domain/followUps";
+import { after } from "next/server";
 import { getCtx } from "./context";
+import { sendAskMail } from "./mail";
 import { signUndo } from "./undoToken";
 import { writeWithEvents } from "./writeWithEvents";
 import { canCheckIn } from "@/lib/domain/permissions";
@@ -69,7 +71,8 @@ export async function addFollowUp(slug: string, krId: string, input: z.input<typ
     const [u] = await db.select({ id: units.id }).from(units).where(and(eq(units.orgId, ctx.org.id), eq(units.id, v.data.toUnitId)));
     if (!u) return { ok: false, message: t("follow.err.team") };
   }
-  const { undo } = await writeWithEvents.insert(ctx, "followUps", { keyResultId: krId, kind: v.data.kind, text: v.data.text, ownerId: ctx.me.id, toUnitId: v.data.kind === "ask" ? v.data.toUnitId : null, dueOn: v.data.dueOn, status: "open" }, { section: "follow-up", unitId: kr.unitId });
+  const { id: newId, undo } = await writeWithEvents.insert(ctx, "followUps", { keyResultId: krId, kind: v.data.kind, text: v.data.text, ownerId: ctx.me.id, toUnitId: v.data.kind === "ask" ? v.data.toUnitId : null, dueOn: v.data.dueOn, status: "open" }, { section: "follow-up", unitId: kr.unitId });
+  if (v.data.kind === "ask") after(() => sendAskMail(ctx, newId, "sent"));
   return { ok: true, message: t(v.data.kind === "ask" ? "follow.toast.ask" : "follow.toast.action"), undo: signUndo({ kind: "ops", ops: undo }) };
 }
 
@@ -85,5 +88,6 @@ export async function setFollowUpStatus(slug: string, id: string, status: "accep
   const ok = status === "accepted" ? canAccept(f, mine) : !!kr && canFinish(ctx.actor, f, kr, mine);
   if (!ok) return { ok: false, message: t("follow.err.notAllowed") };
   const ops = await writeWithEvents.update(ctx, "followUps", id, { status }, { section: "follow-up", unitId: kr?.unitId ?? null });
+  if (f.kind === "ask") after(() => sendAskMail(ctx, id, status));
   return { ok: true, message: t(status === "accepted" ? "follow.toast.accepted" : "follow.toast.done", { text: f.text }), undo: signUndo({ kind: "ops", ops }) };
 }
