@@ -113,6 +113,20 @@ export async function saveDescription(slug: string, objId: string, text: string,
   return { ok: true, message: t(m.merged ? "desc.toast.merged" : "desc.toast.saved", { title: o.title }), undo: signUndo({ kind: "ops", ops }) };
 }
 
+/** Map (AC33): link a team objective to a company key result it supports; logged in History, with Undo. */
+export async function linkSupports(slug: string, objId: string, krId: string): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const o = await getObjective(ctx, objId);
+  if (!o || o.deletedAt) return { ok: false, message: t("checkin.err.notFound") };
+  if (!canEditObjective(ctx.actor, o)) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  if (!(await objectiveOpen(ctx, o.id))) return { ok: false, message: t("period.err.closed") };
+  const [k] = await db.select({ id: keyResults.id, title: keyResults.title, objectiveId: keyResults.objectiveId }).from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
+  if (!k || k.objectiveId === o.id) return { ok: false, message: t("okrEdit.err.invalid") };
+  if (o.supportsKrId === k.id) return { ok: false, message: t("map.err.already") };
+  const ops = await writeWithEvents.update(ctx, "objectives", objId, { supportsKrId: k.id }, { section: "okrs" });
+  return { ok: true, message: t("map.toast.linked", { title: o.title, kr: k.title }), undo: signUndo({ kind: "ops", ops }) };
+}
+
 /** Timeline (AC28): move an objective's due date inside its period; logged in History, with Undo. */
 export async function setObjectiveDue(slug: string, objId: string, dueOn: string): Promise<Result> {
   const ctx = await getCtx(slug); const t = tr(ctx);

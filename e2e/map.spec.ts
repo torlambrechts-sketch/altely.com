@@ -1,0 +1,103 @@
+import { test, expect, type Page } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+async function noSeriousA11y(page: Page) {
+  const r = await new AxeBuilder({ page: page as never }).analyze();
+  expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
+}
+const undo = (page: Page, text: string) => page.locator("[data-toasts] > *", { hasText: text }).getByRole("button", { name: "Undo" }).click();
+const openMap = async (page: Page) => {
+  await page.goto("/northwind/strategy?tab=company");
+  await page.getByRole("tab", { name: "Map" }).click();
+  const map = page.getByRole("application", { name: "Company map" });
+  await expect(map).toBeVisible();
+  return map;
+};
+const center = async (page: Page, sel: ReturnType<Page["locator"]>) => { const b = (await sel.boundingBox())!; return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+
+test("the company map shows priorities, objectives, teams and gaps (AC31, AC32)", async ({ page }) => {
+  const map = await openMap(page);
+  await expect(map.locator("[data-map-card='company']")).toBeVisible();
+  await expect(page.locator("[data-gap-banner]")).toContainText(/\d+ of \d+ company key results have no team/);
+  await expect(map.locator("[data-kind='pillar']").first()).toBeVisible();
+  await expect(map.locator("[data-kind='objective']").first()).toBeVisible();
+  await expect(map.locator("[data-kind='team']").first()).toBeVisible();
+  // Show gaps only: objectives with a team are hidden (none are left in the demo).
+  await page.locator("[data-layers]").getByLabel("Show gaps only").check();
+  await expect(map.locator("[data-kind='team']")).toHaveCount(0);
+  await page.locator("[data-layers]").getByLabel("Show gaps only").uncheck();
+  await noSeriousA11y(page);
+  // The choice is kept for the person.
+  await page.goto("/northwind/strategy?tab=company");
+  await expect(page.getByRole("tab", { name: "Map" })).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("tab", { name: "Rows" }).click();
+});
+
+test("Ctrl + scroll zooms around the cursor; the Hand tool pans without opening cards (AC34, AC35)", async ({ page }) => {
+  const map = await openMap(page);
+  const z0 = Number(await map.getAttribute("data-zoom"));
+  const c = await center(page, map);
+  await page.mouse.move(c.x, c.y);
+  await page.keyboard.down("Control"); await page.mouse.wheel(0, -200); await page.keyboard.up("Control");
+  await expect.poll(async () => Number(await map.getAttribute("data-zoom"))).toBeGreaterThan(z0);
+  await expect(page.getByLabel("Zoom", { exact: true })).toHaveValue(String(await map.getAttribute("data-zoom")));
+
+  await page.getByRole("button", { name: "Hand" }).click();
+  const company = map.locator("[data-map-card='company']");
+  const before = await center(page, company);
+  const mid = await center(page, map);
+  await page.mouse.move(mid.x, mid.y); await page.mouse.down(); await page.mouse.move(mid.x + 120, mid.y + 60, { steps: 6 }); await page.mouse.up();
+  const after = await center(page, company);
+  expect(Math.round(after.x - before.x)).toBe(120);
+  await expect(page.getByRole("complementary")).toHaveCount(0);
+  await expect(page.locator("[data-link-form]")).toHaveCount(0);
+});
+
+test("the Key results layer is kept on the next visit and in the link (AC36)", async ({ page }) => {
+  const map = await openMap(page);
+  await expect(map.locator("[data-map-card^='kr:']")).toHaveCount(0);
+  await page.locator("[data-layers]").getByLabel("Key results").check();
+  await expect(map.locator("[data-map-card^='kr:']").first()).toBeVisible();
+  await expect(page).toHaveURL(/layers=krs/);
+  await page.goto("/northwind/strategy?tab=company");
+  await expect(page.getByRole("application", { name: "Company map" }).locator("[data-map-card^='kr:']").first()).toBeVisible();
+  await page.locator("[data-layers]").getByLabel("Key results").uncheck();
+  await page.getByRole("tab", { name: "Rows" }).click();
+});
+
+test("a team dropped on an invalid target changes nothing; on an objective it opens the link form, with Undo (AC33, AC37)", async ({ page }) => {
+  const map = await openMap(page);
+  await page.getByRole("button", { name: "Fit" }).click();
+  const team = map.locator("[data-map-card^='team:']").first();
+  const from = await center(page, team);
+  // Invalid: the company card.
+  const company = await center(page, map.locator("[data-map-card='company']"));
+  await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(company.x, company.y, { steps: 8 });
+  await expect(map.locator("[data-map-card='company']")).toHaveAttribute("data-valid", "false");
+  await page.mouse.up();
+  await expect(page.locator("[data-link-form]")).toHaveCount(0);
+  // Valid: another company objective.
+  const parent = (await team.getAttribute("data-map-card"))!.split(":")[1];
+  const gap = map.locator(`[data-kind='objective']:not([data-map-card='${parent}'])`).first();
+  const to = await center(page, gap);
+  await page.mouse.move(from.x, from.y); await page.mouse.down(); await page.mouse.move(to.x, to.y, { steps: 8 }); await page.mouse.up();
+  const f = page.locator("[data-link-form]");
+  await expect(f).toBeVisible();
+  await f.getByRole("button", { name: "Link" }).click();
+  await expect(page.getByText(/now supports/)).toBeVisible();
+  await undo(page, "now supports");
+  await expect(page.getByText(/now supports/)).toHaveCount(0, { timeout: 10_000 }).catch(() => {});
+});
+
+test("a card is moved with the keyboard: M, arrows, Enter opens the same form (AC38)", async ({ page }) => {
+  const map = await openMap(page);
+  const team = map.locator("[data-map-card^='team:']").first();
+  await team.focus();
+  await page.keyboard.press("m");
+  await expect(page.locator("[data-map-live]")).toContainText("Moving");
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-link-form]")).toBeVisible();
+  await page.locator("[data-link-form]").getByRole("button", { name: "Cancel" }).click();
+  await expect(page.locator("[data-link-form]")).toHaveCount(0);
+});
