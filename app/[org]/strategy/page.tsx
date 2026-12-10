@@ -1,4 +1,4 @@
-import { OverviewPage, ListPage, ContentBox, EmptyState, StrategyStatement, PillarGrid, HowWeWork, StrategyPeriod, KrDrawer, ObjectiveDrawer, OutlineTree, NewObjectiveButton, PeriodPicker, ClosedNote, PeriodHistory, AlignmentMatrix, Initiatives } from "@/components/betelos";
+import { OverviewPage, ListPage, ContentBox, EmptyState, StrategyStatement, PillarGrid, HowWeWork, StrategyPeriod, KrDrawer, ObjectiveDrawer, OutlineTree, NewObjectiveButton, PeriodPicker, ClosedNote, PeriodHistory, AlignmentMatrix, Initiatives, CompanyViews } from "@/components/betelos";
 import { initiativesPage } from "@/lib/db/initiatives";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
@@ -55,7 +55,7 @@ export default async function Strategy({ params, searchParams }: { params: Promi
       <ListPage kicker={c.kicker} title={info.item?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")} tabs={tabs} keepTabs activeTab={info.item?.id ?? null}
         actions={<><PeriodPicker period={c.period} /><NewObjectiveButton options={c.edit} /></>}>
         <ClosedNote period={c.period} />
-        {c.objectives.length ? c.groups.map((g) => <OutlineTree key={g.id} boxKey={`strategy.company.${g.id}`} title={g.title} objectives={g.objectives} krs={c.krs} />)
+        {c.objectives.length ? <CompanyViews map={c.map} objectives={c.objectives} krs={c.krs} rows={c.groups.map((g) => <OutlineTree key={g.id} boxKey={`strategy.company.${g.id}`} title={g.title} objectives={g.objectives} krs={c.krs} />)} />
           : <ContentBox boxKey="strategy.company" title={info.item?.label ?? ""}><EmptyState title={t("company.empty")} /></ContentBox>}
         <KrDrawer krs={c.krs} />
         <ObjectiveDrawer objectives={c.objectives} krs={c.krs} options={c.edit} />

@@ -111,7 +111,22 @@ export async function companyOkrs(ctx: Ctx, periodId?: string) {
     return { id: g.pillarId ?? "none", title: p?.title ?? d.t("company.noPillar"), owner: p ? d.p(p.ownerId) : null, objectives: g.objs.map(toRow) };
   }).filter((g) => g.id !== "none" || g.objectives.length);
   const ids = new Set(groups.flatMap((g) => g.objectives.flatMap((o) => o.krIds)));
+  // Map (AC31–33): the team objectives that support each company objective's key results, and what the link form may offer.
+  const teamObjs = d.objs.filter((o) => o.unitId !== top?.id);
+  const teamRow = (o: (typeof teamObjs)[number]) => {
+    const ks = d.krs.filter((k) => k.objectiveId === o.id);
+    return { id: o.id, title: o.title, unitId: o.unitId, unitName: d.units.find((u) => u.id === o.unitId)?.name ?? "", owner: d.p(o.ownerId), progress: avgProgress(ks, d.ci, d.week), supportsKrId: o.supportsKrId };
+  };
+  const map = {
+    company: { name: top?.name ?? "", period: periodText(d) },
+    pillars: ps.map((p) => ({ id: p.id, title: p.title })),
+    teams: teamObjs.filter((o) => o.supportsKrId && ids.has(o.supportsKrId)).map(teamRow),
+    /** Team objectives the viewer may link (edit rights), grouped by team in the form. */
+    linkable: teamObjs.filter((o) => d.objRow(o, []).canEdit).map(teamRow),
+    supported: [...ids].filter((k) => teamObjs.some((o) => o.supportsKrId === k)),
+  };
   return {
+    map,
     edit: await okrOptions(ctx, d), groups, krs: d.krs.filter((k) => ids.has(k.id)).map(d.row),
     objectives: groups.flatMap((g) => g.objectives),
     kicker: [top?.name, periodText(d)].filter(Boolean).join(" · "),
