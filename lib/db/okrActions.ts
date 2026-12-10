@@ -4,7 +4,7 @@ import { z } from "zod";
 import { db } from "@/db/client";
 import { keyResults, krContributors, checkIns, objectives, followUps, units } from "@/db/schema";
 import { getMemberships } from "./queries";
-import { canAddFollowUp, canAccept, canFinish } from "@/lib/domain/followUps";
+import { canAddFollowUp, canAccept, canFinish, canDecline } from "@/lib/domain/followUps";
 import { after } from "next/server";
 import { getCtx } from "./context";
 import { sendAskMail } from "./mail";
@@ -140,4 +140,21 @@ export async function setFollowUpStatus(slug: string, id: string, status: "accep
   const ops = await writeWithEvents.update(ctx, "followUps", id, { status }, { section: "follow-up", unitId: kr?.unitId ?? null });
   if (f.kind === "ask") after(() => sendAskMail(ctx, id, status));
   return { ok: true, message: t(status === "accepted" ? "follow.toast.accepted" : "follow.toast.done", { text: f.text }), undo: signUndo({ kind: "ops", ops }) };
+}
+
+/** Decline an ask (someone in the asked team) with a required reason (AC10). The asking key result shows a risk flag; the asker is told. */
+export async function declineAsk(slug: string, id: string, reason: string): Promise<Result> {
+  const ctx = await getCtx(slug);
+  const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
+  const r = z.string().trim().min(1).max(500).safeParse(reason);
+  if (!r.success) return { ok: false, message: t("follow.err.reason") };
+  const [f] = await db.select().from(followUps).where(and(eq(followUps.orgId, ctx.org.id), eq(followUps.id, id)));
+  if (!f) return { ok: false, message: t("checkin.err.notFound") };
+  const mine = [...new Set([...(await getMemberships(ctx.org.id, ctx.me.id)).map((m) => m.unitId), ...ctx.actor.leadOf])];
+  if (!canDecline(f, mine)) return { ok: false, message: t("follow.err.notAllowed") };
+  if (!isOpen(await krPeriod(ctx, f.keyResultId))) return { ok: false, message: t("period.err.closed") };
+  const kr = await krPeople(ctx, f.keyResultId);
+  const ops = await writeWithEvents.update(ctx, "followUps", id, { status: "declined", declineReason: r.data }, { section: "follow-up", unitId: kr?.unitId ?? null });
+  await notify(ctx.org.id, [f.ownerId, kr?.ownerId], "ask", { title: t("follow.n.declined", { name: ctx.me.name, text: f.text }), body: r.data, link: `home?tab=team&open=kr:${f.keyResultId}` }, ctx.me.id);
+  return { ok: true, message: t("follow.toast.declined", { text: f.text }), undo: signUndo({ kind: "ops", ops }) };
 }

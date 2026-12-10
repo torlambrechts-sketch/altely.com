@@ -1,7 +1,7 @@
-import { OverviewPage, ListPage, ContentBox, EmptyState, StrategyStatement, PillarGrid, HowWeWork, StrategyPeriod, KrDrawer, ObjectiveDrawer, OutlineTree, NewObjectiveButton, PeriodPicker, ClosedNote, PeriodHistory } from "@/components/betelos";
+import { OverviewPage, ListPage, ContentBox, EmptyState, StrategyStatement, PillarGrid, HowWeWork, StrategyPeriod, KrDrawer, ObjectiveDrawer, OutlineTree, NewObjectiveButton, PeriodPicker, ClosedNote, PeriodHistory, AlignmentMatrix } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
-import { foundation, companyOkrs, history } from "@/lib/db/strategy";
+import { foundation, companyOkrs, history, alignmentMatrix } from "@/lib/db/strategy";
 import { fill } from "@/lib/domain/format";
 
 /**
@@ -15,7 +15,7 @@ export default async function Strategy({ params, searchParams }: { params: Promi
   const ctx = await getCtx(org);
   const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
   const company = sp.tab === "company";
-  const info = await pageInfo(ctx, "strategy", { tab: company ? "company" : sp.tab === "history" ? "history" : "foundation" });
+  const info = await pageInfo(ctx, "strategy", { tab: company ? "company" : sp.tab === "history" || sp.tab === "alignment" ? sp.tab : "foundation" });
   const tabs = (info.page?.children ?? []).filter((c) => c.kind === "tab").map((c) => ({ id: c.id, label: c.label, route: c.route }));
   if (sp.tab === "history") {
     const h = await history(ctx);
@@ -26,6 +26,17 @@ export default async function Strategy({ params, searchParams }: { params: Promi
         <PeriodHistory periods={h} />
         <KrDrawer krs={krs} />
         <ObjectiveDrawer objectives={objectives} krs={krs} options={{ units: [], krs: [], pillars: [], rootUnitId: null }} />
+      </ListPage>
+    );
+  }
+  if (sp.tab === "alignment") {
+    const a = await alignmentMatrix(ctx, sp.period);
+    return (
+      <ListPage kicker={ctx.org.name} title={info.item?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")} tabs={tabs} keepTabs activeTab={info.item?.id ?? null}
+        actions={<PeriodPicker period={a.period} />}>
+        <AlignmentMatrix cols={a.cols} rows={a.rows} />
+        <KrDrawer krs={a.krs} />
+        <ObjectiveDrawer objectives={a.objectives} krs={a.krs} options={a.edit} />
       </ListPage>
     );
   }

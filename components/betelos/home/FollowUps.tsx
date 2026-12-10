@@ -2,21 +2,42 @@
 import { useState } from "react";
 import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
-import { Field, Select, TextInput } from "../Field";
+import { Field, Select, TextInput, TextArea } from "../Field";
 import { Button } from "../Button";
 import { ContentBox } from "../ContentBox";
 import { EmptyState } from "../EmptyState";
 import { PersonAvatar } from "../PersonAvatar";
 import { useItem } from "../drawer/useItem";
-import { addFollowUp, setFollowUpStatus } from "@/lib/db/okrActions";
+import { addFollowUp, setFollowUpStatus, declineAsk } from "@/lib/db/okrActions";
+import { Modal } from "../Modal";
 import type { FollowUpRow, KrRow } from "./types";
 
 const plusDays = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
 
 function StatusChip({ f }: { f: FollowUpRow }) {
   const t = useT();
-  const tone = f.status === "done" ? "on" : f.overdue ? "off" : f.status === "accepted" ? "done" : "ns";
-  return <span className="shrink-0 rounded-full px-2 text-xs font-bold" style={{ background: `var(--st-${tone}-bg)`, color: `var(--st-${tone}-tx)` }}>{f.overdue && f.status !== "done" ? t("follow.overdue") : t(`follow.status.${f.status}`)}</span>;
+  const tone = f.status === "done" ? "on" : f.status === "declined" || f.overdue ? "off" : f.status === "accepted" ? "done" : "ns";
+  return <span className="shrink-0 rounded-full px-2 text-xs font-bold" style={{ background: `var(--st-${tone}-bg)`, color: `var(--st-${tone}-tx)` }}>{f.overdue && f.status !== "done" && f.status !== "declined" ? t("follow.overdue") : t(`follow.status.${f.status}`)}</span>;
+}
+
+/** Decline an ask with a reason (AC10): the asking key result gets a risk flag. */
+export function DeclineButton({ f }: { f: FollowUpRow }) {
+  const t = useT();
+  const { slug } = useApp();
+  const { run } = useWrite();
+  const [open, setOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  if (!f.canDecline) return null;
+  return <>
+    <Button size="sm" variant="ghost" onClick={() => setOpen(true)} aria-label={`${t("follow.decline")}: ${f.text}`}>{t("follow.decline")}</Button>
+    {open && <Modal open onOpenChange={setOpen} title={t("follow.declineTitle")}>
+      <form className="flex flex-col gap-4" onSubmit={async (e) => { e.preventDefault(); const r = await run(() => declineAsk(slug, f.id, reason)); if (r.ok) setOpen(false); }}>
+        <p className="m-0 text-sm text-fg-2">{f.text}</p>
+        <Field label={t("follow.declineWhy")}><TextArea value={reason} onChange={(e) => setReason(e.target.value)} required maxLength={500} /></Field>
+        <div className="flex justify-end gap-2"><Button type="button" onClick={() => setOpen(false)}>{t("common.cancel")}</Button><Button type="submit" variant="primary">{t("follow.decline")}</Button></div>
+      </form>
+    </Modal>}
+  </>;
 }
 
 /** One follow-up: an action with a checkbox, or an ask with its team, status and Accept / Done. */
@@ -33,6 +54,7 @@ export function FollowUpItem({ f, showKr = false }: { f: FollowUpRow; showKr?: b
         : <span className="mt-1 shrink-0 rounded-control bg-selected px-1 text-xs font-bold uppercase tracking-caps text-accent">{t("follow.ask")}</span>}
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className={f.status === "done" ? "text-sm text-fg-muted line-through" : "text-sm text-fg"}>{f.text}</span>
+        {f.status === "declined" && f.declineReason && <span className="text-xs text-danger-fg" data-decline-reason>{t("follow.declined", { reason: f.declineReason })}</span>}
         <span className="flex items-center gap-2 text-xs text-fg-muted">
           {f.owner && <PersonAvatar initials={f.owner.initials} color={f.owner.color} size={20} />}
           {showKr && <KrOpen f={f} />}
@@ -44,6 +66,7 @@ export function FollowUpItem({ f, showKr = false }: { f: FollowUpRow; showKr?: b
         {f.kind === "action" && f.overdue && <StatusChip f={f} />}
         {f.canAccept && <Button size="sm" variant="outline" onClick={() => set("accepted")}>{t("follow.accept")}</Button>}
         {f.kind === "ask" && f.canFinish && f.status === "accepted" && <Button size="sm" variant="outline" onClick={() => set("done")}>{t("follow.done")}</Button>}
+        <DeclineButton f={f} />
       </span>
     </li>
   );

@@ -15,7 +15,7 @@ import { trend, periodWeek, idealAt, type Period } from "@/lib/domain/strategy";
 import { canCheckIn } from "@/lib/domain/permissions";
 import { canEditObjective, creatableUnits } from "@/lib/domain/okrEdit";
 import { treeOrder, descendantIds } from "@/lib/domain/units";
-import { canAddFollowUp, canAccept, canFinish, isOverdue, followUpSummary, whyMine, followOrder } from "@/lib/domain/followUps";
+import { canAddFollowUp, canAccept, canFinish, canDecline, riskFlag, isOverdue, followUpSummary, whyMine, followOrder } from "@/lib/domain/followUps";
 import { fill } from "@/lib/domain/format";
 import {
   type Kr, type CheckIn, weekOf, lastWeeks, isoWeek, krState, health, confidenceOf, avgProgress, confidenceSeries,
@@ -84,7 +84,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
       id: f.id, kind: f.kind, text: f.text, owner: p(f.ownerId), toUnit: f.toUnitId ? unitById.get(f.toUnitId)?.name ?? null : null,
       dueLabel: dueLabel(f.dueOn), overdue: isOverdue(f, today), status: f.status, krId: k.id, krTitle: k.title,
       dueOn: f.dueOn, fromUnit: unitById.get(k.unitId)?.name ?? "", why: whyMine(f, ctx.me.id, myUnits),
-      canAccept: open && canAccept(f, myUnits), canFinish: open && canFinish(ctx.actor, f, k, myUnits),
+      canAccept: open && canAccept(f, myUnits), canFinish: open && canFinish(ctx.actor, f, k, myUnits), canDecline: open && canDecline(f, myUnits), declineReason: f.declineReason,
     };
   };
   const followOf = (k: Kr) => fus.filter((f) => f.keyResultId === k.id);
@@ -109,7 +109,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
       expectedText: period ? fmt(idealAt(k, period, periodWeek(period, week))) : undefined,
       expectedPct: period ? expectedPct(periodWeek(period, week), period.weeks) : undefined,
       override: hist[0]?.overrideReason || null,
-      discussion: discussion("kr", k.id), canKudos: open && canKudos(s.progress),
+      riskFlag: riskFlag(followOf(k)), discussion: discussion("kr", k.id), canKudos: open && canKudos(s.progress),
       id: k.id, title: k.title, objective: objById.get(k.objectiveId)?.title ?? "", unitId: k.unitId, unitName: unitById.get(k.unitId)?.name ?? "",
       owner: p(k.ownerId), contributors: k.contributorIds.map(p).filter((x): x is P => !!x),
       status: s.status, tone: statusTone(s.status), valueText: valueText(k, s.value), progress: s.progress,

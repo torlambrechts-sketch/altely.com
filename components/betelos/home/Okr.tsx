@@ -213,7 +213,7 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
             <ProgressBar value={kr.progress} status={barStatus(kr.status)} width={240} label={t("okr.progressOf", { n: kr.progress })} />
           </span>
           <span className="flex flex-col items-end gap-1">
-            <span className="flex items-center gap-2">{kr.confidenceDrop && <StatusPill status="off_track" label={t("checkin.drop")} />}<KrStatus status={kr.status} override={kr.override} /></span>
+            <span className="flex items-center gap-2">{kr.confidenceDrop && <StatusPill status="off_track" label={t("checkin.drop")} />}{kr.riskFlag && <span title={t("follow.riskWhy")} data-risk-flag><StatusPill status="at_risk" label={t("follow.risk")} /></span>}<KrStatus status={kr.status} override={kr.override} /></span>
             <span className="text-xs text-fg-muted" data-kr-confidence>{[`${kr.progress}%`, kr.confidence ? t("checkin.confidenceOf", { n: kr.confidence, band: t(`checkin.band.${kr.confidenceBand}`) }) : "", kr.lastCheckIn ?? "—"].filter(Boolean).join(" · ")}</span>
           </span>
         </section>

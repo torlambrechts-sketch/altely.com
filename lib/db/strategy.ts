@@ -9,7 +9,7 @@ import { lastWeek } from "@/lib/domain/periods";
 import { treeOrder, descendantIds } from "@/lib/domain/units";
 import { avgProgress, health } from "@/lib/domain/okr";
 import { objectiveScore } from "@/lib/domain/grading";
-import { periodWeek, supportCount, byPillar } from "@/lib/domain/strategy";
+import { periodWeek, supportCount, byPillar, alignment as align } from "@/lib/domain/strategy";
 import type { KrRow, ObjectiveRow, PillarCard, P } from "@/components/betelos/home/types";
 
 const DAY = 86_400_000;
@@ -134,4 +134,20 @@ export async function history(ctx: Ctx) {
       company, krs: d.krs.filter((k) => ids.has(k.id)).map(d.row),
     };
   }));
+}
+
+/** Strategy › Alignment (F5): units × pillars, each cell the objectives that serve that pillar (directly or through what they support); coverage per pillar and the objectives not linked to any. */
+export async function alignmentMatrix(ctx: Ctx, periodId?: string) {
+  const d = await load(ctx, periodId);
+  const ps = await db.select().from(pillars).where(eq(pillars.orgId, ctx.org.id)).orderBy(asc(pillars.sort));
+  const krObjective = new Map(d.krs.map((k) => [k.id, k.objectiveId]));
+  const a = align(d.objs, krObjective, ps.map((p) => p.id));
+  const units = treeOrder(d.units).filter((u) => d.objs.some((o) => o.unitId === u.id));
+  const objRows = new Map(d.objs.map((o) => [o.id, d.objRow(o, d.krs.filter((k) => k.objectiveId === o.id).map((k) => k.id))]));
+  const cols = [...ps.map((p) => ({ id: p.id, title: p.title })), { id: "none", title: d.t("align.none") }];
+  return {
+    cols: cols.map((c) => ({ ...c, coverage: a.coverage[c.id] ?? 0 })),
+    rows: units.map((u) => ({ id: u.id, name: u.name, depth: u.depth, cells: cols.map((c) => a.cell(u.id, c.id).map((o) => ({ id: o.id, title: o.title, status: health(d.krs.filter((k) => k.objectiveId === o.id), d.ci, d.week) }))) })),
+    objectives: [...objRows.values()], krs: d.krs.map(d.row), edit: await okrOptions(ctx, d), period: periodPick(d),
+  };
 }

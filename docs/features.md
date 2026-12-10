@@ -279,3 +279,26 @@ Slice 26 of `docs/plan.md` (spec F9; AC2, AC3).
   - checking open dependencies before the cycle starts;
   - the planning session (P14);
   - AC1's "publish cycle makes it Active" (publishing and starting stay two steps).
+
+## 27. Dependencies v2 and alignment (2026-12-10)
+Slice 27 of `docs/plan.md` (spec F5; AC10).
+- **Decline an ask:**
+  - Anyone in the asked team can decline an open or accepted ask. A reason is required (AC10).
+  - The ask shows "Declined" and the reason, in Asks to us, the key result's follow-up and the Follow-up list (new "Declined" filter).
+  - The asking key result shows an **Ask declined** risk flag next to its status.
+  - The asker and the key result's owner are told in the inbox.
+  - Undo reopens the ask.
+  - Declined asks no longer count as open or overdue.
+- **Strategy › Alignment:**
+  - a matrix of units (tree order) × strategic pillars, plus "Not linked";
+  - each cell lists the objectives serving that pillar, directly or through the key result they support up the chain, with a status dot, and opens the objective drawer;
+  - each pillar's header shows its coverage, or "No OKRs support this" in red;
+  - a period picker.
+- **Data:** `follow_ups.status` gains `declined`, plus `follow_ups.decline_reason` (migration `0013_declined`). Rules `canDecline`, `riskFlag`, `isClosed`, `pillarOf`, `alignment` are unit-tested.
+- **Left out:**
+  - the alignment tree, org chart and cascade views;
+  - many-to-many supports links;
+  - a separate thread per dependency (use the key result's discussion);
+  - "Delivered" as its own state (Done covers it);
+  - sharing or exporting a filtered alignment view;
+  - surfacing declined asks in the next review (slice 28).

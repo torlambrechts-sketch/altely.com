@@ -1,4 +1,5 @@
 "use client";
+import { DeclineButton } from "../home/FollowUps";
 import { useMemo } from "react";
 import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
@@ -14,7 +15,7 @@ import type { FollowUpRow } from "../home/types";
 function Status({ f }: { f: FollowUpRow }) {
   const t = useT();
   const late = f.overdue && f.status !== "done";
-  const tone = f.status === "done" ? "on" : late ? "off" : f.status === "accepted" ? "done" : "ns";
+  const tone = f.status === "done" ? "on" : f.status === "declined" || late ? "off" : f.status === "accepted" ? "done" : "ns";
   return <span className="whitespace-nowrap rounded-full px-2 text-xs font-bold" style={{ background: `var(--st-${tone}-bg)`, color: `var(--st-${tone}-tx)` }}>{late ? t("follow.status.overdue") : t(`follow.status.${f.status}`)}</span>;
 }
 
@@ -26,6 +27,7 @@ function Actions({ f }: { f: FollowUpRow }) {
   return (
     <span className="flex justify-end gap-2">
       {f.canAccept && <Button size="sm" variant="outline" onClick={() => set("accepted")} aria-label={`${t("follow.accept")}: ${f.text}`}>{t("follow.accept")}</Button>}
+      <DeclineButton f={f} />
       {f.canFinish && (f.kind === "action" || f.status === "accepted") && <Button size="sm" variant="outline" onClick={() => set("done")} aria-label={`${t("follow.done")}: ${f.text}`}>{t("follow.done")}</Button>}
     </span>
   );
@@ -55,7 +57,7 @@ export function FollowUpList({ rows, mine, teams }: { rows: FollowUpRow[]; mine:
     { key: "kind", label: t("follow.filter.kind"), options: [{ value: "action", label: t("follow.kind.action") }, { value: "ask", label: t("follow.kind.ask") }], test: (f, v) => f.kind === v },
     ...(mine ? [{ key: "why", label: t("follow.filter.why"), options: (["action", "toUs", "sent"] as const).map((w) => ({ value: w, label: t(`follow.why.${w}`) })), test: (f: FollowUpRow, v: string) => f.why === v }] : []),
     { key: "team", label: t("follow.filter.team"), options: teams.map((n) => ({ value: n, label: n })), test: (f, v) => f.fromUnit === v || f.toUnit === v },
-    { key: "status", label: t("follow.filter.status"), options: ["overdue", "open", "accepted", "done"].map((s) => ({ value: s, label: t(`follow.status.${s}`) })),
+    { key: "status", label: t("follow.filter.status"), options: ["overdue", "open", "accepted", "declined", "done"].map((s) => ({ value: s, label: t(`follow.status.${s}`) })),
       test: (f, v) => (v === "overdue" ? f.overdue && f.status !== "done" : f.status === v) },
   ], [t, mine, teams]);
   if (!rows.length) return <ContentBox boxKey={`follow.${mine ? "mine" : "all"}`} title={title}><EmptyState title={t("follow.page.empty")} sub={t(mine ? "follow.page.emptyMine" : "follow.page.emptyAll")} /></ContentBox>;

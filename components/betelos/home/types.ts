@@ -27,6 +27,7 @@ export type KrRow = {
   followUps?: FollowUpRow[]; follow?: { asks: number; actions: number; overdue: boolean }; canAddFollowUp?: boolean;
   /** Whether the viewer may edit or delete it, and its raw fields for the edit form. */
   canEdit?: boolean; edit?: KrEdit;
+  /** A declined ask raised the risk flag (AC10). */ riskFlag?: boolean;
   /** Discussion threads, and whether kudos can be given (target met). */ discussion?: ThreadRow[]; canKudos?: boolean;
 };
 export type KrEdit = { objectiveId: string; ownerId: string | null; contributorIds: string[]; format: KrFormat; startValue: number; target: number; direction: KrDirection; weight: number;
@@ -59,7 +60,8 @@ export type RosterRow = { person: P; title: string; role: "lead" | "member" | "c
 export type TeamInfo = { people: P[]; supports: { krId: string; title: string }[]; objectives: number; krs: number; roster: RosterRow[] };
 export type FollowUpRow = {
   id: string; kind: "action" | "ask"; text: string; owner: P | null; toUnit: string | null; dueLabel: string; overdue: boolean;
-  status: "open" | "accepted" | "done"; canAccept: boolean; canFinish: boolean; krId: string; krTitle: string;
+  status: "open" | "accepted" | "done" | "declined"; canAccept: boolean; canFinish: boolean; krId: string; krTitle: string;
+  /** Declined asks (AC10): whether the viewer may decline, and the reason given. */ canDecline?: boolean; declineReason?: string;
   /** Due day (YYYY-MM-DD), the key result's team, and why it is on my list (null = not mine). */
   dueOn?: string; fromUnit?: string; why?: "action" | "toUs" | "sent" | null;
 };

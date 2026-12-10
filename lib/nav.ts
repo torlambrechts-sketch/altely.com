@@ -12,9 +12,10 @@ const NAV_SEED: NavSeed[] = [
     ] },
   ] },
   { key: "strategy", kind: "module", label: "Strategy", icon: "star", route: "strategy", children: [
-    { key: "strategy.main", kind: "page", label: "Strategy", route: "strategy", help: "Why we exist, where we are going and the pillars our company objectives sit under. Company OKRs lists the company's objectives by pillar, with how many team objectives support each. History shows how past periods ended.", children: [
+    { key: "strategy.main", kind: "page", label: "Strategy", route: "strategy", help: "Why we exist, where we are going and the pillars our company objectives sit under. Company OKRs lists the company's objectives by pillar, with how many team objectives support each. Alignment is a matrix of units and pillars: which objectives serve which pillar, which pillar has no OKRs, and what is not linked. History shows how past periods ended.", children: [
       { key: "strategy.foundation", kind: "tab", label: "Foundation", route: "strategy?tab=foundation" },
       { key: "strategy.company", kind: "tab", label: "Company OKRs", route: "strategy?tab=company" },
+      { key: "strategy.alignment", kind: "tab", label: "Alignment", route: "strategy?tab=alignment" },
       { key: "strategy.history", kind: "tab", label: "History", route: "strategy?tab=history" },
     ] },
   ] },
