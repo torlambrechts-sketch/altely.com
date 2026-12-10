@@ -1,7 +1,7 @@
 "use server";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, max, count } from "drizzle-orm";
 import { db } from "@/db/client";
-import { presence, people, sessionTimers } from "@/db/schema";
+import { presence, people, sessionTimers, objectives, keyResults, checkIns, comments, sessionIdeas, sessionVotes, confidenceVotes } from "@/db/schema";
 import { getCtx } from "./context";
 import { canSee } from "./visibility";
 import { getPeriods } from "./periods";
@@ -12,12 +12,13 @@ import { canCreateObjective } from "@/lib/domain/okrEdit";
 import { fill } from "@/lib/domain/format";
 import type { Result } from "./actions";
 
-export type Here = { people: { id: string; name: string; initials: string; color: string }[]; timer: { step: number; endsAt: number } | null };
+export type Here = { people: { id: string; name: string; initials: string; color: string }[]; timer: { step: number; endsAt: number } | null;
+  /** Changes when anyone saves something on the item (live co-editing): the page refreshes when it moves. */ version: string };
 
 /** Heartbeat (AC19): I have `target` open; who else has? `leave` removes me. For a session, also the step timer. */
 export async function heartbeat(slug: string, target: string, leave = false): Promise<Here> {
   const ctx = await getCtx(slug);
-  const none: Here = { people: [], timer: null };
+  const none: Here = { people: [], timer: null, version: "" };
   if (!TARGET_RE.test(target)) return none;
   const [kind, id] = target.split(":") as ["objective" | "kr" | "session", string];
   if (kind !== "session" && !(await canSee(ctx, kind, id))) return none;
@@ -33,7 +34,7 @@ export async function heartbeat(slug: string, target: string, leave = false): Pr
     const [row] = next ? await db.select().from(sessionTimers).where(and(eq(sessionTimers.orgId, ctx.org.id), eq(sessionTimers.periodId, next.id), eq(sessionTimers.unitId, id))) : [];
     timer = row ? { step: row.step, endsAt: row.endsAt.getTime() } : null;
   }
-  return { people: ps, timer };
+  return { people: ps, timer, version: await versionOf(ctx.org.id, kind, id) };
 }
 
 /** The facilitator (a lead or admin) starts a session step; the timer runs for that step's minutes for everyone. */
@@ -48,4 +49,26 @@ export async function startStep(slug: string, unitId: string, step: number): Pro
   const ops = row ? await writeWithEvents.update(ctx, "sessionTimers", row.id, { step, endsAt }, { unitId })
     : (await writeWithEvents.insert(ctx, "sessionTimers", { periodId: next.id, unitId, step, endsAt }, { unitId })).undo;
   return { ok: true, message: t("session.toast.step", { step: t(`session.stepName.${step}`), n: SESSION_STEPS[step]! }), undo: signUndo({ kind: "ops", ops }) };
+}
+
+/** A fingerprint of everything shown for an item: latest change time and row counts (so deletes count too). */
+async function versionOf(orgId: string, kind: "objective" | "kr" | "session", id: string): Promise<string> {
+  const v = (rows: { m: unknown; n: number }[]) => rows.map((r) => `${r.m instanceof Date ? r.m.getTime() : r.m ?? 0}/${r.n}`).join(",");
+  const agg = (col: Parameters<typeof max>[0]) => ({ m: max(col), n: count() });
+  if (kind === "session") {
+    return v(await Promise.all([
+      db.select(agg(sessionIdeas.updatedAt)).from(sessionIdeas).where(and(eq(sessionIdeas.orgId, orgId), eq(sessionIdeas.unitId, id))).then((r) => r[0]!),
+      db.select(agg(sessionVotes.updatedAt)).from(sessionVotes).where(eq(sessionVotes.orgId, orgId)).then((r) => r[0]!),
+      db.select(agg(confidenceVotes.updatedAt)).from(confidenceVotes).where(eq(confidenceVotes.orgId, orgId)).then((r) => r[0]!),
+      db.select(agg(objectives.updatedAt)).from(objectives).where(and(eq(objectives.orgId, orgId), eq(objectives.unitId, id))).then((r) => r[0]!),
+    ]));
+  }
+  const krIds = kind === "kr" ? [id] : (await db.select({ id: keyResults.id }).from(keyResults).where(and(eq(keyResults.orgId, orgId), eq(keyResults.objectiveId, id)))).map((k) => k.id);
+  const ids = krIds.length ? krIds : ["-"];
+  return v(await Promise.all([
+    kind === "objective" ? db.select(agg(objectives.updatedAt)).from(objectives).where(and(eq(objectives.orgId, orgId), eq(objectives.id, id))).then((r) => r[0]!) : Promise.resolve({ m: 0, n: 0 }),
+    db.select(agg(keyResults.updatedAt)).from(keyResults).where(and(eq(keyResults.orgId, orgId), inArray(keyResults.id, ids))).then((r) => r[0]!),
+    db.select(agg(checkIns.updatedAt)).from(checkIns).where(and(eq(checkIns.orgId, orgId), inArray(checkIns.keyResultId, ids))).then((r) => r[0]!),
+    db.select(agg(comments.updatedAt)).from(comments).where(and(eq(comments.orgId, orgId), inArray(comments.entityId, [id, ...krIds]))).then((r) => r[0]!),
+  ]));
 }

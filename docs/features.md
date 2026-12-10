@@ -420,3 +420,13 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
 - **Data:** none new; rules in `lib/domain/drafts.ts` (unit-tested), Claude call in `lib/ai/claude.ts`. The shared Modal now scrolls when a form is taller than the window.
 - **Left out:** a persisted "AI-drafted" flag on saved items, the weekly digest email, and drafting from a pillar picker.
 
+## 2026-12-10 — Data connectors: URL, Jira, Linear (slice 41, spec F15)
+- **What it does:** a key result's side window has a "Data source": a URL (JSON path or CSV column), a Jira JQL query or a Linear filter (`team:KEY label:Name project:Name`), counting done issues or the share done. "Sync now" and a daily job (`/api/cron/sync`, 06:00 UTC) record this week's check-in as the owner, noted "Synced from …", with Undo. Admins connect Jira (site, email, API token) or Linear (API key) in Settings › Integrations; tokens are stored AES-GCM encrypted.
+- **Data:** `connections`, `kr_sources` (migration 0022); rules in `lib/domain/connectors.ts` (unit-tested). Demo: "Automation playbooks live" syncs from Jira, simulated (the demo org never calls out).
+- **Left out:** OAuth apps for Jira/Linear, BI tools (Looker, Power BI) beyond a URL that returns JSON or CSV, and syncing initiatives' status both ways.
+
+## 2026-12-10 — Calendar subscriptions and live refresh (slice 42, spec F1 Share, F14, AC19)
+- **What it does:** Settings › OKRs › Cycle has "Add to Google Calendar" and "Add to Outlook" (Microsoft 365) next to the .ics download; both subscribe to a signed feed URL that needs no sign-in and shows only cycle dates. Objective and key result side windows and the session room now update live: when anyone saves something on the item, the page refreshes within 2 seconds and open forms keep what was typed.
+- **Data:** none new (`lib/db/calendarFeed.ts` signs the feed; the presence heartbeat returns a version of the item).
+- **Left out:** live cursors and character-by-character merging, and creating single events in people's calendars through Microsoft Graph.
+

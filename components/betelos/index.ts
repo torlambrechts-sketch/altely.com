@@ -63,3 +63,4 @@ export { HealthPanel } from "./home/Health";
 export { OkrLibrary } from "./lists/Library";
 export { PlanningSession } from "./strategy/Session";
 export { Integrations } from "./forms/Integrations";
+export { Connections, KrSource } from "./forms/Connections";

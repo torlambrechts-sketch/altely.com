@@ -146,3 +146,14 @@ export const presence = sqliteTable("presence", {
   target: text("target").notNull(),
   seenAt: integer("seen_at", { mode: "timestamp_ms" }).notNull(),
 }, (t) => [uniqueIndex("presence_person_target").on(t.personId, t.target), index("presence_target").on(t.target)]);
+
+/** A connection to Jira or Linear (F15 data connectors): the site and an API token, encrypted at rest. One per kind per org. */
+export const connections = sqliteTable("connections", {
+  ...base(),
+  kind: text("kind", { enum: ["jira", "linear"] }).notNull(),
+  /** Jira: https://<site>.atlassian.net; Linear: empty. */
+  site: text("site").notNull().default(""),
+  /** Jira: the account email the token belongs to. */
+  account: text("account").notNull().default(""),
+  tokenEnc: text("token_enc").notNull(),
+}, (t) => [uniqueIndex("connections_org_kind").on(t.orgId, t.kind)]);

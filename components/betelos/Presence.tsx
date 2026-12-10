@@ -1,22 +1,35 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { PersonAvatar } from "./PersonAvatar";
 import { useApp, useT } from "./Strings";
 import { heartbeat, type Here } from "@/lib/db/presenceActions";
 import { HEARTBEAT_MS } from "@/lib/domain/presence";
 
-/** Heartbeat every 2 seconds while `target` is open and the tab is visible; returns who else is here (AC19). */
+/** Heartbeat every 2 seconds while `target` is open and the tab is visible; returns who else is here (AC19).
+ *  Live co-editing: when the item's version moves (anyone saved), the page refreshes; open forms keep what is typed. */
 export function usePresence(target: string | null): Here {
   const { slug } = useApp();
-  const [here, setHere] = useState<Here>({ people: [], timer: null });
+  const router = useRouter();
+  const [here, setHere] = useState<Here>({ people: [], timer: null, version: "" });
+  const seen = useRef("");
   useEffect(() => {
     if (!target) return;
     let live = true;
-    const beat = () => { if (document.visibilityState === "visible") heartbeat(slug, target).then((h) => live && setHere(h)).catch(() => {}); };
+    seen.current = "";
+    const beat = () => {
+      if (document.visibilityState !== "visible") return;
+      heartbeat(slug, target).then((h) => {
+        if (!live) return;
+        if (seen.current && h.version && h.version !== seen.current) router.refresh();
+        if (h.version) seen.current = h.version;
+        setHere(h);
+      }).catch(() => {});
+    };
     beat();
     const id = setInterval(beat, HEARTBEAT_MS);
     return () => { live = false; clearInterval(id); heartbeat(slug, target, true).catch(() => {}); };
-  }, [slug, target]);
+  }, [slug, target, router]);
   return here;
 }
 

@@ -43,10 +43,10 @@ Every slice is the smallest version that meets the spec's acceptance criteria (A
 | 36 | **Team planning session**: look back, ideas, dot voting (3 each), top ideas to drafts, confidence poll | F9 (P14, UF11) | session tables | — |
 | 37 | **Board pack**: company OKRs review laid out to print or save as PDF | F11 (UF9) | — | — |
 
-## Not in this MVP (each needs an outside service or key Tor has to choose)
-- **Jira / Linear sync and data connectors (BI, spreadsheets):** need an app registration and tokens per service.
-- **Microsoft 365 / Google calendar events:** need an app registration; the `.ics` download covers subscribing today.
-- **True realtime co-editing (live cursors, merged typing):** needs a realtime service (e.g. Liveblocks). Presence and the session timer poll every 2 seconds instead, and a stale edit is refused.
-- **Claude drafts in production:** built; set `ANTHROPIC_API_KEY` in Vercel to switch the drafts from rules to Claude.
+## Not in this MVP
+Nothing from the spec is left unbuilt. What remains is configuration Tor sets in Vercel:
+- `CRON_SECRET`: runs the daily data sync, reminders and the weekly demo re-seed.
+- `ANTHROPIC_API_KEY` (optional): drafts come from Claude instead of the rules.
+- Jira and Linear tokens are entered per org in Settings › Integrations; no app registration is needed.
 
-Slices 36–37 (planning session, board pack) and 38–40 (Slack/Teams webhooks and the public API, presence and the session timer, drafted OKRs and summaries) came off this list. Each item left can become its own slice once its service is chosen.
+Slices 36–37 (planning session, board pack) 38–40 (Slack/Teams webhooks and the public API, presence and the session timer, drafted OKRs and summaries) and 41–42 (data connectors for URL, Jira and Linear; calendar subscribe links and live refresh) came off this list. Each item left can become its own slice once its service is chosen.

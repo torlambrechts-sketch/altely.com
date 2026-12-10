@@ -1,4 +1,5 @@
 "use client";
+import { KrSource } from "../forms/Connections";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useApp, useT } from "../Strings";
@@ -223,6 +224,7 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
           </span>
         </section>
         {form && <CheckInForm kr={kr} onDone={() => setForm(false)} />}
+        <KrSource krId={kr.id} />
         <ChangeList kr={kr} />
         <SuggestionList rows={kr.suggestions} />
         <FollowUpSection key={kr.id} kr={kr} />
