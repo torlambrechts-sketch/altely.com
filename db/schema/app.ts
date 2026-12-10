@@ -1,7 +1,7 @@
 import { sqliteTable, text, integer, uniqueIndex, index, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 import { users } from "./auth";
-import { UNIT_TYPES, MEMBER_ROLES, MEMBER_STATUSES, EVENT_KINDS } from "../../lib/domain/enums";
+import { UNIT_TYPES, MEMBER_ROLES, MEMBER_STATUSES, EVENT_KINDS, NOTIFY_KINDS } from "../../lib/domain/enums";
 
 const id = () => text("id").primaryKey().$defaultFn(() => crypto.randomUUID());
 const now = () => sql`(unixepoch('subsec') * 1000)`;
@@ -102,3 +102,14 @@ export const events = sqliteTable("events", {
   after: text("after", { mode: "json" }).$type<unknown>(),
   note: text("note"),
 }, (t) => [index("events_entity").on(t.entityType, t.entityId)]);
+
+/** In-app notifications (the inbox). `link` is an app route under the org ("home?tab=me&open=kr:<id>"). Unread = no `readAt`. */
+export const notifications = sqliteTable("notifications", {
+  ...base(),
+  personId: text("person_id").notNull().references(() => people.id, { onDelete: "cascade" }),
+  kind: text("kind", { enum: NOTIFY_KINDS }).notNull(),
+  title: text("title").notNull(),
+  body: text("body").notNull().default(""),
+  link: text("link").notNull().default(""),
+  readAt: integer("read_at", { mode: "timestamp_ms" }),
+}, (t) => [index("notifications_person").on(t.orgId, t.personId)]);

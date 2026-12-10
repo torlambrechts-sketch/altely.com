@@ -11,7 +11,9 @@ import { sendAskMail } from "./mail";
 import { signUndo } from "./undoToken";
 import { writeWithEvents } from "./writeWithEvents";
 import { canCheckIn } from "@/lib/domain/permissions";
-import { weekOf, progress, calcStatus, expectedPct } from "@/lib/domain/okr";
+import { weekOf, progress, calcStatus, expectedPct, history, confidenceDrop } from "@/lib/domain/okr";
+import { worsened } from "@/lib/domain/notify";
+import { notify } from "./notify";
 import { periodWeek } from "@/lib/domain/strategy";
 import { CHECKIN_STATUSES, FOLLOW_UP_KINDS } from "@/lib/domain/enums";
 import type { Ctx } from "./context";
@@ -60,7 +62,27 @@ export async function checkIn(slug: string, krId: string, input: z.input<typeof 
   const ops = existing
     ? await writeWithEvents.update(ctx, "checkIns", existing.id, { ...values, createdAt: new Date() }, meta)
     : (await writeWithEvents.insert(ctx, "checkIns", { ...values, keyResultId: krId, week }, meta)).undo;
+  if (!v.data.skipped) after(() => checkInAlerts(ctx, kr, obj?.unitId ?? kr.unitId, week));
   return { ok: true, message: t(v.data.skipped ? "checkin.toastSkipped" : "checkin.toast", { title: kr.title }), undo: signUndo({ kind: "ops", ops }) };
+}
+
+/** After a check-in: tell the team lead about a confidence drop (3+ points), and the objective owner and lead when the status got worse. */
+async function checkInAlerts(ctx: Ctx, kr: typeof keyResults.$inferSelect, unitId: string, week: string) {
+  const all = (await db.select().from(checkIns).where(and(eq(checkIns.orgId, ctx.org.id), eq(checkIns.keyResultId, kr.id))))
+    .map((c) => ({ ...c, confidence: c.confidence, skipped: c.skipped }));
+  const [now, ...earlier] = history(kr.id, all, week);
+  if (!now) return;
+  const prev = earlier.find((c) => !c.skipped) ?? null;
+  const [[unit], [obj]] = await Promise.all([
+    db.select({ leadId: units.leadId }).from(units).where(and(eq(units.orgId, ctx.org.id), eq(units.id, unitId))),
+    db.select({ ownerId: objectives.ownerId }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.id, kr.objectiveId))),
+  ]);
+  const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
+  const link = `home?tab=team&open=kr:${kr.id}`;
+  if (confidenceDrop(kr.id, all, week))
+    await notify(ctx.org.id, [unit?.leadId], "confidence_drop", { title: t("notify.confidenceDrop", { kr: kr.title, from: prev?.confidence ?? "", to: now.confidence ?? "" }), body: now.note, link }, ctx.me.id);
+  if (worsened(prev?.status ?? null, now.status))
+    await notify(ctx.org.id, [obj?.ownerId, unit?.leadId, kr.ownerId], "status_change", { title: t("notify.status", { kr: kr.title, status: t(`okr.status.${now.status}`) }), body: all.find((c) => c.id === now.id)?.overrideReason || now.note, link }, ctx.me.id);
 }
 
 async function krPeople(ctx: Ctx, krId: string) {
@@ -92,7 +114,14 @@ export async function addFollowUp(slug: string, krId: string, input: z.input<typ
     if (!u) return { ok: false, message: t("follow.err.team") };
   }
   const { id: newId, undo } = await writeWithEvents.insert(ctx, "followUps", { keyResultId: krId, kind: v.data.kind, text: v.data.text, ownerId: ctx.me.id, toUnitId: v.data.kind === "ask" ? v.data.toUnitId : null, dueOn: v.data.dueOn, status: "open" }, { section: "follow-up", unitId: kr.unitId });
-  if (v.data.kind === "ask") after(() => sendAskMail(ctx, newId, "sent"));
+  if (v.data.kind === "ask") {
+    after(() => sendAskMail(ctx, newId, "sent"));
+    const toUnit = v.data.toUnitId;
+    after(async () => {
+      const [u] = await db.select({ leadId: units.leadId }).from(units).where(and(eq(units.orgId, ctx.org.id), eq(units.id, toUnit!)));
+      await notify(ctx.org.id, [u?.leadId], "ask", { title: t("notify.ask", { who: ctx.me.name, kr: kr.title }), body: v.data.text, link: `follow-up?tab=mine&open=kr:${krId}` }, ctx.me.id);
+    });
+  }
   return { ok: true, message: t(v.data.kind === "ask" ? "follow.toast.ask" : "follow.toast.action"), undo: signUndo({ kind: "ops", ops: undo }) };
 }
 

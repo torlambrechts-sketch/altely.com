@@ -156,3 +156,29 @@ Slices 18–20 of `docs/plan.md` (spec F2, F3, F6, F7).
   - Submit all for several key results;
   - logging target changes with a reason (slice 28);
   - org settings for the 10 / 25 thresholds.
+
+## 21. Notifications inbox and reminders v1 (2026-12-10)
+Slice 21 of `docs/plan.md` (spec F12, AC9, AC18).
+- **Inbox:** a new rail module, Inbox, with a red unread badge ("2 new" in the sidebar). It lists my notifications, newest first, with unread in bold. You can search and filter read / unread. Open marks an item read and goes to it. Mark all read has Undo.
+- **Triggers:**
+  - confidence drop of 3+ points → the team lead (AC9);
+  - a key result turned At risk or Off track → objective owner, key result owner and team lead;
+  - an ask for help → the asked team's lead (alongside the existing email);
+  - never to the person who caused it.
+- **Reminders:** a daily job (`/api/cron/reminders`, weekdays 08:00 UTC, needs `CRON_SECRET`).
+  - Friday: "check-in due" to owners with key results not checked in this week.
+  - Monday: "check-in missed" to owners who missed last week; after two misses in a row the team lead is told (AC18).
+  - These go in-app and by email (no email in the demo). Never at weekends.
+- **Settings tab:** mute any trigger except asks addressed to you. Saving has Undo.
+- **Data:**
+  - new table `notifications` (migration `0010_notifications`);
+  - mutes are stored in `user_prefs` (`notify.muted`);
+  - the demo seeds a few items for Tor L. and Paul W.;
+  - rules `isMuted`, `dueReminders`, `missedReminders`, `worsened` are unit-tested.
+- **Left out:**
+  - the inbox lives in the rail, not the top bar;
+  - per-user time zones and quiet hours (UTC for now);
+  - weekly and leadership digests;
+  - Slack / Teams;
+  - mention and review notifications (they come with discussion, slice 22, and approval, slice 26);
+  - grouping by object.
