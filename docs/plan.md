@@ -40,12 +40,13 @@ Every slice is the smallest version that meets the spec's acceptance criteria (A
 | 33 | **OKR library**: templates by function and priority type, "Start from template" in New objective | F17 | `templates` (seeded) | — |
 | 34 | **OKR import**: CSV with column mapping, preview with errors per row, import as drafts | F15 (wave 1) | — | AC17 |
 | 35 | **Cycle settings**: check-in day, custom length (4–26 weeks), "added late" flag, .ics calendar download | F1 | org settings | — |
+| 36 | **Team planning session**: look back, ideas, dot voting (3 each), top ideas to drafts, confidence poll | F9 (P14, UF11) | session tables | — |
+| 37 | **Board pack**: company OKRs review laid out to print or save as PDF | F11 (UF9) | — | — |
 
-## Not in this MVP (spec waves 2–3, or infrastructure we don't have)
-- **Live presence and co-editing:** needs a realtime service.
-- **Slack / Teams / Jira / Linear, data connectors, public API and webhooks, Microsoft 365 calendar.**
-- **AI drafts and summaries:** wave 2, needs an LLM key.
-- **Team planning session (P14), dot voting and the confidence poll.**
-- **PDF board pack.**
+## Not in this MVP (each needs an outside service or key Tor has to choose)
+- **Live presence, co-editing and the session timer:** need a realtime service (e.g. Liveblocks, Ably or Pusher).
+- **Slack / Teams / Jira / Linear, data connectors, Microsoft 365 calendar:** need an app registration and keys for each service.
+- **Public API and webhooks:** need API keys per org and a decision on what to expose.
+- **AI drafts and summaries (wave 2):** need an LLM API key.
 
-Each item above will be listed under "left out" in the feature log. Any of them can become its own slice once the infrastructure is chosen.
+Slices 36 (team planning session) and 37 (board pack) came off this list because they need no outside service. Each item left can become its own slice once its service is chosen.
