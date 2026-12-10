@@ -370,3 +370,12 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
   - "Use template" opens New objective pre-filled; New objective also has "Start from template"; creating adds the key results (owned by the objective's owner), with Undo for all of it.
 - **Data:** none new: the library is product data in `lib/domain/templates.ts` (unit-tested: every template has 3–4 valid key results; filters).
 - **Left out:** company templates written by users (draft, publish, retire), times used and average score, co-authors and comments, template packs for a planning session, and creating initiatives from the suggestions.
+
+## 2026-12-10 — OKR import from CSV (slice 34, spec F15 wave 1, AC17)
+- **What it does:**
+  - Settings › OKRs › Import (admins): upload or paste a CSV with one row per key result;
+  - Altely guesses the column mapping from the header (including Viva Goals, Perdoo and Tability style names), and each field can be changed;
+  - the preview lists every bad row with its error (no objective, unknown team or owner, a non-number, a missing target, start equal to target, unknown format) and the good rows in a table;
+  - Import groups rows into objectives (same title and team) and creates them as Draft in the planning period (next, else current), with their key results; Undo removes everything.
+- **Data:** none new; the rules are in `lib/domain/okrImport.ts` (unit-tested, including AC17's 3 bad rows).
+- **Left out:** Excel files, ready-made mappings per tool, inviting the owners by email, and importing check-in history.
