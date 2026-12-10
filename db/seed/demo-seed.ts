@@ -90,12 +90,13 @@ async function seedOkrs(orgId: string, person: Record<string, string>, unit: Rec
   const thisWeek = lastWeek;
   const krIds: Record<string, string> = {};
   const STATUS = { o: "on_track", r: "at_risk", x: "off_track" } as const;
+  const CONF = { o: 8, r: 6, x: 3 } as const;
   // Company objectives first, so team objectives can point at the company key result they support.
   const ordered = [...list].sort((a, b) => (a.supports ? 1 : 0) - (b.supports ? 1 : 0));
   for (const [i, o] of ordered.entries()) {
     const [obj] = await db.insert(objectives).values({ orgId, unitId: unit[o.unit]!, title: o.title, ownerId: person[o.owner]!, supportsKrId: o.supports ? krIds[o.supports]! : null, pillarId: o.pillar ? pillar[o.pillar]! : null, periodId, decision: o.decision ?? null, learning: o.learning ?? "", sort: i }).returning();
     for (const [j, k] of o.krs.entries()) {
-      const [kr] = await db.insert(keyResults).values({ orgId, objectiveId: obj!.id, unitId: unit[o.unit]!, title: k.title, ownerId: person[k.owner]!, format: k.format, startValue: k.start, target: k.target, score: k.score ?? null, scoreReason: k.scoreReason ?? "", sort: j }).returning();
+      const [kr] = await db.insert(keyResults).values({ orgId, objectiveId: obj!.id, unitId: unit[o.unit]!, title: k.title, ownerId: person[k.owner]!, format: k.format, startValue: k.start, target: k.target, direction: k.target < k.start ? "decrease" : "increase", score: k.score ?? null, scoreReason: k.scoreReason ?? "", sort: j }).returning();
       krIds[k.key] = kr!.id;
       if (k.contributors?.length) await db.insert(krContributors).values(k.contributors.map((p) => ({ orgId, keyResultId: kr!.id, personId: person[p]! })));
       const weeks = [...k.weeks];
@@ -108,7 +109,7 @@ async function seedOkrs(orgId: string, person: Record<string, string>, unit: Rec
         const value = k.format === "count" ? Math.round(raw) : k.format === "currency" ? Math.round(raw / 1000) * 1000 : Math.round(raw * 10) / 10;
         // Check-ins land on a weekday; this week's never later than now.
         const at = new Date(Math.min(Date.parse(`${week}T09:00:00Z`) + ((w * 3 + j) % 5) * 86_400_000, Date.now() - 60_000));
-        return [{ orgId, keyResultId: kr!.id, authorId: person[k.owner]!, week, value, status: STATUS[c as keyof typeof STATUS], note: w === lastIdx ? (k.note ?? "") : "", createdAt: at }];
+        return [{ orgId, keyResultId: kr!.id, authorId: person[k.owner]!, week, value, status: STATUS[c as keyof typeof STATUS], confidence: CONF[c as keyof typeof STATUS], note: w === lastIdx ? (k.note ?? "") : "", createdAt: at }];
       });
       if (rows.length) await db.insert(checkIns).values(rows);
     }

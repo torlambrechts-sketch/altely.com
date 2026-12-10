@@ -1,14 +1,17 @@
 // View models for Home (built on the server in lib/db/home.ts, shown by the home components). Plain data only.
-import type { CheckinStatus, KrFormat } from "@/lib/domain/enums";
+import type { CheckinStatus, KrFormat, KrDirection, ObjectiveKind } from "@/lib/domain/enums";
 import type { Tone } from "@/lib/domain/okr";
 
 export type P = { id: string; name: string; initials: string; color: string };
-export type CheckInRow = { id: string; week: string; weekLabel: string; at: string; atLabel: string; valueText: string; status: CheckinStatus; note: string; author: P | null };
+export type CheckInRow = { id: string; week: string; weekLabel: string; at: string; atLabel: string; valueText: string; status: CheckinStatus; note: string; author: P | null; confidence?: number | null; skipped?: boolean; overrideReason?: string };
 export type KrRow = {
   id: string; title: string; objective: string; unitId: string; unitName: string;
   owner: P | null; contributors: P[];
   status: CheckinStatus | null; tone: Tone; valueText: string; progress: number;
   lastCheckIn: string | null; checkedInThisWeek: boolean; history: CheckInRow[];
+  /** Latest confidence (1–10) and its band, the "Confidence drop" flag, and the value expected this week. */
+  confidence?: number | null; confidenceBand?: "high" | "medium" | "low" | null; confidenceDrop?: boolean; expectedText?: string;
+  /** Expected progress now (0–100), and the reason when the owner overrode the latest status. */ expectedPct?: number; override?: string | null;
   /** Close: the score that counts (0.0–1.0), the calculated one, and the reason when it was adjusted. */
   score?: number; scoreCalc?: number; scoreReason?: string; adjusted?: boolean;
   /** Value by week of the current period against the ideal path (when the org has a strategy period). */
@@ -21,7 +24,8 @@ export type KrRow = {
   /** Whether the viewer may edit or delete it, and its raw fields for the edit form. */
   canEdit?: boolean; edit?: KrEdit;
 };
-export type KrEdit = { objectiveId: string; ownerId: string | null; contributorIds: string[]; format: KrFormat; startValue: number; target: number };
+export type KrEdit = { objectiveId: string; ownerId: string | null; contributorIds: string[]; format: KrFormat; startValue: number; target: number; direction: KrDirection; weight: number;
+  /** The first check-in's day: the baseline is locked since then (null = not locked). */ baselineLockedOn: string | null };
 export type Option = { value: string; label: string };
 /** Choices for the OKR forms. */
 export type OkrOptions = { units: Option[]; krs: Option[]; pillars: Option[]; rootUnitId: string | null; /** The period new objectives go into. */ periodId?: string | null };
@@ -34,7 +38,7 @@ export type ObjectiveRow = { id: string; title: string; owner: P | null; support
   /** Carry-over: the next period's label when it can be carried now; where it went, or where it came from. */
   carryTo?: string | null; carriedTo?: string | null; carriedFrom?: string | null;
   /** Close: decision, learning, objective score and whether the viewer may grade it now. */
-  decision?: "done" | "carry" | "drop" | null; learning?: string; score?: number | null; canGrade?: boolean };
+  kind?: ObjectiveKind; decision?: "done" | "carry" | "drop" | null; learning?: string; score?: number | null; canGrade?: boolean };
 export type PillarCard = { id: string; title: string; tone: number; owner: P | null; objectives: { id: string; title: string; krs: KrRow[] }[] };
 export type FeedRow = { id: string; krId: string; krTitle: string; author: P | null; atLabel: string; valueText: string; status: CheckinStatus; note: string };
 export type MemberLine = { person: P; title: string; owns: number; contributes: number; due: number; lead: boolean };

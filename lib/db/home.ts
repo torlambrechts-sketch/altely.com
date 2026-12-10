@@ -8,7 +8,7 @@ import { getPeriods } from "./periods";
 import { pickPeriod, evalWeek, isOpen, takesCheckIns } from "@/lib/domain/periods";
 import { canCarry } from "@/lib/domain/carryOver";
 import { calcScore, effectiveScore, objectiveScore, canGrade } from "@/lib/domain/grading";
-import { trend, periodWeek, type Period } from "@/lib/domain/strategy";
+import { trend, periodWeek, idealAt, type Period } from "@/lib/domain/strategy";
 import { canCheckIn } from "@/lib/domain/permissions";
 import { canEditObjective, creatableUnits } from "@/lib/domain/okrEdit";
 import { treeOrder, descendantIds } from "@/lib/domain/units";
@@ -16,7 +16,7 @@ import { canAddFollowUp, canAccept, canFinish, isOverdue, followUpSummary, whyMi
 import { fill } from "@/lib/domain/format";
 import {
   type Kr, type CheckIn, weekOf, lastWeeks, isoWeek, krState, health, confidenceOf, avgProgress, confidenceSeries,
-  dueFor, biggestMove, worst, formatValue, history, confidenceTone, statusTone, addWeeks,
+  dueFor, biggestMove, worst, formatValue, history, confidenceTone, statusTone, addWeeks, confidenceDrop, confidenceBand, expectedPct,
 } from "@/lib/domain/okr";
 import type { FollowUpRow, Trend, P, KrRow, ObjectiveRow, OkrOptions, FeedRow, MemberLine, UnitLine, Tile, CheckInRow } from "@/components/betelos/home/types";
 
@@ -52,8 +52,8 @@ export async function load(ctx: Ctx, periodId?: string | null) {
   const periodLabel = new Map(ps.map((x) => [x.id, x.label]));
   const carriedTo = new Map(allObjs.filter((o) => o.carriedFromId).map((o) => [o.carriedFromId!, periodLabel.get(o.periodId ?? "") ?? ""]));
   const fromPeriod = new Map(allObjs.map((o) => [o.id, periodLabel.get(o.periodId ?? "") ?? ""]));
-  const krs: Kr[] = krRows.filter((k) => objIds.has(k.objectiveId)).map((k) => ({ id: k.id, objectiveId: k.objectiveId, unitId: k.unitId, title: k.title, ownerId: k.ownerId, contributorIds: contribs.filter((c) => c.keyResultId === k.id).map((c) => c.personId), format: k.format, startValue: k.startValue, target: k.target }));
-  const ci: CheckIn[] = cis.map((c) => ({ id: c.id, keyResultId: c.keyResultId, authorId: c.authorId, week: c.week, value: c.value, status: c.status, note: c.note, createdAt: c.createdAt }));
+  const krs: Kr[] = krRows.filter((k) => objIds.has(k.objectiveId)).map((k) => ({ id: k.id, objectiveId: k.objectiveId, unitId: k.unitId, title: k.title, ownerId: k.ownerId, contributorIds: contribs.filter((c) => c.keyResultId === k.id).map((c) => c.personId), format: k.format, startValue: k.startValue, target: k.target, direction: k.direction, weight: k.weight }));
+  const ci: CheckIn[] = cis.map((c) => ({ id: c.id, keyResultId: c.keyResultId, authorId: c.authorId, week: c.week, value: c.value, status: c.status, note: c.note, createdAt: c.createdAt, confidence: c.confidence, skipped: c.skipped }));
   const person = new Map(people.map((p) => [p.id, { id: p.id, name: p.name, initials: p.initials, color: p.color } satisfies P]));
   const p = (id: string | null) => (id ? person.get(id) ?? null : null);
   const week = per ? evalWeek(per, weekOf(new Date())) : weekOf(new Date());
@@ -92,8 +92,14 @@ export async function load(ctx: Ctx, periodId?: string | null) {
   const row = (k: Kr): KrRow => {
     const s = krState(k, ci, week);
     const hist: CheckInRow[] = ci.filter((c) => c.keyResultId === k.id).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-      .map((c) => ({ id: c.id, week: c.week, weekLabel: t("okr.week", { n: isoWeek(c.week) }), at: c.createdAt.toISOString(), atLabel: day(c.createdAt), valueText: valueText(k, c.value), status: c.status, note: c.note, author: p(c.authorId) }));
+      .map((c) => ({ id: c.id, week: c.week, weekLabel: t("okr.week", { n: isoWeek(c.week) }), at: c.createdAt.toISOString(), atLabel: day(c.createdAt), valueText: valueText(k, c.value), status: c.status, note: c.note, author: p(c.authorId), confidence: c.confidence ?? null, skipped: !!c.skipped, overrideReason: cis.find((x) => x.id === c.id)?.overrideReason ?? "" }));
+    const conf = hist.find((c) => c.confidence !== null)?.confidence ?? null;
+    const fmt = (v: number) => formatValue(Math.round(v * 10) / 10, k.format);
     return {
+      confidence: conf, confidenceBand: confidenceBand(conf), confidenceDrop: confidenceDrop(k.id, ci, week),
+      expectedText: period ? fmt(idealAt(k, period, periodWeek(period, week))) : undefined,
+      expectedPct: period ? expectedPct(periodWeek(period, week), period.weeks) : undefined,
+      override: hist[0]?.overrideReason || null,
       id: k.id, title: k.title, objective: objById.get(k.objectiveId)?.title ?? "", unitId: k.unitId, unitName: unitById.get(k.unitId)?.name ?? "",
       owner: p(k.ownerId), contributors: k.contributorIds.map(p).filter((x): x is P => !!x),
       status: s.status, tone: statusTone(s.status), valueText: valueText(k, s.value), progress: s.progress,
@@ -101,7 +107,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
       scoreReason: krScore.get(k.id)?.reason ?? "", adjusted: krScore.get(k.id)?.score != null,
       lastCheckIn: s.lastCheckIn ? day(s.lastCheckIn.createdAt) : null, checkedInThisWeek: s.checkedInThisWeek, history: hist, trend: trendOf(k), canCheckIn: takesCheckIns(per) && canCheckIn(ctx.actor, k), value: s.value, targetText: formatValue(k.target, k.format), valueShort: `${formatValue(s.value, k.format)} / ${formatValue(k.target, k.format)}`, followUps: followOf(k).map(followRow), follow: followUpSummary(followOf(k), today), canAddFollowUp: open && canAddFollowUp(ctx.actor, k),
       canEdit: open && objById.has(k.objectiveId) && canEditObjective(ctx.actor, objById.get(k.objectiveId)!),
-      edit: { objectiveId: k.objectiveId, ownerId: k.ownerId, contributorIds: k.contributorIds, format: k.format, startValue: k.startValue, target: k.target },
+      edit: { objectiveId: k.objectiveId, ownerId: k.ownerId, contributorIds: k.contributorIds, format: k.format, startValue: k.startValue, target: k.target, direction: k.direction ?? "increase", weight: k.weight ?? 1, baselineLockedOn: hist.length ? hist[hist.length - 1]!.atLabel : null },
     };
   };
   /** An objective row with what the edit forms need. */
@@ -112,7 +118,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
       supports: sup ? { krId: sup.id, title: sup.title, unitName: unitById.get(sup.unitId)?.name ?? "" } : null,
       ownerId: o.ownerId, supportsKrId: o.supportsKrId, pillarId: o.pillarId, canEdit: open && canEditObjective(ctx.actor, o),
       carryTo: next && canCarry({ periodState: per?.state ?? "current", hasNext: true, carried: carriedTo.has(o.id), canEdit: canEditObjective(ctx.actor, o) }) ? next.label : null,
-      decision: o.decision, learning: o.learning, canGrade: canGrade(ctx.actor, o, per?.state ?? null),
+      decision: o.decision, learning: o.learning, kind: o.kind, canGrade: canGrade(ctx.actor, o, per?.state ?? null),
       score: objectiveScore(krs.filter((k) => k.objectiveId === o.id).map((k) => effectiveScore({ score: krScore.get(k.id)?.score ?? null, progress: krState(k, ci, week).progress }))),
       carriedTo: carriedTo.get(o.id) ?? null, carriedFrom: o.carriedFromId ? fromPeriod.get(o.carriedFromId) ?? null : null,
     };

@@ -16,3 +16,13 @@ export const cleanContributors = (ids: string[], ownerId: string | null) => [...
 export function contributorDiff(before: string[], after: string[]) {
   return { add: after.filter((id) => !before.includes(id)), remove: before.filter((id) => !after.includes(id)) };
 }
+
+/** A key result's target must fit its direction: above the start to increase, below it to decrease (F3). Null = fine, else the string key. */
+export function targetError(direction: "increase" | "decrease" | "above" | "below", start: number, target: number): string | null {
+  if (direction === "increase" && target <= start) return "okrEdit.err.increase";
+  if (direction === "decrease" && target >= start) return "okrEdit.err.decrease";
+  return null;
+}
+
+/** The baseline (start value) locks at the first check-in (F3, AC4). */
+export const baselineLocked = (checkIns: number) => checkIns > 0;

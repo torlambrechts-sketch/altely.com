@@ -24,3 +24,18 @@ describe("OKR editing rules", () => {
     expect(contributorDiff(["a", "b"], ["b", "c"])).toEqual({ add: ["c"], remove: ["a"] });
   });
 });
+
+import { targetError, baselineLocked } from "./okrEdit";
+describe("key result rules", () => {
+  it("checks the target against the direction", () => {
+    expect(targetError("increase", 0, 10)).toBeNull();
+    expect(targetError("increase", 10, 10)).toBe("okrEdit.err.increase");
+    expect(targetError("decrease", 10, 12)).toBe("okrEdit.err.decrease");
+    expect(targetError("decrease", 10, 4)).toBeNull();
+    expect(targetError("above", 50, 50)).toBeNull();
+  });
+  it("locks the baseline at the first check-in", () => {
+    expect(baselineLocked(0)).toBe(false);
+    expect(baselineLocked(1)).toBe(true);
+  });
+});

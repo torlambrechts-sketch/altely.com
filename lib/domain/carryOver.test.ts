@@ -16,6 +16,6 @@ describe("carry-over", () => {
       { ...k, id: "1", title: "Partners", target: 3, value: 1, progress: 33 },
       { ...k, id: "2", title: "Done one", target: 5, value: 5, progress: 100 },
     ]);
-    expect(out).toEqual([{ title: "Partners", ownerId: "a", contributorIds: ["b"], format: "count", startValue: 1, target: 3, sort: 0 }]);
+    expect(out).toEqual([{ title: "Partners", ownerId: "a", contributorIds: ["b"], format: "count", startValue: 1, target: 3, direction: "increase", weight: 1, sort: 0 }]);
   });
 });

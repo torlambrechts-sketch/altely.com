@@ -24,8 +24,7 @@ test("Kanban: key results by status, scope kept, a check-in moves the card and U
   const drawer = page.getByRole("complementary", { name: "Hamburg partners signed" });
   await drawer.getByRole("button", { name: /Check in|check-in/ }).click();
   const form = drawer.locator("[data-checkin-form]");
-  await form.getByLabel(/Value/).fill("2");
-  await form.getByLabel("Status").selectOption("on_track");
+  await form.getByLabel(/Value/).fill("3");
   await form.getByRole("button", { name: "Save check-in" }).click();
   await expect(col("on_track").locator(card)).toBeVisible();
   await page.getByRole("button", { name: "Undo" }).last().click();

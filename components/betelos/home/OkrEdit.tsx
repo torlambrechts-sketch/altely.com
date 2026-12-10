@@ -11,7 +11,8 @@ import { EmptyState } from "../EmptyState";
 import { useItem } from "../drawer/useItem";
 import { KrStatus } from "./Okr";
 import { createObjective, updateObjective, deleteObjective, createKr, updateKr, deleteKr, carryOver } from "@/lib/db/okrEditActions";
-import { KR_FORMATS, type KrFormat } from "@/lib/domain/enums";
+import { KR_FORMATS, KR_DIRECTIONS, OBJECTIVE_KINDS, type KrFormat, type KrDirection, type ObjectiveKind } from "@/lib/domain/enums";
+import { Icon } from "../Icon";
 import type { KrRow, ObjectiveRow, OkrOptions } from "./types";
 
 function useCounts() {
@@ -34,12 +35,13 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId 
   const [ownerId, setOwnerId] = useState(obj?.ownerId ?? "");
   const [supportsKrId, setSupports] = useState(obj?.supportsKrId ?? "");
   const [pillarId, setPillar] = useState(obj?.pillarId ?? "");
+  const [kind, setKind] = useState<ObjectiveKind>(obj?.kind ?? "committed");
   const [error, setError] = useState<string | null>(null);
   const isCompany = unitId === options.rootUnitId;
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) { setError(t("okrEdit.err.title")); return; }
-    const input = { unitId, title, ownerId: ownerId || null, supportsKrId: supportsKrId || null, pillarId: isCompany ? pillarId || null : null };
+    const input = { unitId, title, ownerId: ownerId || null, supportsKrId: supportsKrId || null, pillarId: isCompany ? pillarId || null : null, kind };
     const r = obj ? await run(() => updateObjective(slug, obj.id, input)) : await run(() => createObjective(slug, { ...input, periodId: options.periodId ?? null }));
     if (!r.ok) { setError(r.message); return; }
     onOpenChange(false);
@@ -52,6 +54,7 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId 
         <Field label={t("okrEdit.title")}><TextInput maxLength={120} value={title} onChange={(e) => { setTitle(e.target.value); setError(null); }} /></Field>
         <Field label={t("okr.owner")}><Select value={ownerId} onChange={setOwnerId} placeholder={t("common.none")} options={people.map((p) => ({ value: p.id, label: p.name }))} /></Field>
         <Field label={t("okrEdit.supports")}><Select value={supportsKrId} onChange={setSupports} placeholder={t("common.none")} options={options.krs.filter((k) => !obj || !obj.krIds.includes(k.value))} /></Field>
+        <Field label={t("okrEdit.kind")}><Select value={kind} onChange={(v) => setKind(v as ObjectiveKind)} options={OBJECTIVE_KINDS.map((k) => ({ value: k, label: t(`okrEdit.kind.${k}`) }))} /></Field>
         {isCompany && options.pillars.length > 0 && <Field label={t("strategy.pillar")}><Select value={pillarId} onChange={setPillar} placeholder={t("common.none")} options={options.pillars} /></Field>}
         {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
         <div className="flex justify-end gap-2">
@@ -75,13 +78,18 @@ export function KrForm({ open, onOpenChange, objectiveId, kr }: { open: boolean;
   const [format, setFormat] = useState<KrFormat>(e0?.format ?? "count");
   const [start, setStart] = useState(String(e0?.startValue ?? 0));
   const [target, setTarget] = useState(e0 ? String(e0.target) : "");
+  const [direction, setDirection] = useState<KrDirection>(e0?.direction ?? "increase");
+  const [weight, setWeight] = useState(String(e0?.weight ?? 1));
+  const locked = e0?.baselineLockedOn ?? null;
   const [error, setError] = useState<string | null>(null);
   const name = (id: string) => people.find((p) => p.id === id)?.name ?? "";
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) { setError(t("okrEdit.err.title")); return; }
-    if (target.trim() === "" || !Number.isFinite(Number(target)) || !Number.isFinite(Number(start)) || Number(target) === Number(start)) { setError(t("okrEdit.err.target")); return; }
-    const input = { title, ownerId: ownerId || null, contributorIds: contributors, format, startValue: Number(start), target: Number(target) };
+    if (target.trim() === "" || !Number.isFinite(Number(target)) || !Number.isFinite(Number(start))) { setError(t("okrEdit.err.target")); return; }
+    if (direction === "increase" && Number(target) <= Number(start)) { setError(t("okrEdit.err.increase")); return; }
+    if (direction === "decrease" && Number(target) >= Number(start)) { setError(t("okrEdit.err.decrease")); return; }
+    const input = { title, ownerId: ownerId || null, contributorIds: contributors, format, startValue: Number(start), target: Number(target), direction, weight: Number(weight) };
     const r = kr ? await run(() => updateKr(slug, kr.id, input)) : await run(() => createKr(slug, objectiveId, input));
     if (r.ok) onOpenChange(false); else setError(r.message);
   };
@@ -100,8 +108,13 @@ export function KrForm({ open, onOpenChange, objectiveId, kr }: { open: boolean;
         </div>
         <div className="grid grid-cols-3 gap-3">
           <Field label={t("okrEdit.format")}><Select value={format} onChange={(v) => setFormat(v as KrFormat)} options={KR_FORMATS.map((f) => ({ value: f, label: t(`okrEdit.format.${f}`) }))} /></Field>
-          <Field label={t("okrEdit.start")}><TextInput inputMode="decimal" value={start} onChange={(e) => { setStart(e.target.value); setError(null); }} /></Field>
-          <Field label={t("okrEdit.target")}><TextInput inputMode="decimal" value={target} onChange={(e) => { setTarget(e.target.value); setError(null); }} /></Field>
+          <Field label={t("okrEdit.direction")}><Select value={direction} onChange={(v) => { setDirection(v as KrDirection); setError(null); }} options={KR_DIRECTIONS.map((d) => ({ value: d, label: t(`okrEdit.direction.${d}`) }))} /></Field>
+          <Field label={t("okrEdit.weight")}><Select value={weight} onChange={setWeight} options={["1", "2", "3"].map((w) => ({ value: w, label: t(`okrEdit.weight.${w}`) }))} /></Field>
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          <Field label={t(direction === "above" || direction === "below" ? "okrEdit.startNow" : "okrEdit.start")}><TextInput inputMode="decimal" value={start} disabled={!!locked} aria-describedby={locked ? "kr-locked" : undefined} onChange={(e) => { setStart(e.target.value); setError(null); }} /></Field>
+          <Field label={t(direction === "above" || direction === "below" ? "okrEdit.threshold" : "okrEdit.target")}><TextInput inputMode="decimal" value={target} onChange={(e) => { setTarget(e.target.value); setError(null); }} /></Field>
+          {locked && <p id="kr-locked" className="m-0 flex items-center gap-1 self-end pb-2 text-xs text-fg-muted" data-baseline-locked><Icon name="lock" size={14} />{t("okrEdit.lockedSince", { date: locked })}</p>}
         </div>
         {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
         <div className="flex justify-end gap-2">
@@ -168,6 +181,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
         { label: t("okr.owner"), value: obj.owner ? <span className="flex items-center gap-2"><PersonAvatar initials={obj.owner.initials} color={obj.owner.color} size={24} />{obj.owner.name}</span> : null },
         { label: t("okrEdit.supports"), value: obj.supports ? <button type="button" className="rounded-control text-left text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent" onClick={() => open(`kr:${obj.supports!.krId}`)}>{obj.supports.title} · {obj.supports.unitName}</button> : null },
         ...(pillar ? [{ label: t("strategy.pillar"), value: pillar }] : []),
+        { label: t("okrEdit.kind"), value: <span data-objective-kind>{t(`okrEdit.kind.${obj.kind ?? "committed"}`)}</span> },
         ...(obj.carriedTo ? [{ label: t("carry.field"), value: <span data-carried>{t("carry.carriedTo", { label: obj.carriedTo })}</span> }] : []),
         ...(obj.carriedFrom ? [{ label: t("carry.field"), value: <span data-carried>{t("carried.from", { label: obj.carriedFrom })}</span> }] : []),
       ],

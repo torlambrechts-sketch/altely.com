@@ -132,3 +132,27 @@ The product is rebuilt one feature at a time. Each entry: date, what it does, wh
 - New columns `key_results.score`, `score_reason`, `objectives.decision`, `learning` (migration `0006_grading`); a score is stored only when it differs from the calculated one. The demo's Q1 history is graded.
 - Rules in `lib/domain/grading.ts` (unit-tested). e2e: grade with an adjusted score and reason, Undo; History shows scores and decisions.
 - Left out: a separate Closing state, team retrospective, confidence accuracy, team-lead confirmation, mid-cycle review, PDF export.
+
+## 18–20. Check-ins, key result rules and calculated status v2 (2026-12-10)
+Slices 18–20 of `docs/plan.md` (spec F2, F3, F6, F7).
+- **Check-in:**
+  - confidence 1–10 is required (High 8–10, Medium 5–7, Low 1–4);
+  - the form shows the last value and the value expected now;
+  - "No change" keeps the value;
+  - "Skip this week" needs a reason and keeps value and status;
+  - history shows confidence and "Skipped";
+  - a drop of 3+ points in a week shows a "Confidence drop" chip on the key result.
+- **Calculated status:** the gap between progress and the expected straight line decides it (on ≥ −10, at risk −10 to −25 or confidence ≤ 4, off below −25; a met target is on track). It is stored with the check-in. The owner can override it with a reason. The chip then shows "· override" with the reason as its title, and the override clears with the next check-in (AC7, AC8).
+- **Key results:**
+  - direction Increase / Decrease / Stay above / Stay below, and the target must fit the direction;
+  - weight 1–3 (objective and unit progress are weighted averages);
+  - the start value locks at the first check-in, with a lock note and date (AC4).
+- **Objectives:** type Committed or Aspirational (shown in the drawer, kept on carry-over).
+- **Data:** migrations `0007_checkin_confidence`, `0008_kr_rules` (backfills decrease where target < start), `0009_checkin_override`. Rules `confidenceBand`, `confidenceDrop`, `calcStatus`, `expectedPct`, `targetError`, `baselineLocked` are unit-tested.
+- **Left out:**
+  - the in-app alert to the team lead on a confidence drop (AC9; comes with the inbox, slice 21);
+  - "within range" and milestone key results;
+  - back-dated check-ins;
+  - Submit all for several key results;
+  - logging target changes with a reason (slice 28);
+  - org settings for the 10 / 25 thresholds.
