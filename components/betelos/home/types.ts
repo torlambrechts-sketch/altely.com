@@ -93,3 +93,6 @@ export type AccuracyPoint = { id: string; label: string; confidence: number; sco
 export type TrashRow = { id: string; title: string; unitName: string; owner: P | null; krs: number; deletedLabel: string; daysLeft: number };
 /** A suggested title on an objective or key result (AC21). */
 export type SuggestionRow = { id: string; value: string; note: string; status: "pending" | "accepted" | "declined"; by: P | null; atLabel: string; canDecide: boolean };
+/** A team's health metric (F16) with its latest value, status, last 4 weeks and what the viewer may do. */
+export type HealthRow = { id: string; title: string; owner: P | null; rule: string; valueText: string | null; tone: "green" | "amber" | "red" | null; trend: "better" | "worse" | "flat";
+  weeks: { label: string; value: string | null; tone: "green" | "amber" | "red" | null }[]; redHint: boolean; checkedThisWeek: boolean; canCheckIn: boolean; canManage: boolean };

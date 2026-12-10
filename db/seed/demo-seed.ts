@@ -1,7 +1,7 @@
 // The demo seed, shared by `npm run db:seed` and the weekly re-seed job (app/api/cron/reseed-demo).
 import { eq } from "drizzle-orm";
 import { db } from "../client";
-import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods, notifications, comments, events, changeRequests, retros } from "../schema";
+import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods, notifications, comments, events, changeRequests, retros, healthMetrics, healthCheckIns } from "../schema";
 import { DEMO_STRATEGY, DEMO_PILLARS } from "./demo-strategy";
 import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT } from "./demo";
 import { DEMO_OKRS, DEMO_FOLLOW_UPS, DEMO_HISTORY, type DemoObjective } from "./demo-okr";
@@ -66,6 +66,18 @@ export async function seedDemo() {
   // Last quarter's retrospective for Security Operations (F10).
   await db.insert(retros).values({ orgId, periodId: periodIds.closed, unitId: unitIds["u3"]!, authorId: personIds["SO"]!,
     worked: "Hiring from our own service desk filled the night shift in six weeks.", notWorked: "MFA for the last three legacy accounts slipped twice.", change: "Agree MFA dates with account owners in week 1." });
+  // Health metrics (F16): Security Operations (false positives red for two weeks) and Germany (no value yet this week).
+  const thisWeek = weekOf(new Date());
+  const metrics = [
+    { unit: "u3", title: "SOC platform uptime", owner: "ES", better: "above" as const, green: 99.9, red: 99.5, suffix: "%", values: [99.95, 99.92, 99.97, 99.96] },
+    { unit: "u3", title: "False positive rate", owner: "RA", better: "below" as const, green: 10, red: 20, suffix: "%", values: [14, 18, 22, 24] },
+    { unit: "u7", title: "Partner NPS", owner: "PW", better: "above" as const, green: 40, red: 20, suffix: "", values: [38, 41, 45, null] },
+  ];
+  for (const [i, m] of metrics.entries()) {
+    const [row] = await db.insert(healthMetrics).values({ orgId, unitId: unitIds[m.unit]!, title: m.title, ownerId: personIds[m.owner]!, better: m.better, green: m.green, red: m.red, suffix: m.suffix, sort: i }).returning();
+    const vals = m.values.map((v, j) => ({ v, week: addWeeks(thisWeek, j - 3) })).filter((x): x is { v: number; week: string } => x.v !== null);
+    await db.insert(healthCheckIns).values(vals.map((x) => ({ orgId, metricId: row!.id, week: x.week, value: x.v, authorId: personIds[m.owner]! })));
+  }
   console.log("demo org", DEMO_ORG.slug, orgId);
 }
 

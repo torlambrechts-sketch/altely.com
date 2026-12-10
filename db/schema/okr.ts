@@ -140,3 +140,26 @@ export const suggestions = sqliteTable("suggestions", {
   decidedBy: text("decided_by").references(() => people.id, { onDelete: "set null" }),
   decidedAt: integer("decided_at", { mode: "timestamp_ms" }),
 }, (t) => [index("suggestions_entity").on(t.entityId)]);
+
+/** A unit's health metric (F16): something that must not break, with green and red thresholds; not an OKR, no score. */
+export const healthMetrics = sqliteTable("health_metrics", {
+  ...base(),
+  unitId: text("unit_id").notNull().references(() => units.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  ownerId: text("owner_id").references(() => people.id, { onDelete: "set null" }),
+  /** "above" = higher is better (uptime), "below" = lower is better (churn). */
+  better: text("better", { enum: ["above", "below"] }).notNull().default("above"),
+  green: real("green").notNull(),
+  red: real("red").notNull(),
+  suffix: text("suffix").notNull().default(""),
+  sort: integer("sort").notNull().default(0),
+}, (t) => [index("health_metrics_unit").on(t.unitId)]);
+
+/** A weekly value of a health metric (one per week; a new one replaces it). */
+export const healthCheckIns = sqliteTable("health_checkins", {
+  ...base(),
+  metricId: text("metric_id").notNull().references(() => healthMetrics.id, { onDelete: "cascade" }),
+  week: text("week").notNull(),
+  value: real("value").notNull(),
+  authorId: text("author_id").references(() => people.id, { onDelete: "set null" }),
+}, (t) => [uniqueIndex("health_checkins_week").on(t.metricId, t.week)]);
