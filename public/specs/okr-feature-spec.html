@@ -85,7 +85,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <article class="doc">
 <h1>Altely OKR feature specification</h1>
 
-<p class="byline">Version 14 · 10 December 2026 · Tor</p>
+<p class="byline">Version 15 · 10 December 2026 · Tor</p>
 <p>Web version: <a href="https://altely.com/specs/okr-feature-spec.html">altely.com/specs/okr-feature-spec.html</a></p>
 <section class="part" id="sec-changelog"><h2 id="changelog">Changelog</h2>
 <p>Newest first. Each change to this document gets a line here; references point to the section changed and the commit of the web version.</p>
@@ -100,10 +100,16 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </thead>
 <tbody>
 <tr>
+<td>15</td>
+<td>10 Dec 2026</td>
+<td>Page anatomy: one place for pages, views, filters and actions, after the build put views in the sidebar, the tabs and every box. Views only in the page toolbar's view switch; group, sort and fields in Display; Export in ⋯; Bulk edit on selection; List view renamed Table; cycle and team pickers in the page header; anatomy figure; affected screens redrawn</td>
+<td>Navigation and site structure › Page anatomy; Shared components; OKRs › List views; AC39–AC42</td>
+</tr>
+<tr>
 <td>14</td>
 <td>10 Dec 2026</td>
 <td>Mockups and layout matched to the design canvas: no section sidebar (module pages are tabs, Planning and Library added), top bar with breadcrumb, Ask Altely, organisation button and avatar, blue kicker header, #F4F6FB page, floating side panel; all screens redrawn</td>
-<td>Visual style › Layout, Colour, Type, Shape; Navigation and site structure; all screens</td>
+<td>Visual style › Layout, Colour, Type, Shape; Navigation and site structure; all screens; <a href="https://github.com/torlambrechts-sketch/betelos/commit/bcc4f2f">bcc4f2f</a></td>
 </tr>
 <tr>
 <td>13</td>
@@ -689,7 +695,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </ol>
 </section><section class="part" id="sec-navigation-and-site-structure"><h2 id="navigation-and-site-structure">Navigation and site structure</h2>
 <p>OKRs get their own rail item with six tabs, plus an OKR tab on every team page, a My OKRs block on Home and an OKR section in Settings. Every objective and key result opens in the same side window from any page.</p>
-<p><strong>Rail and tabs:</strong> Home · Strategy · <strong>OKRs</strong> · Teams · Work · Meetings · Insights · Settings sit on the icon rail. Inside OKRs the pages are tabs under the top bar: Overview · List · Alignment · Check-ins · Planning · Reviews · Reports · Library. The top bar holds the collapse button, the breadcrumb, Ask Altely, the organisation button and the person menu. The cycle and unit pickers sit in the page toolbar next to the view switch and switch all OKR pages to a cycle, department or team.</p>
+<p><strong>Rail and tabs:</strong> Home · Strategy · <strong>OKRs</strong> · Teams · Work · Meetings · Insights · Settings sit on the icon rail. Inside OKRs the pages are tabs under the top bar: Overview · List · Alignment · Check-ins · Planning · Reviews · Reports · Library. The top bar holds the collapse button, the breadcrumb, Ask Altely, the organisation button and the person menu. The cycle and team pickers sit in the page header, left of the page's buttons, and switch all OKR pages to a cycle, department or team. Views, search and filters sit in the page toolbar (see Page anatomy).</p>
 <h3 id="site-map">Site map</h3>
 <figure><a href="okr/sitemap.png"><img src="okr/sitemap.png" width="1520" height="1120" style="height:auto" alt="Site structure for the OKR feature" loading="lazy"></a><figcaption>Site structure for the OKR feature</figcaption></figure>
 
@@ -711,17 +717,17 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <tr>
 <td>Top bar</td>
 <td>Top of every page</td>
-<td>Ask Altely (search and questions), cycle picker, unit picker (switches every OKR page to a department or team), org chip, inbox</td>
+<td>Collapse button, breadcrumb, Ask Altely (search and questions), organisation button, inbox, person menu. Never pickers, filters or views</td>
 </tr>
 <tr>
 <td>Page tabs</td>
-<td>Under the page title, underlined</td>
-<td>OKRs: Overview · List · Alignment · Check-ins · Reviews · Reports; Team: Overview · OKRs · Work · Rhythm · Members</td>
+<td>Under the top bar, uppercase, underlined</td>
+<td>The module's pages only, never views. OKRs: Overview · List · Alignment · Check-ins · Planning · Reviews · Reports · Library; Team: Overview · OKRs · Work · Rhythm · Members</td>
 </tr>
 <tr>
 <td>View switch</td>
-<td>Right end of the search and filter line</td>
-<td>List, board, tree, chart, matrix, as the page allows; the choice is remembered per person</td>
+<td>Right end of the page toolbar, once per page</td>
+<td>The page's views as one segmented control: Table · Cards · Kanban · Timeline · Columns, or Rows · Map, Tree · Chart, as the page allows; never a menu item, tab or per-box control. Below 1024 px it collapses to a “View: Table ▾” menu in the same place. The choice is kept per person and in the URL</td>
 </tr>
 <tr>
 <td>Side window</td>
@@ -730,8 +736,8 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </tr>
 <tr>
 <td>Breadcrumb</td>
-<td>Above the title on nested pages</td>
-<td>Teams › Sales › Planning; each part is a link</td>
+<td>In the top bar on every page</td>
+<td>Altely / Module / Page, for example Altely / OKRs / List; when the page has the module's name only Altely / Module is shown, so no word repeats. Each part is a link; views are not part of it</td>
 </tr>
 <tr>
 <td>Deep links</td>
@@ -740,6 +746,31 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </tr>
 </tbody>
 </table></div>
+<h4 id="page-anatomy-and-where-views-go">Page anatomy and where views go</h4>
+<p>Every page in every module (Strategy, OKRs, Teams, Work, Meetings, Insights) is built from the same nine parts in the same order, so pages, views, filters and actions are always in the same place.</p>
+<ol>
+<li><strong>Icon rail:</strong> modules only.</li>
+<li><strong>Top bar:</strong> collapse, breadcrumb Altely / Module / Page, Ask Altely, organisation button, person menu.</li>
+<li><strong>Page tabs:</strong> the module's pages only (for OKRs: Overview, List, Alignment …). There is no section sidebar.</li>
+<li><strong>Page header:</strong> kicker (organisation · cycle · week), title, help.</li>
+<li><strong>Header actions, right:</strong> cycle and team pickers, Share view, one primary button; Export and other rare actions in a ⋯ menu.</li>
+<li><strong>Page toolbar:</strong> one line, once per page, directly above the content and outside the boxes: Search, then Filter with the number of active filters.</li>
+<li><strong>View switch:</strong> right end of the toolbar, one segmented control with the page's views (Table · Cards · Kanban · Timeline · Columns, or Rows · Map, Tree · Chart, plus Heat map where a page has it).</li>
+<li><strong>Display:</strong> after the view switch; group by, sort and fields for the chosen view. Bulk edit is not a standing button: it appears in a selection bar when rows are selected.</li>
+<li><strong>Content:</strong> one content box; groups (by team, strategic priority, status …) are collapsible sections inside it.</li>
+</ol>
+<figure><a href="okr/c-page-anatomy.png"><img src="okr/c-page-anatomy.png" width="1488" height="1900" style="height:auto" alt="Component: Page anatomy: where pages, views, filters and actions go" loading="lazy"></a><figcaption>Component: Page anatomy: where pages, views, filters and actions go</figcaption></figure>
+
+<p><strong>Never:</strong></p>
+<ul>
+<li>a section sidebar, or views listed as menu items;</li>
+<li>views as page tabs: Outline, Kanban, Heat map and Map are views of one page, not pages;</li>
+<li>a second row of tabs under the page header;</li>
+<li>search, filter, view switch, group, export or bulk edit repeated inside each box or group;</li>
+<li>a grouping offered as a view or tab: “Strategy” (group by strategic priority) is a Display choice, not a view;</li>
+<li>a breadcrumb that repeats a word, such as Execution / Execution.</li>
+</ul>
+<p><strong>Example, Strategy › Execution:</strong> rail Strategy; tabs EXECUTION · CYCLE; breadcrumb Altely / Strategy / Execution; header Q2 FY27 and My teams pickers, Share view, New objective; toolbar Search · Filter · Table | Cards | Kanban | Timeline | Columns | Heat map | Map · Display (group by strategic priority, team, owner or none); content one box with a collapsible section per strategic priority. Acceptance criteria: AC39–AC42.</p>
 <h3 id="where-each-feature-lives">Where each feature lives</h3>
 <div class="tbl"><table>
 <thead>
@@ -973,7 +1004,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <ul>
 <li>Page header with title, help icon and actions on one line; no description line under the title.</li>
 <li>Navy overview box (fixed height, double-size option, status links filter the list), shown on first visit and then remembered per person.</li>
-<li>Collapsible content box with heading, view switch dropdown, search and filters on one line.</li>
+<li>Content box with a heading and count. Groups (by team, strategic priority, status …) are collapsible sections inside one box and share the one page toolbar above it; no box or group has its own search, filter, view switch or actions.</li>
 <li>Outliner rows (as in SB01) and expandable scoreboard rows (as in C1).</li>
 <li>Side window for item detail; no right-hand sidebar on pages.</li>
 <li>Square buttons in one size; searchable dropdowns wherever there are more than three options.</li>
@@ -1211,7 +1242,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <tr>
 <td>Top bar</td>
 <td>72 px</td>
-<td>Collapse button, breadcrumb “Altely / Module / <strong>Page</strong>”, Ask Altely and organisation buttons (navy outline, radius 10), person avatar. The cycle and unit pickers sit in the page toolbar</td>
+<td>Collapse button, breadcrumb “Altely / Module / Page”, Ask Altely and organisation buttons (navy outline, radius 10), person avatar. The cycle and team pickers sit in the page header</td>
 </tr>
 <tr>
 <td>Page tabs</td>
@@ -1403,7 +1434,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li>Only cards in view are rendered, so maps stay smooth at 500 cards.</li>
 <li>Acceptance criteria: AC34–AC38.</li>
 </ul>
-<figure><a href="okr/c-map-canvas.png"><img src="okr/c-map-canvas.png" width="2496" height="2112" style="height:auto" alt="Component: MapCanvas: tools, zoom, layers, minimap and drag and drop" loading="lazy"></a><figcaption>Component: MapCanvas: tools, zoom, layers, minimap and drag and drop</figcaption></figure>
+<figure><a href="okr/c-map-canvas.png"><img src="okr/c-map-canvas.png" width="2496" height="2128" style="height:auto" alt="Component: MapCanvas: tools, zoom, layers, minimap and drag and drop" loading="lazy"></a><figcaption>Component: MapCanvas: tools, zoom, layers, minimap and drag and drop</figcaption></figure>
 
 <h3 id="empty-loading-and-error-states">Empty, loading and error states</h3>
 <p>Every list and page handles these three states the same way.</p>
@@ -1452,7 +1483,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li>Built on the standard map component, MapCanvas (shared rules): pointer and hand tools, zoom and fit, layers, minimap, drag and drop; it follows the full-width layout rule.</li>
 <li>Acceptance criteria: AC31–AC33.</li>
 </ul>
-<figure><a href="okr/v-company-map.png"><img src="okr/v-company-map.png" width="2496" height="1812" style="height:auto" alt="View: OKRs › Overview › Map: company objectives and the teams behind them" loading="lazy"></a><figcaption>View: OKRs › Overview › Map: company objectives and the teams behind them</figcaption></figure>
+<figure><a href="okr/v-company-map.png"><img src="okr/v-company-map.png" width="2496" height="1828" style="height:auto" alt="View: OKRs › Overview › Map: company objectives and the teams behind them" loading="lazy"></a><figcaption>View: OKRs › Overview › Map: company objectives and the teams behind them</figcaption></figure>
 
 <h3 class="fh" id="f7-progress-status-and-confidence">F7 Progress, status and confidence</h3>
 <h4 id="purpose-and-behaviour">Purpose and behaviour</h4>
@@ -1560,7 +1591,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </section><section class="feature" id="sec-okrs-list"><h2 id="okrs-list">OKRs › List</h2>
 <p>The outliner of all OKRs (P2), the objective and key result side windows (P7, P8) and their forms. Features: F2, F3, F4, F8.</p>
 <h3 id="list-views">List views</h3>
-<p>The List page has a view switch in its header: <strong>List, Cards, Kanban, Timeline and Columns</strong>. Every view shows the same OKRs with the same search and filters (Team, Owner, Status); only the layout and the grouping control change. Each person's last view is kept, and a shared link opens in the view it was shared from. The Columns view follows the strategy planner's "Choose the first column" board.</p>
+<p>The List page's view switch sits at the right end of the page toolbar: <strong>Table, Cards, Kanban, Timeline and Columns</strong>. Every view shows the same OKRs with the same search and filters (Team, Owner, Status); group by, sort and fields are set in Display. Each person's last view is kept, and a shared link opens in the view it was shared from. The Columns view follows the strategy planner's "Choose the first column" board.</p>
 <div class="tbl"><table>
 <thead>
 <tr>
@@ -1612,13 +1643,13 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li>Every view uses the list's empty, loading and error states (shared rules).</li>
 <li>Acceptance criteria: AC26–AC30.</li>
 </ul>
-<figure><a href="okr/v-cards.png"><img src="okr/v-cards.png" width="1488" height="1260" style="height:auto" alt="View: OKRs › List › Cards: one card per objective" loading="lazy"></a><figcaption>View: OKRs › List › Cards: one card per objective</figcaption></figure>
+<figure><a href="okr/v-cards.png"><img src="okr/v-cards.png" width="1488" height="1276" style="height:auto" alt="View: OKRs › List › Cards: one card per objective" loading="lazy"></a><figcaption>View: OKRs › List › Cards: one card per objective</figcaption></figure>
 
-<figure><a href="okr/v-board.png"><img src="okr/v-board.png" width="1488" height="1300" style="height:auto" alt="View: OKRs › List › Kanban: objectives grouped by status" loading="lazy"></a><figcaption>View: OKRs › List › Kanban: objectives grouped by status</figcaption></figure>
+<figure><a href="okr/v-board.png"><img src="okr/v-board.png" width="1488" height="1316" style="height:auto" alt="View: OKRs › List › Kanban: objectives grouped by status" loading="lazy"></a><figcaption>View: OKRs › List › Kanban: objectives grouped by status</figcaption></figure>
 
-<figure><a href="okr/v-timeline.png"><img src="okr/v-timeline.png" width="1488" height="1480" style="height:auto" alt="View: OKRs › List › Timeline: objectives across the cycle" loading="lazy"></a><figcaption>View: OKRs › List › Timeline: objectives across the cycle</figcaption></figure>
+<figure><a href="okr/v-timeline.png"><img src="okr/v-timeline.png" width="1488" height="1496" style="height:auto" alt="View: OKRs › List › Timeline: objectives across the cycle" loading="lazy"></a><figcaption>View: OKRs › List › Timeline: objectives across the cycle</figcaption></figure>
 
-<figure><a href="okr/v-columns.png"><img src="okr/v-columns.png" width="1488" height="1420" style="height:auto" alt="View: OKRs › List › Columns: choose the first column and drill in" loading="lazy"></a><figcaption>View: OKRs › List › Columns: choose the first column and drill in</figcaption></figure>
+<figure><a href="okr/v-columns.png"><img src="okr/v-columns.png" width="1488" height="1436" style="height:auto" alt="View: OKRs › List › Columns: choose the first column and drill in" loading="lazy"></a><figcaption>View: OKRs › List › Columns: choose the first column and drill in</figcaption></figure>
 
 <h3 class="fh" id="f2-objectives">F2 Objectives</h3>
 <h4 id="purpose-and-behaviour_1">Purpose and behaviour</h4>
@@ -3986,6 +4017,30 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <td>MapCanvas</td>
 <td>a card is moved with the keyboard (M, arrow keys, Enter)</td>
 <td>the same confirm form opens as with the mouse, and Undo in the toast reverts it</td>
+</tr>
+<tr>
+<td>AC39</td>
+<td>Page anatomy</td>
+<td>any page in any module is opened</td>
+<td>views can be chosen only in the toolbar's view switch; no sidebar, tab or menu item opens a view</td>
+</tr>
+<tr>
+<td>AC40</td>
+<td>Page anatomy</td>
+<td>a page shows several groups, for example one per strategic priority</td>
+<td>the groups are collapsible sections in one content box under one toolbar; no group has its own search, filter, view switch or actions</td>
+</tr>
+<tr>
+<td>AC41</td>
+<td>Page anatomy</td>
+<td>the view is changed</td>
+<td>only the content changes: tab, breadcrumb, search, filters and grouping stay, and the URL changes only its view part</td>
+</tr>
+<tr>
+<td>AC42</td>
+<td>Page anatomy</td>
+<td>rows are selected in Table</td>
+<td>a selection bar with the count and Bulk edit appears over the toolbar's left side; Esc clears the selection</td>
 </tr>
 </tbody>
 </table></div>
