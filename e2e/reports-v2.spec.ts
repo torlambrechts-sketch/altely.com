@@ -31,6 +31,10 @@ test("Reports: filter by team, save the report, share it, delete it with Undo; s
   await row.getByRole("button", { name: "Share" }).click();
   await expect(page.getByText("“SOC weekly” is shared with everyone")).toBeVisible();
   await expect(row).toContainText("Shared");
+  // F11: email it every Monday.
+  await row.getByRole("button", { name: "Email me weekly" }).click();
+  await expect(page.getByText("“SOC weekly” will be emailed to you every Monday")).toBeVisible();
+  await expect(row).toContainText("Every Monday");
   await row.getByRole("button", { name: "Delete report: SOC weekly" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
   await expect(page.getByText("Report “SOC weekly” deleted")).toBeVisible();
@@ -59,4 +63,33 @@ test("follow an objective, then Undo; the Monday digest lands in the follower's 
   await be(page, /Samuel O\./);
   await expect(page.getByText("Your weekly digest").first()).toBeVisible();
   await expect(page.getByText(/Following: Grow in DACH \d+%/).first()).toBeVisible();
+});
+
+test("an event on a date shows as a marker on the progress charts of its scope; delete with Undo (F11)", async ({ page }) => {
+  await page.goto("/northwind/reports");
+  await be(page, /Tor L\./);
+  await page.goto("/northwind/reports");
+  const box = page.locator("[data-box='reports.annotations']");
+  const f = box.locator("[data-annotation-form]");
+  await f.getByRole("button", { name: "Add event" }).click();
+  await expect(f.getByRole("alert")).toContainText("Pick a date");
+  const today = new Date().toISOString().slice(0, 10);
+  await f.getByLabel("Date").fill(today);
+  await f.getByLabel("Event").fill("Price change");
+  await f.getByLabel("Shows for").selectOption({ label: "Sales & Marketing" });
+  await f.getByRole("button", { name: "Add event" }).click();
+  await expect(box.locator("[data-annotation='Price change']")).toContainText("Sales & Marketing");
+  await noSeriousA11y(page);
+  // A key result of a team under Sales & Marketing shows it; one in Security Operations does not.
+  await page.goto("/northwind/execution?scope=all");
+  await page.getByRole("row", { name: /Hamburg partners signed/ }).click();
+  await expect(page.getByRole("complementary").locator("[data-trend]")).toContainText("Event: Price change");
+  await page.keyboard.press("Escape");
+  await page.goto("/northwind/reports");
+  await box.getByRole("button", { name: "Delete: Price change" }).click();
+  await expect(box.locator("[data-annotation='Price change']")).toHaveCount(0);
+  await undo(page, "Price change");
+  await expect(box.locator("[data-annotation='Price change']")).toBeVisible();
+  await box.getByRole("button", { name: "Delete: Price change" }).click();
+  await expect(box.locator("[data-annotation='Price change']")).toHaveCount(0);
 });

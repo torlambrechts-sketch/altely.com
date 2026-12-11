@@ -1,7 +1,7 @@
 import "server-only";
 import { and, eq, or } from "drizzle-orm";
 import { db } from "@/db/client";
-import { pillars, savedReports, people } from "@/db/schema";
+import { pillars, savedReports, people, annotations, units } from "@/db/schema";
 import type { Ctx } from "./context";
 import { load } from "./home";
 import { getPeriods } from "./periods";
@@ -153,7 +153,7 @@ export async function reportReview(ctx: Ctx, periodId?: string, opts: { company?
   return { period: d.per, week: n, weeks: d.period.weeks, expected, objectives, attention: att, confidence, krs: d.krs.map(d.row), moved };
 }
 
-export type SavedReport = { id: string; name: string; query: string; shared: boolean; owner: string; mine: boolean };
+export type SavedReport = { id: string; name: string; query: string; shared: boolean; owner: string; mine: boolean; emailWeekly?: boolean };
 
 /** My saved reports and those shared with everyone, by name. */
 export async function savedReportsOf(ctx: Ctx): Promise<SavedReport[]> {
@@ -161,6 +161,21 @@ export async function savedReportsOf(ctx: Ctx): Promise<SavedReport[]> {
     db.select().from(savedReports).where(and(eq(savedReports.orgId, ctx.org.id), or(eq(savedReports.ownerId, ctx.me.id), eq(savedReports.shared, true)))),
     db.select({ id: people.id, name: people.name }).from(people).where(eq(people.orgId, ctx.org.id)),
   ]);
-  return rows.map((r) => ({ id: r.id, name: r.name, query: r.query, shared: r.shared, owner: ps.find((p) => p.id === r.ownerId)?.name ?? "", mine: r.ownerId === ctx.me.id })).sort((a, b) => a.name.localeCompare(b.name));
+  return rows.map((r) => ({ id: r.id, name: r.name, query: r.query, shared: r.shared, emailWeekly: r.emailWeekly, owner: ps.find((p) => p.id === r.ownerId)?.name ?? "", mine: r.ownerId === ctx.me.id })).sort((a, b) => a.name.localeCompare(b.name));
 }
 
+
+export type AnnotationRow = { id: string; on: string; label: string; unit: string | null; canDelete: boolean };
+/** F11: the dated events shown on charts, newest first, with whether the viewer may remove each; and the scopes the viewer may add to. */
+export async function annotationsOf(ctx: Ctx): Promise<{ rows: AnnotationRow[]; units: { value: string; label: string }[]; canAdd: boolean }> {
+  const [rows, us] = await Promise.all([
+    db.select().from(annotations).where(eq(annotations.orgId, ctx.org.id)),
+    db.select({ id: units.id, name: units.name }).from(units).where(eq(units.orgId, ctx.org.id)),
+  ]);
+  const mayAdd = (unitId: string) => ctx.actor.isAdmin || ctx.actor.leadOf.includes(unitId);
+  return {
+    rows: rows.sort((a, b) => b.on.localeCompare(a.on)).map((a) => ({ id: a.id, on: a.on, label: a.label, unit: a.unitId ? us.find((u) => u.id === a.unitId)?.name ?? null : null, canDelete: ctx.actor.isAdmin || (!!a.unitId && ctx.actor.leadOf.includes(a.unitId)) })),
+    units: us.filter((u) => mayAdd(u.id)).sort((a, b) => a.name.localeCompare(b.name)).map((u) => ({ value: u.id, label: u.name })),
+    canAdd: ctx.actor.isAdmin || ctx.actor.leadOf.length > 0,
+  };
+}

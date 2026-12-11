@@ -84,4 +84,5 @@ export { TeamCheckInButton } from "./home/TeamCheckIn";
 export { WaitingList } from "./home/Waiting";
 export { PendingChanges } from "./home/Changes";
 export { ReportFilters } from "./reports/Filters";
+export { AnnotationsBox } from "./reports/Annotations";
 export { RulesSettings } from "./forms/Rules";

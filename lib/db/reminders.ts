@@ -2,7 +2,7 @@ import "server-only";
 import { rulesOf } from "@/lib/domain/orgRules";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
-import { orgs, objectives, keyResults, checkIns, units, follows, people, members, comments, roles, userPrefs } from "@/db/schema";
+import { orgs, objectives, keyResults, checkIns, units, follows, people, members, comments, roles, userPrefs, savedReports } from "@/db/schema";
 import { getStrings } from "./context";
 import { getPeriods } from "./periods";
 import { notify, emailReminder, TZ_KEY } from "./notify";
@@ -84,6 +84,12 @@ export async function runReminders(now = new Date(), forceDay?: number) {
         const body = tr("notify.digestBody", { mine: l.mine, followed: l.followed }) + (k ? ` ${tr("notify.digestKudos", { kudos: k })}` : "");
         const to = await notify(org.id, [p.id], "digest", { title: tr("notify.digest"), body, link: "home?tab=me" });
         sent += to.length + (await emailReminder(org.id, to, t, "digest", { mine: l.mine, followed: l.followed }, "home?tab=me"));
+      }
+      // F11: saved reports set to "Email me weekly" go to their owners with the digest.
+      for (const r of (await db.select().from(savedReports).where(and(eq(savedReports.orgId, org.id), eq(savedReports.emailWeekly, true)))).filter((r) => r.ownerId && missedNow.has(r.ownerId))) {
+        const link = `reports?${r.query}`;
+        const to = await notify(org.id, [r.ownerId!], "digest", { title: tr("email.report.subject", { report: r.name }), link });
+        sent += to.length + (await emailReminder(org.id, to, t, "report", { report: r.name }, link));
       }
       // Leadership digest (F12): admins and leads of top-level units get the whole period at a glance.
       const lead = leadershipDigest(krs, cis, week);

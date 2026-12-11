@@ -317,6 +317,16 @@ export const savedReports = sqliteTable("saved_reports", {
   name: text("name").notNull(),
   query: text("query").notNull(),
   shared: integer("shared", { mode: "boolean" }).notNull().default(false),
+  /** F11: email the report to its owner every week (with the Monday digest). */
+  emailWeekly: integer("email_weekly", { mode: "boolean" }).notNull().default(false),
+});
+
+/** F11: an event on a date ("price change") that shows as a marker on every progress chart for that scope (a unit and the units under it; null = everywhere). */
+export const annotations = sqliteTable("annotations", {
+  ...base(),
+  unitId: text("unit_id").references(() => units.id, { onDelete: "cascade" }),
+  on: text("on").notNull(),
+  label: text("label").notNull(),
 });
 
 /** The organisation's own OKR templates (F17), saved from an objective; drafts until an admin publishes them. */

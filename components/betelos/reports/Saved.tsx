@@ -10,7 +10,7 @@ import { Field, TextInput } from "../Field";
 import { ContentBox } from "../ContentBox";
 import { DataTable, type Column } from "../DataTable";
 import { EmptyState } from "../EmptyState";
-import { saveReport, shareReport, deleteReport } from "@/lib/db/reportActions";
+import { saveReport, shareReport, deleteReport, emailReport } from "@/lib/db/reportActions";
 import type { SavedReport } from "@/lib/db/reports";
 
 /** "Save report" (F11): keeps the open tab with its period and team filter, privately or shared with everyone. */
@@ -53,7 +53,9 @@ export function SavedReports({ rows }: { rows: SavedReport[] }) {
     { key: "name", header: t("reports.col.name"), cell: (r) => <Link prefetch={false} href={`/${slug}/reports?${r.query}`} className="font-semibold text-fg underline-offset-2 hover:underline">{r.name}</Link> },
     { key: "owner", header: t("reports.col.owner"), cell: (r) => r.owner },
     { key: "shared", header: t("reports.col.shared"), cell: (r) => t(r.shared ? "reports.sharedYes" : "reports.sharedNo") },
+    { key: "email", header: t("reports.col.email"), cell: (r) => (r.mine ? t(r.emailWeekly ? "reports.emailWeekly" : "reports.emailNone") : "—") },
     { key: "act", header: "", align: "right", cell: (r) => r.mine ? <span className="flex justify-end gap-2">
+      <Button size="sm" variant="ghost" onClick={() => run(() => emailReport(slug, r.id, !r.emailWeekly))} data-report-email={r.emailWeekly ? "on" : "off"}>{t(r.emailWeekly ? "reports.emailOff" : "reports.emailOn")}</Button>
       <Button size="sm" variant="ghost" onClick={() => run(() => shareReport(slug, r.id, !r.shared))}>{t(r.shared ? "reports.unshare" : "reports.share")}</Button>
       <Button size="sm" variant="ghost" aria-label={`${t("reports.delete")}: ${r.name}`} onClick={() => setDel(r)}>{t("common.delete")}</Button></span> : null },
   ];

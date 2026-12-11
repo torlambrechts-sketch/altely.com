@@ -55,3 +55,12 @@ export function matchesReport(k: { title: string; objective: string; ownerId: st
   if (f.priority && (k.pillarId ?? "none") !== f.priority) return false;
   return true;
 }
+
+/** F11: the annotations that show on a chart for a unit: org-wide ones and those of the unit or a unit above it. */
+export function annotationsFor<A extends { unitId: string | null }>(anns: A[], unitId: string, units: { id: string; parentId: string | null }[]): A[] {
+  const up = new Set<string>();
+  for (let u: string | null = unitId; u && !up.has(u); u = units.find((x) => x.id === u)?.parentId ?? null) up.add(u);
+  return anns.filter((a) => !a.unitId || up.has(a.unitId));
+}
+/** F11: an annotation needs a date (YYYY-MM-DD) and a short label. */
+export const annotationError = (a: { on: string; label: string }) => (!/^\d{4}-\d{2}-\d{2}$/.test(a.on) ? "annotate.err.date" : a.label.trim().length < 2 || a.label.trim().length > 60 ? "annotate.err.label" : null);

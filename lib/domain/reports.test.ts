@@ -46,3 +46,15 @@ describe("report filters (F11)", () => {
     expect(matchesReport(k, { q: "margin" })).toBe(false);
   });
 });
+
+import { annotationsFor, annotationError } from "./reports";
+describe("annotations (F11)", () => {
+  const units = [{ id: "g", parentId: null }, { id: "s", parentId: "g" }, { id: "t", parentId: "s" }, { id: "f", parentId: "g" }];
+  const anns = [{ unitId: null, label: "all" }, { unitId: "s", label: "sales" }, { unitId: "f", label: "finance" }];
+  it("shows org-wide and the unit's and its parents' events", () => expect(annotationsFor(anns, "t", units).map((a) => a.label)).toEqual(["all", "sales"]));
+  it("needs a date and a label", () => {
+    expect(annotationError({ on: "x", label: "Price change" })).toBe("annotate.err.date");
+    expect(annotationError({ on: "2026-12-01", label: "" })).toBe("annotate.err.label");
+    expect(annotationError({ on: "2026-12-01", label: "Price change" })).toBeNull();
+  });
+});

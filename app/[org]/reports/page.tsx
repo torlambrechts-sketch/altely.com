@@ -1,8 +1,8 @@
-import { ListPage, OverviewPage, ContentBox, AnswerTile, WeekBars, HealthDonut, HeatMap, ReportTable, ExportButton, KrDrawer, CompareDates, PeriodPicker, ReviewObjectives, ReviewDraftBox, PublishedReviews, AttentionList, EmptyState, PrintButton, UnitPicker, SaveReportButton, SavedReports, PendingChanges, ReportFilters } from "@/components/betelos";
+import { ListPage, OverviewPage, ContentBox, AnswerTile, WeekBars, HealthDonut, HeatMap, ReportTable, ExportButton, KrDrawer, CompareDates, PeriodPicker, ReviewObjectives, ReviewDraftBox, PublishedReviews, AttentionList, EmptyState, PrintButton, UnitPicker, SaveReportButton, SavedReports, PendingChanges, ReportFilters, AnnotationsBox } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { compare } from "@/lib/db/history";
-import { reportOverview, reportTeams, reportCycles, reportReview, savedReportsOf } from "@/lib/db/reports";
+import { reportOverview, reportTeams, reportCycles, reportReview, savedReportsOf, annotationsOf } from "@/lib/db/reports";
 import { fill } from "@/lib/domain/format";
 import { timeZoneOf } from "@/lib/domain/cycle";
 import { publishedReviewsOf } from "@/lib/db/reviews";
@@ -31,7 +31,7 @@ export default async function Reports({ params, searchParams }: { params: Promis
   const rf = { q: sp.q, owner: sp["f.owner"], priority: sp["f.priority"], status: sp["f.status"], type: sp["f.type"] };
   if (tab === "saved") return <ListPage kicker={k(ctx.org.name)} {...head}><SavedReports rows={await savedReportsOf(ctx)} /></ListPage>;
   if (tab === "overview") {
-    const d = await reportOverview(ctx, sp.period, sp.unit, rf);
+    const [d, ann] = await Promise.all([reportOverview(ctx, sp.period, sp.unit, rf), annotationsOf(ctx)]);
     const slice = (key: string, value: number, tone: "on" | "risk" | "off" | "ns") => ({ key, value, tone, label: t(`okr.status.${key}`) });
     return (
       <OverviewPage kicker={k(d.period?.label ?? "")} {...head} actions={<>{unitPick(d.unit)}{picker(d.period)}{save}</>}
@@ -49,6 +49,7 @@ export default async function Reports({ params, searchParams }: { params: Promis
           <ContentBox boxKey="reports.export" title={t("reports.export")} sub={t("reports.exportSub")}>
             <div className="flex flex-wrap gap-3 p-6"><ExportButton what="krs" period={d.period?.id} label={t("reports.exportKrs")} /><ExportButton what="teams" period={d.period?.id} label={t("reports.exportTeams")} /></div>
           </ContentBox>
+          <AnnotationsBox rows={ann.rows} units={ann.units} canAdd={ann.canAdd} canEverywhere={ctx.actor.isAdmin} />
         </>}>
         <KrDrawer krs={d.krs} />
       </OverviewPage>

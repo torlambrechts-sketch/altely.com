@@ -2,7 +2,7 @@ import "server-only";
 import type { CheckinStatus } from "@/lib/domain/enums";
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { objectives, keyResults, krContributors, checkIns, strategies, followUps, pillars, comments, changeRequests, suggestions, krInitiatives, follows, accessRequests, events } from "@/db/schema";
+import { objectives, keyResults, krContributors, checkIns, strategies, followUps, pillars, comments, changeRequests, suggestions, krInitiatives, follows, accessRequests, events, annotations } from "@/db/schema";
 import { threads, reactionCounts, canKudos } from "@/lib/domain/discussion";
 import { krHints, objectiveHints, grade } from "@/lib/domain/quality";
 import { sendBlockers, canReview, reviewerUnits } from "@/lib/domain/approval";
@@ -10,7 +10,7 @@ import { rulesOf } from "@/lib/domain/orgRules";
 import { canApproveChange } from "@/lib/domain/changes";
 import { canSeeObjective } from "@/lib/domain/visibility";
 import { addedLate } from "@/lib/domain/cycle";
-import { weekCompletion, nudgeTargets } from "@/lib/domain/reports";
+import { weekCompletion, nudgeTargets, annotationsFor } from "@/lib/domain/reports";
 import { limitsOf } from "@/lib/domain/limits";
 import { canSuggest, canDecide } from "@/lib/domain/suggestions";
 import type { Ctx } from "./context";
@@ -44,7 +44,7 @@ export const periodOptions = (ps: { id: string; label: string; state: string }[]
 export async function load(ctx: Ctx, periodId?: string | null) {
   const org = ctx.org.id;
   const linkedKrs = new Set((await db.select({ k: krInitiatives.keyResultId }).from(krInitiatives).where(eq(krInitiatives.orgId, org))).map((r) => r.k));
-  const [allObjs, krRows, contribs, cis, people, units, [strategy], fus, mine, ps, cms, chs, sgs, ars, ownerEvs] = await Promise.all([
+  const [allObjs, krRows, contribs, cis, people, units, [strategy], fus, mine, ps, cms, chs, sgs, ars, ownerEvs, anns] = await Promise.all([
     db.select().from(objectives).where(eq(objectives.orgId, org)).orderBy(asc(objectives.sort)),
     db.select().from(keyResults).where(eq(keyResults.orgId, org)).orderBy(asc(keyResults.sort)),
     db.select().from(krContributors).where(eq(krContributors.orgId, org)),
@@ -60,6 +60,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
     db.select().from(accessRequests).where(eq(accessRequests.orgId, org)),
     // F14: direct owner changes of key results show as chart markers.
     db.select({ entityId: events.entityId, before: events.before, after: events.after, createdAt: events.createdAt }).from(events).where(and(eq(events.orgId, org), eq(events.entityType, "key_result"), eq(events.field, "ownerId"))),
+    db.select().from(annotations).where(eq(annotations.orgId, org)),
   ]);
   const per = pickPeriod(ps, periodId);
   const open = isOpen(per);
@@ -98,6 +99,8 @@ export async function load(ctx: Ctx, periodId?: string | null) {
           : t("change.markerAny", { what: t(`change.what.${c.kind}`, { from: c.kind === "owner" ? p(c.beforeText)?.name ?? "—" : c.kind === "weight" ? String(c.before) : c.beforeText || "—", to: c.kind === "owner" ? p(c.afterText)?.name ?? "—" : c.kind === "weight" ? String(c.after) : c.afterText || "—" }) }) })),
         ...cis.filter((c) => c.keyResultId === k.id && c.overrideReason).map((c) => ({ n: periodWeek(period, c.week), label: t("change.markerOverride", { status: t(`okr.status.${c.status}`), reason: c.overrideReason }) })),
         ...ownerEvs.filter((e) => e.entityId === k.id).map((e) => ({ n: periodWeek(period, weekOf(e.createdAt)), label: t("change.markerOwner", { from: p(e.before as string | null)?.name ?? "—", to: p(e.after as string | null)?.name ?? "—" }) })),
+        // F11: dated events for this scope.
+        ...annotationsFor(anns, k.unitId, units).map((a) => ({ n: periodWeek(period, weekOf(new Date(`${a.on}T00:00:00Z`))), label: t("annotate.marker", { label: a.label }) })),
       ].filter((m) => m.n >= 0),
       week: periodWeek(period, week), startText: f(k.startValue), targetText: f(k.target),
       points: trend(k, ci, period, week).map((x) => ({ n: x.n, label: t("okr.week", { n: isoWeek(x.week) }), actual: x.actual, ideal: x.ideal, actualText: x.actual === null ? null : f(x.actual), idealText: f(x.ideal) })),

@@ -3,7 +3,8 @@
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
-import { follows, savedReports, objectives } from "@/db/schema";
+import { follows, savedReports, objectives, annotations, units } from "@/db/schema";
+import { annotationError } from "@/lib/domain/reports";
 import { getCtx, type Ctx } from "./context";
 import { signUndo } from "./undoToken";
 import { writeWithEvents } from "./writeWithEvents";
@@ -57,4 +58,33 @@ export async function deleteReport(slug: string, id: string): Promise<Result> {
   const r = await mineOf(ctx, id); if (!r) return { ok: false, message: t("okrEdit.err.notAllowed") };
   const ops = await writeWithEvents.remove(ctx, "savedReports", id, [], { section: "reports" });
   return { ok: true, message: t("reports.toast.deleted", { name: r.name }), undo: signUndo({ kind: "ops", ops }) };
+}
+
+/** F11: email a saved report to its owner every week, or stop (its owner). Undo. */
+export async function emailReport(slug: string, id: string, on: boolean): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const [r] = await db.select().from(savedReports).where(and(eq(savedReports.orgId, ctx.org.id), eq(savedReports.id, String(id ?? ""))));
+  if (!r || r.ownerId !== ctx.me.id) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  const ops = await writeWithEvents.update(ctx, "savedReports", id, { emailWeekly: !!on }, { section: "reports" });
+  return { ok: true, message: t(on ? "reports.toast.emailOn" : "reports.toast.emailOff", { name: r.name }), undo: signUndo({ kind: "ops", ops }) };
+}
+
+/** F11: annotate a date with an event; it shows on every chart for that scope. Admins anywhere; leads for their units. Undo. */
+export async function addAnnotation(slug: string, input: { on: string; label: string; unitId: string | null }): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const a = { on: String(input?.on ?? ""), label: String(input?.label ?? "").trim(), unitId: input?.unitId ? String(input.unitId) : null };
+  const err = annotationError(a); if (err) return { ok: false, message: t(err) };
+  if (!(ctx.actor.isAdmin || (a.unitId && ctx.actor.leadOf.includes(a.unitId)))) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  if (a.unitId && !(await db.select({ id: units.id }).from(units).where(and(eq(units.orgId, ctx.org.id), eq(units.id, a.unitId)))).length) return { ok: false, message: t("okrEdit.err.invalid") };
+  const r = await writeWithEvents.insert(ctx, "annotations", a, { section: "reports", unitId: a.unitId });
+  return { ok: true, message: t("annotate.toast.added", { label: a.label }), undo: signUndo({ kind: "ops", ops: r.undo }) };
+}
+
+/** F11: remove an annotation (admins, or the lead of its unit). Undo. */
+export async function deleteAnnotation(slug: string, id: string): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const [a] = await db.select().from(annotations).where(and(eq(annotations.orgId, ctx.org.id), eq(annotations.id, String(id ?? ""))));
+  if (!a || !(ctx.actor.isAdmin || (a.unitId && ctx.actor.leadOf.includes(a.unitId)))) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  const ops = await writeWithEvents.remove(ctx, "annotations", a.id, [], { section: "reports" });
+  return { ok: true, message: t("annotate.toast.deleted", { label: a.label }), undo: signUndo({ kind: "ops", ops }) };
 }

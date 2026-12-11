@@ -615,3 +615,8 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
 - **What it does:** a drafted mid-cycle review can be **saved as a draft**, **scheduled** for a date, **held** and then **published** (publishing straight from the draft still works). Board viewers see published reviews only. Each decision has an owner, a due date and Open/Done. **Live review** on a scheduled review shows who else is here, the agenda (at-risk items first) with a 5-minute timer per item, and a scribe role: whoever takes notes adds decisions.
 - **Data:** migration `0039_review_states` adds `state`, `scheduled_on`, `items` and `scribe_id` to `published_reviews`. Unit test in `lib/domain/reviews.test.ts`, e2e in `e2e/drafts.spec.ts`.
 - **Left out:** a shared timer for everyone in the live review (each screen runs its own), and reminders before a scheduled review.
+
+## 2026-12-11 — Events on charts and weekly report emails (F11)
+- **What it does:** Reports › Overview has **Events on charts**: admins (anywhere) and leads (their teams) annotate a date with an event ("Price change") for the whole organisation or one team; it shows as a marker on every progress chart of that team and the teams under it. A saved report can be **emailed weekly** to its owner (with the Monday digest; in-app always, email outside the demo).
+- **Data:** migration `0040_annotations` adds `annotations` and `saved_reports.email_weekly`. Unit test in `lib/domain/reports.test.ts`, e2e in `e2e/reports-v2.spec.ts`.
+- **Left out:** comments on a single chart point (comment on the key result instead), and attaching the report itself to the email (the email links to it).
