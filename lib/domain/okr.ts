@@ -179,3 +179,14 @@ export function avgConfidence(krs: Kr[], checkIns: CheckIn[], week: string): num
   const vals = krs.map((k) => history(k.id, checkIns, week).find((c) => c.confidence != null)?.confidence ?? null).filter((v): v is number => v != null);
   return vals.length ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10 : null;
 }
+
+/** P7 summary line for an objective, from its key result rows: average progress, average expected, the tone (on / risk / off against expected) and the average confidence (1–10). */
+export function objectiveSummary(krs: { progress: number; expectedPct?: number; confidence?: number | null }[]): { progress: number; expected: number | null; tone: Tone; confidence: number | null } {
+  if (!krs.length) return { progress: 0, expected: null, tone: "ns", confidence: null };
+  const avg = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : null);
+  const progress = Math.round(avg(krs.map((k) => k.progress))!);
+  const ex = avg(krs.flatMap((k) => (k.expectedPct == null ? [] : [k.expectedPct])));
+  const expected = ex == null ? null : Math.round(ex);
+  const tone: Tone = expected == null ? "ns" : progress >= expected ? "on" : progress >= expected - 15 ? "risk" : "off";
+  return { progress, expected, tone, confidence: avg(krs.flatMap((k) => (k.confidence == null ? [] : [k.confidence]))) };
+}

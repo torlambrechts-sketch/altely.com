@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Button } from "../Button";
+import { StatusPill } from "../StatusPill";
 import { ContentBox } from "../ContentBox";
 import { Field, Select, TextInput } from "../Field";
 import { useWrite } from "../useWrite";
@@ -67,6 +68,7 @@ export function KrSource({ krId }: { krId: string }) {
       <h3 className="m-0 text-base font-bold text-fg">{t("connectors.source")}</h3>
       {s && !edit && <div className="flex flex-wrap items-center gap-3 text-sm">
         <span className="min-w-0 flex-1 text-fg-2">{t(`connectors.kind.${s.kind}`)}{s.query ? <> · <code className="break-all">{s.query}</code></> : null}{s.measure ? ` · ${measureKind(s.kind) === "path" || measureKind(s.kind) === "cell" ? s.measure : t(`connectors.measure.${s.measure}`)}` : ""}</span>
+        {s.stale && <span data-stale><StatusPill status="at_risk" label={t("connectors.stale")} /></span>}
         <span className="text-xs text-fg-muted" data-last-sync>{s.lastError ? t("connectors.lastError", { why: s.lastError }) : s.lastAt ? t("connectors.lastSync", { value: s.lastValue ?? "—", at: new Date(s.lastAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) }) : t("connectors.never")}</span>
         {d.canEdit && <span className="flex gap-2"><Button onClick={sync}>{t("connectors.syncNow")}</Button><Button variant="ghost" onClick={() => setEdit(true)}>{t("connectors.edit")}</Button><Button variant="ghost" onClick={() => run(() => removeKrSource(slug, krId))}>{t("connectors.remove")}</Button></span>}
       </div>}

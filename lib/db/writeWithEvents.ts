@@ -26,7 +26,7 @@ const T = (name: TableName) => TABLES[name] as any;
 const revive = (r: Record<string, unknown>) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, /At$/.test(k) && v != null ? new Date(v as string) : v]));
 
 async function log(ctx: Ctx, rows: (typeof events.$inferInsert)[]) {
-  if (rows.length) await db.insert(events).values(rows);
+  if (rows.length) await db.insert(events).values(rows.map((r) => ({ ...r, source: ctx.source ?? "web" })));
 }
 
 async function getRow(ctx: Ctx, table: TableName, id: string): Promise<Row | undefined> {

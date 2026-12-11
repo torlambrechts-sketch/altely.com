@@ -14,6 +14,8 @@ import { PersonAvatar } from "../PersonAvatar";
 import { EmptyState } from "../EmptyState";
 import { useItem } from "../drawer/useItem";
 import { KrStatus } from "./Okr";
+import { StatusPill } from "../StatusPill";
+import { objectiveSummary } from "@/lib/domain/okr";
 import { Discussion } from "./Discussion";
 import { HistoryTimeline } from "./History";
 import { QualityHints, QualityGrade } from "./Quality";
@@ -250,6 +252,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
         ...(obj.carriedFrom ? [{ label: t("carry.field"), value: <span data-carried>{t("carried.from", { label: obj.carriedFrom })}</span> }] : []),
       ],
       content: (<>
+        <ObjectiveSummary krs={mine} />
         <DescriptionBox key={obj.id} obj={obj} />
         <section className="flex flex-col gap-2" data-objective-krs>
           <h3 className="m-0 text-base font-bold text-fg">{t("okrEdit.keyResults")}</h3>
@@ -314,4 +317,17 @@ function DescriptionBox({ obj }: { obj: ObjectiveRow }) {
       </> : <p className="m-0 whitespace-pre-line text-sm text-fg-2" data-description-text>{text || t("desc.empty")}</p>}
     </section>
   );
+}
+
+/** P7: one line under the title — progress against expected, the tone, and the average confidence of the key results. */
+function ObjectiveSummary({ krs }: { krs: KrRow[] }) {
+  const t = useT();
+  if (!krs.length) return null;
+  const s = objectiveSummary(krs);
+  const label = s.tone === "on" ? "okr.status.on_track" : s.tone === "risk" ? "okr.status.at_risk" : s.tone === "off" ? "okr.status.off_track" : "okr.status.none";
+  return <p className="m-0 flex flex-wrap items-center gap-3 text-sm text-fg-2" data-objective-summary data-tone={s.tone}>
+    <StatusPill status={s.tone === "on" ? "on_track" : s.tone === "risk" ? "at_risk" : s.tone === "off" ? "off_track" : "not_started"} label={t(label)} />
+    <span>{s.expected != null ? t("objSummary.progressVs", { p: s.progress, e: s.expected }) : t("objSummary.progress", { p: s.progress })}</span>
+    {s.confidence != null && <span>{t("objSummary.confidence", { n: s.confidence })}</span>}
+  </p>;
 }

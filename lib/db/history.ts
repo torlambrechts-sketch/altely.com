@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, gte, inArray, lte, or, sql } from "drizzle-orm";
+import { and, eq, gte, inArray, lte, ne, or, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { events, checkIns, comments, keyResults, objectives, pillars } from "@/db/schema";
 import type { Ctx } from "./context";
@@ -21,12 +21,15 @@ type Ev = typeof events.$inferSelect;
 /** Turns events, check-ins and comments into timeline rows with readable values. */
 async function rowsOf(ctx: Ctx) {
   const org = ctx.org.id;
-  const [people, units, krs, objs, ps] = await Promise.all([
+  const [people, units, krs, objs, ps, srcs] = await Promise.all([
     getPeople(org), getUnits(org),
     db.select({ id: keyResults.id, title: keyResults.title, format: keyResults.format, objectiveId: keyResults.objectiveId }).from(keyResults).where(eq(keyResults.orgId, org)),
     db.select({ id: objectives.id, title: objectives.title }).from(objectives).where(eq(objectives.orgId, org)),
     db.select({ id: pillars.id, name: pillars.title }).from(pillars).where(eq(pillars.orgId, org)),
+    // F14: check-ins that came from Slack, the API or a connected source.
+    db.select({ id: events.entityId, source: events.source }).from(events).where(and(eq(events.orgId, org), eq(events.entityType, "check_in"), ne(events.source, "web"))),
   ]);
+  const ciSource = new Map(srcs.map((x) => [x.id, x.source]));
   const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
   const person = new Map(people.map((x) => [x.id, { id: x.id, name: x.name, initials: x.initials, color: x.color } satisfies P]));
   const p = (id: string | null) => (id ? person.get(id) ?? null : null);
@@ -47,14 +50,14 @@ async function rowsOf(ctx: Ctx) {
     const thing = t(`history.entity.${e.entityType}`);
     const title = e.kind === "edited" ? t("history.changed", { field: t(`history.field.${e.field}`) }) : t(`history.${e.kind}`, { thing });
     const detail = e.kind === "edited" ? `${show(e.field, e.before, format)} → ${show(e.field, e.after, format)}` : (e.note ?? "");
-    return { id: e.id, type: "change", at: e.createdAt.getTime(), atLabel: when(e.createdAt), actor: p(e.actorId), title, detail, subject: subject ? subjectOf(e) : null, note: e.section === "undo" ? t("history.undo") : undefined };
+    return { id: e.id, type: "change", at: e.createdAt.getTime(), atLabel: when(e.createdAt), actor: p(e.actorId), title, detail, subject: subject ? subjectOf(e) : null, note: e.section === "undo" ? t("history.undo") : undefined, source: e.source && e.source !== "web" ? t(`history.source.${e.source}`) : undefined };
   };
   const checkIn = (c: typeof checkIns.$inferSelect, subject: boolean): TimelineRow => {
     const k = kr.get(c.keyResultId);
     const fmt = (v: number) => (k ? formatValue(v, k.format) : String(v));
     return { id: c.id, type: "checkin", at: c.createdAt.getTime(), atLabel: when(c.createdAt), actor: p(c.authorId), status: c.skipped ? null : c.status,
       title: c.skipped ? t("history.skipped", { n: isoWeek(c.week) }) : t("history.checkedIn", { n: isoWeek(c.week) }),
-      detail: [fmt(c.value), c.confidence ? t("history.confidence", { n: c.confidence }) : ""].filter(Boolean).join(" · "), note: c.note || undefined, subject: subject ? k?.title ?? null : null };
+      detail: [fmt(c.value), c.confidence ? t("history.confidence", { n: c.confidence }) : ""].filter(Boolean).join(" · "), note: c.note || undefined, subject: subject ? k?.title ?? null : null, source: ciSource.has(c.id) ? t(`history.source.${ciSource.get(c.id)}`) : undefined };
   };
   const comment = (c: typeof comments.$inferSelect, subject: boolean): TimelineRow => ({
     id: c.id, type: "comment", at: c.createdAt.getTime(), atLabel: when(c.createdAt), actor: p(c.authorId), title: t(c.kind === "kudos" ? "history.kudos" : c.parentId ? "history.reply" : "history.comment"),

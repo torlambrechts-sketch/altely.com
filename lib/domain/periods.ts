@@ -64,3 +64,18 @@ export function annualCycle(periods: PeriodRow[]): Omit<PeriodRow, "id"> | null 
   const fy = /FY\s*\d+/.exec(cur.label)?.[0] ?? `${cur.startOn.slice(0, 4)}`;
   return { label: fy, startOn: cur.startOn, weeks: 52, state: "current", annual: true };
 }
+
+const DAY_MS = 86400000;
+const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);
+
+/** The countdown chip next to the period (F1): "Planning closes in 4 days", "12 days left", "Check-ins lock in 3 days". Null when closed. */
+export function countdown(p: PeriodRow, today: string): { key: "planning" | "left" | "overdue" | "locks" | "grading"; days: number } | null {
+  const end = addWeeks(p.startOn, p.weeks);
+  if (p.state === "next") return { key: "planning", days: Math.max(0, daysBetween(today, p.startOn)) };
+  if (p.state === "current") { const d = daysBetween(today, end); return d >= 0 ? { key: "left", days: d } : { key: "overdue", days: -d }; }
+  if (p.state === "closing") { const d = daysBetween(today, addWeeks(end, 1)); return d >= 0 ? { key: "locks", days: d } : { key: "grading", days: 0 }; }
+  return null;
+}
+
+/** Auto-Closing (F1): current quarters whose end date has passed move to Closing (the daily job). */
+export const dueToClose = (periods: PeriodRow[], today: string) => periods.filter((p) => !p.annual && p.state === "current" && addWeeks(p.startOn, p.weeks) <= today).map((p) => p.id);

@@ -11,6 +11,7 @@ import { notify } from "./notify";
 import { objectivePeriod } from "./periods";
 import { canEditObjective, targetError } from "@/lib/domain/okrEdit";
 import { canApproveChange, needsApproval } from "@/lib/domain/changes";
+import { limitsOf } from "@/lib/domain/limits";
 import { ancestors } from "@/lib/domain/approval";
 import { formatValue } from "@/lib/domain/okr";
 import { fill } from "@/lib/domain/format";
@@ -42,7 +43,7 @@ export async function requestTargetChange(slug: string, krId: string, input: z.i
   if (v.data.target === c.k.target) return { ok: false, message: t("change.err.same") };
   const bad = targetError(c.k.direction ?? "increase", c.k.startValue, v.data.target);
   if (bad) return { ok: false, message: t(bad) };
-  const pending = needsApproval({ committed: c.o.kind !== "aspirational", running: c.running, approver: c.approver });
+  const pending = needsApproval({ committed: c.o.kind !== "aspirational", running: c.running, approver: c.approver }, limitsOf(ctx.org.settings).targetApproval);
   const fmt = (n: number) => formatValue(n, c.k.format);
   const r = await writeWithEvents.insert(ctx, "changeRequests", { keyResultId: c.k.id, before: c.k.target, after: v.data.target, reason: v.data.reason, effectiveOn: v.data.effectiveOn ?? null, requestedBy: ctx.me.id,
     status: pending ? "pending" : "approved", decidedBy: pending ? null : ctx.me.id, decidedAt: pending ? null : new Date() }, { section: "change", unitId: c.k.unitId });

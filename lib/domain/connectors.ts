@@ -109,3 +109,10 @@ export function salesforceValue(j: { totalSize?: number; records?: Record<string
   if (r) for (const [k, v] of Object.entries(r)) if (k !== "attributes" && typeof v === "number") return v;
   return j.totalSize ?? 0;
 }
+
+/** F15: a synced value is stale when syncing has failed and the last good sync (or the setup) is 7 or more days old. */
+export function isStale(s: { lastError: string; lastOkAt: Date | string | null; createdAt: Date | string }, now: Date): boolean {
+  if (!s.lastError) return false;
+  const since = new Date(s.lastOkAt ?? s.createdAt).getTime();
+  return now.getTime() - since >= 7 * 86400000;
+}

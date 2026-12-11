@@ -21,19 +21,19 @@ export function krHints(kr: { title: string; startValue?: number | string | null
 }
 
 /** Hints for an objective: title length, a supports link (not needed at the top), and how many key results and objectives. */
-export function objectiveHints(o: { title: string; top?: boolean; supports?: string | null; krs?: number; siblings?: number; milestones?: number }): ObjectiveHint[] {
+export function objectiveHints(o: { title: string; top?: boolean; supports?: string | null; krs?: number; siblings?: number; milestones?: number }, lim: { objectives: number; krsMax: number } = { objectives: 3, krsMax: 5 }): ObjectiveHint[] {
   const out: ObjectiveHint[] = [];
   const n = o.title.trim().length;
   if (n > 0 && n < 10) out.push("short");
   if (n > 120) out.push("long");
   if (!o.top && !o.supports) out.push("noSupports");
-  if (o.krs !== undefined && o.krs > 5) out.push("tooManyKrs");
+  if (o.krs !== undefined && o.krs > lim.krsMax) out.push("tooManyKrs");
   if (o.krs === 0) out.push("noKrs");
   // F3/F8: 2–5 key results; at most one milestone; not all milestones (then it is a project plan, not outcomes).
   if (o.krs === 1) out.push("fewKrs");
   if (o.milestones !== undefined && o.krs !== undefined && o.krs > 0 && o.milestones === o.krs) out.push("allMilestones");
   else if (o.milestones !== undefined && o.milestones > 1) out.push("manyMilestones");
-  if (o.siblings !== undefined && o.siblings > 3) out.push("tooManyObjectives");
+  if (o.siblings !== undefined && o.siblings > lim.objectives) out.push("tooManyObjectives");
   return out;
 }
 

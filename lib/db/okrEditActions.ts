@@ -1,5 +1,5 @@
 "use server";
-import { and, eq, inArray, max } from "drizzle-orm";
+import { and, eq, inArray, isNull, max } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
 import { objectives, keyResults, krContributors, checkIns, followUps, units, people, pillars } from "@/db/schema";
@@ -16,6 +16,7 @@ import { canGrade, needsReason } from "@/lib/domain/grading";
 import { latest, progress, weekOf } from "@/lib/domain/okr";
 import { newState } from "@/lib/domain/approval";
 import { canApproveChange, needsApproval } from "@/lib/domain/changes";
+import { limitsOf, overHardCap } from "@/lib/domain/limits";
 import { privateError, canRestore, inTrash } from "@/lib/domain/visibility";
 import { VISIBILITIES } from "@/lib/domain/enums";
 import { TEMPLATES, templateKrs } from "@/lib/domain/templates";
@@ -68,6 +69,12 @@ export async function createObjective(slug: string, input: z.input<typeof Object
   if (!(await inOrg(ctx, units, v.data.unitId)) || !(await inOrg(ctx, people, v.data.ownerId)) || !(await inOrg(ctx, keyResults, v.data.supportsKrId)) || !(await inOrg(ctx, pillars, v.data.pillarId))) return { ok: false, message: t("okrEdit.err.invalid") };
   const periodId = await periodForNew(ctx, v.data.periodId);
   if (periodId === false) return { ok: false, message: t("period.err.closed") };
+  // P13: the org's hard cap on objectives per unit and period (the soft limit only warns).
+  const lim = limitsOf(ctx.org.settings);
+  if (lim.hardCap != null) {
+    const same = await db.select({ id: objectives.id }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.unitId, v.data.unitId), isNull(objectives.deletedAt), periodId ? eq(objectives.periodId, periodId) : isNull(objectives.periodId)));
+    if (overHardCap(same.length, lim)) return { ok: false, message: t("limits.err.capReached", { n: lim.hardCap }) };
+  }
   const [m] = await db.select({ n: max(objectives.sort) }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.unitId, v.data.unitId)));
   const state = periodId ? (await getPeriods(ctx.org.id)).find((p) => p.id === periodId)?.state : null;
   const r = await writeWithEvents.insert(ctx, "objectives", { ...v.data, privateReason: v.data.visibility === "private" ? v.data.privateReason : "", periodId, approval: newState(state), sort: (m?.n ?? 0) + 1 }, { section: "okrs", unitId: v.data.unitId });
@@ -203,7 +210,7 @@ export async function updateKr(slug: string, krId: string, input: z.input<typeof
   if (v.data.target !== k.target) {
     const per = await objectivePeriod(ctx, o.id);
     const approver = canApproveChange(ctx.actor, k.unitId, await getUnits(ctx.org.id));
-    if (needsApproval({ committed: o.kind !== "aspirational", running: per?.state === "current", approver })) return { ok: false, message: t("change.err.useRequest") };
+    if (needsApproval({ committed: o.kind !== "aspirational", running: per?.state === "current", approver }, limitsOf(ctx.org.settings).targetApproval)) return { ok: false, message: t("change.err.useRequest") };
   }
   // AC20: never overwrite someone else's change silently.
   if (base && overwrites(base, { title: k.title, ownerId: k.ownerId, format: k.format, startValue: k.startValue, target: k.target, direction: k.direction ?? "increase", weight: k.weight ?? 1, dueOn: k.dueOn ?? null, cadence: k.cadence ?? "weekly" }, v.data).length) return { ok: false, message: t("okrEdit.err.stale") };

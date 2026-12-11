@@ -10,7 +10,7 @@ import { writeWithEvents } from "./writeWithEvents";
 import { encrypt, syncSource } from "./connectors";
 import { canManageOrg } from "@/lib/domain/permissions";
 import { canEditObjective } from "@/lib/domain/okrEdit";
-import { CONNECTION_KINDS, SOURCE_KINDS, sourceError, siteError } from "@/lib/domain/connectors";
+import { CONNECTION_KINDS, SOURCE_KINDS, sourceError, siteError, isStale } from "@/lib/domain/connectors";
 import { fill } from "@/lib/domain/format";
 import type { Result } from "./actions";
 
@@ -47,14 +47,14 @@ async function editable(ctx: Ctx, krId: string) {
   return o && canEditObjective(ctx.actor, o) ? k : null;
 }
 
-export type SourceView = { kind: (typeof SOURCE_KINDS)[number]; query: string; measure: string; lastValue: number | null; lastAt: string | null; lastError: string } | null;
+export type SourceView = { kind: (typeof SOURCE_KINDS)[number]; query: string; measure: string; lastValue: number | null; lastAt: string | null; lastError: string; /** F15: failing for 7+ days, the value is stale. */ stale: boolean } | null;
 
 /** The key result's data source, and whether I may change it. */
 export async function krSourceOf(slug: string, krId: string): Promise<{ source: SourceView; canEdit: boolean; connected: string[] }> {
   const ctx = await getCtx(slug);
   const [s] = await db.select().from(krSources).where(and(eq(krSources.orgId, ctx.org.id), eq(krSources.keyResultId, krId)));
   const conns = await db.select({ kind: connections.kind }).from(connections).where(eq(connections.orgId, ctx.org.id));
-  return { source: s ? { kind: s.kind, query: s.query, measure: s.measure, lastValue: s.lastValue, lastAt: s.lastAt?.toISOString() ?? null, lastError: s.lastError } : null,
+  return { source: s ? { kind: s.kind, query: s.query, measure: s.measure, lastValue: s.lastValue, lastAt: s.lastAt?.toISOString() ?? null, lastError: s.lastError, stale: isStale(s, new Date()) } : null,
     canEdit: !!(await editable(ctx, krId)), connected: ctx.org.isDemo ? ["jira", "linear"] : conns.map((c) => c.kind) };
 }
 

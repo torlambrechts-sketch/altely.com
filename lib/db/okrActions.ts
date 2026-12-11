@@ -25,7 +25,8 @@ export async function checkIn(slug: string, krId: string, input: z.input<typeof 
   return checkInWith(await getCtx(slug), krId, input);
 }
 
-const AllInput = z.array(z.object({ krId: z.string().min(1).max(64), value: z.coerce.number().finite(), confidence: z.coerce.number().int().min(1).max(10), note: z.string().max(280).default("") })).min(1).max(50);
+/** One row of Submit all: a check-in (value, confidence, note, optional status override with reason) or a skip with a reason (P4). */
+const AllInput = z.array(CheckInInput.omit({ effectiveOn: true }).extend({ krId: z.string().min(1).max(64) })).min(1).max(50);
 
 /** Submit all (AC5): one check-in per row in one action, one toast and one Undo for all of them. Stops at the first row that fails. */
 export async function checkInAll(slug: string, rows: z.input<typeof AllInput>): Promise<Result & { failedKrId?: string }> {
@@ -34,12 +35,13 @@ export async function checkInAll(slug: string, rows: z.input<typeof AllInput>): 
   const v = AllInput.safeParse(rows); if (!v.success) return { ok: false, message: t("checkin.err.invalid") };
   const ops: unknown[] = []; const done: { value: number; last: number | null }[] = [];
   for (const r of v.data) {
-    const x = await checkInWith(ctx, r.krId, { value: r.value, confidence: r.confidence, note: r.note });
+    const x = await checkInWith(ctx, r.krId, { value: r.value, confidence: r.skipped ? null : r.confidence, note: r.note, skipped: r.skipped, override: r.skipped ? null : r.override, overrideReason: r.overrideReason });
     if (!x.ok) return { ok: false, failedKrId: r.krId, message: x.message, ...(ops.length ? { undo: signUndo({ kind: "ops", ops }) } : {}) };
-    ops.push(...(x.ops ?? [])); done.push({ value: x.value ?? r.value, last: x.last ?? null });
+    ops.push(...(x.ops ?? [])); if (!r.skipped) done.push({ value: x.value ?? r.value, last: x.last ?? null });
   }
   const s = submitSummary(done);
-  return { ok: true, message: t("checkin.toastAll", { n: s.updated, same: s.same }), undo: signUndo({ kind: "ops", ops }) };
+  const skipped = v.data.filter((r) => r.skipped).length;
+  return { ok: true, message: t("checkin.toastAll", { n: s.updated, same: s.same }) + (skipped ? t("checkin.toastAllSkipped", { n: skipped }) : ""), undo: signUndo({ kind: "ops", ops }) };
 }
 
 async function krPeople(ctx: Ctx, krId: string) {

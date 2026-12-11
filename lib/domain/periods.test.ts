@@ -59,3 +59,18 @@ describe("ungradedCount (AC13)", () => {
     expect(ungradedCount([{ decision: "done" }, { decision: null }, { decision: null, deletedAt: new Date() }])).toBe(1);
   });
 });
+
+describe("countdown and auto-Closing (F1)", () => {
+  it("counts down per state and finds quarters past their end", async () => {
+    const { countdown, dueToClose } = await import("./periods");
+    // q2 ends 2027-01-04 (13 weeks after 2026-10-05).
+    expect(countdown(q2, "2026-12-11")).toEqual({ key: "left", days: 24 });
+    expect(countdown(q2, "2027-01-06")).toEqual({ key: "overdue", days: 2 });
+    expect(countdown({ ...q2, state: "next" }, "2026-10-01")).toEqual({ key: "planning", days: 4 });
+    expect(countdown({ ...q2, state: "closing" }, "2027-01-06")).toEqual({ key: "locks", days: 5 });
+    expect(countdown({ ...q2, state: "closing" }, "2027-01-20")).toEqual({ key: "grading", days: 0 });
+    expect(countdown(q1, "2026-12-11")).toBeNull();
+    expect(dueToClose([q1, q2], "2026-12-11")).toEqual([]);
+    expect(dueToClose([q1, q2], "2027-01-04")).toEqual(["q2"]);
+  });
+});

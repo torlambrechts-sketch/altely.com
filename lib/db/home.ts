@@ -9,11 +9,13 @@ import { sendBlockers, canReview } from "@/lib/domain/approval";
 import { canApproveChange } from "@/lib/domain/changes";
 import { canSeeObjective } from "@/lib/domain/visibility";
 import { addedLate } from "@/lib/domain/cycle";
+import { weekCompletion } from "@/lib/domain/reports";
+import { limitsOf } from "@/lib/domain/limits";
 import { canSuggest, canDecide } from "@/lib/domain/suggestions";
 import type { Ctx } from "./context";
 import { getPeople, getUnits, getMembers, getMemberships } from "./queries";
 import { getPeriods } from "./periods";
-import { pickPeriod, evalWeek, isOpen, takesCheckIns } from "@/lib/domain/periods";
+import { pickPeriod, evalWeek, isOpen, takesCheckIns, countdown } from "@/lib/domain/periods";
 import { canCarry } from "@/lib/domain/carryOver";
 import { calcScore, effectiveScore, objectiveScore, canGrade } from "@/lib/domain/grading";
 import { trend, periodWeek, idealAt, type Period } from "@/lib/domain/strategy";
@@ -155,7 +157,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
     const sup = o.supportsKrId ? krById.get(o.supportsKrId) : undefined;
     const own = krs.filter((k) => k.objectiveId === o.id);
     const hints = [
-      ...objectiveHints({ title: o.title, top: !unitById.get(o.unitId)?.parentId, supports: o.supportsKrId, krs: own.length, milestones: own.filter((k) => k.format === "milestone").length, siblings: objs.filter((x) => x.unitId === o.unitId).length }).map((h) => ({ key: h, on: null })),
+      ...objectiveHints({ title: o.title, top: !unitById.get(o.unitId)?.parentId, supports: o.supportsKrId, krs: own.length, milestones: own.filter((k) => k.format === "milestone").length, siblings: objs.filter((x) => x.unitId === o.unitId).length }, limitsOf(ctx.org.settings)).map((h) => ({ key: h, on: null })),
       ...own.flatMap((k) => krHints(k).map((h) => ({ key: h, on: k.title }))),
     ];
     const top = !unitById.get(o.unitId)?.parentId;
@@ -183,7 +185,10 @@ export async function load(ctx: Ctx, periodId?: string | null) {
     const wk = (d: Date) => d.toLocaleDateString("en-GB", { weekday: "short", timeZone: "UTC" });
     const checks = ci.filter((c) => c.week === week && ids.has(c.keyResultId)).map((c) => {
       const k = krById.get(c.keyResultId)!;
-      return { at: c.createdAt.getTime(), row: { id: c.id, krId: k.id, krTitle: k.title, author: p(c.authorId), atLabel: wk(c.createdAt), valueText: valueText(k, c.value), status: c.status, note: c.note } satisfies FeedRow };
+      // F18: a check-in that moved the status (vs the previous one) shows as a status change.
+      const prev = ci.filter((x) => x.keyResultId === c.keyResultId && x.week < c.week && !x.skipped).sort((a, b) => b.week.localeCompare(a.week))[0];
+      const statusFrom = !c.skipped && prev && prev.status !== c.status ? prev.status : undefined;
+      return { at: c.createdAt.getTime(), row: { id: c.id, krId: k.id, krTitle: k.title, author: p(c.authorId), atLabel: wk(c.createdAt), valueText: valueText(k, c.value), status: c.status, note: c.note, statusFrom } satisfies FeedRow };
     });
     const kudos = cms.filter((c) => c.kind === "kudos" && c.on === "kr" && ids.has(c.entityId) && weekOf(c.createdAt) === week).map((c) => {
       const k = krById.get(c.entityId)!;
@@ -193,12 +198,12 @@ export async function load(ctx: Ctx, periodId?: string | null) {
   };
   return { krs, ci: ciLive, ciRaw: ci, objs, people, units, week, t, p, row, objRow, under, feed, unitById, krById, strategy: strategy ?? null, period, asksTo, followUpRows, nextLabel: next?.label ?? null,
     /** The period shown, whether it is open, and the picker's choices. */
-    per: per ? { id: per.id, label: per.label, state: per.state, open, options: periodOptions(ps, t) } : null };
+    per: per ? { id: per.id, label: per.label, state: per.state, open, options: periodOptions(ps, t), countdown: (() => { const c = countdown(per, today); return c ? t(`period.countdown.${c.key}`, { n: c.days }) : null; })() } : null };
 }
 
 
 /** What the period picker and the "closed" note need. */
-export const periodPick = (d: Awaited<ReturnType<typeof load>>) => (d.per ? { value: d.per.id, options: d.per.options, open: d.per.open, label: d.per.label } : null);
+export const periodPick = (d: Awaited<ReturnType<typeof load>>) => (d.per ? { value: d.per.id, options: d.per.options, open: d.per.open, label: d.per.label, countdown: d.per.countdown } : null);
 
 /** Kicker for Home: who is looking, today and the week number ("Paul W. · Tue 8 Dec · Week 50"). */
 export function homeKicker(ctx: Ctx) {
@@ -289,7 +294,7 @@ export async function teamHome(ctx: Ctx, teamId?: string, periodId?: string) {
     unit: { id: unit.id, name: unit.name, type: unit.type, people: memberRows.length, lead, confidence: conf, tone: confidenceTone(conf), progress: avgProgress(ks, ci, week), krCount: ks.length },
     asks,
     edit: await okrOptions(ctx, d),
-    objectives: objs, teamKrIds: ks.map((k) => k.id), members, feed: d.feed(ks).slice(0, 8), feedTotal: d.feed(ks).length, krs: d.krs.filter((k) => shown.has(k.id)).map(d.row),
+    objectives: objs, teamKrIds: ks.map((k) => k.id), completion: weekCompletion(ks, ci, week), members, feed: d.feed(ks).slice(0, 8), feedTotal: d.feed(ks).length, krs: d.krs.filter((k) => shown.has(k.id)).map(d.row),
   };
 }
 

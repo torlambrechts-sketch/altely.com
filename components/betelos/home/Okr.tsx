@@ -111,8 +111,8 @@ export function FeedItem({ item }: { item: FeedRow }) {
     <div {...props} role="button" className="flex gap-3 border-b border-line-subtle py-3 outline-none last:border-0 hover:bg-page focus-visible:ring-2 focus-visible:ring-accent" data-feed={item.id}>
       {item.author && <PersonAvatar initials={item.author.initials} color={item.author.color} size={32} />}
       <div className="min-w-0 flex-1 text-sm">
-        <div className="text-fg-2"><b className="text-fg">{item.author?.name}</b> {t(item.kudos ? "discuss.kudosFeed" : "home.checkedInFeed")} <b className="text-fg">{item.krTitle}</b> · {item.atLabel}</div>
-        {!item.kudos && <div className="mt-1 flex items-center gap-2 font-bold text-fg"><StatusMark status={item.status} />{item.valueText}</div>}
+        <div className="text-fg-2"><b className="text-fg">{item.author?.name}</b> {t(item.kudos ? "discuss.kudosFeed" : item.statusFrom ? "feed.statusChanged" : "home.checkedInFeed")} <b className="text-fg">{item.krTitle}</b> · {item.atLabel}</div>
+        {!item.kudos && <div className="mt-1 flex items-center gap-2 font-bold text-fg"><StatusMark status={item.status} />{item.valueText}{item.statusFrom && <span className="text-xs font-normal text-fg-muted" data-status-change>{t("feed.statusFromTo", { from: t(`okr.status.${item.statusFrom}`), to: t(`okr.status.${item.status}`) })}</span>}</div>}
         {item.note && <p className="m-0 mt-1 text-fg-2">{item.note}</p>}
       </div>
     </div>
@@ -218,6 +218,7 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
         { label: t("okr.owner"), value: kr.owner ? <span className="flex items-center gap-2"><PersonAvatar initials={kr.owner.initials} color={kr.owner.color} size={24} />{kr.owner.name}</span> : null },
         { label: t("okr.with"), value: kr.contributors.length ? <span className="flex items-center gap-2"><Avatars people={kr.contributors} size={24} />{kr.contributors.map((c) => c.name).join(", ")}</span> : null },
         { label: t("okr.objective"), value: kr.objective },
+        ...(kr.trend ? [{ label: t("okr.baseline"), value: <span data-baseline>{kr.edit?.baselineLockedOn ? t("okr.baselineLocked", { value: kr.trend.startText, date: kr.edit.baselineLockedOn }) : kr.trend.startText}</span> }] : []),
         ...(kr.edit?.dueOn ? [{ label: t("okrEdit.krDue"), value: <span data-kr-due>{kr.edit.dueOn}</span> }] : []),
         ...(kr.edit && kr.edit.cadence !== "weekly" ? [{ label: t("okrEdit.cadence"), value: <span data-kr-cadence>{t(`okrEdit.cadence.${kr.edit.cadence}`)}</span> }] : []),
       ],

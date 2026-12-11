@@ -11,6 +11,7 @@ import { canManageOrg } from "@/lib/domain/permissions";
 import { cycleError, checkInDayOf, timeZoneOf, TIME_ZONES } from "@/lib/domain/cycle";
 import { OBJECTIVE_TERMS, KR_TERMS } from "@/lib/domain/terms";
 import { fill } from "@/lib/domain/format";
+import { limitsError, TARGET_APPROVALS, type TargetApproval } from "@/lib/domain/limits";
 import type { Result } from "./actions";
 
 const CycleInput = z.object({ checkInDay: z.coerce.number().int(), weeks: z.coerce.number().int().nullable(), timeZone: z.enum(TIME_ZONES).optional() });
@@ -46,4 +47,20 @@ export async function saveWording(slug: string, input: z.input<typeof WordingInp
   const before = o?.settings ?? {};
   await db.update(orgs).set({ settings: { ...before, terms: { objective: v.data.objective, keyResult: v.data.keyResult }, thresholds: { risk: v.data.risk, off: v.data.off } }, updatedAt: new Date() }).where(eq(orgs.id, ctx.org.id));
   return { ok: true, message: t("wording.toast"), undo: signUndo({ kind: "cycle", settings: before, ops: [] }) };
+}
+
+const LimitsInput = z.object({ objectives: z.coerce.number().int(), krsMax: z.coerce.number().int(), hardCap: z.coerce.number().int().nullable(), targetApproval: z.enum(TARGET_APPROVALS as [TargetApproval, ...TargetApproval[]]) });
+
+/** Settings › OKRs › Limits and approvals (P13): soft limits (warnings), the optional hard cap and which target changes need approval. Admins; Undo. */
+export async function saveLimits(slug: string, input: z.input<typeof LimitsInput>): Promise<Result> {
+  const ctx = await getCtx(slug);
+  const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
+  if (!canManageOrg(ctx.actor)) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  const v = LimitsInput.safeParse(input);
+  if (!v.success) return { ok: false, message: t("limits.err.range") };
+  const err = limitsError(v.data); if (err) return { ok: false, message: t(err) };
+  const [o] = await db.select({ settings: orgs.settings }).from(orgs).where(eq(orgs.id, ctx.org.id));
+  const before = o?.settings ?? {};
+  await db.update(orgs).set({ settings: { ...before, limits: v.data }, updatedAt: new Date() }).where(eq(orgs.id, ctx.org.id));
+  return { ok: true, message: t("limits.toast"), undo: signUndo({ kind: "cycle", settings: before, ops: [] }) };
 }

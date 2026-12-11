@@ -55,7 +55,7 @@ export default async function Home({ params, searchParams }: { params: Promise<{
           <TeamTree objectives={d.objectives} krs={d.krs} teamKrIds={d.teamKrIds} members={d.members} view={sp.view === "members" ? "members" : "okrs"} />
           <AsksToUs asks={d.asks} />
           <HealthPanel {...await healthPanel(ctx, d.unit.id)} />
-          <ContentBox boxKey="home.team.week" title={t("home.team.week")} sub={d.feedTotal > d.feed.length ? t("home.team.latest", { n: d.feed.length, all: d.feedTotal }) : String(d.feedTotal)}>
+          <ContentBox boxKey="home.team.week" title={t("home.team.week")} sub={[d.completion.total ? t("home.team.completion", { done: d.completion.done, total: d.completion.total }) : "", d.feedTotal > d.feed.length ? t("home.team.latest", { n: d.feed.length, all: d.feedTotal }) : ""].filter(Boolean).join(" · ")}>
             {d.feed.length ? <div className="grid grid-cols-2 gap-x-6">{d.feed.map((f) => <FeedItem key={f.id} item={f} />)}</div> : <EmptyState title={t("home.team.noFeed")} />}
           </ContentBox>
         </>}>

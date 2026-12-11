@@ -144,3 +144,13 @@ describe("avgConfidence (P1)", () => {
     expect(avgConfidence([k("a")], [], "2026-11-09")).toBeNull();
   });
 });
+
+describe("objectiveSummary (P7)", () => {
+  it("averages progress, expected and confidence and sets the tone", async () => {
+    const { objectiveSummary } = await import("./okr");
+    expect(objectiveSummary([])).toEqual({ progress: 0, expected: null, tone: "ns", confidence: null });
+    expect(objectiveSummary([{ progress: 40, expectedPct: 50, confidence: 7 }, { progress: 60, expectedPct: 50, confidence: null }])).toEqual({ progress: 50, expected: 50, tone: "on", confidence: 7 });
+    expect(objectiveSummary([{ progress: 30, expectedPct: 50 }]).tone).toBe("off");
+    expect(objectiveSummary([{ progress: 40, expectedPct: 50 }]).tone).toBe("risk");
+  });
+});

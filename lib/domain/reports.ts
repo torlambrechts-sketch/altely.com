@@ -2,6 +2,12 @@
 import { avgProgress, health, type CheckIn, type Kr, type Tone } from "./okr";
 
 /** Share (0–100) of these key results with a check-in (a skipped week counts) in `week`; null when there are none. */
+/** Team completion this week (F6): how many of the key results have a check-in (or a skip) this week, e.g. "6 of 8". */
+export function weekCompletion(krs: Kr[], checkIns: CheckIn[], week: string): { done: number; total: number } {
+  const ids = new Set(krs.map((k) => k.id));
+  return { done: new Set(checkIns.filter((c) => c.week === week && ids.has(c.keyResultId)).map((c) => c.keyResultId)).size, total: ids.size };
+}
+
 export function checkInRate(krs: Kr[], checkIns: CheckIn[], week: string): number | null {
   if (!krs.length) return null;
   const ids = new Set(krs.map((k) => k.id));

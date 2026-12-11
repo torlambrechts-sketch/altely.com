@@ -226,6 +226,8 @@ export const krSources = sqliteTable("kr_sources", {
   lastValue: real("last_value"),
   lastAt: integer("last_at", { mode: "timestamp_ms" }),
   lastError: text("last_error").notNull().default(""),
+  /** The last successful sync (F15): after 7 days of failures the value is marked stale. */
+  lastOkAt: integer("last_ok_at", { mode: "timestamp_ms" }),
 }, (t) => [uniqueIndex("kr_sources_kr").on(t.keyResultId)]);
 
 /** An initiative (F4): the work that should move one or more key results. Keeps its own status; never sets a key result's progress

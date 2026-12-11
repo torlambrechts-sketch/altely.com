@@ -51,3 +51,14 @@ describe("Sheets, HubSpot and Salesforce sources (F15)", () => {
     expect(se2("salesforce", "DELETE x", "")).toBe("connectors.err.soql");
   });
 });
+
+describe("isStale (F15)", () => {
+  it("marks a source stale after 7 days of failed syncs", async () => {
+    const { isStale } = await import("./connectors");
+    const now = new Date("2026-12-11T06:00:00Z");
+    expect(isStale({ lastError: "", lastOkAt: null, createdAt: "2026-01-01" }, now)).toBe(false);
+    expect(isStale({ lastError: "timeout", lastOkAt: "2026-12-06T06:00:00Z", createdAt: "2026-01-01" }, now)).toBe(false);
+    expect(isStale({ lastError: "timeout", lastOkAt: "2026-12-04T06:00:00Z", createdAt: "2026-01-01" }, now)).toBe(true);
+    expect(isStale({ lastError: "timeout", lastOkAt: null, createdAt: "2026-12-01" }, now)).toBe(true);
+  });
+});

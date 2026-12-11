@@ -13,7 +13,8 @@ import { currentUser } from "./auth";
 
 export const PERSON_COOKIE = "bt_person";
 
-export type Ctx = { org: typeof orgs.$inferSelect; me: typeof people.$inferSelect; actor: Actor; t: Record<string, string> };
+export type EventSource = "web" | "slack" | "api" | "ai" | "sync";
+export type Ctx = { org: typeof orgs.$inferSelect; me: typeof people.$inferSelect; actor: Actor; t: Record<string, string>; /** Where writes come from (F14 History); web when unset. */ source?: EventSource };
 
 const apiStore = new AsyncLocalStorage<Ctx>();
 /** Run server actions as an API key's person (write API, F15): getCtx returns this context instead of reading cookies. */
@@ -55,11 +56,11 @@ async function buildCtx(org: typeof orgs.$inferSelect, pick: Pick): Promise<Ctx>
 }
 
 /** Context for one person of an org without a browser session (public API keys). */
-export async function ctxForPerson(orgId: string, personId: string): Promise<Ctx | null> {
+export async function ctxForPerson(orgId: string, personId: string, source?: EventSource): Promise<Ctx | null> {
   const org = await db.query.orgs.findFirst({ where: eq(orgs.id, orgId) });
   const [pick] = await db.select({ p: people, admin: roles.isAdmin, perms: roles.permissions }).from(people)
     .leftJoin(roles, eq(roles.id, people.roleId)).where(and(eq(people.orgId, orgId), eq(people.id, personId)));
-  return org && pick ? buildCtx(org, pick as Pick) : null;
+  return org && pick ? { ...(await buildCtx(org, pick as Pick)), ...(source ? { source } : {}) } : null;
 }
 
 /** UI text (lib/strings.ts). Kept async so callers do not change if orgs ever get their own wording. */

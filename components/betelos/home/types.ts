@@ -61,7 +61,7 @@ export type ObjectiveRow = { id: string; title: string; owner: P | null; support
   /** Close: decision, learning, objective score and whether the viewer may grade it now. */
   kind?: ObjectiveKind; decision?: "done" | "carry" | "drop" | null; learning?: string; score?: number | null; canGrade?: boolean; discussion?: ThreadRow[] };
 export type PillarCard = { id: string; title: string; tone: number; owner: P | null; objectives: { id: string; title: string; krs: KrRow[] }[] };
-export type FeedRow = { id: string; krId: string; krTitle: string; author: P | null; atLabel: string; valueText: string; status: CheckinStatus; note: string; /** A kudos in the feed instead of a check-in. */ kudos?: boolean };
+export type FeedRow = { id: string; krId: string; krTitle: string; author: P | null; atLabel: string; valueText: string; status: CheckinStatus; note: string; /** A kudos in the feed instead of a check-in. */ kudos?: boolean; /** F18: the status before this check-in, when it changed. */ statusFrom?: CheckinStatus };
 export type MemberLine = { person: P; title: string; owns: number; contributes: number; due: number; lead: boolean };
 export type UnitLine = { id: string; name: string; lead: P | null; people: P[]; members: number; confidence: number | null; tone: Tone; progress: number; krs: number };
 export type WeekPoint = { label: string; value: number | null };
@@ -78,7 +78,7 @@ export type FollowUpRow = {
 };
 
 /** One entry of an objective's or key result's history (F14): a check-in, a change (field before → after) or a comment. */
-export type TimelineRow = { id: string; type: "checkin" | "change" | "comment"; at: number; atLabel: string; actor: P | null; title: string; detail: string; subject: string | null; note?: string; status?: CheckinStatus | null };
+export type TimelineRow = { id: string; type: "checkin" | "change" | "comment"; at: number; atLabel: string; actor: P | null; title: string; detail: string; subject: string | null; note?: string; status?: CheckinStatus | null; /** F14: where the change came from, when not the web app (Slack, API, AI, sync). */ source?: string };
 /** A key result on two dates (Reports › Compare). */
 export type CompareRow = { id: string; title: string; unitName: string; objective: string; fromText: string; toText: string; fromStatus: CheckinStatus | null; toStatus: CheckinStatus | null; delta: number; checkIns: number; /** Who made the last change in the range, and when (AC14). */ changedBy?: string };
 /** One line of a report table: a pillar, a team or a period, with progress, health and check-in discipline (F11). */
