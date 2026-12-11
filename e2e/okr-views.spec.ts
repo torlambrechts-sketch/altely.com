@@ -205,6 +205,8 @@ test("page anatomy v16: same edges and heights on every page, no collapse on mai
   await expect(page.locator("[data-box='strategy.company'] > header").getByRole("button", { name: /Collapse|Expand/ })).toHaveCount(0);
   // AC44: switching to Map keeps the header, strip and toolbar; the map's tools are in the box header.
   const strip = await page.locator("[data-summary-strip]").boundingBox();
+  // Wait for hydration: a click before React attaches its handlers is lost.
+  await page.waitForLoadState("networkidle");
   await page.locator("[data-view-switch]").getByRole("tab", { name: "Map" }).click();
   await expect(page).toHaveURL(/view=map/);
   await expect(page.locator("[data-box-tools]").getByRole("button", { name: "Pointer" })).toBeVisible();
