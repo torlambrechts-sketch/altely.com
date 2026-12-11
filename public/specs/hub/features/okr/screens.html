@@ -2299,6 +2299,221 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <td>PageToolbar, ContentBox, WorkloadBars</td>
 </tr>
 </tbody>
+</table>
+<h4 id="execution--levels-down-to-tasks">Execution · Levels down to tasks</h4>
+<p>ID: <code>w-exec-tasks</code></p>
+<p><img alt="Execution · Levels down to tasks" src="/specs/okr/pages/w-exec-tasks.png" /></p>
+<p>Layout: <a href="/specs/hub/screens/wireframes/w-exec-tasks.html"><code>w-exec-tasks</code></a> · catalogue: <a href="/specs/hub/screens/index.html"><code>docs/screens</code></a></p>
+<p><a href="https://altely.com/specs/okr/pages/w-exec-tasks.png">Full size</a> · F19 Tasks and collaboration (v21)</p>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose</td>
+<td>One view from outcome to work: objectives, key results, the initiatives that should move them and their tasks (F19, AC59).</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>Same as Execution</td>
+</tr>
+<tr>
+<td>Summary</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Toolbar</td>
+<td>Search · Filter · Levels (Objectives and key results · + Initiatives · + Tasks; default objectives and key results) · view switch · Display</td>
+</tr>
+<tr>
+<td>Content</td>
+<td>The same tree table one level deeper: objective › key result › initiative (task counts, blocked) › task (owner, due, status). Key result tasks sit directly under the key result. Rows open their side window</td>
+</tr>
+<tr>
+<td>Side panel</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Components</td>
+<td>PageToolbar, ContentBox, DataTable (tree), StatusPill, PersonAvatar</td>
+</tr>
+</tbody>
+</table>
+<h4 id="initiative-side-window--tasks-tab">Initiative side window · Tasks tab</h4>
+<p>ID: <code>w-side-initiative-tasks</code></p>
+<p><img alt="Initiative side window · Tasks tab" src="/specs/okr/pages/w-side-initiative-tasks.png" /></p>
+<p>Layout: <a href="/specs/hub/screens/wireframes/w-side-initiative-tasks.html"><code>w-side-initiative-tasks</code></a> · catalogue: <a href="/specs/hub/screens/index.html"><code>docs/screens</code></a></p>
+<p><a href="https://altely.com/specs/okr/pages/w-side-initiative-tasks.png">Full size</a> · F19 Tasks and collaboration (v21)</p>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose</td>
+<td>The work behind an initiative: its tasks, who is on them, what is blocked, and asking for help (F19, AC57, AC58, AC60, AC63).</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>Side window header: context line, title, status; previous, next, expand and close buttons</td>
+</tr>
+<tr>
+<td>Summary</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Toolbar</td>
+<td>None; the page behind keeps its toolbar</td>
+</tr>
+<tr>
+<td>Content</td>
+<td>Header line: status, owner, counts calculated from tasks (6 of 14 done · 1 blocked), next milestone. Tasks tab: quick add, tasks grouped Blocked · Doing · To do · Done; a blocked task shows its reason and the open help request; tick to complete; Join on any task. Tabs Overview · Tasks · Updates · History · Discussion</td>
+</tr>
+<tr>
+<td>Side panel</td>
+<td>This is the side window: 600 px, floating 12 px from the edges, radius 16, over a dimmed page</td>
+</tr>
+<tr>
+<td>Components</td>
+<td>SideWindow, Tabs, TaskList, QuickAdd, StatusPill, PersonAvatar</td>
+</tr>
+</tbody>
+</table>
+<h4 id="form-ask-for-help">Form: Ask for help</h4>
+<p>ID: <code>w-form-help</code></p>
+<p><img alt="Form: Ask for help" src="/specs/okr/pages/w-form-help.png" /></p>
+<p>Layout: <a href="/specs/hub/screens/wireframes/w-form-help.html"><code>w-form-help</code></a> · catalogue: <a href="/specs/hub/screens/index.html"><code>docs/screens</code></a></p>
+<p><a href="https://altely.com/specs/okr/pages/w-form-help.png">Full size</a> · F19 Tasks and collaboration (v21)</p>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose</td>
+<td>Ask a person or a team for help on a task, initiative or key result; also opens when a task is marked Blocked (F19, AC60, AC61).</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>Form header: Ask for help; close button</td>
+</tr>
+<tr>
+<td>Summary</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Toolbar</td>
+<td>None; the page behind keeps its toolbar</td>
+</tr>
+<tr>
+<td>Content</td>
+<td>On (the task, initiative or key result) · Ask a person or a team · What do you need · By when · Mark the task Blocked until someone helps (on when opened from Blocked) · what happens next</td>
+</tr>
+<tr>
+<td>Side panel</td>
+<td>600 px modal over the page</td>
+</tr>
+<tr>
+<td>Components</td>
+<td>Modal, Field, PersonOrTeamPicker, TextArea, DateField, Checkbox, Button</td>
+</tr>
+</tbody>
+</table>
+<h4 id="home--my-team--work-and-help-wanted">Home › My team · Work and Help wanted</h4>
+<p>ID: <code>w-home-team-work</code></p>
+<p><img alt="Home › My team · Work and Help wanted" src="/specs/okr/pages/w-home-team-work.png" /></p>
+<p>Layout: <a href="/specs/hub/screens/wireframes/w-home-team-work.html"><code>w-home-team-work</code></a> · catalogue: <a href="/specs/hub/screens/index.html"><code>docs/screens</code></a></p>
+<p><a href="https://altely.com/specs/okr/pages/w-home-team-work.png">Full size</a> · F19 Tasks and collaboration (v21)</p>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose</td>
+<td>Who in the team is on what, what is blocked, and where help is wanted, from and to the team (F19, AC62, AC66).</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>Period picker · Start planning session (primary)</td>
+</tr>
+<tr>
+<td>Summary</td>
+<td>Signal cards (4): on track · blocked tasks · help wanted · what moved</td>
+</tr>
+<tr>
+<td>Toolbar</td>
+<td>None (dashboard)</td>
+</tr>
+<tr>
+<td>Content</td>
+<td>Who is on what: one row per person with doing now, blocked, due this week · Initiative updates (working out loud)</td>
+</tr>
+<tr>
+<td>Side panel</td>
+<td>Help wanted: open requests from the team and to the team, with who asked, for what and since when; Offer help, Accept, Decline</td>
+</tr>
+<tr>
+<td>Components</td>
+<td>SignalCard, ContentBox, DataTable, PersonAvatar, StatusPill, HelpRequestCard, FeedItem</td>
+</tr>
+</tbody>
+</table>
+<h4 id="home--me--my-work">Home › Me · My work</h4>
+<p>ID: <code>w-home-me-work</code></p>
+<p><img alt="Home › Me · My work" src="/specs/okr/pages/w-home-me-work.png" /></p>
+<p>Layout: <a href="/specs/hub/screens/wireframes/w-home-me-work.html"><code>w-home-me-work</code></a> · catalogue: <a href="/specs/hub/screens/index.html"><code>docs/screens</code></a></p>
+<p><a href="https://altely.com/specs/okr/pages/w-home-me-work.png">Full size</a> · F19 Tasks and collaboration (v21)</p>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose</td>
+<td>Everything I have to do this week in one list: check-ins due and tasks I own or help on (F19, AC65).</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>Period picker · Check in now (primary)</td>
+</tr>
+<tr>
+<td>Summary</td>
+<td>Signal cards (4) for me</td>
+</tr>
+<tr>
+<td>Toolbar</td>
+<td>None (dashboard)</td>
+</tr>
+<tr>
+<td>Content</td>
+<td>My work: grouped Overdue · Today · This week; each row is a check-in or a task with where it belongs; Check in or tick to complete in place</td>
+</tr>
+<tr>
+<td>Side panel</td>
+<td>Waiting on me: help requests and asks to accept or decline, questions to answer</td>
+</tr>
+<tr>
+<td>Components</td>
+<td>SignalCard, ContentBox, DataTable, Button, StatusPill, HelpRequestCard</td>
+</tr>
+</tbody>
 </table></div></main><script>
 const f=document.getElementById('navfilter');f&&f.addEventListener('input',()=>{const q=f.value.toLowerCase();
 document.querySelectorAll('.rail a.item').forEach(a=>{a.style.display=a.textContent.toLowerCase().includes(q)?'':'none'});});

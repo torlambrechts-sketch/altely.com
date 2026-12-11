@@ -295,7 +295,7 @@ Layout: [`w-execution-columns`](../../../docs/screens/wireframes/w-execution-col
 ##### Where it lives, screens and flows
 
 - **Navigation:** Execution tree (Display › Levels); initiative side window › Tasks tab; key result side window › Work tab; Home › Me › My work; Home › My team › Help wanted; Follow-up.
-- **Screens:** no wireframes yet. Built from the shared components: DataTable tree, KanbanBoard, DetailDrawer tabs, ListBox and the discussion thread.
+- **Screens:** Execution · Levels down to tasks (w-exec-tasks), Initiative side window · Tasks tab (w-side-initiative-tasks), Form: Ask for help (w-form-help), Home › My team · Work and Help wanted (w-home-team-work), Home › Me · My work (w-home-me-work). All built from the shared components.
 - **Acceptance criteria:** AC57–AC68
 
 ##### Not now

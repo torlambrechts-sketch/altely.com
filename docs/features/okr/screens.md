@@ -1077,3 +1077,103 @@ Layout: [`w-init-workload`](../../../docs/screens/wireframes/w-init-workload.htm
 | Content | One row per person: weekly bars of planned hours against capacity; over capacity in red |
 | Side panel | None |
 | Components | PageToolbar, ContentBox, WorkloadBars |
+
+#### Execution · Levels down to tasks
+
+ID: `w-exec-tasks`
+
+![Execution · Levels down to tasks](../../../public/specs/okr/pages/w-exec-tasks.png)
+
+Layout: [`w-exec-tasks`](../../../docs/screens/wireframes/w-exec-tasks.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
+
+[Full size](https://altely.com/specs/okr/pages/w-exec-tasks.png) · F19 Tasks and collaboration (v21)
+
+| Region | Specification |
+| --- | --- |
+| Purpose | One view from outcome to work: objectives, key results, the initiatives that should move them and their tasks (F19, AC59). |
+| Header | Same as Execution |
+| Summary | None |
+| Toolbar | Search · Filter · Levels (Objectives and key results · + Initiatives · + Tasks; default objectives and key results) · view switch · Display |
+| Content | The same tree table one level deeper: objective › key result › initiative (task counts, blocked) › task (owner, due, status). Key result tasks sit directly under the key result. Rows open their side window |
+| Side panel | None |
+| Components | PageToolbar, ContentBox, DataTable (tree), StatusPill, PersonAvatar |
+
+#### Initiative side window · Tasks tab
+
+ID: `w-side-initiative-tasks`
+
+![Initiative side window · Tasks tab](../../../public/specs/okr/pages/w-side-initiative-tasks.png)
+
+Layout: [`w-side-initiative-tasks`](../../../docs/screens/wireframes/w-side-initiative-tasks.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
+
+[Full size](https://altely.com/specs/okr/pages/w-side-initiative-tasks.png) · F19 Tasks and collaboration (v21)
+
+| Region | Specification |
+| --- | --- |
+| Purpose | The work behind an initiative: its tasks, who is on them, what is blocked, and asking for help (F19, AC57, AC58, AC60, AC63). |
+| Header | Side window header: context line, title, status; previous, next, expand and close buttons |
+| Summary | None |
+| Toolbar | None; the page behind keeps its toolbar |
+| Content | Header line: status, owner, counts calculated from tasks (6 of 14 done · 1 blocked), next milestone. Tasks tab: quick add, tasks grouped Blocked · Doing · To do · Done; a blocked task shows its reason and the open help request; tick to complete; Join on any task. Tabs Overview · Tasks · Updates · History · Discussion |
+| Side panel | This is the side window: 600 px, floating 12 px from the edges, radius 16, over a dimmed page |
+| Components | SideWindow, Tabs, TaskList, QuickAdd, StatusPill, PersonAvatar |
+
+#### Form: Ask for help
+
+ID: `w-form-help`
+
+![Form: Ask for help](../../../public/specs/okr/pages/w-form-help.png)
+
+Layout: [`w-form-help`](../../../docs/screens/wireframes/w-form-help.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
+
+[Full size](https://altely.com/specs/okr/pages/w-form-help.png) · F19 Tasks and collaboration (v21)
+
+| Region | Specification |
+| --- | --- |
+| Purpose | Ask a person or a team for help on a task, initiative or key result; also opens when a task is marked Blocked (F19, AC60, AC61). |
+| Header | Form header: Ask for help; close button |
+| Summary | None |
+| Toolbar | None; the page behind keeps its toolbar |
+| Content | On (the task, initiative or key result) · Ask a person or a team · What do you need · By when · Mark the task Blocked until someone helps (on when opened from Blocked) · what happens next |
+| Side panel | 600 px modal over the page |
+| Components | Modal, Field, PersonOrTeamPicker, TextArea, DateField, Checkbox, Button |
+
+#### Home › My team · Work and Help wanted
+
+ID: `w-home-team-work`
+
+![Home › My team · Work and Help wanted](../../../public/specs/okr/pages/w-home-team-work.png)
+
+Layout: [`w-home-team-work`](../../../docs/screens/wireframes/w-home-team-work.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
+
+[Full size](https://altely.com/specs/okr/pages/w-home-team-work.png) · F19 Tasks and collaboration (v21)
+
+| Region | Specification |
+| --- | --- |
+| Purpose | Who in the team is on what, what is blocked, and where help is wanted, from and to the team (F19, AC62, AC66). |
+| Header | Period picker · Start planning session (primary) |
+| Summary | Signal cards (4): on track · blocked tasks · help wanted · what moved |
+| Toolbar | None (dashboard) |
+| Content | Who is on what: one row per person with doing now, blocked, due this week · Initiative updates (working out loud) |
+| Side panel | Help wanted: open requests from the team and to the team, with who asked, for what and since when; Offer help, Accept, Decline |
+| Components | SignalCard, ContentBox, DataTable, PersonAvatar, StatusPill, HelpRequestCard, FeedItem |
+
+#### Home › Me · My work
+
+ID: `w-home-me-work`
+
+![Home › Me · My work](../../../public/specs/okr/pages/w-home-me-work.png)
+
+Layout: [`w-home-me-work`](../../../docs/screens/wireframes/w-home-me-work.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
+
+[Full size](https://altely.com/specs/okr/pages/w-home-me-work.png) · F19 Tasks and collaboration (v21)
+
+| Region | Specification |
+| --- | --- |
+| Purpose | Everything I have to do this week in one list: check-ins due and tasks I own or help on (F19, AC65). |
+| Header | Period picker · Check in now (primary) |
+| Summary | Signal cards (4) for me |
+| Toolbar | None (dashboard) |
+| Content | My work: grouped Overdue · Today · This week; each row is a check-in or a task with where it belongs; Check in or tick to complete in place |
+| Side panel | Waiting on me: help requests and asks to accept or decline, questions to answer |
+| Components | SignalCard, ContentBox, DataTable, Button, StatusPill, HelpRequestCard |
