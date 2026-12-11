@@ -40,7 +40,7 @@ export const canAddTask = (a: Actor) => !a.viewer && !a.commenter;
 /** Levels of the Show switch (F19, AC59) and each page's default. */
 export const LEVELS = ["objectives", "krs", "initiatives", "tasks"] as const;
 export type Level = (typeof LEVELS)[number];
-export const PAGE_LEVELS: Record<string, Level[]> = { execution: ["objectives", "krs"] };
+export const PAGE_LEVELS: Record<string, Level[]> = { execution: ["objectives", "krs"], teamOkrs: ["objectives", "krs"], teamWork: ["initiatives", "tasks"] };
 
 /** The levels saved for a page: only known ones, at least one; else the page default. */
 export function levelsOf(saved: unknown, page: string): Level[] {

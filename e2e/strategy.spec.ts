@@ -64,9 +64,10 @@ test.describe.serial("Strategy and Execution", () => {
     await page.goto("/northwind/home?tab=team");
     await page.getByRole("button", { name: /signed in as/i }).click();
     await page.getByRole("menuitem", { name: /Paul W\./ }).click();
+    await page.goto("/northwind/home?tab=team");
     await expect(page.locator("[data-team-header]")).toContainText("Northwind Germany GmbH");
-    await page.getByRole("combobox", { name: "Team" }).selectOption({ label: "Growth DACH" });
-    await expect(page).toHaveURL(/team=/);
+    await page.getByRole("combobox", { name: "My teams" }).selectOption({ label: "Growth DACH" });
+    await expect(page).toHaveURL(/unit=/);
     await expect(page.locator("[data-team-header]")).toContainText("Growth DACH");
   });
 });

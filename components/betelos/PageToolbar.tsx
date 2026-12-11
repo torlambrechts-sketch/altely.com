@@ -115,11 +115,11 @@ export function MoreMenu({ items }: { items: { label: string; href: string; down
  * lower levels alone list flat. Each person's choice is kept per page (pref `show:<page>`); Reset returns to the page default.
  * The list owns the chosen levels (`onChange`); the page loads every level, so a change needs no reload.
  */
-export function ShowLevels({ page, levels, defaults, onChange }: { page: string; levels: readonly Level[]; defaults: readonly Level[]; onChange: (next: Level[]) => void }) {
+export function ShowLevels({ page, levels, defaults, onChange, options = LEVELS }: { page: string; levels: readonly Level[]; defaults: readonly Level[]; onChange: (next: Level[]) => void; /** The levels this page offers (Team › Work: initiatives and tasks). */ options?: readonly Level[] }) {
   const t = useT();
   const { slug } = useApp();
   const save = (next: Level[]) => { onChange(next); void setPref(slug, `show:${page}`, next); };
-  const toggle = (l: Level) => { const next = LEVELS.filter((x) => (x === l ? !levels.includes(x) : levels.includes(x))); if (next.length) save(next); };
+  const toggle = (l: Level) => { const next = options.filter((x) => (x === l ? !levels.includes(x) : levels.includes(x))); if (next.length) save(next); };
   const name = (ls: readonly Level[]) => ls.map((l) => t(`show.level.${l}`)).join(" · ");
   const summary = levels.length === LEVELS.length ? t("show.all") : name(levels);
   return (
@@ -130,7 +130,7 @@ export function ShowLevels({ page, levels, defaults, onChange }: { page: string;
       <Popover.Portal>
         <Popover.Content sideOffset={6} align="start" aria-label={t("show.label")} className="z-50 flex w-(--size-popover) flex-col gap-3 rounded-control border border-line bg-surface p-4 text-sm text-fg-2 shadow-pop" data-show-menu>
           <span className="text-xs font-bold uppercase tracking-caps text-fg-muted">{t("show.label")}</span>
-          {LEVELS.map((l) => <label key={l} className="flex items-center gap-2 text-sm text-fg"><input type="checkbox" checked={levels.includes(l)} disabled={levels.length === 1 && levels.includes(l)} onChange={() => toggle(l)} className="h-4 w-4 accent-(--color-accent)" />{t(`show.level.${l}`)}</label>)}
+          {options.map((l) => <label key={l} className="flex items-center gap-2 text-sm text-fg"><input type="checkbox" checked={levels.includes(l)} disabled={levels.length === 1 && levels.includes(l)} onChange={() => toggle(l)} className="h-4 w-4 accent-(--color-accent)" />{t(`show.level.${l}`)}</label>)}
           <span className="text-xs text-fg-muted">{t("show.note")}</span>
           <span className="flex items-center gap-2 border-t border-line-subtle pt-3 text-xs text-fg-muted">{t("show.default", { levels: name(defaults) })}
             <button type="button" className="ml-auto rounded-control px-2 font-semibold text-accent hover:bg-soft" onClick={() => save([...defaults])}>{t("show.reset")}</button></span>

@@ -127,6 +127,8 @@ export async function load(ctx: Ctx, periodId?: string | null) {
   const followOf = (k: Kr) => fus.filter((f) => f.keyResultId === k.id);
   /** Open asks to these units, for "Asks to us". */
   const asksTo = (unitIds: string[]) => fus.filter((f) => f.kind === "ask" && f.status !== "done" && f.toUnitId && unitIds.includes(f.toUnitId) && krById.has(f.keyResultId)).map(followRow);
+  /** Open asks these units sent (on their key results), for the team page's Help wanted (F20). */
+  const asksFrom = (unitIds: string[]) => fus.filter((f) => f.kind === "ask" && f.status !== "done" && krById.has(f.keyResultId) && unitIds.includes(krById.get(f.keyResultId)!.unitId)).map(followRow);
   /** Every follow-up in the period, in list order (open, overdue first, by due day). */
   const followUpRows = () => fus.filter((f) => krById.has(f.keyResultId)).sort(followOrder(today)).map(followRow);
   /** Threads and reactions on one object (F18). */
@@ -238,7 +240,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
     });
     return [...checks, ...kudos].sort((x, y) => y.at - x.at).map((x) => x.row);
   };
-  return { krs, ci: ciLive, ciRaw: ci, objs, people, units, week, t, p, row, objRow, under, feed, unitById, krById, strategy: strategy ?? null, period, asksTo, followUpRows, nextLabel: next?.label ?? null,
+  return { krs, ci: ciLive, ciRaw: ci, objs, people, units, week, t, p, row, objRow, under, feed, unitById, krById, strategy: strategy ?? null, period, asksTo, asksFrom, followUpRows, nextLabel: next?.label ?? null,
     /** The period shown, whether it is open, and the picker's choices. */
     per: per ? { id: per.id, label: per.label, state: per.state, open, options: periodOptions(ps, t), countdown: (() => { const c = countdown(per, today); return c ? t(`period.countdown.${c.key}`, { n: c.days }) : null; })() } : null };
 }
@@ -308,12 +310,19 @@ export async function myTeams(ctx: Ctx) {
   return ids.map((id) => units.find((u) => u.id === id)).filter((u): u is (typeof units)[number] => !!u).map((u) => ({ id: u.id, name: u.name }));
 }
 
+/** Home › My team (AC70): the team page to open: the team asked for when it exists, else my first team. */
+export async function myTeamTarget(ctx: Ctx, teamId?: string): Promise<string | null> {
+  if (teamId && (await getUnits(ctx.org.id)).some((u) => u.id === teamId)) return teamId;
+  return (await myTeams(ctx))[0]?.id ?? null;
+}
+
 /** My team tab: one of the viewer's teams (`teamId`, else the home unit) with its OKRs, members and this week's check-ins. */
 export async function teamHome(ctx: Ctx, teamId?: string, periodId?: string) {
   const d = await load(ctx, periodId);
   const { ci, week } = d;
   const mine = await myTeams(ctx);
-  const pick = mine.find((u) => u.id === teamId) ?? mine[0];
+  // F20: the team page opens any team; with no team asked for, my first team.
+  const pick = teamId && !ctx.actor.viewer && d.unitById.has(teamId) ? { id: teamId } : mine.find((u) => u.id === teamId) ?? mine[0];
   const unit = pick ? d.unitById.get(pick.id) ?? null : null;
   if (!unit) return null;
   const ks = d.under(unit.id);

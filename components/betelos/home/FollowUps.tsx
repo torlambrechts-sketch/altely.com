@@ -143,11 +143,11 @@ export function FollowUpSection({ kr }: { kr: KrRow }) {
 }
 
 /** My team: open asks other teams sent us, with Accept / Done. Rows open the key result. */
-export function AsksToUs({ asks, boxKey = "home.team.asks", title }: { asks: FollowUpRow[]; boxKey?: string; /** P11 uses it for the open asks between teams. */ title?: string }) {
+export function AsksToUs({ asks, boxKey = "home.team.asks", title, empty }: { asks: FollowUpRow[]; boxKey?: string; /** P11 uses it for the open asks between teams. */ title?: string; /** The empty text (Teams › Help wanted: asks we sent). */ empty?: string }) {
   const t = useT();
   return (
     <ContentBox boxKey={boxKey} title={title ?? t("follow.asksToUs")} sub={String(asks.length)}>
-      {asks.length ? <ul className="m-0 list-none p-0">{asks.map((f) => <FollowUpItem key={f.id} f={f} showKr />)}</ul> : <EmptyState title={t("follow.noAsks")} />}
+      {asks.length ? <ul className="m-0 list-none p-0">{asks.map((f) => <FollowUpItem key={f.id} f={f} showKr />)}</ul> : <EmptyState title={empty ?? t("follow.noAsks")} />}
     </ContentBox>
   );
 }

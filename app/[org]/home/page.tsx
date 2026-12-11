@@ -1,8 +1,8 @@
-import { NudgeButton, LinkButton, WaitingList, CheckInAll, TeamCheckInButton, OverviewPage, UnitPicker, ContentBox, EmptyState, AnswerTile, WeekBars, HealthDonut, UnitLines, KrList, KrDrawer, TeamHeader, TeamTree, AsksToUs, NewObjectiveButton, ObjectiveDrawer, FeedItem, KrLine, PeriodPicker, ClosedNote, HealthPanel } from "@/components/betelos";
+import { WaitingList, CheckInAll, OverviewPage, ContentBox, EmptyState, AnswerTile, WeekBars, HealthDonut, UnitLines, KrList, KrDrawer, KrLine, PeriodPicker, ClosedNote } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
-import { companyHome, teamHome, meHome, homeKicker } from "@/lib/db/home";
-import { healthPanel } from "@/lib/db/health";
+import { companyHome, myTeamTarget, meHome, homeKicker } from "@/lib/db/home";
+import { redirect } from "next/navigation";
 import { myHealthDue } from "@/lib/db/healthCore";
 import { fill } from "@/lib/domain/format";
 
@@ -10,7 +10,7 @@ const TABS = ["company", "team", "me"] as const;
 const STATUSES = ["on_track", "at_risk", "off_track", "none"];
 
 /** Home: how the company, my team and I are doing on OKRs (read-only). */
-export default async function Home({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ tab?: string; status?: string; team?: string; period?: string; view?: string }> }) {
+export default async function Home({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ tab?: string; status?: string; team?: string; period?: string; view?: string; open?: string }> }) {
   const { org } = await params;
   const sp = await searchParams;
   const tab = TABS.includes(sp.tab as (typeof TABS)[number]) ? sp.tab! : "company";
@@ -45,24 +45,11 @@ export default async function Home({ params, searchParams }: { params: Promise<{
   }
 
   if (tab === "team") {
-    const d = await teamHome(ctx, sp.team, sp.period);
-    if (!d) return <OverviewPage {...shell} main={<ContentBox boxKey="home.team" title={t("home.team.okrs")}><EmptyState title={t("home.team.noUnit")} sub={t("home.team.noUnitSub")} /></ContentBox>} />;
-    return (
-      <OverviewPage {...shell} countdown={d.period?.countdown}
-        actions={<><PeriodPicker period={d.period} />{d.teams.length > 1 && <UnitPicker label={t("home.team.pick")} options={d.teams.map((u) => ({ value: u.id, label: u.name }))} value={d.unit.id} param="team" />}<TeamCheckInButton krs={d.krs.filter((k) => d.teamKrIds.includes(k.id))} /><LinkButton href={`/${org}/execution?tab=session&team=${d.unit.id}`}>{t("session.open")}</LinkButton><NewObjectiveButton options={d.edit} defaultUnitId={d.unit.id} /></>}
-        header={<><ClosedNote period={d.period} /><TeamHeader unit={d.unit} people={d.members.map((m) => m.person)} /></>}
-        main={<>
-          <TeamTree objectives={d.objectives} krs={d.krs} teamKrIds={d.teamKrIds} members={d.members} view={sp.view === "members" ? "members" : "okrs"} />
-          <AsksToUs asks={d.asks} />
-          <HealthPanel {...await healthPanel(ctx, d.unit.id)} />
-          <ContentBox boxKey="home.team.week" title={t("home.team.week")} actions={d.canNudge ? <NudgeButton unitId={d.unit.id} /> : undefined} sub={[d.completion.total ? t("home.team.completion", { done: d.completion.done, total: d.completion.total }) : "", d.feedTotal > d.feed.length ? t("home.team.latest", { n: d.feed.length, all: d.feedTotal }) : ""].filter(Boolean).join(" · ")}>
-            {d.feed.length ? <div className="grid grid-cols-2 gap-x-6">{d.feed.map((f) => <FeedItem key={f.id} item={f} />)}</div> : <EmptyState title={t("home.team.noFeed")} />}
-          </ContentBox>
-        </>}>
-        <KrDrawer krs={d.krs} />
-        <ObjectiveDrawer objectives={d.objectives} krs={d.krs} options={d.edit} />
-      </OverviewPage>
-    );
+    // AC70: My team is the team page of my team (one page, not a copy); with several teams, the page offers a picker.
+    // Links that name a team (?team=, e.g. from Alignment or the map) open that team's page; open side windows and the period carry over.
+    const target = await myTeamTarget(ctx, sp.team);
+    if (target) redirect(`/${org}/teams?${new URLSearchParams({ tab: "overview", unit: target, ...(sp.open ? { open: sp.open } : {}), ...(sp.period ? { period: sp.period } : {}) })}`);
+    return <OverviewPage {...shell} main={<ContentBox boxKey="home.team" title={t("home.team.okrs")}><EmptyState title={t("home.team.noUnit")} sub={t("home.team.noUnitSub")} /></ContentBox>} />;
   }
 
   const d = await meHome(ctx, sp.period);

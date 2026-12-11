@@ -61,12 +61,14 @@ type SortBy = "status" | "progress" | "due" | "owner";
  * Groups (strategic priority, team, owner, status) are collapsible sections in the box (AC40). Selecting key results shows the
  * selection bar with Bulk edit over the toolbar; Esc clears it (AC42). Export lives in the page header's ⋯ menu.
  */
-export function OutlineTree({ objectives, krs, boxKey = "execution.outline", title, linkable = false, view = "table", switcher, pillars = {}, group: startGroup = "none", groups = OUTLINE_GROUPS, options, levels: shownLevels, work }: {
+export function OutlineTree({ objectives, krs, boxKey = "execution.outline", title, linkable = false, view = "table", switcher, pillars = {}, group: startGroup = "none", groups = OUTLINE_GROUPS, options, levels: shownLevels, work, showPage = "execution", krNote = {} }: {
   objectives: ObjectiveRow[]; krs: KrRow[]; boxKey?: string; title?: string; linkable?: boolean;
   view?: "table" | "cards" | "timeline" | "columns"; switcher?: React.ReactNode; pillars?: Pillars; group?: OutlineGroup; groups?: readonly OutlineGroup[];
   /** Form choices: with them, the Columns view adds objectives and key results ("+" rows) and links with ⌥ L. */ options?: OkrOptions;
   /** The Show switch (AC59): with it, the Table view shows these levels; `work` holds the initiatives and tasks when they are shown. */
   levels?: Level[]; work?: OutlineWork;
+  /** Which page default the Show switch resets to (lib/domain/tasks PAGE_LEVELS), and notes after key result titles (shared with other teams, AC72). */
+  showPage?: string; krNote?: Record<string, string>;
 }) {
   const t = useT();
   const { slug, people = [], prefs } = useApp();
@@ -147,7 +149,7 @@ export function OutlineTree({ objectives, krs, boxKey = "execution.outline", tit
       ? <span className="flex items-center gap-2" data-outline-task={r.task.title}><Chip kind="task" label={t("show.chip.task")} /><span className="text-fg">{r.task.title}</span>{r.under && <span className="text-xs text-fg-muted">· {r.under}</span>}</span>
       : <span className="flex items-center gap-2">
           {r.kr.canEdit && <input type="checkbox" aria-label={t("bulk.pick", { title: r.kr.title })} checked={picked.has(r.kr.id)} onClick={(e) => e.stopPropagation()} onChange={(e) => pick(r.kr.id, e.target.checked)} className="h-4 w-4 accent-(--color-accent)" />}
-          <StatusMark status={r.kr.status} /><span className="text-fg">{r.kr.title}</span>{r.under && <span className="text-xs text-fg-muted">· {r.under}</span>}</span> },
+          <StatusMark status={r.kr.status} /><span className="text-fg">{r.kr.title}</span>{r.under && <span className="text-xs text-fg-muted">· {r.under}</span>}{krNote[r.kr.id] && <span className="text-xs text-fg-muted" data-shared>· {krNote[r.kr.id]}</span>}</span> },
     { key: "progress", header: t("outline.col.progress"), cell: (r) => r.kind === "group" || r.kind === "task" ? null : r.kind === "init"
       ? <span className="whitespace-nowrap text-sm text-fg-2" data-init-counts>{taskSummary(t, r.init)}</span>
       : r.kind === "obj"
@@ -233,7 +235,7 @@ export function OutlineTree({ objectives, krs, boxKey = "execution.outline", tit
       rows={rows} rowKey={(r) => r.key} columns={columns}
       search={{ placeholder: t("outline.search"), text: (r) => (r.kind === "group" ? r.label : r.kind === "obj" ? `${r.obj.title} ${r.obj.unitName}` : r.kind === "init" ? r.init.title : r.kind === "task" ? r.task.title : r.kr.title) }}
       filters={filters} openKey={openOf} linkable={linkable}
-      view={view} only toolbar={<>{shownLevels && view === "table" && <ShowLevels page={boxKey} levels={levels} defaults={PAGE_LEVELS.execution!} onChange={setPicks} />}{switcher}{display}</>} selection={selection}
+      view={view} only toolbar={<>{shownLevels && view === "table" && <ShowLevels page={boxKey} levels={levels} defaults={PAGE_LEVELS[showPage] ?? PAGE_LEVELS.execution!} onChange={setPicks} />}{switcher}{display}</>} selection={selection}
       views={[
         // AC40: with a group, one section of cards per group (in the same box); otherwise one grid.
         { value: "cards", label: t("view.cards"), render: (shown) => {

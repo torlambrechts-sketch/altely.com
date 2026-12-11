@@ -1,7 +1,7 @@
 // The app's menu: modules in the left bar, their pages in the side menu, tabs on a page. New page = a new entry here.
 import type { NavItem } from "@/components/betelos/nav";
 
-type NavSeed = { key: string; kind: "module" | "section" | "page" | "tab" | "link"; label: string; route?: string; icon?: string; help?: string; badge?: string; children?: NavSeed[] };
+type NavSeed = { key: string; kind: "module" | "section" | "page" | "tab" | "link"; label: string; route?: string; icon?: string; help?: string; badge?: string; scope?: "unit"; children?: NavSeed[] };
 
 const NAV_SEED: NavSeed[] = [
   { key: "home", kind: "module", label: "Home", icon: "home", route: "home", children: [
@@ -29,6 +29,15 @@ const NAV_SEED: NavSeed[] = [
       { key: "execution.close", kind: "tab", label: "Close", route: "execution?tab=close" },
       { key: "execution.library", kind: "tab", label: "Library", route: "execution?tab=library" },
       { key: "execution.trash", kind: "tab", label: "Trash", route: "execution?tab=trash" },
+    ] },
+  ] },
+  { key: "teams", kind: "module", label: "Teams", icon: "users", route: "teams", children: [
+    { key: "teams.main", kind: "page", label: "Teams", route: "teams", help: "Every team, with its lead, members, how many key results are on track, who checked in this week, blocked tasks, help asked from and to it, and the initiatives it works on for other teams. Your own teams come first. Open a team for its page: Overview (how it is doing and who is on what), OKRs (its objectives and key results), Work (the initiatives it owns or contributes to, with their tasks), Help wanted (asks from and to the team) and Members. Members are changed in Settings › Organization › Teams.", children: [
+      { key: "teams.overview", kind: "tab", label: "Overview", route: "teams?tab=overview", scope: "unit" },
+      { key: "teams.okrs", kind: "tab", label: "OKRs", route: "teams?tab=okrs", scope: "unit" },
+      { key: "teams.work", kind: "tab", label: "Work", route: "teams?tab=work", scope: "unit" },
+      { key: "teams.help", kind: "tab", label: "Help wanted", route: "teams?tab=help", scope: "unit" },
+      { key: "teams.members", kind: "tab", label: "Members", route: "teams?tab=members", scope: "unit" },
     ] },
   ] },
   { key: "follow", kind: "module", label: "Follow-up", icon: "square-check", route: "follow-up", children: [
@@ -70,5 +79,5 @@ const NAV_SEED: NavSeed[] = [
   ] },
 ];
 
-const build = (xs: NavSeed[]): NavItem[] => xs.map((n) => ({ id: n.key, key: n.key, kind: n.kind, label: n.label, route: n.route ?? null, icon: n.icon ?? null, help: n.help ?? null, badge: n.badge ?? null, children: build(n.children ?? []) }));
+const build = (xs: NavSeed[]): NavItem[] => xs.map((n) => ({ id: n.key, key: n.key, kind: n.kind, label: n.label, route: n.route ?? null, icon: n.icon ?? null, help: n.help ?? null, badge: n.badge ?? null, ...(n.scope ? { scope: n.scope } : {}), children: build(n.children ?? []) }));
 export const NAV: NavItem[] = build(NAV_SEED);

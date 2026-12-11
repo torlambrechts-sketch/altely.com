@@ -53,6 +53,8 @@ export { ColumnBrowser, type BrowserColumn, type BrowserItem } from "./ColumnBro
 export { CheckInAll } from "./home/CheckInAll";
 export { AnswerTile, KrLine, KrStatus, Avatars, FeedItem, MemberRow, TeamHeader, UnitLines, KrList, KrDrawer } from "./home/Okr";
 export { TeamTree } from "./home/TeamTree";
+export { TeamsList, TeamWork, TeamMembers, WhoIsOnWhat } from "./teams/Teams";
+export type { Tile } from "./home/types";
 export { CycleHistory } from "./home/History";
 export { CycleOverview, CloseReadiness } from "./strategy/CycleOverview";
 export { NudgeButton } from "./home/Nudge";
