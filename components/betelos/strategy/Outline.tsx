@@ -10,6 +10,7 @@ import { Field, Select, TextInput } from "../Field";
 import { Modal } from "../Modal";
 import { ObjectiveForm, KrForm } from "../home/OkrEdit";
 import { Button } from "../Button";
+import { BoxTools } from "../ContentBox";
 import { CardGrid, CardKicker, CardTitle } from "../CardGrid";
 import { StatusPill } from "../StatusPill";
 import { OUTLINE_GROUPS, groupObjectives, cardOrder, type OutlineGroup } from "@/lib/domain/outline";
@@ -257,10 +258,10 @@ function OkrColumns({ objectives, byId, options }: { objectives: ObjectiveRow[];
   const sel = inGroup.find((o) => o.id === obj);
   return (
     <div className="flex flex-col">
-      <div className="flex items-center gap-3 px-6 py-3 text-sm text-fg-2">
-        <span>{t("columns.startWith")}</span>
+      <BoxTools>
+        <span className="text-sm text-fg-2">{t("columns.startWith")}</span>
         <Select width="sm" aria-label={t("columns.startWith")} value={by} onChange={(v) => { setBy(v as "team" | "owner"); setGroup(null); setObj(null); setKr(null); }} options={[{ value: "team", label: t("columns.team") }, { value: "owner", label: t("columns.owner") }]} />
-      </div>
+      </BoxTools>
       <ColumnBrowser label={t("view.columns")} columns={[
         { title: t(by === "team" ? "columns.team" : "columns.owner"), items: groups, selected: group, onSelect: (k) => { setGroup(k); setObj(null); setKr(null); }, empty: t("columns.none") },
         { title: t("columns.objectives"), items: inGroup.map((o) => ({ key: o.id, label: o.title, sub: o.owner?.name, count: o.krIds.length })), selected: obj, onSelect: (k) => { setObj(k); setKr(null); }, empty: t("columns.pickGroup"),

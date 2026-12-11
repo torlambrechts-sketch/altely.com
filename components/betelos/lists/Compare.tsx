@@ -38,15 +38,14 @@ export function CompareDates({ from, to, period, rows, changes }: { from: string
   ], [t]);
   const moved = rows.filter((r) => r.delta !== 0 || r.fromStatus !== r.toStatus).length;
   return <>
-    <ContentBox boxKey="reports.compare.dates" title={t("compare.title")} sub={t("compare.sub", { period, from: dayLabel(from), to: dayLabel(to) })}>
-      <form className="flex flex-wrap items-end gap-4 p-6" onSubmit={go} data-compare-form>
-        <label className="flex flex-col gap-2 text-sm font-semibold text-fg-muted">{t("compare.from")}<TextInput type="date" value={a} onChange={(e) => setA(e.target.value)} required /></label>
-        <label className="flex flex-col gap-2 text-sm font-semibold text-fg-muted">{t("compare.to")}<TextInput type="date" value={b} onChange={(e) => setB(e.target.value)} required /></label>
-        <Button type="submit" variant="primary">{t("compare.go")}</Button>
-      </form>
-    </ContentBox>
     <ListBox<CompareRow> boxKey="reports.compare.krs" title={t("compare.krs")} sub={t("compare.summary", { moved, n: rows.length, status: rows.filter((r) => r.fromStatus !== r.toStatus).length, checkIns: rows.reduce((s, r) => s + r.checkIns, 0) })}
-      rows={rows} rowKey={(r) => r.id} columns={columns} kind="kr" search={{ placeholder: t("compare.search"), text: (r) => `${r.title} ${r.objective} ${r.unitName}` }} filters={filters} />
+      rows={rows} rowKey={(r) => r.id} columns={columns} kind="kr" search={{ placeholder: t("compare.search"), text: (r) => `${r.title} ${r.objective} ${r.unitName}` }} filters={filters} pageBar
+      // From and To sit in the toolbar (spec v16 Reports › Compare); the dates are in the link.
+      action={<form className="flex items-center gap-2" onSubmit={go} data-compare-form aria-label={t("compare.sub", { period, from: dayLabel(from), to: dayLabel(to) })}>
+        <label className="flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-fg-muted">{t("compare.from")}<TextInput type="date" value={a} onChange={(e) => setA(e.target.value)} required /></label>
+        <label className="flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-fg-muted">{t("compare.to")}<TextInput type="date" value={b} onChange={(e) => setB(e.target.value)} required /></label>
+        <Button type="submit" variant="primary">{t("compare.go")}</Button>
+      </form>} />
     <ContentBox boxKey="reports.compare.changes" title={t("compare.changes")} sub={t("compare.changesSub")}>
       {changes.length ? <ol className="m-0 flex list-none flex-col gap-3 p-6" data-compare-changes>{changes.map((r) => <TimelineItem key={r.id} r={r} />)}</ol>
         : <EmptyState title={t("compare.noChanges")} />}

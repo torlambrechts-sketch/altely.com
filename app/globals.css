@@ -41,6 +41,9 @@
   --text-2xl: 40px;  --text-2xl--line-height: 48px;
   --tracking-caps: 0.08em;
 
+  /* Layout: the content edge is 32 px up to 1440 px wide, 48 px from there (spec v16 page anatomy). */
+  --breakpoint-wide: 90rem;
+
   /* Radius: 3 steps (plus rounded-full for pills and avatars). */
   --radius-*: initial;
   --radius-control: 8px;

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { locate, matchScore, href, type NavItem } from "./nav";
+import { locate, matchScore, href, shellNav, type NavItem } from "./nav";
 
 const n = (key: string, kind: string, route: string | null, children: NavItem[] = []): NavItem => ({ id: key, key, kind, label: key, route, icon: null, help: null, badge: null, children });
 const NAV = [
@@ -33,5 +33,33 @@ describe("tabPages", () => {
     expect(tabPages(mod).map((p) => p.id)).toEqual(["a", "b", "s"]);
     expect(subTabs(mod, pg("c")).map((p) => p.id)).toEqual(["c", "d"]);
     expect(subTabs(mod, pg("a"))).toEqual([]);
+  });
+});
+
+describe("shellNav (spec v16 page anatomy)", () => {
+  // Real menu rows: Strategy has one page with tabs, Execution has two pages (Cycle with sections).
+  const R = [
+    n("Strategy", "module", "strategy", [n("Strategy", "page", "strategy", [n("Foundation", "tab", "strategy?tab=foundation"), n("Company OKRs", "tab", "strategy?tab=company")])]),
+    n("Execution", "module", "execution", [n("Execution", "page", "execution"), n("Cycle", "page", "execution?tab=planning", [n("Planning", "tab", "execution?tab=planning"), n("Close", "tab", "execution?tab=close")])]),
+  ];
+  const at = (path: string, qs = "") => shellNav(locate(R, path, new URLSearchParams(qs)));
+  const labels = (xs: NavItem[]) => xs.map((x) => x.label);
+  it("shows a single page's tabs as the tab row, the first one active by default", () => {
+    const s = at("strategy");
+    expect(labels(s.tabs)).toEqual(["Foundation", "Company OKRs"]);
+    expect(s.activeTab?.label).toBe("Foundation");
+    expect(s.sections).toEqual([]);
+    expect(labels(s.crumbs)).toEqual(["Strategy", "Foundation"]);
+  });
+  it("shows a module's pages as tabs and the page's tabs as sections", () => {
+    const s = at("execution", "tab=close");
+    expect(labels(s.tabs)).toEqual(["Execution", "Cycle"]);
+    expect(s.activeTab?.label).toBe("Cycle");
+    expect(labels(s.sections)).toEqual(["Planning", "Close"]);
+    expect(s.activeSection?.label).toBe("Close");
+    expect(labels(s.crumbs)).toEqual(["Execution", "Cycle", "Close"]);
+  });
+  it("never repeats a word in the breadcrumb", () => {
+    expect(labels(at("execution").crumbs)).toEqual(["Execution"]);
   });
 });

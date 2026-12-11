@@ -4,6 +4,7 @@ import { ExportImageButton, STATUS_LEGEND } from "./ExportImage";
 import { cn } from "./cn";
 import { useT } from "./Strings";
 import { Button } from "./Button";
+import { BoxTools } from "./ContentBox";
 import { Select } from "./Field";
 import { zoomAt, fitView } from "@/lib/domain/map";
 
@@ -101,9 +102,8 @@ export function MapCanvas({ label, nodes, lines = true, canDrag, canDrop, onDrop
   const live = move ? t("map.moving", { card: byId.get(move.src)?.label ?? "", target: byId.get(moveTargets[move.i] ?? "")?.label ?? t("map.noTarget"), n: moveTargets.length ? move.i + 1 : 0, of: moveTargets.length }) : "";
   return (
     <div className="flex flex-col gap-3" data-map>
-      <div className="flex flex-wrap items-center gap-2">
+      <BoxTools>
         {toolbar}
-        <span className="flex-1" />
         <Button variant={tool === "pointer" ? "primary" : "outline"} aria-pressed={tool === "pointer"} onClick={() => setTool("pointer")}>{t("map.pointer")}</Button>
         <Button variant={tool === "hand" ? "primary" : "outline"} aria-pressed={tool === "hand"} onClick={() => setTool("hand")}>{t("map.hand")}</Button>
         <Button variant="ghost" aria-label={t("map.zoomOut")} onClick={() => setView((v) => zoomAt(v, 0.8, (box.current?.clientWidth ?? 0) / 2, (box.current?.clientHeight ?? 0) / 2))}>−</Button>
@@ -112,7 +112,7 @@ export function MapCanvas({ label, nodes, lines = true, canDrag, canDrop, onDrop
         <Button variant="ghost" aria-label={t("map.zoomIn")} onClick={() => setView((v) => zoomAt(v, 1.25, (box.current?.clientWidth ?? 0) / 2, (box.current?.clientHeight ?? 0) / 2))}>+</Button>
         <Button onClick={fit}>{t("map.fit")}</Button>
         <ExportImageButton target={() => box.current?.querySelector<HTMLElement>("[data-map-content]") ?? null} visible={() => box.current} legend={STATUS_LEGEND(t)} filename={label} />
-      </div>
+      </BoxTools>
       <div ref={box} role="application" aria-label={label} aria-roledescription={t("map.role")} data-zoom={pct}
         className={cn("relative h-(--size-map) touch-none overflow-hidden rounded-box border border-line bg-page select-none", hand ? (pan ? "cursor-grabbing" : "cursor-grab") : "cursor-default")}
         onPointerDown={onDown} onPointerMove={onMoveP} onPointerUp={onUp} onPointerCancel={onUp} onPointerEnter={() => { over.current = true; }} onPointerLeave={() => { over.current = false; }}>

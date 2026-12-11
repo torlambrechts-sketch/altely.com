@@ -17,7 +17,10 @@ export async function shellData(slug: string) {
 export async function pageInfo(_ctx: Ctx, path: string, query: Record<string, string | undefined>) {
   const q = new URLSearchParams(Object.entries(query).filter(([, v]) => v !== undefined) as [string, string][]);
   const here = locate(NAV, path, q);
-  return { module: here?.module ?? null, page: here?.page ?? null, item: here?.item ?? null, all: flatten(NAV) };
+  const item = here?.item ?? null, page = here?.page ?? null;
+  // The tab shown as active: the one asked for, or the page's first (spec v16: the title is the tab's name).
+  const tab = item?.kind === "tab" ? item : page?.children.find((c) => c.kind === "tab") ?? null;
+  return { module: here?.module ?? null, page, item, tab, all: flatten(NAV) };
 }
 
 export async function orgLists(ctx: Ctx) {

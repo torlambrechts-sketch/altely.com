@@ -58,12 +58,13 @@ test("page anatomy: tabs are pages, views only in the toolbar, groups in one box
   // Old links still open the right view: Strategy is Table grouped by strategic priority.
   await page.goto("/northwind/execution?tab=strategy&scope=all");
   await expect(page.locator("[data-outline-group='Security at the core']")).toBeVisible();
-  // Cycle: its stages in the same view switch.
+  // Cycle: its stages are sections, a switch at the left of the toolbar; the title is the section (spec v16).
   await page.getByRole("tab", { name: "Cycle" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Cycle");
-  await page.locator("[data-view-switch]").getByRole("tab", { name: "Library" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Planning");
+  await page.locator("[data-section-switch]").getByRole("link", { name: "Library" }).click();
   await expect(page).toHaveURL(/tab=library/);
-  await expect(page.locator("[data-view-switch]").getByRole("tab", { name: "Trash" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Library");
+  await expect(page.locator("[data-section-switch]").getByRole("link", { name: "Trash" })).toBeVisible();
   // Leave the person's view on Table for the other specs.
   await page.goto("/northwind/execution?view=table&group=none");
   await page.locator("[data-display]").click();
@@ -149,7 +150,7 @@ test("Alignment › Cascade lists priorities, company objectives and the team ob
   expect(img.suggestedFilename()).toBe("Cascade.png");
   // The Tree (company map) has the same button in its tools, and can save only the visible area.
   await page.goto("/northwind/strategy?tab=alignment&view=tree");
-  await page.locator("[data-map]").getByRole("button", { name: "Save as image" }).click();
+  await page.locator("[data-box-tools]").getByRole("button", { name: "Save as image" }).click();
   await opts.getByLabel("Only the visible area").check();
   await noSeriousA11y(page);
   const [map] = await Promise.all([page.waitForEvent("download"), opts.getByRole("button", { name: "Save image" }).click()]);
@@ -180,4 +181,34 @@ test("below 1024 px the view switch is one View menu that changes the view (spec
   await page.getByRole("button", { name: "View: Kanban" }).click();
   await page.getByRole("menuitemradio", { name: "Table" }).click();
   await expect(page.getByRole("button", { name: "View: Table" })).toBeVisible();
+});
+
+test("page anatomy v16: same edges and heights on every page, no collapse on main boxes, view tools in the box header (AC43–AC45)", async ({ page }) => {
+  const at = async (url: string) => {
+    await page.goto(url);
+    return page.evaluate(() => {
+      const r = (s: string) => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.height)]; };
+      return { tabs: r("[data-tab-row]"), h1: r("main h1"), crumb: document.querySelector("[data-breadcrumb]")?.textContent?.replace(/\s+/g, " ").trim() };
+    });
+  };
+  const a = await at("/northwind/strategy?tab=company");
+  const b = await at("/northwind/settings/organization?tab=users");
+  // AC43: the tab row sits directly under the top bar, and the tabs and header start on the same edge at the same heights.
+  expect(a.tabs).toEqual(b.tabs);
+  expect(a.h1).toEqual(b.h1);
+  expect(a.tabs![0]).toBe(a.h1![0]);
+  expect(a.crumb).toBe("Altely / Strategy / Company OKRs");
+  expect(b.crumb).toBe("Altely / Settings / Organization / Users");
+  // AC45: main boxes have no collapse button; the summary strip is white, no navy box.
+  await page.goto("/northwind/strategy?tab=company");
+  await expect(page.locator("[data-summary-strip]")).toBeVisible();
+  await expect(page.locator("[data-box='strategy.company'] > header").getByRole("button", { name: /Collapse|Expand/ })).toHaveCount(0);
+  // AC44: switching to Map keeps the header, strip and toolbar; the map's tools are in the box header.
+  const strip = await page.locator("[data-summary-strip]").boundingBox();
+  await page.locator("[data-view-switch]").getByRole("tab", { name: "Map" }).click();
+  await expect(page).toHaveURL(/view=map/);
+  await expect(page.locator("[data-box-tools]").getByRole("button", { name: "Pointer" })).toBeVisible();
+  expect(await page.locator("[data-summary-strip]").boundingBox()).toEqual(strip);
+  await page.locator("[data-view-switch]").getByRole("tab", { name: "Rows" }).click();
+  await expect(page).not.toHaveURL(/view=map/);
 });

@@ -40,12 +40,12 @@ export function ExportButton({ what, period, label }: { what: "krs" | "teams"; p
 }
 
 /** Board pack (F11): print the page or save it as PDF from the browser's print dialog. */
-export function PrintButton({ label }: { label: string }) {
-  return <Button variant="primary" onClick={() => window.print()}>{label}</Button>;
+export function PrintButton({ label, primary = true }: { label: string; primary?: boolean }) {
+  return <Button variant={primary ? "primary" : "outline"} onClick={() => window.print()}>{label}</Button>;
 }
 
 /** Mid-cycle review: objectives against the expected pace, furthest behind first. */
-export function ReviewObjectives({ rows }: { rows: ReviewObjective[] }) {
+export function ReviewObjectives({ rows, toolbar = true }: { rows: ReviewObjective[]; /** Board pack: no toolbar (spec v16). */ toolbar?: boolean }) {
   const t = useT();
   const columns: Column<ReviewObjective>[] = [
     { key: "title", header: t("review.objective"), sort: (r) => r.title, cell: (r) => <span className="flex flex-col py-1"><span className="text-sm text-fg">{r.title}</span><span className="text-xs text-fg-muted">{r.unitName}</span></span> },
@@ -60,19 +60,20 @@ export function ReviewObjectives({ rows }: { rows: ReviewObjective[] }) {
     { key: "status", label: t("review.paceFilter"), options: ["on", "risk", "off"].map((v) => ({ value: v, label: t(`review.pace.${v}`) })), test: (r, v) => pace(r) === v },
     { key: "owner", label: t("outline.owner"), options: owners.map((o) => ({ value: o, label: o })), test: (r, v) => r.owner === v },
   ];
-  return <ListBox<ReviewObjective> boxKey="reports.review.objectives" title={t("review.objectives")} sub={t("review.expectedHelp")} rows={rows} rowKey={(r) => r.id} columns={columns} opens={() => false} pageBar filters={filters}
+  return <ListBox<ReviewObjective> boxKey="reports.review.objectives" title={t("review.objectives")} sub={t("review.expectedHelp")} rows={rows} rowKey={(r) => r.id} columns={columns} opens={() => false} pageBar={toolbar} bare={!toolbar} filters={filters}
     search={{ placeholder: t("reports.search"), text: (r) => `${r.title} ${r.unitName}` }} />;
 }
 
 /** Mid-cycle review: key results that need attention and why; a row opens the key result. */
-export function AttentionList({ rows }: { rows: AttentionRow[] }) {
+export function AttentionList({ rows, compact = false }: { rows: AttentionRow[]; /** Side panel: the key result and why only. */ compact?: boolean }) {
   const t = useT();
-  const columns: Column<AttentionRow>[] = [
+  const all: Column<AttentionRow>[] = [
     { key: "title", header: t("okr.col.kr"), sort: (r) => r.title, cell: (r) => <span className="flex flex-col py-1"><span className="text-sm text-fg">{r.title}</span><span className="text-xs text-fg-muted">{r.unitName}</span></span> },
     { key: "owner", header: t("okr.owner"), cell: (r) => (r.owner ? <span className="flex items-center gap-2 text-sm text-fg-2"><PersonAvatar initials={r.owner.initials} color={r.owner.color} size={24} />{r.owner.name}</span> : null) },
     { key: "status", header: t("okr.col.status"), cell: (r) => <KrStatus status={r.status} /> },
     { key: "why", header: t("review.attention"), cell: (r) => <span className="text-sm text-fg-2" data-attention>{r.reasons.join(" · ")}</span> },
   ];
+  const columns = compact ? [{ ...all[0]!, cell: (r: AttentionRow) => <span className="flex flex-col py-1"><span className="text-sm text-fg">{r.title}</span><span className="text-xs text-fg-2" data-attention>{r.reasons.join(" · ")}</span></span> }] : all;
   return <ListBox<AttentionRow> boxKey="reports.review.attention" title={t("review.attention")} rows={rows} rowKey={(r) => r.id} columns={columns} kind="kr" bare
     search={{ placeholder: t("reports.search"), text: (r) => `${r.title} ${r.unitName} ${r.reasons.join(" ")}` }} />;
 }

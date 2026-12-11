@@ -34,12 +34,12 @@ test("Reports: overview by week and pillar, teams with the heat map, cycles, and
 test("board pack: company OKRs only, with a print button (F11)", async ({ page }) => {
   await page.goto("/northwind/reports?tab=board");
   await expect(page.getByText(/board pack · Q2 FY27 · as of/)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Print or save as PDF" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Save as PDF" })).toBeVisible();
   const objs = page.locator("[data-box='reports.review.objectives']");
   await expect(objs.getByRole("row", { name: /Grow in DACH/ })).toBeVisible();
   await expect(objs.getByRole("row", { name: /A faster, calmer SOC/ })).toHaveCount(0);
   await page.emulateMedia({ media: "print" });
-  await expect(page.getByRole("button", { name: "Print or save as PDF" })).toBeHidden();
+  await expect(page.getByRole("button", { name: "Save as PDF" })).toBeHidden();
   await expect(objs).toBeVisible();
 });
 
@@ -50,7 +50,7 @@ test("every report filters by owner, priority, status and type on the line with 
   await bar.getByRole("combobox", { name: "Status" }).selectOption("off_track");
   await expect(page).toHaveURL(/f\.status=off_track/);
   await expect(bar.getByText(/\d+ key results/)).not.toHaveText(all!);
-  await expect(page.locator("[data-tiles]")).toBeVisible();
+  await expect(page.locator("[data-summary-strip]")).toBeVisible();
   await noSeriousA11y(page);
   await page.getByRole("tab", { name: "Teams" }).click();
   await expect(page).toHaveURL(/tab=teams/);

@@ -12,10 +12,9 @@ export default async function FollowUp({ params, searchParams }: { params: Promi
   const ctx = await getCtx(org);
   const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
   const info = await pageInfo(ctx, "follow-up", { tab: mine ? "mine" : "all" });
-  const tabs = (info.page?.children ?? []).filter((c) => c.kind === "tab").map((c) => ({ id: c.id, label: c.label, route: c.route }));
   const d = await followUpList(ctx, mine);
   return (
-    <ListPage kicker={d.kicker} title={info.item?.label ?? info.page?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")} tabs={tabs} activeTab={info.item?.id ?? null}>
+    <ListPage kicker={d.kicker} title={info.tab?.label ?? info.page?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")}>
       <FollowUpList key={mine ? "mine" : "all"} rows={d.rows} mine={mine} teams={d.teams} />
       <KrDrawer krs={d.krs} />
     </ListPage>

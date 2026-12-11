@@ -1,4 +1,4 @@
-import { ListPage, OutlineTree, UnitPicker, KrDrawer, ContentBox, EmptyState, KrKanban, NewObjectiveButton, ObjectiveDrawer, PeriodPicker, ClosedNote, NoAccessNote, CloseList, PlanningBoard, KickoffThread, RetroList, AccuracyBox, TrashList, OkrLibrary, PlanningSession, OkrHeatMap, CompanyMap, ShareLinkButton, PageToolbar, PageViewSwitch, MoreMenu, CoverageStrip, AsksToUs } from "@/components/betelos";
+import { ListPage, SectionSwitch, PublishApprovedButton, OutlineTree, UnitPicker, KrDrawer, ContentBox, EmptyState, KrKanban, NewObjectiveButton, ObjectiveDrawer, PeriodPicker, ClosedNote, NoAccessNote, CloseList, PlanningBoard, KickoffThread, RetroList, AccuracyBox, TrashList, OkrLibrary, PlanningSession, OkrHeatMap, CompanyMap, ShareLinkButton, PageToolbar, PageViewSwitch, MoreMenu, CoverageStrip, AsksToUs } from "@/components/betelos";
 import { orgTemplatesFor, getPrefs, templateUsageFor } from "@/lib/db/queries";
 import { sessionData } from "@/lib/db/session";
 import { getPeriods } from "@/lib/db/periods";
@@ -46,23 +46,24 @@ export default async function Execution({ params, searchParams }: { params: Prom
   const map = view === "map" ? await companyOkrs(ctx, d.period?.value) : null;
   const extras = next ? await planningExtras(ctx, next.id) : null;
 
+  // Cycle's stages are its sections: the section switch at the left of the toolbar (spec v16).
   const switcher = stage
-    ? <PageViewSwitch param="tab" value={stage} options={STAGES.map((v) => ({ value: v, label: t(`execution.stage.${v}`) }))} />
+    ? <SectionSwitch />
     : <PageViewSwitch value={view!} fallback="table" drop={["tab"]} prefKey="view:execution" options={OKR_VIEWS.map((v) => ({ value: v, label: t(`view.${v}`) }))} />;
   const exportHref = `/${org}/execution/export?${new URLSearchParams({ scope: d.scope, ...(d.period ? { period: d.period.value } : {}) })}`;
   const list = view === "table" || view === "cards" || view === "timeline" || view === "columns" ? view : null;
 
   return (
-    <ListPage kicker={s?.next && s.unit ? t("session.kicker", { team: s.unit.name, period: s.next.label }) : d.kicker} title={info.page?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")}
+    <ListPage kicker={s?.next && s.unit ? t("session.kicker", { team: s.unit.name, period: s.next.label }) : d.kicker} countdown={stage === "planning" ? null : d.period?.countdown} title={stage && info.item?.kind === "tab" ? info.item.label : info.page?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")}
       actions={s ? <UnitPicker label={t("session.team")} options={s.options} value={s.unit?.id ?? ""} param="team" />
-        : <>{stage !== "planning" && <PeriodPicker period={d.period} />}{view && <UnitPicker label={t("outline.scope")} options={d.options} value={d.scope} param="scope" disabled={view === "heatmap" || view === "map"} />}{view && <ShareLinkButton label={t("share.view")} />}<NewObjectiveButton options={d.edit} />{view && <MoreMenu items={[{ label: t("export.csv"), href: exportHref, download: true }]} />}</>}>
+        : <>{stage !== "planning" && <PeriodPicker period={d.period} />}{view && <UnitPicker label={t("outline.scope")} options={d.options} value={d.scope} param="scope" disabled={view === "heatmap" || view === "map"} />}{view && <ShareLinkButton label={t("share.view")} />}<NewObjectiveButton options={d.edit} />{next && ctx.actor.isAdmin && <PublishApprovedButton objectives={d.objectives} periodId={next.id} />}{view && <MoreMenu items={[{ label: t("export.csv"), href: exportHref, download: true }]} />}</>}>
       <ClosedNote period={d.period} />
       <NoAccessNote denied={await openDenied(ctx, sp.open)} objectiveId={sp.open?.startsWith("obj:") ? sp.open.slice(4) : null} />
       {stage ? <>
         {s ? (s.next && s.unit ? <><PageToolbar>{switcher}</PageToolbar><PlanningSession data={s} /></> : <><PageToolbar>{switcher}</PageToolbar><ContentBox boxKey="execution.session" title={t("session.title")}><EmptyState title={t("approval.noNext")} /></ContentBox></>)
           : stage === "trash" ? <TrashList rows={await trashList(ctx)} toolbar={switcher} />
           : stage === "library" ? <OkrLibrary options={d.edit} ours={await orgTemplatesFor(ctx)} usage={await templateUsageFor(ctx)} toolbar={switcher} />
-          : stage === "planning" ? (next ? <><PlanningBoard objectives={d.objectives} periodId={next.id} periodLabel={next.label} canPublish={ctx.actor.isAdmin} toolbar={switcher} sessions={Object.fromEntries([...(await submittedSessions(ctx, next.id))].map(([u, s]) => [u, s.atLabel]))} /><CoverageStrip coverage={extras!.coverage} /><AsksToUs boxKey="execution.planning.asks" title={t("planning.asks")} asks={extras!.asks} /><KickoffThread periodId={next.id} periodLabel={next.label} threads={extras!.kickoff} /></>
+          : stage === "planning" ? (next ? <><PlanningBoard objectives={d.objectives} periodLabel={next.label} toolbar={switcher} sessions={Object.fromEntries([...(await submittedSessions(ctx, next.id))].map(([u, s]) => [u, s.atLabel]))} /><CoverageStrip coverage={extras!.coverage} /><AsksToUs boxKey="execution.planning.asks" title={t("planning.asks")} asks={extras!.asks} /><KickoffThread periodId={next.id} periodLabel={next.label} threads={extras!.kickoff} /></>
             : <><PageToolbar>{switcher}</PageToolbar><ContentBox boxKey="execution.planning" title={t("approval.boardEmpty")}><EmptyState title={t("approval.noNext")} /></ContentBox></>)
           : <>
             <CloseList objectives={d.objectives} krs={d.krs} nextLabel={d.nextLabel} toolbar={switcher} />
