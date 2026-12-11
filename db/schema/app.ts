@@ -27,7 +27,7 @@ export type OrgSettings = {
   /** Status thresholds (F7): points behind the expected progress before a key result is at risk / off track (default 10 / 25). */
   thresholds?: { risk?: number; off?: number };
   /** Limits and approvals (P13): soft limits that warn, an optional hard cap on objectives per unit and period, and which target changes need approval. */
-  limits?: { objectives?: number; krsMax?: number; hardCap?: number | null; targetApproval?: "committed" | "all" | "none"; tags?: string[] };
+  limits?: { objectives?: number; krsMax?: number; hardCap?: number | null; targetApproval?: "committed" | "all" | "none"; tags?: string[]; okrHours?: number };
 };
 
 export const orgs = sqliteTable("orgs", {

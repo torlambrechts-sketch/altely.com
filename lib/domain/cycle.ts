@@ -1,3 +1,4 @@
+import { ALL_TIME_ZONES } from "./timezones";
 import { addWeeks } from "./okr";
 import { midWeek } from "./retro";
 import type { PeriodRow } from "./periods";
@@ -15,17 +16,18 @@ export const checkInDayOf = (settings: { checkInDay?: number } | null | undefine
   const d = settings?.checkInDay;
   return d && d >= 1 && d <= 5 ? d : DEFAULT_CHECKIN_DAY;
 };
-/** Time zones offered in Settings › OKRs › Cycle; reminders go out at REMINDER_HOUR there (AC18). */
-export const TIME_ZONES = ["Europe/Lisbon", "Europe/London", "Europe/Dublin", "Europe/Paris", "Europe/Berlin", "Europe/Amsterdam", "Europe/Oslo", "Europe/Stockholm", "Europe/Copenhagen", "Europe/Helsinki", "Europe/Warsaw", "Europe/Athens", "UTC"] as const;
+/** Time zones offered for the organisation (Settings › OKRs › Cycle) and each person (Inbox › Settings); reminders go out at REMINDER_HOUR there (AC18, F12). */
+export const TIME_ZONES = ALL_TIME_ZONES;
+export const isTimeZone = (z: unknown): z is string => typeof z === "string" && TIME_ZONES.includes(z);
 export const DEFAULT_TIME_ZONE = "Europe/Berlin";
 export const REMINDER_HOUR = 9;
-/** The UTC hours the reminders job runs (vercel.json); together they reach 09:00 in every zone above, summer and winter (AC18). */
-export const REMINDER_UTC_HOURS = [6, 7, 8, 9] as const;
+/** The UTC hours the reminders job runs (vercel.json): every hour, so it reaches the 09:00 hour in every zone, summer and winter (AC18). */
+export const REMINDER_UTC_HOURS = Array.from({ length: 24 }, (_, h) => h);
 export const timeZoneOf = (settings: { timeZone?: string } | null | undefined) =>
-  settings?.timeZone && (TIME_ZONES as readonly string[]).includes(settings.timeZone) ? settings.timeZone : DEFAULT_TIME_ZONE;
+  isTimeZone(settings?.timeZone) ? settings!.timeZone! : DEFAULT_TIME_ZONE;
 /** A person's own time zone if they set a known one, else the organisation's (F12: quiet hours follow the user's time zone). */
 export const personTimeZone = (pref: unknown, orgZone: string) =>
-  typeof pref === "string" && (TIME_ZONES as readonly string[]).includes(pref) ? pref : orgZone;
+  isTimeZone(pref) ? pref : orgZone;
 /** Weekday (0 = Sunday) and hour of `now` in a time zone. */
 export function localClock(now: Date, tz: string): { day: number; hour: number } {
   const parts = new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "short", hour: "2-digit", hourCycle: "h23" }).formatToParts(now);

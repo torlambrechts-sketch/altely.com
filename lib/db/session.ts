@@ -8,6 +8,7 @@ import { getPeriods } from "./periods";
 import { getUnits, getPeople } from "./queries";
 import { load, myTeams } from "./home";
 import { ancestors } from "@/lib/domain/approval";
+import { limitsOf } from "@/lib/domain/limits";
 import { canJoinSession, rankIdeas, pollSummary, capacityCheck, VOTES_PER_PERSON } from "@/lib/domain/session";
 import { canCreateObjective } from "@/lib/domain/okrEdit";
 
@@ -46,7 +47,8 @@ export async function sessionData(ctx: Ctx, teamId?: string) {
   // 5. Link work and capacity: planned hours of the initiatives linked to the team's draft key results, against the team's capacity.
   const links = krs.length ? await db.select({ id: krInitiatives.initiativeId }).from(krInitiatives).where(inArray(krInitiatives.keyResultId, krs.map((k) => k.id))) : [];
   const work = links.length ? await db.select({ id: initiatives.id, title: initiatives.title, hours: initiatives.plannedHours }).from(initiatives).where(inArray(initiatives.id, [...new Set(links.map((l) => l.id))])) : [];
-  const capacity = { ...capacityCheck(work.reduce((n, w) => n + w.hours, 0), teamPeople.length, next.weeks), people: teamPeople.length, weeks: next.weeks, work: work.map((w) => ({ id: w.id, title: w.title, hours: w.hours })) };
+  const perWeek = limitsOf(ctx.org.settings).okrHours;
+  const capacity = { ...capacityCheck(work.reduce((n, w) => n + w.hours, 0), teamPeople.length, next.weeks, perWeek), people: teamPeople.length, weeks: next.weeks, perWeek, work: work.map((w) => ({ id: w.id, title: w.title, hours: w.hours })) };
   const submitted = (await submittedSessions(ctx, next.id)).get(unit.id) ?? null;
   return {
     submitted, capacity,

@@ -5,12 +5,12 @@ import { objectiveHints } from "./quality";
 
 describe("limits and approvals (P13)", () => {
   it("fills the defaults and checks the hard cap", () => {
-    expect(limitsOf({})).toEqual({ objectives: 3, krsMax: 5, hardCap: null, targetApproval: "committed", tags: [] });
+    expect(limitsOf({})).toEqual({ objectives: 3, krsMax: 5, hardCap: null, targetApproval: "committed", tags: [], okrHours: 8 });
     expect(overHardCap(4, { hardCap: null })).toBe(false);
     expect(overHardCap(4, { hardCap: 4 })).toBe(true);
     expect(overHardCap(3, { hardCap: 4 })).toBe(false);
-    expect(limitsError({ objectives: 3, krsMax: 5, hardCap: 2, targetApproval: "all", tags: [] })).toBe("limits.err.cap");
-    expect(limitsError({ objectives: 3, krsMax: 1, hardCap: null, targetApproval: "all", tags: [] })).toBe("limits.err.range");
+    expect(limitsError({ objectives: 3, krsMax: 5, hardCap: 2, targetApproval: "all", tags: [], okrHours: 8 })).toBe("limits.err.cap");
+    expect(limitsError({ objectives: 3, krsMax: 1, hardCap: null, targetApproval: "all", tags: [], okrHours: 8 })).toBe("limits.err.range");
     expect(limitsError(limitsOf({}))).toBeNull();
   });
   it("uses the org's soft limits in the hints and its approval mode for target changes", () => {
@@ -22,5 +22,10 @@ describe("limits and approvals (P13)", () => {
   it("a locked tag list refuses other tags; an empty list allows any (F2)", () => {
     expect(tagsNotAllowed(["DACH", "x"], { tags: [] })).toEqual([]);
     expect(tagsNotAllowed(["dach", "Growth"], { tags: ["DACH", "Partners"] })).toEqual(["Growth"]);
+  });
+  it("OKR hours per person per week default to 8 and must be 1–40 (P14)", () => {
+    expect(limitsOf({ limits: { okrHours: 12 } }).okrHours).toBe(12);
+    expect(limitsError({ ...limitsOf({}), okrHours: 0 })).toBe("limits.err.range");
+    expect(limitsError({ ...limitsOf({}), okrHours: 40 })).toBeNull();
   });
 });

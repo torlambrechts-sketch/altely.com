@@ -162,7 +162,7 @@ function Capacity({ data }: { data: D }) {
   const t = useT();
   const c = data.capacity;
   return (
-    <ContentBox boxKey="execution.session.capacity" title={t("session.capacity")} sub={t("session.capacitySub", { people: c.people, weeks: c.weeks })}>
+    <ContentBox boxKey="execution.session.capacity" title={t("session.capacity")} sub={t("session.capacitySub", { people: c.people, weeks: c.weeks, hours: c.perWeek })}>
       <div className="flex flex-col gap-3" data-capacity={c.tone}>
         <span className="flex items-center gap-3">
           <ProgressBar value={Math.min(100, c.pct)} status={c.tone === "on" ? "on_track" : c.tone === "risk" ? "at_risk" : "off_track"} width={320} label={t("session.capacityBar", { pct: c.pct })} />

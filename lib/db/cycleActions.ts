@@ -8,13 +8,13 @@ import { signUndo } from "./undoToken";
 import { writeWithEvents, type UndoOp } from "./writeWithEvents";
 import { getPeriods } from "./periods";
 import { canManageOrg } from "@/lib/domain/permissions";
-import { cycleError, checkInDayOf, timeZoneOf, TIME_ZONES } from "@/lib/domain/cycle";
+import { cycleError, checkInDayOf, timeZoneOf, isTimeZone } from "@/lib/domain/cycle";
 import { OBJECTIVE_TERMS, KR_TERMS } from "@/lib/domain/terms";
 import { fill } from "@/lib/domain/format";
 import { limitsError, TARGET_APPROVALS, type TargetApproval } from "@/lib/domain/limits";
 import type { Result } from "./actions";
 
-const CycleInput = z.object({ checkInDay: z.coerce.number().int(), weeks: z.coerce.number().int().nullable(), timeZone: z.enum(TIME_ZONES).optional() });
+const CycleInput = z.object({ checkInDay: z.coerce.number().int(), weeks: z.coerce.number().int().nullable(), timeZone: z.string().refine(isTimeZone).optional() });
 
 /** Settings › OKRs › Cycle (F1): the check-in day and the length of the next period (4–26 weeks; later periods follow it). Admins only; Undo. */
 export async function saveCycle(slug: string, input: z.input<typeof CycleInput>): Promise<Result> {
@@ -49,7 +49,7 @@ export async function saveWording(slug: string, input: z.input<typeof WordingInp
   return { ok: true, message: t("wording.toast"), undo: signUndo({ kind: "cycle", settings: before, ops: [] }) };
 }
 
-const LimitsInput = z.object({ objectives: z.coerce.number().int(), krsMax: z.coerce.number().int(), hardCap: z.coerce.number().int().nullable(), targetApproval: z.enum(TARGET_APPROVALS as [TargetApproval, ...TargetApproval[]]), tags: z.array(z.string().trim().min(1).max(24)).max(40).default([]) });
+const LimitsInput = z.object({ objectives: z.coerce.number().int(), krsMax: z.coerce.number().int(), hardCap: z.coerce.number().int().nullable(), targetApproval: z.enum(TARGET_APPROVALS as [TargetApproval, ...TargetApproval[]]), tags: z.array(z.string().trim().min(1).max(24)).max(40).default([]), okrHours: z.coerce.number().int().default(8) });
 
 /** Settings › OKRs › Limits and approvals (P13): soft limits (warnings), the optional hard cap and which target changes need approval. Admins; Undo. */
 export async function saveLimits(slug: string, input: z.input<typeof LimitsInput>): Promise<Result> {

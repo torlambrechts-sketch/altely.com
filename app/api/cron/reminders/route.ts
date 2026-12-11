@@ -1,4 +1,4 @@
-// Job run at 07, 08 and 09 UTC on weekdays (vercel.json); each org is handled at 09:00 in its own time zone (AC18): Friday check-in reminders, Monday missed check-ins (F12).
+// Job run every hour (vercel.json); each person gets reminders at 09:00 on a working day in their own time zone, else the org's (AC18, F12): Friday check-in reminders, Monday missed check-ins.
 // Vercel sends `Authorization: Bearer $CRON_SECRET`; without that secret set, the job refuses to run. `?day=1|5` forces the weekday (tests).
 import { runReminders } from "@/lib/db/reminders";
 

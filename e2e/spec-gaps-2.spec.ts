@@ -76,19 +76,37 @@ test("planning board: one column per team with its set's state, and a set-state 
   await expect(box.locator("[data-column]:not(:has([data-set-state='draft'])) [data-card]")).toHaveCount(0);
 });
 
-test("a person sets their own time zone for reminders, with Undo (F12)", async ({ page }) => {
+test("a person sets their own time zone (any zone, here New York) for reminders, with Undo (F12)", async ({ page }) => {
   await page.goto("/northwind/inbox?tab=settings");
   const f = page.locator("[data-time-zone-form]");
   const zone = f.getByLabel("Time zone");
   await expect(zone).toHaveValue("");
-  await zone.selectOption("Europe/London");
+  await zone.selectOption("America/New_York");
   await f.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Time zone saved")).toBeVisible();
   await page.reload();
-  await expect(page.locator("[data-time-zone-form]").getByLabel("Time zone")).toHaveValue("Europe/London");
+  await expect(page.locator("[data-time-zone-form]").getByLabel("Time zone")).toHaveValue("America/New_York");
   await page.locator("[data-time-zone-form]").getByLabel("Time zone").selectOption("");
   await page.locator("[data-time-zone-form]").getByRole("button", { name: "Save" }).click();
   await page.getByRole("button", { name: "Undo" }).last().click();
-  await expect.poll(async () => { await page.reload(); return page.locator("[data-time-zone-form]").getByLabel("Time zone").inputValue(); }).toBe("Europe/London");
+  await expect.poll(async () => { await page.reload(); return page.locator("[data-time-zone-form]").getByLabel("Time zone").inputValue(); }).toBe("America/New_York");
   await noSeriousA11y(page);
+});
+
+test("an admin sets OKR hours per person per week; the session's capacity uses it; Undo (P14)", async ({ page }) => {
+  await page.goto("/northwind/settings/okrs");
+  await be(page, /Tor L\./);
+  await page.goto("/northwind/settings/okrs?tab=cycle");
+  const f = page.locator("[data-limits-form]");
+  await expect(f.getByLabel(/OKR hours per person/)).toHaveValue("8");
+  await f.getByLabel(/OKR hours per person/).fill("12");
+  await f.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Limits and approvals saved")).toBeVisible();
+  const p2 = await page.context().newPage();
+  await p2.goto("/northwind/execution?tab=session");
+  await expect(p2.locator("[data-box='execution.session.capacity']")).toContainText("× 12 hours a week");
+  await p2.close();
+  await Promise.all([page.waitForResponse((r) => r.request().method() === "POST" && (r.request().postData() ?? "").includes("eyJ")), page.locator("[data-toasts] > *", { hasText: "Limits and approvals saved" }).getByRole("button", { name: "Undo" }).click()]);
+  await page.reload();
+  await expect(page.locator("[data-limits-form]").getByLabel(/OKR hours per person/)).toHaveValue("8");
 });

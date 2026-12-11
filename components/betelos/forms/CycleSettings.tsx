@@ -21,7 +21,7 @@ export function CycleSettings({ checkInDay, timeZone = DEFAULT_TIME_ZONE, curren
   const [tz, setTz] = useState(timeZone);
   const [weeks, setWeeks] = useState(String(next?.weeks ?? ""));
   const [error, setError] = useState("");
-  const save = async () => { const r = await run(() => saveCycle(slug, { checkInDay: Number(day), weeks: next ? Number(weeks) : null, timeZone: tz as (typeof TIME_ZONES)[number] })); setError(r.ok ? "" : r.message); };
+  const save = async () => { const r = await run(() => saveCycle(slug, { checkInDay: Number(day), weeks: next ? Number(weeks) : null, timeZone: tz })); setError(r.ok ? "" : r.message); };
   const dirty = day !== String(checkInDay) || tz !== timeZone || (next !== null && weeks !== String(next.weeks));
   const link = "rounded-control border border-accent px-3 py-1 text-sm font-semibold text-accent outline-none hover:bg-selected focus-visible:ring-2 focus-visible:ring-accent";
   const sub = feedUrl ? subscribeLinks(feedUrl, t("cycle.calName")) : null;
@@ -49,7 +49,7 @@ export function CycleSettings({ checkInDay, timeZone = DEFAULT_TIME_ZONE, curren
             <TextInput type="number" min={MIN_WEEKS} max={MAX_WEEKS} value={weeks} disabled={!canEdit || !next} onChange={(e) => setWeeks(e.target.value)} />
           </Field>
           <Field label={t("cycle.timeZone")}>
-            <Select value={tz} disabled={!canEdit} onChange={setTz} options={TIME_ZONES.map((z) => ({ value: z, label: z.replace("_", " ") }))} />
+            <Select value={tz} disabled={!canEdit} onChange={setTz} options={TIME_ZONES.map((z) => ({ value: z, label: z.replaceAll("_", " ") }))} />
           </Field>
         </div>
         {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}

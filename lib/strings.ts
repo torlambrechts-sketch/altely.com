@@ -1882,7 +1882,7 @@ export const UI: Record<string, string> = {
   "planning.coverageSub": "Planned objectives serving each priority",
   "planning.asks": "Open asks between teams",
   "session.capacity": "Link work and capacity",
-  "session.capacitySub": "{people} people × {weeks} weeks × 8 hours a week for OKR work",
+  "session.capacitySub": "{people} people × {weeks} weeks × {hours} hours a week for OKR work (Settings › OKRs › Cycle)",
   "session.capacityBar": "Planned work is {pct}% of capacity",
   "session.capacityLine": "{planned} of {capacity} hours planned ({pct}%)",
   "session.capacityWork": "{title}: {hours} h",
@@ -1897,4 +1897,5 @@ export const UI: Record<string, string> = {
   "limits.tags": "Locked tag list (comma-separated)",
   "limits.tagsFree": "Empty: anyone can use any tag",
   "limits.err.tags": "These tags are not on the organisation's tag list: {tags}. Use: {allowed}.",
+  "limits.okrHours": "OKR hours per person per week (planning capacity)",
 };

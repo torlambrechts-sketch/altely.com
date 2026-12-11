@@ -60,7 +60,7 @@ export function NotifySettings({ kinds, muted, timeZone = "", orgTimeZone }: { k
     <ContentBox boxKey="inbox.timeZone" title={t("inbox.timeZone")} sub={t("inbox.timeZoneSub")}>
       <form className="flex items-end gap-3 p-6" data-time-zone-form onSubmit={(e) => { e.preventDefault(); run(() => setTimeZone(slug, zone)); }}>
         <Field label={t("inbox.timeZoneLabel")}>
-          <Select width="auto" value={zone} onChange={setZone} placeholder={t("inbox.timeZoneOrg", { zone: orgTimeZone })} options={TIME_ZONES.map((z) => ({ value: z, label: z }))} />
+          <Select width="auto" value={zone} onChange={setZone} placeholder={t("inbox.timeZoneOrg", { zone: orgTimeZone })} options={TIME_ZONES.map((z) => ({ value: z, label: z.replaceAll("_", " ") }))} />
         </Field>
         <Button type="submit" variant="primary">{t("common.save")}</Button>
       </form>
