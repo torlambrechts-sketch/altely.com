@@ -1177,3 +1177,103 @@ Layout: [`w-home-me-work`](../../../docs/screens/wireframes/w-home-me-work.html)
 | Content | My work: grouped Overdue · Today · This week; each row is a check-in or a task with where it belongs; Check in or tick to complete in place |
 | Side panel | Waiting on me: help requests and asks to accept or decline, questions to answer |
 | Components | SignalCard, ContentBox, DataTable, Button, StatusPill, HelpRequestCard |
+
+#### Teams › All teams
+
+ID: `w-teams-all`
+
+![Teams › All teams](../../../public/specs/okr/pages/w-teams-all.png)
+
+Layout: [`w-teams-all`](../../../docs/screens/wireframes/w-teams-all.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
+
+[Full size](https://altely.com/specs/okr/pages/w-teams-all.png) · F20 Teams (v23)
+
+| Region | Specification |
+| --- | --- |
+| Purpose | Every team in one list: who leads it, how its OKRs are doing, what is blocked and where it needs or gives help (F20, AC69). |
+| Header | Period picker · New team (admins) |
+| Summary | None |
+| Toolbar | Search · Filter (department, lead, needs attention) · Show is not used here · count · view switch Table · Cards |
+| Content | One row per team: name and department, lead, members, on track (share of key results), checked in this week, blocked tasks, help wanted (from · to), contributing to (initiatives of other teams). My teams first. A row opens the team page |
+| Side panel | None |
+| Components | PageToolbar, ContentBox, DataTable, PersonAvatar, StatusPill |
+
+#### Team page · Overview
+
+ID: `w-team-overview`
+
+![Team page · Overview](../../../public/specs/okr/pages/w-team-overview.png)
+
+Layout: [`w-team-overview`](../../../docs/screens/wireframes/w-team-overview.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
+
+[Full size](https://altely.com/specs/okr/pages/w-team-overview.png) · F20 Teams (v23)
+
+| Region | Specification |
+| --- | --- |
+| Purpose | A team's week in one place: how its OKRs are doing, who is on what, what is blocked, and help between teams (F20, AC70, AC71). Home › My team opens this page for your own team. |
+| Header | Kicker: Teams · department · lead; title = team name; period picker · Team check-in (primary) · Follow |
+| Summary | Signal cards (4): on track · blocked tasks · help wanted · what moved |
+| Toolbar | None (dashboard) |
+| Content | Our key results (compact) · Who is on what · Initiative updates, including initiatives we contribute to |
+| Side panel | Help wanted: from us and to us, with Accept, Decline, Offer help |
+| Components | SignalCard, ContentBox, DataTable, PersonAvatar, StatusPill, HelpRequestCard, FeedItem |
+
+#### Team page · Work
+
+ID: `w-team-work`
+
+![Team page · Work](../../../public/specs/okr/pages/w-team-work.png)
+
+Layout: [`w-team-work`](../../../docs/screens/wireframes/w-team-work.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
+
+[Full size](https://altely.com/specs/okr/pages/w-team-work.png) · F20 Teams (v23)
+
+| Region | Specification |
+| --- | --- |
+| Purpose | All work the team owns or does: its initiatives, initiatives of other teams it contributes to, and tasks its members do, each tied to an outcome (F20, AC72, AC73). |
+| Header | As the team page |
+| Summary | None |
+| Toolbar | Search · Filter (person, status) · Show (default Initiatives · Tasks) · Ours · Contributing · All · count · view switch Table · Kanban · Timeline |
+| Content | Tree: initiative (owning team, contributing teams, counts) › tasks. Initiatives we contribute to are marked 'Contributing' with what we deliver. Tasks done by our members on other teams' initiatives show here too |
+| Side panel | None; rows open the initiative or task side window |
+| Components | PageToolbar, ContentBox, DataTable (tree), StatusPill, PersonAvatar, TeamChip |
+
+#### Team page · Members
+
+ID: `w-team-members`
+
+![Team page · Members](../../../public/specs/okr/pages/w-team-members.png)
+
+Layout: [`w-team-members`](../../../docs/screens/wireframes/w-team-members.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
+
+[Full size](https://altely.com/specs/okr/pages/w-team-members.png) · F20 Teams (v23)
+
+| Region | Specification |
+| --- | --- |
+| Purpose | Who is in the team, who leads it, what each person owns and is working on, and helpers from other teams (F20, AC76). |
+| Header | As the team page; Manage members links to Settings › Organization › Teams (admins and the lead) |
+| Summary | None |
+| Toolbar | Search · count |
+| Content | Members: name and title, role in team (lead, member), key results owned, tasks open, last check-in · Helping us: people from other teams on our tasks |
+| Side panel | None |
+| Components | PageToolbar, ContentBox, DataTable, PersonAvatar |
+
+#### Initiative side window · Overview with contributing teams
+
+ID: `w-side-initiative-teams`
+
+![Initiative side window · Overview with contributing teams](../../../public/specs/okr/pages/w-side-initiative-teams.png)
+
+Layout: [`w-side-initiative-teams`](../../../docs/screens/wireframes/w-side-initiative-teams.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
+
+[Full size](https://altely.com/specs/okr/pages/w-side-initiative-teams.png) · F20 Teams (v23)
+
+| Region | Specification |
+| --- | --- |
+| Purpose | Who owns an initiative and who contributes: one owning team, contributing teams with a contact and what they deliver (F20, AC74, AC75). |
+| Header | Side window header: context line, title, status; previous, next, expand and close buttons |
+| Summary | None |
+| Toolbar | None; the page behind keeps its toolbar |
+| Content | Overview tab: owning team (accountable) and owner; Contributing teams: team, contact, what they deliver, their tasks done / open; Add contributing team (owner and owning team's lead); serves key results; milestone |
+| Side panel | This is the side window: 600 px, floating 12 px from the edges, radius 16, over a dimmed page |
+| Components | SideWindow, Tabs, Field, TeamChip, PersonAvatar, DataTable |

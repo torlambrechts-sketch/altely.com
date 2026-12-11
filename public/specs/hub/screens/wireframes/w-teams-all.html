@@ -1,0 +1,108 @@
+<!doctype html><html><head><title>Teams › All teams</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap"><meta charset="utf-8"><style>
+*{box-sizing:border-box}body{margin:0}
+.app{display:flex;min-height:100%;background:#F4F6FB;font-family:'Source Sans 3',system-ui,sans-serif;color:#14142B;font-size:14px}
+.rail{width:72px;flex:none;background:#0000A0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:16px 0}
+.logo{width:40px;height:40px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.ri{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;position:relative}
+.ri.on{background:#fff;color:#0000A0}
+.main{flex:1;min-width:0;padding:0 48px 40px}
+.top{display:flex;align-items:center;gap:12px;height:72px;border-bottom:1px solid #E3E5EC}
+.sq{width:40px;height:40px;border:1px solid #E3E5EC;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#fff}
+.crumb{font-size:14px;color:#2A3156}.crumb b{color:#14142B}
+.ob{height:40px;border:1px solid #0000A0;border-radius:10px;padding:0 14px;display:flex;align-items:center;gap:8px;color:#0000A0;font-weight:700;background:#fff}
+.av{display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#fff;font-weight:600;flex-shrink:0}
+.badge{position:absolute;top:-4px;right:-4px;background:#DC2645;color:#fff;font-size:11px;font-weight:700;border-radius:999px;min-width:18px;height:18px;display:flex;align-items:center;justify-content:center;border:2px solid #F4F6FB}
+.tabs{display:flex;gap:32px;border-bottom:1px solid #E3E5EC;margin-top:16px}
+.tab{font-size:14px;font-weight:700;letter-spacing:.04em;padding:12px 0;color:#14142B;text-transform:uppercase;border-bottom:3px solid transparent}
+.tab.on{color:#0000A0;border-bottom-color:#0000A0}
+.ph{display:flex;align-items:flex-end;gap:12px;margin:24px 0 20px}
+.kick{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#1F3FD1;display:flex;align-items:center;gap:8px}
+.help{width:20px;height:20px;border:1.5px solid #46465A;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#46465A;font-weight:700;letter-spacing:0}
+h1{margin:4px 0 0;font-size:28px;font-weight:700}
+.sub{margin:6px 0 0;color:#4A5272;font-size:15px}
+.acts{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{height:36px;padding:0 14px;border-radius:8px;display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:14px;white-space:nowrap;background:#fff;color:#0000A0;border:1px solid #0000A0}
+.btn.p{background:#0000A0;color:#fff}
+.btn.q{border-color:#BFC3D1;color:#14142B}
+.btn.s{height:30px;font-size:13px;padding:0 10px}
+.sel{height:36px;padding:0 12px;border-radius:8px;display:inline-flex;align-items:center;gap:10px;font-size:14px;background:#fff;border:1px solid #BFC3D1;white-space:nowrap}
+.strip{display:grid;background:#fff;border:1px solid #E3E5EC;border-radius:12px;margin-bottom:16px;box-shadow:0 1px 2px rgba(20,20,43,.04)}
+.cell{padding:16px 20px}.cell+.cell{border-left:1px solid #E3E5EC}
+.cell .v{font-size:26px;font-weight:700;line-height:1.1}.cell .l{font-size:14px;font-weight:600;color:#2E2E45;margin-top:4px}.cell .s{font-size:13px;color:#4A5272;margin-top:2px}
+.tb{display:flex;align-items:center;gap:8px;margin-bottom:16px;height:38px}
+.search{flex:1;max-width:420px;height:38px;border:1px solid #BFC3D1;border-radius:8px;background:#fff;display:flex;align-items:center;gap:8px;padding:0 12px;color:#4A5272}
+.seg{display:inline-flex;border:1px solid #0000A0;border-radius:8px;overflow:hidden;background:#fff;height:38px}
+.seg span{padding:0 14px;font-weight:700;font-size:14px;color:#0000A0;display:flex;align-items:center}
+.seg span.on{background:#0000A0;color:#fff}
+.seg.sec{border-color:#BFC3D1}.seg.sec span{color:#46465A}.seg.sec span.on{background:#E5E8FF;color:#0000A0}
+.box{background:#fff;border:1px solid #E3E5EC;border-radius:12px;box-shadow:0 1px 2px rgba(20,20,43,.04)}
+.bh{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid #EDEFF4}
+.bh h2{margin:0;font-size:18px;font-weight:700}.bh .c{font-size:14px;color:#4A5272}
+.bb{padding:8px 20px 16px}
+.chev{width:32px;height:32px;border:1px solid #BFC3D1;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#0000A0;margin-left:auto}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:16px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.halves{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mt{margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:13px;font-weight:600;color:#46465A;padding:10px 8px;border-bottom:1px solid #E3E5EC;white-space:nowrap}
+td{padding:11px 8px;border-bottom:1px solid #EDEFF4;vertical-align:middle}
+tr.grp td{padding:14px 8px 8px;font-weight:700;font-size:14.5px;border-bottom:1px solid #E3E5EC}
+.muted{color:#4A5272;font-size:13px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.pill i{width:7px;height:7px;border-radius:50%;display:inline-block}
+.on1{background:#E3F5EC;color:#0E5E39}.on1 i{background:#15803D}
+.ri1{background:#FFF3DC;color:#8A4B07}.ri1 i{background:#D97706}
+.of1{background:#FDE7EA;color:#9F1D33}.of1 i{background:#DC2645}
+.ns1{background:#EEF1F7;color:#4A5272}.ns1 i{background:#94A3B8}
+.dn1{background:#E6EEFF;color:#00005E}.dn1 i{background:#1F3FD1}
+.chip{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#FFF6DD;color:#8A5A00}
+.bar{display:inline-block;width:120px;height:6px;border-radius:3px;background:#EEF1F7;overflow:hidden;vertical-align:middle}
+.bar i{display:block;height:100%;border-radius:3px}
+.cb{width:16px;height:16px;border:1.5px solid #BFC3D1;border-radius:4px;display:inline-block;vertical-align:middle}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;vertical-align:middle}
+.sig{background:#fff;border:1px solid #E3E5EC;border-radius:12px;padding:18px 20px;border-top:4px solid #15803D;display:flex;flex-direction:column;gap:6px;min-height:170px}
+.sig .k{font-size:12.5px;font-weight:800;letter-spacing:.08em;color:#46465A}
+.sig .h{font-size:22px;font-weight:700}
+.sig .t{font-size:14.5px;color:#2E2E45}
+.sig .a{margin-top:auto;font-weight:700;color:#0000A0}
+.lnk{font-weight:700;color:#0000A0}
+.col{background:#F4F6FB;border:1px solid #E3E5EC;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:360px}
+.card{background:#fff;border:1px solid #E3E5EC;border-radius:10px;padding:12px 14px}
+.card.sel{background:#0000A0;color:#fff;border-color:#0000A0}
+.ck{font-size:11.5px;font-weight:800;letter-spacing:.06em;color:#46465A;text-transform:uppercase}
+.add{border:1px dashed #A9B4D8;border-radius:10px;padding:9px 14px;color:#0000A0;font-weight:700}
+.note{display:flex;gap:10px;align-items:center;font-size:14px;color:#9F1D33;background:#FDE7EA;border-radius:10px;padding:10px 14px;margin-bottom:12px}
+.tag{position:absolute;left:-36px;width:22px;height:22px;border-radius:50%;background:#7C3AED;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.rel{position:relative}
+.field label{display:block;font-size:13px;font-weight:600;color:#46465A;margin-bottom:6px}
+.inp{height:38px;border:1px solid #BFC3D1;border-radius:8px;padding:0 12px;display:flex;align-items:center;justify-content:space-between;background:#fff}
+.tg{width:36px;height:20px;border-radius:999px;background:#0000A0;position:relative;display:inline-block}
+.tg:after{content:"";position:absolute;right:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.tg.off{background:#BFC3D1}.tg.off:after{right:auto;left:2px}
+.hm{display:grid;gap:4px}
+.hc{height:40px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+.tool{display:flex;align-items:center;gap:4px;border:1px solid #E3E5EC;border-radius:10px;background:#fff;padding:4px;margin-left:auto}
+.tool span{height:30px;min-width:30px;padding:0 8px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13.5px;color:#14142B}
+.tool span.on{background:#0000A0;color:#fff}
+.mapc{background:#F4F6FB;border:1px solid #E3E5EC;border-radius:12px;height:520px;position:relative;overflow:hidden}
+.node{position:absolute;background:#fff;border:1px solid #E3E5EC;border-radius:10px;padding:10px 12px;font-size:13px}
+.legend{font-size:13px;color:#4A5272;display:flex;gap:16px;align-items:center}
+
+.scrim{position:absolute;inset:0;background:rgba(20,20,43,.32)}
+.panel{font-family:'Source Sans 3',system-ui,sans-serif;color:#14142B;font-size:14px;position:absolute;top:12px;right:12px;bottom:12px;width:600px;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(20,20,43,.25);display:flex;flex-direction:column;overflow:hidden}
+.ph2{padding:16px 20px 0;border-bottom:1px solid #EDEFF4}
+.ph2 .ctx{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#46465A;display:flex;align-items:center;gap:8px}
+.ph2 h3{margin:6px 0 10px;font-size:22px}
+.pbtn{margin-left:auto;display:flex;gap:6px}.pbtn span{width:32px;height:32px;border:1px solid #E3E5EC;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#46465A;font-weight:700}
+.ptabs{display:flex;gap:18px;white-space:nowrap;margin-top:6px}.ptabs span{font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:10px 0;border-bottom:3px solid transparent;color:#46465A}.ptabs span.on{color:#0000A0;border-color:#0000A0}
+.pb{padding:16px 20px;flex:1;overflow:hidden;display:flex;flex-direction:column;gap:14px}
+.pf{padding:14px 20px;border-top:1px solid #EDEFF4;display:flex;gap:8px;justify-content:flex-end}
+.modal{font-family:'Source Sans 3',system-ui,sans-serif;color:#14142B;font-size:14px;position:absolute;top:150px;left:50%;transform:translateX(-50%);width:600px;background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(20,20,43,.25);overflow:hidden}
+.sec{font-size:12.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#46465A}
+.ta{border:1px solid #BFC3D1;border-radius:8px;padding:10px 12px;min-height:72px;color:#2E2E45}
+.qs{background:#F4F6FB;border-radius:10px;padding:12px 14px}
+.kcol{background:#F4F6FB;border:1px solid #E3E5EC;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:420px}
+.sk{height:14px;border-radius:7px;background:linear-gradient(90deg,#EDEFF4,#F6F7FA,#EDEFF4)}
+</style></head><body><div style="width:1440px"><div class="app"><nav class="rail"><span class="logo"><svg width="28" height="28" viewBox="0 0 48 48"><polyline points="7,41 24,8 41,41" fill="none" stroke="#0000A0" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><circle cx="24" cy="31" r="5" fill="#1A1AB8"/></svg></span><span class="ri" title="Home"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12l9-8 9 8v8H3z"></path></svg></span><span class="ri" title="Strategy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg></span><span class="ri" title="Execution"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h16"></path></svg></span><span class="ri on" title="Teams"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6zM3 19c0-3 2.7-5 6-5s6 2 6 5M16 5.5a3 3 0 0 1 0 5.5M18 14c2 .6 3 2.3 3 5"></path></svg></span><span class="ri" title="Follow-up"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"></path></svg></span><span class="ri" title="Reports"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16M7 14l4-4 3 3 6-6"></path></svg></span><span style="margin-top:auto" class="ri"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></span></nav><main class="main"><div class="top"><span class="sq"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6M4 4v16"></path></svg></span><span class="crumb">Altely / Teams / <b>All teams</b></span><span class="ob" style="margin-left:auto"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"></path></svg>Ask Altely</span><span class="ob"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18M5 21V10l7-6 7 6v11"></path></svg>Northwind Group</span><span class="sq" style="position:relative;"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"></path></svg><span class="badge">3</span></span><span class="av" style="width:40px;height:40px;font-size:16px;background:#00005E">TL</span></div><div class="tabs"><span class="tab on">All teams</span></div><div class="ph"><div><div class="kick">Northwind Group · Q2 FY27 · week 10 of 13 · 24 days left<span class="help">?</span></div><h1>All teams</h1></div><div class="acts"><span class="sel">Q2 FY27 · current<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span><span class="btn p"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>New team</span></div></div><div class="tb rel"><span class="tag" style="top:8px">T</span><span class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM21 21l-5-5"></path></svg>Search teams</span><span class="btn q" style=""><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"></path></svg>Filter<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></span><span class="muted">6 teams</span><span style="margin-left:auto"></span><span class="seg"><span class="on">Table</span><span class="">Cards</span></span><span class="btn q"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8M14 5v4M8 15v4"></path></svg>Display</span></div><section class="box rel" style=""><span class="tag" style="top:16px">C</span><div class="bh"><h2>All teams</h2><span class="c">6 teams · 2 mine</span></div><div class="bb"><table><thead><tr><th style="width:22%">Team</th><th style="width:7%">Lead</th><th style="width:8%">Members</th><th style="width:9%">On track</th><th style="width:10%">Checked in</th><th style="width:11%">Blocked</th><th style="width:12%">Help: from · to</th><th style="width:21%">Contributing to</th></tr></thead><tbody><tr><td><b>Sales &amp; Marketing</b> <span class=chip>My team</span><br><span class="muted">Commercial</span></td><td><span style="display:inline-flex"><span style="margin-left:0px;border:2px solid #fff;border-radius:50%;display:inline-flex"><span class="av" style="width:24px;height:24px;font-size:10px;background:#B45309">EB</span></span></span></td><td>7</td><td>1 of 3</td><td>5 of 7</td><td><span class="pill of1"><i></i>Blocked</span> 2</td><td>1 · 2</td><td><span class="muted">Hamburg sales office</span></td></tr><tr><td><b>Security Operations</b> <span class=chip>My team</span><br><span class="muted">Operations</span></td><td><span style="display:inline-flex"><span style="margin-left:0px;border:2px solid #fff;border-radius:50%;display:inline-flex"><span class="av" style="width:24px;height:24px;font-size:10px;background:#7C3AED">SO</span></span></span></td><td>9</td><td>2 of 2</td><td>8 of 9</td><td><span class="muted">0</span></td><td>1 · 0</td><td><span class="muted">DACH partner programme</span></td></tr><tr><td><b>Finance</b><br><span class="muted">Group functions</span></td><td><span style="display:inline-flex"><span style="margin-left:0px;border:2px solid #fff;border-radius:50%;display:inline-flex"><span class="av" style="width:24px;height:24px;font-size:10px;background:#46465A">JH</span></span></span></td><td>5</td><td>2 of 3</td><td>4 of 5</td><td><span class="pill of1"><i></i>Blocked</span> 1</td><td>0 · 1</td><td><span class="muted">—</span></td></tr><tr><td><b>Legal</b><br><span class="muted">Group functions</span></td><td><span style="display:inline-flex"><span style="margin-left:0px;border:2px solid #fff;border-radius:50%;display:inline-flex"><span class="av" style="width:24px;height:24px;font-size:10px;background:#C2366B">IL</span></span></span></td><td>3</td><td>1 of 1</td><td>3 of 3</td><td><span class="muted">0</span></td><td>0 · 1</td><td><span class="muted">DACH partner programme</span></td></tr><tr><td><b>Marketing Ops</b><br><span class="muted">Commercial</span></td><td><span style="display:inline-flex"><span style="margin-left:0px;border:2px solid #fff;border-radius:50%;display:inline-flex"><span class="av" style="width:24px;height:24px;font-size:10px;background:#1F3FD1">MO</span></span></span></td><td>4</td><td>0 of 2</td><td>2 of 4</td><td><span class="pill of1"><i></i>Blocked</span> 1</td><td>1 · 0</td><td><span class="muted">—</span></td></tr><tr><td><b>Platform</b><br><span class="muted">Operations</span></td><td><span style="display:inline-flex"><span style="margin-left:0px;border:2px solid #fff;border-radius:50%;display:inline-flex"><span class="av" style="width:24px;height:24px;font-size:10px;background:#7C3AED">RA</span></span></span></td><td>6</td><td>—</td><td>—</td><td><span class="muted">—</span></td><td>—</td><td><span class="muted">—</span></td></tr></tbody></table></div></section></main></div></div></body></html>

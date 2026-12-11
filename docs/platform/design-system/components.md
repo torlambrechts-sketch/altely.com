@@ -35,6 +35,8 @@ One shared control decides which levels a list shows: Objectives, Key results, I
 | Execution › Cycle › Planning | Objectives · Key results | Drafts for the next period |
 | Execution › Cycle › Close | Objectives · Key results | Add Tasks to see open work before grading |
 | Follow-up (For me, All) | Tasks | Asks are always listed beside them |
+| Teams › team page › OKRs | Objectives · Key results | The Execution list scoped to the team |
+| Teams › team page › Work | Initiatives · Tasks | Ours, Contributing or All; tasks done by our members on other teams' work included |
 
 Not on dashboards and other pages that are not level lists: Home tabs, Reports, Session, Library, Trash, Inbox and Settings.
 

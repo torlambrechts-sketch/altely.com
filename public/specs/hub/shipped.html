@@ -852,6 +852,58 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li>the scope chart over time (the figures and the list are there; the chart needs a snapshot per week);</li>
 <li>comparing two periods from their close snapshots;</li>
 <li>a wireframe for Overview (none in the catalogue; built from the spec section with the shared components).</li>
+</ul>
+<h2 id="2026-12-11--forms-in-the-side-window-slice-58b-w-form-objective-w-form-kr-w-form-checkin-w-form-dependency">2026-12-11 — Forms in the side window (slice 58b: w-form-objective, w-form-kr, w-form-checkin, w-form-dependency)</h2>
+<ul>
+<li><strong>Spec:</strong> the four forms the v17 screens put in the side window move there from centred modals. Override, target change and Share stay modals, as the spec says.</li>
+<li><strong>Side-window form</strong> (the shared <code>Modal</code> with <code>side</code>): 600 px, 12 px from the edges, the page dimmed; context line over the title, ✕; the body scrolls and Cancel / the main action stay pinned in the footer.</li>
+<li><strong>New / edit objective:</strong> a live quality box replaces the loose hints: "Quality · Grade B", the checks passed (✓ clear outcome, ✓ supports a priority, ✓ 2 to 5 key results) and the hints still open (!). Tor chose the A–D grade over the wireframe's 0–100 score, so one scale is used across the app. Button "Create objective".</li>
+<li><strong>New / edit key result:</strong> the metric is a switch (Number · % · Currency · Minutes · Milestone) instead of a dropdown; a live preview line "€1.6m → €4.2m · expected €3.5m by week 10" (a straight line over the period, for increase and decrease). Button "Add key result".</li>
+<li><strong>Weekly check-in</strong> (all due key results): title "Check in · n key results", "Value now (was €2.9m)", confidence as a 1–10 scale of buttons, then the note; No change, Skip with a reason and the status override stay.</li>
+<li><strong>Ask another team:</strong> a side window with team, what is needed, by when, the key result, and a "What they will see" preview; the key result's own team is no longer offered.</li>
+<li><strong>Code:</strong> <code>ViewSwitch</code> gained a <code>radio</code> mode (a radio group for form choices); <code>objectiveChecks</code> (quality) and <code>krPreview</code> (okrEdit) in <code>lib/domain</code> with unit tests.</li>
+<li><strong>Tests:</strong> unit tests for the quality checks and the preview line; e2e specs updated for the side-window forms, the metric switch and the confidence scale.</li>
+<li><strong>Left out:</strong></li>
+<li>"Save draft" on the check-in (needs storage for drafts);</li>
+<li>picking linked work inside the new key result form (it stays on the Work tab);</li>
+<li>the new override form ("Keep until") and the full share form (teams, Slack, access levels);</li>
+<li>the wireframe's 0–100 quality score (A–D grade used instead).</li>
+</ul>
+<h2 id="2026-12-11--correctness-fixes-slice-64-okr-ac-20-plat-ac-45">2026-12-11 — Correctness fixes (slice 64: OKR-AC-20, PLAT-AC-45)</h2>
+<ul>
+<li><strong>Spec:</strong> the fixes found by the full review against spec v22. Tor chose design.md's rule for confidence.</li>
+<li><strong>Edits saved per field (AC20):</strong></li>
+<li>the edit forms for objectives and key results remember the values they opened with;</li>
+<li>the server keeps every field the form did not change as it is saved now, so someone else's change made meanwhile survives;</li>
+<li>only a field both people changed to different values is refused, and the message names it ("Someone else changed the tags …");</li>
+<li>errors in the objective and key result side-window forms now sit in the pinned footer, so they are visible without scrolling.</li>
+<li><strong>Status:</strong> confidence 4 or less makes an otherwise on-track key result At risk. Behind expected still wins: Off track stays Off track.</li>
+<li><strong>Expected progress</strong> runs from the period start to the key result's due date when it has one inside the period. This changes the status, the "expected" value and the ideal line in the trend.</li>
+<li><strong>Reminders:</strong> for a check-in day of Monday to Thursday, the "missed" reminder the next day now checks the same week. Only Friday check-ins are checked on the following Monday.</li>
+<li><strong>Publish (F9):</strong> publishing the whole cycle notifies everyone in the organisation. A partial publish still notifies only the owners.</li>
+<li><strong>Discussion:</strong></li>
+<li>board viewers can no longer comment, react, give kudos or resolve (<code>canDiscuss</code> in <code>permissions.ts</code>);</li>
+<li>resolving checks that the person can see the item;</li>
+<li>the check-in lookup is scoped to the organisation.</li>
+<li><strong>Rules:</strong></li>
+<li>deleting a person goes through <code>writeWithEvents</code>, so it is logged in History, and Undo brings back their memberships and the units they led;</li>
+<li>API, calendar and connector messages and "Done" / "Not done" now live in <code>lib/strings.ts</code>;</li>
+<li>the "on pace" tone moved to <code>lib/domain</code>;</li>
+<li>preferences are validated with Zod.</li>
+<li><strong>PLAT-AC-45:</strong></li>
+<li>tree groups (Outline, Inbox and other tree tables in a list box) remember which ones a person closed;</li>
+<li>History sections remember whether they are open or closed.</li>
+<li><strong>Tests:</strong></li>
+<li>unit tests for <code>mergeFields</code>, the confidence rule, <code>krExpectedPct</code>, <code>missedWeekOf</code>, <code>onPaceTone</code> and <code>canDiscuss</code>;</li>
+<li>e2e: two people edit one objective at once (views.spec), and a History section stays closed after a reload (close.spec).</li>
+<li><strong>Left out:</strong></li>
+<li>a key result with no check-in becoming At risk after two weeks;</li>
+<li>objective status from committed key results only;</li>
+<li>an admin "Reopen period" action (BR6);</li>
+<li>challenging an override and a per-KR definition of done (F7);</li>
+<li>archiving a cycle (F1);</li>
+<li>the screen gaps against the v17 wireframes;</li>
+<li>F19 tasks (slices 61–63).</li>
 </ul></div></main><script>
 const f=document.getElementById('navfilter');f&&f.addEventListener('input',()=>{const q=f.value.toLowerCase();
 document.querySelectorAll('.rail a.item').forEach(a=>{a.style.display=a.textContent.toLowerCase().includes(q)?'':'none'});});
