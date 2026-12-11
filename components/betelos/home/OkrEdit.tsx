@@ -28,6 +28,7 @@ import { saveDescription } from "@/lib/db/okrEditActions";
 import { createObjective, updateObjective, deleteObjective, createKr, updateKr, deleteKr, carryOver, handOver } from "@/lib/db/okrEditActions";
 import { KR_FORMATS, KR_DIRECTIONS, OBJECTIVE_KINDS, CADENCES, type KrFormat, type KrDirection, type ObjectiveKind, type Cadence } from "@/lib/domain/enums";
 import { Icon } from "../Icon";
+import { KrWork } from "./Work";
 import type { KrRow, ObjectiveRow, OkrOptions } from "./types";
 
 function useCounts() {
@@ -39,21 +40,21 @@ function useCounts() {
 }
 
 /** Create or edit an objective: team (create only), title, owner, the key result it supports, and a pillar for company objectives. */
-export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId, templateId: startTemplate, templates: ours = [], goal: startGoal }: { open: boolean; /** Draft from this goal when the form opens (Ask Altely, F8). */ goal?: string; onOpenChange: (o: boolean) => void; options: OkrOptions; obj?: ObjectiveRow; defaultUnitId?: string; /** Start from this library template (F17). */ templateId?: string; /** The organisation's own templates. */ templates?: OkrTemplate[] }) {
+export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId, templateId: startTemplate, templates: ours = [], goal: startGoal, pillarId: startPillar }: { open: boolean; /** Link to this strategic priority (a company objective). */ pillarId?: string; /** Draft from this goal when the form opens (Ask Altely, F8). */ goal?: string; onOpenChange: (o: boolean) => void; options: OkrOptions; obj?: ObjectiveRow; defaultUnitId?: string; /** Start from this library template (F17). */ templateId?: string; /** The organisation's own templates. */ templates?: OkrTemplate[] }) {
   const t = useT();
   const { slug, people = [] } = useApp();
   const { run } = useWrite();
   const { open: openItem } = useItem();
-  const firstUnit = options.units.find((u) => u.value === defaultUnitId)?.value ?? options.units[0]?.value ?? "";
+  const firstUnit = (startPillar ? options.units.find((u) => u.value === options.rootUnitId)?.value : undefined) ?? options.units.find((u) => u.value === defaultUnitId)?.value ?? options.units[0]?.value ?? "";
   const [unitId, setUnitId] = useState(obj?.unitId ?? firstUnit);
   const [templateId, setTemplateId] = useState(startTemplate ?? "");
   const tpl = [...ours, ...TEMPLATES].find((x) => x.id === templateId);
   const [title, setTitle] = useState(obj?.title ?? tpl?.title ?? "");
   const [ownerId, setOwnerId] = useState(obj?.ownerId ?? "");
   const [supportsKrId, setSupports] = useState(obj?.supportsKrId ?? "");
-  const [pillarId, setPillar] = useState(obj?.pillarId ?? "");
+  const [pillarId, setPillar] = useState(obj?.pillarId ?? (startPillar && options.pillars.some((p) => p.value === startPillar) ? startPillar : ""));
   const [kind, setKind] = useState<ObjectiveKind>(obj?.kind ?? "committed");
-  const [visibility, setVisibility] = useState<"public" | "private">(obj?.visibility ?? "public");
+  const [visibility, setVisibility] = useState<"public" | "unit" | "private">(obj?.visibility ?? "public");
   const [privateReason, setPrivateReason] = useState(obj?.privateReason ?? "");
   const [coOwners, setCoOwners] = useState<string[]>(obj?.coOwnerIds ?? []);
   const [tags, setTags] = useState((obj?.tags ?? []).join(", "));
@@ -96,7 +97,7 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId,
         {!obj && <Field label={t("okrEdit.team")}><Select value={unitId} onChange={setUnitId} options={options.units} /></Field>}
         <Field label={t("okrEdit.title")}><TextInput maxLength={120} value={title} onChange={(e) => { setTitle(e.target.value); setError(null); }} /></Field>
         <Field label={t("okr.owner")}><Select value={ownerId} onChange={setOwnerId} placeholder={t("common.none")} options={people.map((p) => ({ value: p.id, label: p.name }))} /></Field>
-        <Field label={t("okrEdit.coOwnersPick")}><Select value="" onChange={(v) => v && setCoOwners((c) => [...c, v])} placeholder={t("okrEdit.pickPerson")} options={people.filter((p) => p.id !== ownerId && !coOwners.includes(p.id)).map((p) => ({ value: p.id, label: p.name }))} /></Field>
+        {coOwners.length < 2 && <Field label={t("okrEdit.coOwnersPick")}><Select value="" onChange={(v) => v && setCoOwners((c) => [...c, v])} placeholder={t("okrEdit.pickPerson")} options={people.filter((p) => p.id !== ownerId && !coOwners.includes(p.id)).map((p) => ({ value: p.id, label: p.name }))} /></Field>}
         {coOwners.length > 0 && <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label={t("okrEdit.coOwners")} data-co-owners>
           {coOwners.map((id) => <li key={id} className="flex items-center gap-1 rounded-full bg-soft py-1 pl-3 pr-1 text-sm text-fg">{people.find((p) => p.id === id)?.name ?? ""}
             <button type="button" className="grid h-6 w-6 place-items-center rounded-full text-fg-muted outline-none hover:bg-line focus-visible:ring-2 focus-visible:ring-accent" aria-label={t("okrEdit.removeContributor", { name: people.find((p) => p.id === id)?.name ?? "" })} onClick={() => setCoOwners((c) => c.filter((x) => x !== id))}>×</button></li>)}
@@ -104,7 +105,7 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId,
         <Field label={t("okrEdit.tags")}><TextInput maxLength={160} placeholder={t("okrEdit.tagsHint")} value={tags} onChange={(e) => setTags(e.target.value)} /></Field>
         <Field label={t("okrEdit.supports")}><Select value={supportsKrId} onChange={setSupports} placeholder={t("common.none")} options={options.krs.filter((k) => !obj || !obj.krIds.includes(k.value))} /></Field>
         <Field label={t("okrEdit.kind")}><Select value={kind} onChange={(v) => setKind(v as ObjectiveKind)} options={OBJECTIVE_KINDS.map((k) => ({ value: k, label: t(`okrEdit.kind.${k}`) }))} /></Field>
-        <Field label={t("visibility.label")}><Select value={visibility} onChange={(v) => { setVisibility(v as "public" | "private"); setError(null); }} options={[{ value: "public", label: t("visibility.public") }, { value: "private", label: t("visibility.private") }]} /></Field>
+        <Field label={t("visibility.label")}><Select value={visibility} onChange={(v) => { setVisibility(v as "public" | "unit" | "private"); setError(null); }} options={[{ value: "public", label: t("visibility.public") }, { value: "unit", label: t("visibility.unit") }, { value: "private", label: t("visibility.private") }]} /></Field>
         {visibility === "private" && <Field label={t("visibility.reason")}><TextInput maxLength={300} value={privateReason} onChange={(e) => { setPrivateReason(e.target.value); setError(null); }} /></Field>}
         {isCompany && options.pillars.length > 0 && <Field label={t("strategy.pillar")}><Select value={pillarId} onChange={setPillar} placeholder={t("common.none")} options={options.pillars} /></Field>}
         <QualityHints hints={objectiveHints({ title, top: isCompany, supports: supportsKrId || null })} />
@@ -193,16 +194,17 @@ export function NewObjectiveButton({ options, defaultUnitId }: { options: OkrOpt
   // Ask Altely sends "?draft=<goal>" to open the form with a drafted objective (F8).
   const query = useSearchParams();
   const goal = query.get("draft") ?? "";
+  const pillar = query.get("pillar") ?? "";
   const [open, setOpen] = useState(false);
   const shown = open || !!goal;
   const onOpenChange = (o: boolean) => {
     setOpen(o);
-    if (!o && goal) { const u = new URL(window.location.href); u.searchParams.delete("draft"); window.history.replaceState(null, "", u); }
+    if (!o && goal) { const u = new URL(window.location.href); u.searchParams.delete("draft"); u.searchParams.delete("pillar"); window.history.replaceState(null, "", u); }
   };
   if (!options.units.length) return null;
   return <>
     <Button variant="primary" onClick={() => setOpen(true)}>{t("okrEdit.newObjective")}</Button>
-    {shown && <ObjectiveForm key={goal} open onOpenChange={onOpenChange} options={options} defaultUnitId={defaultUnitId} goal={goal || undefined} />}
+    {shown && <ObjectiveForm key={goal} open onOpenChange={onOpenChange} options={options} defaultUnitId={defaultUnitId} goal={goal || undefined} pillarId={pillar || undefined} />}
   </>;
 }
 
@@ -256,6 +258,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
         ...(pillar ? [{ label: t("strategy.pillar"), value: pillar }] : []),
         ...(obj.approval && obj.approval !== "published" ? [{ label: t("approval.label"), value: <ApprovalField obj={obj} /> }] : []),
         ...(obj.quality ? [{ label: t("quality.label"), value: <QualityGrade quality={obj.quality} /> }] : []),
+        ...(obj.visibility === "unit" ? [{ label: t("visibility.label"), value: <span data-unit-only>{t("visibility.unitField")}</span> }] : []),
         ...(obj.visibility === "private" ? [{ label: t("visibility.label"), value: <span data-private>{t("visibility.field", { reason: obj.privateReason ?? "" })}</span> }] : []),
         ...(obj.addedLate ? [{ label: t("cycle.late.label"), value: <span data-added-late>{t("cycle.late.field")}</span> }] : []),
         { label: t("okrEdit.kind"), value: <span data-objective-kind>{t(`okrEdit.kind.${obj.kind ?? "committed"}`)}</span> },
@@ -265,6 +268,10 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
       content: (<>
         <ObjectiveSummary krs={mine} />
         <DescriptionBox key={obj.id} obj={obj} />
+        <SuggestionList rows={obj.suggestions} />
+      </>) },
+      // P7: Overview · Key results · Initiatives · Check-ins · History · Discussion.
+      { id: "krs", label: t("objTab.krs"), content: (
         <section className="flex flex-col gap-2" data-objective-krs>
           <h3 className="m-0 text-base font-bold text-fg">{t("okrEdit.keyResults")}</h3>
           {mine.length ? <ul className="m-0 flex list-none flex-col p-0">
@@ -276,10 +283,22 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
               </button>
             </li>)}
           </ul> : <EmptyState title={t("okrEdit.noKrs")} />}
-        </section>
-        <SuggestionList rows={obj.suggestions} />
-        <Discussion key={`d-${obj.id}`} on="objective" entityId={obj.id} threads={obj.discussion ?? []} />
-      </>) }, { id: "history", label: t("history.tab.history"), content: <HistoryTimeline on="objective" id={obj.id} /> }],
+        </section>) },
+      { id: "initiatives", label: t("objTab.initiatives"), content: mine.length
+        ? <div className="flex flex-col gap-6" data-objective-work>{mine.map((k) => <div key={k.id} className="flex flex-col gap-2"><p className="m-0 text-sm font-semibold text-fg-2">{k.title}</p><KrWork kr={k} /></div>)}</div>
+        : <EmptyState title={t("okrEdit.noKrs")} /> },
+      { id: "checkins", label: t("objTab.checkins"), content: (() => {
+        const rows = mine.flatMap((k) => k.history.map((c) => ({ k, c }))).sort((x, y) => y.c.at.localeCompare(x.c.at));
+        return rows.length ? <ol className="m-0 flex list-none flex-col gap-3 p-0" data-objective-checkins>{rows.map(({ k, c }) => (
+          <li key={c.id} className="flex flex-col gap-1 border-b border-line-subtle pb-3 last:border-0">
+            <span className="text-xs font-semibold text-fg-muted">{k.title} · {c.weekLabel}</span>
+            <span className="flex items-center gap-2 text-sm">{c.skipped ? <StatusPill status="not_started" label={t("checkin.skipped")} /> : <KrStatus status={c.status} override={c.overrideReason} />}<span className="text-fg-2">{c.valueText}</span></span>
+            {c.note && <p className="m-0 text-sm text-fg-2">{c.note}</p>}
+            <span className="text-xs text-fg-muted">{[c.author?.name, c.atLabel].filter(Boolean).join(" · ")}</span>
+          </li>))}</ol> : <EmptyState title={t("okr.noHistory")} />;
+      })() },
+      { id: "history", label: t("history.tab.history"), content: <HistoryTimeline on="objective" id={obj.id} /> },
+      { id: "discussion", label: t("objTab.discussion"), content: <Discussion key={`d-${obj.id}`} on="objective" entityId={obj.id} threads={obj.discussion ?? []} /> }],
       actions: <>
         <FollowButton objectiveId={obj.id} />
         {obj.canSuggest && <SuggestButton on="objective" id={obj.id} title={obj.title} />}
@@ -336,7 +355,7 @@ function DescriptionBox({ obj }: { obj: ObjectiveRow }) {
 function ObjectiveSummary({ krs }: { krs: KrRow[] }) {
   const t = useT();
   if (!krs.length) return null;
-  const s = objectiveSummary(krs);
+  const s = objectiveSummary(krs.map((k) => ({ ...k, weight: k.edit?.weight })));
   const label = s.tone === "on" ? "okr.status.on_track" : s.tone === "risk" ? "okr.status.at_risk" : s.tone === "off" ? "okr.status.off_track" : "okr.status.none";
   return <p className="m-0 flex flex-wrap items-center gap-3 text-sm text-fg-2" data-objective-summary data-tone={s.tone}>
     <StatusPill status={s.tone === "on" ? "on_track" : s.tone === "risk" ? "at_risk" : s.tone === "off" ? "off_track" : "not_started"} label={t(label)} />

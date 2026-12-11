@@ -90,6 +90,7 @@ test.describe.serial("email: verify, invite, ask notifications, reset, rate limi
     await kf.getByLabel("Format").selectOption("percent");
     await kf.getByLabel("Target").fill("95");
     await kf.getByRole("button", { name: "Create" }).click();
+    await od.getByRole("tab", { name: "Key results" }).click();
     await od.getByRole("button", { name: /On-time deliveries/ }).click();
 
     const kd = page.getByRole("complementary", { name: "On-time deliveries" });

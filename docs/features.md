@@ -546,7 +546,47 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
 - **Data:** no migration. `ALL_TIME_ZONES` in `lib/domain/timezones.ts` (a fixed list, so server and browser match), `isTimeZone` in `lib/domain/cycle.ts`, `okrHours` in the org limits (`lib/domain/limits.ts`, unit-tested). Twenty-four daily cron entries in `vercel.json`, one per UTC hour.
 - **Not gaps, checked against the spec:** Ask Altely is specified as "search and questions" (no language model), and Compare shows before, after, actor and time as AC14 asks. Where a change came from is shown in History (F14).
 
-## 2026-12-11 — Ask Altely drafts an objective; Compare shows where a change came from (F8, F14, AC14)
+## 2026-12-11 — Ask Altely drafts an objective from a goal or a priority; Compare shows where a change came from (F8, F14, AC14)
 - **What it does:** In **Ask Altely**, any text that is not one of the built-in questions also offers **Draft an objective: <text>**. It opens Execution with the New objective form, and the objective with 3–4 key results is drafted from that goal straight away (Claude when a key is set, the rules otherwise; baselines start at 0). Nothing is created until the person presses Create, so Undo is the usual Undo of the create. In **Reports › Compare**, the "Changed by" column and the change list show where a check-in came from (Slack, the API or a connected source), as History does.
 - **Data:** no migration. The link is `/<org>/execution?draft=<goal>`; `NewObjectiveButton` opens the form from it and drops the parameter when the form closes. e2e in `e2e/drafts.spec.ts`.
-- **Left out:** drafting from a strategic priority picked inside Ask Altely (type its name instead).
+- **Priorities:** asking "priorities" lists the strategic priorities (with any other words narrowing the list); picking one drafts a company objective for it with the Pillar already set. `askIntent(...).priorities` in `lib/domain/ask.ts` (unit-tested).
+- **Left out:** nothing.
+
+## 2026-12-11 — Spec re-read, item by item: fixes (AC7, AC20, AC26/31/41, F2, F7, F11, F12, P4, P7)
+- **How:** the spec was re-read against the code item by item (F1–F18, P1–P14, AC1–AC42). The gaps found and fixed here:
+  - **Same filters in every Execution view (AC26, AC31, AC41):** Table, Kanban and Map all offer Status, Owner and Team under the same link keys (`f.status`, `f.owner`, `f.team`), so switching views shows the same OKRs. The Heat map (rows are teams) has the Team filter and keeps the others in the link. `lib/domain/okrFilters.ts` (unit-tested).
+  - **Off track without waiting (AC7):** a key result more than 25 points behind expected reads Off track everywhere, also when it has no check-in yet or only one from last week. Counts and tiles agree with the rows. "Not started" stays for the first weeks, as the spec says.
+  - **Check-ins are append-only (AC20, spec business rules):** a second check-in for the same week is a new row with the source "correction"; the latest counts, the earlier one stays in the history, and Undo removes only the new one. Nobody's check-in is overwritten.
+  - **Objective status (F7):** the summary line takes the worst status of its key results (each already using the org's thresholds) and weights progress by key result weight.
+  - **F2 rules:** up to 2 co-owners; the owner must be in the owning team or a team under it (company objectives: anyone); a third visibility, **Unit only** (people in the team and teams under it, plus leads above and admins).
+  - **F12:** followers of an objective are told when one of its key results gets worse; the inbox is grouped by the objective, key result or initiative each notification is about.
+  - **F11:** every report shows its as-of time (organisation time zone).
+  - **P4:** a lead can **Nudge the rest** (Home › My team): an in-app reminder to everyone with key results still due, with Undo.
+  - **P7:** the objective drawer has the tabs Overview · Key results · Initiatives · Check-ins · History · Discussion.
+- **Data:** no migration (the new enum values are plain text in SQLite). Unit tests for every rule; e2e in `e2e/spec-gaps-2.spec.ts`, `kanban.spec.ts` (the card now starts Off track), `dependencies.spec.ts`.
+- **Left out, next batch:** the larger F/P items: several supports links per objective (F2/F5), change requests beyond target changes (F10), approver settings and several reviewers (F9), sharing with people and expiring links plus the commenter role (F13), the full report filter set (F11), scoring/permission/notification settings with preview (P13), editable period dates and a kickoff thread (F1), Kanban objective cards and Columns starts (F2), session roles (P14).
+
+## 2026-12-11 — Change requests for any committed change; approver settings and several reviewers (F10, F9)
+- **What it does (F10):** on a committed key result, **Request a change** now covers the target, the due date, the owner, the weight, dropping the key result, and (when a new key result is added to a committed objective) the addition itself. Each request has a reason and an effective date, waits for the approver, and shows on the key result with before and after. Approving applies it; rejecting an added key result removes it. Every step has Undo. Editing those fields directly on a committed key result is refused with a pointer to Request a change.
+- **What it does (F9):** in **Settings › OKRs › Limits and approvals** an admin picks **who approves team OKRs** (the department lead, the CEO, or both) and, with several reviewers, **any one approves** or **all must approve**. Company OKRs stay with admins (the CEO or strategy lead role). The objective drawer shows the assigned reviewers (✓ once they approved), the rule and the **review due date** (a week after it was sent). Reviewers can **Approve**, **Approve with comments** (the comment shows on the objective and goes to the owner) or **Request changes**. With "all must approve" each approval is recorded and the objective moves on only after the last one; an admin's approval always completes it.
+- **Data:** migration `0036_change_kinds`: `change_requests.kind`, `before_text`, `after_text`; `objectives.approved_by`, `review_due`. `changePatch`/`guardedChanges` in `lib/domain/changes.ts`; `reviewerUnits`, `approveStep`, `reviewDueOn` in `lib/domain/approval.ts` (all unit-tested). e2e in `e2e/changes.spec.ts` and `e2e/planning.spec.ts`. Default: both reviewers, any one approves (as before).
+- **Left out:** review comments on single key results (comments go on the objective's discussion), and the review states Scheduled/Held for F10's mid-cycle review.
+
+## 2026-12-11 — Report filters, rules and notification settings with a preview, one History box, Alignment keeps its search (F11, P13, AC40, AC41)
+- **Report filters (F11):** Reports › Overview and Teams have one line with search and the filters **Owner, Priority, Status and Type** next to the team and cycle pickers. They are kept in the link (`?q=`, `?f.owner=` …), so a saved or shared report keeps them; the line shows how many key results are in the report. `matchesReport` in `lib/domain/reports.ts` (unit-tested).
+- **Rules, permissions and notifications (P13):** a new box in Settings › OKRs: team objectives need a supports link (on by default; off lets them go to review without one), members may create their own team's objectives (off by default), and the check-in day reminder, missed check-in reminder and weekly digest can each be switched off for the organisation. A **preview** says in plain words what the choices mean before you save; Save has Undo. `rulesOf`/`rulesPreview` in `lib/domain/orgRules.ts` (unit-tested); the reminder job, `sendBlockers` and `canCreateObjective` follow them.
+- **Strategy › History (AC40):** one box, "Closed periods", with a collapsible section per period instead of a box each.
+- **Alignment (AC41):** the toolbar with search and the view switch stays the same in Matrix, Tree and Chart; the search also narrows the Tree and the Chart (matching units with the units above them), and stays in the link.
+- **Data:** no migration (settings are JSON on the org).
+- **Left out:** chart annotations and scheduled report emails (F11), and scoring-band settings (P13: the bands stay 0.0–0.3 / 0.4–0.6 / 0.7–1.0 as the spec sets them).
+
+## 2026-12-11 — Cycle dates set by the admin and a kickoff thread (F1)
+- **What it does:** Settings › OKRs › Cycle now sets the next period's **start date** as well as its length. It must be a Monday after the current period ends (within a year); Save has Undo, and the .ics calendar follows. The planning board has a **Kickoff** box: the cycle's discussion thread, where leaders talk through the plan and any date changes before an admin applies them (comment, reply, resolve, Undo, @mentions as everywhere else; board viewers only read).
+- **Data:** no migration. `nextStartError` in `lib/domain/cycle.ts` (unit-tested); comments `on = "period"` (plain text in SQLite). e2e in `e2e/cycle.spec.ts` and `e2e/planning.spec.ts`.
+- **Left out:** the per-team planning-week checklist with owners and due dates (the planning board's set state per team covers draft → review → approved), and cycle champions per department.
+
+## 2026-12-11 — Approve re-checks the review rules; a link to a hidden OKR says access is denied (AC3, AC15)
+- **AC3:** approving an objective runs the same checks as Send to review (supports link, key results with a target, linked work or a priority). If key results changed while it was in review, the reviewer is told what is missing and nothing is approved.
+- **AC15:** opening a link to an objective or key result the person may not see shows "You don't have access to that item" and nothing else about it.
+- **Data:** no migration. `openDenied` in `lib/db/visibility.ts`; e2e in `e2e/visibility.spec.ts`.
+- **Left out:** nothing.

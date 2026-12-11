@@ -39,6 +39,7 @@ test("a team lead creates an objective with a key result, edits it, deletes it a
   await kf.getByLabel("Weight").selectOption("2");
   await kf.getByRole("button", { name: "Create" }).click();
   await expect(page.getByText("Key result added: Hamburg office open")).toBeVisible();
+  await drawer.getByRole("tab", { name: "Key results" }).click();
   await expect(drawer.locator("[data-objective-krs]")).toContainText("Hamburg office open");
 
   await drawer.getByRole("button", { name: /Hamburg office open/ }).click();

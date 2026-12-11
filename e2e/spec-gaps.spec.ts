@@ -112,3 +112,18 @@ test("an admin locks the tag list; an objective can't take a tag outside it; Und
   await page.reload();
   await expect(page.locator("[data-limits-form]").getByLabel(/Locked tag list/)).toHaveValue("");
 });
+
+test("rules, permissions and notifications: the preview follows the choices, saved, then Undo (P13)", async ({ page }) => {
+  await page.goto("/northwind/settings/okrs");
+  const f = page.locator("[data-rules-form]");
+  await expect(f.locator("[data-rules-preview]")).toContainText("can't go to review until it supports");
+  await f.getByLabel("Team objectives need a supports link").selectOption("off");
+  await f.getByLabel("Weekly digest").selectOption("off");
+  await expect(f.locator("[data-rules-preview]")).toContainText("Team objectives can go to review without a supports link.");
+  await expect(f.locator("[data-rules-preview]")).toContainText("No weekly digest.");
+  await f.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Rules saved")).toBeVisible();
+  await page.getByRole("button", { name: "Undo" }).last().click();
+  await page.reload();
+  await expect(page.locator("[data-rules-form]").getByLabel("Weekly digest")).toHaveValue("on");
+});

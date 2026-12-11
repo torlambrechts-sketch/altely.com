@@ -1,4 +1,4 @@
-import { LinkButton, WaitingList, CheckInAll, TeamCheckInButton, OverviewPage, UnitPicker, ContentBox, EmptyState, AnswerTile, WeekBars, HealthDonut, UnitLines, KrList, KrDrawer, TeamHeader, TeamTree, AsksToUs, NewObjectiveButton, ObjectiveDrawer, FeedItem, KrLine, PeriodPicker, ClosedNote, HealthPanel } from "@/components/betelos";
+import { NudgeButton, LinkButton, WaitingList, CheckInAll, TeamCheckInButton, OverviewPage, UnitPicker, ContentBox, EmptyState, AnswerTile, WeekBars, HealthDonut, UnitLines, KrList, KrDrawer, TeamHeader, TeamTree, AsksToUs, NewObjectiveButton, ObjectiveDrawer, FeedItem, KrLine, PeriodPicker, ClosedNote, HealthPanel } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { companyHome, teamHome, meHome, homeKicker } from "@/lib/db/home";
@@ -56,7 +56,7 @@ export default async function Home({ params, searchParams }: { params: Promise<{
           <TeamTree objectives={d.objectives} krs={d.krs} teamKrIds={d.teamKrIds} members={d.members} view={sp.view === "members" ? "members" : "okrs"} />
           <AsksToUs asks={d.asks} />
           <HealthPanel {...await healthPanel(ctx, d.unit.id)} />
-          <ContentBox boxKey="home.team.week" title={t("home.team.week")} sub={[d.completion.total ? t("home.team.completion", { done: d.completion.done, total: d.completion.total }) : "", d.feedTotal > d.feed.length ? t("home.team.latest", { n: d.feed.length, all: d.feedTotal }) : ""].filter(Boolean).join(" · ")}>
+          <ContentBox boxKey="home.team.week" title={t("home.team.week")} actions={d.canNudge ? <NudgeButton unitId={d.unit.id} /> : undefined} sub={[d.completion.total ? t("home.team.completion", { done: d.completion.done, total: d.completion.total }) : "", d.feedTotal > d.feed.length ? t("home.team.latest", { n: d.feed.length, all: d.feedTotal }) : ""].filter(Boolean).join(" · ")}>
             {d.feed.length ? <div className="grid grid-cols-2 gap-x-6">{d.feed.map((f) => <FeedItem key={f.id} item={f} />)}</div> : <EmptyState title={t("home.team.noFeed")} />}
           </ContentBox>
         </>}>

@@ -10,7 +10,8 @@ import { ContentBox } from "../ContentBox";
 import { publishApproved } from "@/lib/db/approvalActions";
 import { APPROVAL_STATES, type ApprovalState } from "@/lib/domain/enums";
 import { setState } from "@/lib/domain/approval";
-import type { ObjectiveRow } from "../home/types";
+import type { ObjectiveRow, ThreadRow } from "../home/types";
+import { Discussion } from "../home/Discussion";
 
 const PILL = { draft: "not_started", in_review: "at_risk", approved: "on_track", published: "completed" } as const;
 
@@ -65,6 +66,16 @@ export function CoverageStrip({ coverage }: { coverage: { id: string; title: str
           <span className={c.n ? "text-xs text-fg-2" : "text-xs font-semibold text-danger-fg"}>{c.n ? t("align.coverage", { n: c.n }) : t("align.noOkrs")}</span>
         </li>)}
       </ul>
+    </ContentBox>
+  );
+}
+
+/** The cycle's kickoff thread (F1): leaders discuss the plan and any date changes before the admin applies them. */
+export function KickoffThread({ periodId, periodLabel, threads }: { periodId: string; periodLabel: string; threads: ThreadRow[] }) {
+  const t = useT();
+  return (
+    <ContentBox boxKey="execution.planning.kickoff" title={t("kickoff.title", { period: periodLabel })} sub={t("kickoff.sub")}>
+      <Discussion on="period" entityId={periodId} threads={threads} title={false} />
     </ContentBox>
   );
 }

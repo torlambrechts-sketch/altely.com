@@ -1,12 +1,15 @@
 import type { Actor } from "./permissions";
 
-/** New objectives in a unit: admins and that unit's leads. */
-export const canCreateObjective = (a: Actor, unitId: string) => a.isAdmin || a.leadOf.includes(unitId);
+/** Admins and the unit's leads; members of the unit too when the org allows it (P13). */
+export const canCreateObjective = (a: Actor, unitId: string) => a.isAdmin || a.leadOf.includes(unitId) || (!!a.membersCreate && !a.viewer && (a.memberOf ?? []).includes(unitId));
 
 /** Edit or delete an objective and add, edit or delete its key results: admins, the unit's leads and the objective's owner. */
-/** Admins, leads of the unit and above, the owner and the co-owners (F2). */
-export const canEditObjective = (a: Actor, o: { unitId: string; ownerId: string | null; coOwnerIds?: string[] | null }) =>
-  canCreateObjective(a, o.unitId) || (!!o.ownerId && o.ownerId === a.personId) || (!!a.personId && (o.coOwnerIds ?? []).includes(a.personId));
+/** Admins, leads of the unit and above, the owner, the co-owners (F2) and people the owner delegated edit rights to (F13). */
+export const canEditObjective = (a: Actor, o: { unitId: string; ownerId: string | null; coOwnerIds?: string[] | null; delegates?: string[] | null }) =>
+  !a.viewer && (a.isAdmin || a.leadOf.includes(o.unitId) || (!!o.ownerId && o.ownerId === a.personId) || (!!a.personId && [...(o.coOwnerIds ?? []), ...(o.delegates ?? [])].includes(a.personId)));
+
+/** F13: the owner, the unit's leads and admins share an objective with people and delegate edit rights (not co-owners or delegates). */
+export const canShareObjective = (a: Actor, o: { unitId: string; ownerId: string | null }) => !a.viewer && (a.isAdmin || a.leadOf.includes(o.unitId) || (!!o.ownerId && o.ownerId === a.personId));
 
 /** Units the actor may create objectives in. */
 export const creatableUnits = <U extends { id: string }>(a: Actor, units: U[]) => units.filter((u) => canCreateObjective(a, u.id));

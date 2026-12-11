@@ -1,7 +1,7 @@
 import { sqliteTable, text, real, integer, index, uniqueIndex, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { base, units, people } from "./app";
 import { pillars, periods } from "./strategy";
-import { CHECKIN_STATUSES, KR_FORMATS, FOLLOW_UP_KINDS, FOLLOW_UP_STATUSES, DECISIONS, KR_DIRECTIONS, OBJECTIVE_KINDS, COMMENT_KINDS, COMMENT_ON, APPROVAL_STATES, CHANGE_STATES, VISIBILITIES, CADENCES } from "../../lib/domain/enums";
+import { CHECKIN_STATUSES, KR_FORMATS, FOLLOW_UP_KINDS, FOLLOW_UP_STATUSES, DECISIONS, KR_DIRECTIONS, OBJECTIVE_KINDS, COMMENT_KINDS, COMMENT_ON, APPROVAL_STATES, CHANGE_STATES, CHANGE_KINDS, VISIBILITIES, CADENCES, ACCESS_STATES } from "../../lib/domain/enums";
 
 /** An objective of one unit. A team objective can support a company (or parent unit) key result. */
 export const objectives = sqliteTable("objectives", {
@@ -32,6 +32,12 @@ export const objectives = sqliteTable("objectives", {
   /** Planning (F9): Draft → In review → Approved → Published, and the reviewer's note when changes were requested. */
   approval: text("approval", { enum: APPROVAL_STATES }).notNull().default("published"),
   reviewNote: text("review_note").notNull().default(""),
+  /** F9: the reviewers who approved so far (person ids; with the rule "all must approve") and when the review is due (YYYY-MM-DD). */
+  approvedBy: text("approved_by", { mode: "json" }).$type<string[]>().notNull().default([]),
+  reviewDue: text("review_due"),
+  /** F13: people a private or unit-only objective is shared with, and people the owner delegated edit rights to for its cycle. */
+  sharedWith: text("shared_with", { mode: "json" }).$type<string[]>().notNull().default([]),
+  delegates: text("delegates", { mode: "json" }).$type<string[]>().notNull().default([]),
   /** Peer feedback (AC23): a draft shared with peer teams' leads, who comment but cannot edit. */
   peerFeedback: integer("peer_feedback", { mode: "boolean" }).notNull().default(false),
   /** Co-owners (F2): people who may edit it next to the owner. Tags: free labels for filtering. */
@@ -121,6 +127,16 @@ export const comments = sqliteTable("comments", {
   resolvedAt: integer("resolved_at", { mode: "timestamp_ms" }),
 }, (t) => [index("comments_entity").on(t.orgId, t.on, t.entityId)]);
 
+/** Access requests (F13): someone asks to see an objective they may not see; an editor grants (shares it) or denies. */
+export const accessRequests = sqliteTable("access_requests", {
+  ...base(),
+  objectiveId: text("objective_id").notNull().references(() => objectives.id, { onDelete: "cascade" }),
+  personId: text("person_id").notNull().references(() => people.id, { onDelete: "cascade" }),
+  status: text("status", { enum: ACCESS_STATES }).notNull().default("pending"),
+  decidedBy: text("decided_by").references(() => people.id, { onDelete: "set null" }),
+  decidedAt: integer("decided_at", { mode: "timestamp_ms" }),
+}, (t) => [index("access_requests_objective").on(t.objectiveId)]);
+
 /** Change requests (F10): a key result's target change during the period, with a reason. Committed OKRs need the approver; approved changes show as markers on the chart. */
 export const changeRequests = sqliteTable("change_requests", {
   ...base(),
@@ -135,6 +151,11 @@ export const changeRequests = sqliteTable("change_requests", {
   decisionNote: text("decision_note").notNull().default(""),
   /** The date the new target applies from (AC12); the chart marker sits there. Empty = the approval date. */
   effectiveOn: text("effective_on"),
+  /** F10: target (before/after), due (dueOn), owner (ownerId), weight (before/after), drop (the key result goes) or add (a new key result waiting for approval). */
+  kind: text("kind", { enum: CHANGE_KINDS }).notNull().default("target"),
+  /** For due and owner changes: the old and new value as text (a date or a person id). */
+  beforeText: text("before_text").notNull().default(""),
+  afterText: text("after_text").notNull().default(""),
 }, (t) => [index("change_requests_kr").on(t.keyResultId)]);
 
 /** Team retrospective at close (F10): three answers per unit and period. */

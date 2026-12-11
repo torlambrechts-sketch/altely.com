@@ -36,6 +36,7 @@ test("a private objective is hidden from others, and its link shows nothing (AC1
   await expect(page.getByRole("row", { name: new RegExp(SOC) })).toHaveCount(0);
   await expect(page.getByRole("complementary", { name: SOC })).toHaveCount(0);
   await expect(page.locator("main")).not.toContainText(SOC);
+  await expect(page.locator("[data-no-access]")).toContainText("You don't have access to that item.");
 
   // Back to public for the other specs.
   await be(page, /Samuel O\./);

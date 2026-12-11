@@ -45,9 +45,9 @@ export async function workloadRows(ctx: Ctx, rows: InitiativeRow[]) {
 }
 
 /** The initiative threads (F4: shown in the initiative and in the key result side window). */
-export async function initiativeThreads(ctx: Ctx, ids: string[]): Promise<Record<string, ThreadRow[]>> {
+export async function initiativeThreads(ctx: Ctx, ids: string[], on: "initiative" | "period" = "initiative"): Promise<Record<string, ThreadRow[]>> {
   if (!ids.length) return {};
-  const [cms, people] = await Promise.all([db.select().from(comments).where(and(eq(comments.orgId, ctx.org.id), eq(comments.on, "initiative"), inArray(comments.entityId, ids))), getPeople(ctx.org.id)]);
+  const [cms, people] = await Promise.all([db.select().from(comments).where(and(eq(comments.orgId, ctx.org.id), eq(comments.on, on), inArray(comments.entityId, ids))), getPeople(ctx.org.id)]);
   const p = (id: string | null) => { const x = people.find((y) => y.id === id); return x ? { id: x.id, name: x.name, initials: x.initials, color: x.color } : null; };
   const day = (d: Date) => d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
   const reply = (c: (typeof cms)[number]) => ({ id: c.id, author: p(c.authorId), body: c.body, atLabel: day(c.createdAt) });

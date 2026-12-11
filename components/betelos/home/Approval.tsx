@@ -25,7 +25,8 @@ export function ApprovalField({ obj }: { obj: ObjectiveRow }) {
     <span className="flex flex-col gap-1">
       <span><ApprovalPill state={obj.approval} /></span>
       {obj.peerFeedback && obj.approval === "draft" && <span data-peer-feedback><StatusPill status="active" label={t("peer.pill")} /></span>}
-      {obj.reviewNote && <span className="text-xs text-fg-2" data-review-note>{t("approval.note", { note: obj.reviewNote })}</span>}
+      {obj.reviewers?.length ? <span className="text-xs text-fg-2" data-reviewers>{t(obj.reviewers.length > 1 ? `approval.reviewers.${obj.reviewRule ?? "any"}` : "approval.reviewer", { names: obj.reviewers.map((r) => r.approved ? t("approval.reviewerDone", { name: r.name }) : r.name).join(", ") })}{obj.reviewDue ? ` · ${t("approval.due", { date: obj.reviewDue })}` : ""}</span> : null}
+      {obj.reviewNote && <span className="text-xs text-fg-2" data-review-note>{t(obj.approval === "draft" ? "approval.note" : "approval.comment", { note: obj.reviewNote })}</span>}
       {obj.canSubmit && !!obj.blockers?.length && <span id={`block-${obj.id}`} className="flex flex-col text-xs text-danger-fg" data-approval-blockers>
         {obj.blockers.map((b) => <span key={b}>{t(`approval.block.${b}`)}</span>)}
       </span>}
@@ -38,20 +39,21 @@ export function ApprovalActions({ obj }: { obj: ObjectiveRow }) {
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
-  const [ask, setAsk] = useState(false);
+  const [ask, setAsk] = useState<"changes" | "comment" | null>(null);
   const [note, setNote] = useState("");
   const blocked = !!obj.blockers?.length;
   return <>
     {obj.canSubmit && <Button onClick={() => run(() => askPeerFeedback(slug, obj.id, !obj.peerFeedback))}>{t(obj.peerFeedback ? "peer.stop" : "peer.ask")}</Button>}
     {obj.canSubmit && <Button variant="primary" disabled={blocked} aria-describedby={blocked ? `block-${obj.id}` : undefined} onClick={() => run(() => sendToReview(slug, obj.id))}>{t("approval.send")}</Button>}
     {obj.canReview && <>
-      <Button onClick={() => setAsk(true)}>{t("approval.requestChanges")}</Button>
+      <Button onClick={() => setAsk("changes")}>{t("approval.requestChanges")}</Button>
+      <Button onClick={() => setAsk("comment")}>{t("approval.approveWith")}</Button>
       <Button variant="primary" onClick={() => run(() => approveObjective(slug, obj.id))}>{t("approval.approve")}</Button>
     </>}
-    {ask && <Modal open onOpenChange={setAsk} title={t("approval.requestChanges")}>
-      <form className="flex flex-col gap-4" onSubmit={async (e) => { e.preventDefault(); const r = await run(() => requestChanges(slug, obj.id, note)); if (r.ok) setAsk(false); }}>
-        <Field label={t("approval.whatToChange")}><TextArea value={note} onChange={(e) => setNote(e.target.value)} required maxLength={1000} /></Field>
-        <div className="flex justify-end gap-2"><Button type="button" onClick={() => setAsk(false)}>{t("common.cancel")}</Button><Button type="submit" variant="primary">{t("approval.sendBack")}</Button></div>
+    {ask && <Modal open onOpenChange={(o) => !o && setAsk(null)} title={t(ask === "changes" ? "approval.requestChanges" : "approval.approveWith")}>
+      <form className="flex flex-col gap-4" onSubmit={async (e) => { e.preventDefault(); const r = await run(() => ask === "changes" ? requestChanges(slug, obj.id, note) : approveObjective(slug, obj.id, note)); if (r.ok) { setAsk(null); setNote(""); } }}>
+        <Field label={t(ask === "changes" ? "approval.whatToChange" : "approval.comments")}><TextArea value={note} onChange={(e) => setNote(e.target.value)} required maxLength={1000} /></Field>
+        <div className="flex justify-end gap-2"><Button type="button" onClick={() => setAsk(null)}>{t("common.cancel")}</Button><Button type="submit" variant="primary">{t(ask === "changes" ? "approval.sendBack" : "approval.approve")}</Button></div>
       </form>
     </Modal>}
   </>;

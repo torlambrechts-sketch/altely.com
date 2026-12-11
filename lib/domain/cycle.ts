@@ -84,3 +84,19 @@ export function toIcs(name: string, events: CycleEvent[], stamp: string): string
   lines.push("END:VCALENDAR");
   return lines.join("\r\n") + "\r\n";
 }
+
+/**
+ * The admin sets the next period's start date (F1). It must be a Monday after the current period ends, at most a year out.
+ * Returns a strings key or null.
+ */
+export function nextStartError(startOn: string, current: { startOn: string; weeks: number } | null): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(startOn) || Number.isNaN(Date.parse(`${startOn}T00:00:00Z`))) return "cycle.err.start";
+  if (new Date(`${startOn}T00:00:00Z`).getUTCDay() !== 1) return "cycle.err.monday";
+  if (current) {
+    const end = Date.parse(`${current.startOn}T00:00:00Z`) + current.weeks * 7 * 86_400_000;
+    const at = Date.parse(`${startOn}T00:00:00Z`);
+    if (at < end) return "cycle.err.overlap";
+    if (at > end + 52 * 7 * 86_400_000) return "cycle.err.start";
+  }
+  return null;
+}

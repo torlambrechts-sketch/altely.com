@@ -7,7 +7,7 @@ import { StatusMark } from "./home/Okr";
 import { useApp, useT } from "./Strings";
 import { flatten, type NavItem } from "./nav";
 import { askAltely } from "@/lib/db/ask";
-import type { AskItem } from "@/lib/domain/ask";
+import { askIntent, type AskItem } from "@/lib/domain/ask";
 
 /**
  * Ask Altely in the top bar (spec: "search and questions"): search objectives, key results, people and pages, or ask
@@ -37,7 +37,7 @@ export function AskAltely({ nav }: { nav: NavItem[] }) {
   const close = () => { setOpen(false); setQ(""); };
   // F8: any text that is not a question can become a drafted objective.
   const goal = q.trim();
-  const canDraft = goal.length >= 3 && !res.answer;
+  const canDraft = goal.length >= 3 && !res.answer && !askIntent(goal).priorities;
   const kindLabel = (k: AskItem["kind"]) => t(`ask.kind.${k}`);
 
   return (
@@ -61,7 +61,7 @@ export function AskAltely({ nav }: { nav: NavItem[] }) {
             {res.items.map((x) => (
               <li key={`${x.kind}:${x.id}`}>
                 <Link prefetch={false} href={`/${slug}/${x.href}`} onClick={close} className="flex items-center gap-3 rounded-control px-3 py-2 hover:bg-soft focus:bg-soft" data-ask-item={x.label}>
-                  {x.kind === "kr" ? <StatusMark status={(x.status ?? null) as never} /> : <span className="w-3" aria-hidden />}
+                  {x.kind === "kr" ? <StatusMark status={(x.status ?? null) as never} /> : x.kind === "priority" ? <Icon name="sparkles" size={13} /> : <span className="w-3" aria-hidden />}
                   <span className="flex min-w-0 flex-col"><span className="truncate text-fg">{x.label}</span>{x.sub && <span className="truncate text-xs text-fg-muted">{x.sub}</span>}</span>
                   <span className="ml-auto text-xs uppercase tracking-caps text-fg-muted">{kindLabel(x.kind)}</span>
                 </Link>

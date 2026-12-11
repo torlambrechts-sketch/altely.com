@@ -40,7 +40,7 @@ export async function slackCommand(form: URLSearchParams, lookupEmail?: (token: 
   if (cmd.kind !== "checkin") return reply("Use /checkin to list your key results, then /checkin <number> <value> [confidence 1–10] [one sentence], e.g. /checkin 2 14 7 Two more playbooks live.");
   const k = rows[cmd.n - 1];
   if (!k) return reply(`There is no key result ${cmd.n}. ${list ? `Yours:\n${list}` : ""}`);
-  const last = d.ci.filter((x) => x.keyResultId === k.id).sort((a, b) => b.week.localeCompare(a.week))[0];
+  const last = d.ciRaw.filter((x) => x.keyResultId === k.id).sort((a, b) => b.week.localeCompare(a.week))[0];
   const r = await checkInWith(ctx, k.id, { value: cmd.value, confidence: cmd.confidence ?? last?.confidence ?? 5, note: cmd.note || "Checked in from Slack" });
   return reply(r.ok ? `${r.message}. Undo it in Altely if it was a mistake.` : r.message);
 }

@@ -4,7 +4,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useApp, useT } from "../Strings";
 import { ContentBox } from "../ContentBox";
 import { ViewSwitch } from "../ViewSwitch";
-import { PageToolbar } from "../PageToolbar";
 import { MapCanvas, type MapNode } from "../MapCanvas";
 import { href } from "../nav";
 import { setPref } from "@/lib/db/actions";
@@ -35,21 +34,25 @@ export function AlignmentViews({ matrix, map, objectives, krs, units }: { matrix
     window.history.replaceState(window.history.state, "", u.href);
   }, [q]);
   const switcher = <ViewSwitch label={t("align.views")} value={view} onChange={pick} options={[{ value: "matrix", label: t("align.matrix") }, { value: "tree", label: t("align.tree") }, { value: "chart", label: t("align.chart") }]} />;
+  // AC41: the toolbar (search and view switch) stays the same in every view; only the content changes.
   return <>
-    {view === "matrix"
-      ? <div data-page-toolbar><FilterBar filterSetId="strategy.alignment" placeholder={t("align.search")} q={q} onQ={setQ} action={switcher} /></div>
-      : <PageToolbar>{switcher}</PageToolbar>}
-    {view === "tree" ? <CompanyMap map={map} objectives={objectives} krs={krs} /> : view === "chart" ? <OrgChart units={units} /> : <AlignmentMatrix cols={matrix.cols} rows={matrix.rows} q={q} />}
+    <div data-page-toolbar><FilterBar filterSetId="strategy.alignment" placeholder={t("align.search")} q={q} onQ={setQ} action={switcher} /></div>
+    {view === "tree" ? <CompanyMap map={map} objectives={objectives} krs={krs} q={q} /> : view === "chart" ? <OrgChart units={units} q={q} /> : <AlignmentMatrix cols={matrix.cols} rows={matrix.rows} q={q} />}
   </>;
 }
 
-function OrgChart({ units }: { units: ChartUnit[] }) {
+function OrgChart({ units, q = "" }: { units: ChartUnit[]; q?: string }) {
   const t = useT();
   const { slug } = useApp();
   const router = useRouter();
   const byId = new Map(units.map((u) => [u.id, u]));
   const counts = (u: ChartUnit) => [t(u.objectives === 1 ? "home.tree.obj1" : "home.tree.objN", { n: u.objectives }), t(u.krs === 1 ? "home.tree.kr1" : "home.tree.krN", { n: u.krs })].join(" · ");
-  const nodes: MapNode[] = treeLayout(units).map((n) => {
+  // AC41: the search keeps the matching units and the units above them.
+  const s = q.trim().toLowerCase();
+  const keep = new Set<string>();
+  if (s) for (const u of units) if (u.name.toLowerCase().includes(s)) for (let x: ChartUnit | undefined = u; x && !keep.has(x.id); x = x.parentId ? byId.get(x.parentId) : undefined) keep.add(x.id);
+  const shown = s ? units.filter((u) => keep.has(u.id)) : units;
+  const nodes: MapNode[] = treeLayout(shown).map((n) => {
     const u = byId.get(n.id)!; const tone = toneOf(u.health); const share = onTrackShare(u.health);
     return { ...n, label: `${u.name}: ${counts(u)}`, render: <>
       <span className="text-xs font-semibold text-fg-muted">{t(`unitType.${u.type}`)}</span>

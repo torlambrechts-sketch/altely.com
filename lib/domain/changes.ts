@@ -30,3 +30,21 @@ export function attention(k: { status: string | null; stale: boolean; riskFlag: 
   if (k.pendingChange) out.push("change");
   return out;
 }
+
+/** F10: the key result fields a change request sets once approved (drop and add change no field). */
+export function changePatch(c: { kind: string; after: number; afterText: string }): Record<string, unknown> | null {
+  if (c.kind === "target") return { target: c.after };
+  if (c.kind === "weight") return { weight: c.after };
+  if (c.kind === "due") return { dueOn: c.afterText || null };
+  if (c.kind === "owner") return { ownerId: c.afterText || null };
+  return null;
+}
+
+/** F10: the guarded fields an edit changes mid-period (due date, owner, weight); with these, a committed OKR's edit becomes a change request. */
+export function guardedChanges(before: { dueOn: string | null; ownerId: string | null; weight: number }, after: { dueOn: string | null; ownerId: string | null; weight: number }): ("due" | "owner" | "weight")[] {
+  const out: ("due" | "owner" | "weight")[] = [];
+  if ((before.dueOn ?? null) !== (after.dueOn ?? null)) out.push("due");
+  if ((before.ownerId ?? null) !== (after.ownerId ?? null)) out.push("owner");
+  if (before.weight !== after.weight) out.push("weight");
+  return out;
+}

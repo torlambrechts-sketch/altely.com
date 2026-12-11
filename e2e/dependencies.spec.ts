@@ -35,6 +35,8 @@ test("decline an ask with a reason (AC10): the asking key result shows a risk fl
   await page.goto("/northwind/inbox");
   await be(page, /Paul W\./);
   await expect(page.locator("[data-box='inbox.list']")).toContainText("Samuel O. declined your ask: MDR partner offer we can show HanseNet");
+  // F12: grouped by the object each notification is about.
+  await expect(page.locator("[data-inbox-group]").first()).toBeVisible();
 });
 
 test("Strategy › Alignment: units by pillar with coverage; an objective opens its drawer", async ({ page }) => {

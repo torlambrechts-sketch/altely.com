@@ -42,3 +42,20 @@ test("board pack: company OKRs only, with a print button (F11)", async ({ page }
   await expect(page.getByRole("button", { name: "Print or save as PDF" })).toBeHidden();
   await expect(objs).toBeVisible();
 });
+
+test("every report filters by owner, priority, status and type on the line with search, kept in the link (F11)", async ({ page }) => {
+  await page.goto("/northwind/reports");
+  const bar = page.locator("[data-report-filters]");
+  const all = await bar.getByText(/\d+ key results/).textContent();
+  await bar.getByRole("combobox", { name: "Status" }).selectOption("off_track");
+  await expect(page).toHaveURL(/f\.status=off_track/);
+  await expect(bar.getByText(/\d+ key results/)).not.toHaveText(all!);
+  await expect(page.locator("[data-tiles]")).toBeVisible();
+  await noSeriousA11y(page);
+  await page.getByRole("tab", { name: "Teams" }).click();
+  await expect(page).toHaveURL(/tab=teams/);
+  await page.goto("/northwind/reports?tab=teams&q=zzzz-nothing");
+  await expect(page.locator("[data-box='reports.teams']").getByRole("row", { name: /Sales & Marketing/ })).toHaveCount(0);
+  await expect(page.locator("[data-report-filters]").getByRole("combobox", { name: "Priority" })).toBeVisible();
+  await expect(page.locator("[data-report-filters]").getByRole("combobox", { name: "Type" })).toBeVisible();
+});

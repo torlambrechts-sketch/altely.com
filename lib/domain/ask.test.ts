@@ -24,3 +24,16 @@ describe("Ask Altely (top bar search and questions)", () => {
     expect(askAnswer(items, askIntent(""), "p1")).toEqual([]);
   });
 });
+
+describe("priorities (F8)", () => {
+  const items = [
+    { kind: "priority" as const, id: "p1", label: "Grow in the DACH region", href: "x" },
+    { kind: "priority" as const, id: "p2", label: "Operational excellence", href: "x" },
+    { kind: "obj" as const, id: "o1", label: "Grow revenue", href: "x" },
+  ];
+  it("lists every strategic priority, or the ones matching the other words", () => {
+    expect(askIntent("strategic priorities").priorities).toBe(true);
+    expect(askAnswer(items, askIntent("priorities"), "me").map((x) => x.id)).toEqual(["p1", "p2"]);
+    expect(askAnswer(items, askIntent("priority grow"), "me").map((x) => x.id)).toEqual(["p1"]);
+  });
+});

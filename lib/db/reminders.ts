@@ -1,4 +1,5 @@
 import "server-only";
+import { rulesOf } from "@/lib/domain/orgRules";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import { orgs, objectives, keyResults, checkIns, units, follows, people, members, comments, roles, userPrefs } from "@/db/schema";
@@ -24,6 +25,7 @@ export async function runReminders(now = new Date(), forceDay?: number) {
   let sent = 0;
   for (const org of await db.select().from(orgs)) {
     const due = checkInDayOf(org.settings);
+    const rules = rulesOf(org.settings); // P13: which reminders the organisation sends
     // AC18, F12: the job runs at several UTC hours; each person gets reminders at 09:00 on a working day in their own time zone
     // (Inbox › Settings), else the organisation's. Tests force the day.
     const orgZone = timeZoneOf(org.settings);
@@ -43,7 +45,7 @@ export async function runReminders(now = new Date(), forceDay?: number) {
     const cis: CheckIn[] = (await db.select().from(checkIns).where(and(eq(checkIns.orgId, org.id), inArray(checkIns.keyResultId, krRows.map((k) => k.id)))))
       .map((c) => ({ ...c, createdAt: c.createdAt }));
     const krs: (Kr & { createdWeek: string })[] = krRows.map((k) => ({ ...k, contributorIds: [], createdWeek: weekOf(k.createdAt) }));
-    if (dueNow.size) {
+    if (dueNow.size && rules.reminders) {
       for (const r of dueReminders(krs, cis, week).filter((r) => dueNow.has(r.personId))) {
         const titles = r.krs.map((k) => k.title).join(", ");
         const to = await notify(org.id, [r.personId], "checkin_due", { title: tr("notify.due", { n: r.krs.length }), body: titles, link: "home?tab=me" });
@@ -53,7 +55,7 @@ export async function runReminders(now = new Date(), forceDay?: number) {
     if (missedNow.size) {
       const ms = missedReminders(krs, cis, week);
       const leads = new Map((await db.select({ id: units.id, leadId: units.leadId }).from(units).where(eq(units.orgId, org.id))).map((u) => [u.id, u.leadId]));
-      for (const m of ms) {
+      for (const m of rules.missed ? ms : []) {
         const link = `home?tab=me&open=kr:${m.kr.id}`;
         const to = m.kr.ownerId && missedNow.has(m.kr.ownerId) ? await notify(org.id, [m.kr.ownerId], "checkin_missed", { title: tr("notify.missed", { kr: m.kr.title }), link }) : [];
         sent += to.length + (await emailReminder(org.id, to, t, "checkinMissed", { kr: m.kr.title }, link));
@@ -72,7 +74,7 @@ export async function runReminders(now = new Date(), forceDay?: number) {
       const since = new Date(now.getTime() - 7 * 86400000);
       const kudos = (await db.select().from(comments).where(and(eq(comments.orgId, org.id), eq(comments.kind, "kudos")))).filter((c) => c.on === "kr" && c.createdAt >= since);
       const name = new Map(ps.map((p) => [p.id, p.name]));
-      for (const p of ps.filter((p) => missedNow.has(p.id))) {
+      for (const p of ps.filter((p) => rules.digest && missedNow.has(p.id))) {
         const followed = objs.filter((o) => fs.some((f) => f.personId === p.id && f.objectiveId === o.id));
         const d = digestFor(p.id, krs, cis, week, followed);
         if (!d) continue;

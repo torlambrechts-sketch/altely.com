@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { weekCompletion, checkInRate, rateTone, rollup, toCsv, meanRate } from "./reports";
+import { weekCompletion, checkInRate, rateTone, rollup, toCsv, meanRate, matchesReport } from "./reports";
 import type { CheckIn, Kr } from "./okr";
 
 const kr = (id: string): Kr => ({ id, objectiveId: "o", unitId: "u", title: id, ownerId: null, contributorIds: [], format: "count", startValue: 0, target: 10 });
@@ -25,5 +25,24 @@ describe("reports", () => {
   });
   it("writes safe CSV", () => {
     expect(toCsv([["Team", "Note"], ["Sales", 'Said "hi", then left'], ["=SUM(A1)", 3]])).toBe('Team,Note\r\nSales,"Said ""hi"", then left"\r\n\'=SUM(A1),3\r\n');
+  });
+});
+
+describe("nudgeTargets (P4)", () => {
+  it("picks people with key results still due, not me", async () => {
+    const { nudgeTargets } = await import("./reports");
+    expect(nudgeTargets([{ id: "a", due: 2 }, { id: "b", due: 0 }, { id: "me", due: 1 }], "me")).toEqual(["a"]);
+  });
+});
+
+describe("report filters (F11)", () => {
+  const k = { title: "German pipeline", objective: "Grow in DACH", ownerId: "mo", status: "at_risk", kind: "committed", pillarId: "p1" };
+  it("keeps key results that match search, owner, priority, status and type", () => {
+    expect(matchesReport(k, {})).toBe(true);
+    expect(matchesReport(k, { q: "dach", owner: "mo", priority: "p1", status: "at_risk", type: "committed" })).toBe(true);
+    expect(matchesReport(k, { owner: "x" })).toBe(false);
+    expect(matchesReport(k, { type: "aspirational" })).toBe(false);
+    expect(matchesReport({ ...k, pillarId: null, status: null }, { priority: "none", status: "none" })).toBe(true);
+    expect(matchesReport(k, { q: "margin" })).toBe(false);
   });
 });

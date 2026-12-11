@@ -25,6 +25,7 @@ test("draft an objective from a goal (rules without an API key), create it with 
   await f.getByRole("button", { name: "Create" }).click();
   await expect(page.getByText("Objective added from a draft: Grow our sales pipeline in the Nordics, with 3 key results")).toBeVisible();
   const drawer = page.getByRole("complementary", { name: "Grow our sales pipeline in the Nordics" });
+  await drawer.getByRole("tab", { name: "Key results" }).click();
   await expect(drawer.locator("[data-objective-krs]")).toContainText("Win rate on qualified deals");
   await undo(page, "Objective added from a draft");
   await expect(page.getByText("Grow our sales pipeline in the Nordics")).toHaveCount(0);
@@ -45,6 +46,20 @@ test("Ask Altely drafts an objective from a free-text goal (F8)", async ({ page 
   await page.keyboard.press("Escape");
   await expect(f).toHaveCount(0);
   await expect(page).not.toHaveURL(/draft=/);
+});
+
+test("Ask Altely lists the strategic priorities; picking one drafts a company objective for it (F8)", async ({ page }) => {
+  await page.goto("/northwind/execution");
+  await be(page, /Tor L\./);
+  await page.locator("[data-ask-altely]").click();
+  await page.locator("[data-ask-input]").fill("priorities");
+  await expect(page.locator("[data-ask-item]")).toHaveCount(4);
+  await expect(page.locator("[data-ask-draft]")).toHaveCount(0);
+  await page.locator("[data-ask-item='Security at the core']").click();
+  const f = page.locator("[data-objective-form]");
+  await expect(f.locator("[data-drafted]")).toBeVisible();
+  await expect(f.getByLabel("Pillar")).toHaveValue(/.+/);
+  await noSeriousA11y(page);
 });
 
 test("Reports › Review drafts a summary, publishes it; a board viewer sees the published review only (F10/F11, AC24)", async ({ page, browser }) => {

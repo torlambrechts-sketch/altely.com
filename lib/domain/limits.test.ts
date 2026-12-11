@@ -5,12 +5,12 @@ import { objectiveHints } from "./quality";
 
 describe("limits and approvals (P13)", () => {
   it("fills the defaults and checks the hard cap", () => {
-    expect(limitsOf({})).toEqual({ objectives: 3, krsMax: 5, hardCap: null, targetApproval: "committed", tags: [], okrHours: 8 });
+    expect(limitsOf({})).toEqual({ objectives: 3, krsMax: 5, hardCap: null, targetApproval: "committed", tags: [], okrHours: 8, reviewer: "both", reviewRule: "any" });
     expect(overHardCap(4, { hardCap: null })).toBe(false);
     expect(overHardCap(4, { hardCap: 4 })).toBe(true);
     expect(overHardCap(3, { hardCap: 4 })).toBe(false);
-    expect(limitsError({ objectives: 3, krsMax: 5, hardCap: 2, targetApproval: "all", tags: [], okrHours: 8 })).toBe("limits.err.cap");
-    expect(limitsError({ objectives: 3, krsMax: 1, hardCap: null, targetApproval: "all", tags: [], okrHours: 8 })).toBe("limits.err.range");
+    expect(limitsError({ objectives: 3, krsMax: 5, hardCap: 2, targetApproval: "all", tags: [], okrHours: 8, reviewer: "both", reviewRule: "any" })).toBe("limits.err.cap");
+    expect(limitsError({ objectives: 3, krsMax: 1, hardCap: null, targetApproval: "all", tags: [], okrHours: 8, reviewer: "both", reviewRule: "any" })).toBe("limits.err.range");
     expect(limitsError(limitsOf({}))).toBeNull();
   });
   it("uses the org's soft limits in the hints and its approval mode for target changes", () => {

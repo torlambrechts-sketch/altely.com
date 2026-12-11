@@ -37,3 +37,21 @@ export function toCsv(rows: (string | number | null | undefined)[][]): string {
   };
   return rows.map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
 }
+
+/** P4 "nudge others": the people who still have key results due this week, except the one nudging. */
+export const nudgeTargets = (members: { id: string; due: number }[], meId: string) => members.filter((m) => m.due > 0 && m.id !== meId).map((m) => m.id);
+
+/** The report filters (F11): search, owner, strategic priority, status and objective type, on the line with search. Empty = all. */
+export type ReportFilter = { q?: string; owner?: string; priority?: string; status?: string; type?: string };
+export const REPORT_FILTER_KEYS = ["owner", "priority", "status", "type"] as const;
+
+/** Keeps the key results that match every filter. `priority` "none" keeps the ones without a priority. */
+export function matchesReport(k: { title: string; objective: string; ownerId: string | null; status: string | null; kind: string; pillarId: string | null }, f: ReportFilter): boolean {
+  const q = f.q?.trim().toLowerCase();
+  if (q && !`${k.title} ${k.objective}`.toLowerCase().includes(q)) return false;
+  if (f.owner && k.ownerId !== f.owner) return false;
+  if (f.status && (k.status ?? "none") !== f.status) return false;
+  if (f.type && k.kind !== f.type) return false;
+  if (f.priority && (k.pillarId ?? "none") !== f.priority) return false;
+  return true;
+}

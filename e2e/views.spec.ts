@@ -81,21 +81,21 @@ test("dropping a Kanban card in another status column asks for a reason; Cancel 
   await page.goto("/northwind/execution?tab=kanban");
   const card = () => page.locator("article", { has: page.locator("[data-card='Hamburg partners signed']") });
   const col = (s: string) => page.locator(`section[data-column='${s}']`);
-  await expect(col("at_risk").locator("[data-card='Hamburg partners signed']")).toBeVisible();
-  await card().dragTo(col("off_track"));
+  await expect(col("off_track").locator("[data-card='Hamburg partners signed']")).toBeVisible();
+  await card().dragTo(col("at_risk"));
   const f = page.locator("[data-override-form]");
   await expect(f).toBeVisible();
   await f.getByRole("button", { name: "Cancel" }).click();
-  await expect(col("at_risk").locator("[data-card='Hamburg partners signed']")).toBeVisible();
+  await expect(col("off_track").locator("[data-card='Hamburg partners signed']")).toBeVisible();
 
-  await card().dragTo(col("off_track"));
+  await card().dragTo(col("at_risk"));
   await f.getByRole("button", { name: "Override status" }).click();
   await expect(f.getByRole("alert")).toBeVisible();
   await f.getByLabel(/Why override/).fill("HanseNet paused all partner contracts until March.");
   await f.getByRole("button", { name: "Override status" }).click();
-  await expect(col("off_track").locator("[data-card='Hamburg partners signed']")).toBeVisible();
-  await undo(page, "Hamburg partners signed");
   await expect(col("at_risk").locator("[data-card='Hamburg partners signed']")).toBeVisible();
+  await undo(page, "Hamburg partners signed");
+  await expect(col("off_track").locator("[data-card='Hamburg partners signed']")).toBeVisible();
 });
 
 test("two people edit the description at the same time: both changes are kept (AC20)", async ({ page, browser }) => {

@@ -5,6 +5,9 @@ import { getPeople } from "./queries";
 import { outline } from "./strategy";
 import { askIntent, askAnswer, isQuestion, type AskItem } from "@/lib/domain/ask";
 import { fill } from "@/lib/domain/format";
+import { db } from "@/db/client";
+import { pillars } from "@/db/schema";
+import { asc, eq } from "drizzle-orm";
 
 /**
  * Ask Altely: answer a question ("what is off track?", "my key results at risk") or search words across this period's
@@ -15,10 +18,12 @@ export async function askAltely(slug: string, q: string): Promise<{ answer: stri
   if (!text.success) return { answer: null, items: [] };
   const ctx = await getCtx(slug);
   const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
-  const [d, people] = await Promise.all([outline(ctx, "all"), getPeople(ctx.org.id)]);
+  const [d, people, ps] = await Promise.all([outline(ctx, "all"), getPeople(ctx.org.id), db.select().from(pillars).where(eq(pillars.orgId, ctx.org.id)).orderBy(asc(pillars.sort))]);
   const items: AskItem[] = [
     ...d.objectives.map((o) => ({ kind: "obj" as const, id: o.id, label: o.title, sub: o.unitName ?? undefined, href: `execution?scope=all&open=obj:${o.id}` })),
     ...d.krs.map((k) => ({ kind: "kr" as const, id: k.id, label: k.title, sub: [k.unitName, k.owner?.name].filter(Boolean).join(" · "), status: k.status, ownerId: k.owner?.id ?? null, checkedIn: k.history.length > 0, href: `execution?scope=all&open=kr:${k.id}` })),
+    // F8: a strategic priority opens the New objective form with an objective drafted for it.
+    ...ps.map((p) => ({ kind: "priority" as const, id: p.id, label: p.title, sub: t("ask.draftPriority"), href: `execution?draft=${encodeURIComponent(p.title)}&pillar=${p.id}` })),
     ...people.map((p) => ({ kind: "person" as const, id: p.id, label: p.name, sub: p.email ?? undefined, href: `settings/organization?tab=users&open=person:${p.id}` })),
   ];
   const intent = askIntent(text.data);

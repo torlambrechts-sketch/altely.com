@@ -12,7 +12,7 @@ export const STATUSES = ["on_track", "at_risk", "off_track", "completed", "not_s
 export type Status = (typeof STATUSES)[number];
 
 export const EVENT_KINDS = ["edited", "added", "removed"] as const;
-export const VISIBILITIES = ["public", "private"] as const;
+export const VISIBILITIES = ["public", "unit", "private"] as const;
 export type EventKind = (typeof EVENT_KINDS)[number];
 
 /** A check-in's status; a key result's health is its latest check-in's status. */
@@ -47,7 +47,8 @@ export type NotifyKind = (typeof NOTIFY_KINDS)[number];
 /** Discussion (F18): a comment, a kudos on a done key result, or a reaction on a check-in. Comments sit on objectives, key results and check-ins. */
 export const COMMENT_KINDS = ["comment", "kudos", "reaction"] as const;
 export type CommentKind = (typeof COMMENT_KINDS)[number];
-export const COMMENT_ON = ["objective", "kr", "check_in", "initiative"] as const;
+/** "period": the cycle's kickoff thread (F1). */
+export const COMMENT_ON = ["objective", "kr", "check_in", "initiative", "period"] as const;
 export type CommentOn = (typeof COMMENT_ON)[number];
 export const REACTIONS = ["👍", "🎉", "👀"] as const;
 export const DECISIONS = ["done", "carry", "drop"] as const;
@@ -59,4 +60,11 @@ export type ApprovalState = (typeof APPROVAL_STATES)[number];
 
 /** Change requests (F10): a target change on a key result during the period, and its state. */
 export const CHANGE_STATES = ["pending", "approved", "rejected"] as const;
+/** F10: what a mid-cycle change request changes on a key result. */
+export const CHANGE_KINDS = ["target", "due", "owner", "weight", "drop", "add"] as const;
+export type ChangeKind = (typeof CHANGE_KINDS)[number];
 export type ChangeState = (typeof CHANGE_STATES)[number];
+
+/** F13 access requests. */
+export const ACCESS_STATES = ["pending", "granted", "denied"] as const;
+export type AccessState = (typeof ACCESS_STATES)[number];

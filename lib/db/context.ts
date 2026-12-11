@@ -10,10 +10,11 @@ import { orgs, people, roles, members, units } from "@/db/schema";
 import { UI } from "@/lib/strings";
 import type { Actor } from "@/lib/domain/permissions";
 import { currentUser } from "./auth";
+import { rulesOf } from "@/lib/domain/orgRules";
 
 export const PERSON_COOKIE = "bt_person";
 
-export type EventSource = "web" | "slack" | "api" | "ai" | "sync";
+export type EventSource = "web" | "slack" | "api" | "ai" | "sync" | "correction";
 export type Ctx = { org: typeof orgs.$inferSelect; me: typeof people.$inferSelect; actor: Actor; t: Record<string, string>; /** Where writes come from (F14 History); web when unset. */ source?: EventSource };
 
 const apiStore = new AsyncLocalStorage<Ctx>();
@@ -51,8 +52,9 @@ async function buildCtx(org: typeof orgs.$inferSelect, pick: Pick): Promise<Ctx>
     .where(and(eq(members.orgId, org.id), eq(members.personId, pick.p.id), or(eq(members.role, "leader"), eq(members.role, "admin"))));
   // The unit's Lead (units.lead_id) leads it too, as well as members with a leader role.
   const ledUnits = await db.select({ unitId: units.id }).from(units).where(and(eq(units.orgId, org.id), eq(units.leadId, pick.p.id)));
+  const memberOf = await db.select({ unitId: members.unitId }).from(members).where(and(eq(members.orgId, org.id), eq(members.personId, pick.p.id)));
   const t = applyTerms(await getStrings(), org.settings?.terms);
-  return { org, me: pick.p, actor: { personId: pick.p.id, isAdmin: !!pick.admin, leadOf: [...new Set([...lead, ...ledUnits].map((l) => l.unitId))], viewer: !pick.admin && pick.perms?.okrs === "company" }, t };
+  return { org, me: pick.p, actor: { personId: pick.p.id, isAdmin: !!pick.admin, leadOf: [...new Set([...lead, ...ledUnits].map((l) => l.unitId))], viewer: !pick.admin && pick.perms?.okrs === "company", memberOf: [...new Set([...memberOf, ...ledUnits].map((l) => l.unitId))], membersCreate: rulesOf(org.settings).membersCreate }, t };
 }
 
 /** Context for one person of an org without a browser session (public API keys). */

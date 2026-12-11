@@ -1,8 +1,9 @@
-import { ListPage, OutlineTree, UnitPicker, KrDrawer, ContentBox, EmptyState, KrKanban, NewObjectiveButton, ObjectiveDrawer, PeriodPicker, ClosedNote, CloseList, PlanningBoard, RetroList, AccuracyBox, TrashList, OkrLibrary, PlanningSession, OkrHeatMap, CompanyMap, ShareLinkButton, PageToolbar, PageViewSwitch, MoreMenu, CoverageStrip, AsksToUs } from "@/components/betelos";
+import { ListPage, OutlineTree, UnitPicker, KrDrawer, ContentBox, EmptyState, KrKanban, NewObjectiveButton, ObjectiveDrawer, PeriodPicker, ClosedNote, NoAccessNote, CloseList, PlanningBoard, KickoffThread, RetroList, AccuracyBox, TrashList, OkrLibrary, PlanningSession, OkrHeatMap, CompanyMap, ShareLinkButton, PageToolbar, PageViewSwitch, MoreMenu, CoverageStrip, AsksToUs } from "@/components/betelos";
 import { orgTemplatesFor, getPrefs, templateUsageFor } from "@/lib/db/queries";
 import { sessionData } from "@/lib/db/session";
 import { getPeriods } from "@/lib/db/periods";
 import { getCtx } from "@/lib/db/context";
+import { openDenied } from "@/lib/db/visibility";
 import { pageInfo } from "@/lib/db/views";
 import { outline, pillarMap, okrHeatMap, companyOkrs, planningExtras } from "@/lib/db/strategy";
 import { trashList } from "@/lib/db/trash";
@@ -24,7 +25,7 @@ const LEGACY: Record<string, OkrView> = { outline: "table", strategy: "table", k
  * kept per person and in the link (?view=); group by, sort and fields are in Display. Cycle (?tab=planning|session|close|library|trash)
  * runs the OKR cycle, its stages in the same view switch.
  */
-export default async function Execution({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ scope?: string; tab?: string; view?: string; group?: string; period?: string; team?: string }> }) {
+export default async function Execution({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ scope?: string; tab?: string; view?: string; group?: string; period?: string; team?: string; open?: string }> }) {
   const { org } = await params;
   const sp = await searchParams;
   const ctx = await getCtx(org);
@@ -56,11 +57,12 @@ export default async function Execution({ params, searchParams }: { params: Prom
       actions={s ? <UnitPicker label={t("session.team")} options={s.options} value={s.unit?.id ?? ""} param="team" />
         : <>{stage !== "planning" && <PeriodPicker period={d.period} />}{view && <UnitPicker label={t("outline.scope")} options={d.options} value={d.scope} param="scope" disabled={view === "heatmap" || view === "map"} />}{view && <ShareLinkButton label={t("share.view")} />}<NewObjectiveButton options={d.edit} />{view && <MoreMenu items={[{ label: t("export.csv"), href: exportHref, download: true }]} />}</>}>
       <ClosedNote period={d.period} />
+      <NoAccessNote denied={await openDenied(ctx, sp.open)} />
       {stage ? <>
         {s ? (s.next && s.unit ? <><PageToolbar>{switcher}</PageToolbar><PlanningSession data={s} /></> : <><PageToolbar>{switcher}</PageToolbar><ContentBox boxKey="execution.session" title={t("session.title")}><EmptyState title={t("approval.noNext")} /></ContentBox></>)
           : stage === "trash" ? <TrashList rows={await trashList(ctx)} toolbar={switcher} />
           : stage === "library" ? <OkrLibrary options={d.edit} ours={await orgTemplatesFor(ctx)} usage={await templateUsageFor(ctx)} toolbar={switcher} />
-          : stage === "planning" ? (next ? <><PlanningBoard objectives={d.objectives} periodId={next.id} periodLabel={next.label} canPublish={ctx.actor.isAdmin} toolbar={switcher} sessions={Object.fromEntries([...(await submittedSessions(ctx, next.id))].map(([u, s]) => [u, s.atLabel]))} /><CoverageStrip coverage={extras!.coverage} /><AsksToUs boxKey="execution.planning.asks" title={t("planning.asks")} asks={extras!.asks} /></>
+          : stage === "planning" ? (next ? <><PlanningBoard objectives={d.objectives} periodId={next.id} periodLabel={next.label} canPublish={ctx.actor.isAdmin} toolbar={switcher} sessions={Object.fromEntries([...(await submittedSessions(ctx, next.id))].map(([u, s]) => [u, s.atLabel]))} /><CoverageStrip coverage={extras!.coverage} /><AsksToUs boxKey="execution.planning.asks" title={t("planning.asks")} asks={extras!.asks} /><KickoffThread periodId={next.id} periodLabel={next.label} threads={extras!.kickoff} /></>
             : <><PageToolbar>{switcher}</PageToolbar><ContentBox boxKey="execution.planning" title={t("approval.boardEmpty")}><EmptyState title={t("approval.noNext")} /></ContentBox></>)
           : <>
             <CloseList objectives={d.objectives} krs={d.krs} nextLabel={d.nextLabel} toolbar={switcher} />

@@ -25,6 +25,7 @@ import { Chip, Supports } from "../home/TeamTree";
 import { Avatars, StatusMark, KrStatus } from "../home/Okr";
 import { FollowUpCount } from "../home/FollowUps";
 import type { KrRow, ObjectiveRow } from "../home/types";
+import { filterOptions } from "@/lib/domain/okrFilters";
 
 type Row =
   | { key: string; parent: null; kind: "group"; label: string; n: number }
@@ -124,14 +125,17 @@ export function OutlineTree({ objectives, krs, boxKey = "execution.outline", tit
   const columns = allColumns.filter((c) => !hidden.has(c.key as Field));
 
   // Owners of the objectives and key results in the list, for the Owner filter (P2).
-  const owners = [...new Map([...objectives.map((o) => o.owner), ...krs.map((k) => k.owner)].filter((p): p is NonNullable<typeof p> => !!p).map((p) => [p.id, p.name])).entries()]
-    .map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label));
+  // AC26/AC41: the same Status, Owner and Team filters as every other Execution view.
+  const { owners, teams } = filterOptions([...objectives, ...krs]);
   const filters: ListFilter<Row>[] = [{
     key: "status", label: t("outline.status"), options: STATUSES.map((s) => ({ value: s, label: t(`okr.status.${s}`) })),
     test: (r, v) => r.kind === "kr" && (r.kr.status ?? "none") === v,
   }, {
     key: "owner", label: t("outline.owner"), options: owners,
     test: (r, v) => (r.kind === "kr" ? r.kr.owner?.id === v : r.kind === "obj" ? r.obj.owner?.id === v : false),
+  }, {
+    key: "team", label: t("kanban.team"), options: teams,
+    test: (r, v) => (r.kind === "kr" ? r.kr.unitId === v : r.kind === "obj" ? r.obj.unitId === v : false),
   }];
   const objs = (shown: Row[]) => shown.flatMap((r) => (r.kind === "obj" ? [r.obj] : []));
 

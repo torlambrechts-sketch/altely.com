@@ -134,6 +134,17 @@ test("Alignment has Matrix, Tree and Chart views (P3)", async ({ page }) => {
   await page.getByRole("tab", { name: "Matrix" }).click();
 });
 
+test("Alignment keeps its search when the view changes; only the content changes (AC41)", async ({ page }) => {
+  await page.goto("/northwind/strategy?tab=alignment&view=chart");
+  await page.getByPlaceholder("Search teams and objectives").fill("Security");
+  await expect(page.locator("[data-org-unit='Security Operations']")).toBeVisible();
+  await expect(page.locator("[data-org-unit='Northwind Germany GmbH']")).toHaveCount(0);
+  await page.getByRole("tab", { name: "Tree" }).click();
+  await expect(page.getByPlaceholder("Search teams and objectives")).toHaveValue("Security");
+  await expect(page).toHaveURL(/view=tree/);
+  await expect(page).toHaveURL(/q=Security/);
+});
+
 test("below 1024 px the view switch is one View menu that changes the view (spec v15)", async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 900 });
   await page.goto("/northwind/execution");

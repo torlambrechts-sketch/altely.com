@@ -15,6 +15,7 @@ import { useItemProps } from "../drawer/useItem";
 import { startNextPeriod, startClosing, addAnnualCycle } from "@/lib/db/periodActions";
 import type { ObjectiveRow } from "../home/types";
 import { ScoreChip } from "./Close";
+import { Icon } from "../Icon";
 
 export type PeriodPick = { value: string; options: { value: string; label: string }[]; open: boolean; label: string; /** F1 countdown chip: "Planning closes in 4 days", "12 days left". */ countdown?: string | null } | null;
 
@@ -32,6 +33,13 @@ export function ClosedNote({ period }: { period: PeriodPick }) {
   const t = useT();
   if (!period || period.open) return null;
   return <p role="status" className="m-0 rounded-box border border-line bg-soft px-4 py-3 text-sm text-fg-2" data-closed-note>{t("period.closedNote", { label: period.label })}</p>;
+}
+
+/** AC15: the link was to an OKR the person may not see. Nothing about it is shown, only that access is denied. */
+export function NoAccessNote({ denied }: { denied: boolean }) {
+  const t = useT();
+  if (!denied) return null;
+  return <p role="alert" className="m-0 rounded-box border border-line bg-danger-bg px-4 py-3 text-sm text-danger-fg" data-no-access>{t("access.denied")}</p>;
 }
 
 export type HistoryPeriod = {
@@ -60,12 +68,28 @@ function HistoryObjective({ o }: { o: ObjectiveRow }) {
 /** Strategy › History: one box per closed period with how it ended and its company objectives (rows open the objective). */
 export function PeriodHistory({ periods }: { periods: HistoryPeriod[] }) {
   const t = useT();
-  const { slug } = useApp();
   if (!periods.length) return <ContentBox boxKey="strategy.history" title={t("period.title")}><EmptyState title={t("history.empty")} sub={t("history.emptySub")} /></ContentBox>;
-  return <>{periods.map((p) => (
-    <ContentBox key={p.id} boxKey={`strategy.history.${p.id}`} title={p.label} sub={p.dates}
-      actions={<Link href={`/${slug}/execution?period=${p.id}&scope=all`} className="rounded-control text-sm font-semibold text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent">{t("history.openOutline")}</Link>}>
-      <div className="flex flex-col gap-4 p-4" data-history-period={p.label}>
+  // AC40: one content box, one collapsible section per period; sections have no search, filters or views of their own.
+  return <ContentBox boxKey="strategy.history" title={t("history.box")}>
+    <div className="flex flex-col divide-y divide-line-subtle">{periods.map((p) => <HistorySection key={p.id} p={p} />)}</div>
+  </ContentBox>;
+}
+
+function HistorySection({ p }: { p: HistoryPeriod }) {
+  const t = useT();
+  const { slug } = useApp();
+  const [open, setOpen] = useState(true);
+  return (
+    <section className="flex flex-col gap-3 py-3" data-history-section={p.label}>
+      <header className="flex items-center gap-3">
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex flex-1 items-baseline gap-3 rounded-control text-left outline-none focus-visible:ring-2 focus-visible:ring-accent">
+          <Icon name={open ? "chevron-down" : "chevron-right"} size={16} />
+          <h3 className="m-0 text-base font-bold text-fg">{p.label}</h3>
+          <span className="text-sm text-fg-muted">{p.dates}</span>
+        </button>
+        <Link href={`/${slug}/execution?period=${p.id}&scope=all`} className="rounded-control text-sm font-semibold text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent">{t("history.openOutline")}</Link>
+      </header>
+      {open && <div className="flex flex-col gap-4 pl-6" data-history-period={p.label}>
         <div className="flex flex-wrap items-center gap-6 text-sm text-fg-2">
           <span className="text-xl font-bold text-fg">{t("history.progress", { n: p.progress })}</span>
           {p.score !== null && <span className="flex items-center gap-2" data-period-score>{t("grade.score")} <ScoreChip score={p.score} /></span>}
@@ -73,12 +97,12 @@ export function PeriodHistory({ periods }: { periods: HistoryPeriod[] }) {
           <span className="text-fg-muted">{t("history.counts", { objectives: p.objectives, krs: p.krCount })}</span>
         </div>
         <section className="flex flex-col gap-1">
-          <h3 className="kicker m-0">{t("history.company")}</h3>
+          <h4 className="kicker m-0">{t("history.company")}</h4>
           <ul className="m-0 flex list-none flex-col p-0">{p.company.map((o) => <HistoryObjective key={o.id} o={o} />)}</ul>
         </section>
-      </div>
-    </ContentBox>
-  ))}</>;
+      </div>}
+    </section>
+  );
 }
 
 export type PeriodLine = { id: string; label: string; dates: string; state: "closed" | "closing" | "current" | "next"; objectives: number };

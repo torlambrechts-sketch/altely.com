@@ -14,6 +14,7 @@ import { Avatars } from "../home/Okr";
 import { FollowUpCount } from "../home/FollowUps";
 import { BOARD_COLUMNS, boardColumn } from "@/lib/domain/okr";
 import type { KrRow } from "../home/types";
+import { filterOptions } from "@/lib/domain/okrFilters";
 
 const STATUSES = ["on_track", "at_risk", "off_track", "none"] as const;
 
@@ -21,10 +22,11 @@ const STATUSES = ["on_track", "at_risk", "off_track", "none"] as const;
 export function KrKanban({ krs: all, only, switcher }: { krs: KrRow[]; only: string[]; switcher?: React.ReactNode }) {
   const t = useT();
   const krs = useMemo(() => all.filter((k) => only.includes(k.id)), [all, only]);
-  const teams = useMemo(() => [...new Map(krs.map((k) => [k.unitId, k.unitName])).entries()].map(([value, label]) => ({ value, label })), [krs]);
-  // AC26/AC41: the same search and Status filter as Table (same keys), so switching views keeps them; Team on top.
+  const { owners, teams } = useMemo(() => filterOptions(krs), [krs]);
+  // AC26/AC41: the same search and Status, Owner and Team filters as Table (same keys), so switching views keeps them.
   const filters: ListFilter<KrRow>[] = [
     { key: "status", label: t("outline.status"), options: STATUSES.map((s) => ({ value: s, label: t(`okr.status.${s}`) })), test: (k, v) => (k.status ?? "none") === v },
+    { key: "owner", label: t("outline.owner"), options: owners, test: (k, v) => k.owner?.id === v },
     { key: "team", label: t("kanban.team"), options: teams, test: (k, v) => k.unitId === v },
   ];
   const [move, setMove] = useState<{ kr: KrRow; to: CheckinStatus } | null>(null);

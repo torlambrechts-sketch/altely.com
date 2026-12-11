@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { checkInDayOf, missedDayOf, cycleError, addedLate, cycleEvents, toIcs, localClock, timeZoneOf, personTimeZone } from "./cycle";
+import { checkInDayOf, missedDayOf, cycleError, addedLate, cycleEvents, toIcs, localClock, timeZoneOf, personTimeZone, nextStartError } from "./cycle";
 
 const P = { id: "q2", label: "Q2 FY27", startOn: "2026-09-28", weeks: 13, state: "current" as const };
 const W = { planning: "Planning week", checkIn: "Check-in", review: "Mid-cycle review", close: "Close" };
@@ -66,3 +66,15 @@ describe("personTimeZone", () => {
     expect(personTimeZone(undefined, "Europe/Oslo")).toBe("Europe/Oslo");
   });
 });
+
+describe("next period start (F1)", () => {
+  const cur = { startOn: "2026-10-05", weeks: 13 };
+  it("must be a Monday after the current period", () => {
+    expect(nextStartError("2027-01-04", cur)).toBeNull();
+    expect(nextStartError("2027-01-05", cur)).toBe("cycle.err.monday");
+    expect(nextStartError("2026-12-28", cur)).toBe("cycle.err.overlap");
+    expect(nextStartError("nope", cur)).toBe("cycle.err.start");
+    expect(nextStartError("2029-01-01", cur)).toBe("cycle.err.start");
+  });
+});
+

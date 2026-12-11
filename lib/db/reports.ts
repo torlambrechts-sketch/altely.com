@@ -6,7 +6,7 @@ import type { Ctx } from "./context";
 import { load } from "./home";
 import { getPeriods } from "./periods";
 import { addWeeks, isoWeek, avgProgress, confidenceOf, confidenceTone, formatValue, type Kr } from "@/lib/domain/okr";
-import { rollup, checkInRate, rateTone } from "@/lib/domain/reports";
+import { rollup, checkInRate, rateTone, matchesReport, type ReportFilter } from "@/lib/domain/reports";
 import { attention, isStale } from "@/lib/domain/changes";
 import { periodWeek } from "@/lib/domain/strategy";
 import { expectedPct, latest, krState, confidenceSeries } from "@/lib/domain/okr";
@@ -20,20 +20,46 @@ const group = (d: D, id: string, name: string, sub: string, ks: Kr[], weeks: str
   return { id, name, sub, krs: r.krs, progress: r.progress, on: r.health.on, risk: r.health.risk, off: r.health.off, none: r.health.none, onShare: r.onShare, rate: r.rate, avgRate: r.avgRate };
 };
 
-/** The report's team filter (F11): a unit and everything under it; null = the whole organisation. Also the picker options. */
-function scope(d: D, unitId?: string | null) {
+type PillarRow = typeof pillars.$inferSelect;
+/** Pillar of an objective: its own, else the pillar of the objective it supports (up the chain). */
+const pillarFinder = (d: D) => {
+  const of = (objId: string, seen = new Set<string>()): string | null => {
+    const o = d.objs.find((x) => x.id === objId);
+    if (!o || seen.has(o.id)) return null;
+    if (o.pillarId) return o.pillarId;
+    const up = o.supportsKrId ? d.krById.get(o.supportsKrId) : undefined;
+    return up ? of(up.objectiveId, seen.add(o.id)) : null;
+  };
+  return of;
+};
+
+/**
+ * The report's filters (F11): a unit and everything under it (null = the whole organisation), then search, owner, priority, status and type.
+ * Also the picker and filter options.
+ */
+function scope(d: D, unitId: string | null | undefined, f: ReportFilter, ps: PillarRow[]) {
   const options = [{ value: "", label: d.t("reports.allTeams") }, ...d.units.map((u) => ({ value: u.id, label: u.name }))];
   const root = unitId && d.units.some((u) => u.id === unitId) ? unitId : null;
-  if (!root) return { krs: d.krs, unit: "", options };
-  const ids = new Set([root]);
-  for (let grew = true; grew;) { grew = false; for (const u of d.units) if (u.parentId && ids.has(u.parentId) && !ids.has(u.id)) { ids.add(u.id); grew = true; } }
-  return { krs: d.krs.filter((k) => ids.has(k.unitId)), unit: root, options };
+  const ids = new Set(root ? [root] : []);
+  for (let grew = !!root; grew;) { grew = false; for (const u of d.units) if (u.parentId && ids.has(u.parentId) && !ids.has(u.id)) { ids.add(u.id); grew = true; } }
+  const pillarOf = pillarFinder(d);
+  const inUnit = root ? d.krs.filter((k) => ids.has(k.unitId)) : d.krs;
+  const krs = inUnit.filter((k) => {
+    const o = d.objs.find((x) => x.id === k.objectiveId);
+    return matchesReport({ title: k.title, objective: o?.title ?? "", ownerId: k.ownerId, status: d.row(k).status, kind: o?.kind ?? "committed", pillarId: pillarOf(k.objectiveId) }, f);
+  });
+  const owners = [...new Map(inUnit.map((k) => [k.ownerId, d.row(k).owner?.name ?? ""])).entries()].filter(([id, n]) => id && n).map(([value, label]) => ({ value: value!, label })).sort((a, b) => a.label.localeCompare(b.label));
+  const filters = {
+    owners, priorities: [...ps.sort((a, b) => a.sort - b.sort).map((p) => ({ value: p.id, label: p.title })), { value: "none", label: d.t("reports.noPillar") }],
+  };
+  return { krs, unit: root ?? "", options, filters, pillarOf };
 }
 
 /** Reports › Overview: answer tiles, progress and check-in rate by week, health, and the period by strategic pillar. */
-export async function reportOverview(ctx: Ctx, periodId?: string, unitId?: string | null) {
+export async function reportOverview(ctx: Ctx, periodId?: string, unitId?: string | null, f: ReportFilter = {}) {
   const d0 = await load(ctx, periodId);
-  const sc = scope(d0, unitId);
+  const ps = await db.select().from(pillars).where(eq(pillars.orgId, ctx.org.id));
+  const sc = scope(d0, unitId, f, ps);
   const d = { ...d0, krs: sc.krs };
   const { t, ci, week } = d;
   const weeks = weeksOf(d);
@@ -49,32 +75,25 @@ export async function reportOverview(ctx: Ctx, periodId?: string, unitId?: strin
   const label = (w: string) => t("okr.week", { n: isoWeek(w) });
   const progress: WeekPoint[] = weeks.map((w) => ({ label: label(w), value: d.krs.length ? avgProgress(d.krs, ci, w) : null }));
   const rates: WeekPoint[] = weeks.map((w) => ({ label: label(w), value: checkInRate(d.krs, ci, w) }));
-  // Pillar of an objective: its own, else the pillar of the objective it supports (up the chain).
-  const ps = await db.select().from(pillars).where(eq(pillars.orgId, ctx.org.id));
-  const pillarOf = (objId: string, seen = new Set<string>()): string | null => {
-    const o = d.objs.find((x) => x.id === objId);
-    if (!o || seen.has(o.id)) return null;
-    if (o.pillarId) return o.pillarId;
-    const up = o.supportsKrId ? d.krById.get(o.supportsKrId) : undefined;
-    return up ? pillarOf(up.objectiveId, seen.add(o.id)) : null;
-  };
+  const pillarOf = sc.pillarOf;
   const byPillar = (pid: string | null) => d.krs.filter((k) => pillarOf(k.objectiveId) === pid);
   const pillarRows = [...ps.sort((a, b) => a.sort - b.sort).map((p) => ({ id: p.id, name: p.title })), { id: "none", name: t("reports.noPillar") }]
     .map((p) => { const ks = byPillar(p.id === "none" ? null : p.id); return group(d, p.id, p.name, t("reports.objectivesN", { n: new Set(ks.map((k) => k.objectiveId)).size }), ks, weeks); })
     .filter((g) => g.krs > 0);
-  return { tiles, progress, rates, health: all.health, pillars: pillarRows, krs: d.krs.map(d.row), period: d.per, weeks: weeks.length, unit: { value: sc.unit, options: sc.options } };
+  return { tiles, progress, rates, health: all.health, pillars: pillarRows, krs: d.krs.map(d.row), period: d.per, weeks: weeks.length, unit: { value: sc.unit, options: sc.options }, filters: sc.filters };
 }
 
 /** Reports › Teams: each unit's own key results (progress, health, check-in rate) and the check-in heat map by week. */
-export async function reportTeams(ctx: Ctx, periodId?: string, unitId?: string | null) {
+export async function reportTeams(ctx: Ctx, periodId?: string, unitId?: string | null, f: ReportFilter = {}) {
   const d0 = await load(ctx, periodId);
-  const sc = scope(d0, unitId);
+  const ps = await db.select().from(pillars).where(eq(pillars.orgId, ctx.org.id));
+  const sc = scope(d0, unitId, f, ps);
   const d = { ...d0, krs: sc.krs };
   const weeks = weeksOf(d);
   const units = d.units.filter((u) => d.krs.some((k) => k.unitId === u.id));
   const rows = units.map((u) => group(d, u.id, u.name, d.t(`unitType.${u.type}`), d.krs.filter((k) => k.unitId === u.id), weeks));
   const heat: HeatRow[] = units.map((u) => ({ id: u.id, label: u.name, cells: weeks.map((w) => checkInRate(d.krs.filter((k) => k.unitId === u.id), d.ci, w)) }));
-  return { rows, heat, weeks: weeks.map((w) => d.t("okr.week", { n: isoWeek(w) })), period: d.per, krs: d.krs.map(d.row), unit: { value: sc.unit, options: sc.options } };
+  return { rows, heat, weeks: weeks.map((w) => d.t("okr.week", { n: isoWeek(w) })), period: d.per, krs: d.krs.map(d.row), unit: { value: sc.unit, options: sc.options }, filters: sc.filters };
 }
 
 /** Reports › Cycles: every period that has OKRs side by side (as of its last week, or now for the current one). */

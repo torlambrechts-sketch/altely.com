@@ -4,7 +4,7 @@ import { ancestors } from "./approval";
 import { canEditObjective } from "./okrEdit";
 
 type U = { id: string; parentId: string | null };
-type O = { unitId: string; ownerId: string | null; visibility?: string | null; deletedAt?: Date | null };
+type O = { unitId: string; ownerId: string | null; visibility?: string | null; deletedAt?: Date | null; /** F13: shared with these people. */ sharedWith?: string[] | null };
 export const TRASH_DAYS = 30;
 const DAY = 86_400_000;
 
@@ -13,12 +13,15 @@ const leadsIt = (a: Actor, unitId: string, units: U[]) => a.isAdmin || [unitId, 
 
 /**
  * Whether the actor sees an objective: never once it is in the trash; board viewers only public company (top unit) objectives;
- * private ones only the owner, leads of the unit or above, and admins (AC15, AC24).
+ * "unit only" ones the people in that unit or a unit under it, plus the owner, leads of the unit or above and admins (F2);
+ * private ones only the owner, leads of the unit or above, and admins (AC15, AC24); people it is shared with see it too (F13).
  */
 export function canSeeObjective(a: Actor, o: O, units: U[]): boolean {
   if (o.deletedAt) return false;
-  if (a.viewer) return o.visibility !== "private" && !units.find((u) => u.id === o.unitId)?.parentId && units.some((u) => u.id === o.unitId);
+  if (a.viewer) return (o.visibility ?? "public") === "public" && !units.find((u) => u.id === o.unitId)?.parentId && units.some((u) => u.id === o.unitId);
+  if ((o.sharedWith ?? []).includes(a.personId)) return true;
   if (o.visibility === "private") return o.ownerId === a.personId || leadsIt(a, o.unitId, units);
+  if (o.visibility === "unit") return o.ownerId === a.personId || leadsIt(a, o.unitId, units) || (a.memberOf ?? []).some((m) => m === o.unitId || ancestors(units, m).includes(o.unitId));
   return true;
 }
 

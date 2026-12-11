@@ -1,13 +1,15 @@
 // Limits and approvals (P13): soft limits warn (quality hints), the hard cap blocks a new objective, and the approval mode decides which target changes need a request.
 
+import type { ReviewerSetting, ReviewRule } from "./approval";
+
 export type TargetApproval = "committed" | "all" | "none";
-export type Limits = { objectives: number; krsMax: number; hardCap: number | null; targetApproval: TargetApproval; /** The locked tag list; empty means free tags (F2). */ tags: string[]; /** Hours a person gives to OKR work per week, for the planning capacity check (P14, F4). */ okrHours: number };
+export type Limits = { objectives: number; krsMax: number; hardCap: number | null; targetApproval: TargetApproval; /** The locked tag list; empty means free tags (F2). */ tags: string[]; /** Hours a person gives to OKR work per week, for the planning capacity check (P14, F4). */ okrHours: number; /** F9: who reviews team OKRs, and whether all of them or any one must approve. */ reviewer: ReviewerSetting; reviewRule: ReviewRule };
 export const TARGET_APPROVALS: readonly TargetApproval[] = ["committed", "all", "none"];
 
 /** The org's limits with the product defaults: 3 objectives per unit and period, 5 key results per objective, no hard cap, committed objectives need approval. */
 export function limitsOf(settings: { limits?: Partial<Limits> | null } | null | undefined): Limits {
   const l = settings?.limits ?? {};
-  return { objectives: l.objectives ?? 3, krsMax: l.krsMax ?? 5, hardCap: l.hardCap ?? null, targetApproval: l.targetApproval ?? "committed", tags: l.tags ?? [], okrHours: l.okrHours ?? 8 };
+  return { objectives: l.objectives ?? 3, krsMax: l.krsMax ?? 5, hardCap: l.hardCap ?? null, targetApproval: l.targetApproval ?? "committed", tags: l.tags ?? [], okrHours: l.okrHours ?? 8, reviewer: l.reviewer ?? "both", reviewRule: l.reviewRule ?? "any" };
 }
 
 /** A new objective is refused when the unit already has the hard cap's number of objectives in the period. */

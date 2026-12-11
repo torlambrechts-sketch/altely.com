@@ -27,3 +27,20 @@ describe("mid-cycle changes (F10, AC12)", () => {
     expect(attention({ status: "on_track", stale: false, riskFlag: false, confidenceDrop: false, pendingChange: false })).toEqual([]);
   });
 });
+
+describe("change kinds (F10)", () => {
+  it("knows what each approved change sets", async () => {
+    const { changePatch } = await import("./changes");
+    expect(changePatch({ kind: "target", after: 9, afterText: "" })).toEqual({ target: 9 });
+    expect(changePatch({ kind: "due", after: 0, afterText: "2026-12-31" })).toEqual({ dueOn: "2026-12-31" });
+    expect(changePatch({ kind: "owner", after: 0, afterText: "p2" })).toEqual({ ownerId: "p2" });
+    expect(changePatch({ kind: "weight", after: 3, afterText: "" })).toEqual({ weight: 3 });
+    expect(changePatch({ kind: "drop", after: 0, afterText: "" })).toBeNull();
+  });
+  it("finds the guarded fields an edit changes", async () => {
+    const { guardedChanges } = await import("./changes");
+    const a = { dueOn: null, ownerId: "p1", weight: 1 };
+    expect(guardedChanges(a, a)).toEqual([]);
+    expect(guardedChanges(a, { dueOn: "2026-12-31", ownerId: "p2", weight: 2 })).toEqual(["due", "owner", "weight"]);
+  });
+});
