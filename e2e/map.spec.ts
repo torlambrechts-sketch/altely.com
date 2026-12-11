@@ -86,8 +86,13 @@ test("a team dropped on an invalid target changes nothing; on an objective it op
   await expect(f).toBeVisible();
   await f.getByRole("button", { name: "Link" }).click();
   await expect(page.getByText(/now supports/)).toBeVisible();
-  await undo(page, "now supports");
-  await expect(page.getByText(/now supports/)).toHaveCount(0, { timeout: 10_000 }).catch(() => {});
+  await Promise.all([page.waitForResponse((r) => r.request().method() === "POST"), undo(page, "now supports")]);
+  // AC33: the link (and its undo) shows in the company objective's History.
+  const gid = (await gap.getAttribute("data-map-card"))!;
+  await page.goto(`/northwind/strategy?tab=company&open=obj:${gid}`);
+  const d = page.getByRole("complementary");
+  await d.getByRole("tab", { name: "History" }).click();
+  await expect(d.locator("[data-timeline-list]")).toContainText("Supports changed");
 });
 
 test("a card is moved with the keyboard: M, arrows, Enter opens the same form (AC38)", async ({ page }) => {
@@ -101,4 +106,17 @@ test("a card is moved with the keyboard: M, arrows, Enter opens the same form (A
   await expect(page.locator("[data-link-form]")).toBeVisible();
   await page.locator("[data-link-form]").getByRole("button", { name: "Cancel" }).click();
   await expect(page.locator("[data-link-form]")).toHaveCount(0);
+});
+
+test("holding Space with the pointer over the map pans it, even on a card (AC35)", async ({ page }) => {
+  const map = await openMap(page);
+  const team = map.locator("[data-map-card^='team:']").first();
+  const a = await center(page, team);
+  await page.mouse.move(a.x, a.y);
+  await page.keyboard.down("Space");
+  await page.mouse.down(); await page.mouse.move(a.x + 120, a.y + 60, { steps: 8 }); await page.mouse.up();
+  await page.keyboard.up("Space");
+  await expect(page.locator("[data-link-form]")).toHaveCount(0);
+  const b = await center(page, team);
+  expect(Math.round(b.x - a.x)).toBeGreaterThan(80);
 });

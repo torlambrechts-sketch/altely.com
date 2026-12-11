@@ -11,8 +11,9 @@ export function sendBlockers(o: { top: boolean; supportsKrId: string | null; pil
   if (!o.top && !o.supportsKrId) out.push("noSupports");
   if (!o.krs.length) out.push("noKrs");
   if (o.krs.some((k) => k.target === k.startValue)) out.push("sameTarget");
-  // AC3: each key result needs a linked initiative, unless the objective itself is linked to a priority (a pillar or a supported key result).
-  if (!o.pillarId && !o.supportsKrId && o.krs.some((k) => k.linked === false)) out.push("noWork");
+  // AC3: each key result needs a linked initiative, unless the objective is linked to a strategic priority (pillar).
+  // A supports link does not count: every team objective has one (AC2), so it would never apply to teams.
+  if (!o.pillarId && o.krs.some((k) => k.linked === false)) out.push("noWork");
   return out;
 }
 
@@ -31,3 +32,16 @@ export const canReview = (a: Actor, o: { unitId: string }, units: U[]) => a.isAd
 export const approvedState = (periodState: string | null | undefined): ApprovalState => (periodState === "next" ? "approved" : "published");
 /** A new objective's state: a draft in the next period, published otherwise. */
 export const newState = (periodState: string | null | undefined): ApprovalState => (periodState === "next" ? "draft" : "published");
+
+/**
+ * Publishing a period's approved objectives (AC1). When nothing else is left unpublished it is the cycle's publish:
+ * the period becomes the active one (a running current period moves to Closing) and every OKR owner is told.
+ * With drafts or reviews left, only the approved objectives are published and the cycle stays as it is.
+ */
+export function publishPlan(o: { periodId: string; approvedIds: string[]; unpublishedLeft: number; periods: { id: string; state: string }[] }) {
+  const target = o.periods.find((p) => p.id === o.periodId);
+  const whole = o.approvedIds.length > 0 && o.unpublishedLeft === 0;
+  const running = o.periods.find((p) => p.state === "current" && p.id !== o.periodId);
+  const activate = target?.state === "next" && (whole || !running);
+  return { whole, activate: activate ? o.periodId : null, toClosing: activate && running ? running.id : null };
+}

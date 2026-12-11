@@ -2,7 +2,8 @@ import "server-only";
 // Initiatives (F4): Strategy › Initiatives list and workload, and the "Work" a key result links to.
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "@/db/client";
-import { initiatives, krInitiatives, keyResults, comments } from "@/db/schema";
+import { initiatives, krInitiatives, keyResults, objectives, comments } from "@/db/schema";
+import { canSeeObjective } from "@/lib/domain/visibility";
 import type { Ctx } from "./context";
 import { getUnits, getPeople } from "./queries";
 import { completion, canManageInitiative, workload, capacityOf, capacityTone } from "@/lib/domain/initiatives";
@@ -20,14 +21,18 @@ export async function initiativeRows(ctx: Ctx, ids?: string[]): Promise<Initiati
     db.select().from(initiatives).where(ids ? and(eq(initiatives.orgId, ctx.org.id), inArray(initiatives.id, ids.length ? ids : ["-"])) : eq(initiatives.orgId, ctx.org.id)),
     db.select().from(krInitiatives).where(eq(krInitiatives.orgId, ctx.org.id)),
     getUnits(ctx.org.id), getPeople(ctx.org.id),
-    db.select({ id: keyResults.id, title: keyResults.title, unitId: keyResults.unitId }).from(keyResults).where(eq(keyResults.orgId, ctx.org.id)),
+    db.select({ id: keyResults.id, title: keyResults.title, unitId: keyResults.unitId, objectiveId: keyResults.objectiveId }).from(keyResults).where(eq(keyResults.orgId, ctx.org.id)),
   ]);
+  // AC15: key results of objectives the viewer cannot see (private ones) are left out of the linked list.
+  const objs = await db.select().from(objectives).where(eq(objectives.orgId, ctx.org.id));
+  const seen = new Set(objs.filter((o) => canSeeObjective(ctx.actor, o, units)).map((o) => o.id));
+  const visible = krs.filter((k) => seen.has(k.objectiveId));
   const person = (id: string | null) => { const p = people.find((x) => x.id === id); return p ? { id: p.id, name: p.name, initials: p.initials, color: p.color } : null; };
   return rows.sort((a, b) => a.title.localeCompare(b.title)).map((i) => ({
     id: i.id, title: i.title, brief: i.brief, unitId: i.unitId, unitName: units.find((u) => u.id === i.unitId)?.name ?? "", owner: person(i.ownerId),
     status: i.status, tasksOpen: i.tasksOpen, tasksDone: i.tasksDone, tasksBlocked: i.tasksBlocked, plannedHours: i.plannedHours, spentHours: i.spentHours,
     milestone: i.milestone, milestoneDate: i.milestoneDate, done: Math.round(completion(i) * 100),
-    krs: links.filter((l) => l.initiativeId === i.id).map((l) => krs.find((k) => k.id === l.keyResultId)).filter((k): k is { id: string; title: string; unitId: string } => !!k),
+    krs: links.filter((l) => l.initiativeId === i.id).map((l) => visible.find((k) => k.id === l.keyResultId)).filter((k) => !!k).map((k) => ({ id: k.id, title: k.title, unitId: k.unitId })),
     canManage: !ctx.actor.viewer && canManageInitiative(ctx.actor, i),
   }));
 }

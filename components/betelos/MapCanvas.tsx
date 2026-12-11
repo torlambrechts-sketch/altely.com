@@ -46,9 +46,11 @@ export function MapCanvas({ label, nodes, lines = true, canDrag, canDrop, onDrop
     el.addEventListener("wheel", on, { passive: false });
     return () => el.removeEventListener("wheel", on);
   }, []);
+  const over = useRef(false);
   useEffect(() => {
     const typing = (e: KeyboardEvent) => !!(e.target as HTMLElement).closest("input,textarea,select,[contenteditable]");
-    const down = (e: KeyboardEvent) => { if (e.code === "Space" && !typing(e) && box.current?.contains(document.activeElement)) { e.preventDefault(); setSpace(true); } };
+    // AC35: Space pans while the pointer is over the map or focus is in it.
+    const down = (e: KeyboardEvent) => { if (e.code === "Space" && !typing(e) && (over.current || box.current?.contains(document.activeElement))) { e.preventDefault(); setSpace(true); } };
     const up = (e: KeyboardEvent) => { if (e.code === "Space") setSpace(false); };
     window.addEventListener("keydown", down); window.addEventListener("keyup", up);
     return () => { window.removeEventListener("keydown", down); window.removeEventListener("keyup", up); };
@@ -111,7 +113,7 @@ export function MapCanvas({ label, nodes, lines = true, canDrag, canDrop, onDrop
       </div>
       <div ref={box} role="application" aria-label={label} aria-roledescription={t("map.role")} data-zoom={pct}
         className={cn("relative h-(--size-map) touch-none overflow-hidden rounded-box border border-line bg-page select-none", hand ? (pan ? "cursor-grabbing" : "cursor-grab") : "cursor-default")}
-        onPointerDown={onDown} onPointerMove={onMoveP} onPointerUp={onUp} onPointerCancel={onUp}>
+        onPointerDown={onDown} onPointerMove={onMoveP} onPointerUp={onUp} onPointerCancel={onUp} onPointerEnter={() => { over.current = true; }} onPointerLeave={() => { over.current = false; }}>
         <div className="absolute top-0 left-0 origin-top-left" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}>
           {lines && <svg aria-hidden className="absolute top-0 left-0 overflow-visible" width={bounds.w} height={bounds.h}>
             {nodes.filter((n) => n.parent && byId.has(n.parent)).map((n) => { const p = byId.get(n.parent!)!; const x1 = p.x + p.w / 2, y1 = p.y + p.h, x2 = n.x + n.w / 2, y2 = n.y; const m = (y1 + y2) / 2;

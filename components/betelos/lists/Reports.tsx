@@ -54,7 +54,7 @@ export function ReviewObjectives({ rows }: { rows: ReviewObjective[] }) {
     { key: "expected", header: t("review.expected"), align: "right", sort: (r) => r.expected, cell: (r) => <span className="text-sm text-fg-2">{r.expected}%</span> },
     { key: "gap", header: t("review.gap"), align: "right", sort: (r) => r.gap, cell: (r) => <b className="text-sm" data-review-gap style={{ color: `var(--st-${r.gap >= 0 ? "on" : r.gap >= -15 ? "risk" : "off"}-tx)` }}>{r.gap > 0 ? "+" : r.gap < 0 ? "−" : ""}{Math.abs(r.gap)}</b> },
   ];
-  return <ListBox<ReviewObjective> boxKey="reports.review.objectives" title={t("review.objectives")} sub={t("review.expectedHelp")} rows={rows} rowKey={(r) => r.id} columns={columns} opens={() => false}
+  return <ListBox<ReviewObjective> boxKey="reports.review.objectives" title={t("review.objectives")} sub={t("review.expectedHelp")} rows={rows} rowKey={(r) => r.id} columns={columns} opens={() => false} pageBar
     search={{ placeholder: t("reports.search"), text: (r) => `${r.title} ${r.unitName}` }} />;
 }
 
@@ -67,7 +67,7 @@ export function AttentionList({ rows }: { rows: AttentionRow[] }) {
     { key: "status", header: t("okr.col.status"), cell: (r) => <KrStatus status={r.status} /> },
     { key: "why", header: t("review.attention"), cell: (r) => <span className="text-sm text-fg-2" data-attention>{r.reasons.join(" · ")}</span> },
   ];
-  return <ListBox<AttentionRow> boxKey="reports.review.attention" title={t("review.attention")} rows={rows} rowKey={(r) => r.id} columns={columns} kind="kr"
+  return <ListBox<AttentionRow> boxKey="reports.review.attention" title={t("review.attention")} rows={rows} rowKey={(r) => r.id} columns={columns} kind="kr" bare
     search={{ placeholder: t("reports.search"), text: (r) => `${r.title} ${r.unitName} ${r.reasons.join(" ")}` }} />;
 }
 

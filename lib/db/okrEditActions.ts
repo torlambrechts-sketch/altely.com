@@ -291,6 +291,11 @@ export async function gradeObjective(slug: string, objId: string, input: z.input
   const cis = ks.length ? await db.select().from(checkIns).where(and(eq(checkIns.orgId, ctx.org.id), inArray(checkIns.keyResultId, ks.map((k) => k.id)))) : [];
   const week = weekOf(new Date());
   const meta = { section: "close", unitId: o.unitId };
+  // AC13: "carry over" needs a next period to carry into (or a draft already there); checked before anything is saved.
+  if (v.data.decision === "carry") {
+    const [ps, already] = await Promise.all([getPeriods(ctx.org.id), db.select({ id: objectives.id }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.carriedFromId, o.id)))]);
+    if (!already.length && !ps.some((p) => p.state === "next")) return { ok: false, message: t("carry.err.notNow") };
+  }
   const ops: UndoOp[] = [];
   for (const g of v.data.krs) {
     const k = ks.find((x) => x.id === g.id);

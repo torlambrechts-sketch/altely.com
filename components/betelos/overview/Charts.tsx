@@ -210,3 +210,28 @@ export function AccuracyScatter({ label, points, height = 240 }: { label: string
     </figure>
   );
 }
+
+/** Confidence spread by week (AC22): a band from the lowest to the highest share confidence (0–10), never an average. */
+export function SpreadBand({ label, points, height = 120 }: { label: string; points: { label: string; low: number; high: number }[]; height?: number }) {
+  const t = useT();
+  const W = 520, padX = 8, padTop = 8, padBottom = 24, plotH = height - padTop - padBottom;
+  const x = (i: number) => padX + (points.length === 1 ? (W - padX * 2) / 2 : (i / (points.length - 1)) * (W - padX * 2));
+  const y = (v: number) => padTop + ((10 - v) / 10) * plotH;
+  const top = points.map((p, i) => `${x(i)},${y(p.high)}`), bottom = points.map((p, i) => `${x(i)},${y(p.low)}`).reverse();
+  return (
+    <figure className="m-0 flex flex-col gap-2" data-chart="spread-band">
+      <svg viewBox={`0 0 ${W} ${height}`} width="100%" height={height} aria-hidden className="block overflow-visible">
+        <line x1={padX} x2={W - padX} y1={height - padBottom} y2={height - padBottom} stroke="var(--chart-axis)" strokeWidth={1} />
+        <polygon points={[...top, ...bottom].join(" ")} fill="var(--accent)" fillOpacity={0.15} stroke="var(--accent)" strokeWidth={1.5} />
+        {points.map((p, i) => <g key={p.label}><title>{t("share.spread", { low: p.low, high: p.high })}</title>
+          <line x1={x(i)} x2={x(i)} y1={y(p.high)} y2={y(p.low)} stroke="var(--accent)" strokeWidth={2} /></g>)}
+        {points.map((p, i) => (i === 0 || i === points.length - 1) && <text key={p.label} x={x(i)} y={height - 4} textAnchor={i === 0 ? "start" : "end"} fontSize={12} fill="var(--fg-muted)">{p.label}</text>)}
+      </svg>
+      <table className="sr-only">
+        <caption>{label}</caption>
+        <thead><tr><th>{t("chart.week")}</th><th>{t("share.low")}</th><th>{t("share.high")}</th></tr></thead>
+        <tbody>{points.map((p) => <tr key={p.label}><td>{p.label}</td><td>{p.low}</td><td>{p.high}</td></tr>)}</tbody>
+      </table>
+    </figure>
+  );
+}

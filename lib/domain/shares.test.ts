@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { rollUp, spread, canCheckInShare, sharesError } from "./shares";
+import { rollUp, spread, spreadHistory, canCheckInShare, sharesError } from "./shares";
 
 describe("shared key results (AC22)", () => {
   it("rolls up the latest share values and shows the confidence spread", () => {
@@ -18,4 +18,19 @@ describe("shared key results (AC22)", () => {
     expect(sharesError([{ unitId: "a", target: 0 }])).toBe("share.err.target");
     expect(sharesError([{ unitId: "a", target: 1 }, { unitId: "b", target: 2 }])).toBeNull();
   });
+});
+
+describe("spreadHistory (AC22)", () => {
+  it("carries each share's latest confidence forward and gives low and high per week", () => {
+    expect(spreadHistory([
+      { shareId: "a", week: "2026-11-02", confidence: 7 },
+      { shareId: "b", week: "2026-11-09", confidence: 4 },
+      { shareId: "a", week: "2026-11-16", confidence: 8 },
+    ])).toEqual([
+      { week: "2026-11-02", low: 7, high: 7 },
+      { week: "2026-11-09", low: 4, high: 7 },
+      { week: "2026-11-16", low: 4, high: 8 },
+    ]);
+  });
+  it("is empty without check-ins", () => expect(spreadHistory([])).toEqual([]));
 });

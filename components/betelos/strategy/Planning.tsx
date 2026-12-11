@@ -20,11 +20,13 @@ export function PlanningBoard({ objectives, periodId, periodLabel, canPublish, t
   const teams = useMemo(() => [...new Map(objectives.map((o) => [o.unitId ?? "", o.unitName ?? ""])).entries()].map(([value, label]) => ({ value, label })), [objectives]);
   const filters: ListFilter<ObjectiveRow>[] = [{ key: "team", label: t("kanban.team"), options: teams, test: (o, v) => o.unitId === v }];
   const approved = objectives.filter((o) => o.approval === "approved").length;
+  // AC1: when every objective is approved, the button publishes the cycle (it becomes active).
+  const whole = approved > 0 && objectives.every((o) => o.approval === "approved" || o.approval === "published");
   return (
     <ListBox<ObjectiveRow> boxKey="execution.planning" title={t("approval.board", { period: periodLabel })} sub={t("approval.boardSub", { n: objectives.length, a: approved })}
       rows={objectives} rowKey={(o) => o.id} columns={[]} kind="obj" view="board" only toolbar={toolbar} filters={filters}
       search={{ placeholder: t("approval.search"), text: (o) => `${o.title} ${o.unitName ?? ""}` }}
-      action={canPublish && approved > 0 ? <Button variant="primary" onClick={() => run(() => publishApproved(slug, periodId))}>{t("approval.publish", { n: approved })}</Button> : undefined}
+      action={canPublish && approved > 0 ? <Button variant="primary" onClick={() => run(() => publishApproved(slug, periodId))}>{whole ? t("approval.publishCycle") : t("approval.publish", { n: approved })}</Button> : undefined}
       board={{
         columns: APPROVAL_STATES.map((s) => ({ value: s, tone: TONE[s], label: t(`approval.state.${s}`) })),
         column: (o) => o.approval ?? "published",

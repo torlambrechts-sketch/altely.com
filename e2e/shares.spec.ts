@@ -20,6 +20,8 @@ test("a shared key result shows each team's share and the confidence spread; a t
   const s = d.locator("[data-kr-shares]");
   await expect(s.locator("[data-share]")).toHaveCount(2);
   await expect(s.locator("[data-share-spread]")).toHaveText("Confidence 5–6");
+  // The spread is also drawn week by week (AC22).
+  await expect(s.locator("[data-share-history] [data-chart='spread-band']")).toBeVisible();
   await noSeriousA11y(page);
 
   const pc = s.locator("[data-share='Partner channel']");

@@ -1,9 +1,8 @@
 "use client";
-import { useState } from "react";
 import { useT } from "../Strings";
 import { ContentBox } from "../ContentBox";
 import { DataTable, type Column } from "../DataTable";
-import { ViewSwitch } from "../ViewSwitch";
+import { PageToolbar, PageViewSwitch } from "../PageToolbar";
 import { ProgressBar } from "../ProgressBar";
 import { PersonAvatar } from "../PersonAvatar";
 import { StatusPill } from "../StatusPill";
@@ -35,9 +34,9 @@ export function Supports({ obj }: { obj: ObjectiveRow }) {
  * The team's key results as one tree, grouped two ways: OKRs (objective → key results) or Members (person → the key results they own or contribute to).
  * Read-only; key result rows open the key result drawer.
  */
-export function TeamTree({ objectives, krs, teamKrIds, members }: { objectives: ObjectiveRow[]; krs: KrRow[]; teamKrIds: string[]; members: MemberLine[] }) {
+/** AC39: OKRs · Members is the page's view switch (?view=), in the toolbar above the box, not a control in the box. */
+export function TeamTree({ objectives, krs, teamKrIds, members, view = "okrs" }: { objectives: ObjectiveRow[]; krs: KrRow[]; teamKrIds: string[]; members: MemberLine[]; view?: "okrs" | "members" }) {
   const t = useT();
-  const [view, setView] = useState<"okrs" | "members">("okrs");
   const byId = new Map(krs.map((k) => [k.id, k]));
   const team = teamKrIds.map((id) => byId.get(id)).filter((k): k is KrRow => !!k);
 
@@ -58,21 +57,21 @@ export function TeamTree({ objectives, krs, teamKrIds, members }: { objectives: 
       const p = r.kind === "kr" ? r.kr.owner : r.kind === "obj" ? r.obj.owner : null;
       return p ? <span className="flex items-center gap-2 whitespace-nowrap"><PersonAvatar initials={p.initials} color={p.color} size={24} />{p.name}</span> : null;
     } },
-    { key: "status", header: t("okr.col.status"), cell: (r) => r.kind === "kr" ? <KrStatus status={r.kr.status} />
+    { key: "status", header: t("okr.col.status"), cell: (r) => r.kind === "kr" ? <KrStatus status={r.kr.status} override={r.kr.override} />
       : r.kind === "person" && r.m.owns + r.m.contributes > 0 ? (r.m.due ? <StatusPill status="at_risk" label={t("home.team.dueN", { n: r.m.due })} /> : <StatusPill status="on_track" label={t("home.team.done")} />) : null },
     { key: "progress", header: t("okr.col.progress"), cell: (r) => (r.kind === "kr" ? <span className="flex items-center gap-2 whitespace-nowrap"><ProgressBar value={r.kr.progress} status={r.kr.status ?? "not_started"} width={96} label={t("okr.progressOf", { n: r.kr.progress })} />{r.kr.progress}%</span> : null) },
     { key: "last", header: t("okr.col.last"), cell: (r) => (r.kind === "kr" ? <span className="whitespace-nowrap text-fg-2">{r.kr.lastCheckIn ?? "—"}</span> : null) },
   ];
 
   const empty = view === "okrs" ? !objectives.length : !members.length;
-  return (
-    <ContentBox boxKey="home.team.okrs" title={t("home.team.okrs")} sub={[t(objectives.length === 1 ? "home.tree.obj1" : "home.tree.objN", { n: objectives.length }), t(team.length === 1 ? "home.tree.kr1" : "home.tree.krN", { n: team.length }), members.length === 1 ? t("home.team.person") : t("home.team.people", { n: members.length })].join(" · ")}
-      actions={<ViewSwitch label={t("home.tree.view")} options={[{ value: "okrs", label: t("home.tree.okrs") }, { value: "members", label: t("home.tree.members") }]} value={view} onChange={(v) => setView(v as typeof view)} />}>
+  return (<>
+    <PageToolbar><PageViewSwitch value={view} fallback="okrs" options={[{ value: "okrs", label: t("home.tree.okrs") }, { value: "members", label: t("home.tree.members") }]} /></PageToolbar>
+    <ContentBox boxKey="home.team.okrs" title={t("home.team.okrs")} sub={[t(objectives.length === 1 ? "home.tree.obj1" : "home.tree.objN", { n: objectives.length }), t(team.length === 1 ? "home.tree.kr1" : "home.tree.krN", { n: team.length }), members.length === 1 ? t("home.team.person") : t("home.team.people", { n: members.length })].join(" · ")}>
       {empty ? <EmptyState title={t(view === "okrs" ? "home.team.noOkrs" : "home.tree.noMembers")} /> : (
         <DataTable<Row> key={view} label={t(view === "okrs" ? "home.tree.okrs" : "home.tree.members")} rows={rows} rowKey={(r) => r.key} columns={columns}
           tree={{ parent: (r) => r.parent, collapseLabel: t("common.collapse"), expandLabel: t("common.expand") }}
           itemKey={(r) => (r.kind === "kr" ? `kr:${r.kr.id}` : r.kind === "obj" ? `obj:${r.obj.id}` : null)} />
       )}
     </ContentBox>
-  );
+  </>);
 }

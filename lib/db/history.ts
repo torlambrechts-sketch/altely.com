@@ -1,10 +1,11 @@
 import "server-only";
-import { and, eq, gte, inArray, lte, or } from "drizzle-orm";
+import { and, eq, gte, inArray, lte, or, sql } from "drizzle-orm";
 import { db } from "@/db/client";
 import { events, checkIns, comments, keyResults, objectives, pillars } from "@/db/schema";
 import type { Ctx } from "./context";
 import { getPeople, getUnits } from "./queries";
 import { load } from "./home";
+import { getPeriods } from "./periods";
 import { fill } from "@/lib/domain/format";
 import { formatValue, isoWeek } from "@/lib/domain/okr";
 import { timeline, compareKr, compareRange, endOfDay } from "@/lib/domain/history";
@@ -70,7 +71,10 @@ export async function timelineFor(ctx: Ctx, on: "objective" | "kr", id: string):
   if (on === "kr" && !r.krs.some((k) => k.id === id)) return [];
   const ids = on === "kr" ? [id] : [id, ...krIds];
   const [evs, cis, cms] = await Promise.all([
-    db.select().from(events).where(and(eq(events.orgId, org), inArray(events.entityId, ids))),
+    db.select().from(events).where(and(eq(events.orgId, org), on === "objective" && krIds.length
+      // AC33: a team objective linked to one of this objective's key results (e.g. from the map) shows here too.
+      ? or(inArray(events.entityId, ids), and(eq(events.field, "supportsKrId"), sql`${events.after} in (${sql.join(krIds.map((k) => sql`${JSON.stringify(k)}`), sql`, `)})`))
+      : inArray(events.entityId, ids))),
     krIds.length ? db.select().from(checkIns).where(and(eq(checkIns.orgId, org), inArray(checkIns.keyResultId, krIds))) : [],
     db.select().from(comments).where(and(eq(comments.orgId, org), inArray(comments.entityId, ids))),
   ]);
@@ -82,14 +86,19 @@ export async function timelineFor(ctx: Ctx, on: "objective" | "kr", id: string):
   ]);
 }
 
-/** Reports › Compare: every key result of the current period on two dates, and what changed in between. */
+/** Reports › Compare: every key result of the period the first date falls in (AC14) on two dates, and what changed in between. */
 export async function compare(ctx: Ctx, from: unknown, to: unknown) {
-  const d = await load(ctx);
   const today = new Date().toISOString().slice(0, 10);
-  const range = compareRange(from, to, { from: d.period?.start ?? today, to: today });
+  const ps = await getPeriods(ctx.org.id);
+  const cur = ps.find((p) => p.state === "current") ?? ps[0];
+  const range = compareRange(from, to, { from: cur?.startOn ?? today, to: today });
+  // The period holding the "from" date, so an earlier quarter lists its own OKRs; else the current one.
+  const periodEnd = (p: { startOn: string; weeks: number }) => new Date(Date.parse(`${p.startOn}T00:00:00Z`) + p.weeks * 7 * 86_400_000).toISOString().slice(0, 10);
+  const holding = ps.find((p) => p.startOn <= range.from && range.from < periodEnd(p));
+  const d = await load(ctx, holding?.id ?? cur?.id);
   const objTitle = new Map(d.objs.map((o) => [o.id, o.title]));
   const rows: CompareRow[] = d.krs.map((k) => {
-    const c = compareKr(k, d.ci, range.from, range.to);
+    const c = compareKr(k, d.ciRaw, range.from, range.to);
     return { id: k.id, title: k.title, unitName: d.unitById.get(k.unitId)?.name ?? "", objective: objTitle.get(k.objectiveId) ?? "",
       fromText: formatValue(c.from.value, k.format), toText: formatValue(c.to.value, k.format), fromStatus: c.from.status, toStatus: c.to.status, delta: c.delta, checkIns: c.checkIns };
   });
@@ -107,7 +116,13 @@ export async function compare(ctx: Ctx, from: unknown, to: unknown) {
       const row = r.change(e, true);
       return row && { ...row, subject: row.subject ?? objTitle.get(e.entityId) ?? e.note ?? null };
     }).filter((x): x is TimelineRow => !!x),
-    ...cis.map((c) => r.checkIn(c, true)),
+    // Each check-in shows the value before it (the previous check-in, or the start) and after (AC14).
+    ...cis.map((c) => {
+      const row = r.checkIn(c, true);
+      const k = d.krs.find((x) => x.id === c.keyResultId);
+      const prev = d.ciRaw.filter((x) => x.keyResultId === c.keyResultId && (x.week < c.week || (x.week === c.week && x.createdAt < c.createdAt))).sort((a, b) => (a.week === b.week ? a.createdAt.getTime() - b.createdAt.getTime() : a.week.localeCompare(b.week))).at(-1);
+      return k && !c.skipped ? { ...row, detail: `${formatValue(prev?.value ?? k.startValue, k.format)} → ${row.detail}` } : row;
+    }),
   ]);
   const lastBy = new Map<string, TimelineRow>();
   for (const c of cis) { const row = r.checkIn(c, false); const was = lastBy.get(c.keyResultId); if (!was || was.at < row.at) lastBy.set(c.keyResultId, row); }

@@ -179,7 +179,7 @@ export function KrList({ boxKey, title, krs, status, lastCheckIn = false }: { bo
           { key: "title", header: t("okr.col.kr"), sort: (k) => k.title, cell: (k) => <span className="block min-w-0"><span className="block font-semibold">{k.title}</span><span className="block text-xs text-fg-muted">{k.objective}</span></span> },
           { key: "unit", header: t("okr.col.unit"), sort: (k) => k.unitName, cell: (k) => <span className="text-fg-2">{k.unitName}</span> },
           { key: "owner", header: t("okr.col.owner"), sort: (k) => k.owner?.name ?? "", cell: (k) => k.owner ? <span className="flex items-center gap-2"><PersonAvatar initials={k.owner.initials} color={k.owner.color} size={24} />{k.owner.name}</span> : "—" },
-          { key: "status", header: t("okr.col.status"), sort: (k) => k.status ?? "", cell: (k) => <KrStatus status={k.status} /> },
+          { key: "status", header: t("okr.col.status"), sort: (k) => k.status ?? "", cell: (k) => <KrStatus status={k.status} override={k.override} /> },
           ...(lastCheckIn ? [{ key: "last", header: t("okr.col.last"), sort: (k: KrRow) => k.history[0]?.at ?? "", cell: (k: KrRow) => <span className="text-fg-2">{k.lastCheckIn ?? "—"}</span> }] : []),
           { key: "progress", header: t("okr.col.progress"), align: "right", sort: (k) => k.progress, cell: (k) => <span className="flex items-center justify-end gap-3"><ProgressBar value={k.progress} status={barStatus(k.status)} width={96} label={t("okr.progressOf", { n: k.progress })} />{k.progress}%</span> },
         ]} />

@@ -1,4 +1,4 @@
-import { OverviewPage, ListPage, ContentBox, EmptyState, StrategyStatement, PillarGrid, HowWeWork, StrategyPeriod, FoundationDiscussion, FoundationEditButton, ShareLinkButton, KrDrawer, ObjectiveDrawer, OutlineTree, NewObjectiveButton, PeriodPicker, ClosedNote, PeriodHistory, AlignmentMatrix, Initiatives, CompanyMap, AlignmentViews, PageToolbar, PageViewSwitch } from "@/components/betelos";
+import { OverviewPage, ListPage, ContentBox, EmptyState, StrategyStatement, PillarGrid, HowWeWork, StrategyPeriod, FoundationDiscussion, FoundationEditButton, ShareLinkButton, KrDrawer, ObjectiveDrawer, OutlineTree, NewObjectiveButton, PeriodPicker, ClosedNote, PeriodHistory, AlignmentMatrix, Initiatives, CompanyMap, AlignmentViews, PageViewSwitch } from "@/components/betelos";
 import { getPrefs } from "@/lib/db/queries";
 import { initiativesPage } from "@/lib/db/initiatives";
 import { getCtx } from "@/lib/db/context";
@@ -60,8 +60,8 @@ export default async function Strategy({ params, searchParams }: { params: Promi
         actions={<><PeriodPicker period={c.period} /><NewObjectiveButton options={c.edit} /></>}>
         <ClosedNote period={c.period} />
         {c.objectives.length ? (view === "map"
-          ? <><PageToolbar>{switcher}</PageToolbar><CompanyMap map={c.map} objectives={c.objectives} krs={c.krs} /></>
-          : <OutlineTree boxKey="strategy.company" title={info.item?.label ?? ""} objectives={c.objectives} krs={c.krs} switcher={switcher} group="pillar" groups={["pillar"]}
+          ? <CompanyMap map={c.map} objectives={c.objectives} krs={c.krs} switcher={switcher} />
+          : <OutlineTree boxKey="strategy.company" title={info.item?.label ?? ""} objectives={c.objectives} krs={c.krs} switcher={switcher} linkable group="pillar" groups={["pillar"]}
               pillars={Object.fromEntries(c.groups.flatMap((g, i) => g.objectives.map((o) => [o.id, { key: g.id, label: g.title, order: i }])))} />)
           : <ContentBox boxKey="strategy.company" title={info.item?.label ?? ""}><EmptyState title={t("company.empty")} /></ContentBox>}
         <KrDrawer krs={c.krs} />

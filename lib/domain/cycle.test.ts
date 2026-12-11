@@ -48,3 +48,13 @@ describe("localClock (AC18: reminders at 09:00 local)", () => {
     expect(timeZoneOf({ timeZone: "Mars/Base" })).toBe("Europe/Berlin");
   });
 });
+
+import { TIME_ZONES as ZONES, REMINDER_UTC_HOURS, localClock as clock } from "./cycle";
+describe("reminder hours (AC18)", () => {
+  it("one of the job's UTC hours is 09:00 local in every zone, in winter and in summer", () => {
+    for (const tz of ZONES) for (const day of ["2026-01-12", "2026-07-13"]) {
+      const hit = REMINDER_UTC_HOURS.some((h) => clock(new Date(`${day}T${String(h).padStart(2, "0")}:00:00Z`), tz).hour === 9);
+      expect(hit, `${tz} ${day}`).toBe(true);
+    }
+  });
+});

@@ -34,7 +34,7 @@ export async function suggestTitle(slug: string, on: string, id: string, input: 
   const ctx = await getCtx(slug); const t = tr(ctx);
   const it = await item(ctx, On.parse(on), Id.parse(id));
   if (!it) return { ok: false, message: t("checkin.err.notFound") };
-  if (!canSuggest(ctx.actor, it.canEdit)) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  if (!canSuggest(ctx.actor, it.canEdit, it.ownerId === ctx.me.id)) return { ok: false, message: t("okrEdit.err.notAllowed") };
   const bad = suggestionError(it.title, input.value);
   if (bad) return { ok: false, message: t(bad) };
   const r = await writeWithEvents.insert(ctx, "suggestions", { on: On.parse(on), entityId: it.id, field: "title", value: input.value.trim(), note: (input.note ?? "").trim().slice(0, 500), suggestedBy: ctx.me.id }, { section: "suggest", unitId: it.unitId });
@@ -49,7 +49,7 @@ export async function decideSuggestion(slug: string, id: string, accept: boolean
   if (!s || s.status !== "pending") return { ok: false, message: t("change.err.notPending") };
   const it = await item(ctx, s.on, s.entityId);
   if (!it) return { ok: false, message: t("checkin.err.notFound") };
-  if (!canDecide(it.canEdit)) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  if (!canDecide(it.canEdit, it.ownerId === ctx.me.id)) return { ok: false, message: t("okrEdit.err.notAllowed") };
   const ops: UndoOp[] = await writeWithEvents.update(ctx, "suggestions", s.id, { status: accept ? "accepted" : "declined", decidedBy: ctx.me.id, decidedAt: new Date() }, { section: "suggest", unitId: it.unitId });
   if (accept) ops.push(...(await writeWithEvents.update(ctx, it.table, it.id, { title: s.value }, { section: "suggest", unitId: it.unitId })));
   await notify(ctx.org.id, [s.suggestedBy], "review", { title: t(accept ? "suggest.n.accepted" : "suggest.n.declined", { name: ctx.me.name, value: s.value }), link: it.link }, ctx.me.id);

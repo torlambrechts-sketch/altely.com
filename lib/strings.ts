@@ -1772,4 +1772,11 @@ export const UI: Record<string, string> = {
   "session.toast.submitted": "Session of {team} submitted",
   "approval.sessionDone": "Session submitted {date}",
   "view.menu": "View: {view}",
+  "heat.search": "Search teams",
+  "share.history": "Confidence spread by week",
+  "share.low": "Lowest",
+  "share.high": "Highest",
+  "approval.n.cycle": "{period} is published and active: your OKRs are live",
+  "approval.toast.cycle": "{period} published: {n} objectives, now the active cycle",
+  "approval.publishCycle": "Publish cycle",
 };

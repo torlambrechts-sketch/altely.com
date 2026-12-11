@@ -237,9 +237,13 @@ async function seedPlanning(orgId: string, person: Record<string, string>, unit:
   for (const [i, o] of plan.entries()) {
     const [obj] = await db.insert(objectives).values({ orgId, unitId: unit[o.unit]!, title: o.title, ownerId: person[o.owner]!, supportsKrId: o.supports ? krIds[o.supports]! : null, periodId, approval: o.approval, peerFeedback: o.approval === "draft", sort: i }).returning();
     if (o.approval === "draft") await db.insert(comments).values({ orgId, on: "objective", entityId: obj!.id, authorId: person["EB"]!, body: "Peer feedback: can the Hamburg team also cover partner onboarding? Then it supports Partner-sourced pipeline.", createdAt: new Date(Date.now() - 3 * 3_600_000) });
-    await db.insert(keyResults).values(o.krs.map((k, j) => ({ orgId, objectiveId: obj!.id, unitId: unit[o.unit]!, title: k.title, ownerId: person[k.owner]!, format: ("format" in k ? k.format : "count") as "count" | "currency" | "percent", startValue: k.start, target: k.target, sort: j })));
+    const ks = await db.insert(keyResults).values(o.krs.map((k, j) => ({ orgId, objectiveId: obj!.id, unitId: unit[o.unit]!, title: k.title, ownerId: person[k.owner]!, format: ("format" in k ? k.format : "count") as "count" | "currency" | "percent", startValue: k.start, target: k.target, sort: j }))).returning();
+    // Each planned key result has linked work (AC3), so only the missing supports link holds the draft back (AC2).
+    const [work] = await db.select({ id: initiatives.id }).from(initiatives).where(and(eq(initiatives.orgId, orgId), eq(initiatives.title, WORK[o.unit] ?? "MDR partner offer")));
+    if (work) await db.insert(krInitiatives).values(ks.map((k) => ({ orgId, keyResultId: k.id, initiativeId: work.id })));
   }
 }
+const WORK: Record<string, string> = { u7: "MDR partner offer", u2: "German reference programme", u3: "SOAR playbook rollout" };
 
 async function seedFollowUps(orgId: string, person: Record<string, string>, unit: Record<string, string>, krIds: Record<string, string>) {
   const today = Date.now();

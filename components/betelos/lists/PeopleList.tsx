@@ -21,7 +21,8 @@ export type PersonItem = {
 };
 
 /** People list on ListBox. Editable in Settings: role, home unit, remove. Rows open the person in the drawer. */
-export function PeopleList({ boxKey, title, people, units, roles, editable = false, action, now }: {
+export function PeopleList({ boxKey, title, people, units, roles, editable = false, action, now, pageBar, bare }: {
+  pageBar?: boolean; bare?: boolean;
   boxKey: string; title: string; people: PersonItem[]; units: Option[]; roles: Option[]; editable?: boolean; action?: React.ReactNode; now: number;
 }) {
   const t = useT();
@@ -69,7 +70,7 @@ export function PeopleList({ boxKey, title, people, units, roles, editable = fal
   });
 
   return (
-    <ListBox boxKey={boxKey} title={title} sub={t("org.peopleSub", { n: people.length, a: people.filter((p) => p.status === "active").length })}
+    <ListBox pageBar={pageBar} bare={bare} boxKey={boxKey} title={title} sub={t("org.peopleSub", { n: people.length, a: people.filter((p) => p.status === "active").length })}
       rows={people} columns={columns} rowKey={(p) => p.id} kind="person" detail={detail} action={action}
       search={{ placeholder: t("org.searchPeople"), text: (p) => `${p.name} ${p.email} ${p.title}` }}
       filters={[

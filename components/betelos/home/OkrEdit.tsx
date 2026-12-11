@@ -258,7 +258,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
               <button type="button" className="flex w-full items-center gap-3 rounded-control px-2 py-3 text-left outline-none hover:bg-page focus-visible:ring-2 focus-visible:ring-accent" onClick={() => open(`kr:${k.id}`)}>
                 <span className="min-w-0 flex-1 text-sm text-fg">{k.title}</span>
                 <span className="text-xs text-fg-muted">{k.valueShort ?? k.valueText}</span>
-                <KrStatus status={k.status} />
+                <KrStatus status={k.status} override={k.override} />
               </button>
             </li>)}
           </ul> : <EmptyState title={t("okrEdit.noKrs")} />}

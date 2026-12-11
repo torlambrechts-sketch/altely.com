@@ -19,3 +19,17 @@ export function sharesError(shares: { unitId: string; target: number }[]): strin
   if (new Set(shares.map((s) => s.unitId)).size !== shares.length) return "share.err.twice";
   return shares.some((s) => !(s.target > 0)) ? "share.err.target" : null;
 }
+
+/**
+ * The confidence spread week by week (AC22): for each week with a share check-in, the lowest and highest
+ * confidence among each share's latest check-in up to that week. Oldest first.
+ */
+export function spreadHistory(rows: { shareId: string; week: string; confidence: number | null }[]) {
+  const weeks = [...new Set(rows.map((r) => r.week))].sort();
+  return weeks.flatMap((w) => {
+    const latest = new Map<string, number | null>();
+    for (const r of [...rows].filter((r) => r.week <= w).sort((a, b) => a.week.localeCompare(b.week))) latest.set(r.shareId, r.confidence);
+    const s = spread([...latest.values()].map((confidence) => ({ value: null, confidence })));
+    return s ? [{ week: w, ...s }] : [];
+  });
+}

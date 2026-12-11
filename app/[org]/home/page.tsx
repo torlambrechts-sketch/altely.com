@@ -9,7 +9,7 @@ const TABS = ["company", "team", "me"] as const;
 const STATUSES = ["on_track", "at_risk", "off_track", "none"];
 
 /** Home: how the company, my team and I are doing on OKRs (read-only). */
-export default async function Home({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ tab?: string; status?: string; team?: string; period?: string }> }) {
+export default async function Home({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ tab?: string; status?: string; team?: string; period?: string; view?: string }> }) {
   const { org } = await params;
   const sp = await searchParams;
   const tab = TABS.includes(sp.tab as (typeof TABS)[number]) ? sp.tab! : "company";
@@ -52,7 +52,7 @@ export default async function Home({ params, searchParams }: { params: Promise<{
         actions={<><PeriodPicker period={d.period} />{d.teams.length > 1 && <UnitPicker label={t("home.team.pick")} options={d.teams.map((u) => ({ value: u.id, label: u.name }))} value={d.unit.id} param="team" />}<TeamCheckInButton krs={d.krs.filter((k) => d.teamKrIds.includes(k.id))} /><NewObjectiveButton options={d.edit} defaultUnitId={d.unit.id} /></>}
         header={<><ClosedNote period={d.period} /><TeamHeader unit={d.unit} people={d.members.map((m) => m.person)} /></>}
         main={<>
-          <TeamTree objectives={d.objectives} krs={d.krs} teamKrIds={d.teamKrIds} members={d.members} />
+          <TeamTree objectives={d.objectives} krs={d.krs} teamKrIds={d.teamKrIds} members={d.members} view={sp.view === "members" ? "members" : "okrs"} />
           <AsksToUs asks={d.asks} />
           <HealthPanel {...await healthPanel(ctx, d.unit.id)} />
           <ContentBox boxKey="home.team.week" title={t("home.team.week")} sub={d.feedTotal > d.feed.length ? t("home.team.latest", { n: d.feed.length, all: d.feedTotal }) : String(d.feedTotal)}>
