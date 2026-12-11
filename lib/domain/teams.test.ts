@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { roster } from "./teams";
+import { helpersOf, inScope, isTeam, isWorkScope, onTrack, roster, teamOrder, workRelation } from "./teams";
 
 describe("team roster", () => {
   it("lead first, then members, then contributors who are not members, with counts and other units", () => {
@@ -13,5 +13,38 @@ describe("team roster", () => {
   it("a lead who is not a member still leads; an empty unit has no one", () => {
     expect(roster({ id: "u", leadId: "X" }, [], [], new Map())[0]).toMatchObject({ personId: "X", role: "lead" });
     expect(roster({ id: "u", leadId: null }, [], [], new Map())).toEqual([]);
+  });
+});
+
+describe("teams (F20)", () => {
+  it("every unit under the top is a team", () => {
+    expect(isTeam({ parentId: null })).toBe(false);
+    expect(isTeam({ parentId: "u1" })).toBe(true);
+  });
+  it("lists my teams first, then by name (AC69)", () => {
+    const rows = [{ id: "a", name: "Finance" }, { id: "b", name: "Sales" }, { id: "c", name: "Legal" }];
+    expect(teamOrder(rows, ["b"]).map((r) => r.id)).toEqual(["b", "a", "c"]);
+  });
+  it("counts key results on track", () => {
+    expect(onTrack([])).toBeNull();
+    expect(onTrack(["on_track", "at_risk", null])).toEqual({ on: 1, all: 3 });
+  });
+  it("tells ours from contributing and filters by scope (AC73)", () => {
+    const members = new Set(["p1"]);
+    const own = { unitId: "t", tasks: [] };
+    const theirs = { unitId: "x", tasks: [{ owner: { id: "p1" } }] };
+    const other = { unitId: "x", tasks: [{ owner: { id: "p9" } }, { owner: null }] };
+    expect(workRelation(own, "t", members)).toBe("ours");
+    expect(workRelation(theirs, "t", members)).toBe("contributing");
+    expect(workRelation(other, "t", members)).toBeNull();
+    expect(inScope("ours", "all")).toBe(true);
+    expect(inScope("contributing", "ours")).toBe(false);
+    expect(inScope(null, "all")).toBe(false);
+    expect(isWorkScope("ours")).toBe(true);
+    expect(isWorkScope("mine")).toBe(false);
+  });
+  it("lists helpers from other teams once, with what they help on (AC76)", () => {
+    const tasks = [{ title: "A", owner: { id: "p1" } }, { title: "B", owner: { id: "p2" } }, { title: "C", owner: { id: "p2" } }, { title: "D", owner: null }];
+    expect(helpersOf(tasks, new Set(["p1"]))).toEqual([{ personId: "p2", titles: ["B", "C"] }]);
   });
 });

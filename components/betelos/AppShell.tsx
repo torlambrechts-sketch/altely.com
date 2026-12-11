@@ -28,7 +28,10 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo
   const here = locate(nav, path, query);
   const [collapsed, setCollapsed] = useState(false);
   const mod = here?.module;
-  const { tabs, activeTab, sections: secs, activeSection: activeSec, crumbs } = shellNav(here);
+  const { tabs: allTabs, activeTab, sections: secs, activeSection: activeSec, crumbs } = shellNav(here);
+  // Tabs scoped to a unit (the team page) show only once a unit is chosen.
+  const tabs = allTabs.filter((p) => p.scope !== "unit" || !!unit);
+  const shownCrumbs = crumbs.filter((c) => c.scope !== "unit" || !!unit);
   const sections = secs.length ? { label: activeTab!.label, activeId: activeSec?.id ?? null, items: secs.map((x) => ({ id: x.id, label: x.label, href: href(slug, x.route, unit), count: x.badge && !x.badge.includes("|") ? badges[x.badge] : undefined })) } : null;
   const main = nav.filter((m) => m.key !== "settings" && m.key !== "inbox");
   const inbox = nav.find((m) => m.key === "inbox");
@@ -68,7 +71,7 @@ export function AppShell({ slug, orgName, nav, badges, units, me, people, isDemo
           </button>
           <nav className="flex-1 text-base text-fg-2" aria-label={t("app.breadcrumb")} data-breadcrumb>
             <Link prefetch={false} href={`/${slug}/home`} className="hover:text-accent">{APP_NAME}</Link>
-            {crumbs.map((c, i) => <span key={c.id}> / {i < crumbs.length - 1 ? <Link prefetch={false} href={href(slug, c.route, unit)} className="hover:text-accent">{c.label}</Link> : <b className="font-semibold text-fg">{c.label}</b>}</span>)}
+            {shownCrumbs.map((c, i) => <span key={c.id}> / {i < shownCrumbs.length - 1 ? <Link prefetch={false} href={href(slug, c.route, unit)} className="hover:text-accent">{c.label}</Link> : <b className="font-semibold text-fg">{c.label}</b>}</span>)}
           </nav>
           <AskAltely nav={nav} />
           <UnitSwitch units={units} selectedId={unitId} />
