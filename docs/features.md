@@ -635,3 +635,8 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
 - **What it does:** the session room shows the **facilitator**, the **scribe** and the **participants** present. A team lead names a facilitator from the team, who can then run the step timers like a lead; anyone takes the scribe role with **Take notes** and keeps the session notes, which everyone sees live.
 - **Data:** migration `0042_session_roles` adds `facilitator_id`, `scribe_id` and `notes` to `session_timers` (a row with step −1 holds roles before any step runs). Unit test in `lib/domain/presence.test.ts`, e2e in `e2e/drafts.spec.ts`.
 - **Left out:** grouping duplicate ideas by the facilitator.
+
+## 2026-12-11 — Columns: "+" rows and ⌥ L linking (F2, F5)
+- **What it does:** in OKRs › Columns, a **+ Add objective** row adds an objective to the team chosen on the left, and **+ Add key result** adds a key result to the chosen objective (for people who may). With an objective selected, **⌥ L** (Alt+L) links it to another team's key result (its "supports" link), with Undo.
+- **Data:** none; reuses the objective and key result forms and the supports link. e2e in `e2e/views.spec.ts`.
+- **Left out:** an initiatives column (initiatives open from the key result).

@@ -6,7 +6,9 @@ import { useWrite } from "../useWrite";
 import { useItem } from "../drawer/useItem";
 import { Timeline } from "../Timeline";
 import { ColumnBrowser } from "../ColumnBrowser";
-import { Select, TextInput } from "../Field";
+import { Field, Select, TextInput } from "../Field";
+import { Modal } from "../Modal";
+import { ObjectiveForm, KrForm } from "../home/OkrEdit";
 import { Button } from "../Button";
 import { CardGrid, CardKicker, CardTitle } from "../CardGrid";
 import { StatusPill } from "../StatusPill";
@@ -15,7 +17,7 @@ import { setPref } from "@/lib/db/actions";
 import { objectivesVersion } from "@/lib/db/presenceActions";
 import { useRouter } from "next/navigation";
 import { DisplayMenu, DisplaySection } from "../PageToolbar";
-import { setObjectiveDue, bulkUpdateKrs } from "@/lib/db/okrEditActions";
+import { setObjectiveDue, bulkUpdateKrs, linkSupports } from "@/lib/db/okrEditActions";
 import { CADENCES } from "@/lib/domain/enums";
 import { objectiveTone, monthTicks } from "@/lib/domain/timeline";
 import { ListBox, type ListFilter } from "../templates/ListBox";
@@ -24,7 +26,7 @@ import { ProgressBar } from "../ProgressBar";
 import { Chip, Supports } from "../home/TeamTree";
 import { Avatars, StatusMark, KrStatus } from "../home/Okr";
 import { FollowUpCount } from "../home/FollowUps";
-import type { KrRow, ObjectiveRow } from "../home/types";
+import type { KrRow, ObjectiveRow, OkrOptions } from "../home/types";
 import { filterOptions } from "@/lib/domain/okrFilters";
 
 type Row =
@@ -47,9 +49,10 @@ type SortBy = "status" | "progress" | "due" | "owner";
  * Groups (strategic priority, team, owner, status) are collapsible sections in the box (AC40). Selecting key results shows the
  * selection bar with Bulk edit over the toolbar; Esc clears it (AC42). Export lives in the page header's ⋯ menu.
  */
-export function OutlineTree({ objectives, krs, boxKey = "execution.outline", title, linkable = false, view = "table", switcher, pillars = {}, group: startGroup = "none", groups = OUTLINE_GROUPS }: {
+export function OutlineTree({ objectives, krs, boxKey = "execution.outline", title, linkable = false, view = "table", switcher, pillars = {}, group: startGroup = "none", groups = OUTLINE_GROUPS, options }: {
   objectives: ObjectiveRow[]; krs: KrRow[]; boxKey?: string; title?: string; linkable?: boolean;
   view?: "table" | "cards" | "timeline" | "columns"; switcher?: React.ReactNode; pillars?: Pillars; group?: OutlineGroup; groups?: readonly OutlineGroup[];
+  /** Form choices: with them, the Columns view adds objectives and key results ("+" rows) and links with ⌥ L. */ options?: OkrOptions;
 }) {
   const t = useT();
   const { slug, people = [], prefs } = useApp();
@@ -194,7 +197,7 @@ export function OutlineTree({ objectives, krs, boxKey = "execution.outline", tit
           ))}</div>;
         } },
         { value: "timeline", label: t("view.timeline"), render: (shown) => <OkrTimeline objectives={objs(shown)} byId={byId} /> },
-        { value: "columns", label: t("view.columns"), render: (shown) => <OkrColumns objectives={objs(shown)} byId={byId} /> },
+        { value: "columns", label: t("view.columns"), render: (shown) => <OkrColumns objectives={objs(shown)} byId={byId} options={options} /> },
       ]}
       tree={{ parent: (r) => r.parent }} />
   );
@@ -226,9 +229,11 @@ function OkrTimeline({ objectives, byId }: { objectives: ObjectiveRow[]; byId: M
 }
 
 /** Columns view (AC29): choose Team or Owner, then an objective, then its key results. */
-function OkrColumns({ objectives, byId }: { objectives: ObjectiveRow[]; byId: Map<string, KrRow> }) {
+function OkrColumns({ objectives, byId, options }: { objectives: ObjectiveRow[]; byId: Map<string, KrRow>; options?: OkrOptions }) {
   const t = useT();
   const { open } = useItem();
+  const [adding, setAdding] = useState<"obj" | "kr" | null>(null);
+  const [linking, setLinking] = useState<ObjectiveRow | null>(null);
   const [by, setBy] = useState<"team" | "owner">("team");
   const [group, setGroup] = useState<string | null>(null);
   const [obj, setObj] = useState<string | null>(null);
@@ -245,9 +250,35 @@ function OkrColumns({ objectives, byId }: { objectives: ObjectiveRow[]; byId: Ma
       </div>
       <ColumnBrowser label={t("view.columns")} columns={[
         { title: t(by === "team" ? "columns.team" : "columns.owner"), items: groups, selected: group, onSelect: (k) => { setGroup(k); setObj(null); }, empty: t("columns.none") },
-        { title: t("columns.objectives"), items: inGroup.map((o) => ({ key: o.id, label: o.title, sub: o.owner?.name, count: o.krIds.length })), selected: obj, onSelect: setObj, empty: t("columns.pickGroup") },
-        { title: t("columns.krs"), items: (sel?.krIds ?? []).flatMap((id) => { const k = byId.get(id); return k ? [{ key: k.id, label: k.title, sub: k.valueShort ?? k.valueText }] : []; }), selected: null, onSelect: (k) => open(`kr:${k}`), empty: t("columns.pickObjective") },
+        { title: t("columns.objectives"), items: inGroup.map((o) => ({ key: o.id, label: o.title, sub: o.owner?.name, count: o.krIds.length })), selected: obj, onSelect: setObj, empty: t("columns.pickGroup"),
+          // "+" adds an objective to the team chosen on the left; ⌥ L links an objective to another team's key result (F5).
+          add: by === "team" && group && options?.units.some((u) => u.value === group) ? { label: t("columns.addObjective"), onAdd: () => setAdding("obj") } : undefined,
+          onLink: options ? (k) => { const o = inGroup.find((x) => x.id === k); if (o?.canEdit) setLinking(o); } : undefined },
+        { title: t("columns.krs"), items: (sel?.krIds ?? []).flatMap((id) => { const k = byId.get(id); return k ? [{ key: k.id, label: k.title, sub: k.valueShort ?? k.valueText }] : []; }), selected: null, onSelect: (k) => open(`kr:${k}`), empty: t("columns.pickObjective") , add: sel?.canEdit ? { label: t("columns.addKr"), onAdd: () => setAdding("kr") } : undefined },
       ]} />
+      <p className="m-0 px-6 py-2 text-xs text-fg-muted">{t("columns.linkHint")}</p>
+      {options && adding === "obj" && group && <ObjectiveForm open onOpenChange={(o) => !o && setAdding(null)} options={options} defaultUnitId={group} />}
+      {adding === "kr" && sel && <KrForm open onOpenChange={(o) => !o && setAdding(null)} objectiveId={sel.id} />}
+      {linking && options && <LinkForm obj={linking} options={options} onClose={() => setLinking(null)} />}
     </div>
+  );
+}
+
+/** ⌥ L in Columns: link an objective to a key result of another team's objective (its "supports" link). */
+function LinkForm({ obj, options, onClose }: { obj: ObjectiveRow; options: OkrOptions; onClose: () => void }) {
+  const t = useT();
+  const { slug } = useApp();
+  const { run } = useWrite();
+  const [kr, setKr] = useState(obj.supportsKrId ?? "");
+  const [error, setError] = useState<string | null>(null);
+  const save = async (e: React.FormEvent) => { e.preventDefault(); const r = await run(() => linkSupports(slug, obj.id, kr)); if (r.ok) onClose(); else setError(r.message); };
+  return (
+    <Modal open onOpenChange={(o) => !o && onClose()} title={t("columns.linkTitle", { title: obj.title })}>
+      <form onSubmit={save} className="flex flex-col gap-4" data-link-form>
+        <Field label={t("columns.linkTo")}><Select value={kr} placeholder={t("columns.linkPick")} onChange={(v) => { setKr(v); setError(null); }} options={options.krs.filter((k) => !obj.krIds.includes(k.value))} /></Field>
+        {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
+        <div className="flex justify-end gap-2"><Button type="button" onClick={onClose}>{t("common.cancel")}</Button><Button type="submit" variant="primary">{t("columns.link")}</Button></div>
+      </form>
+    </Modal>
   );
 }

@@ -70,7 +70,25 @@ test("Columns: Team, then a team's objectives, then the chosen objective's key r
   await expect(cols.locator("[data-column='Key results']")).toContainText("Choose an objective.");
   await noSeriousA11y(page);
   expect(n).toBeGreaterThan(0);
+  // "+" rows add under the item selected to the left; ⌥ L links the selected objective to another team's key result.
+  await cols.getByRole("option", { name: /A faster, calmer SOC/ }).click();
+  await cols.locator("[data-column='Key results']").getByRole("button", { name: "+ Add key result" }).click();
+  await expect(page.locator("[data-kr-form]")).toBeVisible();
+  await page.locator("[data-kr-form]").getByRole("button", { name: "Cancel" }).click();
+  await expect(cols.locator("[data-column='Objectives']").getByRole("button", { name: "+ Add objective" })).toBeVisible();
+  await cols.getByRole("option", { name: /A faster, calmer SOC/ }).focus();
+  await page.keyboard.press("Alt+KeyL");
+  const lf = page.locator("[data-link-form]");
+  await expect(lf).toBeVisible();
+  const pick = lf.getByLabel("Supports the key result");
+  const choice = await pick.locator("option").nth(1).getAttribute("value");
+  await pick.selectOption(choice!);
+  await lf.getByRole("button", { name: "Link" }).click();
+  await expect(page.locator("[data-toasts]")).toContainText("now supports");
+  await undo(page, "now supports");
+  // The view is kept per person: wait until Table is saved so the next tests start there.
   await sw(page).getByRole("tab", { name: "Table" }).click();
+  await expect(page).not.toHaveURL(/view=columns/);
 });
 
 test("dropping a Kanban card in another status column asks for a reason; Cancel changes nothing; Undo (AC27)", async ({ page }) => {

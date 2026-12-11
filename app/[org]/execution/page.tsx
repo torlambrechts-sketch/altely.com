@@ -73,7 +73,7 @@ export default async function Execution({ params, searchParams }: { params: Prom
         : map ? <>{map.objectives.length ? <CompanyMap map={map.map} objectives={map.objectives} krs={map.krs} switcher={switcher} /> : <><PageToolbar>{switcher}</PageToolbar><ContentBox boxKey="execution.map" title={t("map.map")}><EmptyState title={t("company.empty")} /></ContentBox></>}</>
         : !d.objectives.length ? <><PageToolbar>{switcher}</PageToolbar><ContentBox boxKey="execution.outline" title={t("outline.title")}><EmptyState title={t("outline.empty")} /></ContentBox></>
         : view === "kanban" ? <KrKanban krs={d.krs} only={d.boardKrIds} switcher={switcher} objectives={d.objectives} />
-        : <OutlineTree objectives={d.objectives} krs={d.krs} linkable view={list ?? "table"} switcher={switcher} pillars={pillars} group={group} />}
+        : <OutlineTree objectives={d.objectives} krs={d.krs} linkable view={list ?? "table"} switcher={switcher} pillars={pillars} group={group} options={d.edit} />}
       <KrDrawer krs={map ? map.krs : d.krs} />
       <ObjectiveDrawer objectives={map ? map.objectives : d.objectives} krs={map ? map.krs : d.krs} options={d.edit} />
     </ListPage>
