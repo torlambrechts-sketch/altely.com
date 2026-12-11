@@ -2,8 +2,8 @@ import "server-only";
 import { rulesOf } from "@/lib/domain/orgRules";
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
-import { orgs, objectives, keyResults, checkIns, units, follows, people, members, comments, roles, userPrefs, savedReports } from "@/db/schema";
-import { getStrings } from "./context";
+import { orgs, objectives, keyResults, checkIns, units, follows, people, members, comments, roles, userPrefs, savedReports, publishedReviews } from "@/db/schema";
+import { getStrings, ctxForPerson } from "./context";
 import { getPeriods } from "./periods";
 import { notify, emailReminder, TZ_KEY } from "./notify";
 import { dueReminders, missedReminders, isWeekday } from "@/lib/domain/notify";
@@ -11,6 +11,9 @@ import { checkInDayOf, missedDayOf, localClock, timeZoneOf, personTimeZone, REMI
 import { weekOf, type Kr, type CheckIn } from "@/lib/domain/okr";
 import { fill } from "@/lib/domain/format";
 import { digestFor, digestLines, kudosLines, leadershipDigest } from "@/lib/domain/digest";
+import { reviewReminderDue } from "@/lib/domain/reviews";
+import { reportSummary, toCsv } from "@/lib/domain/reports";
+import { reportOverview, reportCsv } from "./reports";
 
 /**
  * The daily reminder job (F12). On the org's check-in day (Friday unless set in Settings › OKRs › Cycle): "check-in due" to owners with key results not checked in this week.
@@ -24,6 +27,15 @@ export async function runReminders(now = new Date(), forceDay?: number) {
   const week = weekOf(now);
   let sent = 0;
   for (const org of await db.select().from(orgs)) {
+    // F10: the day before a scheduled review (once, at 08:00 UTC or when a test forces the day), leads and admins are reminded.
+    if (forceDay !== undefined || now.getUTCHours() === 8) {
+      const ppl = await db.select({ id: people.id, admin: roles.isAdmin }).from(people).leftJoin(roles, eq(roles.id, people.roleId)).where(eq(people.orgId, org.id));
+      const leadIds = new Set((await db.select({ leadId: units.leadId }).from(units).where(eq(units.orgId, org.id))).map((u) => u.leadId).filter(Boolean) as string[]);
+      const to = ppl.filter((p) => p.admin || leadIds.has(p.id)).map((p) => p.id);
+      for (const r of (await db.select().from(publishedReviews).where(and(eq(publishedReviews.orgId, org.id), eq(publishedReviews.state, "scheduled")))).filter((r) => reviewReminderDue(r.scheduledOn, now))) {
+        sent += (await notify(org.id, to, "review", { title: tr("review.n.tomorrow", { date: r.scheduledOn ?? "" }), link: "reports?tab=review" })).length;
+      }
+    }
     const due = checkInDayOf(org.settings);
     const rules = rulesOf(org.settings); // P13: which reminders the organisation sends
     // AC18, F12: the job runs at several UTC hours; each person gets reminders at 09:00 on a working day in their own time zone
@@ -88,8 +100,14 @@ export async function runReminders(now = new Date(), forceDay?: number) {
       // F11: saved reports set to "Email me weekly" go to their owners with the digest.
       for (const r of (await db.select().from(savedReports).where(and(eq(savedReports.orgId, org.id), eq(savedReports.emailWeekly, true)))).filter((r) => r.ownerId && missedNow.has(r.ownerId))) {
         const link = `reports?${r.query}`;
-        const to = await notify(org.id, [r.ownerId!], "digest", { title: tr("email.report.subject", { report: r.name }), link });
-        sent += to.length + (await emailReminder(org.id, to, t, "report", { report: r.name }, link));
+        // The body carries the report's headline numbers; the email attaches its key results as CSV.
+        const rc = await ctxForPerson(org.id, r.ownerId!);
+        const q = new URLSearchParams(r.query);
+        const rf = { q: q.get("q") ?? undefined, owner: q.get("f.owner") ?? undefined, priority: q.get("f.priority") ?? undefined, status: q.get("f.status") ?? undefined, type: q.get("f.type") ?? undefined };
+        const summary = rc ? reportSummary((await reportOverview(rc, q.get("period") ?? undefined, q.get("unit"), rf)).tiles) : "";
+        const csv = rc ? toCsv(await reportCsv(rc, "krs", q.get("period") ?? undefined)) : "";
+        const to = await notify(org.id, [r.ownerId!], "digest", { title: tr("email.report.subject", { report: r.name }), body: summary || undefined, link });
+        sent += to.length + (await emailReminder(org.id, to, t, "report", { report: r.name, summary }, link, csv ? [{ name: `${r.name.replace(/[^\w -]/g, "").trim() || "report"}.csv`, content: csv }] : undefined));
       }
       // Leadership digest (F12): admins and leads of top-level units get the whole period at a glance.
       const lead = leadershipDigest(krs, cis, week);

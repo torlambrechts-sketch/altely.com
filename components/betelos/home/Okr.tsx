@@ -200,6 +200,8 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
   const kr = i >= 0 ? krs[i] : undefined;
   const step = (j: number) => (krs[j] ? () => open(`kr:${krs[j]!.id}`) : undefined);
   const [form, setForm] = useState(false);
+  // F11: a click on a chart point starts a comment on that week in the discussion below.
+  const [draft, setDraft] = useState<{ text: string; n: number } | null>(null);
   useEffect(() => setForm(false), [kr?.id]);
   return (
     <DetailDrawer open={!!kr} onClose={onClose} item={kr ? {
@@ -246,7 +248,8 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
               <h3 className="m-0 text-base font-bold text-fg">{t("okr.trend")}</h3>
               <span className="text-xs text-fg-muted">{t("okr.trendSub", { n: kr.trend.week, of: kr.trend.points.length, start: kr.trend.startText, target: kr.trend.targetText })}</span>
             </div>
-            <TrendLine label={`${t("okr.trend")}: ${kr.title}`} points={kr.trend.points} markers={kr.trend.markers} />
+            <TrendLine label={`${t("okr.trend")}: ${kr.title}`} points={kr.trend.points} markers={kr.trend.markers}
+              onPoint={(p) => setDraft((d) => ({ text: `${p.label} (${p.actualText}): `, n: (d?.n ?? 0) + 1 }))} pointLabel={(p) => t("okr.trendComment", { week: p.label })} />
           </section>
         )}
         {/* P8: confidence over the check-ins, oldest first (1–10). */}
@@ -275,7 +278,7 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
           )}
         </section>
         {kr.canKudos && <div className="flex justify-end" data-kudos><KudosButton krId={kr.id} /></div>}
-        <Discussion key={`d-${kr.id}`} on="kr" entityId={kr.id} threads={kr.discussion ?? []} />
+        <Discussion key={`d-${kr.id}`} on="kr" entityId={kr.id} threads={kr.discussion ?? []} draft={draft} />
       </>) }, { id: "history", label: t("history.tab.history"), content: <HistoryTimeline on="kr" id={kr.id} /> }],
     } : null} />
   );

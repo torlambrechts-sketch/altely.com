@@ -38,7 +38,7 @@ export async function notify(orgId: string, personIds: (string | null | undefine
 }
 
 /** Also email the reminder (not in the demo organisation, and not when muted: callers pass the ids `notify` returned). */
-export async function emailReminder(orgId: string, personIds: string[], t: Record<string, string>, kind: "checkinDue" | "checkinMissed" | "teamMissed" | "digest" | "report", vars: Record<string, string | number>, path: string) {
+export async function emailReminder(orgId: string, personIds: string[], t: Record<string, string>, kind: "checkinDue" | "checkinMissed" | "teamMissed" | "digest" | "report", vars: Record<string, string | number>, path: string, attachments?: { name: string; content: string }[]) {
   const [org] = await db.select().from(orgs).where(eq(orgs.id, orgId));
   if (!org || org.isDemo || !personIds.length) return 0;
   const ps = await db.select().from(people).where(and(eq(people.orgId, orgId), inArray(people.id, personIds)));
@@ -46,7 +46,7 @@ export async function emailReminder(orgId: string, personIds: string[], t: Recor
   for (const p of ps) {
     try {
       const m = renderEmail(t, kind, { name: p.name, ...vars }, `${await appUrl()}/${org.slug}/${path}`, APP_NAME);
-      await sendEmail({ to: p.email, toName: p.name, ...m }); n++;
+      await sendEmail({ to: p.email, toName: p.name, ...m, attachments }); n++;
     } catch (e) { console.error("[email] reminder failed", e); }
   }
   return n;

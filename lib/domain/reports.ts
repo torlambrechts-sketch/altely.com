@@ -64,3 +64,8 @@ export function annotationsFor<A extends { unitId: string | null }>(anns: A[], u
 }
 /** F11: an annotation needs a date (YYYY-MM-DD) and a short label. */
 export const annotationError = (a: { on: string; label: string }) => (!/^\d{4}-\d{2}-\d{2}$/.test(a.on) ? "annotate.err.date" : a.label.trim().length < 2 || a.label.trim().length > 60 ? "annotate.err.label" : null);
+
+/** F11: the one-line summary of a saved report for its weekly email, from the overview tiles ("Average progress: 52% · On track: 9 of 14 on track · …"). */
+export function reportSummary(tiles: { question: string; answer: string }[]): string {
+  return tiles.map((x) => `${x.question}: ${x.answer}`).join(" · ");
+}

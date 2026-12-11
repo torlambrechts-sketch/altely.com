@@ -28,3 +28,6 @@ export const canSeeReview = (a: Actor, state: ReviewState) => state === "publish
 export function decisionItems(decisions: string[], items: { ownerId: string | null; dueOn: string | null; done: boolean }[]) {
   return decisions.map((text, i) => ({ text, ownerId: items[i]?.ownerId ?? null, dueOn: items[i]?.dueOn ?? null, done: items[i]?.done ?? false }));
 }
+
+/** F10: a scheduled review is reminded about the day before (UTC). */
+export const reviewReminderDue = (on: string | null | undefined, now: Date) => !!on && on === new Date(now.getTime() + 864e5).toISOString().slice(0, 10);

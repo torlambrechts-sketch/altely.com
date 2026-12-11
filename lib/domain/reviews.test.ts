@@ -33,3 +33,13 @@ d2("review states (F10)", () => {
   });
   i2("decisions default to Open with no owner", () => e2(decisionItems(["Hire"], [])).toEqual([{ text: "Hire", ownerId: null, dueOn: null, done: false }]));
 });
+
+import { reviewReminderDue } from "./reviews";
+d2("review reminder (F10)", () => {
+  i2("the day before only", () => {
+    const now = new Date("2026-12-11T08:00:00Z");
+    e2(reviewReminderDue("2026-12-12", now)).toBe(true);
+    e2(reviewReminderDue("2026-12-11", now)).toBe(false);
+    e2(reviewReminderDue(null, now)).toBe(false);
+  });
+});

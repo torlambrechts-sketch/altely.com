@@ -18,6 +18,8 @@ import { objectivesVersion } from "@/lib/db/presenceActions";
 import { useRouter } from "next/navigation";
 import { DisplayMenu, DisplaySection } from "../PageToolbar";
 import { setObjectiveDue, bulkUpdateKrs, linkSupports } from "@/lib/db/okrEditActions";
+import { krWork } from "@/lib/db/initiativeActions";
+import { href } from "../nav";
 import { CADENCES } from "@/lib/domain/enums";
 import { objectiveTone, monthTicks } from "@/lib/domain/timeline";
 import { ListBox, type ListFilter } from "../templates/ListBox";
@@ -237,6 +239,17 @@ function OkrColumns({ objectives, byId, options }: { objectives: ObjectiveRow[];
   const [by, setBy] = useState<"team" | "owner">("team");
   const [group, setGroup] = useState<string | null>(null);
   const [obj, setObj] = useState<string | null>(null);
+  // F2: the fourth column lists the chosen key result's initiatives (its Work).
+  const [kr, setKr] = useState<string | null>(null);
+  const [work, setWork] = useState<{ kr: string; rows: { id: string; title: string; status: string; unitName: string }[] } | null>(null);
+  const { slug } = useApp();
+  const router = useRouter();
+  useEffect(() => {
+    if (!kr) return;
+    let alive = true;
+    void krWork(slug, kr, byId.get(kr)?.progress ?? 0).then((w) => { if (alive) setWork({ kr, rows: w.rows }); }).catch(() => {});
+    return () => { alive = false; };
+  }, [slug, kr, byId]);
   const keyOf = (o: ObjectiveRow) => (by === "team" ? o.unitId ?? "" : o.owner?.id ?? "-");
   const labelOf = (o: ObjectiveRow) => (by === "team" ? o.unitName ?? "" : o.owner?.name ?? t("columns.noOwner"));
   const groups = [...new Map(objectives.map((o) => [keyOf(o), { key: keyOf(o), label: labelOf(o), count: objectives.filter((x) => keyOf(x) === keyOf(o)).length }])).values()].sort((a, b) => a.label.localeCompare(b.label));
@@ -246,15 +259,18 @@ function OkrColumns({ objectives, byId, options }: { objectives: ObjectiveRow[];
     <div className="flex flex-col">
       <div className="flex items-center gap-3 px-6 py-3 text-sm text-fg-2">
         <span>{t("columns.startWith")}</span>
-        <Select width="sm" aria-label={t("columns.startWith")} value={by} onChange={(v) => { setBy(v as "team" | "owner"); setGroup(null); setObj(null); }} options={[{ value: "team", label: t("columns.team") }, { value: "owner", label: t("columns.owner") }]} />
+        <Select width="sm" aria-label={t("columns.startWith")} value={by} onChange={(v) => { setBy(v as "team" | "owner"); setGroup(null); setObj(null); setKr(null); }} options={[{ value: "team", label: t("columns.team") }, { value: "owner", label: t("columns.owner") }]} />
       </div>
       <ColumnBrowser label={t("view.columns")} columns={[
-        { title: t(by === "team" ? "columns.team" : "columns.owner"), items: groups, selected: group, onSelect: (k) => { setGroup(k); setObj(null); }, empty: t("columns.none") },
-        { title: t("columns.objectives"), items: inGroup.map((o) => ({ key: o.id, label: o.title, sub: o.owner?.name, count: o.krIds.length })), selected: obj, onSelect: setObj, empty: t("columns.pickGroup"),
+        { title: t(by === "team" ? "columns.team" : "columns.owner"), items: groups, selected: group, onSelect: (k) => { setGroup(k); setObj(null); setKr(null); }, empty: t("columns.none") },
+        { title: t("columns.objectives"), items: inGroup.map((o) => ({ key: o.id, label: o.title, sub: o.owner?.name, count: o.krIds.length })), selected: obj, onSelect: (k) => { setObj(k); setKr(null); }, empty: t("columns.pickGroup"),
           // "+" adds an objective to the team chosen on the left; ⌥ L links an objective to another team's key result (F5).
           add: by === "team" && group && options?.units.some((u) => u.value === group) ? { label: t("columns.addObjective"), onAdd: () => setAdding("obj") } : undefined,
           onLink: options ? (k) => { const o = inGroup.find((x) => x.id === k); if (o?.canEdit) setLinking(o); } : undefined },
-        { title: t("columns.krs"), items: (sel?.krIds ?? []).flatMap((id) => { const k = byId.get(id); return k ? [{ key: k.id, label: k.title, sub: k.valueShort ?? k.valueText }] : []; }), selected: null, onSelect: (k) => open(`kr:${k}`), empty: t("columns.pickObjective") , add: sel?.canEdit ? { label: t("columns.addKr"), onAdd: () => setAdding("kr") } : undefined },
+        { title: t("columns.krs"), items: (sel?.krIds ?? []).flatMap((id) => { const k = byId.get(id); return k ? [{ key: k.id, label: k.title, sub: k.valueShort ?? k.valueText }] : []; }), selected: kr, onSelect: setKr, empty: t("columns.pickObjective"), add: sel?.canEdit ? { label: t("columns.addKr"), onAdd: () => setAdding("kr") } : undefined },
+        { title: t("columns.initiatives"), items: kr && work?.kr === kr ? work.rows.map((r) => ({ key: r.id, label: r.title, sub: [t(`init.status.${r.status}`), r.unitName].join(" · ") })) : [], selected: null,
+          onSelect: (k) => router.push(href(slug, `strategy?tab=initiatives&open=init:${k}`, null)), empty: kr ? (work?.kr === kr ? t("columns.noWork") : t("common.loading")) : t("columns.pickKr"),
+          action: kr ? { label: t("columns.openKr"), onClick: () => open(`kr:${kr}`) } : undefined },
       ]} />
       <p className="m-0 px-6 py-2 text-xs text-fg-muted">{t("columns.linkHint")}</p>
       {options && adding === "obj" && group && <ObjectiveForm open onOpenChange={(o) => !o && setAdding(null)} options={options} defaultUnitId={group} />}

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { reportSummary } from "./reports";
 import { weekCompletion, checkInRate, rateTone, rollup, toCsv, meanRate, matchesReport } from "./reports";
 import type { CheckIn, Kr } from "./okr";
 
@@ -56,5 +57,11 @@ describe("annotations (F11)", () => {
     expect(annotationError({ on: "x", label: "Price change" })).toBe("annotate.err.date");
     expect(annotationError({ on: "2026-12-01", label: "" })).toBe("annotate.err.label");
     expect(annotationError({ on: "2026-12-01", label: "Price change" })).toBeNull();
+  });
+});
+
+describe("report email summary (F11)", () => {
+  it("joins the tile questions and answers", () => {
+    expect(reportSummary([{ question: "Average progress", answer: "52%" }, { question: "On track", answer: "9 of 14 on track" }])).toBe("Average progress: 52% · On track: 9 of 14 on track");
   });
 });

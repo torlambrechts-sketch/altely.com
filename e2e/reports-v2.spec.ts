@@ -12,7 +12,7 @@ async function be(page: Page, who: RegExp) {
 }
 const undo = (page: Page, text: string) => page.locator("[data-toasts] > *", { hasText: text }).last().getByRole("button", { name: "Undo" }).click();
 
-test("Reports: filter by team, save the report, share it, delete it with Undo; shared reports show in Saved (F11)", async ({ page }) => {
+test("Reports: filter by team, save the report, share it, delete it with Undo; shared reports show in Saved (F11)", async ({ page, request }) => {
   await page.goto("/northwind/reports");
   await page.getByRole("combobox", { name: "Team" }).selectOption({ label: "Security Operations" });
   await expect(page).toHaveURL(/unit=/);
@@ -44,6 +44,11 @@ test("Reports: filter by team, save the report, share it, delete it with Undo; s
   await box.getByRole("link", { name: "SOC weekly" }).click();
   await expect(page).toHaveURL(/unit=/);
   await expect(page.getByRole("combobox", { name: "Team" })).toHaveValue(/.+/);
+  // The Monday run sends it with its headline numbers (the email also attaches the key results as CSV).
+  expect((await (await request.get("/api/cron/reminders?day=1", { headers: { authorization: "Bearer e2e-cron" } })).json()).sent).toBeGreaterThan(0);
+  await page.goto("/northwind/inbox");
+  await expect(page.getByText("Your report: SOC weekly").first()).toBeVisible();
+  await expect(page.getByText(/Average progress: \d+%/).first()).toBeVisible();
 });
 
 test("follow an objective, then Undo; the Monday digest lands in the follower's inbox (F12)", async ({ page, request }) => {

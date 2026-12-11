@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
 import { Button } from "../Button";
@@ -24,12 +24,15 @@ function Line({ c, kudos = false }: { c: ReplyRow; kudos?: boolean }) {
 }
 
 /** A comment box: post a new comment, or a reply to `parentId`. */
-function Composer({ on, entityId, parentId = null, onDone, label }: { on: CommentOn; entityId: string; parentId?: string | null; onDone?: () => void; label: string }) {
+function Composer({ on, entityId, parentId = null, onDone, label, draft }: { on: CommentOn; entityId: string; parentId?: string | null; onDone?: () => void; label: string; draft?: { text: string; n: number } | null }) {
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
   const [body, setBody] = useState("");
   const [busy, setBusy] = useState(false);
+  const area = useRef<HTMLTextAreaElement>(null);
+  // A comment started elsewhere (a chart point): put its opening in the box and focus it.
+  useEffect(() => { if (!draft) return; setBody(draft.text); area.current?.focus(); area.current?.scrollIntoView({ block: "center" }); }, [draft]);
   const send = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!body.trim()) return;
@@ -40,7 +43,7 @@ function Composer({ on, entityId, parentId = null, onDone, label }: { on: Commen
   };
   return (
     <form onSubmit={send} className="flex flex-col gap-2" data-composer>
-      <TextArea aria-label={label} rows={2} maxLength={1000} value={body} onChange={(e) => setBody(e.target.value)} placeholder={t("discuss.placeholder")} />
+      <TextArea ref={area} aria-label={label} rows={2} maxLength={1000} value={body} onChange={(e) => setBody(e.target.value)} placeholder={t("discuss.placeholder")} />
       <div className="flex gap-2"><Button type="submit" variant="primary" disabled={busy || !body.trim()}>{parentId ? t("discuss.reply") : t("discuss.post")}</Button>{onDone && <Button type="button" variant="ghost" onClick={onDone}>{t("common.cancel")}</Button>}</div>
     </form>
   );
@@ -72,14 +75,14 @@ function Thread({ th, on, entityId }: { th: ThreadRow; on: CommentOn; entityId: 
 }
 
 /** The discussion on an objective, key result or check-in (F18): threads with replies, resolve / reopen, @mentions. */
-export function Discussion({ on, entityId, threads, title = true }: { on: CommentOn; entityId: string; threads: ThreadRow[]; title?: boolean }) {
+export function Discussion({ on, entityId, threads, title = true, draft }: { on: CommentOn; entityId: string; threads: ThreadRow[]; title?: boolean; draft?: { text: string; n: number } | null }) {
   const t = useT();
   const open = threads.filter((x) => !x.resolved).length;
   return (
     <section className="flex flex-col gap-3" data-discussion={on}>
       {title && <h3 className="m-0 text-base font-bold text-fg">{t("discuss.title")} <span className="text-sm font-normal text-fg-muted">{t("discuss.openN", { n: open })}</span></h3>}
       {threads.length ? <ul className="m-0 flex list-none flex-col gap-3 p-0">{threads.map((th) => <Thread key={th.id} th={th} on={on} entityId={entityId} />)}</ul> : title && <EmptyState title={t("discuss.empty")} />}
-      <Composer on={on} entityId={entityId} label={t("discuss.new")} />
+      <Composer on={on} entityId={entityId} label={t("discuss.new")} draft={draft} />
     </section>
   );
 }

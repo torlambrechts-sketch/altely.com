@@ -72,6 +72,12 @@ test("Columns: Team, then a team's objectives, then the chosen objective's key r
   expect(n).toBeGreaterThan(0);
   // "+" rows add under the item selected to the left; ⌥ L links the selected objective to another team's key result.
   await cols.getByRole("option", { name: /A faster, calmer SOC/ }).click();
+  // F2: a key result's initiatives in the fourth column; "Open the key result" opens its drawer.
+  await cols.locator("[data-column='Key results']").getByRole("option", { name: /playbook/i }).click();
+  await expect(cols.locator("[data-column='Initiatives']")).toContainText("SOAR playbook rollout");
+  await cols.locator("[data-column='Initiatives']").getByRole("button", { name: "Open the key result" }).click();
+  await expect(page.getByRole("complementary")).toContainText(/playbook/i);
+  await page.keyboard.press("Escape");
   await cols.locator("[data-column='Key results']").getByRole("button", { name: "+ Add key result" }).click();
   await expect(page.locator("[data-kr-form]")).toBeVisible();
   await page.locator("[data-kr-form]").getByRole("button", { name: "Cancel" }).click();
@@ -105,6 +111,11 @@ test("dropping a Kanban card in another status column asks for a reason; Cancel 
   await expect(f).toBeVisible();
   await f.getByRole("button", { name: "Cancel" }).click();
   await expect(col("off_track").locator("[data-card='Hamburg partners signed']")).toBeVisible();
+  // F2: Alt+← / Alt+→ moves the focused card by keyboard, the same as a drop.
+  await card().focus();
+  await page.keyboard.press("Alt+ArrowLeft");
+  await expect(f).toBeVisible();
+  await f.getByRole("button", { name: "Cancel" }).click();
 
   await card().dragTo(col("at_risk"));
   await f.getByRole("button", { name: "Override status" }).click();
@@ -115,6 +126,9 @@ test("dropping a Kanban card in another status column asks for a reason; Cancel 
   // F14: the override is a marker on the progress chart.
   await card().click();
   await expect(page.getByRole("complementary").locator("[data-trend]")).toContainText("Status overridden to At risk: HanseNet paused");
+  // F11: a chart point starts a comment on that week.
+  await page.getByRole("complementary").locator("[data-trend-point]").last().click();
+  await expect(page.getByRole("complementary").locator("[data-discussion=kr] > [data-composer] textarea")).toHaveValue(/^\S.* \(.+\): $/);
   await page.keyboard.press("Escape");
   await undo(page, "Hamburg partners signed");
   await expect(col("off_track").locator("[data-card='Hamburg partners signed']")).toBeVisible();
