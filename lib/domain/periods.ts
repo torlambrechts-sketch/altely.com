@@ -20,6 +20,13 @@ export function evalWeek(p: PeriodRow, thisWeek: string): string {
   return thisWeek;
 }
 
+/** AC49: the period a planning session looks back on — the current (or closing) quarter being finished; the last closed one only when there is none. */
+export function lookBackPeriod<P extends PeriodRow>(periods: P[]): P | null {
+  const qs = periods.filter((p) => !p.annual);
+  const running = qs.find((p) => p.state === "current") ?? qs.find((p) => p.state === "closing");
+  return running ?? [...qs].filter((p) => p.state === "closed").sort((a, b) => b.startOn.localeCompare(a.startOn))[0] ?? null;
+}
+
 /** Closed periods are history: no check-ins, follow-ups or edits. */
 export const isOpen = (p: Pick<PeriodRow, "state"> | null | undefined) => !p || p.state !== "closed";
 
@@ -37,6 +44,13 @@ export function nextLabel(label: string): string {
 /** What "Start next period" changes: the current period closes, the next one becomes current (made if missing), and a new next one follows it. */
 /** AC13: a period closes only when each of its objectives has a decision (Done, Carry over or Drop). Returns how many still need one. */
 export const ungradedCount = (objs: { decision: string | null; deletedAt?: Date | null }[]) => objs.filter((o) => !o.deletedAt && !o.decision).length;
+
+/** AC13 (v18): the teams with objectives still without a decision, most first, e.g. [{ name: "Finance", n: 2 }]. */
+export function ungradedByTeam(objs: { unitId: string; decision: string | null }[], units: { id: string; name: string }[]): { name: string; n: number }[] {
+  const n = new Map<string, number>();
+  for (const o of objs) if (!o.decision) n.set(o.unitId, (n.get(o.unitId) ?? 0) + 1);
+  return [...n].map(([id, c]) => ({ name: units.find((u) => u.id === id)?.name ?? "", n: c })).sort((a, b) => b.n - a.n || a.name.localeCompare(b.name));
+}
 
 export function startNext(periods: PeriodRow[]): { close: string | null; promote: string | null; create: Omit<PeriodRow, "id">[] } {
   const qs = periods.filter((p) => !p.annual);

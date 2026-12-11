@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
 import { ListBox, type ListFilter } from "../templates/ListBox";
-import { Button } from "../Button";
+import { Button, LinkButton } from "../Button";
 import { PersonAvatar } from "../PersonAvatar";
 import { StatusPill } from "../StatusPill";
 import { ContentBox } from "../ContentBox";
@@ -62,11 +62,12 @@ export function PlanningBoard({ objectives, periodLabel, toolbar, sessions = {} 
 }
 
 /** P11: how many planned objectives serve each strategic priority; a priority with none says so. */
-export function CoverageStrip({ coverage }: { coverage: { id: string; title: string; n: number }[] }) {
+export function CoverageStrip({ coverage, unlinked = 0, unlinkedHref }: { coverage: { id: string; title: string; n: number }[]; /** AC51: planned objectives linked to no priority. */ unlinked?: number; unlinkedHref?: string }) {
   const t = useT();
   if (!coverage.length) return null;
   return (
-    <ContentBox boxKey="execution.planning.coverage" title={t("planning.coverage")} sub={t("planning.coverageSub")}>
+    <ContentBox boxKey="execution.planning.coverage" title={t("planning.coverage")} sub={t("planning.coverageSub")}
+      actions={unlinked > 0 && unlinkedHref ? <span className="flex items-center gap-3" data-coverage-unlinked={unlinked}><span className="text-sm text-fg-2">{t("planning.unlinked", { n: unlinked })}</span><LinkButton href={unlinkedHref}>{t("planning.unlinkedOpen")}</LinkButton></span> : undefined}>
       <ul className="m-0 grid list-none grid-cols-4 gap-3 p-0" data-coverage-strip>
         {coverage.map((c) => <li key={c.id} className="flex flex-col gap-1 rounded-control bg-page px-3 py-2" data-coverage-pillar={c.title}>
           <b className="truncate text-sm text-fg">{c.title}</b>

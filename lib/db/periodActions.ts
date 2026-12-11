@@ -9,17 +9,19 @@ import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
 import { objectives } from "@/db/schema";
 import { fill } from "@/lib/domain/format";
+import { takeSnapshot } from "./snapshots";
 import type { Result } from "./actions";
 
 /** Close the current period and start the next one (a new next period follows it). Admins only. Undo reopens the old one. */
-export async function startNextPeriod(slug: string): Promise<Result> {
+export async function startNextPeriod(slug: string, opts: { confirmUngraded?: boolean } = {}): Promise<Result> {
   const ctx = await getCtx(slug);
   const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
   if (!canManageOrg(ctx.actor)) return { ok: false, message: t("period.err.notAllowed") };
   const ps = await getPeriods(ctx.org.id);
   const plan = startNext(ps);
   if (!plan.close && !plan.promote) return { ok: false, message: t("period.err.none") };
-  if (plan.close) {
+  if (plan.close && !opts.confirmUngraded) {
+    // AC13 (v18): ungraded objectives no longer block; the admin sees who is not done (the confirm lists them) and confirms. Without that confirmation it still stops.
     const left = ungradedCount(await db.select({ decision: objectives.decision, deletedAt: objectives.deletedAt }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.periodId, plan.close))));
     if (left) return { ok: false, message: t("period.err.ungraded", { n: left, label: ps.find((p) => p.id === plan.close)?.label ?? "" }) };
   }
@@ -27,8 +29,17 @@ export async function startNextPeriod(slug: string): Promise<Result> {
   const ops: UndoOp[] = [];
   if (plan.close) ops.push(...(await writeWithEvents.update(ctx, "periods", plan.close, { state: "closed" }, meta)));
   if (plan.promote) ops.push(...(await writeWithEvents.update(ctx, "periods", plan.promote, { state: "current" }, meta)));
-  for (const c of plan.create) ops.push(...(await writeWithEvents.insert(ctx, "periods", { ...c, label: c.label }, meta)).undo);
+  let createdCurrent: string | null = null;
+  for (const c of plan.create) {
+    const r = await writeWithEvents.insert(ctx, "periods", { ...c, label: c.label }, meta);
+    ops.push(...r.undo);
+    if (c.state === "current") createdCurrent = r.id;
+  }
   const now = plan.promote ? ps.find((p) => p.id === plan.promote)!.label : plan.create.find((c) => c.state === "current")!.label;
+  // AC52: the closed period's close snapshot and the new current period's start snapshot.
+  if (plan.close) ops.push(await takeSnapshot(ctx.org.id, plan.close, "close", ctx.me.id));
+  const started = plan.promote ?? createdCurrent;
+  if (started) ops.push(await takeSnapshot(ctx.org.id, started, "start", ctx.me.id));
   // Undo in reverse: remove the new periods first, then restore the states.
   return { ok: true, message: t("period.toast.started", { label: now }), undo: signUndo({ kind: "ops", ops: ops.reverse() }) };
 }

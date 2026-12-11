@@ -16,8 +16,8 @@ test("planning session: add an idea, dot-vote (3 each), make a top idea a draft 
   await page.goto("/northwind/execution?tab=session");
   await be(page, /Samuel O\./);
   await page.goto("/northwind/execution?tab=session");
-  await expect(page.locator("[data-look-back]")).toContainText("Stand up a 24/7 SOC");
-  await expect(page.locator("[data-look-back]")).toContainText("Agree MFA dates");
+  // OKR-AC-49: the look-back is the quarter being finished (Q2 FY27), not the last closed one.
+  await expect(page.locator("[data-look-back]")).toContainText("A faster, calmer SOC");
   const box = page.locator("[data-box='execution.session.ideas']");
   await expect(box).toContainText("You have 1 of 3 votes left");
   await noSeriousA11y(page);

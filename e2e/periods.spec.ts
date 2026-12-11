@@ -35,18 +35,6 @@ test("Outline: a closed period is read-only; the next one holds the planning dra
   await expect(page.getByText("Grow in DACH")).toHaveCount(0);
 });
 
-test("Settings › Periods: the next period can't start while objectives lack a decision (AC13)", async ({ page }) => {
-  await page.goto("/northwind/settings/organization?tab=periods");
-  const table = page.locator("[data-box='org-periods']");
-  await expect(table.getByRole("row", { name: /Q2 FY27.*current/ })).toBeVisible();
-  await axe(page);
-  await page.getByRole("button", { name: "Start next period" }).click();
-  await expect(page.getByRole("dialog")).toContainText("each needs a decision");
-  await page.getByRole("button", { name: "Start Q3 FY27" }).click();
-  await expect(page.getByText(/Q2 FY27 can close once each objective has a decision: \d+ still need one/)).toBeVisible();
-  await expect(table.getByRole("row", { name: /Q2 FY27.*current/ })).toBeVisible();
-});
-
 test("Settings › Periods: start closing (check-ins lock, grading stays) and add an annual cycle, each with Undo (F1)", async ({ page }) => {
   await page.goto("/northwind/settings/organization?tab=periods");
   const table = page.locator("[data-box='org-periods']");

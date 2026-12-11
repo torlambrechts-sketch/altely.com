@@ -8,6 +8,7 @@ import { getCtx, type Ctx } from "./context";
 import { getUnits } from "./queries";
 import { signUndo } from "./undoToken";
 import { writeWithEvents, type UndoOp } from "./writeWithEvents";
+import { takeSnapshot } from "./snapshots";
 import { notify } from "./notify";
 import { canEditObjective } from "@/lib/domain/okrEdit";
 import { sendBlockers, canReview, reviewerUnits, approveStep, reviewDueOn, approvedState, publishPlan } from "@/lib/domain/approval";
@@ -126,7 +127,10 @@ export async function publishApproved(slug: string, periodId: string): Promise<R
   const ops: UndoOp[] = [];
   for (const r of rows) ops.push(...(await writeWithEvents.update(ctx, "objectives", r.id, { approval: "published" }, { section: "approval" })));
   if (plan.toClosing) ops.push(...(await writeWithEvents.update(ctx, "periods", plan.toClosing, { state: "closing" }, { section: "periods" })));
-  if (plan.activate) ops.push(...(await writeWithEvents.update(ctx, "periods", plan.activate, { state: "current" }, { section: "periods" })));
+  if (plan.activate) {
+    ops.push(...(await writeWithEvents.update(ctx, "periods", plan.activate, { state: "current" }, { section: "periods" })));
+    ops.push(await takeSnapshot(ctx.org.id, plan.activate, "start", ctx.me.id)); // AC52
+  }
   const krOwners = (await db.select({ ownerId: keyResults.ownerId }).from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), inArray(keyResults.objectiveId, rows.map((r) => r.id))))).map((k) => k.ownerId);
   const label = ps.find((p) => p.id === pid)?.label ?? "";
   await notify(ctx.org.id, [...new Set([...rows.map((r) => r.ownerId), ...krOwners])], "review",
