@@ -236,7 +236,7 @@ Layout: [`w-execution-columns`](../../../docs/screens/wireframes/w-execution-col
 **Purpose:** connect outcomes to the effort that should move them.
 
 - Initiatives are the existing Altely Strategy object; a key result links to one or more initiatives, and an initiative can serve several key results.
-- From a key result, "Add work" offers: link an existing initiative, create a new initiative, link a workspace, link tasks or a sprint.
+- From a key result, "Add work" offers: link an existing initiative, create a new initiative, add tasks (F19); workspaces and sprints come later.
 - Linked work shows open/done counts, effort (planned vs spent hours where timesheets exist) and the next milestone.
 - **Effort vs progress signal:** when more than 50% of the linked work is done but the key result is below 25% progress, the KR shows "Work done, outcome not moving".
 - Initiatives keep their own status; they never set the KR progress unless the KR progress source is "initiatives" (then progress = weighted share of initiative milestones done).
@@ -256,6 +256,51 @@ Layout: [`w-execution-columns`](../../../docs/screens/wireframes/w-execution-col
 - **Navigation:** key result side window › Work tab; Strategy › Initiatives; Work module
 - **Screens:** New key result form (linked initiative), Capacity vs planned work
 - **Flows:** UF2, UF11
+
+#### F19 Tasks and collaboration
+
+##### Purpose and behaviour
+
+**Purpose:** one chain from outcome to work, Objective → Key result → Initiative → Task, built around the team: asking for help, sharing work, comments and doing work together. Decided 11 Dec 2026 (assessment: Altely: OKRs, initiatives and tasks).
+
+- **Task:** a light object with title, owner, collaborators, due date and status (To do, Doing, Blocked, Done). It has exactly one parent: an initiative, or a key result for small actions.
+- **One view:** the Execution tree shows objectives, key results, initiatives and tasks. Display › Levels sets the depth; the default stays objectives and key results. Kanban can show tasks by status.
+- **Initiatives count real work:** open, done and blocked counts are calculated from tasks. The "Work done, outcome not moving" signal (F4) uses these counts. An initiative with no tasks shows "No tasks yet".
+- **Outcome stays separate from output:** tasks never move key result progress unless the key result's progress source is "initiatives". Task completion shows beside the key result.
+- **Ask for help:** from a task, initiative or key result, a person asks a person or a team for help. The helper accepts and joins the task, or declines with a reason. Marking a task Blocked asks "Who can unblock this?" and creates the help request in the same step.
+- **Help wanted:** Home › My team lists the team's open help requests and those sent to the team. Anyone in the organisation can offer to help.
+- **Work together:** anyone with access can join a task as a collaborator. Owner and collaborators see it in My work and are told about its comments and status changes.
+- **Comments:** every task and initiative has a discussion thread (F18): mentions, replies, reactions, resolve, kudos when done.
+- **Working out loud:** an initiative owner posts a short update (what moved, what's next, help needed). It shows on the initiative, in the team feed and in the weekly digest.
+- **My work:** Home › Me lists my check-ins due and my tasks due this week, owned or collaborating, overdue first. Each can be completed in place.
+- **Follow-up:** existing key result actions become tasks on the same key result. Asks keep their accept and decline flow and can now also target a task or a person.
+
+##### Data
+
+- `tasks`: parent (initiative or key result, exactly one), title, owner, collaborators, due date, status, blocked reason, order. Every write goes through the event log with Undo.
+- Help requests reuse asks (`follow_ups` kind `ask`), extended to point at a task, an initiative or a key result, and to a person or a team.
+- Initiative updates: author, text, help needed, time.
+- The typed counts on `initiatives` (`tasksOpen`, `tasksDone`, `tasksBlocked`) are replaced by calculated values.
+
+##### **Collaboration, status, sharing and team planning**
+
+| Aspect | How it works for tasks |
+| --- | --- |
+| Collaborate | Discussion on every task and initiative; ask for help to a person or a team; join a task |
+| Status | To do, Doing, Blocked, Done; blocked tasks show on the key result and in the team check-in |
+| Share | Share an initiative or task with another team or person (F13); follow it for updates |
+| Work together | Owner plus collaborators; Help wanted on the team page; My work on Home › Me |
+| Team planning | In the planning session, each draft key result gets its initiatives and first tasks |
+
+##### Where it lives, screens and flows
+
+- **Navigation:** Execution tree (Display › Levels); initiative side window › Tasks tab; key result side window › Work tab; Home › Me › My work; Home › My team › Help wanted; Follow-up.
+- **Screens:** no wireframes yet. Built from the shared components: DataTable tree, KanbanBoard, DetailDrawer tabs, ListBox and the discussion thread.
+- **Acceptance criteria:** AC57–AC68
+
+##### Not now
+
+Sprints, story points, timesheets, custom statuses, task dependencies, sub-tasks, recurring tasks, real-time co-editing, team chat rooms, a skills directory, and Jira, Linear or Asana sync.
 
 #### F8 Quality checker and AI assistance
 
@@ -930,6 +975,18 @@ One testable line per criterion, in EARS form. Every task in [tasks.md](tasks.md
 | OKR-AC-54 | AC54 | F9 | WHEN Planning is opened, THE SYSTEM SHALL ensure that every team in scope is listed, including teams with no drafts, with draft, in review and approved counts, and the planning deadline shows in the kicker. |
 | OKR-AC-55 | AC55 | F10 | WHEN an admin or a lead of a top-level unit opens Close, THE SYSTEM SHALL ensure that close readiness shows for every team: objectives graded, decisions made, retrospective written. |
 | OKR-AC-56 | AC56 | F10 | WHEN an objective has been carried over two or more times, THE SYSTEM SHALL ensure that the chain shows on the objective and is counted in Reports › Cycles. |
+| OKR-AC-57 | AC57 | F19 | WHEN a person adds a task to an initiative or a key result, THE SYSTEM SHALL ensure that the task has exactly one parent, an owner, a due date and status To do; it shows in that parent's task list and in the owner's My work, and Undo removes it. |
+| OKR-AC-58 | AC58 | F19 | WHEN a task's status changes, THE SYSTEM SHALL ensure that the initiative's open, done and blocked counts are recalculated from its tasks, and the "Work done, outcome not moving" signal uses them. |
+| OKR-AC-59 | AC59 | F19 | WHEN Display › Levels in Execution includes tasks, THE SYSTEM SHALL ensure that the tree shows objective, key result, initiative and task, with key result tasks directly under the key result; new viewers default to objectives and key results. |
+| OKR-AC-60 | AC60 | F19 | WHEN a task is marked Blocked, THE SYSTEM SHALL ensure that Altely asks who can unblock it and creates a help request in the same step; the blocked task shows on its key result and in the team check-in. |
+| OKR-AC-61 | AC61 | F19 | WHEN someone asks a person or a team for help on a task, initiative or key result, THE SYSTEM SHALL ensure that the request reaches them in the Inbox; accepting adds them as a collaborator; declining needs a reason and notifies the asker. |
+| OKR-AC-62 | AC62 | F19 | WHEN Home › My team is opened, THE SYSTEM SHALL ensure that Help wanted lists the team's open help requests and those sent to the team, with who asked, for what and since when, and anyone in the organisation can offer to help. |
+| OKR-AC-63 | AC63 | F19 | WHEN a person joins a task, THE SYSTEM SHALL ensure that they become a collaborator, see it in My work and are notified of its comments and status changes. |
+| OKR-AC-64 | AC64 | F19 | WHEN a task or initiative is discussed, THE SYSTEM SHALL ensure that comments, mentions, replies, reactions, resolve and kudos work as on objectives and key results (F18). |
+| OKR-AC-65 | AC65 | F19 | WHEN a person opens Home › Me, THE SYSTEM SHALL ensure that My work lists their check-ins due and their tasks due this week, owned or collaborating, overdue first, each completable in place. |
+| OKR-AC-66 | AC66 | F19 | WHEN an initiative owner posts an update, THE SYSTEM SHALL ensure that it shows on the initiative, in the team feed and in the weekly digest, with any help needed. |
+| OKR-AC-67 | AC67 | F19 | WHEN tasks are released, THE SYSTEM SHALL ensure that each existing Follow-up action becomes a task on the same key result with the same owner, due date and status; asks keep accept and decline and can target a task or a person. |
+| OKR-AC-68 | AC68 | F19 | WHEN a task changes, THE SYSTEM SHALL ensure that the key result's progress does not change unless its progress source is "initiatives"; task completion shows beside the key result. |
 
 ## Non-functional requirements
 
