@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useToast } from "./Toast";
 import { useApp } from "./Strings";
 import { undo, type Result } from "@/lib/db/actions";
+import { navSettled } from "./drawer/useItem";
 
 type Run = (p: () => Promise<Result>) => Promise<Result>;
 const C = createContext<Run>(async (p) => p());
@@ -27,7 +28,7 @@ export function WriteProvider({ children }: { children: React.ReactNode }) {
     new Promise<void>((resolve) => setTimeout(resolve, 3000)),
   ]);
   const run: Run = useCallback((p) => {
-    const next = chain.current.then(async () => { const r = await p(); await refreshed(); return r; });
+    const next = chain.current.then(async () => { await navSettled(); const r = await p(); await refreshed(); return r; });
     chain.current = next.catch(() => undefined);
     return next;
     // eslint-disable-next-line react-hooks/exhaustive-deps
