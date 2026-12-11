@@ -96,3 +96,48 @@ test("a deleted objective goes to the trash for 30 days and can be restored (AC1
   await page.getByRole("complementary", { name: "Margin discipline" }).getByRole("tab", { name: "History" }).click();
   await expect(page.locator("[data-timeline-list]")).toContainText(/deleted|removed/i);
 });
+
+test("a commenter can comment but not check in; a board member's access ends on a date (F13)", async ({ page }) => {
+  await page.goto("/northwind/home");
+  await be(page, /Tor L\./);
+  await page.goto("/northwind/settings/organization?tab=users");
+  const role = page.getByRole("combobox", { name: "Role: Paul W." });
+  const before = await role.inputValue();
+  await role.selectOption({ label: "Commenter" });
+  await expect(page.getByText(/Paul W\..*Commenter/)).toBeVisible();
+
+  await be(page, /Paul W\./);
+  await page.goto("/northwind/execution?scope=all");
+  await page.getByRole("row", { name: /Hamburg partners signed/ }).click();
+  const d = page.getByRole("complementary", { name: "Hamburg partners signed" });
+  await expect(d).toBeVisible();
+  await expect(d.getByRole("button", { name: "Check in" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "New objective" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+
+  await be(page, /Tor L\./);
+  await page.goto("/northwind/settings/organization?tab=users");
+  await page.getByRole("combobox", { name: "Role: Paul W." }).selectOption(before);
+
+  // Ben's access ends yesterday: the org shows "access ended"; the demo goes back to its default person.
+  await page.getByRole("row", { name: /Ben R\./ }).getByText("Ben R.").click();
+  const p = page.getByRole("complementary", { name: "Ben R." });
+  const yesterday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  await p.getByLabel("Access until: Ben R.").fill(yesterday);
+  await p.locator("[data-access-until]").getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText(`Ben R.'s access ends after ${yesterday}`)).toBeVisible();
+  await noSeriousA11y(page);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: /signed in as/i }).click();
+  await page.getByRole("menuitem", { name: /Ben R\./ }).click();
+  await page.goto("/northwind/home");
+  await expect(page).toHaveURL(/\/access-ended/);
+  await expect(page.locator("main")).toContainText(`Your access to this organisation ended on ${yesterday}.`);
+  await noSeriousA11y(page);
+  await page.getByRole("button", { name: "Back to the demo" }).click();
+  await expect(page).toHaveURL(/\/northwind\/home/);
+  await page.goto("/northwind/settings/organization?tab=users");
+  await page.getByRole("row", { name: /Ben R\./ }).getByText("Ben R.").click();
+  await page.getByRole("complementary", { name: "Ben R." }).locator("[data-access-until]").getByRole("button", { name: "Clear" }).click();
+  await expect(page.getByText("Ben R.'s access has no end date")).toBeVisible();
+});

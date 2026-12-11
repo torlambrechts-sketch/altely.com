@@ -2001,19 +2001,6 @@
           "onDelete": "cascade",
           "onUpdate": "no action"
         },
-        "annotations_created_by_people_id_fk": {
-          "name": "annotations_created_by_people_id_fk",
-          "tableFrom": "annotations",
-          "tableTo": "people",
-          "columnsFrom": [
-            "created_by"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "set null",
-          "onUpdate": "no action"
-        },
         "annotations_unit_id_units_id_fk": {
           "name": "annotations_unit_id_units_id_fk",
           "tableFrom": "annotations",

@@ -1,0 +1,1 @@
+ALTER TABLE `people` ADD `access_until` text;

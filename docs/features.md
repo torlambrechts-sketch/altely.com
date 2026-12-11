@@ -620,3 +620,8 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
 - **What it does:** Reports › Overview has **Events on charts**: admins (anywhere) and leads (their teams) annotate a date with an event ("Price change") for the whole organisation or one team; it shows as a marker on every progress chart of that team and the teams under it. A saved report can be **emailed weekly** to its owner (with the Monday digest; in-app always, email outside the demo).
 - **Data:** migration `0040_annotations` adds `annotations` and `saved_reports.email_weekly`. Unit test in `lib/domain/reports.test.ts`, e2e in `e2e/reports-v2.spec.ts`.
 - **Left out:** comments on a single chart point (comment on the key result instead), and attaching the report itself to the email (the email links to it).
+
+## 2026-12-11 — Commenter role and access that ends on a date (F13)
+- **What it does:** a new system role, **Commenter**, sees what members see and can comment and suggest edits, but never checks in, creates, edits or shares. Admins can set **Access until** on a person (Settings › Organization › Users, in the person's side window): after that day the person (e.g. a board member) opens nothing in the organisation and sees "Your access has ended"; in the demo a button goes back to the default person. Admins never lose access.
+- **Data:** migration `0041_access_until` adds `people.access_until`; the Commenter role is in the product defaults and the demo seed (`permissions.okrs = "comment"`). Unit tests in `lib/domain/permissions.test.ts`, e2e in `e2e/visibility.spec.ts`.
+- **Left out:** anonymous share links without an account (everyone signs in), and guests (external advisors, wave 3).

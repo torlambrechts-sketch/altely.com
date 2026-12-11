@@ -12,12 +12,13 @@ import { Icon } from "../Icon";
 import { useWrite } from "../useWrite";
 import { useApp, useT } from "../Strings";
 import { daysAgo } from "@/lib/domain/format";
-import { deletePerson, setPersonHomeUnit, setPersonRole, resendInvite } from "@/lib/db/actions";
+import { deletePerson, setPersonHomeUnit, setPersonRole, resendInvite, setAccessUntil } from "@/lib/db/actions";
+import { TextInput } from "../Field";
 import { MEMBER_STATUSES, type MemberStatus } from "@/lib/domain/enums";
 
 export type PersonItem = {
   id: string; name: string; initials: string; title: string; email: string; color: string; status: MemberStatus;
-  lastActiveAt: Date | null; roleId: string | null; roleName: string | null; homeUnitId: string | null;
+  lastActiveAt: Date | null; roleId: string | null; roleName: string | null; homeUnitId: string | null; accessUntil?: string | null;
 };
 
 /** People list on ListBox. Editable in Settings: role, home unit, remove. Rows open the person in the drawer. */
@@ -65,6 +66,8 @@ export function PeopleList({ boxKey, title, people, units, roles, editable = fal
       { label: t("org.col.unit"), value: unitName[p.homeUnitId ?? ""] },
       { label: t("org.col.status"), value: <StatusPill status={p.status} label={t(`memberStatus.${p.status}`)} /> },
       { label: t("org.col.lastActive"), value: ago(p.lastActiveAt) },
+      // F13: access can end on a date (e.g. a board member's).
+      { label: t("org.accessUntil"), value: editable ? <AccessUntil key={p.id} person={p} /> : p.accessUntil ?? t("org.accessOpen") },
     ],
     actions: editable ? <Button variant="danger" onClick={() => setDel(p)}>{t("org.removePerson")}</Button> : undefined,
   });
@@ -83,5 +86,20 @@ export function PeopleList({ boxKey, title, people, units, roles, editable = fal
           onConfirm={() => run(() => deletePerson(slug, del.id))} />
       )}
     </ListBox>
+  );
+}
+
+/** F13: the day a person's access ends (empty = no end); Save or Clear, with Undo. */
+function AccessUntil({ person }: { person: PersonItem }) {
+  const t = useT();
+  const { slug } = useApp();
+  const { run } = useWrite();
+  const [v, setV] = useState(person.accessUntil ?? "");
+  return (
+    <span className="flex flex-wrap items-center gap-2" data-access-until>
+      <TextInput type="date" aria-label={`${t("org.accessUntil")}: ${person.name}`} value={v} onChange={(e) => setV(e.target.value)} />
+      <Button size="sm" onClick={() => run(() => setAccessUntil(slug, person.id, v || null))}>{t("common.save")}</Button>
+      {person.accessUntil && <Button size="sm" variant="ghost" onClick={() => { setV(""); run(() => setAccessUntil(slug, person.id, null)); }}>{t("org.accessClear")}</Button>}
+    </span>
   );
 }

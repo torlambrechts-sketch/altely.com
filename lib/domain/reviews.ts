@@ -2,7 +2,7 @@
 import type { Actor } from "./permissions";
 
 /** Publishing a mid-cycle review: admins and team leads. Board viewers never. */
-export const canPublishReview = (a: Actor) => !a.viewer && (a.isAdmin || a.leadOf.length > 0);
+export const canPublishReview = (a: Actor) => !a.viewer && !a.commenter && (a.isAdmin || a.leadOf.length > 0);
 /** The live review draft (and the attention list behind it): everyone but board viewers, who see published reviews only. */
 export const canSeeLiveReview = (a: Actor) => !a.viewer;
 /** A review worth publishing has at least one line. */

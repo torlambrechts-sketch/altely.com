@@ -68,6 +68,8 @@ export const people = sqliteTable("people", {
   roleId: text("role_id").references(() => roles.id, { onDelete: "set null" }),
   status: text("status", { enum: MEMBER_STATUSES }).notNull().default("active"),
   lastActiveAt: integer("last_active_at", { mode: "timestamp_ms" }),
+  /** F13: access ends after this day (YYYY-MM-DD), e.g. for board members; null = no end. Admins are never cut off. */
+  accessUntil: text("access_until"),
 }, (t) => [uniqueIndex("people_org_email").on(t.orgId, t.email)]);
 
 export const units = sqliteTable("units", {

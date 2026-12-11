@@ -35,6 +35,7 @@ export { useItem, selectedStyle, fromControl } from "./drawer/useItem";
 export { OverviewBox, OverviewControls, OverviewPanel, OverviewRow, OverviewMore, OverviewStats, LegendItem } from "./overview/OverviewBox";
 export { SiteHeader, Hero, FeatureGrid, Steps, CtaBand, SiteFooter } from "./marketing/Site";
 export { SignInForm, SignUpForm, ForgotForm, ResetForm, InviteForm, AuthCard } from "./marketing/AuthForms";
+export { AccessEnded } from "./marketing/AccessEnded";
 export { DemoButton } from "./marketing/DemoButton";
 // Templates: the fixed page wireframes.
 export { ListPage } from "./templates/ListPage";
