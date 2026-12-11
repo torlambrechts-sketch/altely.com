@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { drawerMore } from "./drawer";
 
 const axe = async (page: Page) => {
   const r = await new AxeBuilder({ page: page as never }).analyze();
@@ -11,15 +12,19 @@ test("carry an objective over to the next quarter, Undo, carry again and find it
   await page.goto("/northwind/execution?scope=all");
   await page.getByText(obj).first().click();
   const drawer = page.getByRole("complementary", { name: obj });
+  await drawerMore(drawer);
   await drawer.getByRole("button", { name: "Carry over to Q3 FY27" }).click();
   await expect(page.getByRole("dialog")).toContainText("3 unfinished key results");
   await axe(page);
   await page.getByRole("dialog").getByRole("button", { name: "Carry over" }).click();
   await expect(page.getByText(`${obj} carried over to Q3 FY27 with 3 key results`)).toBeVisible();
   await expect(drawer.locator("[data-carried]")).toHaveText("Carried over to Q3 FY27");
+  await drawerMore(drawer);
+  await expect(drawer.locator("[data-drawer-more]")).toBeVisible();
   await expect(drawer.getByRole("button", { name: "Carry over to Q3 FY27" })).toHaveCount(0);
 
   await page.getByRole("button", { name: "Undo" }).last().click();
+  await drawerMore(drawer);
   await expect(drawer.getByRole("button", { name: "Carry over to Q3 FY27" })).toBeVisible();
   await expect(drawer.locator("[data-carried]")).toHaveCount(0);
 
@@ -35,6 +40,7 @@ test("carry an objective over to the next quarter, Undo, carry again and find it
   const copy = page.getByRole("complementary", { name: obj });
   await expect(copy.locator("[data-carried]")).toHaveText("Carried over from Q2 FY27");
   // Clean up: delete the copy (confirm), so the next quarter is empty again.
+  await drawerMore(copy);
   await copy.getByRole("button", { name: "Delete" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
   await expect(page.getByRole("row", { name: new RegExp(obj) })).toHaveCount(0);

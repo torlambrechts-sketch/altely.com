@@ -18,26 +18,26 @@ test("History tab: changes, check-ins and comments, a type filter, and a new com
   const d = page.getByRole("complementary", { name: "Hamburg partners signed" });
   await d.getByRole("tab", { name: "History" }).click();
   const list = d.locator("[data-timeline-list]");
-  await expect(list).toContainText("Target changed");
+  await expect(list).toContainText("edited target");
   await expect(list).toContainText("4 → 3");
   await expect(list).toContainText("Emma B. → Paul W.");
-  await expect(list.locator("[data-timeline='checkin']").first()).toContainText("Checked in, week");
+  await expect(list.locator("[data-timeline='checkin']").first()).toContainText("checked in, week");
   await noSeriousA11y(page);
   await list.getByLabel("Show").selectOption("change");
   await expect(list.locator("[data-timeline='checkin']")).toHaveCount(0);
   await expect(list.locator("[data-timeline='change']", { hasText: "4 → 3" })).toBeVisible();
 
-  await d.getByRole("tab", { name: "Overview" }).click();
+  await d.getByRole("tab", { name: "Discussion" }).click();
   await d.locator("[data-discussion='kr']").getByLabel("New comment").fill("History check comment");
   await d.locator("[data-discussion='kr']").getByRole("button", { name: "Post" }).click();
   await expect(page.getByText("Comment posted")).toBeVisible();
   await d.getByRole("tab", { name: "History" }).click();
   await expect(list.locator("[data-timeline='comment']").first()).toContainText("History check comment");
   await page.getByRole("button", { name: "Undo" }).last().click();
-  await d.getByRole("tab", { name: "Overview" }).click();
+  await d.getByRole("tab", { name: "Discussion" }).click();
   await expect(d.locator("[data-discussion='kr']")).not.toContainText("History check comment");
   await d.getByRole("tab", { name: "History" }).click();
-  await expect(list).toContainText("Target changed");
+  await expect(list).toContainText("edited target");
   await expect(list).not.toContainText("History check comment");
 });
 

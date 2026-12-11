@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { drawerTab } from "./drawer";
 import AxeBuilder from "@axe-core/playwright";
 
 async function noSeriousA11y(page: Page) {
@@ -39,6 +40,7 @@ test("the initiative side window shows its key results; a key result shows 'Work
   await expect(d.locator("[data-serves]")).toContainText("German customer references");
   await d.getByRole("link", { name: "German customer references" }).click();
   const kr = page.getByRole("complementary", { name: "German customer references" });
+  await drawerTab(kr, "work");
   await expect(kr.locator("[data-not-moving]")).toContainText("Work done, outcome not moving");
   await expect(kr.locator("[data-work-item]")).toContainText("German reference programme");
 });
@@ -49,6 +51,7 @@ test("a lead links work to a key result and unlinks it, each with Undo (F4, AC3)
   await page.goto("/northwind/home?tab=team&team=u3");
   await page.getByRole("button", { name: /Automation playbooks live/ }).first().click();
   const d = page.getByRole("complementary", { name: "Automation playbooks live" });
+  await drawerTab(d, "work");
   const w = d.locator("[data-kr-work]");
   await expect(w.locator("[data-work-item]")).toHaveCount(1);
   await expect(w).toContainText("SOAR playbook rollout");

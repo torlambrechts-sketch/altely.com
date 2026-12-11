@@ -56,7 +56,7 @@ test.describe.serial("Strategy and Execution", () => {
     await tree.getByRole("row", { name: /German customer references/ }).click();
     const drawer = page.getByRole("complementary", { name: /German/ });
     await expect(drawer.getByRole("heading", { name: "German customer references" })).toBeVisible();
-    await expect(drawer.locator("[data-trend]")).toContainText("Week 10 of 13");
+    await expect(drawer.locator("[data-trend]")).toContainText("W50: 1 (Ideal path");
     await noSeriousA11y(page);
   });
 

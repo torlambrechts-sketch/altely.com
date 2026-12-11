@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { drawerTab } from "./drawer";
 
 async function noSeriousA11y(page: Page) {
   const r = await new AxeBuilder({ page: page as never }).analyze();
@@ -18,6 +19,7 @@ async function hamburg(page: Page, who: RegExp) {
 
 test("comment with a mention, reply, resolve, and Undo each; the mentioned person is told", async ({ page }) => {
   const d = await hamburg(page, /Emma B\./);
+  await drawerTab(d, "discussion");
   const disc = d.locator("[data-discussion='kr']");
   await expect(disc).toContainText("1 open");
   await expect(disc.locator("[data-thread='resolved']")).toContainText("Resolved thread by Emma B.");
@@ -49,6 +51,7 @@ test("comment with a mention, reply, resolve, and Undo each; the mentioned perso
 
 test("react to a check-in, and Undo", async ({ page }) => {
   const d = await hamburg(page, /Emma B\./);
+  await drawerTab(d, "checkins");
   const first = d.locator("[data-history] li").first();
   await first.getByRole("button", { name: /React 👍/ }).click();
   await expect(page.getByText("Reacted 👍")).toBeVisible();
@@ -59,6 +62,8 @@ test("react to a check-in, and Undo", async ({ page }) => {
 
 test("kudos on a key result that reached its target, and Undo", async ({ page }) => {
   const d = await hamburg(page, /Paul W\./);
+  await drawerTab(d, "checkins");
+  await expect(d.locator("[data-history] li").first()).toBeVisible();
   await expect(d.locator("[data-kudos]")).toHaveCount(0);
   await d.getByRole("button", { name: "Check in" }).click();
   const f = d.locator("[data-checkin-form]");
@@ -71,10 +76,13 @@ test("kudos on a key result that reached its target, and Undo", async ({ page })
   await d.getByLabel("Kudos").fill("Three partners in one quarter, great work");
   await d.getByRole("button", { name: "Send" }).click();
   await expect(page.getByText("Kudos sent on Hamburg partners signed")).toBeVisible();
+  await drawerTab(d, "discussion");
   await expect(d.locator("[data-discussion='kr']")).toContainText("Three partners in one quarter");
   await page.getByRole("button", { name: "Undo" }).last().click();
   await expect(d.locator("[data-discussion='kr']")).not.toContainText("Three partners in one quarter");
   // Take the check-in back too (its toast is still up), so the demo stays as it was.
   await page.locator("[data-toasts] > *", { hasText: "Checked in on Hamburg partners signed" }).getByRole("button", { name: "Undo" }).click();
+  await drawerTab(d, "checkins");
+  await expect(d.locator("[data-history] li").first()).toBeVisible();
   await expect(d.getByRole("button", { name: "Give kudos" })).toHaveCount(0);
 });

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { drawerTab } from "./drawer";
 import AxeBuilder from "@axe-core/playwright";
 
 const shot = (page: Page, name: string) => page.screenshot({ path: `test-results/screens/${name}.png` });
@@ -32,6 +33,7 @@ test.describe.serial("Home: company, my team, me", () => {
     await list.getByRole("row", { name: /German revenue/ }).click();
     const drawer = page.locator("aside[data-drawer]");
     await expect(drawer.getByRole("heading", { name: "German revenue" })).toBeVisible();
+    await drawerTab(drawer, "checkins");
     await expect(drawer.locator("[data-history] li")).toHaveCount(8);
     await shot(page, "home-drawer");
     await noSeriousA11y(page);

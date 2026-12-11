@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { drawerTab } from "./drawer";
 import { readFileSync, existsSync } from "node:fs";
 
 type Mail = { to: string; subject: string; text: string; html: string };
@@ -94,6 +95,7 @@ test.describe.serial("email: verify, invite, ask notifications, reset, rate limi
     await od.getByRole("button", { name: /On-time deliveries/ }).click();
 
     const kd = page.getByRole("complementary", { name: "On-time deliveries" });
+    await drawerTab(kd, "work");
     await kd.getByRole("button", { name: "Ask for help" }).click();
     const af = kd.locator("[data-follow-form=ask]");
     await af.getByLabel("What do you need").fill("Two extra drivers on Fridays");
@@ -114,6 +116,7 @@ test.describe.serial("email: verify, invite, ask notifications, reset, rate limi
     await p2.getByRole("button", { name: "Sign in" }).last().click();
     await expect(p2).toHaveURL(new RegExp(`/${slug}/home`));
     await p2.goto(new URL(sent.text.match(/https?:\/\/\S+/)![0]).pathname + new URL(sent.text.match(/https?:\/\/\S+/)![0]).search);
+    await drawerTab(p2.getByRole("complementary", { name: "On-time deliveries" }), "work");
     const ask = p2.getByRole("complementary", { name: "On-time deliveries" }).locator("[data-follow='Two extra drivers on Fridays']");
     await ask.getByRole("button", { name: "Accept" }).click();
     await expect(p2.getByText("Accepted: Two extra drivers on Fridays")).toBeVisible();

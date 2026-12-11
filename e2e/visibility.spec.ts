@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { drawerMore } from "./drawer";
 
 async function noSeriousA11y(page: Page) {
   const r = await new AxeBuilder({ page: page as never }).analyze();
@@ -20,6 +21,7 @@ test("a private objective is hidden from others, and its link shows nothing (AC1
   await page.goto("/northwind/execution?scope=all");
   await page.getByRole("row", { name: new RegExp(SOC) }).click();
   const d = page.getByRole("complementary", { name: SOC });
+  await drawerMore(d);
   await d.getByRole("button", { name: "Edit", exact: true }).click();
   const f = page.locator("[data-objective-form]");
   await f.getByLabel("Visibility").selectOption("private");
@@ -55,6 +57,7 @@ test("a private objective is hidden from others, and its link shows nothing (AC1
   // Back to public for the other specs.
   await be(page, /Samuel O\./);
   await page.goto(link);
+  await drawerMore(d);
   await d.getByRole("button", { name: "Edit", exact: true }).click();
   await f.getByLabel("Visibility").selectOption("public");
   await f.getByRole("button", { name: "Save" }).click();
@@ -77,6 +80,7 @@ test("a deleted objective goes to the trash for 30 days and can be restored (AC1
   await be(page, /Tor L\./);
   await page.getByRole("row", { name: /Margin discipline/ }).click();
   const d = page.getByRole("complementary", { name: "Margin discipline" });
+  await drawerMore(d);
   await d.getByRole("button", { name: "Delete" }).click();
   await expect(page.getByRole("dialog")).toContainText("moves to the trash");
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();

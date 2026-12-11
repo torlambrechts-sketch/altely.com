@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { drawerMore } from "./drawer";
 
 async function noSeriousA11y(page: Page) {
   const r = await new AxeBuilder({ page: page as never }).analyze();
@@ -27,6 +28,7 @@ test("save an objective as a template, publish it to the library, use it, with U
   await page.getByRole("combobox", { name: "Units" }).selectOption({ label: "Northwind Group" });
   await page.getByRole("row", { name: /Grow in DACH/ }).first().click();
   const d = page.getByRole("complementary", { name: "Grow in DACH" });
+  await drawerMore(d);
   await d.getByRole("button", { name: "Save as template" }).click();
   await expect(page.getByText("Saved “Grow in DACH” as a template (draft)")).toBeVisible();
 

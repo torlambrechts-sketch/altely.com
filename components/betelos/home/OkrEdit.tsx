@@ -11,10 +11,9 @@ import { Field, Select, TextInput, TextArea } from "../Field";
 import { Button } from "../Button";
 import { Modal, ConfirmDelete } from "../Modal";
 import { DetailDrawer } from "../templates/DetailDrawer";
-import { PersonAvatar } from "../PersonAvatar";
 import { EmptyState } from "../EmptyState";
 import { useItem } from "../drawer/useItem";
-import { KrStatus, StatusMark } from "./Okr";
+import { Avatars, KrStatus, StatusMark } from "./Okr";
 import { ProgressBar } from "../ProgressBar";
 import { Chip } from "./TeamTree";
 import { StatusPill } from "../StatusPill";
@@ -267,7 +266,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
       meta: <>
         <Chip kind="obj" label={t("home.objective")} />
         {sum && <span data-objective-status><StatusPill status={tonePill(sum.tone)} label={toneLabel(sum.tone)} dot /></span>}
-        <span className="flex items-center gap-2">{t("okr.owner")}{obj.owner ? <span title={obj.owner.name}><PersonAvatar initials={obj.owner.initials} color={obj.owner.color} size={28} /></span> : "—"}</span>
+        <span className="flex items-center gap-2">{t("okr.owner")}<Avatars people={obj.owner ? [obj.owner] : []} size={28} /></span>
         {obj.unitName && <span className="flex items-center gap-2">{t("obj.team")}<b className="text-fg">{obj.unitName}</b></span>}
       </>,
       tabs: [{ id: "overview", label: t("history.tab.overview"), content: (<>

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { drawerMore } from "./drawer";
 
 async function noSeriousA11y(page: Page) {
   const r = await new AxeBuilder({ page: page as never }).analyze();
@@ -50,7 +51,7 @@ test("objective summary line, locked baseline, countdown chip and team completio
   await be(page, /Paul W\./);
   await page.getByRole("row", { name: /Win our first German partners/ }).click();
   const od = page.getByRole("complementary", { name: "Win our first German partners" });
-  await expect(od.locator("[data-objective-summary]")).toContainText(/\d+% done/);
+  await expect(od.locator("[data-objective-summary]")).toContainText(/\d+% progress/);
   await page.getByRole("row", { name: /Hamburg partners signed/ }).click();
   const kd = page.getByRole("complementary", { name: "Hamburg partners signed" });
   await expect(kd.locator("[data-baseline]")).toContainText("locked since the first check-in");
@@ -101,6 +102,7 @@ test("an admin locks the tag list; an objective can't take a tag outside it; Und
   await p2.getByRole("combobox", { name: "Units" }).selectOption({ label: "Northwind Group" });
   await p2.getByRole("row", { name: /Grow in DACH/ }).first().click();
   const d = p2.getByRole("complementary", { name: "Grow in DACH" });
+  await drawerMore(d);
   await d.getByRole("button", { name: "Edit", exact: true }).click();
   const form = p2.locator("[data-objective-form]");
   await form.getByLabel("Tags").fill("DACH, Moonshots");

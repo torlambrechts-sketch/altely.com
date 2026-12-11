@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { drawerMore } from "./drawer";
 
 async function noSeriousA11y(page: Page) {
   const r = await new AxeBuilder({ page: page as never }).analyze();
@@ -22,6 +23,7 @@ test("a co-owner edits the objective's tags; the drawer shows co-owners, tags an
   await expect(d.locator("[data-level]")).toHaveText("Organisation");
   await expect(d.locator("[data-tags]")).toContainText("DACH");
   await noSeriousA11y(page);
+  await drawerMore(d);
   await d.getByRole("button", { name: "Edit", exact: true }).click();
   const f = page.locator("[data-objective-form]");
   await f.getByLabel("Tags").fill("DACH, Growth, Partners");

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { drawerTab } from "./drawer";
 import AxeBuilder from "@axe-core/playwright";
 
 async function noSeriousA11y(page: Page) {
@@ -20,6 +21,7 @@ test("the KR owner asks another team for help, and Undo takes it back", async ({
   await be(page, /Paul W\./);
   await page.locator("[data-box='home.me.due']").getByRole("button", { name: /Hamburg partners signed/ }).click();
   const drawer = page.getByRole("complementary", { name: "Hamburg partners signed" });
+  await drawerTab(drawer, "work");
   const section = drawer.locator("[data-followups]");
   await expect(section.locator("[data-follow='MDR partner offer we can show HanseNet']")).toContainText("Overdue");
 
@@ -58,6 +60,7 @@ test("the asked team accepts an ask from My team, and the owner ticks an action 
   await be(page, /Paul W\./);
   await page.locator("[data-box='home.me.due']").getByRole("button", { name: /Hamburg partners signed/ }).click();
   const drawer = page.getByRole("complementary", { name: "Hamburg partners signed" });
+  await drawerTab(drawer, "work");
   await drawer.getByRole("checkbox", { name: "Mark done: Send HanseNet the signed MDR plan" }).click();
   await expect(page.getByText("Done: Send HanseNet the signed MDR plan")).toBeVisible();
   await expect(drawer.getByRole("checkbox", { name: "Mark done: Send HanseNet the signed MDR plan" })).toBeChecked();

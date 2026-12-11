@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { drawerTab } from "./drawer";
 
 async function noSeriousA11y(page: Page) {
   const r = await new AxeBuilder({ page: page as never }).analyze();
@@ -16,7 +17,9 @@ const openPlaybooks = async (page: Page) => {
   await be(page, /Samuel O\./);
   await page.goto("/northwind/home?tab=team&team=u3");
   await page.getByRole("button", { name: /Automation playbooks live/ }).first().click();
-  return page.getByRole("complementary", { name: "Automation playbooks live" });
+  const d = page.getByRole("complementary", { name: "Automation playbooks live" });
+  await drawerTab(d, "work");
+  return d;
 };
 
 test("a key result synced from Jira records a check-in; another viewer's side window updates live; Undo (F15, AC19)", async ({ page, browser }) => {
@@ -26,12 +29,14 @@ test("a key result synced from Jira records a check-in; another viewer's side wi
   await noSeriousA11y(page);
   const other = await (await browser.newContext()).newPage();
   const od = await openPlaybooks(other);
+  await drawerTab(od, "checkins");
   await expect(od.locator("[data-history] li").first()).not.toContainText("Synced from Jira");
 
   await src.getByRole("button", { name: "Sync now" }).click();
   await expect(page.getByText("Synced: this week's check-in is recorded")).toBeVisible();
-  await expect(d.locator("[data-history] li").first()).toContainText("Synced from Jira");
   await expect(src.locator("[data-last-sync]")).toContainText("Last sync: 16");
+  await drawerTab(d, "checkins");
+  await expect(d.locator("[data-history] li").first()).toContainText("Synced from Jira");
   // Live co-editing: the other window shows the new check-in without a reload.
   await expect(od.locator("[data-history] li").first()).toContainText("Synced from Jira", { timeout: 15_000 });
   await undo(page, "Synced");
@@ -100,8 +105,10 @@ test("a key result takes its value from a Google Sheets cell; HubSpot and Salesf
   await expect(src).toContainText("B4");
   await src.getByRole("button", { name: "Sync now" }).click();
   await expect(page.getByText("Synced: this week's check-in is recorded")).toBeVisible();
+  await drawerTab(d, "checkins");
   await expect(d.locator("[data-history] li").first()).toContainText("Synced from Google Sheets");
   await undo(page, "Synced");
   await undo(page, "Data source saved");
+  await drawerTab(d, "work");
   await expect(d.locator("[data-kr-source='jira']")).toBeVisible();
 });

@@ -81,7 +81,7 @@ test("an owner overrides the calculated status with a reason; the chip shows the
   await expect(form.getByRole("alert")).toContainText("Say why you override");
   await form.getByLabel("Why override the calculated status?").fill("Two partners sign next week");
   await form.getByRole("button", { name: "Save check-in" }).click();
-  await expect(drawer.locator("[data-kr-summary] [data-override]")).toContainText("At risk · override");
+  await expect(drawer.locator("[data-drawer-meta] [data-override]")).toContainText("At risk · override");
   await page.getByRole("button", { name: "Undo" }).last().click();
-  await expect(drawer.locator("[data-kr-summary] [data-override]")).toHaveCount(0);
+  await expect(drawer.locator("[data-drawer-meta] [data-override]")).toHaveCount(0);
 });

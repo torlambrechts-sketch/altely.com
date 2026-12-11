@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { drawerMore } from "./drawer";
 
 async function noSeriousA11y(page: Page) {
   const r = await new AxeBuilder({ page: page as never }).analyze();
@@ -20,7 +21,8 @@ test("planning: Send to review is blocked without a supports link (AC2), then se
   await expect(d.getByRole("button", { name: "Send to review" })).toBeDisabled();
   await expect(d.locator("[data-approval-blockers]")).toContainText("link it to the key result it supports");
   await noSeriousA11y(page);
-  await d.getByRole("button", { name: "Edit" }).click();
+  await drawerMore(d);
+  await d.getByRole("button", { name: "Edit", exact: true }).click();
   await page.locator("[data-objective-form]").getByLabel("Supports").selectOption({ index: 1 });
   await page.locator("[data-objective-form]").getByRole("button", { name: "Save" }).click();
   await expect(d.getByRole("button", { name: "Send to review" })).toBeEnabled();

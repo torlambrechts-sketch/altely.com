@@ -31,6 +31,8 @@ test("Kanban: key results by status, scope kept, a check-in moves the card and U
   await page.getByRole("button", { name: "Undo" }).last().click();
   await expect(col("off_track").locator(card)).toBeVisible();
   // The view is kept per person: leave Execution on Table for the other specs.
+  await page.keyboard.press("Escape");
+  await expect(drawer).toHaveCount(0);
   await page.locator("[data-view-switch]").getByRole("tab", { name: "Table" }).click();
   await expect(page).not.toHaveURL(/view=/);
 });
