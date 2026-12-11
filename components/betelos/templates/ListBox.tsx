@@ -111,7 +111,7 @@ export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, 
   const content = (<>
       {tools && <div className="flex flex-wrap items-center justify-end gap-2 border-b border-line-subtle px-6 py-2" data-list-tools>{tools}</div>}
       {view === "table" && <DataTable label={title} columns={columns} rows={shown} rowKey={rowKey} itemKey={itemKey} indent={filtered ? undefined : indent}
-        tree={tree ? { parent: tree.parent, collapseLabel: t("common.collapse"), expandLabel: t("common.expand") } : undefined} />}
+        tree={tree ? { parent: tree.parent, collapseLabel: t("common.collapse"), expandLabel: t("common.expand") } : undefined} memoryKey={tree ? boxKey : undefined} />}
       {view === "board" && board && <KanbanBoard label={title} columns={board.columns} cards={shown} column={board.column} cardKey={rowKey} renderCard={board.card} onMove={board.onMove} itemKey={itemKey} />}
       {view === "cards" && cards && <CardGrid label={title} cards={shown} cardKey={rowKey} renderCard={cards} itemKey={itemKey} />}
       {extra.find((x) => x.value === view)?.render(shown)}

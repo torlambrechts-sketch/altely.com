@@ -1,7 +1,8 @@
 "use client";
 import { useMemo, useState } from "react";
+import { setPref } from "@/lib/db/actions";
 import { cn } from "./cn";
-import { useT } from "./Strings";
+import { useApp, useT } from "./Strings";
 import { fromControl, useItemProps } from "./drawer/useItem";
 import { Icon } from "./Icon";
 import { treeInfo } from "./tree";
@@ -16,7 +17,7 @@ export type Column<R> = {
 };
 
 /** The one table (Plan list look). Group labels are inline pills in the first cell, not group rows. */
-export function DataTable<R>({ columns, rows, rowKey, groupPill, indent, tree, label, itemKey, onRowClick }: {
+export function DataTable<R>({ columns, rows, rowKey, groupPill, indent, tree, label, itemKey, onRowClick, memoryKey }: {
   columns: Column<R>[]; rows: R[]; rowKey: (r: R) => string; groupPill?: (r: R) => React.ReactNode; indent?: (r: R) => number; label: string;
   /** Tree rows (given in tree order): each row's parent key. Rows with children get a toggle (click, or ← → on the row); sorting is off. */
   tree?: { parent: (r: R) => string | null; collapseLabel: string; expandLabel: string };
@@ -24,13 +25,25 @@ export function DataTable<R>({ columns, rows, rowKey, groupPill, indent, tree, l
   itemKey?: (r: R) => string | null;
   /** Otherwise, a row can go somewhere (another dashboard, a person): click or Enter. */
   onRowClick?: (r: R) => void;
+  /** PLAT-AC-45: remember which tree groups this person closed (user_prefs `open:<key>`). */
+  memoryKey?: string;
 }) {
   const t = useT();
   const item = useItemProps();
   const [sort, setSort] = useState<{ key: string; dir: 1 | -1 } | null>(null);
-  const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
+  const { prefs, slug } = useApp();
+  const prefKey = memoryKey ? `open:${memoryKey}` : null;
+  const [collapsed, setCollapsed] = useState<Set<string>>(() => {
+    const saved = prefKey ? prefs[prefKey] : null;
+    return new Set(Array.isArray(saved) ? saved.filter((x): x is string => typeof x === "string") : []);
+  });
   const info = useMemo(() => (tree ? treeInfo(rows, rowKey, tree.parent, collapsed) : null), [rows, rowKey, tree, collapsed]);
-  const toggle = (k: string, open?: boolean) => setCollapsed((c) => { const n = new Set(c); if (open ?? n.has(k)) n.delete(k); else n.add(k); return n; });
+  const toggle = (k: string, open?: boolean) => {
+    const n = new Set(collapsed);
+    if (open ?? n.has(k)) n.delete(k); else n.add(k);
+    setCollapsed(n);
+    if (prefKey) void setPref(slug, prefKey, [...n].slice(0, 200));
+  };
   const sorted = useMemo(() => {
     const col = sort && columns.find((c) => c.key === sort.key);
     if (!col?.sort || tree) return rows.filter((r) => !info?.get(rowKey(r))?.hidden);

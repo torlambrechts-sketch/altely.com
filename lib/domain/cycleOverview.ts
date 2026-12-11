@@ -29,6 +29,9 @@ export const scopeCounts = (lines: ScopeLine[]) => ({
 });
 
 /** AC53: share of key results on pace (on track), 0–100; null with no key results. */
+/** AC53: the tone of the "on pace" share: 70 % or more is fine, 40 % or more at risk, below that off track. */
+export const onPaceTone = (pct: number | null | undefined): "ok" | "risk" | "off" | undefined => (pct == null ? undefined : pct >= 70 ? "ok" : pct >= 40 ? "risk" : "off");
+
 export function onPaceShare(statuses: (string | null)[]): number | null {
   if (!statuses.length) return null;
   return Math.round((statuses.filter((s) => s === "on_track").length / statuses.length) * 100);

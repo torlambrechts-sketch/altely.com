@@ -121,10 +121,12 @@ export async function deletePerson(slug: string, id: string): Promise<Result> {
   const ctx = await admin(slug);
   const [p] = await db.select().from(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, id)));
   if (!p) return { ok: false, message: "" };
-  const mem = await db.select().from(members).where(eq(members.personId, id));
-  const led = await db.select({ id: units.id }).from(units).where(eq(units.leadId, id));
-  await db.delete(people).where(eq(people.id, id));
-  return { ok: true, message: fill(ctx.t["org.toast.personDeleted"] ?? "", { name: p.name }), undo: signUndo({ kind: "person-restore", person: p, members: mem, led: led.map((l) => l.id) }) };
+  const mem = await db.select().from(members).where(and(eq(members.orgId, ctx.org.id), eq(members.personId, id)));
+  const led = await db.select({ id: units.id }).from(units).where(and(eq(units.orgId, ctx.org.id), eq(units.leadId, id)));
+  // Logged in History like every tracked write; Undo brings back the person, their memberships and the units they led.
+  const ops = await writeWithEvents.remove(ctx, "people", id, [{ table: "members", rows: mem }], { section: "people" });
+  ops.push(...led.map((l) => ({ op: "update" as const, table: "units" as const, id: l.id, values: { leadId: id } })));
+  return { ok: true, message: fill(ctx.t["org.toast.personDeleted"] ?? "", { name: p.name }), undo: signUndo({ kind: "ops", ops }) };
 }
 
 /** Reverts the write described by an undo token returned above. */
@@ -203,8 +205,10 @@ export async function signInAs(slug: string, personId: string) {
   (await cookies()).set(PERSON_COOKIE, personId, { path: "/", httpOnly: true, sameSite: "lax" });
 }
 
+const PrefInput = z.object({ key: z.string().min(1).max(120), value: z.unknown().refine((v) => v !== undefined && JSON.stringify(v).length <= 8000) });
 export async function setPref(slug: string, key: string, value: unknown) {
   const ctx = await getCtx(slug);
+  if (!PrefInput.safeParse({ key, value }).success) return;
   await db.insert(userPrefs).values({ orgId: ctx.org.id, personId: ctx.me.id, key, value })
     .onConflictDoUpdate({ target: [userPrefs.orgId, userPrefs.personId, userPrefs.key], set: { value, updatedAt: new Date() } });
 }

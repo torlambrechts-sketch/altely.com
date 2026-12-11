@@ -12,7 +12,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ org: str
   let org: { id: string; name: string; slug: string; settings: unknown };
   if (key) {
     const o = await orgForFeed(slug, key);
-    if (!o) return new Response("Not found", { status: 404 });
+    if (!o) return new Response(UI["common.notFound"], { status: 404 });
     org = o;
   } else org = (await getCtx(slug)).org;
   const w = (k: string) => UI[k] ?? k;

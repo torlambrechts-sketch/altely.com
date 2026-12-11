@@ -13,3 +13,6 @@ export const canCheckIn = (a: Actor, kr: { ownerId: string | null; contributorId
 export const accessEnded = (until: string | null | undefined, today: string, isAdmin = false) => !isAdmin && !!until && today > until;
 /** F13: read-only people (board viewers and commenters) never change values. */
 export const readOnly = (a: Actor) => !!a.viewer || !!a.commenter;
+/** F18: everyone who can see an item may comment, reply, react and give kudos on it; board viewers only read. */
+export const canDiscuss = (a: Actor) => !a.viewer;
+

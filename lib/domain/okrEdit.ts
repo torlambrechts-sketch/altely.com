@@ -34,12 +34,22 @@ export function targetError(direction: "increase" | "decrease" | "above" | "belo
 export const baselineLocked = (checkIns: number) => checkIns > 0;
 
 /**
- * AC20 for key results: the fields someone else changed since this form was opened (the saved value differs from the
- * one the form started from) that this save would overwrite with something different. Empty means safe to save.
+ * AC20, saved per field: `base` is what the form started from, `current` what is saved now, `next` what the form sends.
+ * A field I changed (next ≠ base) takes my value; a field I left alone keeps the saved value, so someone else's change to it
+ * survives. A conflict is a field both of us changed to different values: then the save is refused.
  */
-export function overwrites<T extends Record<string, unknown>>(base: Partial<T>, current: T, next: Partial<T>): (keyof T)[] {
-  const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
-  return (Object.keys(base) as (keyof T)[]).filter((k) => k in current && !same(base[k], current[k]) && !same(current[k], next[k]));
+export function mergeFields<T extends Record<string, unknown>>(base: Partial<T>, current: Partial<T>, next: T): { merged: T; conflicts: (keyof T)[] } {
+  const norm = (v: unknown) => JSON.stringify(Array.isArray(v) ? [...v].sort() : v ?? null);
+  const same = (a: unknown, b: unknown) => norm(a) === norm(b);
+  const merged = { ...next };
+  const conflicts: (keyof T)[] = [];
+  for (const k of Object.keys(next) as (keyof T)[]) {
+    if (!(k in base) || !(k in current)) continue;
+    const mine = !same(base[k], next[k]), theirs = !same(base[k], current[k]);
+    if (!mine) merged[k] = current[k] as T[keyof T];
+    else if (theirs && !same(current[k], next[k])) conflicts.push(k);
+  }
+  return { merged, conflicts };
 }
 
 /**

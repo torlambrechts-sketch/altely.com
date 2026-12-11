@@ -11,9 +11,9 @@ import { notify } from "./notify";
 import { dispatch } from "./integrations";
 import { krPeriod } from "./periods";
 import { canCheckIn } from "@/lib/domain/permissions";
-import { weekOf, progress, calcStatus, expectedPct, history, confidenceDrop } from "@/lib/domain/okr";
+import { weekOf, progress, calcStatus, history, confidenceDrop } from "@/lib/domain/okr";
 import { worsened } from "@/lib/domain/notify";
-import { periodWeek } from "@/lib/domain/strategy";
+import { krExpectedPct } from "@/lib/domain/strategy";
 import { CHECKIN_STATUSES } from "@/lib/domain/enums";
 import { takesCheckIns } from "@/lib/domain/periods";
 import { backdateError } from "@/lib/domain/checkins";
@@ -64,7 +64,7 @@ export async function checkInWith(ctx: Ctx, krId: string, input: z.input<typeof 
   const values = v.data.skipped
     ? { value: last?.value ?? kr.startValue, status: last?.status ?? "on_track", confidence: null, skipped: true, note: v.data.note, authorId: ctx.me.id, overrideReason: "", effectiveOn: back }
     : { value: v.data.value, effectiveOn: back, note: v.data.note, confidence: v.data.confidence, skipped: false, authorId: ctx.me.id,
-        status: v.data.override ?? calcStatus({ progress: progress(kr, v.data.value), expected: per ? expectedPct(periodWeek({ start: per.startOn, weeks: per.weeks }, week), per.weeks) : 0, confidence: v.data.confidence }, ctx.org.settings?.thresholds),
+        status: v.data.override ?? calcStatus({ progress: progress(kr, v.data.value), expected: per ? krExpectedPct({ start: per.startOn, weeks: per.weeks }, week, kr.dueOn) : 0, confidence: v.data.confidence }, ctx.org.settings?.thresholds),
         overrideReason: v.data.override ? v.data.overrideReason : "" };
   const meta = { section: "check-in", unitId: obj?.unitId ?? kr.unitId };
   const ops = (await writeWithEvents.insert(existing && (ctx.source ?? "web") === "web" ? { ...ctx, source: "correction" } : ctx, "checkIns", { ...values, keyResultId: krId, week }, meta)).undo;

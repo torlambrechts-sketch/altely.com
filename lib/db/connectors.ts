@@ -1,4 +1,5 @@
 import "server-only";
+import { UI } from "@/lib/strings";
 // Data connectors (F15): fetch a key result's value from a URL, Jira or Linear and record it as this week's check-in
 // by the key result's owner. Tokens are AES-256-GCM encrypted with a key derived from UNDO_SECRET. The demo org never calls out.
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
@@ -104,7 +105,7 @@ export async function syncSource(s: Source): Promise<{ ok: boolean; message: str
     return { ok: false, message: msg };
   }
   const ctx: Ctx | null = kr.ownerId ? await ctxForPerson(org.id, kr.ownerId, "sync") : null;
-  if (!ctx) { await db.update(krSources).set({ lastError: "The key result needs an owner", lastAt: new Date() }).where(eq(krSources.id, s.id)); return { ok: false, message: "The key result needs an owner" }; }
+  if (!ctx) { const msg = UI["connectors.err.noOwner"] ?? ""; await db.update(krSources).set({ lastError: msg, lastAt: new Date() }).where(eq(krSources.id, s.id)); return { ok: false, message: msg }; }
   const label = NAMES[s.kind] ?? s.kind;
   const r = await checkInWith(ctx, kr.id, { value, confidence: last?.confidence ?? 5, note: fill(ctx.t["connectors.note"] ?? "Synced from {source}", { source: label }) });
   await db.update(krSources).set({ lastValue: value, lastAt: new Date(), lastError: r.ok ? "" : r.message, ...(r.ok ? { lastOkAt: new Date() } : {}) }).where(eq(krSources.id, s.id));

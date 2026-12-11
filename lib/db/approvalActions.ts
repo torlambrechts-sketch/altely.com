@@ -2,7 +2,7 @@
 import { and, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
-import { objectives, keyResults, periods, krInitiatives } from "@/db/schema";
+import { objectives, keyResults, periods, krInitiatives, people } from "@/db/schema";
 import { getPeriods } from "./periods";
 import { getCtx, type Ctx } from "./context";
 import { getUnits } from "./queries";
@@ -133,7 +133,9 @@ export async function publishApproved(slug: string, periodId: string): Promise<R
   }
   const krOwners = (await db.select({ ownerId: keyResults.ownerId }).from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), inArray(keyResults.objectiveId, rows.map((r) => r.id))))).map((k) => k.ownerId);
   const label = ps.find((p) => p.id === pid)?.label ?? "";
-  await notify(ctx.org.id, [...new Set([...rows.map((r) => r.ownerId), ...krOwners])], "review",
+  // F9: publishing the whole cycle tells everyone; a partial publish tells the owners.
+  const everyone = plan.whole ? (await db.select({ id: people.id }).from(people).where(eq(people.orgId, ctx.org.id))).map((p) => p.id) : [];
+  await notify(ctx.org.id, [...new Set([...rows.map((r) => r.ownerId), ...krOwners, ...everyone])], "review",
     { title: plan.whole ? t("approval.n.cycle", { period: label }) : t("approval.n.published", { n: rows.length }), link: plan.whole ? "execution" : "execution?tab=planning" }, ctx.me.id);
   return { ok: true, message: plan.whole ? t("approval.toast.cycle", { period: label, n: rows.length }) : t("approval.toast.published", { n: rows.length }), undo: signUndo({ kind: "ops", ops }) };
 }

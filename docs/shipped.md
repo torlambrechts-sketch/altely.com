@@ -757,3 +757,38 @@ Slice 27 of `docs/features/okr/tasks.md` (spec F5; AC10).
   - picking linked work inside the new key result form (it stays on the Work tab);
   - the new override form ("Keep until") and the full share form (teams, Slack, access levels);
   - the wireframe's 0–100 quality score (A–D grade used instead).
+
+## 2026-12-11 — Correctness fixes (slice 64: OKR-AC-20, PLAT-AC-45)
+- **Spec:** the fixes found by the full review against spec v22. Tor chose design.md's rule for confidence.
+- **Edits saved per field (AC20):**
+  - the edit forms for objectives and key results remember the values they opened with;
+  - the server keeps every field the form did not change as it is saved now, so someone else's change made meanwhile survives;
+  - only a field both people changed to different values is refused, and the message names it ("Someone else changed the tags …");
+  - errors in the objective and key result side-window forms now sit in the pinned footer, so they are visible without scrolling.
+- **Status:** confidence 4 or less makes an otherwise on-track key result At risk. Behind expected still wins: Off track stays Off track.
+- **Expected progress** runs from the period start to the key result's due date when it has one inside the period. This changes the status, the "expected" value and the ideal line in the trend.
+- **Reminders:** for a check-in day of Monday to Thursday, the "missed" reminder the next day now checks the same week. Only Friday check-ins are checked on the following Monday.
+- **Publish (F9):** publishing the whole cycle notifies everyone in the organisation. A partial publish still notifies only the owners.
+- **Discussion:**
+  - board viewers can no longer comment, react, give kudos or resolve (`canDiscuss` in `permissions.ts`);
+  - resolving checks that the person can see the item;
+  - the check-in lookup is scoped to the organisation.
+- **Rules:**
+  - deleting a person goes through `writeWithEvents`, so it is logged in History, and Undo brings back their memberships and the units they led;
+  - API, calendar and connector messages and "Done" / "Not done" now live in `lib/strings.ts`;
+  - the "on pace" tone moved to `lib/domain`;
+  - preferences are validated with Zod.
+- **PLAT-AC-45:**
+  - tree groups (Outline, Inbox and other tree tables in a list box) remember which ones a person closed;
+  - History sections remember whether they are open or closed.
+- **Tests:**
+  - unit tests for `mergeFields`, the confidence rule, `krExpectedPct`, `missedWeekOf`, `onPaceTone` and `canDiscuss`;
+  - e2e: two people edit one objective at once (views.spec), and a History section stays closed after a reload (close.spec).
+- **Left out:**
+  - a key result with no check-in becoming At risk after two weeks;
+  - objective status from committed key results only;
+  - an admin "Reopen period" action (BR6);
+  - challenging an override and a per-KR definition of done (F7);
+  - archiving a cycle (F1);
+  - the screen gaps against the v17 wireframes;
+  - F19 tasks (slices 61–63).

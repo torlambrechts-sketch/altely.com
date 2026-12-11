@@ -54,3 +54,16 @@ describe("alignment (F5)", () => {
     expect(a.coverage).toEqual({ grow: 3, secure: 0, none: 1 });
   });
 });
+
+describe("key result due date (design E(d))", () => {
+  it("expects progress against the due date inside the period, else the period end", async () => {
+    const { krPeriod, krExpectedPct } = await import("./strategy");
+    const p = { start: "2026-10-05", weeks: 13 };
+    expect(krPeriod(p, null).weeks).toBe(13);
+    expect(krPeriod(p, "2026-11-02").weeks).toBe(5);
+    expect(krPeriod(p, "2027-06-01").weeks).toBe(13);
+    expect(krExpectedPct(p, "2026-10-26", "2026-11-02")).toBe(80);
+    expect(krExpectedPct(p, "2026-11-30", "2026-11-02")).toBe(100);
+    expect(krExpectedPct(p, "2026-10-26", null)).toBe(31);
+  });
+});

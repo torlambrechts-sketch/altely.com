@@ -1,5 +1,6 @@
 // OKR rules: progress, confidence, health, rollups and what is due. Pure functions over plain rows.
 import type { CheckinStatus, KrFormat, KrDirection, Cadence } from "./enums";
+import { UI } from "@/lib/strings";
 
 export type Kr = {
   id: string; objectiveId: string; unitId: string; title: string; ownerId: string | null; contributorIds: string[];
@@ -128,7 +129,7 @@ export function formatValue(n: number, format: KrFormat): string {
   if (format === "currency") return Math.abs(n) >= 1_000_000 ? `€${r(n / 1_000_000)}m` : Math.abs(n) >= 1000 ? `€${r(n / 1000)}k` : `€${r(n)}`;
   if (format === "percent") return `${r(n)}%`;
   if (format === "minutes") return `${r(n)} min`;
-  if (format === "milestone") return n >= 1 ? "Done" : "Not done";
+  if (format === "milestone") return UI[n >= 1 ? "okr.milestone.done" : "okr.milestone.notDone"] ?? "";
   return r(n);
 }
 
@@ -166,14 +167,14 @@ export const expectedPct = (n: number, weeks: number) => Math.round(Math.max(0, 
 
 /**
  * Calculated status (F7): gap = progress − expected. On track when gap ≥ −10, at risk when −25 ≤ gap < −10, off track below −25.
- * Confidence is shown beside the status but does not change it. A met target is on track (shown as Done).
+ * Low confidence (4 or less) makes an on-track key result at risk (design.md). A met target is on track (shown as Done).
  */
 export function calcStatus(o: { progress: number; expected: number; confidence?: number | null }, th: { risk?: number; off?: number } = {}): CheckinStatus {
   if (o.progress >= 100) return "on_track";
   const gap = o.progress - o.expected;
   if (gap < -(th.off ?? 25)) return "off_track";
   if (gap < -(th.risk ?? 10)) return "at_risk";
-  return "on_track";
+  return o.confidence != null && o.confidence <= 4 ? "at_risk" : "on_track";
 }
 
 /** Average of each key result's latest confidence (1–10) up to a week, one decimal; null when none has one (P1 overview). */
