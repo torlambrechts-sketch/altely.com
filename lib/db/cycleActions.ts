@@ -5,7 +5,7 @@ import { db } from "@/db/client";
 import { orgs } from "@/db/schema";
 import { getCtx } from "./context";
 import { signUndo } from "./undoToken";
-import { writeWithEvents, type UndoOp } from "./writeWithEvents";
+import { writeWithEvents, logSettings, type UndoOp } from "./writeWithEvents";
 import { getPeriods } from "./periods";
 import { canManageOrg } from "@/lib/domain/permissions";
 import { cycleError, checkInDayOf, timeZoneOf, isTimeZone, nextStartError } from "@/lib/domain/cycle";
@@ -35,7 +35,11 @@ export async function saveCycle(slug: string, input: z.input<typeof CycleInput>)
   const patch = { ...(next && v.data.weeks !== null && v.data.weeks !== next.weeks ? { weeks: v.data.weeks } : {}), ...(startOn ? { startOn } : {}) };
   if (next && Object.keys(patch).length) ops = await writeWithEvents.update(ctx, "periods", next.id, patch, { section: "periods" });
   const tz = v.data.timeZone ?? timeZoneOf(before);
-  if (checkInDayOf(before) !== v.data.checkInDay || timeZoneOf(before) !== tz) await db.update(orgs).set({ settings: { ...before, checkInDay: v.data.checkInDay, timeZone: tz }, updatedAt: new Date() }).where(eq(orgs.id, ctx.org.id));
+  if (checkInDayOf(before) !== v.data.checkInDay || timeZoneOf(before) !== tz) {
+    const after = { ...before, checkInDay: v.data.checkInDay, timeZone: tz };
+    await db.update(orgs).set({ settings: after, updatedAt: new Date() }).where(eq(orgs.id, ctx.org.id));
+    await logSettings(ctx, before, after);
+  }
   return { ok: true, message: t("cycle.toast"), undo: signUndo({ kind: "cycle", settings: before, ops }) };
 }
 
@@ -50,7 +54,9 @@ export async function saveWording(slug: string, input: z.input<typeof WordingInp
   if (!v.success || v.data.off <= v.data.risk) return { ok: false, message: t("wording.err") };
   const [o] = await db.select({ settings: orgs.settings }).from(orgs).where(eq(orgs.id, ctx.org.id));
   const before = o?.settings ?? {};
-  await db.update(orgs).set({ settings: { ...before, terms: { objective: v.data.objective, keyResult: v.data.keyResult }, thresholds: { risk: v.data.risk, off: v.data.off } }, updatedAt: new Date() }).where(eq(orgs.id, ctx.org.id));
+  const after = { ...before, terms: { objective: v.data.objective, keyResult: v.data.keyResult }, thresholds: { risk: v.data.risk, off: v.data.off } };
+  await db.update(orgs).set({ settings: after, updatedAt: new Date() }).where(eq(orgs.id, ctx.org.id));
+  await logSettings(ctx, before, after);
   return { ok: true, message: t("wording.toast"), undo: signUndo({ kind: "cycle", settings: before, ops: [] }) };
 }
 
@@ -66,7 +72,9 @@ export async function saveLimits(slug: string, input: z.input<typeof LimitsInput
   const err = limitsError(v.data); if (err) return { ok: false, message: t(err) };
   const [o] = await db.select({ settings: orgs.settings }).from(orgs).where(eq(orgs.id, ctx.org.id));
   const before = o?.settings ?? {};
-  await db.update(orgs).set({ settings: { ...before, limits: v.data }, updatedAt: new Date() }).where(eq(orgs.id, ctx.org.id));
+  const after = { ...before, limits: v.data };
+  await db.update(orgs).set({ settings: after, updatedAt: new Date() }).where(eq(orgs.id, ctx.org.id));
+  await logSettings(ctx, before, after);
   return { ok: true, message: t("limits.toast"), undo: signUndo({ kind: "cycle", settings: before, ops: [] }) };
 }
 
@@ -81,6 +89,8 @@ export async function saveRules(slug: string, input: z.input<typeof RulesInput>)
   if (!v.success) return { ok: false, message: t("rules.err") };
   const [o] = await db.select({ settings: orgs.settings }).from(orgs).where(eq(orgs.id, ctx.org.id));
   const before = o?.settings ?? {};
-  await db.update(orgs).set({ settings: { ...before, rules: v.data }, updatedAt: new Date() }).where(eq(orgs.id, ctx.org.id));
+  const after = { ...before, rules: v.data };
+  await db.update(orgs).set({ settings: after, updatedAt: new Date() }).where(eq(orgs.id, ctx.org.id));
+  await logSettings(ctx, before, after);
   return { ok: true, message: t("rules.toast"), undo: signUndo({ kind: "cycle", settings: before, ops: [] }) };
 }

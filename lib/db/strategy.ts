@@ -230,5 +230,7 @@ export type OrgChartUnit = Awaited<ReturnType<typeof orgChart>>[number];
 /** P11 planning board extras: how many planned objectives serve each strategic priority (coverage strip) and the open asks between teams, which must be settled before the cycle starts. */
 export async function planningExtras(ctx: Ctx, periodId: string) {
   const [a, d, kickoff] = await Promise.all([alignmentMatrix(ctx, periodId), load(ctx, periodId), initiativeThreads(ctx, [periodId], "period")]);
-  return { kickoff: kickoff[periodId] ?? [], coverage: a.cols.filter((c) => c.id !== "none").map((c) => ({ id: c.id, title: c.title, n: c.coverage })), asks: d.asksTo(d.units.map((u) => u.id)).filter((f) => f.status === "open") };
+  // AC51: planned objectives linked to no strategic priority (the "Not linked" column of Strategy › Alignment).
+  const unlinked = a.cols.find((c) => c.id === "none")?.coverage ?? 0;
+  return { kickoff: kickoff[periodId] ?? [], unlinked, coverage: a.cols.filter((c) => c.id !== "none").map((c) => ({ id: c.id, title: c.title, n: c.coverage })), asks: d.asksTo(d.units.map((u) => u.id)).filter((f) => f.status === "open") };
 }

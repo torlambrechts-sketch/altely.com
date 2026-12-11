@@ -118,7 +118,7 @@ function HistorySection({ p }: { p: HistoryPeriod }) {
 export type PeriodLine = { id: string; label: string; dates: string; state: "closed" | "closing" | "current" | "next"; objectives: number };
 
 /** "Start next period" (admins): asks first, then closes the current period. The toast has Undo. */
-export function StartNextPeriodButton({ current, next, ungraded = 0 }: { current: string; next: string; ungraded?: number }) {
+export function StartNextPeriodButton({ current, next, ungraded = 0, notDone = [] }: { current: string; next: string; ungraded?: number; /** AC13 (v18): teams not done grading. */ notDone?: { name: string; n: number }[] }) {
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
@@ -127,8 +127,8 @@ export function StartNextPeriodButton({ current, next, ungraded = 0 }: { current
   return <>
     {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
     <Button variant="primary" onClick={() => { setError(""); setOpen(true); }}>{t("period.start")}</Button>
-    <ConfirmDelete open={open} onOpenChange={setOpen} title={t("period.startTitle", { label: next })} body={[t("period.startBody", { current, label: next }), ungraded ? t("period.ungraded", { n: ungraded, current }) : ""].filter(Boolean).join(" ")}
-      confirmLabel={t("period.startConfirm", { label: next })} onConfirm={async () => { const r = await run(() => startNextPeriod(slug)); setError(r.ok ? "" : r.message); }} />
+    <ConfirmDelete open={open} onOpenChange={setOpen} title={t("period.startTitle", { label: next })} body={[t("period.startBody", { current, label: next }), ungraded ? t("period.ungraded", { n: ungraded, current, label: next, teams: notDone.map((x) => `${x.name} (${x.n})`).join(", ") }) : ""].filter(Boolean).join(" ")}
+      confirmLabel={t(ungraded ? "period.startAnyway" : "period.startConfirm", { label: next })} onConfirm={async () => { const r = await run(() => startNextPeriod(slug, { confirmUngraded: true })); setError(r.ok ? "" : r.message); }} />
   </>;
 }
 

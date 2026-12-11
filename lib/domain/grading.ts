@@ -18,7 +18,9 @@ export const objectiveScore = (scores: number[]) => (scores.length ? Math.round(
 export const needsReason = (score: number, progress: number) => Math.abs(score - calcScore(progress)) > 0.001;
 
 /** Grading an objective (scores, decision, learning) is for whoever may edit it, in the current period. */
-export const canGrade = (a: Actor, o: { unitId: string; ownerId: string | null }, periodState: string | null) => ["current", "closing"].includes(periodState ?? "current") && canEditObjective(a, o);
+/** Grading is open while the period is current or closing; AC13 (v18): after an admin started the next period with objectives ungraded, those objectives can still be graded in the closed period. */
+export const canGrade = (a: Actor, o: { unitId: string; ownerId: string | null; decision?: string | null }, periodState: string | null) =>
+  (["current", "closing"].includes(periodState ?? "current") || (periodState === "closed" && "decision" in o && o.decision === null)) && canEditObjective(a, o);
 
 /** F17: per template, how many objectives were started from it and the average final score of those graded (KR scores, 0–1). */
 export function templateUsage(objs: { id: string; templateId: string | null; decision: string | null }[], krs: { objectiveId: string; score: number | null }[]): Record<string, { n: number; score: number | null }> {

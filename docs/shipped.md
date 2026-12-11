@@ -712,3 +712,17 @@ Slice 27 of `docs/features/okr/tasks.md` (spec F5; AC10).
   - live quality score, progress preview, override form with "Keep until", the full share form (teams, Slack, access levels);
   - the suggested edit shown inside its thread (it shows above the threads);
   - tab choice in the URL.
+
+## 2026-12-11 — Cycle wave 1 (slice 59: OKR-AC-13, OKR-AC-46–OKR-AC-52)
+- **History of the cycle (AC46–AC48):**
+  - every change to the cycle settings (check-in day, time zone, wording, thresholds, limits, rules) is logged per setting with who, when, before and after; Undo is logged too;
+  - the daily job's moves to Closing and the trash's 30-day purge are logged as "Altely" (source "job");
+  - Settings › OKRs › Cycle has a History box listing these, newest first.
+- **Snapshots (AC52):** starting a period stores its objectives and key results as a "start" snapshot, and closing one stores a "close" snapshot (new table `period_snapshots`, migration 0044). Undo removes them with the step.
+- **Late grading (AC13):** starting the next period with objectives ungraded now warns instead of blocking. The confirm lists the teams not done (with counts); the admin can start anyway, and those teams can still grade in the closed period.
+- **Fixes:**
+  - the planning session looks back on the running quarter, not the last closed one (AC49);
+  - Home › My team button text has no placeholder (AC50, fixed in #92; now tested);
+  - the coverage strip shows how many planned objectives are not linked to a priority, with "Link them" (AC51).
+- **Tests:** unit tests for late grading, the look-back period, setting changes and teams not done; e2e `cycle-wave-1.spec.ts`. The old "can't start while ungraded" e2e was removed (the rule changed).
+- **Left out (wave 2, slice 60):** reading snapshots (scope change view, period compare), the one-view cycle overview in Execution › Cycle, and AC53–AC56.

@@ -7,6 +7,7 @@ import { getPeople, getUnits } from "./queries";
 import { load } from "./home";
 import { getPeriods } from "./periods";
 import { fill } from "@/lib/domain/format";
+import { checkInDayOf } from "@/lib/domain/cycle";
 import { formatValue, isoWeek } from "@/lib/domain/okr";
 import { timeline, compareKr, compareRange, endOfDay } from "@/lib/domain/history";
 import type { KrFormat } from "@/lib/domain/enums";
@@ -156,4 +157,35 @@ export async function compare(ctx: Ctx, from: unknown, to: unknown) {
   for (const c of cis) { const row = r.checkIn(c, false); const was = lastBy.get(c.keyResultId); if (!was || was.at < row.at) lastBy.set(c.keyResultId, row); }
   for (const row of rows) { const l = lastBy.get(row.id); if (l) row.changedBy = [l.actor?.name, l.atLabel, l.source].filter(Boolean).join(" · "); }
   return { ...range, rows, changes, krs: d.krs.map(d.row), period: d.per?.label ?? "" };
+}
+
+/** Settings › OKRs › Cycle › History (F1, AC46–AC48): changes to the cycle's settings, period changes (by a person or the daily job) and trash purges, newest first. */
+export async function cycleHistory(ctx: Ctx, limit = 50): Promise<TimelineRow[]> {
+  const org = ctx.org.id;
+  const [evs, people, ps] = await Promise.all([
+    db.select().from(events).where(and(eq(events.orgId, org), or(eq(events.entityType, "org_settings"), eq(events.entityType, "period"), and(eq(events.entityType, "objective"), eq(events.field, "purged")))))
+      .orderBy(sql`${events.createdAt} desc`).limit(limit),
+    getPeople(org), getPeriods(org),
+  ]);
+  const periodLabel = (e: Ev) => ps.find((p) => p.id === e.entityId)?.label ?? e.note ?? "";
+  const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
+  const person = (id: string | null) => { const p = id ? people.find((x) => x.id === id) : null; return p ? { id: p.id, name: p.name, initials: p.initials, color: p.color } satisfies P : null; };
+  const has = (k: string) => k in ctx.t;
+  const show = (field: string | null, v: unknown): string => {
+    if (field === "checkInDay") return t(`cycle.day.${checkInDayOf({ checkInDay: typeof v === "number" ? v : undefined })}`); // unset = the default day
+    if (v === null || v === undefined || v === "") return "—";
+    if (typeof v === "boolean") return t(v ? "cycleHistory.on" : "cycleHistory.off");
+    if (Array.isArray(v)) return v.join(", ") || "—";
+    if (field === "state" && typeof v === "string" && has(`period.state.${v}`)) return t(`period.state.${v}`);
+    return String(v);
+  };
+  const setting = (f: string) => (has(`cycleHistory.setting.${f}`) ? t(`cycleHistory.setting.${f}`) : f);
+  return evs.map((e) => {
+    const base = { id: e.id, type: "change" as const, at: e.createdAt.getTime(), atLabel: when(e.createdAt), actor: person(e.actorId), subject: null,
+      note: e.section === "undo" ? t("history.undo") : undefined, source: e.source && e.source !== "web" ? t(`history.source.${e.source}`) : undefined };
+    if (e.entityType === "org_settings") return { ...base, title: t("cycleHistory.changed", { setting: setting(e.field ?? "") }), detail: `${show(e.field, e.before)} → ${show(e.field, e.after)}` };
+    if (e.entityType === "objective") return { ...base, title: t("cycleHistory.purged", { title: e.note ?? "" }), detail: "" };
+    if (e.kind === "added") return { ...base, title: t("cycleHistory.periodAdded", { label: periodLabel(e) }), detail: "" };
+    return { ...base, title: t("cycleHistory.periodChanged", { label: periodLabel(e), field: setting(`period.${e.field ?? ""}`) }), detail: `${show(e.field, e.before)} → ${show(e.field, e.after)}` };
+  });
 }

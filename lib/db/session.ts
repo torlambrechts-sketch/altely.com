@@ -5,6 +5,7 @@ import { db } from "@/db/client";
 import { sessionIdeas, sessionVotes, confidenceVotes, objectives, keyResults, members, retros, initiatives, krInitiatives } from "@/db/schema";
 import type { Ctx } from "./context";
 import { getPeriods } from "./periods";
+import { lookBackPeriod } from "@/lib/domain/periods";
 import { getUnits, getPeople } from "./queries";
 import { load, myTeams } from "./home";
 import { ancestors } from "@/lib/domain/approval";
@@ -18,7 +19,8 @@ export type SessionData = Awaited<ReturnType<typeof sessionData>>;
 export async function sessionData(ctx: Ctx, teamId?: string) {
   const [ps, units, people, mine] = await Promise.all([getPeriods(ctx.org.id), getUnits(ctx.org.id), getPeople(ctx.org.id), myTeams(ctx)]);
   const next = ps.find((p) => p.state === "next") ?? null;
-  const last = [...ps].filter((p) => p.state === "closed").sort((a, b) => b.startOn.localeCompare(a.startOn))[0] ?? null;
+  // AC49: look back on the quarter being finished, not the last closed one.
+  const last = lookBackPeriod(ps);
   const unit = units.find((u) => u.id === teamId) ?? units.find((u) => u.id === mine[0]?.id) ?? null;
   const options = units.map((u) => ({ value: u.id, label: u.name }));
   if (!next || !unit) return { next: null, unit: null, options } as const;
@@ -27,7 +29,7 @@ export async function sessionData(ctx: Ctx, teamId?: string) {
   const canJoin = canJoinSession(ctx.actor, unit.id, memberOf, ancestors(units, unit.id));
   const person = (id: string | null) => { const p = people.find((x) => x.id === id); return p ? { name: p.name, initials: p.initials, color: p.color } : null; };
 
-  // 1. Look back: last period's objectives of the team with score and decision, and the retro's "change".
+  // 1. Look back: the period being finished (or the last closed one): its objectives of the team with score and decision, and the retro's "change".
   const back = last ? await load(ctx, last.id) : null;
   const lookBack = back ? back.objs.filter((o) => o.unitId === unit.id).map((o) => { const r = back.objRow(o, []); return { id: o.id, title: o.title, decision: o.decision, learning: o.learning, score: r.score ?? null }; }) : [];
   const [retro] = last ? await db.select().from(retros).where(and(eq(retros.orgId, ctx.org.id), eq(retros.periodId, last.id), eq(retros.unitId, unit.id))) : [];

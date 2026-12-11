@@ -115,8 +115,8 @@ export const events = sqliteTable("events", {
   before: text("before", { mode: "json" }).$type<unknown>(),
   after: text("after", { mode: "json" }).$type<unknown>(),
   note: text("note"),
-  /** Where the change came from (F14): web, slack, api, ai (an accepted AI draft), sync (a connected source) or correction (a second check-in for the same week). */
-  source: text("source", { enum: ["web", "slack", "api", "ai", "sync", "correction"] }).notNull().default("web"),
+  /** Where the change came from (F14): web, slack, api, ai (an accepted AI draft), sync (a connected source), correction (a second check-in for the same week) or job (an automatic step such as Closing or the trash purge; actor empty = Altely, AC47–AC48). */
+  source: text("source", { enum: ["web", "slack", "api", "ai", "sync", "correction", "job"] }).notNull().default("web"),
 }, (t) => [index("events_entity").on(t.entityType, t.entityId)]);
 
 /** In-app notifications (the inbox). `link` is an app route under the org ("home?tab=me&open=kr:<id>"). Unread = no `readAt`. */

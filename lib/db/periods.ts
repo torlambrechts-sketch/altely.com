@@ -2,8 +2,10 @@ import "server-only";
 import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import { periods, objectives, keyResults } from "@/db/schema";
-import { isOpen, pickPeriod, lastWeek, startNext, closingCandidate, annualCycle, dueToClose } from "@/lib/domain/periods";
+import { isOpen, pickPeriod, lastWeek, startNext, closingCandidate, annualCycle, dueToClose, ungradedByTeam } from "@/lib/domain/periods";
+import { getUnits } from "./queries";
 import type { Ctx } from "./context";
+import { logSystem } from "./writeWithEvents";
 
 /** The org's periods, oldest first. */
 export const getPeriods = (orgId: string) => db.select().from(periods).where(eq(periods.orgId, orgId)).orderBy(asc(periods.startOn));
@@ -38,20 +40,27 @@ export const periodDates = (p: { startOn: string; weeks: number }) => `${fmt(p.s
 
 /** Settings › Periods: every period, newest first, and what "Start next period" would do (labels for the confirm). */
 export async function periodList(ctx: Ctx) {
-  const [ps, objs] = await Promise.all([getPeriods(ctx.org.id), db.select({ periodId: objectives.periodId, decision: objectives.decision }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), isNull(objectives.deletedAt)))]);
+  const [ps, objs, units] = await Promise.all([getPeriods(ctx.org.id), db.select({ periodId: objectives.periodId, decision: objectives.decision, unitId: objectives.unitId }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), isNull(objectives.deletedAt))), getUnits(ctx.org.id)]);
   const plan = startNext(ps);
   const cur = ps.find((p) => p.id === plan.close);
   const becomes = plan.promote ? ps.find((p) => p.id === plan.promote)?.label : plan.create.find((c) => c.state === "current")?.label;
   return {
     closing: closingCandidate(ps)?.label ?? null, annual: annualCycle(ps)?.label ?? null,
     rows: [...ps].reverse().map((p) => ({ id: p.id, label: p.annual ? `${p.label} (annual)` : p.label, state: p.state, dates: periodDates(p), objectives: objs.filter((o) => o.periodId === p.id).length })),
-    start: cur && becomes ? { current: cur.label, next: becomes, ungraded: objs.filter((o) => o.periodId === cur.id && !o.decision).length } : null,
+    start: cur && becomes ? { current: cur.label, next: becomes, ungraded: objs.filter((o) => o.periodId === cur.id && !o.decision).length,
+      // AC13 (v18): the teams not done grading, listed in the confirm before the admin starts the next period anyway.
+      notDone: ungradedByTeam(objs.filter((o) => o.periodId === cur.id), units) } : null,
   };
 }
 
 /** Daily job (F1): every org's current quarter whose end date has passed moves to Closing (grading open, check-ins locked). */
 export async function autoClosePeriods(today = new Date().toISOString().slice(0, 10)) {
-  const ids = dueToClose(await db.select().from(periods), today);
-  if (ids.length) await db.update(periods).set({ state: "closing" }).where(inArray(periods.id, ids));
+  const all = await db.select().from(periods);
+  const ids = dueToClose(all, today);
+  if (ids.length) {
+    await db.update(periods).set({ state: "closing", updatedAt: new Date() }).where(inArray(periods.id, ids));
+    // AC47: the job's step is history too — actor Altely (empty), source "job".
+    await logSystem(all.filter((p) => ids.includes(p.id)).map((p) => ({ orgId: p.orgId, entityType: "period", entityId: p.id, unitId: null, kind: "edited" as const, section: "periods", field: "state", before: p.state, after: "closing", note: p.label })));
+  }
   return { closed: ids.length };
 }

@@ -20,6 +20,9 @@ describe("grading", () => {
     const lead = { personId: "p", isAdmin: false, leadOf: ["u1"] };
     expect(canGrade(lead, { unitId: "u1", ownerId: null }, "current")).toBe(true);
     expect(canGrade(lead, { unitId: "u1", ownerId: null }, "closed")).toBe(false);
+    // AC13 (v18): an objective left ungraded when the next period started can still be graded in the closed period; a graded one cannot be changed.
+    expect(canGrade(lead, { unitId: "u1", ownerId: null, decision: null }, "closed")).toBe(true);
+    expect(canGrade(lead, { unitId: "u1", ownerId: null, decision: "done" }, "closed")).toBe(false);
     expect(canGrade(lead, { unitId: "u2", ownerId: null }, "current")).toBe(false);
   });
 });

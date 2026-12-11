@@ -5,6 +5,7 @@ import { href } from "../nav";
 import { useApp, useT } from "../Strings";
 import { Select } from "../Field";
 import { EmptyState } from "../EmptyState";
+import { ContentBox } from "../ContentBox";
 import { PersonAvatar } from "../PersonAvatar";
 import { KrStatus } from "./Okr";
 import { loadTimeline } from "@/lib/db/historyActions";
@@ -77,5 +78,17 @@ export function HistoryTimeline({ on, id }: { on: "objective" | "kr"; id: string
         ))}
       <Link prefetch={false} href={href(slug, `reports?tab=compare&from=${from}&to=${new Date().toISOString().slice(0, 10)}`, null)} className="self-start rounded-control text-sm font-semibold text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent" data-history-compare>{t("history.compare")}</Link>
     </section>
+  );
+}
+
+/** Settings › OKRs › Cycle › History (F1, AC46–AC48): who changed the cycle's settings and periods, and what Altely changed by itself. */
+export function CycleHistory({ rows }: { rows: TimelineRow[] }) {
+  const t = useT();
+  return (
+    <ContentBox boxKey="cycle-history" title={t("cycleHistory.title")} sub={t("cycleHistory.sub")}>
+      {rows.length
+        ? <ol className="m-0 flex list-none flex-col gap-3 p-0" aria-label={t("cycleHistory.title")}>{rows.map((r) => <TimelineItem key={r.id} r={r} />)}</ol>
+        : <EmptyState title={t("cycleHistory.empty")} />}
+    </ContentBox>
   );
 }
