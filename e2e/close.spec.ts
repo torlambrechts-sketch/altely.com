@@ -20,6 +20,8 @@ test("Close: grade an objective (adjusted score needs a reason), then Undo", asy
   await form.getByRole("button", { name: "Save grade" }).click();
   await expect(form.getByRole("alert")).toContainText("Say why the score of Hamburg partners signed");
   await form.getByLabel("Why this score").fill("Two more partners signed letters of intent");
+  await form.getByLabel("What worked").fill("Joint calls with HanseNet");
+  await form.getByLabel("What did not work").fill("Cold outreach to resellers");
   await form.getByLabel("What we learned").fill("Partners wait for the MDR offer; lead with it.");
   await axe(page);
   await form.getByRole("button", { name: "Save grade" }).click();

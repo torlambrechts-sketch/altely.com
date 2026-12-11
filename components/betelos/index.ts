@@ -60,7 +60,7 @@ export { OkrHeatMap } from "./strategy/HeatMapView";
 export { OutlineTree } from "./strategy/Outline";
 export { PeriodPicker, ClosedNote, PeriodHistory, PeriodsList, StartNextPeriodButton, CycleButtons, type PeriodPick, type HistoryPeriod, type PeriodLine } from "./strategy/Periods";
 export { KrKanban } from "./strategy/Kanban";
-export { PlanningBoard } from "./strategy/Planning";
+export { PlanningBoard, CoverageStrip } from "./strategy/Planning";
 export { AlignmentMatrix } from "./strategy/Alignment";
 export { Initiatives, InitiativeForm, InitiativeDrawer, INIT_PILL } from "./strategy/Initiatives";
 export { FollowUpList } from "./lists/FollowUpList";

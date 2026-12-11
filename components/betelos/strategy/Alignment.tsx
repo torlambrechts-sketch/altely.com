@@ -10,9 +10,11 @@ export type AlignCol = { id: string; title: string; coverage: number };
 const tone = (h: Cell["status"]) => (!h.total || h.none === h.total ? "ns" : h.off > 0 ? "off" : h.risk > 0 ? "risk" : "on");
 
 /** Strategy › Alignment (F5): units × strategic pillars. Each cell lists the objectives serving that pillar (open the drawer); the header says how many cover it, or "No OKRs support this". */
-export function AlignmentMatrix({ cols, rows }: { cols: AlignCol[]; rows: AlignRow[] }) {
+export function AlignmentMatrix({ cols, rows: all, q = "" }: { cols: AlignCol[]; rows: AlignRow[]; /** P3 search: keep objectives (and teams) whose name matches. */ q?: string }) {
   const t = useT();
   const { open } = useItem();
+  const s = q.trim().toLowerCase();
+  const rows = !s ? all : all.flatMap((r) => (r.name.toLowerCase().includes(s) ? [r] : (() => { const cells = r.cells.map((c) => c.filter((o) => o.title.toLowerCase().includes(s))); return cells.some((c) => c.length) ? [{ ...r, cells }] : []; })()));
   return (
     <ContentBox boxKey="strategy.alignment" title={t("align.title")} sub={t("align.sub")}>
       <div className="overflow-x-auto p-6">
@@ -28,7 +30,7 @@ export function AlignmentMatrix({ cols, rows }: { cols: AlignCol[]; rows: AlignR
               </th>
             ))}
           </tr></thead>
-          <tbody>{rows.map((r) => (
+          <tbody>{!rows.length && <tr><td colSpan={cols.length + 1} className="px-2 py-4 text-sm text-fg-muted">{t("align.noMatch")}</td></tr>}{rows.map((r) => (
             <tr key={r.id}>
               <th scope="row" className="whitespace-nowrap px-2 py-2 text-left align-top font-normal text-fg">{"  ".repeat(r.depth)}{r.name}</th>
               {r.cells.map((objs, i) => (

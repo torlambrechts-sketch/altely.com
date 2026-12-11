@@ -25,3 +25,13 @@ export function pollSummary(values: number[]) {
   const min = Math.min(...values), max = Math.max(...values);
   return { n: values.length, avg: Math.round((values.reduce((s, v) => s + v, 0) / values.length) * 10) / 10, min, max, spread: max - min, wide: max - min > WIDE_SPREAD };
 }
+
+/** Hours a person gives to OKR work per week when planning capacity (P14); the rest is run-the-business work. */
+export const OKR_HOURS_PER_WEEK = 8;
+
+/** P14 capacity check: planned initiative hours against the team's capacity for the period; amber above 85 %, red above 100 %. */
+export function capacityCheck(planned: number, people: number, weeks: number, perWeek = OKR_HOURS_PER_WEEK): { planned: number; capacity: number; pct: number; tone: "on" | "risk" | "off" } {
+  const capacity = Math.max(0, people * weeks * perWeek);
+  const pct = capacity ? Math.round((planned / capacity) * 100) : planned ? 999 : 0;
+  return { planned: Math.round(planned), capacity, pct, tone: pct > 100 ? "off" : pct > 85 ? "risk" : "on" };
+}

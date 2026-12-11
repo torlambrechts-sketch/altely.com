@@ -19,3 +19,18 @@ export const needsReason = (score: number, progress: number) => Math.abs(score -
 
 /** Grading an objective (scores, decision, learning) is for whoever may edit it, in the current period. */
 export const canGrade = (a: Actor, o: { unitId: string; ownerId: string | null }, periodState: string | null) => ["current", "closing"].includes(periodState ?? "current") && canEditObjective(a, o);
+
+/** F17: per template, how many objectives were started from it and the average final score of those graded (KR scores, 0–1). */
+export function templateUsage(objs: { id: string; templateId: string | null; decision: string | null }[], krs: { objectiveId: string; score: number | null }[]): Record<string, { n: number; score: number | null }> {
+  const out: Record<string, { n: number; score: number | null }> = {};
+  for (const o of objs) {
+    if (!o.templateId) continue;
+    const u = (out[o.templateId] ??= { n: 0, score: null });
+    u.n++;
+  }
+  for (const id of Object.keys(out)) {
+    const graded = objs.filter((o) => o.templateId === id && o.decision).map((o) => objectiveScore(krs.filter((k) => k.objectiveId === o.id && k.score != null).map((k) => k.score!))).filter((x): x is number => x != null);
+    out[id]!.score = objectiveScore(graded);
+  }
+  return out;
+}

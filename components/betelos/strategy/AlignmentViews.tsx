@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useApp, useT } from "../Strings";
 import { ContentBox } from "../ContentBox";
@@ -11,13 +11,15 @@ import { setPref } from "@/lib/db/actions";
 import { treeLayout } from "@/lib/domain/map";
 import { onTrackShare } from "@/lib/domain/heat";
 import { CompanyMap, type CompanyMapData } from "./CompanyMap";
+import { AlignmentMatrix, type AlignCol, type AlignRow } from "./Alignment";
+import { FilterBar } from "../FilterBar";
 import type { KrRow, ObjectiveRow } from "../home/types";
 
 export type ChartUnit = { id: string; name: string; parentId: string | null; type: string; objectives: number; krs: number; health: { on: number; risk: number; off: number; none: number; total: number } };
 const toneOf = (h: ChartUnit["health"]) => (!h.total || h.none === h.total ? "ns" : h.off > 0 ? "off" : h.risk > 0 ? "risk" : "on");
 
 /** Strategy › Alignment (P3): Matrix (teams × pillars), Tree (priorities → company objectives → teams, on the map) and Chart (the org chart with OKR counts and status). Kept per person and in the link (?view=). */
-export function AlignmentViews({ matrix, map, objectives, krs, units }: { matrix: React.ReactNode; map: CompanyMapData; objectives: ObjectiveRow[]; krs: KrRow[]; units: ChartUnit[] }) {
+export function AlignmentViews({ matrix, map, objectives, krs, units }: { matrix: { cols: AlignCol[]; rows: AlignRow[] }; map: CompanyMapData; objectives: ObjectiveRow[]; krs: KrRow[]; units: ChartUnit[] }) {
   const t = useT();
   const { slug, prefs } = useApp();
   const sp = useSearchParams();
@@ -27,9 +29,17 @@ export function AlignmentViews({ matrix, map, objectives, krs, units }: { matrix
     const u = new URL(window.location.href); if (v === "matrix") u.searchParams.delete("view"); else u.searchParams.set("view", v);
     window.history.replaceState(window.history.state, "", u.href);
   };
+  const [q, setQ] = useState(sp.get("q") ?? "");
+  useEffect(() => {
+    const u = new URL(window.location.href); if (q) u.searchParams.set("q", q); else u.searchParams.delete("q");
+    window.history.replaceState(window.history.state, "", u.href);
+  }, [q]);
+  const switcher = <ViewSwitch label={t("align.views")} value={view} onChange={pick} options={[{ value: "matrix", label: t("align.matrix") }, { value: "tree", label: t("align.tree") }, { value: "chart", label: t("align.chart") }]} />;
   return <>
-    <PageToolbar><ViewSwitch label={t("align.views")} value={view} onChange={pick} options={[{ value: "matrix", label: t("align.matrix") }, { value: "tree", label: t("align.tree") }, { value: "chart", label: t("align.chart") }]} /></PageToolbar>
-    {view === "tree" ? <CompanyMap map={map} objectives={objectives} krs={krs} /> : view === "chart" ? <OrgChart units={units} /> : matrix}
+    {view === "matrix"
+      ? <div data-page-toolbar><FilterBar filterSetId="strategy.alignment" placeholder={t("align.search")} q={q} onQ={setQ} action={switcher} /></div>
+      : <PageToolbar>{switcher}</PageToolbar>}
+    {view === "tree" ? <CompanyMap map={map} objectives={objectives} krs={krs} /> : view === "chart" ? <OrgChart units={units} /> : <AlignmentMatrix cols={matrix.cols} rows={matrix.rows} q={q} />}
   </>;
 }
 

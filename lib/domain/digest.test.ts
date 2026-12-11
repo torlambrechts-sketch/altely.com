@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { digestFor, digestLines } from "./digest";
+import { digestFor, digestLines, kudosLines, leadershipDigest } from "./digest";
 import type { Kr, CheckIn } from "./okr";
 
 const kr = (id: string, owner: string, obj = "o1"): Kr => ({ id, objectiveId: obj, unitId: "u", title: id, ownerId: owner, contributorIds: [], format: "count", startValue: 0, target: 10 });
@@ -14,5 +14,15 @@ describe("weekly digest (F12)", () => {
   });
   it("skips people with nothing to report", () => {
     expect(digestFor("p9", [kr("a", "p1")], [], "2026-12-07", [])).toBeNull();
+  });
+});
+
+describe("leadership digest and kudos (F12)", () => {
+  it("counts the whole period, the check-in rate and the three furthest behind", () => {
+    const krs = [kr("a", "p1"), kr("b", "p1"), kr("c", "p2"), kr("d", "p2")];
+    const d = leadershipDigest(krs, [ci("a", 5, "on_track"), ci("b", 2, "off_track"), ci("c", 6, "at_risk"), ci("d", 1, "off_track")], "2026-12-07")!;
+    expect(d).toEqual({ on: 1, risk: 1, off: 2, none: 0, rate: 100, worst: ["d", "b", "c"] });
+    expect(leadershipDigest([], [], "2026-12-07")).toBeNull();
+    expect(kudosLines([{ krTitle: "Hamburg", from: "Emma B." }])).toBe("Hamburg (Emma B.)");
   });
 });

@@ -6,6 +6,7 @@ import { ListBox, type ListFilter } from "../templates/ListBox";
 import { Button } from "../Button";
 import { PersonAvatar } from "../PersonAvatar";
 import { StatusPill } from "../StatusPill";
+import { ContentBox } from "../ContentBox";
 import { publishApproved } from "@/lib/db/approvalActions";
 import { APPROVAL_STATES } from "@/lib/domain/enums";
 import type { ObjectiveRow } from "../home/types";
@@ -43,5 +44,21 @@ export function PlanningBoard({ objectives, periodId, periodLabel, canPublish, t
           </div>
         ),
       }} />
+  );
+}
+
+/** P11: how many planned objectives serve each strategic priority; a priority with none says so. */
+export function CoverageStrip({ coverage }: { coverage: { id: string; title: string; n: number }[] }) {
+  const t = useT();
+  if (!coverage.length) return null;
+  return (
+    <ContentBox boxKey="execution.planning.coverage" title={t("planning.coverage")} sub={t("planning.coverageSub")}>
+      <ul className="m-0 grid list-none grid-cols-4 gap-3 p-0" data-coverage-strip>
+        {coverage.map((c) => <li key={c.id} className="flex flex-col gap-1 rounded-control bg-page px-3 py-2" data-coverage-pillar={c.title}>
+          <b className="truncate text-sm text-fg">{c.title}</b>
+          <span className={c.n ? "text-xs text-fg-2" : "text-xs font-semibold text-danger-fg"}>{c.n ? t("align.coverage", { n: c.n }) : t("align.noOkrs")}</span>
+        </li>)}
+      </ul>
+    </ContentBox>
   );
 }

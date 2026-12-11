@@ -30,6 +30,7 @@ function GradeForm({ obj, krs, nextLabel, onClose }: { obj: ObjectiveRow; krs: K
   const [reasons, setReasons] = useState<Record<string, string>>(Object.fromEntries(krs.map((k) => [k.id, k.scoreReason ?? ""])));
   const [decision, setDecision] = useState<string>(obj.decision ?? "");
   const [learning, setLearning] = useState(obj.learning ?? "");
+  const [worked, setWorked] = useState(obj.worked ?? ""); const [notWorked, setNotWorked] = useState(obj.notWorked ?? "");
   const [error, setError] = useState<string | null>(null);
   const adjusted = (k: KrRow) => Math.abs(Number(scores[k.id]) - (k.scoreCalc ?? 0)) > 0.001;
   const save = async (e: React.FormEvent) => {
@@ -37,7 +38,7 @@ function GradeForm({ obj, krs, nextLabel, onClose }: { obj: ObjectiveRow; krs: K
     if (!decision) { setError(t("grade.pick")); return; }
     const missing = krs.find((k) => adjusted(k) && (reasons[k.id] ?? "").trim().length < 3);
     if (missing) { setError(t("grade.err.reason", { title: missing.title })); return; }
-    const r = await run(() => gradeObjective(slug, obj.id, { decision: decision as "done" | "carry" | "drop", learning, krs: krs.map((k) => ({ id: k.id, score: Number(scores[k.id]), reason: reasons[k.id] ?? "" })) }));
+    const r = await run(() => gradeObjective(slug, obj.id, { decision: decision as "done" | "carry" | "drop", learning, worked, notWorked, krs: krs.map((k) => ({ id: k.id, score: Number(scores[k.id]), reason: reasons[k.id] ?? "" })) }));
     if (r.ok) onClose(); else setError(r.message);
   };
   return (
@@ -59,6 +60,8 @@ function GradeForm({ obj, krs, nextLabel, onClose }: { obj: ObjectiveRow; krs: K
         </ul>
         <Field label={t("grade.decision")}><Select value={decision} onChange={(v) => { setDecision(v); setError(null); }} placeholder={t("grade.pick")} options={(["done", "carry", "drop"] as const).map((d) => ({ value: d, label: t(`grade.decision.${d}`) }))} /></Field>
         {decision === "carry" && <p className="m-0 text-sm text-fg-2">{nextLabel && !obj.carriedTo ? t("grade.carryNote", { label: nextLabel }) : obj.carriedTo ? t("carry.carriedTo", { label: obj.carriedTo }) : t("grade.noNext")}</p>}
+        <Field label={t("grade.worked")}><TextInput maxLength={200} value={worked} onChange={(e) => setWorked(e.target.value)} /></Field>
+        <Field label={t("grade.notWorked")}><TextInput maxLength={200} value={notWorked} onChange={(e) => setNotWorked(e.target.value)} /></Field>
         <Field label={t("grade.learning")}><TextInput maxLength={200} value={learning} onChange={(e) => setLearning(e.target.value)} /></Field>
         {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
         <div className="flex justify-end gap-2">

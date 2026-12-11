@@ -1,4 +1,4 @@
-import { OverviewPage, ListPage, ContentBox, EmptyState, StrategyStatement, PillarGrid, HowWeWork, StrategyPeriod, FoundationDiscussion, FoundationEditButton, ShareLinkButton, KrDrawer, ObjectiveDrawer, OutlineTree, NewObjectiveButton, PeriodPicker, ClosedNote, PeriodHistory, AlignmentMatrix, Initiatives, CompanyMap, AlignmentViews, PageViewSwitch, OverviewStats, LinkButton } from "@/components/betelos";
+import { OverviewPage, ListPage, ContentBox, EmptyState, StrategyStatement, PillarGrid, HowWeWork, StrategyPeriod, FoundationDiscussion, FoundationEditButton, ShareLinkButton, KrDrawer, ObjectiveDrawer, OutlineTree, NewObjectiveButton, PeriodPicker, ClosedNote, PeriodHistory, Initiatives, CompanyMap, AlignmentViews, PageViewSwitch, OverviewStats, LinkButton } from "@/components/betelos";
 import { getPrefs } from "@/lib/db/queries";
 import { initiativesPage } from "@/lib/db/initiatives";
 import { getCtx } from "@/lib/db/context";
@@ -44,7 +44,7 @@ export default async function Strategy({ params, searchParams }: { params: Promi
     return (
       <ListPage kicker={ctx.org.name} title={info.item?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")} tabs={tabs} keepTabs activeTab={info.item?.id ?? null}
         actions={<PeriodPicker period={a.period} />}>
-        <AlignmentViews matrix={<AlignmentMatrix cols={a.cols} rows={a.rows} />} map={c.map} objectives={c.objectives} krs={c.krs} units={units} />
+        <AlignmentViews matrix={{ cols: a.cols, rows: a.rows }} map={c.map} objectives={c.objectives} krs={c.krs} units={units} />
         <KrDrawer krs={a.krs} />
         <ObjectiveDrawer objectives={a.objectives} krs={a.krs} options={a.edit} />
       </ListPage>

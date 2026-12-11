@@ -26,3 +26,21 @@ export const digestLines = (d: Digest) => ({
   mine: `${d.on} on track, ${d.risk} at risk, ${d.off} off track, ${d.none} without a check-in`,
   followed: d.followed.length ? d.followed.map((f) => `${f.title} ${f.progress}%`).join(", ") : "nothing yet",
 });
+
+/** Kudos lines for the digest (F18): "Hamburg partners signed (kudos from Emma B.)", for key results in my teams. */
+export const kudosLines = (kudos: { krTitle: string; from: string }[]) => (kudos.length ? kudos.map((k) => `${k.krTitle} (${k.from})`).join(", ") : "");
+
+/** Leadership digest (F12, Monday): the whole period's key results by status, this week's check-in rate and the three furthest behind. */
+export function leadershipDigest(krs: Kr[], cis: CheckIn[], week: string): { on: number; risk: number; off: number; none: number; rate: number; worst: string[] } | null {
+  if (!krs.length) return null;
+  const d = { on: 0, risk: 0, off: 0, none: 0, rate: 0, worst: [] as string[] };
+  const behind: { title: string; rank: number; p: number }[] = [];
+  for (const k of krs) {
+    const c = latest(k.id, cis, week);
+    if (!c) d.none++; else if (c.status === "on_track") d.on++; else if (c.status === "at_risk") d.risk++; else d.off++;
+    if (c && c.status !== "on_track") behind.push({ title: k.title, rank: c.status === "off_track" ? 0 : 1, p: krProgress(k, c.value) });
+  }
+  d.rate = Math.round((new Set(cis.filter((c) => c.week === week).map((c) => c.keyResultId)).size / krs.length) * 100);
+  d.worst = behind.sort((a, b) => a.rank - b.rank || a.p - b.p).slice(0, 3).map((x) => x.title);
+  return d;
+}

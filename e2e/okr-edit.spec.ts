@@ -76,7 +76,7 @@ test("deleting a key result takes its check-ins, and Undo brings them back", asy
   await kd.getByRole("button", { name: "Delete" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
   await expect(page.getByRole("row", { name: /German-speaking engineers in place/ })).toHaveCount(0);
-  await Promise.all([page.waitForResponse((r) => r.request().method() === "POST"), page.locator("[data-toasts] > *", { hasText: "German-speaking engineers in place" }).getByRole("button", { name: "Undo" }).click()]);
+  await Promise.all([page.waitForResponse((r) => r.request().method() === "POST" && (r.request().postData() ?? "").includes("eyJ")), page.locator("[data-toasts] > *", { hasText: "German-speaking engineers in place" }).getByRole("button", { name: "Undo" }).click()]);
   await page.goto("/northwind/execution");
   await expect.poll(async () => { await page.reload(); return page.getByRole("row", { name: /German-speaking engineers in place/ }).count(); }).toBe(1);
   await page.getByRole("row", { name: /German-speaking engineers in place/ }).click();

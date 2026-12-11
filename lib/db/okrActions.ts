@@ -8,6 +8,7 @@ import { canAddFollowUp, canAccept, canFinish, canDecline } from "@/lib/domain/f
 import { after } from "next/server";
 import { getCtx } from "./context";
 import { checkInWith, CheckInInput } from "./checkInCore";
+import { healthWith } from "./healthCore";
 import { sendAskMail } from "./mail";
 import { signUndo } from "./undoToken";
 import { writeWithEvents } from "./writeWithEvents";
@@ -26,22 +27,30 @@ export async function checkIn(slug: string, krId: string, input: z.input<typeof 
 }
 
 /** One row of Submit all: a check-in (value, confidence, note, optional status override with reason) or a skip with a reason (P4). */
-const AllInput = z.array(CheckInInput.omit({ effectiveOn: true }).extend({ krId: z.string().min(1).max(64) })).min(1).max(50);
+const AllInput = z.array(CheckInInput.omit({ effectiveOn: true }).extend({ krId: z.string().min(1).max(64) })).max(50);
 
 /** Submit all (AC5): one check-in per row in one action, one toast and one Undo for all of them. Stops at the first row that fails. */
-export async function checkInAll(slug: string, rows: z.input<typeof AllInput>): Promise<Result & { failedKrId?: string }> {
+export async function checkInAll(slug: string, rows: z.input<typeof AllInput>, health: { id: string; value: number }[] = []): Promise<Result & { failedKrId?: string }> {
   const ctx = await getCtx(slug);
   const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
   const v = AllInput.safeParse(rows); if (!v.success) return { ok: false, message: t("checkin.err.invalid") };
+  const h = z.array(z.object({ id: z.string().min(1).max(64), value: z.coerce.number().finite() })).max(8).safeParse(health); if (!h.success) return { ok: false, message: t("health.err.number") };
+  if (!v.data.length && !h.data.length) return { ok: false, message: t("checkin.err.none") };
   const ops: unknown[] = []; const done: { value: number; last: number | null }[] = [];
   for (const r of v.data) {
     const x = await checkInWith(ctx, r.krId, { value: r.value, confidence: r.skipped ? null : r.confidence, note: r.note, skipped: r.skipped, override: r.skipped ? null : r.override, overrideReason: r.overrideReason });
     if (!x.ok) return { ok: false, failedKrId: r.krId, message: x.message, ...(ops.length ? { undo: signUndo({ kind: "ops", ops }) } : {}) };
     ops.push(...(x.ops ?? [])); if (!r.skipped) done.push({ value: x.value ?? r.value, last: x.last ?? null });
   }
+  // F16: health metric values on the same form, in the same Undo.
+  for (const m of h.data) {
+    const x = await healthWith(ctx, m.id, m.value);
+    if (!x) return { ok: false, message: t("okrEdit.err.notAllowed"), ...(ops.length ? { undo: signUndo({ kind: "ops", ops }) } : {}) };
+    ops.push(...x.ops);
+  }
   const s = submitSummary(done);
   const skipped = v.data.filter((r) => r.skipped).length;
-  return { ok: true, message: t("checkin.toastAll", { n: s.updated, same: s.same }) + (skipped ? t("checkin.toastAllSkipped", { n: skipped }) : ""), undo: signUndo({ kind: "ops", ops }) };
+  return { ok: true, message: t("checkin.toastAll", { n: s.updated, same: s.same }) + (skipped ? t("checkin.toastAllSkipped", { n: skipped }) : "") + (h.data.length ? t("checkin.toastAllHealth", { n: h.data.length }) : ""), undo: signUndo({ kind: "ops", ops }) };
 }
 
 async function krPeople(ctx: Ctx, krId: string) {

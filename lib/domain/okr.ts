@@ -190,3 +190,10 @@ export function objectiveSummary(krs: { progress: number; expectedPct?: number; 
   const tone: Tone = expected == null ? "ns" : progress >= expected ? "on" : progress >= expected - 15 ? "risk" : "off";
   return { progress, expected, tone, confidence: avg(krs.flatMap((k) => (k.confidence == null ? [] : [k.confidence]))) };
 }
+
+/** F2 hand-over: the new owner must be someone else, and the note says what they take over (3–280 characters). Returns a strings key or null. */
+export function handOverError(o: { ownerId: string | null; toId: string; note: string }): string | null {
+  if (!o.toId || o.toId === o.ownerId) return "handover.err.same";
+  const n = o.note.trim().length;
+  return n < 3 || n > 280 ? "handover.err.note" : null;
+}

@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "29e840d9-7975-41ab-bef4-8d472b9b565a",
+  "id": "1e994b7f-2f7d-4a89-9e0e-a096ddff3863",
   "prevId": "bc87f5ef-692a-4cb6-9d47-5725eb2c0dd3",
   "tables": {
     "api_keys": {
@@ -3950,6 +3950,29 @@
           "notNull": true,
           "autoincrement": false,
           "default": "''"
+        },
+        "retro_worked": {
+          "name": "retro_worked",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "retro_not_worked": {
+          "name": "retro_not_worked",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false,
+          "default": "''"
+        },
+        "template_id": {
+          "name": "template_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
         },
         "kind": {
           "name": "kind",

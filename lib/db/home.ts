@@ -173,7 +173,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
       ownerId: o.ownerId, supportsKrId: o.supportsKrId, pillarId: o.pillarId, canEdit: open && canEditObjective(ctx.actor, o),
       suggestions: suggestionsOf(o.id, canDecide(canEditObjective(ctx.actor, o), o.ownerId === ctx.me.id)), canSuggest: open && canSuggest(ctx.actor, canEditObjective(ctx.actor, o), o.ownerId === ctx.me.id),
       carryTo: next && canCarry({ periodState: per?.state ?? "current", hasNext: true, carried: carriedTo.has(o.id), canEdit: canEditObjective(ctx.actor, o) }) ? next.label : null,
-      decision: o.decision, learning: o.learning, kind: o.kind, discussion: discussion("objective", o.id), canGrade: canGrade(ctx.actor, o, per?.state ?? null),
+      decision: o.decision, learning: o.learning, worked: o.retroWorked, notWorked: o.retroNotWorked, kind: o.kind, discussion: discussion("objective", o.id), canGrade: canGrade(ctx.actor, o, per?.state ?? null),
       score: objectiveScore(krs.filter((k) => k.objectiveId === o.id).map((k) => effectiveScore({ score: krScore.get(k.id)?.score ?? null, progress: krState(k, ci, week).progress }))),
       carriedTo: carriedTo.get(o.id) ?? null, carriedFrom: o.carriedFromId ? fromPeriod.get(o.carriedFromId) ?? null : null,
     };

@@ -59,7 +59,7 @@ export type ObjectiveRow = { id: string; title: string; owner: P | null; support
   /** Carry-over: the next period's label when it can be carried now; where it went, or where it came from. */
   carryTo?: string | null; carriedTo?: string | null; carriedFrom?: string | null;
   /** Close: decision, learning, objective score and whether the viewer may grade it now. */
-  kind?: ObjectiveKind; decision?: "done" | "carry" | "drop" | null; learning?: string; score?: number | null; canGrade?: boolean; discussion?: ThreadRow[] };
+  kind?: ObjectiveKind; decision?: "done" | "carry" | "drop" | null; learning?: string; /** F10 retro per OKR. */ worked?: string; notWorked?: string; score?: number | null; canGrade?: boolean; discussion?: ThreadRow[] };
 export type PillarCard = { id: string; title: string; tone: number; owner: P | null; objectives: { id: string; title: string; krs: KrRow[] }[] };
 export type FeedRow = { id: string; krId: string; krTitle: string; author: P | null; atLabel: string; valueText: string; status: CheckinStatus; note: string; /** A kudos in the feed instead of a check-in. */ kudos?: boolean; /** F18: the status before this check-in, when it changed. */ statusFrom?: CheckinStatus };
 export type MemberLine = { person: P; title: string; owns: number; contributes: number; due: number; lead: boolean };
@@ -87,7 +87,7 @@ export type ReportGroup = { id: string; name: string; sub: string; krs: number; 
 export type HeatRow = { id: string; label: string; cells: (number | null)[] };
 
 /** Mid-cycle review (F10): an objective against the expected pace, and a key result that needs attention with why. */
-export type ReviewObjective = { id: string; title: string; unitName: string; progress: number; expected: number; gap: number };
+export type ReviewObjective = { id: string; title: string; unitName: string; progress: number; expected: number; gap: number; /** F11: owner (for the filter) and the change in progress over the last 4 weeks. */ owner?: string; trend?: number };
 export type AttentionRow = { id: string; title: string; unitName: string; owner: P | null; status: KrRow["status"]; reasons: string[]; note?: string | null };
 /** Close (F10): a team's retrospective and how well its mid-cycle confidence predicted the final score. */
 export type RetroRow = { unitId: string; name: string; krs: number; midConfidence: number | null; score: number | null; accuracy: number | null;

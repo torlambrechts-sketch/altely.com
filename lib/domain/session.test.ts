@@ -29,3 +29,13 @@ describe("team planning session", () => {
     expect(pollSummary([2, 9])).toMatchObject({ spread: 7, wide: true });
   });
 });
+
+describe("capacityCheck (P14)", () => {
+  it("compares planned hours with people × weeks × 8 hours; amber above 85 %, red above 100 %", async () => {
+    const { capacityCheck } = await import("./session");
+    expect(capacityCheck(400, 5, 13)).toEqual({ planned: 400, capacity: 520, pct: 77, tone: "on" });
+    expect(capacityCheck(480, 5, 13).tone).toBe("risk");
+    expect(capacityCheck(600, 5, 13).tone).toBe("off");
+    expect(capacityCheck(10, 0, 13)).toEqual({ planned: 10, capacity: 0, pct: 999, tone: "off" });
+  });
+});

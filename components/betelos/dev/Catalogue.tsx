@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { ContentBox } from "../ContentBox";
-import { Button } from "../Button";
+import { Button, LinkButton } from "../Button";
 import { IconButton } from "../IconButton";
 import { Field, Select, TextArea, TextInput } from "../Field";
 import { StatusPill, type PillTone } from "../StatusPill";
@@ -124,6 +124,7 @@ export function Catalogue() {
             <Button variant="danger">{t("common.delete")}</Button>
             <Button variant="primary" disabled>{t("dev.disabled")}</Button>
             <Button variant="primary" size="lg">{t("dev.large")}</Button>
+            <LinkButton href="#catalogue">{t("dev.link")}</LinkButton>
           </Row>
           <Row label="IconButton">
             <IconButton icon="pencil" label={t("dev.edit")} />

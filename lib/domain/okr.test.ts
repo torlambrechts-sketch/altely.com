@@ -154,3 +154,12 @@ describe("objectiveSummary (P7)", () => {
     expect(objectiveSummary([{ progress: 40, expectedPct: 50 }]).tone).toBe("risk");
   });
 });
+
+describe("handOverError (F2)", () => {
+  it("needs another person and a short note", async () => {
+    const { handOverError } = await import("./okr");
+    expect(handOverError({ ownerId: "a", toId: "a", note: "All yours" })).toBe("handover.err.same");
+    expect(handOverError({ ownerId: "a", toId: "b", note: "ok" })).toBe("handover.err.note");
+    expect(handOverError({ ownerId: "a", toId: "b", note: "The Hamburg deals are with you now" })).toBeNull();
+  });
+});

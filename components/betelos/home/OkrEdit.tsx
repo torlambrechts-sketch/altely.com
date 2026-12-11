@@ -24,7 +24,7 @@ import { krHints, objectiveHints } from "@/lib/domain/quality";
 import { draftObjective } from "@/lib/db/draftActions";
 import type { OkrDraftT } from "@/lib/domain/drafts";
 import { saveDescription } from "@/lib/db/okrEditActions";
-import { createObjective, updateObjective, deleteObjective, createKr, updateKr, deleteKr, carryOver } from "@/lib/db/okrEditActions";
+import { createObjective, updateObjective, deleteObjective, createKr, updateKr, deleteKr, carryOver, handOver } from "@/lib/db/okrEditActions";
 import { KR_FORMATS, KR_DIRECTIONS, OBJECTIVE_KINDS, CADENCES, type KrFormat, type KrDirection, type ObjectiveKind, type Cadence } from "@/lib/domain/enums";
 import { Icon } from "../Icon";
 import type { KrRow, ObjectiveRow, OkrOptions } from "./types";
@@ -224,7 +224,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
   const onClose = useCallback(() => close(), [close]);
   const i = selected?.startsWith("obj:") ? objectives.findIndex((o) => o.id === selected.slice(4)) : -1;
   const obj = i >= 0 ? objectives[i] : undefined;
-  const [modal, setModal] = useState<"edit" | "kr" | "delete" | "carry" | null>(null);
+  const [modal, setModal] = useState<"edit" | "kr" | "delete" | "carry" | "handover" | null>(null);
   useEffect(() => setModal(null), [obj?.id]);
   const mine = obj ? obj.krIds.flatMap((id) => krs.filter((k) => k.id === id)) : [];
   const step = (j: number) => (objectives[j] ? () => open(`obj:${objectives[j]!.id}`) : undefined);
@@ -275,12 +275,14 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
         {obj.canEdit && <Button variant="ghost" onClick={() => setModal("delete")}>{t("common.delete")}</Button>}
         {obj.canEdit && obj.krIds.length > 0 && <Button variant="ghost" onClick={() => run(() => saveAsTemplate(slug, obj.id))}>{t("library.saveAs")}</Button>}
         {obj.canEdit && obj.carryTo && <Button onClick={() => setModal("carry")}>{t("carry.action", { label: obj.carryTo })}</Button>}
+        {obj.canEdit && <Button variant="ghost" onClick={() => setModal("handover")}>{t("handover.action")}</Button>}
         {obj.canEdit && <Button onClick={() => setModal("edit")}>{t("okrEdit.edit")}</Button>}
         {obj.canEdit && <Button variant={obj.canSubmit || obj.canReview ? "outline" : "primary"} onClick={() => setModal("kr")}>{t("okrEdit.addKr")}</Button>}
         <ApprovalActions obj={obj} />
       </>,
     } : null} />
     {obj && modal === "edit" && <ObjectiveForm open onOpenChange={(o) => setModal(o ? "edit" : null)} options={options} obj={obj} />}
+    {obj && modal === "handover" && <HandOverForm obj={obj} onDone={() => setModal(null)} />}
     {obj && modal === "kr" && <KrForm open onOpenChange={(o) => setModal(o ? "kr" : null)} objectiveId={obj.id} />}
     {obj && <ConfirmDelete open={modal === "delete"} onOpenChange={(o) => setModal(o ? "delete" : null)} title={t("okrEdit.deleteObjective", { title: obj.title })}
       body={t("okrEdit.deleteObjectiveBody", { krs: c.krs, checkIns: c.checkIns })}
@@ -330,4 +332,23 @@ function ObjectiveSummary({ krs }: { krs: KrRow[] }) {
     <span>{s.expected != null ? t("objSummary.progressVs", { p: s.progress, e: s.expected }) : t("objSummary.progress", { p: s.progress })}</span>
     {s.confidence != null && <span>{t("objSummary.confidence", { n: s.confidence })}</span>}
   </p>;
+}
+
+/** F2: hand the objective over to a new owner, with a note on what they take over. */
+function HandOverForm({ obj, onDone }: { obj: ObjectiveRow; onDone: () => void }) {
+  const t = useT();
+  const { slug, people = [] } = useApp();
+  const { run } = useWrite();
+  const [to, setTo] = useState(""); const [note, setNote] = useState(""); const [error, setError] = useState<string | null>(null);
+  const submit = async (e: React.FormEvent) => { e.preventDefault(); const r = await run(() => handOver(slug, obj.id, to, note)); if (r.ok) onDone(); else setError(r.message); };
+  return (
+    <Modal open onOpenChange={(o) => { if (!o) onDone(); }} title={t("handover.title", { title: obj.title })}>
+      <form onSubmit={submit} className="flex flex-col gap-4" data-handover-form>
+        <Field label={t("handover.to")}><Select value={to} placeholder={t("handover.pick")} onChange={(v) => { setTo(v); setError(null); }} options={people.filter((p) => p.id !== obj.ownerId).map((p) => ({ value: p.id, label: p.name }))} /></Field>
+        <Field label={t("handover.note")}><TextArea maxLength={280} rows={3} value={note} placeholder={t("handover.notePlaceholder")} onChange={(e) => { setNote(e.target.value); setError(null); }} /></Field>
+        {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
+        <div className="flex justify-end gap-2"><Button type="button" onClick={onDone}>{t("common.cancel")}</Button><Button type="submit" variant="primary">{t("handover.save")}</Button></div>
+      </form>
+    </Modal>
+  );
 }

@@ -521,3 +521,17 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
 - **Data:** migration `0034_reviews_sessions` (`published_reviews`, `session_records`); `canPublishReview`, `canSeeLiveReview`, `sessionSummary` in `lib/domain/reviews.ts`, `teamWalk` in `lib/domain/checkins.ts` (unit-tested); `publishReview` and `submitSession` server actions.
 - **Also:** below 1024 px the view switch collapses to one **View: Table ▾** menu (spec v15 page anatomy).
 - **Left out:** editing a review after publishing (publish again instead); the rest of the page is still desktop-only (min 1280).
+
+## 2026-12-11 — Spec audit, feature and page gaps (F1, F2, F10–F12, F14–F18, P3–P5, P7, P8, P11, P13, P14)
+- **What it does:** Closes the gaps the feature (F) and page (P) audit found.
+  - **Home:** a company overview; Me shows "waiting on me" and "following"; the team week box shows check-in completion. **Submit all** has Skip with a reason and a status override per row, plus health metrics in the same Undo (P4, F16).
+  - **Objective and key result drawers:** share, a Done chip, confidence history, a summary line (P7), the locked baseline (P8), and **Hand over** to a new owner with a note, which posts a comment and tells them (F2).
+  - **Cycles:** a countdown chip on the period picker and auto-Closing at the period end (F1). Close asks "What worked" and "What did not work" (F10). The library shows how often each template is used (F17).
+  - **Settings › OKRs › Cycle:** limits per team (soft hints, hard cap) and which changes need approval (P13).
+  - **Strategy:** the alignment matrix has a search (P3). Planning shows a coverage strip and open asks (P11). Session shows a capacity check against 8 OKR hours per person per week (P14).
+  - **Reports:** the review has Pace and Owner filters, a 4-week trend column and pending target changes (F11, P5).
+  - **Feed, history and connections:** the feed shows status changes "from → to" (F18). History shows where a change came from: web, API, Slack, sync or AI (F14). Connections flag a data source with no good sync for over a day (F15).
+  - **Digest:** the weekly digest lists kudos, and admins and top-level team leads get a leadership digest (F12).
+  - **Strategy › Outline:** status, confidence and owner, with more quality hints.
+- **Data:** migration `0035_spec_gaps` (`events.source`, `kr_sources.last_ok_at`, `objectives.retro_worked`, `retro_not_worked`, `template_id`). Domain logic, all unit-tested: `countdown`/`dueToClose`, `weekCompletion`, `objectiveSummary`, `handOverError`, `isStale`, `limitsOf`/`overHardCap`, `templateUsage`, `kudosLines`/`leadershipDigest`, `capacityCheck`. e2e in `e2e/spec-gaps.spec.ts` and `e2e/spec-gaps-2.spec.ts`.
+- **Left out:** per-person capacity settings (8 hours a week for everyone), editing limits per team (one setting for the organisation), and showing the event source in Compare.

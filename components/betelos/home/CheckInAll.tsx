@@ -17,7 +17,7 @@ type Row = { value: string; conf: string; note: string; skip: boolean; override:
 const EMPTY = { skip: false, override: "" as const, reason: "" };
 
 /** P4 fast entry (AC5): all my due key results in one form, Tab between fields, "No change", Skip (with a reason) and a status override per row, and one Submit all with one Undo. */
-export function CheckInAll({ krs }: { krs: KrRow[] }) {
+export function CheckInAll({ krs, health = [] }: { krs: KrRow[]; /** F16: my health metrics without a value this week. */ health?: { id: string; title: string; last: string | null }[] }) {
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
@@ -27,13 +27,16 @@ export function CheckInAll({ krs }: { krs: KrRow[] }) {
   const [rows, setRows] = useState<Record<string, Row>>(init);
   const [error, setError] = useState<{ id?: string; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  if (!due.length) return null;
+  const [hv, setHv] = useState<Record<string, string>>({});
+  if (!due.length && !health.length) return null;
   const row = (id: string): Row => rows[id] ?? { value: "", conf: due.find((k) => k.id === id)?.confidence ? String(due.find((k) => k.id === id)!.confidence) : "", note: "", ...EMPTY };
   const set = <K extends keyof Row>(id: string, k: K, v: Row[K]) => { setRows({ ...rows, [id]: { ...row(id), [k]: v } }); setError(null); };
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const filled = due.filter((k) => row(k.id).skip || row(k.id).value.trim() !== "");
-    if (!filled.length) { setError({ text: t("checkin.err.none") }); return; }
+    const hs = health.filter((m) => (hv[m.id] ?? "").trim() !== "");
+    if (!filled.length && !hs.length) { setError({ text: t("checkin.err.none") }); return; }
+    for (const m of hs) if (!Number.isFinite(Number(hv[m.id]))) { setError({ id: m.id, text: t("checkin.err.valueOf", { kr: m.title }) }); return; }
     for (const k of filled) {
       const r = row(k.id);
       if (r.skip) { if (r.note.trim().length < 3) { setError({ id: k.id, text: t("checkin.err.skipReasonOf", { kr: k.title }) }); return; } continue; }
@@ -42,12 +45,12 @@ export function CheckInAll({ krs }: { krs: KrRow[] }) {
       if (!r.conf) { setError({ id: k.id, text: t("checkin.err.confidenceOf", { kr: k.title }) }); return; }
     }
     setBusy(true);
-    const x = await run(() => checkInAll(slug, filled.map((k) => { const r = row(k.id); return r.skip ? { krId: k.id, value: k.value ?? 0, note: r.note, skipped: true } : { krId: k.id, value: Number(r.value), confidence: Number(r.conf), note: r.note, override: r.override || null, overrideReason: r.reason }; })));
+    const x = await run(() => checkInAll(slug, filled.map((k) => { const r = row(k.id); return r.skip ? { krId: k.id, value: k.value ?? 0, note: r.note, skipped: true } : { krId: k.id, value: Number(r.value), confidence: Number(r.conf), note: r.note, override: r.override || null, overrideReason: r.reason }; }), hs.map((m) => ({ id: m.id, value: Number(hv[m.id]) }))));
     setBusy(false);
-    if (x.ok) { setOpen(false); setRows(init()); } else setError({ id: (x as { failedKrId?: string }).failedKrId, text: x.message });
+    if (x.ok) { setOpen(false); setRows(init()); setHv({}); } else setError({ id: (x as { failedKrId?: string }).failedKrId, text: x.message });
   };
   return <>
-    <Button variant="primary" onClick={() => setOpen(true)}>{t("checkin.all", { n: due.length })}</Button>
+    <Button variant="primary" onClick={() => setOpen(true)}>{t("checkin.all", { n: due.length + health.length })}</Button>
     <Modal open={open} onOpenChange={setOpen} title={t("checkin.allTitle")}>
       <form onSubmit={submit} className="flex flex-col gap-4" data-checkin-all>
         <p className="m-0 text-sm text-fg-2">{t("checkin.allSub")}</p>
@@ -82,6 +85,13 @@ export function CheckInAll({ krs }: { krs: KrRow[] }) {
             </fieldset>
           );
         })}
+        {health.length > 0 && <fieldset className="m-0 flex flex-col gap-2 rounded-box border border-line p-3" data-checkin-health>
+          <legend className="px-1 text-sm font-semibold text-fg">{t("checkin.healthTitle")}</legend>
+          {health.map((m) => <span key={m.id} className="grid grid-cols-4 items-center gap-2" data-health-row={m.title}>
+            <span className="col-span-2 text-sm text-fg">{m.title}<span className="block text-xs text-fg-muted">{t("checkin.last", { value: m.last ?? "—" })}</span></span>
+            <TextInput aria-label={t("checkin.valueFor", { kr: m.title })} inputMode="decimal" value={hv[m.id] ?? ""} onChange={(e) => { setHv({ ...hv, [m.id]: e.target.value }); setError(null); }} />
+          </span>)}
+        </fieldset>}
         {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error.text}</p>}
         <div className="flex justify-end gap-2"><Button type="button" onClick={() => setOpen(false)}>{t("common.cancel")}</Button><Button type="submit" variant="primary" disabled={busy}>{t("checkin.submitAll")}</Button></div>
       </form>

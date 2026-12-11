@@ -1,10 +1,10 @@
-import { ListPage, OutlineTree, UnitPicker, KrDrawer, ContentBox, EmptyState, KrKanban, NewObjectiveButton, ObjectiveDrawer, PeriodPicker, ClosedNote, CloseList, PlanningBoard, RetroList, AccuracyBox, TrashList, OkrLibrary, PlanningSession, OkrHeatMap, CompanyMap, ShareLinkButton, PageToolbar, PageViewSwitch, MoreMenu } from "@/components/betelos";
-import { orgTemplatesFor, getPrefs } from "@/lib/db/queries";
+import { ListPage, OutlineTree, UnitPicker, KrDrawer, ContentBox, EmptyState, KrKanban, NewObjectiveButton, ObjectiveDrawer, PeriodPicker, ClosedNote, CloseList, PlanningBoard, RetroList, AccuracyBox, TrashList, OkrLibrary, PlanningSession, OkrHeatMap, CompanyMap, ShareLinkButton, PageToolbar, PageViewSwitch, MoreMenu, CoverageStrip, AsksToUs } from "@/components/betelos";
+import { orgTemplatesFor, getPrefs, templateUsageFor } from "@/lib/db/queries";
 import { sessionData } from "@/lib/db/session";
 import { getPeriods } from "@/lib/db/periods";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
-import { outline, pillarMap, okrHeatMap, companyOkrs } from "@/lib/db/strategy";
+import { outline, pillarMap, okrHeatMap, companyOkrs, planningExtras } from "@/lib/db/strategy";
 import { trashList } from "@/lib/db/trash";
 import { fill } from "@/lib/domain/format";
 import { OUTLINE_GROUPS, type OutlineGroup } from "@/lib/domain/outline";
@@ -43,6 +43,7 @@ export default async function Execution({ params, searchParams }: { params: Prom
   const pillars = view === "table" || view === "cards" ? await pillarMap(ctx, d.period?.value) : {};
   const heat = view === "heatmap" ? await okrHeatMap(ctx, d.period?.value) : null;
   const map = view === "map" ? await companyOkrs(ctx, d.period?.value) : null;
+  const extras = next ? await planningExtras(ctx, next.id) : null;
 
   const switcher = stage
     ? <PageViewSwitch param="tab" value={stage} options={STAGES.map((v) => ({ value: v, label: t(`execution.stage.${v}`) }))} />
@@ -58,8 +59,8 @@ export default async function Execution({ params, searchParams }: { params: Prom
       {stage ? <>
         {s ? (s.next && s.unit ? <><PageToolbar>{switcher}</PageToolbar><PlanningSession data={s} /></> : <><PageToolbar>{switcher}</PageToolbar><ContentBox boxKey="execution.session" title={t("session.title")}><EmptyState title={t("approval.noNext")} /></ContentBox></>)
           : stage === "trash" ? <TrashList rows={await trashList(ctx)} toolbar={switcher} />
-          : stage === "library" ? <OkrLibrary options={d.edit} ours={await orgTemplatesFor(ctx)} toolbar={switcher} />
-          : stage === "planning" ? (next ? <PlanningBoard objectives={d.objectives} periodId={next.id} periodLabel={next.label} canPublish={ctx.actor.isAdmin} toolbar={switcher} sessions={Object.fromEntries([...(await submittedSessions(ctx, next.id))].map(([u, s]) => [u, s.atLabel]))} />
+          : stage === "library" ? <OkrLibrary options={d.edit} ours={await orgTemplatesFor(ctx)} usage={await templateUsageFor(ctx)} toolbar={switcher} />
+          : stage === "planning" ? (next ? <><PlanningBoard objectives={d.objectives} periodId={next.id} periodLabel={next.label} canPublish={ctx.actor.isAdmin} toolbar={switcher} sessions={Object.fromEntries([...(await submittedSessions(ctx, next.id))].map(([u, s]) => [u, s.atLabel]))} /><CoverageStrip coverage={extras!.coverage} /><AsksToUs boxKey="execution.planning.asks" title={t("planning.asks")} asks={extras!.asks} /></>
             : <><PageToolbar>{switcher}</PageToolbar><ContentBox boxKey="execution.planning" title={t("approval.boardEmpty")}><EmptyState title={t("approval.noNext")} /></ContentBox></>)
           : <>
             <CloseList objectives={d.objectives} krs={d.krs} nextLabel={d.nextLabel} toolbar={switcher} />
