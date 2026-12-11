@@ -20,6 +20,14 @@ import type { ThreadRow } from "../home/types";
 import type { InitiativeRow } from "@/lib/db/initiatives";
 import { createInitiative, updateInitiative, deleteInitiative } from "@/lib/db/initiativeActions";
 import { INITIATIVE_STATUSES } from "@/lib/domain/initiatives";
+import { TaskList } from "../TaskList";
+
+/** F19: "6 of 14 done · 1 blocked" from the initiative's tasks, or "No tasks yet". */
+export function taskSummary(t: (k: string, v?: Record<string, string | number>) => string, r: Pick<InitiativeRow, "tasksDone" | "tasksOpen" | "tasksBlocked">) {
+  const all = r.tasksDone + r.tasksOpen;
+  if (!all) return t("init.noTasks");
+  return `${t("init.tasks", { done: r.tasksDone, all })}${r.tasksBlocked ? ` · ${t("init.blockedN", { n: r.tasksBlocked })}` : ""}`;
+}
 
 export const INIT_PILL = { not_started: "not_started", in_progress: "on_track", blocked: "off_track", done: "completed" } as const;
 type P = { id: string; name: string; initials: string; color: string };
@@ -36,7 +44,7 @@ export function Initiatives({ rows, work, threads, units, capacity }: { rows: In
     { key: "title", header: t("init.col.title"), sort: (r) => r.title, cell: (r) => <span className="flex flex-col py-1"><span className="text-sm text-fg">{r.title}</span><span className="text-xs text-fg-muted">{r.unitName}</span></span> },
     { key: "owner", header: t("okr.owner"), cell: (r) => (r.owner ? <span className="flex items-center gap-2 text-sm text-fg-2"><PersonAvatar initials={r.owner.initials} color={r.owner.color} size={24} />{r.owner.name}</span> : null) },
     { key: "status", header: t("init.col.status"), sort: (r) => r.status, cell: (r) => <StatusPill status={INIT_PILL[r.status]} label={t(`init.status.${r.status}`)} /> },
-    { key: "tasks", header: t("init.col.tasks"), cell: (r) => <span className="text-sm text-fg-2" data-tasks>{t("init.tasks", { done: r.tasksDone, all: r.tasksDone + r.tasksOpen })}{r.tasksBlocked ? <span className="text-danger-fg"> · {t("init.blockedN", { n: r.tasksBlocked })}</span> : null}</span> },
+    { key: "tasks", header: t("init.col.tasks"), cell: (r) => <span className="text-sm text-fg-2" data-tasks>{taskSummary(t, r)}</span> },
     { key: "hours", header: t("init.col.hours"), cell: (r) => <span className="text-sm text-fg-2">{hours(r.spentHours)} / {hours(r.plannedHours)}</span> },
     { key: "milestone", header: t("init.col.milestone"), cell: (r) => <span className="text-sm text-fg-2">{r.milestone ? `${r.milestone}${r.milestoneDate ? ` · ${r.milestoneDate}` : ""}` : "—"}</span> },
     { key: "krs", header: t("init.col.krs"), align: "right", sort: (r) => r.krs.length, cell: (r) => <span className="text-sm text-fg-2">{r.krs.length}</span> },
@@ -72,7 +80,7 @@ export function InitiativeForm({ init, units, krId, onClose }: { init?: Initiati
   const { slug, people = [] } = useApp();
   const { run } = useWrite();
   const [v, setV] = useState({ unitId: init?.unitId ?? units[0]?.value ?? "", title: init?.title ?? "", brief: init?.brief ?? "", ownerId: init?.owner?.id ?? "", status: init?.status ?? "not_started",
-    tasksOpen: String(init?.tasksOpen ?? 0), tasksDone: String(init?.tasksDone ?? 0), tasksBlocked: String(init?.tasksBlocked ?? 0), plannedHours: String(init?.plannedHours ?? 0), spentHours: String(init?.spentHours ?? 0),
+    plannedHours: String(init?.plannedHours ?? 0), spentHours: String(init?.spentHours ?? 0),
     milestone: init?.milestone ?? "", milestoneDate: init?.milestoneDate ?? "" });
   const [error, setError] = useState<string | null>(null);
   const set = (k: keyof typeof v) => (x: string) => { setV({ ...v, [k]: x }); setError(null); };
@@ -94,7 +102,6 @@ export function InitiativeForm({ init, units, krId, onClose }: { init?: Initiati
           <Field label={t("okr.owner")}><Select value={v.ownerId} onChange={set("ownerId")} placeholder={t("common.none")} options={people.map((p) => ({ value: p.id, label: p.name }))} /></Field>
           <Field label={t("init.col.status")}><Select value={v.status} onChange={set("status")} options={INITIATIVE_STATUSES.map((s) => ({ value: s, label: t(`init.status.${s}`) }))} /></Field>
         </div>
-        <div className="grid grid-cols-3 gap-4">{num("tasksDone", t("init.tasksDone"))}{num("tasksOpen", t("init.tasksOpen"))}{num("tasksBlocked", t("init.tasksBlocked"))}</div>
         <div className="grid grid-cols-2 gap-4">{num("plannedHours", t("init.planned"))}{num("spentHours", t("init.spent"))}</div>
         <div className="grid grid-cols-2 gap-4">
           <Field label={t("init.milestone")}><TextInput maxLength={120} value={v.milestone} onChange={(e) => set("milestone")(e.target.value)} /></Field>
@@ -123,22 +130,28 @@ export function InitiativeDrawer({ rows, threads }: { rows: InitiativeRow[]; thr
     <DetailDrawer open={!!r} onClose={onClose} item={r ? {
       kicker: `${t("init.kicker")} · ${r.unitName}`, title: r.title, nav: { prev: step(i - 1), next: step(i + 1) },
       actions: r.canManage ? <><Button variant="ghost" onClick={() => setModal("delete")}>{t("common.delete")}</Button><Button onClick={() => setModal("edit")}>{t("connectors.edit")}</Button></> : undefined,
-      fields: [
-        { label: t("okr.owner"), value: r.owner ? <span className="flex items-center gap-2"><PersonAvatar initials={r.owner.initials} color={r.owner.color} size={24} />{r.owner.name}</span> : null },
-        { label: t("init.col.status"), value: <StatusPill status={INIT_PILL[r.status]} label={t(`init.status.${r.status}`)} /> },
-        { label: t("init.col.tasks"), value: t("init.tasksLong", { done: r.tasksDone, open: r.tasksOpen, blocked: r.tasksBlocked }) },
-        { label: t("init.col.hours"), value: t("init.hoursLong", { spent: Math.round(r.spentHours), planned: Math.round(r.plannedHours) }) },
-        { label: t("init.col.milestone"), value: r.milestone ? `${r.milestone}${r.milestoneDate ? ` · ${r.milestoneDate}` : ""}` : null },
+      // F19: Overview · Tasks · Discussion (Updates and History come with later slices).
+      tabs: [
+        { id: "overview", label: t("init.tab.overview"), content: <div className="flex flex-col gap-6">
+          <dl className="m-0 grid grid-cols-2 gap-4 text-sm" data-init-fields>
+            {[
+              { label: t("okr.owner"), value: r.owner ? <span className="flex items-center gap-2"><PersonAvatar initials={r.owner.initials} color={r.owner.color} size={24} />{r.owner.name}</span> : "—" },
+              { label: t("init.col.status"), value: <StatusPill status={INIT_PILL[r.status]} label={t(`init.status.${r.status}`)} /> },
+              { label: t("init.col.tasks"), value: <span data-init-counts>{taskSummary(t, r)}</span> },
+              { label: t("init.col.hours"), value: t("init.hoursLong", { spent: Math.round(r.spentHours), planned: Math.round(r.plannedHours) }) },
+              { label: t("init.col.milestone"), value: r.milestone ? `${r.milestone}${r.milestoneDate ? ` · ${r.milestoneDate}` : ""}` : "—" },
+            ].map((f) => <div key={f.label} className="flex flex-col gap-1"><dt className="text-fg-muted">{f.label}</dt><dd className="m-0 text-fg">{f.value}</dd></div>)}
+          </dl>
+          <ProgressBar value={r.done} status={r.status === "blocked" ? "off_track" : "on_track"} width={240} label={t("init.doneOf", { n: r.done })} />
+          {r.brief && <p className="m-0 whitespace-pre-line text-sm text-fg-2" data-brief>{r.brief}</p>}
+          <section className="flex flex-col gap-2" data-serves>
+            <h3 className="m-0 text-base font-bold text-fg">{t("init.serves")}</h3>
+            {r.krs.length ? <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm">{r.krs.map((k) => <li key={k.id}><Link prefetch={false} href={href(slug, `home?tab=team&team=${k.unitId}&open=kr:${k.id}`, null)} className="text-fg underline-offset-2 hover:underline">{k.title}</Link></li>)}</ul> : <p className="m-0 text-sm text-fg-muted">{t("init.noKrs")}</p>}
+          </section>
+        </div> },
+        { id: "tasks", label: `${t("init.tab.tasks")} · ${r.tasks.length}`, content: <TaskList parent={{ initiativeId: r.id }} tasks={r.tasks} canAdd={r.canAddTask} /> },
+        { id: "discussion", label: t("init.tab.discussion"), content: <Discussion key={`i-${r.id}`} on="initiative" entityId={r.id} threads={threads[r.id] ?? []} /> },
       ],
-      content: <>
-        <ProgressBar value={r.done} status={r.status === "blocked" ? "off_track" : "on_track"} width={240} label={t("init.doneOf", { n: r.done })} />
-        {r.brief && <p className="m-0 whitespace-pre-line text-sm text-fg-2" data-brief>{r.brief}</p>}
-        <section className="flex flex-col gap-2" data-serves>
-          <h3 className="m-0 text-base font-bold text-fg">{t("init.serves")}</h3>
-          {r.krs.length ? <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm">{r.krs.map((k) => <li key={k.id}><Link prefetch={false} href={href(slug, `home?tab=team&team=${k.unitId}&open=kr:${k.id}`, null)} className="text-fg underline-offset-2 hover:underline">{k.title}</Link></li>)}</ul> : <p className="m-0 text-sm text-fg-muted">{t("init.noKrs")}</p>}
-        </section>
-        <Discussion key={`i-${r.id}`} on="initiative" entityId={r.id} threads={threads[r.id] ?? []} />
-      </>,
     } : null} />
     {r && modal === "edit" && <InitiativeForm init={r} units={[]} onClose={() => setModal(null)} />}
     {r && modal === "delete" && <ConfirmDelete open onOpenChange={(o) => !o && setModal(null)} title={t("init.deleteTitle", { title: r.title })} body={t("init.deleteBody", { n: r.krs.length })}

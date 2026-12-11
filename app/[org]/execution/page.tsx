@@ -11,6 +11,8 @@ import { fill } from "@/lib/domain/format";
 import { OUTLINE_GROUPS, type OutlineGroup } from "@/lib/domain/outline";
 import { submittedSessions } from "@/lib/db/reviews";
 import { cycleOverview } from "@/lib/db/cycleOverview";
+import { outlineWork } from "@/lib/db/initiatives";
+import { levelsOf } from "@/lib/domain/tasks";
 
 /** The OKR views of the Execution page: one view switch at the right end of the page toolbar (spec v15, AC39). */
 const OKR_VIEWS = ["table", "cards", "kanban", "timeline", "columns", "heatmap", "map"] as const;
@@ -46,6 +48,9 @@ export default async function Execution({ params, searchParams }: { params: Prom
   const heat = view === "heatmap" ? await okrHeatMap(ctx, d.period?.value) : null;
   const map = view === "map" ? await companyOkrs(ctx, d.period?.value) : null;
   const extras = next ? await planningExtras(ctx, next.id) : null;
+  // The Show switch (AC59): kept per person; Table loads every level so switching needs no reload.
+  const levels = levelsOf(prefs["show:execution.outline"], "execution");
+  const work = view === "table" ? await outlineWork(ctx, d.krs) : undefined;
 
   // Cycle's stages are its sections: the section switch at the left of the toolbar (spec v16).
   const switcher = stage
@@ -77,7 +82,7 @@ export default async function Execution({ params, searchParams }: { params: Prom
         : map ? <>{map.objectives.length ? <CompanyMap map={map.map} objectives={map.objectives} krs={map.krs} switcher={switcher} /> : <><PageToolbar>{switcher}</PageToolbar><ContentBox boxKey="execution.map" title={t("map.map")}><EmptyState title={t("company.empty")} /></ContentBox></>}</>
         : !d.objectives.length ? <><PageToolbar>{switcher}</PageToolbar><ContentBox boxKey="execution.outline" title={t("outline.title")}><EmptyState title={t("outline.empty")} /></ContentBox></>
         : view === "kanban" ? <KrKanban krs={d.krs} only={d.boardKrIds} switcher={switcher} objectives={d.objectives} />
-        : <OutlineTree objectives={d.objectives} krs={d.krs} linkable view={list ?? "table"} switcher={switcher} pillars={pillars} group={group} options={d.edit} />}
+        : <OutlineTree objectives={d.objectives} krs={d.krs} linkable view={list ?? "table"} switcher={switcher} pillars={pillars} group={group} options={d.edit} levels={levels} work={work} />}
       <KrDrawer krs={map ? map.krs : d.krs} />
       <ObjectiveDrawer objectives={map ? map.objectives : d.objectives} krs={map ? map.krs : d.krs} options={d.edit} />
     </ListPage>

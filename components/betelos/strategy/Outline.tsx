@@ -31,11 +31,20 @@ import { Avatars, StatusMark, KrStatus } from "../home/Okr";
 import { FollowUpCount } from "../home/FollowUps";
 import type { KrRow, ObjectiveRow, OkrOptions } from "../home/types";
 import { filterOptions } from "@/lib/domain/okrFilters";
+import { PAGE_LEVELS, type Level } from "@/lib/domain/tasks";
+import type { InitiativeRow, OutlineWork } from "@/lib/db/initiatives";
+import type { TaskRow } from "@/lib/db/tasks";
+import { ShowLevels } from "../PageToolbar";
+import { INIT_PILL, taskSummary, InitiativeDrawer } from "./Initiatives";
+import { TASK_PILL } from "../TaskList";
+import { PersonAvatar } from "../PersonAvatar";
 
 type Row =
   | { key: string; parent: null; kind: "group"; label: string; n: number }
   | { key: string; parent: string | null; kind: "obj"; obj: ObjectiveRow }
-  | { key: string; parent: string; kind: "kr"; kr: KrRow };
+  | { key: string; parent: string | null; kind: "kr"; kr: KrRow; under?: string }
+  | { key: string; parent: string | null; kind: "init"; init: InitiativeRow; under?: string }
+  | { key: string; parent: string | null; kind: "task"; task: TaskRow; under?: string };
 
 const STATUSES = ["on_track", "at_risk", "off_track", "none"] as const;
 const PILL = { on: "on_track", risk: "at_risk", off: "off_track", done: "completed", ns: "not_started" } as const;
@@ -52,10 +61,12 @@ type SortBy = "status" | "progress" | "due" | "owner";
  * Groups (strategic priority, team, owner, status) are collapsible sections in the box (AC40). Selecting key results shows the
  * selection bar with Bulk edit over the toolbar; Esc clears it (AC42). Export lives in the page header's ⋯ menu.
  */
-export function OutlineTree({ objectives, krs, boxKey = "execution.outline", title, linkable = false, view = "table", switcher, pillars = {}, group: startGroup = "none", groups = OUTLINE_GROUPS, options }: {
+export function OutlineTree({ objectives, krs, boxKey = "execution.outline", title, linkable = false, view = "table", switcher, pillars = {}, group: startGroup = "none", groups = OUTLINE_GROUPS, options, levels: shownLevels, work }: {
   objectives: ObjectiveRow[]; krs: KrRow[]; boxKey?: string; title?: string; linkable?: boolean;
   view?: "table" | "cards" | "timeline" | "columns"; switcher?: React.ReactNode; pillars?: Pillars; group?: OutlineGroup; groups?: readonly OutlineGroup[];
   /** Form choices: with them, the Columns view adds objectives and key results ("+" rows) and links with ⌥ L. */ options?: OkrOptions;
+  /** The Show switch (AC59): with it, the Table view shows these levels; `work` holds the initiatives and tasks when they are shown. */
+  levels?: Level[]; work?: OutlineWork;
 }) {
   const t = useT();
   const { slug, people = [], prefs } = useApp();
@@ -80,13 +91,37 @@ export function OutlineTree({ objectives, krs, boxKey = "execution.outline", tit
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [picked.size]);
-  const rows = useMemo<Row[]>(() => groupObjectives(objectives, group, (id) => byId.get(id)?.status ?? null, t("columns.noOwner"), (id) => pillars[id] ?? null, t("outline.noPillar")).flatMap((g) => [
-    ...(group === "none" ? [] : [{ key: `group:${g.key}`, parent: null, kind: "group", label: g.label.startsWith("okr.tone.") ? t(g.label) : g.label, n: g.objectives.length } as Row]),
-    ...g.objectives.flatMap((o) => [
-      { key: o.id, parent: group === "none" ? null : `group:${g.key}`, kind: "obj", obj: o } as Row,
-      ...o.krIds.flatMap((id) => (byId.get(id) ? [{ key: id, parent: o.id, kind: "kr", kr: byId.get(id)! } as Row] : [])),
-    ]),
-  ]), [objectives, byId, group, t, pillars]);
+  const [picks, setPicks] = useState<Level[] | undefined>(shownLevels);
+  const levels = useMemo<Level[]>(() => (view === "table" && picks ? picks : ["objectives", "krs"]), [view, picks]);
+  const rows = useMemo<Row[]>(() => {
+    const show = new Set(levels);
+    const showObj = show.has("objectives"), showKr = show.has("krs"), showInit = show.has("initiatives"), showTask = show.has("tasks");
+    const g0 = showObj ? group : "none";
+    const out: Row[] = [];
+    const seen = new Set<string>();
+    const add = (r: Row) => { if (!seen.has(r.key)) { seen.add(r.key); out.push(r); } };
+    const inits = work?.initiatives ?? [], krTasks = work?.krTasks ?? [];
+    for (const g of groupObjectives(objectives, g0, (id) => byId.get(id)?.status ?? null, t("columns.noOwner"), (id) => pillars[id] ?? null, t("outline.noPillar"))) {
+      if (g0 !== "none") add({ key: `group:${g.key}`, parent: null, kind: "group", label: g.label.startsWith("okr.tone.") ? t(g.label) : g.label, n: g.objectives.length });
+      for (const o of g.objectives) {
+        if (showObj) add({ key: o.id, parent: g0 === "none" ? null : `group:${g.key}`, kind: "obj", obj: o });
+        for (const krId of o.krIds) {
+          const kr = byId.get(krId);
+          if (!kr) continue;
+          // Levels next to each other nest; a lower level without its parent lists flat, naming what it belongs to (AC59).
+          if (showKr) add({ key: kr.id, parent: showObj ? o.id : null, kind: "kr", kr, under: showObj ? undefined : o.title });
+          for (const i of inits.filter((x) => x.krs.some((k) => k.id === kr.id))) {
+            const ik = showKr ? `init:${kr.id}:${i.id}` : `init:${i.id}`;
+            if (showInit) add({ key: ik, parent: showKr ? kr.id : null, kind: "init", init: i, under: showKr ? undefined : kr.title });
+            if (showTask) for (const x of i.tasks) add(showInit ? { key: `task:${ik}:${x.id}`, parent: ik, kind: "task", task: x } : { key: `task:${x.id}`, parent: null, kind: "task", task: x, under: i.title });
+          }
+          // A key result's own tasks sit directly under it.
+          if (showTask) for (const x of krTasks.filter((y) => y.keyResultId === kr.id)) add(showKr ? { key: `task:${kr.id}:${x.id}`, parent: kr.id, kind: "task", task: x, under: t("show.krTask") } : { key: `task:${x.id}`, parent: null, kind: "task", task: x, under: kr.title });
+        }
+      }
+    }
+    return out;
+  }, [objectives, byId, group, t, pillars, levels, work]);
   const pick = (id: string, on: boolean) => setPicked((p) => { const n = new Set(p); if (on) n.add(id); else n.delete(id); return n; });
   const clear = () => { setPicked(new Set()); setOwner(""); setDue(""); setCadence(""); };
   const apply = () => { void run(() => bulkUpdateKrs(slug, [...picked], { ownerId: owner || undefined, dueOn: due || undefined, cadence: cadence || undefined })).then(clear); };
@@ -103,24 +138,38 @@ export function OutlineTree({ objectives, krs, boxKey = "execution.outline", tit
             ? <span data-supported-by={r.obj.supportedBy}>{t(r.obj.supportedBy === 0 ? "company.supportedBy0" : r.obj.supportedBy === 1 ? "company.supportedBy1" : "company.supportedBy", { n: r.obj.supportedBy })}</span>
             : <><span>{r.obj.unitName}</span>{r.obj.supports && <><span aria-hidden>·</span><Supports obj={r.obj} /></>}</>}</span>
         </span>
+      : r.kind === "init"
+      ? <span className="flex flex-col gap-1 py-1" data-outline-init={r.init.title}>
+          <span className="flex items-center gap-2"><Chip kind="init" label={t("show.chip.init")} /><span className="text-fg">{r.init.title}</span></span>
+          {r.under && <span className="text-xs text-fg-muted">{r.under}</span>}
+        </span>
+      : r.kind === "task"
+      ? <span className="flex items-center gap-2" data-outline-task={r.task.title}><Chip kind="task" label={t("show.chip.task")} /><span className="text-fg">{r.task.title}</span>{r.under && <span className="text-xs text-fg-muted">· {r.under}</span>}</span>
       : <span className="flex items-center gap-2">
           {r.kr.canEdit && <input type="checkbox" aria-label={t("bulk.pick", { title: r.kr.title })} checked={picked.has(r.kr.id)} onClick={(e) => e.stopPropagation()} onChange={(e) => pick(r.kr.id, e.target.checked)} className="h-4 w-4 accent-(--color-accent)" />}
-          <StatusMark status={r.kr.status} /><span className="text-fg">{r.kr.title}</span></span> },
-    { key: "progress", header: t("outline.col.progress"), cell: (r) => r.kind === "group" ? null : r.kind === "obj"
+          <StatusMark status={r.kr.status} /><span className="text-fg">{r.kr.title}</span>{r.under && <span className="text-xs text-fg-muted">· {r.under}</span>}</span> },
+    { key: "progress", header: t("outline.col.progress"), cell: (r) => r.kind === "group" || r.kind === "task" ? null : r.kind === "init"
+      ? <span className="whitespace-nowrap text-sm text-fg-2" data-init-counts>{taskSummary(t, r.init)}</span>
+      : r.kind === "obj"
       ? (r.obj.progress !== undefined ? <span className="flex items-center gap-2 whitespace-nowrap text-xs text-fg-muted"><ProgressBar value={r.obj.progress} status="not_started" width={96} label={t("okr.progressOf", { n: r.obj.progress })} />{r.obj.progress}%</span> : null)
       : <span className="flex flex-col gap-1 whitespace-nowrap">
           <span className="text-xs font-bold" style={{ color: `var(--st-${r.kr.tone}-tx)` }}>{r.kr.valueShort ?? r.kr.valueText}</span>
           <ProgressBar value={r.kr.progress} status={bar(r.kr.status)} width={120} label={t("okr.progressOf", { n: r.kr.progress })} />
         </span> },
     // P2: status (with the override marker) and confidence for each key result.
-    { key: "status", header: t("outline.col.status"), cell: (r) => r.kind === "kr" ? <KrStatus status={r.kr.status} override={r.kr.override} progress={r.kr.progress} /> : null },
+    { key: "status", header: t("outline.col.status"), cell: (r) => r.kind === "kr" ? <KrStatus status={r.kr.status} override={r.kr.override} progress={r.kr.progress} />
+      : r.kind === "init" ? <StatusPill status={INIT_PILL[r.init.status]} label={t(`init.status.${r.init.status}`)} />
+      : r.kind === "task" ? <StatusPill status={TASK_PILL[r.task.status]} label={t(`task.status.${r.task.status}`)} /> : null },
     { key: "confidence", header: t("outline.col.confidence"), align: "right", cell: (r) => r.kind === "kr" ? <span className="text-sm text-fg-2" data-confidence>{r.kr.confidence ?? "—"}</span> : null },
     { key: "people", header: t("outline.col.people"), cell: (r) => {
       if (r.kind === "group") return null;
+      if (r.kind === "init" || r.kind === "task") { const o = r.kind === "init" ? r.init.owner : r.task.owner; return o ? <PersonAvatar initials={o.initials} color={o.color} size={24} /> : null; }
       const ps = r.kind === "kr" ? [...(r.kr.owner ? [r.kr.owner] : []), ...r.kr.contributors] : r.obj.owner ? [r.obj.owner] : [];
       return ps.length ? <Avatars people={ps} size={24} /> : null;
     } },
     { key: "last", header: t("outline.col.last"), cell: (r) => {
+      if (r.kind === "task") return r.task.dueLabel ? <span className={`text-sm ${r.task.overdue ? "text-danger-fg" : "text-fg-2"}`}>{r.task.dueLabel}</span> : null;
+      if (r.kind === "init") return r.init.milestone ? <span className="text-sm text-fg-2">{[r.init.milestone, r.init.milestoneDate].filter(Boolean).join(" · ")}</span> : null;
       if (r.kind !== "kr") return null;
       const c = r.kr.history[0];
       if (!c) return <span className="text-fg-muted">—</span>;
@@ -129,6 +178,9 @@ export function OutlineTree({ objectives, krs, boxKey = "execution.outline", tit
     { key: "follow", header: t("follow.column"), cell: (r) => r.kind === "kr" ? <FollowUpCount kr={r.kr} /> : null },
   ];
   const columns = allColumns.filter((c) => !hidden.has(c.key as Field));
+  // A task row opens its parent's side window (initiative or key result).
+  const openOf = (r: Row) => r.kind === "group" ? null : r.kind === "obj" ? `obj:${r.obj.id}` : r.kind === "kr" ? `kr:${r.kr.id}` : r.kind === "init" ? `init:${r.init.id}`
+    : r.task.initiativeId ? `init:${r.task.initiativeId}` : `kr:${r.task.keyResultId}`;
 
   // Owners of the objectives and key results in the list, for the Owner filter (P2).
   // AC26/AC41: the same Status, Owner and Team filters as every other Execution view.
@@ -138,10 +190,10 @@ export function OutlineTree({ objectives, krs, boxKey = "execution.outline", tit
     test: (r, v) => r.kind === "kr" && (r.kr.status ?? "none") === v,
   }, {
     key: "owner", label: t("outline.owner"), options: owners,
-    test: (r, v) => (r.kind === "kr" ? r.kr.owner?.id === v : r.kind === "obj" ? r.obj.owner?.id === v : false),
+    test: (r, v) => (r.kind === "kr" ? r.kr.owner?.id === v : r.kind === "obj" ? r.obj.owner?.id === v : r.kind === "init" ? r.init.owner?.id === v : r.kind === "task" ? r.task.owner?.id === v : false),
   }, {
     key: "team", label: t("kanban.team"), options: teams,
-    test: (r, v) => (r.kind === "kr" ? r.kr.unitId === v : r.kind === "obj" ? r.obj.unitId === v : false),
+    test: (r, v) => (r.kind === "kr" ? r.kr.unitId === v : r.kind === "obj" ? r.obj.unitId === v : r.kind === "init" ? r.init.unitId === v : false),
   }];
   const objs = (shown: Row[]) => shown.flatMap((r) => (r.kind === "obj" ? [r.obj] : []));
 
@@ -179,9 +231,9 @@ export function OutlineTree({ objectives, krs, boxKey = "execution.outline", tit
     <ListBox<Row> boxKey={boxKey} title={title ?? t("outline.title")}
       sub={[t(objectives.length === 1 ? "home.tree.obj1" : "home.tree.objN", { n: objectives.length }), t(krCount === 1 ? "home.tree.kr1" : "home.tree.krN", { n: krCount })].join(" · ")}
       rows={rows} rowKey={(r) => r.key} columns={columns}
-      search={{ placeholder: t("outline.search"), text: (r) => (r.kind === "group" ? r.label : r.kind === "obj" ? `${r.obj.title} ${r.obj.unitName}` : r.kr.title) }}
-      filters={filters} kind={(r) => r.kind} opens={(r) => r.kind !== "group"} linkable={linkable}
-      view={view} only toolbar={<>{switcher}{display}</>} selection={selection}
+      search={{ placeholder: t("outline.search"), text: (r) => (r.kind === "group" ? r.label : r.kind === "obj" ? `${r.obj.title} ${r.obj.unitName}` : r.kind === "init" ? r.init.title : r.kind === "task" ? r.task.title : r.kr.title) }}
+      filters={filters} openKey={openOf} linkable={linkable}
+      view={view} only toolbar={<>{shownLevels && view === "table" && <ShowLevels page={boxKey} levels={levels} defaults={PAGE_LEVELS.execution!} onChange={setPicks} />}{switcher}{display}</>} selection={selection}
       views={[
         // AC40: with a group, one section of cards per group (in the same box); otherwise one grid.
         { value: "cards", label: t("view.cards"), render: (shown) => {
@@ -202,7 +254,9 @@ export function OutlineTree({ objectives, krs, boxKey = "execution.outline", tit
         { value: "timeline", label: t("view.timeline"), render: (shown) => <OkrTimeline objectives={objs(shown)} byId={byId} /> },
         { value: "columns", label: t("view.columns"), render: (shown) => <OkrColumns objectives={objs(shown)} byId={byId} options={options} /> },
       ]}
-      tree={{ parent: (r) => r.parent }} />
+      tree={{ parent: (r) => r.parent }}>
+      {work && <InitiativeDrawer rows={work.initiatives} threads={work.threads} />}
+    </ListBox>
   );
 }
 

@@ -1,7 +1,7 @@
 // The demo seed, shared by `npm run db:seed` and the weekly re-seed job (app/api/cron/reseed-demo).
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "../client";
-import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods, notifications, comments, events, changeRequests, retros, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes, krSources, initiatives, krInitiatives, krShares, shareCheckIns, savedReports, follows, periodSnapshots } from "../schema";
+import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods, notifications, comments, events, changeRequests, retros, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes, krSources, initiatives, krInitiatives, krShares, shareCheckIns, savedReports, follows, periodSnapshots, tasks } from "../schema";
 import { DEMO_STRATEGY, DEMO_PILLARS } from "./demo-strategy";
 import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT } from "./demo";
 import { DEMO_OKRS, DEMO_FOLLOW_UPS, DEMO_HISTORY, type DemoObjective } from "./demo-okr";
@@ -238,16 +238,40 @@ async function seedInitiatives(orgId: string, person: Record<string, string>, kr
   const unitOf = async (kr: string) => (await db.select({ unitId: keyResults.unitId }).from(keyResults).where(eq(keyResults.id, krIds[kr]!)))[0]!.unitId;
   const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
   const list = [
-    { kr: ["playbooks", "auto"], title: "SOAR playbook rollout", owner: "ES", status: "in_progress" as const, tasksDone: 14, tasksOpen: 5, tasksBlocked: 1, plannedHours: 160, spentHours: 118, milestone: "Phishing playbook live", milestoneDate: day(9), brief: "Move the top 20 alert types to automated playbooks in the SOAR platform." },
-    { kr: ["p1"], title: "Night shift triage rota", owner: "RA", status: "done" as const, tasksDone: 6, tasksOpen: 0, tasksBlocked: 0, plannedHours: 40, spentHours: 44, milestone: "", milestoneDate: null, brief: "" },
-    { kr: ["refs"], title: "German reference programme", owner: "EB", status: "in_progress" as const, tasksDone: 8, tasksOpen: 2, tasksBlocked: 0, plannedHours: 60, spentHours: 52, milestone: "Case study with HanseNet", milestoneDate: day(20), brief: "Case studies, reference calls and a customer quote for the German bundle." },
-    { kr: ["hamburg", "de-pipe"], title: "MDR partner offer", owner: "PW", status: "blocked" as const, tasksDone: 2, tasksOpen: 6, tasksBlocked: 2, plannedHours: 80, spentHours: 20, milestone: "Offer approved by Security Operations", milestoneDate: day(5), brief: "A white-label MDR bundle partners can resell. Waits for pricing from Security Operations." },
+    { kr: ["playbooks", "auto"], title: "SOAR playbook rollout", owner: "ES", status: "in_progress" as const, plannedHours: 160, spentHours: 118, milestone: "Phishing playbook live", milestoneDate: day(9), brief: "Move the top 20 alert types to automated playbooks in the SOAR platform." },
+    { kr: ["p1"], title: "Night shift triage rota", owner: "RA", status: "done" as const, plannedHours: 40, spentHours: 44, milestone: "", milestoneDate: null, brief: "" },
+    { kr: ["refs"], title: "German reference programme", owner: "EB", status: "in_progress" as const, plannedHours: 60, spentHours: 52, milestone: "Case study with HanseNet", milestoneDate: day(20), brief: "Case studies, reference calls and a customer quote for the German bundle." },
+    { kr: ["hamburg", "de-pipe"], title: "MDR partner offer", owner: "PW", status: "blocked" as const, plannedHours: 80, spentHours: 20, milestone: "Offer approved by Security Operations", milestoneDate: day(5), brief: "A white-label MDR bundle partners can resell. Waits for pricing from Security Operations." },
   ];
+  // F19: each initiative's tasks (its counts are calculated from these). [title, owner, status, due in days, blocked reason]
+  type T = [string, string, "todo" | "doing" | "blocked" | "done", number, string?];
+  const work: Record<string, T[]> = {
+    "SOAR playbook rollout": [
+      ["Phishing playbook in production", "ES", "doing", 3], ["Malware triage playbook", "ES", "done", -10], ["Account lockout playbook", "RA", "done", -6],
+      ["Connect the EDR to the SOAR platform", "ES", "blocked", -1, "Waiting for the EDR vendor's API key"], ["Runbook for failed playbooks", "RA", "todo", 8],
+      ["Train the night shift on playbooks", "RA", "todo", 12], ["Suspicious login playbook", "ES", "done", -3],
+    ],
+    "Night shift triage rota": [["Draft the rota", "RA", "done", -40], ["Agree on-call pay", "RA", "done", -30], ["First month review", "RA", "done", -5]],
+    "German reference programme": [
+      ["Case study with HanseNet", "EB", "doing", 6], ["Reference call list", "EB", "done", -12], ["Customer quote for the bundle page", "MO", "done", -4], ["Reference webinar with two customers", "EB", "done", -2],
+    ],
+    "MDR partner offer": [
+      ["MDR price list from Security Operations", "SO", "blocked", -2, "Pricing not agreed with finance"], ["Partner terms draft", "PW", "done", -9],
+      ["Partner kick-off deck", "PW", "todo", 7], ["White-label portal mock-up", "EB", "blocked", 2, "Needs the price list first"], ["Shortlist 10 MSP partners", "PW", "doing", 4],
+    ],
+  };
   for (const x of list) {
-    const [i] = await db.insert(initiatives).values({ orgId, unitId: await unitOf(x.kr[0]!), title: x.title, brief: x.brief, ownerId: person[x.owner]!, status: x.status, tasksDone: x.tasksDone, tasksOpen: x.tasksOpen, tasksBlocked: x.tasksBlocked,
+    const [i] = await db.insert(initiatives).values({ orgId, unitId: await unitOf(x.kr[0]!), title: x.title, brief: x.brief, ownerId: person[x.owner]!, status: x.status,
       plannedHours: x.plannedHours, spentHours: x.spentHours, milestone: x.milestone, milestoneDate: x.milestoneDate }).returning();
     await db.insert(krInitiatives).values(x.kr.map((k) => ({ orgId, keyResultId: krIds[k]!, initiativeId: i!.id })));
+    const ts = work[x.title] ?? [];
+    if (ts.length) await db.insert(tasks).values(ts.map(([title, owner, status, due, reason], n) => ({ orgId, initiativeId: i!.id, title, ownerId: person[owner]!, status, dueOn: day(due), blockedReason: reason ?? "", sort: n + 1 })));
   }
+  // Small actions straight on a key result.
+  await db.insert(tasks).values([
+    { orgId, keyResultId: krIds["de-pipe"]!, title: "Call the three biggest resellers", ownerId: person["EB"]!, status: "doing" as const, dueOn: day(3), sort: 1 },
+    { orgId, keyResultId: krIds["de-pipe"]!, title: "Update the partner pipeline sheet", ownerId: person["MO"]!, status: "todo" as const, dueOn: day(-1), sort: 2 },
+  ]);
   const [mdr] = await db.select({ id: initiatives.id }).from(initiatives).where(and(eq(initiatives.orgId, orgId), eq(initiatives.title, "MDR partner offer")));
   await db.insert(comments).values({ orgId, on: "initiative", entityId: mdr!.id, authorId: person["PW"]!, body: "@Samuel O. can we have the MDR price list by Friday?", createdAt: new Date(Date.now() - 6 * 3_600_000) });
 }

@@ -792,3 +792,12 @@ Slice 27 of `docs/features/okr/tasks.md` (spec F5; AC10).
   - archiving a cycle (F1);
   - the screen gaps against the v17 wireframes;
   - F19 tasks (slices 61–63).
+
+## 2026-12-11 — Tasks, first part (slice 61a: OKR-AC-57, OKR-AC-58, OKR-AC-59, OKR-AC-68)
+- **Tasks** (F19, OKR-AC-57): a new `tasks` table (migration `0045_tasks`). A task has one parent (an initiative or a key result), an owner (me by default), a due date (a week out by default), a status (To do, Doing, Blocked, Done), a blocked reason and an order. Every add, change and delete is logged with Undo; deletes ask first.
+- **Initiative side window:** tabs Overview · Tasks · Discussion. Tasks has quick add (Enter), groups by status (Blocked first, Done folded), tick to complete, a status menu, and Blocked asks why.
+- **Counts from tasks** (OKR-AC-58): an initiative's open, done and blocked counts are calculated from its tasks ("3 of 7 done · 1 blocked", or "No tasks yet"); the typed count fields are gone from the form. "Work done, outcome not moving" uses them.
+- **Key result Work tab** (OKR-AC-68): its own tasks with quick add, its initiatives' counts and "Tasks X of Y done" beside the key result. Tasks never move key result progress.
+- **Show switch** (OKR-AC-59, Execution only): one shared `ShowLevels` dropdown in the toolbar of Execution › Table with Objectives, Key results, Initiatives and Tasks. Levels next to each other nest (a key result's own tasks sit directly under it); lower levels alone list flat with what they belong to. Remembered per person; Reset returns to Objectives · Key results. Initiative and task rows open their side window.
+- **Tests:** unit tests for `lib/domain/tasks.ts`; e2e for the initiative Tasks tab with Undo, the key result Work tab, and the Show switch (all with axe).
+- **Left out (61b and later):** the Show switch on other pages and views (Cards, Timeline, Kanban by task status), migrating Follow-up actions to tasks, collaborators, help requests (slice 62), My work (slice 63), and the History and Updates tabs of the initiative side window.

@@ -16,9 +16,9 @@ type Row =
   | { key: string; parent: null; kind: "person"; m: MemberLine }
   | { key: string; parent: string; kind: "kr"; kr: KrRow; role?: "owner" | "contributor" };
 
-const CHIP = { obj: ["var(--unit-company-bg)", "var(--unit-company-tx)"], kr: ["var(--selected)", "var(--accent)"] } as const;
+const CHIP = { obj: ["var(--unit-company-bg)", "var(--unit-company-tx)"], kr: ["var(--selected)", "var(--accent)"], init: ["var(--unit-team-bg)", "var(--unit-team-tx)"], task: ["var(--st-ns-bg)", "var(--st-ns-tx)"] } as const;
 /** OBJ / KR chip in front of a tree row. */
-export function Chip({ kind, label }: { kind: "obj" | "kr"; label: string }) {
+export function Chip({ kind, label }: { kind: keyof typeof CHIP; label: string }) {
   return <span className="shrink-0 rounded-control px-2 text-xs font-bold uppercase tracking-caps" style={{ background: CHIP[kind][0], color: CHIP[kind][1] }}>{label}</span>;
 }
 

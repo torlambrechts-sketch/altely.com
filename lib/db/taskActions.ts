@@ -1,0 +1,93 @@
+"use server";
+// Tasks (F19, slice 61a): add, change status (Blocked needs a reason), rename, delete. Every write goes through the event log with Undo.
+import { and, eq, max } from "drizzle-orm";
+import { z } from "zod";
+import { db } from "@/db/client";
+import { tasks, initiatives, keyResults, objectives, people } from "@/db/schema";
+import { getCtx, type Ctx } from "./context";
+import { signUndo } from "./undoToken";
+import { writeWithEvents } from "./writeWithEvents";
+import { canSee } from "./visibility";
+import { canManageInitiative } from "@/lib/domain/initiatives";
+import { canEditObjective } from "@/lib/domain/okrEdit";
+import { TASK_STATUSES, canAddTask, canEditTask, defaultDue, taskStatusError, oneParent } from "@/lib/domain/tasks";
+import { fill } from "@/lib/domain/format";
+import type { Result } from "./actions";
+
+const tr = (ctx: Ctx) => (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
+const Id = z.string().min(1).max(64);
+const Parent = z.object({ initiativeId: Id.nullable().default(null), keyResultId: Id.nullable().default(null) }).refine(oneParent);
+const AddInput = z.object({ title: z.string().trim().min(1).max(200), ownerId: Id.nullable().optional(), dueOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional() });
+
+/** The parent of a task: its unit, whether the actor manages it, and whether the actor can see it. Null when not in this org or not visible. */
+async function parentOf(ctx: Ctx, p: { initiativeId: string | null; keyResultId: string | null }) {
+  if (p.initiativeId) {
+    const [i] = await db.select().from(initiatives).where(and(eq(initiatives.orgId, ctx.org.id), eq(initiatives.id, p.initiativeId)));
+    return i ? { unitId: i.unitId, manages: canManageInitiative(ctx.actor, i) } : null;
+  }
+  const [k] = await db.select().from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, p.keyResultId!)));
+  if (!k || !(await canSee(ctx, "kr", k.id))) return null;
+  const [o] = await db.select({ unitId: objectives.unitId, ownerId: objectives.ownerId }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.id, k.objectiveId)));
+  return { unitId: k.unitId, manages: k.ownerId === ctx.me.id || (!!o && canEditObjective(ctx.actor, o)) };
+}
+
+async function load(ctx: Ctx, id: string) {
+  const [x] = await db.select().from(tasks).where(and(eq(tasks.orgId, ctx.org.id), eq(tasks.id, Id.parse(id))));
+  if (!x) return null;
+  const p = await parentOf(ctx, x);
+  return p ? { task: x, parent: p } : null;
+}
+
+/** AC57: add a task to an initiative or a key result. Owner: me unless given; due: a week from today unless given; status To do. */
+export async function addTask(slug: string, parent: z.input<typeof Parent>, input: z.input<typeof AddInput>): Promise<Result & { id?: string }> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const pv = Parent.safeParse(parent); const v = AddInput.safeParse(input);
+  if (!pv.success) return { ok: false, message: t("err.invalid") };
+  if (!v.success) return { ok: false, message: t("task.err.title") };
+  if (!canAddTask(ctx.actor)) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  const p = await parentOf(ctx, pv.data);
+  if (!p) return { ok: false, message: t("checkin.err.notFound") };
+  const ownerId = v.data.ownerId ?? ctx.me.id;
+  if (!(await db.select({ id: people.id }).from(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, ownerId))))[0]) return { ok: false, message: t("okrEdit.err.invalid") };
+  const col = pv.data.initiativeId ? tasks.initiativeId : tasks.keyResultId;
+  const [last] = await db.select({ n: max(tasks.sort) }).from(tasks).where(and(eq(tasks.orgId, ctx.org.id), eq(col, (pv.data.initiativeId ?? pv.data.keyResultId)!)));
+  const today = new Date().toISOString().slice(0, 10);
+  const r = await writeWithEvents.insert(ctx, "tasks", { ...pv.data, title: v.data.title, ownerId, dueOn: v.data.dueOn ?? defaultDue(today), status: "todo", sort: (last?.n ?? 0) + 1 }, { section: "tasks", unitId: p.unitId });
+  return { ok: true, id: r.id, message: t("task.toast.added", { title: v.data.title }), undo: signUndo({ kind: "ops", ops: r.undo }) };
+}
+
+/** Change a task's status; Blocked needs a reason (AC60's help request comes in slice 62). Tick to complete is status Done. */
+export async function setTaskStatus(slug: string, id: string, status: string, reason = ""): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const s = z.enum(TASK_STATUSES).safeParse(status); const why = z.string().max(300).safeParse(reason);
+  if (!s.success || !why.success) return { ok: false, message: t("err.invalid") };
+  const x = await load(ctx, id);
+  if (!x) return { ok: false, message: t("checkin.err.notFound") };
+  if (!canEditTask(ctx.actor, x.task, x.parent.manages)) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  const e = taskStatusError(s.data, why.data); if (e) return { ok: false, message: t(e) };
+  if (x.task.status === s.data && s.data !== "blocked") return { ok: true, message: t("task.toast.same") };
+  const ops = await writeWithEvents.update(ctx, "tasks", x.task.id, { status: s.data, blockedReason: s.data === "blocked" ? why.data.trim() : "" }, { section: "tasks", unitId: x.parent.unitId });
+  return { ok: true, message: t(`task.toast.${s.data}`, { title: x.task.title }), undo: signUndo({ kind: "ops", ops }) };
+}
+
+/** Change a task's title, owner or due date. */
+export async function updateTask(slug: string, id: string, input: z.input<typeof AddInput>): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const v = AddInput.safeParse(input); if (!v.success) return { ok: false, message: t("task.err.title") };
+  const x = await load(ctx, id);
+  if (!x) return { ok: false, message: t("checkin.err.notFound") };
+  if (!canEditTask(ctx.actor, x.task, x.parent.manages)) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  if (v.data.ownerId && !(await db.select({ id: people.id }).from(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, v.data.ownerId))))[0]) return { ok: false, message: t("okrEdit.err.invalid") };
+  const ops = await writeWithEvents.update(ctx, "tasks", x.task.id, { title: v.data.title, ...(v.data.ownerId !== undefined ? { ownerId: v.data.ownerId } : {}), ...(v.data.dueOn !== undefined ? { dueOn: v.data.dueOn } : {}) }, { section: "tasks", unitId: x.parent.unitId });
+  return { ok: true, message: t("task.toast.saved", { title: v.data.title }), undo: signUndo({ kind: "ops", ops }) };
+}
+
+/** Delete a task (after a confirm). Undo brings it back. */
+export async function deleteTask(slug: string, id: string): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const x = await load(ctx, id);
+  if (!x) return { ok: false, message: t("checkin.err.notFound") };
+  if (!canEditTask(ctx.actor, x.task, x.parent.manages)) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  const ops = await writeWithEvents.remove(ctx, "tasks", x.task.id, [], { section: "tasks", unitId: x.parent.unitId });
+  return { ok: true, message: t("task.toast.deleted", { title: x.task.title }), undo: signUndo({ kind: "ops", ops }) };
+}

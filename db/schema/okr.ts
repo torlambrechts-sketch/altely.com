@@ -264,7 +264,7 @@ export const krSources = sqliteTable("kr_sources", {
 }, (t) => [uniqueIndex("kr_sources_kr").on(t.keyResultId)]);
 
 /** An initiative (F4): the work that should move one or more key results. Keeps its own status; never sets a key result's progress
- *  unless that key result's source is "initiatives". Tasks and hours are entered on the initiative (no task module in the MVP). */
+ *  unless that key result's source is "initiatives". Task counts are calculated from `tasks` (F19); the typed count columns are no longer used. */
 export const initiatives = sqliteTable("initiatives", {
   ...base(),
   unitId: text("unit_id").notNull().references(() => units.id, { onDelete: "cascade" }),
@@ -280,6 +280,19 @@ export const initiatives = sqliteTable("initiatives", {
   milestone: text("milestone").notNull().default(""),
   milestoneDate: text("milestone_date"),
 }, (t) => [index("initiatives_unit").on(t.orgId, t.unitId)]);
+
+/** A task (F19): light work with exactly one parent, an initiative or a key result (small actions). Counts on initiatives are calculated from these. */
+export const tasks = sqliteTable("tasks", {
+  ...base(),
+  initiativeId: text("initiative_id").references(() => initiatives.id, { onDelete: "cascade" }),
+  keyResultId: text("key_result_id").references(() => keyResults.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  ownerId: text("owner_id").references(() => people.id, { onDelete: "set null" }),
+  dueOn: text("due_on"),
+  status: text("status", { enum: ["todo", "doing", "blocked", "done"] }).notNull().default("todo"),
+  blockedReason: text("blocked_reason").notNull().default(""),
+  sort: integer("sort").notNull().default(0),
+}, (t) => [index("tasks_initiative").on(t.orgId, t.initiativeId), index("tasks_kr").on(t.orgId, t.keyResultId)]);
 
 /** Which initiatives serve which key result (many to many), with a weight for the "initiatives" progress source. */
 export const krInitiatives = sqliteTable("kr_initiatives", {

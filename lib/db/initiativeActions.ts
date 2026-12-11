@@ -8,6 +8,9 @@ import { getCtx, type Ctx } from "./context";
 import { signUndo } from "./undoToken";
 import { writeWithEvents } from "./writeWithEvents";
 import { initiativeRows, initiativeThreads, type InitiativeRow } from "./initiatives";
+import { tasksOf, type TaskRow } from "./tasks";
+import { canSee } from "./visibility";
+import { canAddTask } from "@/lib/domain/tasks";
 import type { ThreadRow } from "@/components/betelos/home/types";
 import { canManageInitiative, workDone, workNotMoving, INITIATIVE_STATUSES } from "@/lib/domain/initiatives";
 import { canCreateObjective, canEditObjective } from "@/lib/domain/okrEdit";
@@ -19,7 +22,6 @@ const Id = z.string().min(1).max(64);
 const Input = z.object({
   title: z.string().trim().min(1).max(120), brief: z.string().trim().max(2000).default(""), ownerId: Id.nullable().default(null),
   status: z.enum(INITIATIVE_STATUSES).default("not_started"),
-  tasksOpen: z.coerce.number().int().min(0).max(100000).default(0), tasksDone: z.coerce.number().int().min(0).max(100000).default(0), tasksBlocked: z.coerce.number().int().min(0).max(100000).default(0),
   plannedHours: z.coerce.number().min(0).max(1e6).default(0), spentHours: z.coerce.number().min(0).max(1e6).default(0),
   milestone: z.string().trim().max(120).default(""), milestoneDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().default(null),
 });
@@ -89,12 +91,19 @@ export async function unlinkInitiative(slug: string, krId: string, initiativeId:
 }
 
 /** A key result's Work: its linked initiatives, the share done, the signal, and what can still be linked. */
-export async function krWork(slug: string, krId: string, progress: number): Promise<{ rows: InitiativeRow[]; threads: Record<string, ThreadRow[]>; done: number | null; notMoving: boolean; blocked: number; canEdit: boolean; options: { value: string; label: string }[] }> {
+export async function krWork(slug: string, krId: string, progress: number): Promise<{ rows: InitiativeRow[]; threads: Record<string, ThreadRow[]>; done: number | null; notMoving: boolean; blocked: number; canEdit: boolean; options: { value: string; label: string }[]; tasks: TaskRow[]; canAddTask: boolean; completion: { done: number; all: number } }> {
   const ctx = await getCtx(slug);
+  if (!(await canSee(ctx, "kr", krId))) return { rows: [], threads: {}, done: null, notMoving: false, blocked: 0, canEdit: false, options: [], tasks: [], canAddTask: false, completion: { done: 0, all: 0 } };
+  const editable = await krEditable(ctx, krId);
+  const [own] = await db.select({ ownerId: keyResults.ownerId }).from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
+  // F19: the key result's own tasks (small actions); AC68: completion of all its tasks shows beside it, progress never moves.
+  const krTasks = await tasksOf(ctx, { keyResultId: krId }, !!editable || own?.ownerId === ctx.me.id);
   const links = await db.select().from(krInitiatives).where(and(eq(krInitiatives.orgId, ctx.org.id), eq(krInitiatives.keyResultId, krId)));
   const all = await initiativeRows(ctx);
   const rows = all.filter((r) => links.some((l) => l.initiativeId === r.id));
   const done = workDone(rows.map((r) => ({ ...r, weight: links.find((l) => l.initiativeId === r.id)?.weight ?? 1 })));
-  return { rows, threads: await initiativeThreads(ctx, rows.map((r) => r.id)), done, notMoving: workNotMoving(done, progress), blocked: rows.reduce((a, r) => a + r.tasksBlocked + (r.status === "blocked" ? 1 : 0), 0),
-    canEdit: !!(await krEditable(ctx, krId)), options: all.filter((r) => !rows.some((x) => x.id === r.id)).map((r) => ({ value: r.id, label: `${r.title} · ${r.unitName}` })) };
+  const all2 = [...krTasks, ...rows.flatMap((r) => r.tasks)];
+  return { rows, threads: await initiativeThreads(ctx, rows.map((r) => r.id)), done, notMoving: workNotMoving(done, progress), blocked: rows.reduce((a, r) => a + r.tasksBlocked + (r.status === "blocked" ? 1 : 0), 0) + krTasks.filter((x) => x.status === "blocked").length,
+    tasks: krTasks, canAddTask: canAddTask(ctx.actor), completion: { done: all2.filter((x) => x.status === "done").length, all: all2.length },
+    canEdit: !!editable, options: all.filter((r) => !rows.some((x) => x.id === r.id)).map((r) => ({ value: r.id, label: `${r.title} · ${r.unitName}` })) };
 }
