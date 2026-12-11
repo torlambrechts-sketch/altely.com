@@ -726,3 +726,19 @@ Slice 27 of `docs/features/okr/tasks.md` (spec F5; AC10).
   - the coverage strip shows how many planned objectives are not linked to a priority, with "Link them" (AC51).
 - **Tests:** unit tests for late grading, the look-back period, setting changes and teams not done; e2e `cycle-wave-1.spec.ts`. The old "can't start while ungraded" e2e was removed (the rule changed).
 - **Left out (wave 2, slice 60):** reading snapshots (scope change view, period compare), the one-view cycle overview in Execution › Cycle, and AC53–AC56.
+
+## 2026-12-11 — Cycle wave 2 (slice 60: OKR-AC-53–OKR-AC-56)
+- **Overview (AC53):** Execution › Cycle opens on a new Overview section (Overview · Planning · Session · Close · Library · Trash).
+  - Summary strip: stage, time left, share of key results on pace, and scope change since start (added, dropped, re-targeted), measured against the period's start snapshot.
+  - Each scope figure opens the Scope change list filtered to it, with who and when (from the event log, or the approved change request); a row opens its key result.
+  - Timeline of the running period: start, mid-cycle review, end (and when the next period starts), grading closes, today.
+  - Teams table: key results, on pace, checked in this week, and the next period's plan (draft, in review, approved, or not started).
+- **Planning (AC54):** a Teams table under the board lists every team in scope, also those with no drafts ("Not started"), with draft, in review and approved counts and the session date; board columns show the same counts. The header shows "Planning closes in N days".
+- **Close (AC55):** admins and leads of top-level units see Close readiness per team: objectives graded (every key result has a final score), decisions made, retrospective written, ready or not.
+- **Carry-over chain (AC56):** an objective carried over two or more times shows its chain in the side window ("Carried over 2 times: Q1 FY27 → Q2 FY27 → Q3 FY27"); Reports › Cycles has a "Carried 2+ times" column.
+- **Demo data:** Q2 FY27 has a start snapshot (three key results re-targeted since, two added with "Deliver bundles on time"); Security Operations' triage objective is carried twice.
+- **Tests:** unit tests for scope change, on pace, stage, planning counts, close readiness and who sees it, and the carry chain; e2e `cycle-wave-2.spec.ts`.
+- **Left out:**
+  - the scope chart over time (the figures and the list are there; the chart needs a snapshot per week);
+  - comparing two periods from their close snapshots;
+  - a wireframe for Overview (none in the catalogue; built from the spec section with the shared components).

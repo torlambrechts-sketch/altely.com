@@ -54,6 +54,7 @@ export { CheckInAll } from "./home/CheckInAll";
 export { AnswerTile, KrLine, KrStatus, Avatars, FeedItem, MemberRow, TeamHeader, UnitLines, KrList, KrDrawer } from "./home/Okr";
 export { TeamTree } from "./home/TeamTree";
 export { CycleHistory } from "./home/History";
+export { CycleOverview, CloseReadiness } from "./strategy/CycleOverview";
 export { NudgeButton } from "./home/Nudge";
 export { AsksToUs } from "./home/FollowUps";
 export { NewObjectiveButton, ObjectiveDrawer } from "./home/OkrEdit";
