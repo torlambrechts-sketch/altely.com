@@ -3,7 +3,7 @@ import { saveAsTemplate } from "@/lib/db/templateActions";
 import { FollowButton } from "../reports/Follow";
 import { TEMPLATES, type OkrTemplate } from "@/lib/domain/templates";
 import { SuggestButton, SuggestionList } from "./Suggestions";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
@@ -20,10 +20,10 @@ import { StatusPill } from "../StatusPill";
 import { objectiveSummary } from "@/lib/domain/okr";
 import { Discussion } from "./Discussion";
 import { HistoryTimeline } from "./History";
-import { QualityHints, QualityGrade } from "./Quality";
+import { QualityHints, QualityGrade, QualityBox } from "./Quality";
 import { ObjectiveAccess, ShareModal } from "./Access";
 import { ApprovalField, ApprovalActions } from "./Approval";
-import { krHints, objectiveHints } from "@/lib/domain/quality";
+import { krHints, objectiveChecks } from "@/lib/domain/quality";
 import { draftObjective } from "@/lib/db/draftActions";
 import type { OkrDraftT } from "@/lib/domain/drafts";
 import { saveDescription } from "@/lib/db/okrEditActions";
@@ -31,6 +31,9 @@ import { createObjective, updateObjective, deleteObjective, createKr, updateKr, 
 import { KR_FORMATS, KR_DIRECTIONS, OBJECTIVE_KINDS, CADENCES, type KrFormat, type KrDirection, type ObjectiveKind, type Cadence } from "@/lib/domain/enums";
 import { Icon } from "../Icon";
 import { KrWork } from "./Work";
+import { ViewSwitch } from "../ViewSwitch";
+import { formatValue } from "@/lib/domain/okr";
+import { krPreview } from "@/lib/domain/okrEdit";
 import type { KrRow, ObjectiveRow, OkrOptions } from "./types";
 
 function useCounts() {
@@ -76,6 +79,7 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId,
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { if (startGoal && startGoal.trim().length >= 3) void makeDraft(startGoal); }, []);
   const isCompany = unitId === options.rootUnitId;
+  const formId = useId();
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) { setError(t("okrEdit.err.title")); return; }
@@ -86,8 +90,10 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId,
     if (!obj && "id" in r && typeof r.id === "string") openItem(`obj:${r.id}`);
   };
   return (
-    <Modal open={open} onOpenChange={onOpenChange} title={t(obj ? "okrEdit.editObjective" : "okrEdit.newObjective")}>
-      <form onSubmit={save} className="flex flex-col gap-4" data-objective-form>
+    <Modal side open={open} onOpenChange={onOpenChange} title={t(obj ? "okrEdit.editObjective" : "okrEdit.newObjective")}
+      context={obj ? t("form.objective.ctx", { title: obj.title }) : t("form.newObjective.ctx", { team: options.units.find((u) => u.value === unitId)?.label ?? "" })}
+      actions={<><Button type="button" onClick={() => onOpenChange(false)}>{t("common.cancel")}</Button><Button type="submit" form={formId} variant="primary">{t(obj ? "common.save" : "form.createObjective")}</Button></>}>
+      <form id={formId} onSubmit={save} className="flex flex-col gap-4" data-objective-form>
         {!obj && <Field label={t("library.start")}><Select value={templateId} placeholder={t("library.none")} onChange={(v) => { setTemplateId(v); const x = TEMPLATES.find((y) => y.id === v); if (x) setTitle(x.title); }}
           options={TEMPLATES.map((x) => ({ value: x.id, label: `${x.title} · ${t(`library.fn.${x.fn}`)}` }))} /></Field>}
         {!obj && tpl && <p className="m-0 text-sm text-fg-2" data-template-krs>{t("library.willAdd", { krs: tpl.krs.map((k) => k.title).join(", ") })}</p>}
@@ -116,19 +122,15 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId,
         <Field label={t("visibility.label")}><Select value={visibility} onChange={(v) => { setVisibility(v as "public" | "unit" | "private"); setError(null); }} options={[{ value: "public", label: t("visibility.public") }, { value: "unit", label: t("visibility.unit") }, { value: "private", label: t("visibility.private") }]} /></Field>
         {visibility === "private" && <Field label={t("visibility.reason")}><TextInput maxLength={300} value={privateReason} onChange={(e) => { setPrivateReason(e.target.value); setError(null); }} /></Field>}
         {isCompany && options.pillars.length > 0 && <Field label={t("strategy.pillar")}><Select value={pillarId} onChange={setPillar} placeholder={t("common.none")} options={options.pillars} /></Field>}
-        <QualityHints hints={objectiveHints({ title, top: isCompany, supports: supportsKrId || null })} />
+        <QualityBox {...objectiveChecks({ title, top: isCompany, supports: supportsKrId || null, krs: obj ? obj.krIds.length : (tpl?.krs.length ?? draft?.krs.length ?? 0) })} />
         {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
-        <div className="flex justify-end gap-2">
-          <Button type="button" onClick={() => onOpenChange(false)}>{t("common.cancel")}</Button>
-          <Button type="submit" variant="primary">{t(obj ? "common.save" : "okrEdit.create")}</Button>
-        </div>
       </form>
     </Modal>
   );
 }
 
 /** Create or edit a key result: title, owner, contributors, format, start and target. */
-export function KrForm({ open, onOpenChange, objectiveId, kr }: { open: boolean; onOpenChange: (o: boolean) => void; objectiveId: string; kr?: KrRow }) {
+export function KrForm({ open, onOpenChange, objectiveId, kr, objective }: { open: boolean; onOpenChange: (o: boolean) => void; objectiveId: string; kr?: KrRow; /** For the context line and the preview's period. */ objective?: ObjectiveRow }) {
   const t = useT();
   const { slug, people = [] } = useApp();
   const { run } = useWrite();
@@ -159,9 +161,15 @@ export function KrForm({ open, onOpenChange, objectiveId, kr }: { open: boolean;
     if (r.ok) onOpenChange(false); else setError(r.message);
   };
   const others = people.filter((p) => p.id !== ownerId && !contributors.includes(p.id));
+  const formId = useId();
+  const pv = krPreview({ start: Number(start), target: Number(target), direction, startOn: objective?.startOn, endOn: objective?.endOn, today: new Date().toISOString().slice(0, 10) });
+  const showPreview = !milestone && start.trim() !== "" && target.trim() !== "" && Number.isFinite(Number(start)) && Number.isFinite(Number(target));
+  const pickFormat = (v: string) => { setFormat(v as KrFormat); setError(null); if (v === "milestone") { setStart("0"); setTarget("1"); setDirection("increase"); } };
   return (
-    <Modal open={open} onOpenChange={onOpenChange} title={t(kr ? "okrEdit.editKr" : "okrEdit.newKr")}>
-      <form onSubmit={save} className="flex flex-col gap-4" data-kr-form>
+    <Modal side open={open} onOpenChange={onOpenChange} title={t(kr ? "okrEdit.editKr" : "okrEdit.newKr")}
+      context={kr ? t("form.kr.ctx", { title: kr.title }) : t("form.newKr.ctx", { objective: objective?.title ?? "" })}
+      actions={<><Button type="button" onClick={() => onOpenChange(false)}>{t("common.cancel")}</Button><Button type="submit" form={formId} variant="primary">{t(kr ? "common.save" : "form.addKr")}</Button></>}>
+      <form id={formId} onSubmit={save} className="flex flex-col gap-4" data-kr-form>
         <Field label={t("okrEdit.title")}><TextInput maxLength={120} value={title} onChange={(e) => { setTitle(e.target.value); setError(null); }} /></Field>
         <Field label={t("okr.owner")}><Select value={ownerId} onChange={(v) => { setOwnerId(v); setContributors((c) => c.filter((x) => x !== v)); }} placeholder={t("common.none")} options={people.map((p) => ({ value: p.id, label: p.name }))} /></Field>
         <div className="flex flex-col gap-2">
@@ -171,8 +179,11 @@ export function KrForm({ open, onOpenChange, objectiveId, kr }: { open: boolean;
               <button type="button" className="grid h-6 w-6 place-items-center rounded-full text-fg-muted outline-none hover:bg-line focus-visible:ring-2 focus-visible:ring-accent" aria-label={t("okrEdit.removeContributor", { name: name(id) })} onClick={() => setContributors((c) => c.filter((x) => x !== id))}>×</button></li>)}
           </ul>}
         </div>
+        <div className="flex flex-col gap-1" data-kr-metric>
+          <span className="text-sm font-semibold text-fg" aria-hidden>{t("form.kr.metric")}</span>
+          <ViewSwitch radio label={t("form.kr.metric")} value={format} onChange={pickFormat} options={KR_FORMATS.map((f) => ({ value: f, label: t(`form.metric.${f}`) }))} />
+        </div>
         <div className="grid grid-cols-3 gap-3">
-          <Field label={t("okrEdit.format")}><Select value={format} onChange={(v) => { setFormat(v as KrFormat); if (v === "milestone") { setStart("0"); setTarget("1"); setDirection("increase"); } }} options={KR_FORMATS.map((f) => ({ value: f, label: t(`okrEdit.format.${f}`) }))} /></Field>
           <Field label={t("okrEdit.direction")}><Select value={direction} disabled={milestone} onChange={(v) => { setDirection(v as KrDirection); setError(null); }} options={KR_DIRECTIONS.map((d) => ({ value: d, label: t(`okrEdit.direction.${d}`) }))} /></Field>
           <Field label={t("okrEdit.weight")}><Select value={weight} onChange={setWeight} options={["1", "2", "3"].map((w) => ({ value: w, label: t(`okrEdit.weight.${w}`) }))} /></Field>
         </div>
@@ -185,12 +196,12 @@ export function KrForm({ open, onOpenChange, objectiveId, kr }: { open: boolean;
           <Field label={t("okrEdit.krDue")}><TextInput type="date" value={dueOn} onChange={(e) => setDueOn(e.target.value)} /></Field>
           <Field label={t("okrEdit.cadence")}><Select value={cadence} onChange={(v) => setCadence(v as Cadence)} options={CADENCES.map((c) => ({ value: c, label: t(`okrEdit.cadence.${c}`) }))} /></Field>
         </div>
+        {showPreview && <div role="status" aria-live="polite" className="flex flex-col gap-1 rounded-box bg-soft p-4 text-sm" data-kr-preview>
+          <span className="kicker">{t("form.kr.preview")}</span>
+          <span className="text-fg">{[t("form.kr.previewLine", { start: formatValue(Number(start), format), target: formatValue(Number(target), format) }), pv.expected != null && pv.week != null ? t("form.kr.previewExpected", { value: formatValue(pv.expected, format), n: pv.week }) : ""].filter(Boolean).join(" · ")}</span>
+        </div>}
         <QualityHints hints={title.trim() ? krHints({ title, startValue: start, target, direction }).filter((h) => h !== "noTarget") : []} />
         {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
-        <div className="flex justify-end gap-2">
-          <Button type="button" onClick={() => onOpenChange(false)}>{t("common.cancel")}</Button>
-          <Button type="submit" variant="primary">{t(kr ? "common.save" : "okrEdit.create")}</Button>
-        </div>
       </form>
     </Modal>
   );
@@ -371,7 +382,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
     {obj && modal === "edit" && <ObjectiveForm open onOpenChange={(o) => setModal(o ? "edit" : null)} options={options} obj={obj} />}
     {obj && modal === "share" && <ShareModal obj={obj} onClose={() => setModal(null)} />}
     {obj && modal === "handover" && <HandOverForm obj={obj} onDone={() => setModal(null)} />}
-    {obj && modal === "kr" && <KrForm open onOpenChange={(o) => setModal(o ? "kr" : null)} objectiveId={obj.id} />}
+    {obj && modal === "kr" && <KrForm open onOpenChange={(o) => setModal(o ? "kr" : null)} objectiveId={obj.id} objective={obj} />}
     {obj && <ConfirmDelete open={modal === "delete"} onOpenChange={(o) => setModal(o ? "delete" : null)} title={t("okrEdit.deleteObjective", { title: obj.title })}
       body={t("okrEdit.deleteObjectiveBody", { krs: c.krs, checkIns: c.checkIns })}
       onConfirm={async () => { const r = await run(() => deleteObjective(slug, obj.id)); if (r.ok) close(); }} />}

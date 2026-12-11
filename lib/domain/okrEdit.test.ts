@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { canCreateObjective, canEditObjective, creatableUnits, cleanContributors, contributorDiff, overwrites } from "./okrEdit";
+import { canCreateObjective, canEditObjective, creatableUnits, cleanContributors, contributorDiff, overwrites, krPreview } from "./okrEdit";
 
 const admin = { personId: "a", isAdmin: true, leadOf: [] };
 const lead = { personId: "l", isAdmin: false, leadOf: ["u7"] };
@@ -45,5 +45,18 @@ describe("overwrites (AC20, key results)", () => {
     expect(overwrites({ title: "A", target: 10 }, { title: "B", target: 10 }, { title: "A", target: 12 })).toEqual(["title"]);
     expect(overwrites({ title: "A", target: 10 }, { title: "A", target: 10 }, { title: "C", target: 12 })).toEqual([]);
     expect(overwrites({ title: "A" }, { title: "B" }, { title: "B" })).toEqual([]);
+  });
+});
+
+describe("krPreview (slice 58b)", () => {
+  const p = { startOn: "2026-01-01", endOn: "2026-04-01" };
+  it("is a straight line from baseline to target", () => {
+    const r = krPreview({ start: 0, target: 90, direction: "increase", ...p, today: "2026-02-15" });
+    expect(r.week).toBe(7);
+    expect(r.expected).toBeCloseTo(45, 0);
+  });
+  it("has no expected value for ranges, thresholds or before the period starts", () => {
+    expect(krPreview({ start: 0, target: 9, direction: "between", ...p, today: "2026-02-01" }).expected).toBeNull();
+    expect(krPreview({ start: 0, target: 9, direction: "increase", ...p, today: "2025-12-01" }).expected).toBeNull();
   });
 });

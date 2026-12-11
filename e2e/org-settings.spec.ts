@@ -41,6 +41,6 @@ test("save an objective as a template, publish it to the library, use it, with U
   await undo(page, "is published");
   await expect(card.locator("[data-template-draft]")).toBeVisible();
   await card.getByRole("button", { name: "Use template: Grow in DACH" }).click();
-  await expect(page.locator("[data-objective-form]").getByLabel("Title")).toHaveValue("Grow in DACH");
+  await expect(page.locator("[data-side-form]:has([data-objective-form])").getByLabel("Title")).toHaveValue("Grow in DACH");
   await expect(page.locator("[data-template-krs]")).toContainText("Partner-sourced pipeline");
 });

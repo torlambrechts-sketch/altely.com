@@ -79,8 +79,8 @@ test("Columns: Team, then a team's objectives, then the chosen objective's key r
   await expect(page.getByRole("complementary")).toContainText(/playbook/i);
   await page.keyboard.press("Escape");
   await cols.locator("[data-column='Key results']").getByRole("button", { name: "+ Add key result" }).click();
-  await expect(page.locator("[data-kr-form]")).toBeVisible();
-  await page.locator("[data-kr-form]").getByRole("button", { name: "Cancel" }).click();
+  await expect(page.locator("[data-side-form]:has([data-kr-form])")).toBeVisible();
+  await page.locator("[data-side-form]:has([data-kr-form])").getByRole("button", { name: "Cancel" }).click();
   await expect(cols.locator("[data-column='Objectives']").getByRole("button", { name: "+ Add objective" })).toBeVisible();
   await cols.getByRole("option", { name: /A faster, calmer SOC/ }).focus();
   await page.keyboard.press("Alt+KeyL");

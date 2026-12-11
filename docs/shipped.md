@@ -742,3 +742,18 @@ Slice 27 of `docs/features/okr/tasks.md` (spec F5; AC10).
   - the scope chart over time (the figures and the list are there; the chart needs a snapshot per week);
   - comparing two periods from their close snapshots;
   - a wireframe for Overview (none in the catalogue; built from the spec section with the shared components).
+
+## 2026-12-11 — Forms in the side window (slice 58b: w-form-objective, w-form-kr, w-form-checkin, w-form-dependency)
+- **Spec:** the four forms the v17 screens put in the side window move there from centred modals. Override, target change and Share stay modals, as the spec says.
+- **Side-window form** (the shared `Modal` with `side`): 600 px, 12 px from the edges, the page dimmed; context line over the title, ✕; the body scrolls and Cancel / the main action stay pinned in the footer.
+- **New / edit objective:** a live quality box replaces the loose hints: "Quality · Grade B", the checks passed (✓ clear outcome, ✓ supports a priority, ✓ 2 to 5 key results) and the hints still open (!). Tor chose the A–D grade over the wireframe's 0–100 score, so one scale is used across the app. Button "Create objective".
+- **New / edit key result:** the metric is a switch (Number · % · Currency · Minutes · Milestone) instead of a dropdown; a live preview line "€1.6m → €4.2m · expected €3.5m by week 10" (a straight line over the period, for increase and decrease). Button "Add key result".
+- **Weekly check-in** (all due key results): title "Check in · n key results", "Value now (was €2.9m)", confidence as a 1–10 scale of buttons, then the note; No change, Skip with a reason and the status override stay.
+- **Ask another team:** a side window with team, what is needed, by when, the key result, and a "What they will see" preview; the key result's own team is no longer offered.
+- **Code:** `ViewSwitch` gained a `radio` mode (a radio group for form choices); `objectiveChecks` (quality) and `krPreview` (okrEdit) in `lib/domain` with unit tests.
+- **Tests:** unit tests for the quality checks and the preview line; e2e specs updated for the side-window forms, the metric switch and the confidence scale.
+- **Left out:**
+  - "Save draft" on the check-in (needs storage for drafts);
+  - picking linked work inside the new key result form (it stays on the Work tab);
+  - the new override form ("Keep until") and the full share form (teams, Slack, access levels);
+  - the wireframe's 0–100 quality score (A–D grade used instead).
