@@ -18,6 +18,12 @@ Auth: email + password (scrypt hashes in `users`), sessions in `sessions` (only 
 
 Env: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `UNDO_SECRET`, `BREVO_API_KEY`, `EMAIL_FROM`, `APP_URL`, `CRON_SECRET` (weekly demo re-seed; see `.env.example`). Local dev and e2e use SQLite files (`file:./local.db`, `file:./e2e.db`). In cloud sessions the proxy injects the Turso token: use the https:// URL, `TURSO_AUTH_TOKEN=proxy-injected` and `NODE_USE_ENV_PROXY=1`.
 
+## Feature specs (read first)
+- The OKR feature spec lives in `docs/specs/okr/`. Start with `docs/specs/okr/README.md`: it lists every screen with its layout file (`wireframes/<id>.html`) and image.
+- Build each OKR screen from its specification and wireframe there, using the shared components and tokens. Never copy a hex code or pixel value from a wireframe.
+- Where this file and the OKR spec differ on a screen's layout, the spec wins; tell Tor. Known difference: the spec replaces the navy overview with a white summary strip (`SummaryStrip`).
+- The folder is generated from Tor's spec document; do not edit it by hand.
+
 ## Rules
 - **Shared components only.** Pages compose from `components/betelos` (AppShell → PageHeader → ContentBox with FilterBar / ViewSwitch / DataTable (flat or `tree`) / KanbanBoard / CardGrid). Never build a second table, search bar, view switch or modal; extend the shared one.
 - **Tenant scoping.** Every query goes through `lib/db` helpers that take a `Ctx` and filter by `org_id`. Pages and components never query tables.
