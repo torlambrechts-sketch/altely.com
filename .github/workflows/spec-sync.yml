@@ -17,13 +17,27 @@ permissions:
   contents: write
   pull-requests: write
   id-token: write
+  actions: write
 
 concurrency:
   group: spec-sync
   cancel-in-progress: false
 
 jobs:
+  # claude-code-action does not accept push events, so a push only re-starts this workflow
+  # as a manual (workflow_dispatch) run with the commit before the push.
+  dispatch:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BEFORE: ${{ github.event.before }}
+        run: gh workflow run spec-sync.yml --ref main -f since="$BEFORE"
+
   implement:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     steps:
