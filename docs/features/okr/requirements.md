@@ -664,7 +664,40 @@ From the cycle evaluation of 11 December 2026.
 - **Planning** lists every team in scope, including teams with no drafts, and shows the planning deadline in the kicker. The coverage strip says how many planned objectives are not linked to a priority.
 - **Session** looks back at the current period while the next one is being planned (the last closed period only when there is no current one).
 - **Close** shows readiness for every team to admins and leads of top-level units. Starting the next period with objectives ungraded warns and lists them; the admin may proceed, and those teams can still grade in the closed period. Objectives carried over two or more times show the chain.
-- Built in two waves: wave 1 (history, snapshots, Session look-back, fixes; AC46–AC52) now, wave 2 (Overview, planning and close readiness, carry-over chain; AC53–AC56) next.
+- Built in two waves: wave 1 (history, snapshots, Session look-back, fixes; AC46–AC52) and wave 2 (Overview, planning and close readiness, carry-over chain; AC53–AC56). Both are built and merged; see Built (v19) below.
+
+##### Built (v19)
+
+Built and merged on 11 December 2026: wave 1 in [PR #93](https://github.com/torlambrechts-sketch/altely.com/pull/93), wave 2 in [PR #94](https://github.com/torlambrechts-sketch/altely.com/pull/94). The screenshots are of the Northwind demo at 1440 × 1000.
+
+- **Overview (AC53):** Execution › Cycle opens on Overview. The summary strip shows the stage, time left, the share of key results on pace and scope change since start (added, dropped, re-targeted). Each scope figure opens the Scope change list filtered to it, with who and when. Below: a timeline of the period (start, mid-cycle review, end and next period's start, grading closes, today) and a Teams table (key results, on pace, checked in this week, next period's plan).
+- **Planning (AC54):** the board keeps one column per team that has drafts, each with its draft, in review and approved counts. A Teams table under it lists every team in scope, also those not started, with the same counts and the session date. The header shows "Planning closes in N days". Decided while building: 13 board columns were unreadable at 1440 px, so the full list is a table.
+- **Session (AC49):** looks back on the period being finished.
+- **Coverage (AC51):** the strip says how many planned objectives are not linked to a priority, with "Link them".
+- **Close (AC55):** admins and leads of top-level units see Close readiness per team: objectives graded, decisions made, retrospective written, ready or not.
+- **Starting the next period (AC13):** the confirm lists the teams not done grading and offers "Start … anyway"; those teams can still grade in the closed period.
+- **Carry-over chain (AC56):** shown in the objective's side window; Reports › Cycles counts objectives carried two or more times.
+- **History (AC46–AC48):** Settings › OKRs › Cycle has a History box: setting changes with who, when, before and after, Undo, and the daily job's steps.
+- **Snapshots (AC52):** a start snapshot when a period becomes current, a close snapshot when it closes; Undo removes them with the step.
+- **Left out:** the scope chart over time (needs a snapshot per week) and comparing two periods from their close snapshots.
+
+![Execution › Cycle › Overview](../../../public/specs/okr/built/cycle-overview.png)
+
+![Overview › Teams](../../../public/specs/okr/built/cycle-overview-teams.png)
+
+![Planning › Teams](../../../public/specs/okr/built/planning-teams.png)
+
+![Planning › Coverage](../../../public/specs/okr/built/planning-coverage.png)
+
+![Session › Look back](../../../public/specs/okr/built/session-look-back.png)
+
+![Close › Close readiness](../../../public/specs/okr/built/close-readiness.png)
+
+![Start next period with objectives ungraded](../../../public/specs/okr/built/start-next-warning.png)
+
+![Objective side window › Carry-over chain](../../../public/specs/okr/built/carry-chain.png)
+
+![Settings › OKRs › Cycle › History](../../../public/specs/okr/built/cycle-history.png)
 
 ##### **Collaboration, status, sharing and team planning**
 

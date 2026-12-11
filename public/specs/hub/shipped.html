@@ -820,6 +820,38 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li>live quality score, progress preview, override form with "Keep until", the full share form (teams, Slack, access levels);</li>
 <li>the suggested edit shown inside its thread (it shows above the threads);</li>
 <li>tab choice in the URL.</li>
+</ul>
+<h2 id="2026-12-11--cycle-wave-1-slice-59-okr-ac-13-okr-ac-46okr-ac-52">2026-12-11 — Cycle wave 1 (slice 59: OKR-AC-13, OKR-AC-46–OKR-AC-52)</h2>
+<ul>
+<li><strong>History of the cycle (AC46–AC48):</strong></li>
+<li>every change to the cycle settings (check-in day, time zone, wording, thresholds, limits, rules) is logged per setting with who, when, before and after; Undo is logged too;</li>
+<li>the daily job's moves to Closing and the trash's 30-day purge are logged as "Altely" (source "job");</li>
+<li>Settings › OKRs › Cycle has a History box listing these, newest first.</li>
+<li><strong>Snapshots (AC52):</strong> starting a period stores its objectives and key results as a "start" snapshot, and closing one stores a "close" snapshot (new table <code>period_snapshots</code>, migration 0044). Undo removes them with the step.</li>
+<li><strong>Late grading (AC13):</strong> starting the next period with objectives ungraded now warns instead of blocking. The confirm lists the teams not done (with counts); the admin can start anyway, and those teams can still grade in the closed period.</li>
+<li><strong>Fixes:</strong></li>
+<li>the planning session looks back on the running quarter, not the last closed one (AC49);</li>
+<li>Home › My team button text has no placeholder (AC50, fixed in #92; now tested);</li>
+<li>the coverage strip shows how many planned objectives are not linked to a priority, with "Link them" (AC51).</li>
+<li><strong>Tests:</strong> unit tests for late grading, the look-back period, setting changes and teams not done; e2e <code>cycle-wave-1.spec.ts</code>. The old "can't start while ungraded" e2e was removed (the rule changed).</li>
+<li><strong>Left out (wave 2, slice 60):</strong> reading snapshots (scope change view, period compare), the one-view cycle overview in Execution › Cycle, and AC53–AC56.</li>
+</ul>
+<h2 id="2026-12-11--cycle-wave-2-slice-60-okr-ac-53okr-ac-56">2026-12-11 — Cycle wave 2 (slice 60: OKR-AC-53–OKR-AC-56)</h2>
+<ul>
+<li><strong>Overview (AC53):</strong> Execution › Cycle opens on a new Overview section (Overview · Planning · Session · Close · Library · Trash).</li>
+<li>Summary strip: stage, time left, share of key results on pace, and scope change since start (added, dropped, re-targeted), measured against the period's start snapshot.</li>
+<li>Each scope figure opens the Scope change list filtered to it, with who and when (from the event log, or the approved change request); a row opens its key result.</li>
+<li>Timeline of the running period: start, mid-cycle review, end (and when the next period starts), grading closes, today.</li>
+<li>Teams table: key results, on pace, checked in this week, and the next period's plan (draft, in review, approved, or not started).</li>
+<li><strong>Planning (AC54):</strong> a Teams table under the board lists every team in scope, also those with no drafts ("Not started"), with draft, in review and approved counts and the session date; board columns show the same counts. The header shows "Planning closes in N days".</li>
+<li><strong>Close (AC55):</strong> admins and leads of top-level units see Close readiness per team: objectives graded (every key result has a final score), decisions made, retrospective written, ready or not.</li>
+<li><strong>Carry-over chain (AC56):</strong> an objective carried over two or more times shows its chain in the side window ("Carried over 2 times: Q1 FY27 → Q2 FY27 → Q3 FY27"); Reports › Cycles has a "Carried 2+ times" column.</li>
+<li><strong>Demo data:</strong> Q2 FY27 has a start snapshot (three key results re-targeted since, two added with "Deliver bundles on time"); Security Operations' triage objective is carried twice.</li>
+<li><strong>Tests:</strong> unit tests for scope change, on pace, stage, planning counts, close readiness and who sees it, and the carry chain; e2e <code>cycle-wave-2.spec.ts</code>.</li>
+<li><strong>Left out:</strong></li>
+<li>the scope chart over time (the figures and the list are there; the chart needs a snapshot per week);</li>
+<li>comparing two periods from their close snapshots;</li>
+<li>a wireframe for Overview (none in the catalogue; built from the spec section with the shared components).</li>
 </ul></div></main><script>
 const f=document.getElementById('navfilter');f&&f.addEventListener('input',()=>{const q=f.value.toLowerCase();
 document.querySelectorAll('.rail a.item').forEach(a=>{a.style.display=a.textContent.toLowerCase().includes(q)?'':'none'});});

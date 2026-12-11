@@ -85,7 +85,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <article class="doc">
 <h1>Altely OKR feature specification</h1>
 
-<p>Version 18 · 11 December 2026 · Tor</p>
+<p>Version 19 · 11 December 2026 · Tor</p>
 <p>Web version: <a href="https://altely.com/specs/okr-feature-spec.html">altely.com/specs/okr-feature-spec.html</a></p>
 <section class="part" id="sec-changelog"><h2 id="changelog">Changelog</h2>
 <p>Newest first. Each change to this document gets a line here; references point to the section changed and the commit of the web version.</p>
@@ -100,10 +100,16 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </thead>
 <tbody>
 <tr>
+<td>21</td>
+<td>11 Dec 2026</td>
+<td>Cycle waves 1 and 2 built and merged (AC13, AC46–AC56). Added "Built (v19)" under F1 Cycles: what was built, decisions made while building (Planning keeps the board for teams with drafts and adds a Teams table for every team; Overview built without a wireframe; scope chart over time and period compare left out) and nine screenshots of the shipped screens</td>
+<td>F1 Cycles › Built (v19); <a href="https://github.com/torlambrechts-sketch/altely.com/pull/93">PR #93</a>; <a href="https://github.com/torlambrechts-sketch/altely.com/pull/94">PR #94</a>; docs/shipped.md</td>
+</tr>
+<tr>
 <td>20</td>
 <td>11 Dec 2026</td>
 <td>Cycle evaluation outcome: cycle history (settings changes and automatic steps logged), start and close snapshots, scope change since start, Execution › Cycle › Overview section, planning readiness for every team, close readiness, carry-over chains; Session looks back at the current period; starting the next period with ungraded objectives warns instead of blocking (AC13 changed); fixes for the Home › My team button text and the unlinked count on coverage. Wave 1 = AC46–AC52 (build now), wave 2 = AC53–AC56 (next)</td>
-<td>F1 Cycles › Cycle history, snapshots and overview (new); F9 and F10 acceptance criteria; AC13; AC46–AC56; evaluation: Altely cycle feature: deep evaluation</td>
+<td>F1 Cycles › Cycle history, snapshots and overview (new); F9 and F10 acceptance criteria; AC13; AC46–AC56; evaluation: <a href="https://claude.ai/artifact/HTdHFzkbBCC4M3vAXw9WrX">Altely cycle feature: deep evaluation</a>; <a href="https://github.com/torlambrechts-sketch/altely.com/commit/1ca25a4">1ca25a4</a></td>
 </tr>
 <tr>
 <td>19</td>
@@ -5382,8 +5388,40 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li><strong>Planning</strong> lists every team in scope, including teams with no drafts, and shows the planning deadline in the kicker. The coverage strip says how many planned objectives are not linked to a priority.</li>
 <li><strong>Session</strong> looks back at the current period while the next one is being planned (the last closed period only when there is no current one).</li>
 <li><strong>Close</strong> shows readiness for every team to admins and leads of top-level units. Starting the next period with objectives ungraded warns and lists them; the admin may proceed, and those teams can still grade in the closed period. Objectives carried over two or more times show the chain.</li>
-<li>Built in two waves: wave 1 (history, snapshots, Session look-back, fixes; AC46–AC52) now, wave 2 (Overview, planning and close readiness, carry-over chain; AC53–AC56) next.</li>
+<li>Built in two waves: wave 1 (history, snapshots, Session look-back, fixes; AC46–AC52) and wave 2 (Overview, planning and close readiness, carry-over chain; AC53–AC56). Both are built and merged; see Built (v19) below.</li>
 </ul>
+<h5 id="built-v19">Built (v19)</h5>
+<p>Built and merged on 11 December 2026: wave 1 in <a href="https://github.com/torlambrechts-sketch/altely.com/pull/93">PR #93</a>, wave 2 in <a href="https://github.com/torlambrechts-sketch/altely.com/pull/94">PR #94</a>. The screenshots are of the Northwind demo at 1440 × 1000.</p>
+<ul>
+<li><strong>Overview (AC53):</strong> Execution › Cycle opens on Overview. The summary strip shows the stage, time left, the share of key results on pace and scope change since start (added, dropped, re-targeted). Each scope figure opens the Scope change list filtered to it, with who and when. Below: a timeline of the period (start, mid-cycle review, end and next period's start, grading closes, today) and a Teams table (key results, on pace, checked in this week, next period's plan).</li>
+<li><strong>Planning (AC54):</strong> the board keeps one column per team that has drafts, each with its draft, in review and approved counts. A Teams table under it lists every team in scope, also those not started, with the same counts and the session date. The header shows "Planning closes in N days". Decided while building: 13 board columns were unreadable at 1440 px, so the full list is a table.</li>
+<li><strong>Session (AC49):</strong> looks back on the period being finished.</li>
+<li><strong>Coverage (AC51):</strong> the strip says how many planned objectives are not linked to a priority, with "Link them".</li>
+<li><strong>Close (AC55):</strong> admins and leads of top-level units see Close readiness per team: objectives graded, decisions made, retrospective written, ready or not.</li>
+<li><strong>Starting the next period (AC13):</strong> the confirm lists the teams not done grading and offers "Start … anyway"; those teams can still grade in the closed period.</li>
+<li><strong>Carry-over chain (AC56):</strong> shown in the objective's side window; Reports › Cycles counts objectives carried two or more times.</li>
+<li><strong>History (AC46–AC48):</strong> Settings › OKRs › Cycle has a History box: setting changes with who, when, before and after, Undo, and the daily job's steps.</li>
+<li><strong>Snapshots (AC52):</strong> a start snapshot when a period becomes current, a close snapshot when it closes; Undo removes them with the step.</li>
+<li><strong>Left out:</strong> the scope chart over time (needs a snapshot per week) and comparing two periods from their close snapshots.</li>
+</ul>
+<figure><a href="okr/built/cycle-overview.png"><img src="okr/built/cycle-overview.png" width="960" height="666" style="height:auto" alt="Execution › Cycle › Overview" loading="lazy"></a><figcaption>Execution › Cycle › Overview</figcaption></figure>
+
+<figure><a href="okr/built/cycle-overview-teams.png"><img src="okr/built/cycle-overview-teams.png" width="960" height="666" style="height:auto" alt="Overview › Teams" loading="lazy"></a><figcaption>Overview › Teams</figcaption></figure>
+
+<figure><a href="okr/built/planning-teams.png"><img src="okr/built/planning-teams.png" width="960" height="666" style="height:auto" alt="Planning › Teams" loading="lazy"></a><figcaption>Planning › Teams</figcaption></figure>
+
+<figure><a href="okr/built/planning-coverage.png"><img src="okr/built/planning-coverage.png" width="960" height="666" style="height:auto" alt="Planning › Coverage" loading="lazy"></a><figcaption>Planning › Coverage</figcaption></figure>
+
+<figure><a href="okr/built/session-look-back.png"><img src="okr/built/session-look-back.png" width="960" height="666" style="height:auto" alt="Session › Look back" loading="lazy"></a><figcaption>Session › Look back</figcaption></figure>
+
+<figure><a href="okr/built/close-readiness.png"><img src="okr/built/close-readiness.png" width="960" height="666" style="height:auto" alt="Close › Close readiness" loading="lazy"></a><figcaption>Close › Close readiness</figcaption></figure>
+
+<figure><a href="okr/built/start-next-warning.png"><img src="okr/built/start-next-warning.png" width="960" height="666" style="height:auto" alt="Start next period with objectives ungraded" loading="lazy"></a><figcaption>Start next period with objectives ungraded</figcaption></figure>
+
+<figure><a href="okr/built/carry-chain.png"><img src="okr/built/carry-chain.png" width="960" height="666" style="height:auto" alt="Objective side window › Carry-over chain" loading="lazy"></a><figcaption>Objective side window › Carry-over chain</figcaption></figure>
+
+<figure><a href="okr/built/cycle-history.png"><img src="okr/built/cycle-history.png" width="960" height="666" style="height:auto" alt="Settings › OKRs › Cycle › History" loading="lazy"></a><figcaption>Settings › OKRs › Cycle › History</figcaption></figure>
+
 <h4 id="collaboration-status-sharing-and-team-planning_15"><strong>Collaboration, status, sharing and team planning</strong></h4>
 <div class="tbl"><table>
 <thead>

@@ -1250,8 +1250,31 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li><strong>Planning</strong> lists every team in scope, including teams with no drafts, and shows the planning deadline in the kicker. The coverage strip says how many planned objectives are not linked to a priority.</li>
 <li><strong>Session</strong> looks back at the current period while the next one is being planned (the last closed period only when there is no current one).</li>
 <li><strong>Close</strong> shows readiness for every team to admins and leads of top-level units. Starting the next period with objectives ungraded warns and lists them; the admin may proceed, and those teams can still grade in the closed period. Objectives carried over two or more times show the chain.</li>
-<li>Built in two waves: wave 1 (history, snapshots, Session look-back, fixes; AC46–AC52) now, wave 2 (Overview, planning and close readiness, carry-over chain; AC53–AC56) next.</li>
+<li>Built in two waves: wave 1 (history, snapshots, Session look-back, fixes; AC46–AC52) and wave 2 (Overview, planning and close readiness, carry-over chain; AC53–AC56). Both are built and merged; see Built (v19) below.</li>
 </ul>
+<h5 id="built-v19">Built (v19)</h5>
+<p>Built and merged on 11 December 2026: wave 1 in <a href="https://github.com/torlambrechts-sketch/altely.com/pull/93">PR #93</a>, wave 2 in <a href="https://github.com/torlambrechts-sketch/altely.com/pull/94">PR #94</a>. The screenshots are of the Northwind demo at 1440 × 1000.</p>
+<ul>
+<li><strong>Overview (AC53):</strong> Execution › Cycle opens on Overview. The summary strip shows the stage, time left, the share of key results on pace and scope change since start (added, dropped, re-targeted). Each scope figure opens the Scope change list filtered to it, with who and when. Below: a timeline of the period (start, mid-cycle review, end and next period's start, grading closes, today) and a Teams table (key results, on pace, checked in this week, next period's plan).</li>
+<li><strong>Planning (AC54):</strong> the board keeps one column per team that has drafts, each with its draft, in review and approved counts. A Teams table under it lists every team in scope, also those not started, with the same counts and the session date. The header shows "Planning closes in N days". Decided while building: 13 board columns were unreadable at 1440 px, so the full list is a table.</li>
+<li><strong>Session (AC49):</strong> looks back on the period being finished.</li>
+<li><strong>Coverage (AC51):</strong> the strip says how many planned objectives are not linked to a priority, with "Link them".</li>
+<li><strong>Close (AC55):</strong> admins and leads of top-level units see Close readiness per team: objectives graded, decisions made, retrospective written, ready or not.</li>
+<li><strong>Starting the next period (AC13):</strong> the confirm lists the teams not done grading and offers "Start … anyway"; those teams can still grade in the closed period.</li>
+<li><strong>Carry-over chain (AC56):</strong> shown in the objective's side window; Reports › Cycles counts objectives carried two or more times.</li>
+<li><strong>History (AC46–AC48):</strong> Settings › OKRs › Cycle has a History box: setting changes with who, when, before and after, Undo, and the daily job's steps.</li>
+<li><strong>Snapshots (AC52):</strong> a start snapshot when a period becomes current, a close snapshot when it closes; Undo removes them with the step.</li>
+<li><strong>Left out:</strong> the scope chart over time (needs a snapshot per week) and comparing two periods from their close snapshots.</li>
+</ul>
+<p><img alt="Execution › Cycle › Overview" src="/specs/okr/built/cycle-overview.png" /></p>
+<p><img alt="Overview › Teams" src="/specs/okr/built/cycle-overview-teams.png" /></p>
+<p><img alt="Planning › Teams" src="/specs/okr/built/planning-teams.png" /></p>
+<p><img alt="Planning › Coverage" src="/specs/okr/built/planning-coverage.png" /></p>
+<p><img alt="Session › Look back" src="/specs/okr/built/session-look-back.png" /></p>
+<p><img alt="Close › Close readiness" src="/specs/okr/built/close-readiness.png" /></p>
+<p><img alt="Start next period with objectives ungraded" src="/specs/okr/built/start-next-warning.png" /></p>
+<p><img alt="Objective side window › Carry-over chain" src="/specs/okr/built/carry-chain.png" /></p>
+<p><img alt="Settings › OKRs › Cycle › History" src="/specs/okr/built/cycle-history.png" /></p>
 <h5 id="collaboration-status-sharing-and-team-planning-15"><strong>Collaboration, status, sharing and team planning</strong></h5>
 <table>
 <thead>
