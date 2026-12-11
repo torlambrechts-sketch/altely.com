@@ -302,6 +302,45 @@ Layout: [`w-execution-columns`](../../../docs/screens/wireframes/w-execution-col
 
 Sprints, story points, timesheets, custom statuses, task dependencies, sub-tasks, recurring tasks, real-time co-editing, team chat rooms, a skills directory, and Jira, Linear or Asana sync.
 
+#### F20 Teams
+
+##### Purpose and behaviour
+
+**Purpose:** a place for each team: its OKRs, its work, the help it gives and gets, and its people, built for collaboration between teams. Decided 12 Dec 2026 after a board review.
+
+- **Teams in the rail:** All teams lists every team; each team has a page with the tabs Overview, OKRs, Work, Help wanted and Members. Home › My team opens your own team's page; Settings › Organization › Teams stays for admin work.
+- **Team OKRs:** as today. Every objective belongs to one team; shared key results (F3) cover outcomes several teams own together and name the other teams.
+- **Team initiatives:** one owning team stays accountable (status, check-ins, close, delete). Contributing teams are added with a contact and what they deliver; the initiative then shows on their Work tab, and their members can add, take and complete its tasks and comment.
+- **Tasks:** always tied to an initiative or a key result (F19); there are no team tasks without an outcome. A task shows on the owning team's page and on the page of the team of the person doing it, and in that person's My work.
+- **Collaboration on the team page:** help wanted from and to the team (F19 asks and help requests), who is on what including helpers from other teams, initiative updates, and the team check-in.
+- **Reuse:** Overview reuses Home › My team; OKRs and Work are the shared list with the Show switch, scoped to the team; Help wanted reuses the F19 list; nothing is rebuilt.
+
+##### Data
+
+- `initiative_teams`: initiative, team (unit), contact person, what they deliver. The owning team stays `initiatives.unit_id`.
+- A task's doing team comes from its owner's team memberships (`members`); no new task field.
+- Writes go through the event log with Undo.
+
+##### **Collaboration, status, sharing and team planning**
+
+| Aspect | How it works for teams |
+| --- | --- |
+| Collaborate | Contributing teams on initiatives; asks and help requests between teams; helpers shown on the team page |
+| Status | Owned by the owning team; contributing teams see it and its open tasks |
+| Share | Team pages are visible to everyone in the organisation who can see the team's OKRs (F13 rules apply) |
+| Work together | Contributing teams' members take tasks; tasks show for the owning team and the doer's team |
+| Team planning | The planning session and team check-in start from the team page |
+
+##### Where it lives, screens and flows
+
+- **Navigation:** Teams in the rail (All teams; team page: Overview, OKRs, Work, Help wanted, Members); Home › My team opens your team's page; initiative side window Overview shows contributing teams.
+- **Screens:** Teams › All teams (w-teams-all), Team page · Overview (w-team-overview), Team page · Work (w-team-work), Team page · Members (w-team-members), Initiative side window · Overview with contributing teams (w-side-initiative-teams). Other wireframes show the rail without Teams until they are redrawn.
+- **Acceptance criteria:** AC69–AC79
+
+##### Not now
+
+Team charter and working agreements, meeting rhythm, team chat, capacity planning, several owning teams on one initiative.
+
 #### F8 Quality checker and AI assistance
 
 ##### Purpose and behaviour
@@ -987,6 +1026,17 @@ One testable line per criterion, in EARS form. Every task in [tasks.md](tasks.md
 | OKR-AC-66 | AC66 | F19 | WHEN an initiative owner posts an update, THE SYSTEM SHALL ensure that it shows on the initiative, in the team feed and in the weekly digest, with any help needed. |
 | OKR-AC-67 | AC67 | F19 | WHEN tasks are released, THE SYSTEM SHALL ensure that each existing Follow-up action becomes a task on the same key result with the same owner, due date and status; asks keep accept and decline and can target a task or a person. |
 | OKR-AC-68 | AC68 | F19 | WHEN a task changes, THE SYSTEM SHALL ensure that the key result's progress does not change unless its progress source is "initiatives"; task completion shows beside the key result. |
+| OKR-AC-69 | AC69 | F20 | WHEN someone opens Teams in the rail, THE SYSTEM SHALL ensure that All teams lists every team with its lead, members, share of key results on track, checked in this week, blocked tasks, help from and to it, and initiatives it contributes to; their own teams come first and a row opens the team page. |
+| OKR-AC-70 | AC70 | F20 | WHEN someone opens Home › My team, THE SYSTEM SHALL ensure that it opens the team page of their team (the same page, not a copy); a person in several teams picks which. |
+| OKR-AC-71 | AC71 | F20 | WHEN a team page's Overview is opened, THE SYSTEM SHALL ensure that it shows on track, blocked tasks, help wanted and what moved, the team's key results, who is on what including helpers from other teams, and help wanted from and to the team; Team check-in starts the team check-in. |
+| OKR-AC-72 | AC72 | F20 | WHEN a team page's OKRs tab is opened, THE SYSTEM SHALL ensure that it is the Execution list scoped to that team with the Show switch (default Objectives · Key results); shared key results name the other teams. |
+| OKR-AC-73 | AC73 | F20 | WHEN a team page's Work tab is opened, THE SYSTEM SHALL ensure that it lists initiatives the team owns and those it contributes to (marked Contributing, with what it delivers), with their tasks; Show defaults to Initiatives · Tasks and Ours · Contributing · All filters the list. |
+| OKR-AC-74 | AC74 | F20 | WHEN an initiative's owner or the owning team's lead adds a contributing team with a contact and what it delivers, THE SYSTEM SHALL ensure that the initiative shows on that team's Work tab, the contact is notified, and Undo removes the team. |
+| OKR-AC-75 | AC75 | F20 | WHEN a member of a contributing team works on an initiative, THE SYSTEM SHALL ensure that they can add, take and complete its tasks and comment, but status, check-ins, close and delete stay with the owning team. |
+| OKR-AC-76 | AC76 | F20 | WHEN a team page's Members tab is opened, THE SYSTEM SHALL ensure that it lists members with role, key results owned, tasks open and last check-in, and Helping us lists people from other teams on the team's tasks; editing members stays in Settings › Organization › Teams. |
+| OKR-AC-77 | AC77 | F20 | WHEN a member of team B owns a task on team A's initiative, THE SYSTEM SHALL ensure that the task shows on team A's Work tab, on team B's Work tab and in the person's My work. |
+| OKR-AC-78 | AC78 | F20 | WHEN someone tries to create a task without an initiative or key result, THE SYSTEM SHALL ensure that Altely does not allow it; every task needs one of the two as its parent. |
+| OKR-AC-79 | AC79 | F20 | WHEN a team page's Help wanted tab is opened, THE SYSTEM SHALL ensure that it lists open help requests from and to the team with who, what and since when, and Accept, Decline and Offer help work as in F19. |
 
 ## Non-functional requirements
 

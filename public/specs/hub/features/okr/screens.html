@@ -2514,6 +2514,221 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <td>SignalCard, ContentBox, DataTable, Button, StatusPill, HelpRequestCard</td>
 </tr>
 </tbody>
+</table>
+<h4 id="teams--all-teams">Teams › All teams</h4>
+<p>ID: <code>w-teams-all</code></p>
+<p><img alt="Teams › All teams" src="/specs/okr/pages/w-teams-all.png" /></p>
+<p>Layout: <a href="/specs/hub/screens/wireframes/w-teams-all.html"><code>w-teams-all</code></a> · catalogue: <a href="/specs/hub/screens/index.html"><code>docs/screens</code></a></p>
+<p><a href="https://altely.com/specs/okr/pages/w-teams-all.png">Full size</a> · F20 Teams (v23)</p>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose</td>
+<td>Every team in one list: who leads it, how its OKRs are doing, what is blocked and where it needs or gives help (F20, AC69).</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>Period picker · New team (admins)</td>
+</tr>
+<tr>
+<td>Summary</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Toolbar</td>
+<td>Search · Filter (department, lead, needs attention) · Show is not used here · count · view switch Table · Cards</td>
+</tr>
+<tr>
+<td>Content</td>
+<td>One row per team: name and department, lead, members, on track (share of key results), checked in this week, blocked tasks, help wanted (from · to), contributing to (initiatives of other teams). My teams first. A row opens the team page</td>
+</tr>
+<tr>
+<td>Side panel</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Components</td>
+<td>PageToolbar, ContentBox, DataTable, PersonAvatar, StatusPill</td>
+</tr>
+</tbody>
+</table>
+<h4 id="team-page--overview">Team page · Overview</h4>
+<p>ID: <code>w-team-overview</code></p>
+<p><img alt="Team page · Overview" src="/specs/okr/pages/w-team-overview.png" /></p>
+<p>Layout: <a href="/specs/hub/screens/wireframes/w-team-overview.html"><code>w-team-overview</code></a> · catalogue: <a href="/specs/hub/screens/index.html"><code>docs/screens</code></a></p>
+<p><a href="https://altely.com/specs/okr/pages/w-team-overview.png">Full size</a> · F20 Teams (v23)</p>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose</td>
+<td>A team's week in one place: how its OKRs are doing, who is on what, what is blocked, and help between teams (F20, AC70, AC71). Home › My team opens this page for your own team.</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>Kicker: Teams · department · lead; title = team name; period picker · Team check-in (primary) · Follow</td>
+</tr>
+<tr>
+<td>Summary</td>
+<td>Signal cards (4): on track · blocked tasks · help wanted · what moved</td>
+</tr>
+<tr>
+<td>Toolbar</td>
+<td>None (dashboard)</td>
+</tr>
+<tr>
+<td>Content</td>
+<td>Our key results (compact) · Who is on what · Initiative updates, including initiatives we contribute to</td>
+</tr>
+<tr>
+<td>Side panel</td>
+<td>Help wanted: from us and to us, with Accept, Decline, Offer help</td>
+</tr>
+<tr>
+<td>Components</td>
+<td>SignalCard, ContentBox, DataTable, PersonAvatar, StatusPill, HelpRequestCard, FeedItem</td>
+</tr>
+</tbody>
+</table>
+<h4 id="team-page--work">Team page · Work</h4>
+<p>ID: <code>w-team-work</code></p>
+<p><img alt="Team page · Work" src="/specs/okr/pages/w-team-work.png" /></p>
+<p>Layout: <a href="/specs/hub/screens/wireframes/w-team-work.html"><code>w-team-work</code></a> · catalogue: <a href="/specs/hub/screens/index.html"><code>docs/screens</code></a></p>
+<p><a href="https://altely.com/specs/okr/pages/w-team-work.png">Full size</a> · F20 Teams (v23)</p>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose</td>
+<td>All work the team owns or does: its initiatives, initiatives of other teams it contributes to, and tasks its members do, each tied to an outcome (F20, AC72, AC73).</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>As the team page</td>
+</tr>
+<tr>
+<td>Summary</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Toolbar</td>
+<td>Search · Filter (person, status) · Show (default Initiatives · Tasks) · Ours · Contributing · All · count · view switch Table · Kanban · Timeline</td>
+</tr>
+<tr>
+<td>Content</td>
+<td>Tree: initiative (owning team, contributing teams, counts) › tasks. Initiatives we contribute to are marked 'Contributing' with what we deliver. Tasks done by our members on other teams' initiatives show here too</td>
+</tr>
+<tr>
+<td>Side panel</td>
+<td>None; rows open the initiative or task side window</td>
+</tr>
+<tr>
+<td>Components</td>
+<td>PageToolbar, ContentBox, DataTable (tree), StatusPill, PersonAvatar, TeamChip</td>
+</tr>
+</tbody>
+</table>
+<h4 id="team-page--members">Team page · Members</h4>
+<p>ID: <code>w-team-members</code></p>
+<p><img alt="Team page · Members" src="/specs/okr/pages/w-team-members.png" /></p>
+<p>Layout: <a href="/specs/hub/screens/wireframes/w-team-members.html"><code>w-team-members</code></a> · catalogue: <a href="/specs/hub/screens/index.html"><code>docs/screens</code></a></p>
+<p><a href="https://altely.com/specs/okr/pages/w-team-members.png">Full size</a> · F20 Teams (v23)</p>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose</td>
+<td>Who is in the team, who leads it, what each person owns and is working on, and helpers from other teams (F20, AC76).</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>As the team page; Manage members links to Settings › Organization › Teams (admins and the lead)</td>
+</tr>
+<tr>
+<td>Summary</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Toolbar</td>
+<td>Search · count</td>
+</tr>
+<tr>
+<td>Content</td>
+<td>Members: name and title, role in team (lead, member), key results owned, tasks open, last check-in · Helping us: people from other teams on our tasks</td>
+</tr>
+<tr>
+<td>Side panel</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Components</td>
+<td>PageToolbar, ContentBox, DataTable, PersonAvatar</td>
+</tr>
+</tbody>
+</table>
+<h4 id="initiative-side-window--overview-with-contributing-teams">Initiative side window · Overview with contributing teams</h4>
+<p>ID: <code>w-side-initiative-teams</code></p>
+<p><img alt="Initiative side window · Overview with contributing teams" src="/specs/okr/pages/w-side-initiative-teams.png" /></p>
+<p>Layout: <a href="/specs/hub/screens/wireframes/w-side-initiative-teams.html"><code>w-side-initiative-teams</code></a> · catalogue: <a href="/specs/hub/screens/index.html"><code>docs/screens</code></a></p>
+<p><a href="https://altely.com/specs/okr/pages/w-side-initiative-teams.png">Full size</a> · F20 Teams (v23)</p>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose</td>
+<td>Who owns an initiative and who contributes: one owning team, contributing teams with a contact and what they deliver (F20, AC74, AC75).</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>Side window header: context line, title, status; previous, next, expand and close buttons</td>
+</tr>
+<tr>
+<td>Summary</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Toolbar</td>
+<td>None; the page behind keeps its toolbar</td>
+</tr>
+<tr>
+<td>Content</td>
+<td>Overview tab: owning team (accountable) and owner; Contributing teams: team, contact, what they deliver, their tasks done / open; Add contributing team (owner and owning team's lead); serves key results; milestone</td>
+</tr>
+<tr>
+<td>Side panel</td>
+<td>This is the side window: 600 px, floating 12 px from the edges, radius 16, over a dimmed page</td>
+</tr>
+<tr>
+<td>Components</td>
+<td>SideWindow, Tabs, Field, TeamChip, PersonAvatar, DataTable</td>
+</tr>
+</tbody>
 </table></div></main><script>
 const f=document.getElementById('navfilter');f&&f.addEventListener('input',()=>{const q=f.value.toLowerCase();
 document.querySelectorAll('.rail a.item').forEach(a=>{a.style.display=a.textContent.toLowerCase().includes(q)?'':'none'});});
