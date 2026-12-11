@@ -530,7 +530,7 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
   - **Settings › OKRs › Cycle:** limits per team (soft hints, hard cap) and which changes need approval (P13).
   - **Strategy:** the alignment matrix has a search (P3). Planning shows a coverage strip and open asks (P11). Session shows a capacity check against 8 OKR hours per person per week (P14).
   - **Reports:** the review has Pace and Owner filters, a 4-week trend column and pending target changes (F11, P5).
-  - **Feed, history and connections:** the feed shows status changes "from → to" (F18). History shows where a change came from: web, API, Slack, sync or AI (F14). Connections flag a data source with no good sync for over a day (F15).
+  - **Feed, history and connections:** the feed shows status changes "from → to" (F18). History shows where a change came from: web, API, Slack, sync or AI (F14). Connections flag a data source that has failed to sync for 7 days (F15).
   - **Digest:** the weekly digest lists kudos, and admins and top-level team leads get a leadership digest (F12).
   - **Strategy › Outline:** status, confidence and owner, with more quality hints.
 - **Data:** migration `0035_spec_gaps` (`events.source`, `kr_sources.last_ok_at`, `objectives.retro_worked`, `retro_not_worked`, `template_id`). Domain logic, all unit-tested: `countdown`/`dueToClose`, `weekCompletion`, `objectiveSummary`, `handOverError`, `isStale`, `limitsOf`/`overHardCap`, `templateUsage`, `kudosLines`/`leadershipDigest`, `capacityCheck`. e2e in `e2e/spec-gaps.spec.ts` and `e2e/spec-gaps-2.spec.ts`.
