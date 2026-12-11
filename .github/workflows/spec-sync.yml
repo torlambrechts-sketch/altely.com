@@ -1,4 +1,4 @@
-# Spec listener: when a design specification on main changes (public/specs/**), Claude Code reads the change,
+# Spec listener: when a design specification on main changes (public/specs/**, docs/platform/**, feature specs, docs/screens/**), Claude Code reads the change,
 # updates the application on a new branch, runs the checks and opens a pull request for review. It never merges.
 # Needs the repository secret ANTHROPIC_API_KEY (Settings › Secrets and variables › Actions).
 name: Spec sync
@@ -6,7 +6,7 @@ name: Spec sync
 on:
   push:
     branches: [main]
-    paths: ["public/specs/**"]
+    paths: ["public/specs/**", "docs/platform/**", "docs/features/**/requirements.md", "docs/features/**/screens.md", "docs/features/**/design.md", "docs/screens/**"]
   workflow_dispatch:
     inputs:
       since:
@@ -44,9 +44,11 @@ jobs:
           BEFORE: ${{ inputs.since || github.event.before }}
         run: |
           if [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then BEFORE=$(git rev-parse HEAD~1); fi
-          git diff --stat "$BEFORE" HEAD -- public/specs > "$RUNNER_TEMP/spec-stat.txt"
-          git diff "$BEFORE" HEAD -- 'public/specs/*.html' 'public/specs/**/*.md' > "$RUNNER_TEMP/spec.diff"
-          git log --format='%h %s' "$BEFORE..HEAD" -- public/specs > "$RUNNER_TEMP/spec-log.txt"
+          SPECS="public/specs docs/platform docs/screens docs/features/*/requirements.md docs/features/*/screens.md docs/features/*/design.md"
+          git diff --stat "$BEFORE" HEAD -- $SPECS > "$RUNNER_TEMP/spec-stat.txt"
+          git diff "$BEFORE" HEAD -- 'docs/platform/**' 'docs/features/*/requirements.md' 'docs/features/*/screens.md' 'docs/features/*/design.md' 'docs/screens/*.md' 'docs/screens/wireframes/*.html' > "$RUNNER_TEMP/spec.diff"
+          if [ ! -s "$RUNNER_TEMP/spec.diff" ]; then git diff "$BEFORE" HEAD -- 'public/specs/*.html' 'public/specs/**/*.md' > "$RUNNER_TEMP/spec.diff"; fi
+          git log --format='%h %s' "$BEFORE..HEAD" -- $SPECS > "$RUNNER_TEMP/spec-log.txt"
           if [ ! -s "$RUNNER_TEMP/spec-stat.txt" ]; then echo "none=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           echo "branch=spec-sync/$(git rev-parse --short HEAD)" >> "$GITHUB_OUTPUT"
           echo "title=$(head -1 "$RUNNER_TEMP/spec-log.txt" | cut -d' ' -f2-)" >> "$GITHUB_OUTPUT"
@@ -68,16 +70,19 @@ jobs:
             - commits: ${{ runner.temp }}/spec-log.txt
             - files changed (images included): ${{ runner.temp }}/spec-stat.txt
             - text diff of the specification: ${{ runner.temp }}/spec.diff
-            The full current specification is public/specs/okr-feature-spec.html; its mockups are in public/specs/okr/ (read the
-            changed images as they show the intended screens). The changelog at the top of the spec says what changed and why.
+            The specification lives in the repo: docs/platform/ (rules for every module), docs/features/<feature>/ (requirements.md
+            with acceptance criteria as OKR-AC-nn, screens.md, design.md, tasks.md, changelog.md) and docs/screens/README.md (the
+            catalogue of every screen; layout in docs/screens/wireframes/<id>.html, image in public/specs/okr/pages/<id>.png).
+            The changelog (docs/features/<feature>/changelog.md) says what changed and why. For each changed screen, read its
+            catalogue row, its screens.md section and its layout file.
 
             Do this:
             1. Work out what the new version asks for that the application does not do yet: new or changed acceptance criteria,
                features, screens and rules. Compare against the code, not against your memory.
             2. Implement it in the application. Keep it an MVP: the smallest change that meets the spec, no extra features.
-               Do not edit anything under public/specs/ and do not edit .github/.
+               Do not edit anything under public/specs/, docs/platform/, docs/screens/ or the generated feature spec files, and do not edit .github/. You may update the status in docs/features/<feature>/tasks.md.
             3. Add or update a unit test for new lib/domain logic and an e2e spec (Playwright + axe) for each new happy path, including Undo.
-            4. Log the change in docs/features.md (date, spec summary, what was left out and why).
+            4. Log the change in docs/shipped.md (date, spec summary, what was left out and why).
             5. Run `npm run check` and fix until it passes. Then run `npm run build`.
             6. Do not commit or push; the workflow does that.
             7. Write a short summary for reviewers to ${{ runner.temp }}/summary.md: what the spec changed, what you built
