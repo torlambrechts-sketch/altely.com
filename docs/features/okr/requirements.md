@@ -264,7 +264,7 @@ Layout: [`w-execution-columns`](../../../docs/screens/wireframes/w-execution-col
 **Purpose:** one chain from outcome to work, Objective → Key result → Initiative → Task, built around the team: asking for help, sharing work, comments and doing work together. Decided 11 Dec 2026 (assessment: Altely: OKRs, initiatives and tasks).
 
 - **Task:** a light object with title, owner, collaborators, due date and status (To do, Doing, Blocked, Done). It has exactly one parent: an initiative, or a key result for small actions.
-- **One view:** the Execution tree shows objectives, key results, initiatives and tasks. Display › Levels sets the depth; the default stays objectives and key results. Kanban can show tasks by status.
+- **One view:** every list page has the Show switch (Objectives, Key results, Initiatives, Tasks), so Execution can show the whole chain as one tree. Each page keeps its own default; Execution's stays objectives and key results. Kanban can show tasks by status.
 - **Initiatives count real work:** open, done and blocked counts are calculated from tasks. The "Work done, outcome not moving" signal (F4) uses these counts. An initiative with no tasks shows "No tasks yet".
 - **Outcome stays separate from output:** tasks never move key result progress unless the key result's progress source is "initiatives". Task completion shows beside the key result.
 - **Ask for help:** from a task, initiative or key result, a person asks a person or a team for help. The helper accepts and joins the task, or declines with a reason. Marking a task Blocked asks "Who can unblock this?" and creates the help request in the same step.
@@ -294,8 +294,8 @@ Layout: [`w-execution-columns`](../../../docs/screens/wireframes/w-execution-col
 
 ##### Where it lives, screens and flows
 
-- **Navigation:** Execution tree (Display › Levels); initiative side window › Tasks tab; key result side window › Work tab; Home › Me › My work; Home › My team › Help wanted; Follow-up.
-- **Screens:** Execution · Levels down to tasks (w-exec-tasks), Initiative side window · Tasks tab (w-side-initiative-tasks), Form: Ask for help (w-form-help), Home › My team · Work and Help wanted (w-home-team-work), Home › Me · My work (w-home-me-work). All built from the shared components.
+- **Navigation:** the Show switch on every list page; initiative side window › Tasks tab; key result side window › Work tab; Home › Me › My work; Home › My team › Help wanted; Follow-up.
+- **Screens:** Execution · Show all levels (w-exec-tasks), Initiative side window · Tasks tab (w-side-initiative-tasks), Form: Ask for help (w-form-help), Home › My team · Work and Help wanted (w-home-team-work), Home › Me · My work (w-home-me-work). All built from the shared components.
 - **Acceptance criteria:** AC57–AC68
 
 ##### Not now
@@ -977,7 +977,7 @@ One testable line per criterion, in EARS form. Every task in [tasks.md](tasks.md
 | OKR-AC-56 | AC56 | F10 | WHEN an objective has been carried over two or more times, THE SYSTEM SHALL ensure that the chain shows on the objective and is counted in Reports › Cycles. |
 | OKR-AC-57 | AC57 | F19 | WHEN a person adds a task to an initiative or a key result, THE SYSTEM SHALL ensure that the task has exactly one parent, an owner, a due date and status To do; it shows in that parent's task list and in the owner's My work, and Undo removes it. |
 | OKR-AC-58 | AC58 | F19 | WHEN a task's status changes, THE SYSTEM SHALL ensure that the initiative's open, done and blocked counts are recalculated from its tasks, and the "Work done, outcome not moving" signal uses them. |
-| OKR-AC-59 | AC59 | F19 | WHEN Display › Levels in Execution includes tasks, THE SYSTEM SHALL ensure that the tree shows objective, key result, initiative and task, with key result tasks directly under the key result; new viewers default to objectives and key results. |
+| OKR-AC-59 | AC59 | F19 | WHEN someone ticks Tasks in Show on a list page, THE SYSTEM SHALL ensure that the tree shows objective, key result, initiative and task, with key result tasks directly under the key result; ticked without their parents, tasks list flat with what they belong to; each page keeps its own default and each person's choice is remembered per page. |
 | OKR-AC-60 | AC60 | F19 | WHEN a task is marked Blocked, THE SYSTEM SHALL ensure that Altely asks who can unblock it and creates a help request in the same step; the blocked task shows on its key result and in the team check-in. |
 | OKR-AC-61 | AC61 | F19 | WHEN someone asks a person or a team for help on a task, initiative or key result, THE SYSTEM SHALL ensure that the request reaches them in the Inbox; accepting adds them as a collaborator; declining needs a reason and notifies the asker. |
 | OKR-AC-62 | AC62 | F19 | WHEN Home › My team is opened, THE SYSTEM SHALL ensure that Help wanted lists the team's open help requests and those sent to the team, with who asked, for what and since when, and anyone in the organisation can offer to help. |

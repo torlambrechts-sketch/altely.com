@@ -85,7 +85,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <article class="doc">
 <h1>Altely OKR feature specification</h1>
 
-<p>Version 21 · 11 December 2026 · Tor</p>
+<p>Version 22 · 11 December 2026 · Tor</p>
 <p>Web version: <a href="https://altely.com/specs/okr-feature-spec.html">altely.com/specs/okr-feature-spec.html</a></p>
 <section class="part" id="sec-changelog"><h2 id="changelog">Changelog</h2>
 <p>Newest first. Each change to this document gets a line here; references point to the section changed and the commit of the web version.</p>
@@ -99,6 +99,12 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>24</td>
+<td>11 Dec 2026</td>
+<td>Show switch: one shared control on every list page (Objectives, Key results, Initiatives, Tasks; several at once; adjacent levels nest as a tree, lower levels alone list flat) replaces Display › Levels. Page defaults table; pages keep their purpose. 30 wireframe images updated to show it; w-exec-tasks renamed Execution · Show all levels; AC59 reworded</td>
+<td>Navigation › Shared components › Show switch (new); F19; AC59; 27 screens</td>
+</tr>
 <tr>
 <td>23</td>
 <td>11 Dec 2026</td>
@@ -1167,6 +1173,57 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li><strong>DataTable</strong> (outliner rows), <strong>CardGrid</strong>, <strong>KanbanBoard</strong>, <strong>Timeline</strong>, <strong>ColumnBrowser</strong>, <strong>HeatMatrix</strong>, <strong>MapCanvas</strong> (pointer and hand tools, zoom and fit, layers, minimap and drag and drop; see Map component under shared rules).</li>
 <li>Side window for item detail; buttons in one size (36 px); searchable dropdowns wherever there are more than three options.</li>
 </ul>
+<h4 id="show-switch-one-component-on-every-list-page">Show switch (one component on every list page)</h4>
+<p>One shared control decides which levels a list shows: Objectives, Key results, Initiatives, Tasks. It replaces separate level views and the Display › Levels setting. Decided 11 Dec 2026.</p>
+<ul>
+<li><strong>Where:</strong> in the toolbar, on the same line as search and Filter. A dropdown "Show: …" with a checkbox per level, not four buttons, to save space. Part of the shared FilterBar (<code>ShowLevels</code>); pages never build their own.</li>
+<li><strong>Several levels at once.</strong> Levels next to each other nest as a tree: objective › key result › initiative › task, with a key result's own tasks directly under it. Lower levels alone list flat, each row naming what it belongs to; grouping by parent is one click.</li>
+<li><strong>Views follow the lowest level shown:</strong> Kanban columns are that level's statuses (tasks: To do, Doing, Blocked, Done), and Timeline and Cards show that level. The toolbar count ("14 shown") counts the lowest level shown.</li>
+<li><strong>Defaults and memory:</strong> each page has a default; each person's choice is remembered per page; Reset returns to the default.</li>
+<li><strong>Pages keep their purpose.</strong> Show changes only what is listed, not the page.</li>
+</ul>
+<div class="tbl"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Execution (all views)</td>
+<td>Objectives · Key results</td>
+<td>Any combination, down to tasks</td>
+</tr>
+<tr>
+<td>Strategy › Company OKRs (Rows, Map)</td>
+<td>Objectives · Key results</td>
+<td>Map draws a node per level shown</td>
+</tr>
+<tr>
+<td>Strategy › Initiatives</td>
+<td>Initiatives</td>
+<td>Add Tasks to see the work behind each initiative</td>
+</tr>
+<tr>
+<td>Execution › Cycle › Planning</td>
+<td>Objectives · Key results</td>
+<td>Drafts for the next period</td>
+</tr>
+<tr>
+<td>Execution › Cycle › Close</td>
+<td>Objectives · Key results</td>
+<td>Add Tasks to see open work before grading</td>
+</tr>
+<tr>
+<td>Follow-up (For me, All)</td>
+<td>Tasks</td>
+<td>Asks are always listed beside them</td>
+</tr>
+</tbody>
+</table></div>
+<p>Not on dashboards and other pages that are not level lists: Home tabs, Reports, Session, Library, Trash, Inbox and Settings.</p>
 </section><section class="part" id="sec-page-wireframes-and-specification"><h2 id="page-wireframes-and-specification">Page wireframes and specification</h2>
 <p>One wireframe and one short specification for every page and tab in the app's menu. Every page uses the same top stack, boxes and toolbar (see Page anatomy); the violet letters mark the regions: <strong>S</strong> summary, <strong>T</strong> toolbar, <strong>C</strong> content, <strong>P</strong> side panel. Each wireframe opens full size from its “Full size” link, and its “Canvas board” link names the matching board on the design canvas page “Altely · Page wireframes (spec v17)” (<a href="https://claude.ai/artifact/4d4Z6okkG6HTGQKDdU6G2u">open the canvas</a>).</p>
 <p><strong>Source of truth.</strong> This document, and the web page built from it, is what gets built. The design canvas is where screens are designed and explored. A board on the canvas becomes binding only when its wireframe and specification are copied into this document, with a changelog entry. When the two differ, this document wins. Each wireframe here and its canvas board share one name: <code>w-&lt;page&gt;</code> here, <code>PW-&lt;page&gt;</code> on the canvas.</p>
@@ -3368,8 +3425,8 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </tr>
 </tbody>
 </table></div>
-<h4 id="execution-levels-down-to-tasks">Execution · Levels down to tasks</h4>
-<figure><a href="okr/pages/w-exec-tasks.png"><img src="okr/pages/w-exec-tasks.png" width="1440" height="1088" style="height:auto" alt="Execution · Levels down to tasks" loading="lazy"></a><figcaption>Execution · Levels down to tasks</figcaption></figure>
+<h4 id="execution-show-all-levels">Execution · Show all levels</h4>
+<figure><a href="okr/pages/w-exec-tasks.png"><img src="okr/pages/w-exec-tasks.png" width="1440" height="1088" style="height:auto" alt="Execution · Show all levels" loading="lazy"></a><figcaption>Execution · Show all levels</figcaption></figure>
 
 <p><a href="https://altely.com/specs/okr/pages/w-exec-tasks.png">Full size</a> · F19 Tasks and collaboration (v21)</p>
 <div class="tbl"><table>
@@ -3394,7 +3451,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>Search · Filter · Levels (Objectives and key results · + Initiatives · + Tasks; default objectives and key results) · view switch · Display</td>
+<td>Search · Filter · Show (Objectives, Key results, Initiatives, Tasks; open here with all four ticked; page default Objectives · Key results) · view switch · Display</td>
 </tr>
 <tr>
 <td>Content</td>
@@ -4645,7 +4702,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <p><strong>Purpose:</strong> one chain from outcome to work, Objective → Key result → Initiative → Task, built around the team: asking for help, sharing work, comments and doing work together. Decided 11 Dec 2026 (assessment: Altely: OKRs, initiatives and tasks).</p>
 <ul>
 <li><strong>Task:</strong> a light object with title, owner, collaborators, due date and status (To do, Doing, Blocked, Done). It has exactly one parent: an initiative, or a key result for small actions.</li>
-<li><strong>One view:</strong> the Execution tree shows objectives, key results, initiatives and tasks. Display › Levels sets the depth; the default stays objectives and key results. Kanban can show tasks by status.</li>
+<li><strong>One view:</strong> every list page has the Show switch (Objectives, Key results, Initiatives, Tasks), so Execution can show the whole chain as one tree. Each page keeps its own default; Execution's stays objectives and key results. Kanban can show tasks by status.</li>
 <li><strong>Initiatives count real work:</strong> open, done and blocked counts are calculated from tasks. The "Work done, outcome not moving" signal (F4) uses these counts. An initiative with no tasks shows "No tasks yet".</li>
 <li><strong>Outcome stays separate from output:</strong> tasks never move key result progress unless the key result's progress source is "initiatives". Task completion shows beside the key result.</li>
 <li><strong>Ask for help:</strong> from a task, initiative or key result, a person asks a person or a team for help. The helper accepts and joins the task, or declines with a reason. Marking a task Blocked asks "Who can unblock this?" and creates the help request in the same step.</li>
@@ -4696,14 +4753,14 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </table></div>
 <h4 id="where-it-lives-screens-and-flows_4">Where it lives, screens and flows</h4>
 <ul>
-<li><strong>Navigation:</strong> Execution tree (Display › Levels); initiative side window › Tasks tab; key result side window › Work tab; Home › Me › My work; Home › My team › Help wanted; Follow-up.</li>
-<li><strong>Screens:</strong> Execution · Levels down to tasks (w-exec-tasks), Initiative side window · Tasks tab (w-side-initiative-tasks), Form: Ask for help (w-form-help), Home › My team · Work and Help wanted (w-home-team-work), Home › Me · My work (w-home-me-work). All built from the shared components.</li>
+<li><strong>Navigation:</strong> the Show switch on every list page; initiative side window › Tasks tab; key result side window › Work tab; Home › Me › My work; Home › My team › Help wanted; Follow-up.</li>
+<li><strong>Screens:</strong> Execution · Show all levels (w-exec-tasks), Initiative side window · Tasks tab (w-side-initiative-tasks), Form: Ask for help (w-form-help), Home › My team · Work and Help wanted (w-home-team-work), Home › Me · My work (w-home-me-work). All built from the shared components.</li>
 <li><strong>Acceptance criteria:</strong> AC57–AC68</li>
 </ul>
 <h4 id="not-now">Not now</h4>
 <p>Sprints, story points, timesheets, custom statuses, task dependencies, sub-tasks, recurring tasks, real-time co-editing, team chat rooms, a skills directory, and Jira, Linear or Asana sync.</p>
 <h4 id="screens_4">Screens</h4>
-<figure><a href="okr/pages/w-exec-tasks.png"><img src="okr/pages/w-exec-tasks.png" width="1440" height="1088" style="height:auto" alt="Execution · Levels down to tasks" loading="lazy"></a><figcaption>Execution · Levels down to tasks</figcaption></figure>
+<figure><a href="okr/pages/w-exec-tasks.png"><img src="okr/pages/w-exec-tasks.png" width="1440" height="1088" style="height:auto" alt="Execution · Show all levels" loading="lazy"></a><figcaption>Execution · Show all levels</figcaption></figure>
 
 <figure><a href="okr/pages/w-side-initiative-tasks.png"><img src="okr/pages/w-side-initiative-tasks.png" width="1440" height="1230" style="height:auto" alt="Initiative side window · Tasks tab" loading="lazy"></a><figcaption>Initiative side window · Tasks tab</figcaption></figure>
 
@@ -4739,8 +4796,8 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <tr>
 <td>AC59</td>
 <td>F19</td>
-<td>Display › Levels in Execution includes tasks</td>
-<td>the tree shows objective, key result, initiative and task, with key result tasks directly under the key result; new viewers default to objectives and key results</td>
+<td>someone ticks Tasks in Show on a list page</td>
+<td>the tree shows objective, key result, initiative and task, with key result tasks directly under the key result; ticked without their parents, tasks list flat with what they belong to; each page keeps its own default and each person's choice is remembered per page</td>
 </tr>
 <tr>
 <td>AC60</td>
@@ -6355,7 +6412,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <td><a href="#f4-initiatives-and-linked-work">F4 Initiatives and linked work</a></td>
 </tr>
 <tr>
-<td>Execution · Levels down to tasks</td>
+<td>Execution · Show all levels</td>
 <td>Execution</td>
 <td><a href="#f19-tasks-and-collaboration">F19 Tasks and collaboration</a></td>
 </tr>
@@ -7042,8 +7099,8 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <tr>
 <td>AC59</td>
 <td>F19</td>
-<td>Display › Levels in Execution includes tasks</td>
-<td>the tree shows objective, key result, initiative and task, with key result tasks directly under the key result; new viewers default to objectives and key results</td>
+<td>someone ticks Tasks in Show on a list page</td>
+<td>the tree shows objective, key result, initiative and task, with key result tasks directly under the key result; ticked without their parents, tasks list flat with what they belong to; each page keeps its own default and each person's choice is remembered per page</td>
 </tr>
 <tr>
 <td>AC60</td>

@@ -1078,11 +1078,11 @@ Layout: [`w-init-workload`](../../../docs/screens/wireframes/w-init-workload.htm
 | Side panel | None |
 | Components | PageToolbar, ContentBox, WorkloadBars |
 
-#### Execution · Levels down to tasks
+#### Execution · Show all levels
 
 ID: `w-exec-tasks`
 
-![Execution · Levels down to tasks](../../../public/specs/okr/pages/w-exec-tasks.png)
+![Execution · Show all levels](../../../public/specs/okr/pages/w-exec-tasks.png)
 
 Layout: [`w-exec-tasks`](../../../docs/screens/wireframes/w-exec-tasks.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
 
@@ -1093,7 +1093,7 @@ Layout: [`w-exec-tasks`](../../../docs/screens/wireframes/w-exec-tasks.html) · 
 | Purpose | One view from outcome to work: objectives, key results, the initiatives that should move them and their tasks (F19, AC59). |
 | Header | Same as Execution |
 | Summary | None |
-| Toolbar | Search · Filter · Levels (Objectives and key results · + Initiatives · + Tasks; default objectives and key results) · view switch · Display |
+| Toolbar | Search · Filter · Show (Objectives, Key results, Initiatives, Tasks; open here with all four ticked; page default Objectives · Key results) · view switch · Display |
 | Content | The same tree table one level deeper: objective › key result › initiative (task counts, blocked) › task (owner, due, status). Key result tasks sit directly under the key result. Rows open their side window |
 | Side panel | None |
 | Components | PageToolbar, ContentBox, DataTable (tree), StatusPill, PersonAvatar |

@@ -17,6 +17,27 @@ Built once in `components/betelos`, reused by every page.
 - **DataTable** (outliner rows), **CardGrid**, **KanbanBoard**, **Timeline**, **ColumnBrowser**, **HeatMatrix**, **MapCanvas** (pointer and hand tools, zoom and fit, layers, minimap and drag and drop; see Map component under shared rules).
 - Side window for item detail; buttons in one size (36 px); searchable dropdowns wherever there are more than three options.
 
+#### Show switch (one component on every list page)
+
+One shared control decides which levels a list shows: Objectives, Key results, Initiatives, Tasks. It replaces separate level views and the Display › Levels setting. Decided 11 Dec 2026.
+
+- **Where:** in the toolbar, on the same line as search and Filter. A dropdown "Show: …" with a checkbox per level, not four buttons, to save space. Part of the shared FilterBar (`ShowLevels`); pages never build their own.
+- **Several levels at once.** Levels next to each other nest as a tree: objective › key result › initiative › task, with a key result's own tasks directly under it. Lower levels alone list flat, each row naming what it belongs to; grouping by parent is one click.
+- **Views follow the lowest level shown:** Kanban columns are that level's statuses (tasks: To do, Doing, Blocked, Done), and Timeline and Cards show that level. The toolbar count ("14 shown") counts the lowest level shown.
+- **Defaults and memory:** each page has a default; each person's choice is remembered per page; Reset returns to the default.
+- **Pages keep their purpose.** Show changes only what is listed, not the page.
+
+| Page | Default | Notes |
+| --- | --- | --- |
+| Execution (all views) | Objectives · Key results | Any combination, down to tasks |
+| Strategy › Company OKRs (Rows, Map) | Objectives · Key results | Map draws a node per level shown |
+| Strategy › Initiatives | Initiatives | Add Tasks to see the work behind each initiative |
+| Execution › Cycle › Planning | Objectives · Key results | Drafts for the next period |
+| Execution › Cycle › Close | Objectives · Key results | Add Tasks to see open work before grading |
+| Follow-up (For me, All) | Tasks | Asks are always listed beside them |
+
+Not on dashboards and other pages that are not level lists: Home tabs, Reports, Session, Library, Trash, Inbox and Settings.
+
 ## Components used by the OKR pages
 
 | Component | Spec | OKR use |

@@ -60,6 +60,57 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li><strong>DataTable</strong> (outliner rows), <strong>CardGrid</strong>, <strong>KanbanBoard</strong>, <strong>Timeline</strong>, <strong>ColumnBrowser</strong>, <strong>HeatMatrix</strong>, <strong>MapCanvas</strong> (pointer and hand tools, zoom and fit, layers, minimap and drag and drop; see Map component under shared rules).</li>
 <li>Side window for item detail; buttons in one size (36 px); searchable dropdowns wherever there are more than three options.</li>
 </ul>
+<h4 id="show-switch-one-component-on-every-list-page">Show switch (one component on every list page)</h4>
+<p>One shared control decides which levels a list shows: Objectives, Key results, Initiatives, Tasks. It replaces separate level views and the Display › Levels setting. Decided 11 Dec 2026.</p>
+<ul>
+<li><strong>Where:</strong> in the toolbar, on the same line as search and Filter. A dropdown "Show: …" with a checkbox per level, not four buttons, to save space. Part of the shared FilterBar (<code>ShowLevels</code>); pages never build their own.</li>
+<li><strong>Several levels at once.</strong> Levels next to each other nest as a tree: objective › key result › initiative › task, with a key result's own tasks directly under it. Lower levels alone list flat, each row naming what it belongs to; grouping by parent is one click.</li>
+<li><strong>Views follow the lowest level shown:</strong> Kanban columns are that level's statuses (tasks: To do, Doing, Blocked, Done), and Timeline and Cards show that level. The toolbar count ("14 shown") counts the lowest level shown.</li>
+<li><strong>Defaults and memory:</strong> each page has a default; each person's choice is remembered per page; Reset returns to the default.</li>
+<li><strong>Pages keep their purpose.</strong> Show changes only what is listed, not the page.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Default</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Execution (all views)</td>
+<td>Objectives · Key results</td>
+<td>Any combination, down to tasks</td>
+</tr>
+<tr>
+<td>Strategy › Company OKRs (Rows, Map)</td>
+<td>Objectives · Key results</td>
+<td>Map draws a node per level shown</td>
+</tr>
+<tr>
+<td>Strategy › Initiatives</td>
+<td>Initiatives</td>
+<td>Add Tasks to see the work behind each initiative</td>
+</tr>
+<tr>
+<td>Execution › Cycle › Planning</td>
+<td>Objectives · Key results</td>
+<td>Drafts for the next period</td>
+</tr>
+<tr>
+<td>Execution › Cycle › Close</td>
+<td>Objectives · Key results</td>
+<td>Add Tasks to see open work before grading</td>
+</tr>
+<tr>
+<td>Follow-up (For me, All)</td>
+<td>Tasks</td>
+<td>Asks are always listed beside them</td>
+</tr>
+</tbody>
+</table>
+<p>Not on dashboards and other pages that are not level lists: Home tabs, Reports, Session, Library, Trash, Inbox and Settings.</p>
 <h2 id="components-used-by-the-okr-pages">Components used by the OKR pages</h2>
 <table>
 <thead>

@@ -575,7 +575,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <p><strong>Purpose:</strong> one chain from outcome to work, Objective → Key result → Initiative → Task, built around the team: asking for help, sharing work, comments and doing work together. Decided 11 Dec 2026 (assessment: Altely: OKRs, initiatives and tasks).</p>
 <ul>
 <li><strong>Task:</strong> a light object with title, owner, collaborators, due date and status (To do, Doing, Blocked, Done). It has exactly one parent: an initiative, or a key result for small actions.</li>
-<li><strong>One view:</strong> the Execution tree shows objectives, key results, initiatives and tasks. Display › Levels sets the depth; the default stays objectives and key results. Kanban can show tasks by status.</li>
+<li><strong>One view:</strong> every list page has the Show switch (Objectives, Key results, Initiatives, Tasks), so Execution can show the whole chain as one tree. Each page keeps its own default; Execution's stays objectives and key results. Kanban can show tasks by status.</li>
 <li><strong>Initiatives count real work:</strong> open, done and blocked counts are calculated from tasks. The "Work done, outcome not moving" signal (F4) uses these counts. An initiative with no tasks shows "No tasks yet".</li>
 <li><strong>Outcome stays separate from output:</strong> tasks never move key result progress unless the key result's progress source is "initiatives". Task completion shows beside the key result.</li>
 <li><strong>Ask for help:</strong> from a task, initiative or key result, a person asks a person or a team for help. The helper accepts and joins the task, or declines with a reason. Marking a task Blocked asks "Who can unblock this?" and creates the help request in the same step.</li>
@@ -626,8 +626,8 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </table>
 <h5 id="where-it-lives-screens-and-flows-4">Where it lives, screens and flows</h5>
 <ul>
-<li><strong>Navigation:</strong> Execution tree (Display › Levels); initiative side window › Tasks tab; key result side window › Work tab; Home › Me › My work; Home › My team › Help wanted; Follow-up.</li>
-<li><strong>Screens:</strong> Execution · Levels down to tasks (w-exec-tasks), Initiative side window · Tasks tab (w-side-initiative-tasks), Form: Ask for help (w-form-help), Home › My team · Work and Help wanted (w-home-team-work), Home › Me · My work (w-home-me-work). All built from the shared components.</li>
+<li><strong>Navigation:</strong> the Show switch on every list page; initiative side window › Tasks tab; key result side window › Work tab; Home › Me › My work; Home › My team › Help wanted; Follow-up.</li>
+<li><strong>Screens:</strong> Execution · Show all levels (w-exec-tasks), Initiative side window · Tasks tab (w-side-initiative-tasks), Form: Ask for help (w-form-help), Home › My team · Work and Help wanted (w-home-team-work), Home › Me · My work (w-home-me-work). All built from the shared components.</li>
 <li><strong>Acceptance criteria:</strong> AC57–AC68</li>
 </ul>
 <h5 id="not-now">Not now</h5>
@@ -1984,7 +1984,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <td>OKR-AC-59</td>
 <td>AC59</td>
 <td>F19</td>
-<td>WHEN Display › Levels in Execution includes tasks, THE SYSTEM SHALL ensure that the tree shows objective, key result, initiative and task, with key result tasks directly under the key result; new viewers default to objectives and key results.</td>
+<td>WHEN someone ticks Tasks in Show on a list page, THE SYSTEM SHALL ensure that the tree shows objective, key result, initiative and task, with key result tasks directly under the key result; ticked without their parents, tasks list flat with what they belong to; each page keeps its own default and each person's choice is remembered per page.</td>
 </tr>
 <tr>
 <td>OKR-AC-60</td>
