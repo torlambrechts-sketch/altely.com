@@ -1,6 +1,6 @@
 "use client";
 import { useApp, useT } from "../Strings";
-import { ListBox } from "../templates/ListBox";
+import { ListBox, type ListFilter } from "../templates/ListBox";
 import type { Column } from "../DataTable";
 import { Button } from "../Button";
 import { ProgressBar } from "../ProgressBar";
@@ -52,9 +52,16 @@ export function ReviewObjectives({ rows }: { rows: ReviewObjective[] }) {
     { key: "title", header: t("review.objective"), sort: (r) => r.title, cell: (r) => <span className="flex flex-col py-1"><span className="text-sm text-fg">{r.title}</span><span className="text-xs text-fg-muted">{r.unitName}</span></span> },
     { key: "progress", header: t("review.progress"), sort: (r) => r.progress, cell: (r) => <span className="flex items-center gap-2"><ProgressBar value={r.progress} status={r.gap >= 0 ? "on_track" : r.gap >= -15 ? "at_risk" : "off_track"} width={80} label={t("okr.progressOf", { n: r.progress })} /><span className="text-sm text-fg-2">{r.progress}%</span></span> },
     { key: "expected", header: t("review.expected"), align: "right", sort: (r) => r.expected, cell: (r) => <span className="text-sm text-fg-2">{r.expected}%</span> },
+    { key: "trend", header: t("review.trend"), align: "right", sort: (r) => r.trend ?? 0, cell: (r) => <span className="text-sm text-fg-2" data-review-trend>{r.trend == null ? "—" : `${r.trend > 0 ? "+" : r.trend < 0 ? "−" : ""}${Math.abs(r.trend)}`}</span> },
     { key: "gap", header: t("review.gap"), align: "right", sort: (r) => r.gap, cell: (r) => <b className="text-sm" data-review-gap style={{ color: `var(--st-${r.gap >= 0 ? "on" : r.gap >= -15 ? "risk" : "off"}-tx)` }}>{r.gap > 0 ? "+" : r.gap < 0 ? "−" : ""}{Math.abs(r.gap)}</b> },
   ];
-  return <ListBox<ReviewObjective> boxKey="reports.review.objectives" title={t("review.objectives")} sub={t("review.expectedHelp")} rows={rows} rowKey={(r) => r.id} columns={columns} opens={() => false}
+  const pace = (r: ReviewObjective) => (r.gap >= 0 ? "on" : r.gap >= -15 ? "risk" : "off");
+  const owners = [...new Set(rows.map((r) => r.owner).filter((x): x is string => !!x))].sort();
+  const filters: ListFilter<ReviewObjective>[] = [
+    { key: "status", label: t("review.paceFilter"), options: ["on", "risk", "off"].map((v) => ({ value: v, label: t(`review.pace.${v}`) })), test: (r, v) => pace(r) === v },
+    { key: "owner", label: t("outline.owner"), options: owners.map((o) => ({ value: o, label: o })), test: (r, v) => r.owner === v },
+  ];
+  return <ListBox<ReviewObjective> boxKey="reports.review.objectives" title={t("review.objectives")} sub={t("review.expectedHelp")} rows={rows} rowKey={(r) => r.id} columns={columns} opens={() => false} pageBar filters={filters}
     search={{ placeholder: t("reports.search"), text: (r) => `${r.title} ${r.unitName}` }} />;
 }
 
@@ -67,7 +74,7 @@ export function AttentionList({ rows }: { rows: AttentionRow[] }) {
     { key: "status", header: t("okr.col.status"), cell: (r) => <KrStatus status={r.status} /> },
     { key: "why", header: t("review.attention"), cell: (r) => <span className="text-sm text-fg-2" data-attention>{r.reasons.join(" · ")}</span> },
   ];
-  return <ListBox<AttentionRow> boxKey="reports.review.attention" title={t("review.attention")} rows={rows} rowKey={(r) => r.id} columns={columns} kind="kr"
+  return <ListBox<AttentionRow> boxKey="reports.review.attention" title={t("review.attention")} rows={rows} rowKey={(r) => r.id} columns={columns} kind="kr" bare
     search={{ placeholder: t("reports.search"), text: (r) => `${r.title} ${r.unitName} ${r.reasons.join(" ")}` }} />;
 }
 

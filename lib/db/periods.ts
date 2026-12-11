@@ -1,8 +1,8 @@
 import "server-only";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import { periods, objectives, keyResults } from "@/db/schema";
-import { isOpen, pickPeriod, lastWeek, startNext, closingCandidate, annualCycle } from "@/lib/domain/periods";
+import { isOpen, pickPeriod, lastWeek, startNext, closingCandidate, annualCycle, dueToClose } from "@/lib/domain/periods";
 import type { Ctx } from "./context";
 
 /** The org's periods, oldest first. */
@@ -47,4 +47,11 @@ export async function periodList(ctx: Ctx) {
     rows: [...ps].reverse().map((p) => ({ id: p.id, label: p.annual ? `${p.label} (annual)` : p.label, state: p.state, dates: periodDates(p), objectives: objs.filter((o) => o.periodId === p.id).length })),
     start: cur && becomes ? { current: cur.label, next: becomes, ungraded: objs.filter((o) => o.periodId === cur.id && !o.decision).length } : null,
   };
+}
+
+/** Daily job (F1): every org's current quarter whose end date has passed moves to Closing (grading open, check-ins locked). */
+export async function autoClosePeriods(today = new Date().toISOString().slice(0, 10)) {
+  const ids = dueToClose(await db.select().from(periods), today);
+  if (ids.length) await db.update(periods).set({ state: "closing" }).where(inArray(periods.id, ids));
+  return { closed: ids.length };
 }

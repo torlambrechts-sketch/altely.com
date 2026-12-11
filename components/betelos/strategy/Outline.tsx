@@ -22,7 +22,7 @@ import { ListBox, type ListFilter } from "../templates/ListBox";
 import type { Column } from "../DataTable";
 import { ProgressBar } from "../ProgressBar";
 import { Chip, Supports } from "../home/TeamTree";
-import { Avatars, StatusMark } from "../home/Okr";
+import { Avatars, StatusMark, KrStatus } from "../home/Okr";
 import { FollowUpCount } from "../home/FollowUps";
 import type { KrRow, ObjectiveRow } from "../home/types";
 
@@ -36,8 +36,8 @@ const PILL = { on: "on_track", risk: "at_risk", off: "off_track", done: "complet
 const bar = (s: KrRow["status"]) => s ?? "not_started";
 
 type Pillars = Record<string, { key: string; label: string; order: number }>;
-type Field = "progress" | "people" | "last" | "follow";
-const FIELDS: Field[] = ["progress", "people", "last", "follow"];
+type Field = "progress" | "status" | "confidence" | "people" | "last" | "follow";
+const FIELDS: Field[] = ["progress", "status", "confidence", "people", "last", "follow"];
 type SortBy = "status" | "progress" | "due" | "owner";
 
 /**
@@ -105,6 +105,9 @@ export function OutlineTree({ objectives, krs, boxKey = "execution.outline", tit
           <span className="text-xs font-bold" style={{ color: `var(--st-${r.kr.tone}-tx)` }}>{r.kr.valueShort ?? r.kr.valueText}</span>
           <ProgressBar value={r.kr.progress} status={bar(r.kr.status)} width={120} label={t("okr.progressOf", { n: r.kr.progress })} />
         </span> },
+    // P2: status (with the override marker) and confidence for each key result.
+    { key: "status", header: t("outline.col.status"), cell: (r) => r.kind === "kr" ? <KrStatus status={r.kr.status} override={r.kr.override} progress={r.kr.progress} /> : null },
+    { key: "confidence", header: t("outline.col.confidence"), align: "right", cell: (r) => r.kind === "kr" ? <span className="text-sm text-fg-2" data-confidence>{r.kr.confidence ?? "—"}</span> : null },
     { key: "people", header: t("outline.col.people"), cell: (r) => {
       if (r.kind === "group") return null;
       const ps = r.kind === "kr" ? [...(r.kr.owner ? [r.kr.owner] : []), ...r.kr.contributors] : r.obj.owner ? [r.obj.owner] : [];
@@ -120,9 +123,15 @@ export function OutlineTree({ objectives, krs, boxKey = "execution.outline", tit
   ];
   const columns = allColumns.filter((c) => !hidden.has(c.key as Field));
 
+  // Owners of the objectives and key results in the list, for the Owner filter (P2).
+  const owners = [...new Map([...objectives.map((o) => o.owner), ...krs.map((k) => k.owner)].filter((p): p is NonNullable<typeof p> => !!p).map((p) => [p.id, p.name])).entries()]
+    .map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label));
   const filters: ListFilter<Row>[] = [{
     key: "status", label: t("outline.status"), options: STATUSES.map((s) => ({ value: s, label: t(`okr.status.${s}`) })),
     test: (r, v) => r.kind === "kr" && (r.kr.status ?? "none") === v,
+  }, {
+    key: "owner", label: t("outline.owner"), options: owners,
+    test: (r, v) => (r.kind === "kr" ? r.kr.owner?.id === v : r.kind === "obj" ? r.obj.owner?.id === v : false),
   }];
   const objs = (shown: Row[]) => shown.flatMap((r) => (r.kind === "obj" ? [r.obj] : []));
 
@@ -164,13 +173,22 @@ export function OutlineTree({ objectives, krs, boxKey = "execution.outline", tit
       filters={filters} kind={(r) => r.kind} opens={(r) => r.kind !== "group"} linkable={linkable}
       view={view} only toolbar={<>{switcher}{display}</>} selection={selection}
       views={[
-        { value: "cards", label: t("view.cards"), render: (shown) => <CardGrid label={t("view.cards")} cards={sortCards(objs(shown))} cardKey={(o) => o.id} itemKey={(o) => `obj:${o.id}`}
+        // AC40: with a group, one section of cards per group (in the same box); otherwise one grid.
+        { value: "cards", label: t("view.cards"), render: (shown) => {
+          const grid = (os: ObjectiveRow[], label: string) => <CardGrid label={label} cards={sortCards(os)} cardKey={(o) => o.id} itemKey={(o) => `obj:${o.id}`}
           renderCard={(o) => <span className="flex flex-col gap-2" data-objective-card={o.title}>
             <CardKicker right={<StatusPill status={PILL[objectiveTone(o.krIds.map((id) => byId.get(id)?.status ?? null))]} label={t(`okr.tone.${objectiveTone(o.krIds.map((id) => byId.get(id)?.status ?? null))}`)} dot />}>{o.unitName}</CardKicker>
             <CardTitle>{o.title}</CardTitle>
             {o.progress !== undefined && <ProgressBar value={o.progress} status="not_started" width={160} label={t("okr.progressOf", { n: o.progress })} />}
             <span className="text-xs text-fg-muted">{[o.owner?.name, t(o.krIds.length === 1 ? "home.tree.kr1" : "home.tree.krN", { n: o.krIds.length }), o.dueOn].filter(Boolean).join(" · ")}</span>
-          </span>} /> },
+          </span>} />;
+          if (!shown.some((r) => r.kind === "group")) return grid(objs(shown), t("view.cards"));
+          const sections: { key: string; label: string; os: ObjectiveRow[] }[] = [];
+          for (const r of shown) { if (r.kind === "group") sections.push({ key: r.key, label: r.label, os: [] }); else if (r.kind === "obj") sections.at(-1)?.os.push(r.obj); }
+          return <div className="flex flex-col gap-6">{sections.filter((x) => x.os.length).map((x) => (
+            <section key={x.key} className="flex flex-col gap-3" data-card-group={x.label}><h3 className="m-0 text-sm font-semibold text-fg">{x.label}</h3>{grid(x.os, x.label)}</section>
+          ))}</div>;
+        } },
         { value: "timeline", label: t("view.timeline"), render: (shown) => <OkrTimeline objectives={objs(shown)} byId={byId} /> },
         { value: "columns", label: t("view.columns"), render: (shown) => <OkrColumns objectives={objs(shown)} byId={byId} /> },
       ]}

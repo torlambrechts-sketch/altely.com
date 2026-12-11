@@ -9,7 +9,7 @@ async function be(page: Page, who: RegExp) {
   await page.getByRole("button", { name: /signed in as/i }).click();
   await page.getByRole("menuitem", { name: who }).click();
 }
-const column = (page: Page, state: string) => page.locator(`[data-box='execution.planning'] [data-column='${state}']`);
+const column = (page: Page, state: string) => page.locator(`[data-box='execution.planning'] [data-card-state='${state}']`);
 
 test("planning: Send to review is blocked without a supports link (AC2), then sent, with Undo", async ({ page }) => {
   await page.goto("/northwind/execution?tab=planning");
@@ -47,11 +47,11 @@ test("planning: a reviewer requests changes (Undo), approves, and an admin publi
   await expect(page.getByText("Approved: Make DACH our second home market")).toBeVisible();
   await expect(d.locator("[data-approval-state='approved']")).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(column(page, "approved").locator("[data-card]")).toHaveCount(2);
+  await expect(column(page, "approved")).toHaveCount(2);
 
   await page.getByRole("button", { name: "Publish approved (2)" }).click();
   await expect(page.getByText("Published 2 objectives")).toBeVisible();
-  await expect(column(page, "published").locator("[data-card]")).toHaveCount(2);
+  await expect(column(page, "published")).toHaveCount(2);
   await page.getByRole("button", { name: "Undo" }).last().click();
-  await expect(column(page, "approved").locator("[data-card]")).toHaveCount(2);
+  await expect(column(page, "approved")).toHaveCount(2);
 });

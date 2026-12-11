@@ -10,7 +10,8 @@ import { signUndo } from "./undoToken";
 import { writeWithEvents } from "./writeWithEvents";
 import { checkInWith } from "./checkInCore";
 import { canEditObjective } from "@/lib/domain/okrEdit";
-import { canCheckInShare, rollUp, spread, sharesError } from "@/lib/domain/shares";
+import { isoWeek } from "@/lib/domain/okr";
+import { canCheckInShare, rollUp, spread, spreadHistory, sharesError } from "@/lib/domain/shares";
 import { weekOf, formatValue } from "@/lib/domain/okr";
 import { fill } from "@/lib/domain/format";
 import type { Result } from "./actions";
@@ -31,10 +32,10 @@ async function latestOf(shareIds: string[]) {
 export type ShareView = { id: string; unitId: string; unitName: string; target: number; targetText: string; value: number | null; valueText: string; confidence: number | null; note: string; by: string | null; canCheckIn: boolean };
 
 /** The shares of a key result for its side window: each team's target, latest value and confidence, the roll-up and the spread. */
-export async function sharesOf(slug: string, krId: string): Promise<{ shares: ShareView[]; total: string; spread: { low: number; high: number } | null; canEdit: boolean; units: { value: string; label: string }[] }> {
+export async function sharesOf(slug: string, krId: string): Promise<{ shares: ShareView[]; total: string; spread: { low: number; high: number } | null; history: { label: string; low: number; high: number }[]; canEdit: boolean; units: { value: string; label: string }[] }> {
   const ctx = await getCtx(slug);
   const k = await krOf(ctx, krId);
-  if (!k) return { shares: [], total: "", spread: null, canEdit: false, units: [] };
+  if (!k) return { shares: [], total: "", spread: null, history: [], canEdit: false, units: [] };
   const [rows, us, mine, people] = await Promise.all([
     db.select().from(krShares).where(and(eq(krShares.orgId, ctx.org.id), eq(krShares.keyResultId, krId))),
     db.select({ id: units.id, name: units.name }).from(units).where(eq(units.orgId, ctx.org.id)),
@@ -48,7 +49,7 @@ export async function sharesOf(slug: string, krId: string): Promise<{ shares: Sh
       value: c?.value ?? null, valueText: c ? formatValue(c.value, k.kr.format) : "—", confidence: c?.confidence ?? null, note: c?.note ?? "", by: people.find((p) => p.id === c?.authorId)?.name ?? null,
       canCheckIn: !ctx.actor.viewer && canCheckInShare(ctx.actor, r, k.kr.ownerId, memberOf) };
   }).sort((a, b) => a.unitName.localeCompare(b.unitName));
-  return { shares, total: formatValue(rollUp(shares), k.kr.format), spread: spread(shares), canEdit: k.canEdit && !ctx.actor.viewer, units: us.map((u) => ({ value: u.id, label: u.name })).sort((a, b) => a.label.localeCompare(b.label)) };
+  return { shares, total: formatValue(rollUp(shares), k.kr.format), spread: spread(shares), history: spreadHistory(cis).map((h) => ({ label: `W${isoWeek(h.week)}`, low: h.low, high: h.high })), canEdit: k.canEdit && !ctx.actor.viewer, units: us.map((u) => ({ value: u.id, label: u.name })).sort((a, b) => a.label.localeCompare(b.label)) };
 }
 
 const SharesInput = z.array(z.object({ unitId: z.string().min(1).max(64), target: z.coerce.number().finite() })).max(12);

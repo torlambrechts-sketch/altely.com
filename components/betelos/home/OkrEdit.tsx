@@ -14,6 +14,8 @@ import { PersonAvatar } from "../PersonAvatar";
 import { EmptyState } from "../EmptyState";
 import { useItem } from "../drawer/useItem";
 import { KrStatus } from "./Okr";
+import { StatusPill } from "../StatusPill";
+import { objectiveSummary } from "@/lib/domain/okr";
 import { Discussion } from "./Discussion";
 import { HistoryTimeline } from "./History";
 import { QualityHints, QualityGrade } from "./Quality";
@@ -22,7 +24,7 @@ import { krHints, objectiveHints } from "@/lib/domain/quality";
 import { draftObjective } from "@/lib/db/draftActions";
 import type { OkrDraftT } from "@/lib/domain/drafts";
 import { saveDescription } from "@/lib/db/okrEditActions";
-import { createObjective, updateObjective, deleteObjective, createKr, updateKr, deleteKr, carryOver } from "@/lib/db/okrEditActions";
+import { createObjective, updateObjective, deleteObjective, createKr, updateKr, deleteKr, carryOver, handOver } from "@/lib/db/okrEditActions";
 import { KR_FORMATS, KR_DIRECTIONS, OBJECTIVE_KINDS, CADENCES, type KrFormat, type KrDirection, type ObjectiveKind, type Cadence } from "@/lib/domain/enums";
 import { Icon } from "../Icon";
 import type { KrRow, ObjectiveRow, OkrOptions } from "./types";
@@ -171,7 +173,7 @@ export function KrForm({ open, onOpenChange, objectiveId, kr }: { open: boolean;
           <Field label={t("okrEdit.krDue")}><TextInput type="date" value={dueOn} onChange={(e) => setDueOn(e.target.value)} /></Field>
           <Field label={t("okrEdit.cadence")}><Select value={cadence} onChange={(v) => setCadence(v as Cadence)} options={CADENCES.map((c) => ({ value: c, label: t(`okrEdit.cadence.${c}`) }))} /></Field>
         </div>
-        <QualityHints hints={title.trim() ? krHints({ title, startValue: start, target }).filter((h) => h !== "noTarget") : []} />
+        <QualityHints hints={title.trim() ? krHints({ title, startValue: start, target, direction }).filter((h) => h !== "noTarget") : []} />
         {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
         <div className="flex justify-end gap-2">
           <Button type="button" onClick={() => onOpenChange(false)}>{t("common.cancel")}</Button>
@@ -222,7 +224,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
   const onClose = useCallback(() => close(), [close]);
   const i = selected?.startsWith("obj:") ? objectives.findIndex((o) => o.id === selected.slice(4)) : -1;
   const obj = i >= 0 ? objectives[i] : undefined;
-  const [modal, setModal] = useState<"edit" | "kr" | "delete" | "carry" | null>(null);
+  const [modal, setModal] = useState<"edit" | "kr" | "delete" | "carry" | "handover" | null>(null);
   useEffect(() => setModal(null), [obj?.id]);
   const mine = obj ? obj.krIds.flatMap((id) => krs.filter((k) => k.id === id)) : [];
   const step = (j: number) => (objectives[j] ? () => open(`obj:${objectives[j]!.id}`) : undefined);
@@ -250,6 +252,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
         ...(obj.carriedFrom ? [{ label: t("carry.field"), value: <span data-carried>{t("carried.from", { label: obj.carriedFrom })}</span> }] : []),
       ],
       content: (<>
+        <ObjectiveSummary krs={mine} />
         <DescriptionBox key={obj.id} obj={obj} />
         <section className="flex flex-col gap-2" data-objective-krs>
           <h3 className="m-0 text-base font-bold text-fg">{t("okrEdit.keyResults")}</h3>
@@ -258,7 +261,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
               <button type="button" className="flex w-full items-center gap-3 rounded-control px-2 py-3 text-left outline-none hover:bg-page focus-visible:ring-2 focus-visible:ring-accent" onClick={() => open(`kr:${k.id}`)}>
                 <span className="min-w-0 flex-1 text-sm text-fg">{k.title}</span>
                 <span className="text-xs text-fg-muted">{k.valueShort ?? k.valueText}</span>
-                <KrStatus status={k.status} />
+                <KrStatus status={k.status} override={k.override} progress={k.progress} />
               </button>
             </li>)}
           </ul> : <EmptyState title={t("okrEdit.noKrs")} />}
@@ -272,12 +275,14 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
         {obj.canEdit && <Button variant="ghost" onClick={() => setModal("delete")}>{t("common.delete")}</Button>}
         {obj.canEdit && obj.krIds.length > 0 && <Button variant="ghost" onClick={() => run(() => saveAsTemplate(slug, obj.id))}>{t("library.saveAs")}</Button>}
         {obj.canEdit && obj.carryTo && <Button onClick={() => setModal("carry")}>{t("carry.action", { label: obj.carryTo })}</Button>}
+        {obj.canEdit && <Button variant="ghost" onClick={() => setModal("handover")}>{t("handover.action")}</Button>}
         {obj.canEdit && <Button onClick={() => setModal("edit")}>{t("okrEdit.edit")}</Button>}
         {obj.canEdit && <Button variant={obj.canSubmit || obj.canReview ? "outline" : "primary"} onClick={() => setModal("kr")}>{t("okrEdit.addKr")}</Button>}
         <ApprovalActions obj={obj} />
       </>,
     } : null} />
     {obj && modal === "edit" && <ObjectiveForm open onOpenChange={(o) => setModal(o ? "edit" : null)} options={options} obj={obj} />}
+    {obj && modal === "handover" && <HandOverForm obj={obj} onDone={() => setModal(null)} />}
     {obj && modal === "kr" && <KrForm open onOpenChange={(o) => setModal(o ? "kr" : null)} objectiveId={obj.id} />}
     {obj && <ConfirmDelete open={modal === "delete"} onOpenChange={(o) => setModal(o ? "delete" : null)} title={t("okrEdit.deleteObjective", { title: obj.title })}
       body={t("okrEdit.deleteObjectiveBody", { krs: c.krs, checkIns: c.checkIns })}
@@ -313,5 +318,37 @@ function DescriptionBox({ obj }: { obj: ObjectiveRow }) {
         <span className="flex justify-end gap-2"><Button onClick={() => setEdit(null)}>{t("common.cancel")}</Button><Button variant="primary" onClick={save}>{t("common.save")}</Button></span>
       </> : <p className="m-0 whitespace-pre-line text-sm text-fg-2" data-description-text>{text || t("desc.empty")}</p>}
     </section>
+  );
+}
+
+/** P7: one line under the title — progress against expected, the tone, and the average confidence of the key results. */
+function ObjectiveSummary({ krs }: { krs: KrRow[] }) {
+  const t = useT();
+  if (!krs.length) return null;
+  const s = objectiveSummary(krs);
+  const label = s.tone === "on" ? "okr.status.on_track" : s.tone === "risk" ? "okr.status.at_risk" : s.tone === "off" ? "okr.status.off_track" : "okr.status.none";
+  return <p className="m-0 flex flex-wrap items-center gap-3 text-sm text-fg-2" data-objective-summary data-tone={s.tone}>
+    <StatusPill status={s.tone === "on" ? "on_track" : s.tone === "risk" ? "at_risk" : s.tone === "off" ? "off_track" : "not_started"} label={t(label)} />
+    <span>{s.expected != null ? t("objSummary.progressVs", { p: s.progress, e: s.expected }) : t("objSummary.progress", { p: s.progress })}</span>
+    {s.confidence != null && <span>{t("objSummary.confidence", { n: s.confidence })}</span>}
+  </p>;
+}
+
+/** F2: hand the objective over to a new owner, with a note on what they take over. */
+function HandOverForm({ obj, onDone }: { obj: ObjectiveRow; onDone: () => void }) {
+  const t = useT();
+  const { slug, people = [] } = useApp();
+  const { run } = useWrite();
+  const [to, setTo] = useState(""); const [note, setNote] = useState(""); const [error, setError] = useState<string | null>(null);
+  const submit = async (e: React.FormEvent) => { e.preventDefault(); const r = await run(() => handOver(slug, obj.id, to, note)); if (r.ok) onDone(); else setError(r.message); };
+  return (
+    <Modal open onOpenChange={(o) => { if (!o) onDone(); }} title={t("handover.title", { title: obj.title })}>
+      <form onSubmit={submit} className="flex flex-col gap-4" data-handover-form>
+        <Field label={t("handover.to")}><Select value={to} placeholder={t("handover.pick")} onChange={(v) => { setTo(v); setError(null); }} options={people.filter((p) => p.id !== obj.ownerId).map((p) => ({ value: p.id, label: p.name }))} /></Field>
+        <Field label={t("handover.note")}><TextArea maxLength={280} rows={3} value={note} placeholder={t("handover.notePlaceholder")} onChange={(e) => { setNote(e.target.value); setError(null); }} /></Field>
+        {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
+        <div className="flex justify-end gap-2"><Button type="button" onClick={onDone}>{t("common.cancel")}</Button><Button type="submit" variant="primary">{t("handover.save")}</Button></div>
+      </form>
+    </Modal>
   );
 }

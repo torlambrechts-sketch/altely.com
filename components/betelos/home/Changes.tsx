@@ -6,6 +6,9 @@ import { Button } from "../Button";
 import { Modal } from "../Modal";
 import { Field, TextArea, TextInput } from "../Field";
 import { StatusPill } from "../StatusPill";
+import { ContentBox } from "../ContentBox";
+import { EmptyState } from "../EmptyState";
+import { useItemProps } from "../drawer/useItem";
 import { requestTargetChange, decideChange } from "@/lib/db/changeActions";
 import type { KrRow } from "./types";
 
@@ -58,5 +61,33 @@ export function ChangeList({ kr }: { kr: KrRow }) {
         ))}
       </ul>
     </section>
+  );
+}
+
+/** Mid-cycle review (P5): every target change still waiting, with Approve / Decline for those who may decide. Each row opens its key result. */
+export function PendingChanges({ krs }: { krs: KrRow[] }) {
+  const t = useT();
+  const { slug } = useApp();
+  const { run } = useWrite();
+  const open = useItemProps();
+  const rows = krs.flatMap((k) => (k.changes ?? []).filter((c) => c.status === "pending").map((c) => ({ ...c, kr: k })));
+  return (
+    <ContentBox boxKey="reports.review.changes" title={t("change.pendingBox")} sub={String(rows.length)}>
+      {rows.length ? <ul className="m-0 flex list-none flex-col p-0" data-pending-changes>
+        {rows.map((c) => (
+          <li key={c.id} className="flex items-center gap-4 border-b border-line-subtle py-3 last:border-0" data-pending-change={c.kr.title}>
+            <span {...open(`kr:${c.kr.id}`)} role="button" className="flex min-w-0 flex-1 flex-col gap-1 rounded-control px-2 outline-none hover:bg-page focus-visible:ring-2 focus-visible:ring-accent">
+              <b className="text-sm text-fg">{c.kr.title}</b>
+              <span className="text-sm text-fg-2">{t("change.row", { from: c.beforeText, to: c.afterText })} · {c.reason}</span>
+              <span className="text-xs text-fg-muted">{t("change.by", { name: c.by?.name ?? "—", date: c.atLabel })}</span>
+            </span>
+            {c.canDecide && <span className="flex gap-2">
+              <Button onClick={() => run(() => decideChange(slug, c.id, false))}>{t("change.reject")}</Button>
+              <Button variant="primary" onClick={() => run(() => decideChange(slug, c.id, true))}>{t("change.approve")}</Button>
+            </span>}
+          </li>
+        ))}
+      </ul> : <EmptyState title={t("change.pendingEmpty")} />}
+    </ContentBox>
   );
 }

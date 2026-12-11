@@ -19,6 +19,11 @@ export const objectives = sqliteTable("objectives", {
   /** Close: Done / Carry over / Drop, and one line of what we learned. Graded = decision set. */
   decision: text("decision", { enum: DECISIONS }),
   learning: text("learning").notNull().default(""),
+  /** Retrospective per OKR (F10): what worked and what did not (the learning is above). */
+  retroWorked: text("retro_worked").notNull().default(""),
+  retroNotWorked: text("retro_not_worked").notNull().default(""),
+  /** The library template it was started from (F17: times used and average score). */
+  templateId: text("template_id"),
   kind: text("kind", { enum: OBJECTIVE_KINDS }).notNull().default("committed"),
   /** Why it matters and what done looks like (AC20: concurrent edits are merged). */
   description: text("description").notNull().default(""),
@@ -226,6 +231,8 @@ export const krSources = sqliteTable("kr_sources", {
   lastValue: real("last_value"),
   lastAt: integer("last_at", { mode: "timestamp_ms" }),
   lastError: text("last_error").notNull().default(""),
+  /** The last successful sync (F15): after 7 days of failures the value is marked stale. */
+  lastOkAt: integer("last_ok_at", { mode: "timestamp_ms" }),
 }, (t) => [uniqueIndex("kr_sources_kr").on(t.keyResultId)]);
 
 /** An initiative (F4): the work that should move one or more key results. Keeps its own status; never sets a key result's progress

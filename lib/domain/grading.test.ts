@@ -23,3 +23,14 @@ describe("grading", () => {
     expect(canGrade(lead, { unitId: "u2", ownerId: null }, "current")).toBe(false);
   });
 });
+
+describe("templateUsage (F17)", () => {
+  it("counts uses and averages the final score of graded objectives", async () => {
+    const { templateUsage } = await import("./grading");
+    const u = templateUsage(
+      [{ id: "a", templateId: "t1", decision: "done" }, { id: "b", templateId: "t1", decision: null }, { id: "c", templateId: null, decision: "done" }, { id: "d", templateId: "t2", decision: "drop" }],
+      [{ objectiveId: "a", score: 0.6 }, { objectiveId: "a", score: 0.8 }, { objectiveId: "b", score: 1 }, { objectiveId: "d", score: null }],
+    );
+    expect(u).toEqual({ t1: { n: 2, score: 0.7 }, t2: { n: 1, score: null } });
+  });
+});

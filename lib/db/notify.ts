@@ -10,6 +10,8 @@ import { APP_NAME } from "@/lib/config";
 import { appUrl } from "./tokens";
 
 export const MUTE_KEY = "notify.muted";
+/** A person's own time zone for reminders (empty: the organisation's). */
+export const TZ_KEY = "notify.timeZone";
 
 /** Muted triggers per person (user_prefs `notify.muted`). */
 async function mutedOf(orgId: string, personIds: string[]) {

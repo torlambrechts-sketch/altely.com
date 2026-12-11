@@ -11,11 +11,11 @@ const signedNum = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(
  * Weekly bars around a zero line (e.g. net confidence, −100 to 100). The last bar is the current week, highlighted and labelled.
  * Each bar shows its value on hover; a hidden table carries the same numbers for screen readers.
  */
-export function WeekBars({ label, points, height = 160, percent = false }: { label: string; points: { label: string; value: number | null }[]; height?: number; /** Values are 0–100 %, shown as "56%". */ percent?: boolean }) {
+export function WeekBars({ label, points, height = 160, percent = false, max }: { label: string; points: { label: string; value: number | null }[]; height?: number; /** Values are 0–100 %, shown as "56%". */ percent?: boolean; /** A fixed top (e.g. 10 for confidence 1–10); values are then shown as plain numbers. */ max?: number }) {
   const t = useT();
-  const signed = (v: number) => (percent ? `${v}%` : signedNum(v));
+  const signed = (v: number) => (percent ? `${v}%` : max !== undefined ? String(v) : signedNum(v));
   const vals = points.map((p) => p.value ?? 0);
-  const top = Math.max(50, Math.ceil(Math.max(...vals, 0) / 25) * 25);
+  const top = max ?? Math.max(50, Math.ceil(Math.max(...vals, 0) / 25) * 25);
   const bottom = Math.min(0, Math.floor(Math.min(...vals, 0) / 25) * 25);
   const W = 100 * points.length, pad = 20, plotH = height - pad * 2;
   const y = (v: number) => pad + ((top - v) / (top - bottom)) * plotH;
@@ -206,6 +206,31 @@ export function AccuracyScatter({ label, points, height = 240 }: { label: string
         <caption>{label}</caption>
         <thead><tr><th>{t("okr.col.kr")}</th><th>{t("retro.axisX")}</th><th>{t("retro.axisY")}</th></tr></thead>
         <tbody>{points.map((p) => <tr key={p.id}><td>{p.label}</td><td>{p.confidence}</td><td>{p.score.toFixed(1)}</td></tr>)}</tbody>
+      </table>
+    </figure>
+  );
+}
+
+/** Confidence spread by week (AC22): a band from the lowest to the highest share confidence (0–10), never an average. */
+export function SpreadBand({ label, points, height = 120 }: { label: string; points: { label: string; low: number; high: number }[]; height?: number }) {
+  const t = useT();
+  const W = 520, padX = 8, padTop = 8, padBottom = 24, plotH = height - padTop - padBottom;
+  const x = (i: number) => padX + (points.length === 1 ? (W - padX * 2) / 2 : (i / (points.length - 1)) * (W - padX * 2));
+  const y = (v: number) => padTop + ((10 - v) / 10) * plotH;
+  const top = points.map((p, i) => `${x(i)},${y(p.high)}`), bottom = points.map((p, i) => `${x(i)},${y(p.low)}`).reverse();
+  return (
+    <figure className="m-0 flex flex-col gap-2" data-chart="spread-band">
+      <svg viewBox={`0 0 ${W} ${height}`} width="100%" height={height} aria-hidden className="block overflow-visible">
+        <line x1={padX} x2={W - padX} y1={height - padBottom} y2={height - padBottom} stroke="var(--chart-axis)" strokeWidth={1} />
+        <polygon points={[...top, ...bottom].join(" ")} fill="var(--accent)" fillOpacity={0.15} stroke="var(--accent)" strokeWidth={1.5} />
+        {points.map((p, i) => <g key={p.label}><title>{t("share.spread", { low: p.low, high: p.high })}</title>
+          <line x1={x(i)} x2={x(i)} y1={y(p.high)} y2={y(p.low)} stroke="var(--accent)" strokeWidth={2} /></g>)}
+        {points.map((p, i) => (i === 0 || i === points.length - 1) && <text key={p.label} x={x(i)} y={height - 4} textAnchor={i === 0 ? "start" : "end"} fontSize={12} fill="var(--fg-muted)">{p.label}</text>)}
+      </svg>
+      <table className="sr-only">
+        <caption>{label}</caption>
+        <thead><tr><th>{t("chart.week")}</th><th>{t("share.low")}</th><th>{t("share.high")}</th></tr></thead>
+        <tbody>{points.map((p) => <tr key={p.label}><td>{p.label}</td><td>{p.low}</td><td>{p.high}</td></tr>)}</tbody>
       </table>
     </figure>
   );

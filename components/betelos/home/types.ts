@@ -59,9 +59,9 @@ export type ObjectiveRow = { id: string; title: string; owner: P | null; support
   /** Carry-over: the next period's label when it can be carried now; where it went, or where it came from. */
   carryTo?: string | null; carriedTo?: string | null; carriedFrom?: string | null;
   /** Close: decision, learning, objective score and whether the viewer may grade it now. */
-  kind?: ObjectiveKind; decision?: "done" | "carry" | "drop" | null; learning?: string; score?: number | null; canGrade?: boolean; discussion?: ThreadRow[] };
+  kind?: ObjectiveKind; decision?: "done" | "carry" | "drop" | null; learning?: string; /** F10 retro per OKR. */ worked?: string; notWorked?: string; score?: number | null; canGrade?: boolean; discussion?: ThreadRow[] };
 export type PillarCard = { id: string; title: string; tone: number; owner: P | null; objectives: { id: string; title: string; krs: KrRow[] }[] };
-export type FeedRow = { id: string; krId: string; krTitle: string; author: P | null; atLabel: string; valueText: string; status: CheckinStatus; note: string; /** A kudos in the feed instead of a check-in. */ kudos?: boolean };
+export type FeedRow = { id: string; krId: string; krTitle: string; author: P | null; atLabel: string; valueText: string; status: CheckinStatus; note: string; /** A kudos in the feed instead of a check-in. */ kudos?: boolean; /** F18: the status before this check-in, when it changed. */ statusFrom?: CheckinStatus };
 export type MemberLine = { person: P; title: string; owns: number; contributes: number; due: number; lead: boolean };
 export type UnitLine = { id: string; name: string; lead: P | null; people: P[]; members: number; confidence: number | null; tone: Tone; progress: number; krs: number };
 export type WeekPoint = { label: string; value: number | null };
@@ -78,7 +78,7 @@ export type FollowUpRow = {
 };
 
 /** One entry of an objective's or key result's history (F14): a check-in, a change (field before → after) or a comment. */
-export type TimelineRow = { id: string; type: "checkin" | "change" | "comment"; at: number; atLabel: string; actor: P | null; title: string; detail: string; subject: string | null; note?: string; status?: CheckinStatus | null };
+export type TimelineRow = { id: string; type: "checkin" | "change" | "comment"; at: number; atLabel: string; actor: P | null; title: string; detail: string; subject: string | null; note?: string; status?: CheckinStatus | null; /** F14: where the change came from, when not the web app (Slack, API, AI, sync). */ source?: string };
 /** A key result on two dates (Reports › Compare). */
 export type CompareRow = { id: string; title: string; unitName: string; objective: string; fromText: string; toText: string; fromStatus: CheckinStatus | null; toStatus: CheckinStatus | null; delta: number; checkIns: number; /** Who made the last change in the range, and when (AC14). */ changedBy?: string };
 /** One line of a report table: a pillar, a team or a period, with progress, health and check-in discipline (F11). */
@@ -87,7 +87,7 @@ export type ReportGroup = { id: string; name: string; sub: string; krs: number; 
 export type HeatRow = { id: string; label: string; cells: (number | null)[] };
 
 /** Mid-cycle review (F10): an objective against the expected pace, and a key result that needs attention with why. */
-export type ReviewObjective = { id: string; title: string; unitName: string; progress: number; expected: number; gap: number };
+export type ReviewObjective = { id: string; title: string; unitName: string; progress: number; expected: number; gap: number; /** F11: owner (for the filter) and the change in progress over the last 4 weeks. */ owner?: string; trend?: number };
 export type AttentionRow = { id: string; title: string; unitName: string; owner: P | null; status: KrRow["status"]; reasons: string[]; note?: string | null };
 /** Close (F10): a team's retrospective and how well its mid-cycle confidence predicted the final score. */
 export type RetroRow = { unitId: string; name: string; krs: number; midConfidence: number | null; score: number | null; accuracy: number | null;

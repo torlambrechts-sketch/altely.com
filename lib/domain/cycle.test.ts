@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { checkInDayOf, missedDayOf, cycleError, addedLate, cycleEvents, toIcs, localClock, timeZoneOf } from "./cycle";
+import { checkInDayOf, missedDayOf, cycleError, addedLate, cycleEvents, toIcs, localClock, timeZoneOf, personTimeZone } from "./cycle";
 
 const P = { id: "q2", label: "Q2 FY27", startOn: "2026-09-28", weeks: 13, state: "current" as const };
 const W = { planning: "Planning week", checkIn: "Check-in", review: "Mid-cycle review", close: "Close" };
@@ -46,5 +46,23 @@ describe("localClock (AC18: reminders at 09:00 local)", () => {
     expect(localClock(mon7utc, "Europe/Berlin")).toEqual({ day: 1, hour: 8 });
     expect(localClock(new Date("2026-12-07T09:00:00Z"), "Europe/London")).toEqual({ day: 1, hour: 9 });
     expect(timeZoneOf({ timeZone: "Mars/Base" })).toBe("Europe/Berlin");
+  });
+});
+
+import { TIME_ZONES as ZONES, REMINDER_UTC_HOURS, localClock as clock } from "./cycle";
+describe("reminder hours (AC18)", () => {
+  it("one of the job's UTC hours is 09:00 local in every zone, in winter and in summer", () => {
+    for (const tz of ZONES) for (const day of ["2026-01-12", "2026-07-13"]) {
+      const hit = REMINDER_UTC_HOURS.some((h) => clock(new Date(`${day}T${String(h).padStart(2, "0")}:00:00Z`), tz).hour === 9);
+      expect(hit, `${tz} ${day}`).toBe(true);
+    }
+  });
+});
+
+describe("personTimeZone", () => {
+  it("uses the person's own zone when it is a known one, else the organisation's", () => {
+    expect(personTimeZone("Europe/London", "Europe/Berlin")).toBe("Europe/London");
+    expect(personTimeZone("Mars/Base", "Europe/Berlin")).toBe("Europe/Berlin");
+    expect(personTimeZone(undefined, "Europe/Oslo")).toBe("Europe/Oslo");
   });
 });

@@ -1,5 +1,5 @@
 "use server";
-import { and, eq, inArray, max } from "drizzle-orm";
+import { and, eq, inArray, isNull, max } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
 import { objectives, keyResults, krContributors, checkIns, followUps, units, people, pillars } from "@/db/schema";
@@ -13,9 +13,11 @@ import type { Result } from "./actions";
 import { objectiveOpen, periodForNew, objectivePeriod, getPeriods } from "./periods";
 import { canCarry, carriedKrs } from "@/lib/domain/carryOver";
 import { canGrade, needsReason } from "@/lib/domain/grading";
-import { latest, progress, weekOf } from "@/lib/domain/okr";
+import { latest, progress, weekOf, handOverError } from "@/lib/domain/okr";
+import { notify } from "./notify";
 import { newState } from "@/lib/domain/approval";
 import { canApproveChange, needsApproval } from "@/lib/domain/changes";
+import { limitsOf, overHardCap, tagsNotAllowed } from "@/lib/domain/limits";
 import { privateError, canRestore, inTrash } from "@/lib/domain/visibility";
 import { VISIBILITIES } from "@/lib/domain/enums";
 import { TEMPLATES, templateKrs } from "@/lib/domain/templates";
@@ -47,6 +49,12 @@ async function supportLinks(ctx: Ctx, krIds: string[]): Promise<UndoOp[]> {
   const rows = await db.select({ id: objectives.id, supportsKrId: objectives.supportsKrId }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), inArray(objectives.supportsKrId, krIds)));
   return rows.map((r) => ({ op: "update" as const, table: "objectives" as const, id: r.id, values: { supportsKrId: r.supportsKrId } }));
 }
+/** The error message when tags are not on the org's locked tag list (F2), else null. */
+function tagsError(ctx: Ctx, tags: string[]): string | null {
+  const lim = limitsOf(ctx.org.settings);
+  const bad = tagsNotAllowed(tags, lim);
+  return bad.length ? tr(ctx)("limits.err.tags", { tags: bad.join(", "), allowed: lim.tags.join(", ") }) : null;
+}
 async function krChildren(ctx: Ctx, krIds: string[]) {
   if (!krIds.length) return [];
   const org = ctx.org.id;
@@ -60,7 +68,7 @@ async function krChildren(ctx: Ctx, krIds: string[]) {
 
 /** A new objective in a unit. Admins and the unit's leads. */
 export async function createObjective(slug: string, input: z.input<typeof ObjectiveInput>, templateId?: string | null, drafted?: z.input<typeof DraftKr>[]): Promise<Result & { id?: string }> {
-  const ctx = await getCtx(slug); const t = tr(ctx);
+  let ctx = await getCtx(slug); const t = tr(ctx);
   const v = ObjectiveInput.safeParse(input);
   if (!v.success) return { ok: false, message: t("okrEdit.err.title") };
   const pe = privateError(v.data); if (pe) return { ok: false, message: t(pe) };
@@ -68,11 +76,21 @@ export async function createObjective(slug: string, input: z.input<typeof Object
   if (!(await inOrg(ctx, units, v.data.unitId)) || !(await inOrg(ctx, people, v.data.ownerId)) || !(await inOrg(ctx, keyResults, v.data.supportsKrId)) || !(await inOrg(ctx, pillars, v.data.pillarId))) return { ok: false, message: t("okrEdit.err.invalid") };
   const periodId = await periodForNew(ctx, v.data.periodId);
   if (periodId === false) return { ok: false, message: t("period.err.closed") };
+  const tagErr = tagsError(ctx, v.data.tags);
+  if (tagErr) return { ok: false, message: tagErr };
+  // P13: the org's hard cap on objectives per unit and period (the soft limit only warns).
+  const lim = limitsOf(ctx.org.settings);
+  if (lim.hardCap != null) {
+    const same = await db.select({ id: objectives.id }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.unitId, v.data.unitId), isNull(objectives.deletedAt), periodId ? eq(objectives.periodId, periodId) : isNull(objectives.periodId)));
+    if (overHardCap(same.length, lim)) return { ok: false, message: t("limits.err.capReached", { n: lim.hardCap }) };
+  }
   const [m] = await db.select({ n: max(objectives.sort) }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.unitId, v.data.unitId)));
   const state = periodId ? (await getPeriods(ctx.org.id)).find((p) => p.id === periodId)?.state : null;
-  const r = await writeWithEvents.insert(ctx, "objectives", { ...v.data, privateReason: v.data.visibility === "private" ? v.data.privateReason : "", periodId, approval: newState(state), sort: (m?.n ?? 0) + 1 }, { section: "okrs", unitId: v.data.unitId });
   // Started from a template (F17): its key results come along, owned by the objective's owner, start at the suggested baseline.
   const tpl = !templateId ? undefined : templateId.startsWith("org:") ? (await orgTemplatesFor(ctx)).find((x) => x.id === templateId) : TEMPLATES.find((x) => x.id === templateId);
+  // F14: an accepted AI draft is logged with source "ai".
+  if (!tpl && drafted?.length) ctx = { ...ctx, source: "ai" };
+  const r = await writeWithEvents.insert(ctx, "objectives", { ...v.data, privateReason: v.data.visibility === "private" ? v.data.privateReason : "", periodId, approval: newState(state), sort: (m?.n ?? 0) + 1, templateId: tpl?.id ?? null }, { section: "okrs", unitId: v.data.unitId });
   // Or from an accepted draft (F8): the drafted key results, baselines left at their suggested start.
   const dk = z.array(DraftKr).max(4).safeParse(drafted ?? []);
   const extra = tpl ? templateKrs(tpl) : dk.success ? templateKrs({ krs: dk.data }) : [];
@@ -92,6 +110,9 @@ export async function updateObjective(slug: string, objId: string, input: z.inpu
   const pe = privateError(v.data); if (pe) return { ok: false, message: t(pe) };
   const o = await getObjective(ctx, objId);
   if (!o) return { ok: false, message: t("checkin.err.notFound") };
+  // F2: with a locked tag list, new tags must come from it (tags the objective already had stay).
+  const tagErr = tagsError(ctx, v.data.tags.filter((x) => !(o.tags ?? []).includes(x)));
+  if (tagErr) return { ok: false, message: tagErr };
   if (!canEditObjective(ctx.actor, o)) return { ok: false, message: t("okrEdit.err.notAllowed") };
   if (!(await objectiveOpen(ctx, o.id))) return { ok: false, message: t("period.err.closed") };
   // AC20: never overwrite someone else's change silently.
@@ -203,7 +224,7 @@ export async function updateKr(slug: string, krId: string, input: z.input<typeof
   if (v.data.target !== k.target) {
     const per = await objectivePeriod(ctx, o.id);
     const approver = canApproveChange(ctx.actor, k.unitId, await getUnits(ctx.org.id));
-    if (needsApproval({ committed: o.kind !== "aspirational", running: per?.state === "current", approver })) return { ok: false, message: t("change.err.useRequest") };
+    if (needsApproval({ committed: o.kind !== "aspirational", running: per?.state === "current", approver }, limitsOf(ctx.org.settings).targetApproval)) return { ok: false, message: t("change.err.useRequest") };
   }
   // AC20: never overwrite someone else's change silently.
   if (base && overwrites(base, { title: k.title, ownerId: k.ownerId, format: k.format, startValue: k.startValue, target: k.target, direction: k.direction ?? "increase", weight: k.weight ?? 1, dueOn: k.dueOn ?? null, cadence: k.cadence ?? "weekly" }, v.data).length) return { ok: false, message: t("okrEdit.err.stale") };
@@ -276,6 +297,8 @@ export async function carryOver(slug: string, objId: string): Promise<Result & {
 const GradeInput = z.object({
   decision: z.enum(DECISIONS),
   learning: z.string().trim().max(200).default(""),
+  worked: z.string().trim().max(200).default(""),
+  notWorked: z.string().trim().max(200).default(""),
   krs: z.array(z.object({ id, score: z.coerce.number().min(0).max(1), reason: z.string().trim().max(200).default("") })).max(20),
 });
 
@@ -291,6 +314,11 @@ export async function gradeObjective(slug: string, objId: string, input: z.input
   const cis = ks.length ? await db.select().from(checkIns).where(and(eq(checkIns.orgId, ctx.org.id), inArray(checkIns.keyResultId, ks.map((k) => k.id)))) : [];
   const week = weekOf(new Date());
   const meta = { section: "close", unitId: o.unitId };
+  // AC13: "carry over" needs a next period to carry into (or a draft already there); checked before anything is saved.
+  if (v.data.decision === "carry") {
+    const [ps, already] = await Promise.all([getPeriods(ctx.org.id), db.select({ id: objectives.id }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.carriedFromId, o.id)))]);
+    if (!already.length && !ps.some((p) => p.state === "next")) return { ok: false, message: t("carry.err.notNow") };
+  }
   const ops: UndoOp[] = [];
   for (const g of v.data.krs) {
     const k = ks.find((x) => x.id === g.id);
@@ -300,7 +328,7 @@ export async function gradeObjective(slug: string, objId: string, input: z.input
     if (adjusted && g.reason.length < 3) return { ok: false, message: t("grade.err.reason", { title: k.title }) };
     ops.push(...(await writeWithEvents.update(ctx, "keyResults", k.id, { score: adjusted ? g.score : null, scoreReason: adjusted ? g.reason : "" }, meta)));
   }
-  ops.push(...(await writeWithEvents.update(ctx, "objectives", objId, { decision: v.data.decision, learning: v.data.learning }, meta)));
+  ops.push(...(await writeWithEvents.update(ctx, "objectives", objId, { decision: v.data.decision, learning: v.data.learning, retroWorked: v.data.worked, retroNotWorked: v.data.notWorked }, meta)));
   let carried = "";
   if (v.data.decision === "carry") {
     const c = await carryInto(ctx, o);
@@ -331,4 +359,20 @@ export async function bulkUpdateKrs(slug: string, krIds: string[], change: { own
   const ops: UndoOp[] = [];
   for (const k of krs) ops.push(...(await writeWithEvents.update(ctx, "keyResults", k.id, patch, { section: "okrs" })));
   return { ok: true, message: t("bulk.toast", { n: krs.length }), undo: signUndo({ kind: "ops", ops }) };
+}
+
+/** F2: hand an objective over to a new owner with a note. The note is posted to its Discussion, the new owner is told; one Undo. */
+export async function handOver(slug: string, objId: string, toId: string, note: string): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const o = await getObjective(ctx, objId);
+  if (!o || o.deletedAt) return { ok: false, message: t("checkin.err.notFound") };
+  if (!canEditObjective(ctx.actor, o)) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  if (!(await objectiveOpen(ctx, o.id))) return { ok: false, message: t("period.err.closed") };
+  const err = handOverError({ ownerId: o.ownerId, toId: String(toId ?? ""), note: String(note ?? "") }); if (err) return { ok: false, message: t(err) };
+  const [to] = await db.select({ id: people.id, name: people.name }).from(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, toId)));
+  if (!to) return { ok: false, message: t("okrEdit.err.invalid") };
+  const ops = await writeWithEvents.update(ctx, "objectives", objId, { ownerId: to.id, coOwnerIds: (o.coOwnerIds ?? []).filter((x: string) => x !== to.id) }, { section: "okrs" });
+  const c = await writeWithEvents.insert(ctx, "comments", { on: "objective", entityId: objId, kind: "comment", authorId: ctx.me.id, body: t("handover.comment", { name: to.name, note: note.trim() }) }, { section: "okrs" });
+  await notify(ctx.org.id, [to.id], "mention", { title: t("handover.n.title", { title: o.title }), body: note.trim(), link: `execution?scope=all&open=obj:${objId}` }, ctx.me.id);
+  return { ok: true, message: t("handover.toast", { title: o.title, name: to.name }), undo: signUndo({ kind: "ops", ops: [...ops, ...c.undo] }) };
 }

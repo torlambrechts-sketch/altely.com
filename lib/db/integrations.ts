@@ -36,7 +36,7 @@ export async function apiCtx(req: Request): Promise<Ctx | null> {
   const [row] = await db.select().from(apiKeys).where(eq(apiKeys.hash, hashKey(key)));
   if (!row) return null;
   await db.update(apiKeys).set({ lastUsedAt: new Date() }).where(and(eq(apiKeys.id, row.id)));
-  return ctxForPerson(row.orgId, row.personId);
+  return ctxForPerson(row.orgId, row.personId, "api");
 }
 
 /** Settings › Integrations: the org's webhooks and API keys (never the key itself). */

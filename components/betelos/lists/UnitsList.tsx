@@ -45,7 +45,8 @@ export type UnitItem = {
 };
 
 /** Units list on ListBox (tree indent unless searching). Rows open the unit in the drawer. */
-export function UnitsList({ boxKey, title, units, parents, editable = false, action, types = UNIT_TYPES as unknown as UnitType[], teams }: {
+export function UnitsList({ boxKey, title, units, parents, editable = false, action, types = UNIT_TYPES as unknown as UnitType[], teams, pageBar, bare }: {
+  /** Pages with several lists: the first takes the page bar, the rest are bare (AC40). */ pageBar?: boolean; bare?: boolean;
   boxKey: string; title: string; units: UnitItem[]; parents: Record<string, string>; editable?: boolean; action?: React.ReactNode; types?: UnitType[];
   /** Team view: member avatars in the list; the drawer adds what the team supports and a Members tab (lead, members, contributors). */
   teams?: Record<string, TeamInfo>;
@@ -108,7 +109,7 @@ export function UnitsList({ boxKey, title, units, parents, editable = false, act
   };
 
   return (
-    <ListBox boxKey={boxKey} title={title} sub={t("org.unitsSub", { n: units.length, h: units.reduce((s, u) => s + (u.depth === 0 ? u.headcount : 0), 0).toLocaleString("en") })}
+    <ListBox pageBar={pageBar} bare={bare} boxKey={boxKey} title={title} sub={t("org.unitsSub", { n: units.length, h: units.reduce((s, u) => s + (u.depth === 0 ? u.headcount : 0), 0).toLocaleString("en") })}
       rows={units} columns={columns} rowKey={(u) => u.id} kind="unit" detail={detail} action={action} indent={(u) => u.depth}
       search={{ placeholder: t("org.searchUnits"), text: (u) => `${u.name} ${u.leadName ?? ""}` }}
       filters={[{ key: "type", label: t("org.filter.type"), options: types.map((x) => ({ value: x, label: t(`unitType.${x}`) })), test: (u, v) => u.type === v }]}>

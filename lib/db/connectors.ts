@@ -103,11 +103,11 @@ export async function syncSource(s: Source): Promise<{ ok: boolean; message: str
     await db.update(krSources).set({ lastError: msg, lastAt: new Date() }).where(eq(krSources.id, s.id));
     return { ok: false, message: msg };
   }
-  const ctx: Ctx | null = kr.ownerId ? await ctxForPerson(org.id, kr.ownerId) : null;
+  const ctx: Ctx | null = kr.ownerId ? await ctxForPerson(org.id, kr.ownerId, "sync") : null;
   if (!ctx) { await db.update(krSources).set({ lastError: "The key result needs an owner", lastAt: new Date() }).where(eq(krSources.id, s.id)); return { ok: false, message: "The key result needs an owner" }; }
   const label = NAMES[s.kind] ?? s.kind;
   const r = await checkInWith(ctx, kr.id, { value, confidence: last?.confidence ?? 5, note: fill(ctx.t["connectors.note"] ?? "Synced from {source}", { source: label }) });
-  await db.update(krSources).set({ lastValue: value, lastAt: new Date(), lastError: r.ok ? "" : r.message }).where(eq(krSources.id, s.id));
+  await db.update(krSources).set({ lastValue: value, lastAt: new Date(), lastError: r.ok ? "" : r.message, ...(r.ok ? { lastOkAt: new Date() } : {}) }).where(eq(krSources.id, s.id));
   return r.ok ? { ok: true, message: r.message, undo: r.undo } : { ok: false, message: r.message };
 }
 

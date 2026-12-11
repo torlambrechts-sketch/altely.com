@@ -26,6 +26,8 @@ export type OrgSettings = {
   terms?: { objective?: string; keyResult?: string };
   /** Status thresholds (F7): points behind the expected progress before a key result is at risk / off track (default 10 / 25). */
   thresholds?: { risk?: number; off?: number };
+  /** Limits and approvals (P13): soft limits that warn, an optional hard cap on objectives per unit and period, and which target changes need approval. */
+  limits?: { objectives?: number; krsMax?: number; hardCap?: number | null; targetApproval?: "committed" | "all" | "none"; tags?: string[] };
 };
 
 export const orgs = sqliteTable("orgs", {
@@ -109,6 +111,8 @@ export const events = sqliteTable("events", {
   before: text("before", { mode: "json" }).$type<unknown>(),
   after: text("after", { mode: "json" }).$type<unknown>(),
   note: text("note"),
+  /** Where the change came from (F14): web, slack, api, ai (an accepted AI draft) or sync (a connected source). */
+  source: text("source", { enum: ["web", "slack", "api", "ai", "sync"] }).notNull().default("web"),
 }, (t) => [index("events_entity").on(t.entityType, t.entityId)]);
 
 /** In-app notifications (the inbox). `link` is an app route under the org ("home?tab=me&open=kr:<id>"). Unread = no `readAt`. */

@@ -7,8 +7,9 @@ type U = { id: string; parentId: string | null };
 /** Approvers of a change to a key result: admins, and leads of its unit or any unit above. */
 export const canApproveChange = (a: Actor, unitId: string, units: U[]) => a.isAdmin || [unitId, ...ancestors(units, unitId)].some((id) => a.leadOf.includes(id));
 
-/** A target change needs approval when the objective is committed, the period is running and the person asking cannot approve it. */
-export const needsApproval = (o: { committed: boolean; running: boolean; approver: boolean }) => o.committed && o.running && !o.approver;
+/** A target change needs approval when the period is running, the person asking cannot approve it, and the org's mode (P13) covers it: committed objectives (default), all, or none. */
+export const needsApproval = (o: { committed: boolean; running: boolean; approver: boolean }, mode: "committed" | "all" | "none" = "committed") =>
+  mode !== "none" && (mode === "all" || o.committed) && o.running && !o.approver;
 
 const DAY = 86_400_000;
 /** No check-in for more than 14 days (or never, once the period has run two weeks). */

@@ -16,13 +16,15 @@ import { startNextPeriod, startClosing, addAnnualCycle } from "@/lib/db/periodAc
 import type { ObjectiveRow } from "../home/types";
 import { ScoreChip } from "./Close";
 
-export type PeriodPick = { value: string; options: { value: string; label: string }[]; open: boolean; label: string } | null;
+export type PeriodPick = { value: string; options: { value: string; label: string }[]; open: boolean; label: string; /** F1 countdown chip: "Planning closes in 4 days", "12 days left". */ countdown?: string | null } | null;
 
 /** Page-header period dropdown (?period=). Hidden when the org has only one period. */
 export function PeriodPicker({ period }: { period: PeriodPick }) {
   const t = useT();
-  if (!period || period.options.length < 2) return null;
-  return <UnitPicker label={t("period.pick")} options={period.options} value={period.value} param="period" />;
+  if (!period) return null;
+  const chip = period.countdown ? <span className="rounded-full bg-soft px-3 py-1 text-xs font-semibold text-fg-2" data-countdown>{period.countdown}</span> : null;
+  if (period.options.length < 2) return chip;
+  return <>{chip}<UnitPicker label={t("period.pick")} options={period.options} value={period.value} param="period" /></>;
 }
 
 /** A line above the content when the page shows a closed period. */

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { cn } from "./cn";
 import { useItemProps } from "./drawer/useItem";
 
-export type KanbanColumn = { value: string; label: string; tone?: string };
+export type KanbanColumn = { value: string; label: string; tone?: string; /** Shown under the column title, e.g. the state of a team's planning set. */ badge?: React.ReactNode };
 
 /** The one board. Cards can be dragged between columns (onMove). */
 export function KanbanBoard<C>({ columns, cards, column, cardKey, renderCard, onMove, label, itemKey }: {
@@ -28,6 +28,7 @@ export function KanbanBoard<C>({ columns, cards, column, cardKey, renderCard, on
               <span className="flex items-center gap-2">{col.tone && <i className="h-2 w-2 rounded-full" style={{ background: `var(--st-${col.tone}-dot)` }} />}{col.label}</span>
               <span className="font-normal text-fg-muted">{list.length}</span>
             </h3>
+            {col.badge && <div className="px-1">{col.badge}</div>}
             {list.map((c) => (
               <article key={cardKey(c)} draggable={!!onMove} onDragStart={() => setDrag(c)} {...item(itemKey?.(c))} className="cursor-grab rounded-control border border-line bg-surface p-3 shadow-box outline-none focus-visible:ring-2 focus-visible:ring-accent">
                 {renderCard(c)}

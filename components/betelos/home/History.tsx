@@ -22,7 +22,7 @@ export function TimelineItem({ r }: { r: TimelineRow }) {
         </span>
         {r.detail && <span className="text-sm text-fg-2" data-timeline-detail>{r.detail}</span>}
         {r.note && <span className="text-sm text-fg-2">{r.note}</span>}
-        <span className="text-xs text-fg-muted">{[r.actor?.name, r.atLabel].filter(Boolean).join(" · ")}</span>
+        <span className="text-xs text-fg-muted">{[r.actor?.name, r.atLabel, r.source].filter(Boolean).join(" · ")}</span>
       </div>
     </li>
   );

@@ -42,12 +42,12 @@ export default async function Organization({ params, searchParams }: { params: P
     >
       {pl && <PeriodsList periods={pl.rows} />}
       {tab !== "users" && !pl && (
-        <UnitsList boxKey={`org-${tab}-units`} title={tab === "structure" ? t("org.units") : tabLabel} units={units} parents={d.parents} editable={edit}
+        <UnitsList pageBar={tab === "structure"} boxKey={`org-${tab}-units`} title={tab === "structure" ? t("org.units") : tabLabel} units={units} parents={d.parents} editable={edit}
           types={tab === "departments" ? ["department"] : undefined} teams={team?.teams} />
       )}
       {team && <KrDrawer krs={team.krs} />}
       {(tab === "users" || tab === "structure") && (
-        <PeopleList boxKey={`org-${tab}-people`} title={tab === "users" ? tabLabel : t("org.people")} people={d.people} units={d.unitOptions} roles={d.roleOptions} editable={edit} now={Date.now()} />
+        <PeopleList bare={tab === "structure"} boxKey={`org-${tab}-people`} title={tab === "users" ? tabLabel : t("org.people")} people={d.people} units={d.unitOptions} roles={d.roleOptions} editable={edit} now={Date.now()} />
       )}
     </ListPage>
   );

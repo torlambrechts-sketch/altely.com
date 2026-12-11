@@ -15,3 +15,11 @@ describe("suggested edits", () => {
     expect(suggestionError("Grow", "Grow in DACH")).toBeNull();
   });
 });
+
+describe("the item's owner (AC21)", () => {
+  it("decides suggestions on what they own and does not suggest on it", () => {
+    expect(canDecide(false, true)).toBe(true);
+    expect(canDecide(false, false)).toBe(false);
+    expect(canSuggest({ personId: "p", isAdmin: false, viewer: false, leadOf: [] } as never, false, true)).toBe(false);
+  });
+});

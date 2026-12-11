@@ -8,7 +8,9 @@ import type { Column } from "../DataTable";
 import { Button } from "../Button";
 import { ContentBox } from "../ContentBox";
 import { EmptyState } from "../EmptyState";
-import { markRead, markAllRead, setMuted } from "@/lib/db/inboxActions";
+import { markRead, markAllRead, setMuted, setTimeZone } from "@/lib/db/inboxActions";
+import { Field, Select } from "../Field";
+import { TIME_ZONES } from "@/lib/domain/cycle";
 import type { NotifyKind } from "@/lib/domain/enums";
 
 export type InboxRow = { id: string; kind: NotifyKind; title: string; body: string; link: string; atLabel: string; at: string; unread: boolean };
@@ -47,12 +49,22 @@ export function InboxList({ rows }: { rows: InboxRow[] }) {
 }
 
 /** Settings › Notifications: which triggers to mute (asks to me cannot be muted). */
-export function NotifySettings({ kinds, muted }: { kinds: NotifyKind[]; muted: string[] }) {
+export function NotifySettings({ kinds, muted, timeZone = "", orgTimeZone }: { kinds: NotifyKind[]; muted: string[]; /** My own zone ("" = the organisation's). */ timeZone?: string; orgTimeZone: string }) {
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
   const [off, setOff] = useState<string[]>(muted);
+  const [zone, setZone] = useState(timeZone);
   return (
+    <>
+    <ContentBox boxKey="inbox.timeZone" title={t("inbox.timeZone")} sub={t("inbox.timeZoneSub")}>
+      <form className="flex items-end gap-3 p-6" data-time-zone-form onSubmit={(e) => { e.preventDefault(); run(() => setTimeZone(slug, zone)); }}>
+        <Field label={t("inbox.timeZoneLabel")}>
+          <Select width="auto" value={zone} onChange={setZone} placeholder={t("inbox.timeZoneOrg", { zone: orgTimeZone })} options={TIME_ZONES.map((z) => ({ value: z, label: z }))} />
+        </Field>
+        <Button type="submit" variant="primary">{t("common.save")}</Button>
+      </form>
+    </ContentBox>
     <ContentBox boxKey="inbox.settings" title={t("inbox.settings")} sub={t("inbox.settingsSub")}>
       <form className="flex flex-col gap-3 p-6" data-notify-settings onSubmit={(e) => { e.preventDefault(); run(() => setMuted(slug, off)); }}>
         {[...kinds, "ask" as const].map((k) => (
@@ -65,5 +77,6 @@ export function NotifySettings({ kinds, muted }: { kinds: NotifyKind[]; muted: s
         <div><Button type="submit" variant="primary">{t("common.save")}</Button></div>
       </form>
     </ContentBox>
+    </>
   );
 }

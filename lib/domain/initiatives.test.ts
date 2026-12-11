@@ -27,5 +27,18 @@ describe("initiatives", () => {
     expect(sendBlockers({ top: true, supportsKrId: null, pillarId: null, krs })).toEqual(["noWork"]);
     expect(sendBlockers({ top: true, supportsKrId: null, pillarId: "p", krs })).toEqual([]);
     expect(sendBlockers({ top: true, supportsKrId: null, krs: [{ startValue: 0, target: 5, linked: true }] })).toEqual([]);
+    // A team objective's supports link is not a priority: its key results still need linked work.
+    expect(sendBlockers({ top: false, supportsKrId: "k", pillarId: null, krs })).toEqual(["noWork"]);
   });
+});
+
+import { publishPlan } from "./approval";
+describe("publishPlan (AC1)", () => {
+  const periods = [{ id: "q1", state: "current" }, { id: "q2", state: "next" }];
+  it("publishing the whole cycle makes it active and moves the running one to Closing", () =>
+    expect(publishPlan({ periodId: "q2", approvedIds: ["a", "b"], unpublishedLeft: 0, periods })).toEqual({ whole: true, activate: "q2", toClosing: "q1" }));
+  it("with drafts left only the approved objectives are published", () =>
+    expect(publishPlan({ periodId: "q2", approvedIds: ["a"], unpublishedLeft: 3, periods })).toEqual({ whole: false, activate: null, toClosing: null }));
+  it("with no running period the published cycle becomes active", () =>
+    expect(publishPlan({ periodId: "q2", approvedIds: ["a"], unpublishedLeft: 1, periods: [{ id: "q1", state: "closing" }, { id: "q2", state: "next" }] })).toEqual({ whole: false, activate: "q2", toClosing: null }));
 });

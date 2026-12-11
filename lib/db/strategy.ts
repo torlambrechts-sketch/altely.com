@@ -8,7 +8,8 @@ import { load, myTeams, okrOptions, periodPick } from "./home";
 import { getPeriods } from "./periods";
 import { lastWeek } from "@/lib/domain/periods";
 import { treeOrder, descendantIds } from "@/lib/domain/units";
-import { avgProgress, health } from "@/lib/domain/okr";
+import { avgProgress, health, avgConfidence, addWeeks, expectedPct } from "@/lib/domain/okr";
+import { checkInRate } from "@/lib/domain/reports";
 import { objectiveScore } from "@/lib/domain/grading";
 import { onTrackShare, sumCounts } from "@/lib/domain/heat";
 import { periodWeek, supportCount, byPillar, alignment as align } from "@/lib/domain/strategy";
@@ -132,8 +133,16 @@ export async function companyOkrs(ctx: Ctx, periodId?: string) {
     linkable: teamObjs.filter((o) => d.objRow(o, []).canEdit).map(teamRow),
     supported: [...ids].filter((k) => teamObjs.some((o) => o.supportsKrId === k)),
   };
+  // P1 overview: the company key results' progress against expected, status split, average confidence and its weekly change, check-in rate.
+  const cks = d.krs.filter((k) => ids.has(k.id));
+  const conf = avgConfidence(cks, d.ciRaw, d.week), confPrev = avgConfidence(cks, d.ciRaw, addWeeks(d.week, -1));
+  const overview = {
+    progress: avgProgress(cks, d.ci, d.week), expected: d.period ? expectedPct(periodWeek(d.period, d.week), d.period.weeks) : null,
+    health: health(cks, d.ci, d.week), confidence: conf, confidenceChange: conf != null && confPrev != null ? Math.round((conf - confPrev) * 10) / 10 : null,
+    checkInRate: checkInRate(cks, d.ciRaw, d.week),
+  };
   return {
-    map,
+    map, overview,
     edit: await okrOptions(ctx, d), groups, krs: d.krs.filter((k) => ids.has(k.id)).map(d.row),
     objectives: groups.flatMap((g) => g.objectives),
     kicker: [top?.name, periodText(d)].filter(Boolean).join(" · "),
@@ -213,3 +222,9 @@ export async function orgChart(ctx: Ctx, periodId?: string) {
   });
 }
 export type OrgChartUnit = Awaited<ReturnType<typeof orgChart>>[number];
+
+/** P11 planning board extras: how many planned objectives serve each strategic priority (coverage strip) and the open asks between teams, which must be settled before the cycle starts. */
+export async function planningExtras(ctx: Ctx, periodId: string) {
+  const [a, d] = await Promise.all([alignmentMatrix(ctx, periodId), load(ctx, periodId)]);
+  return { coverage: a.cols.filter((c) => c.id !== "none").map((c) => ({ id: c.id, title: c.title, n: c.coverage })), asks: d.asksTo(d.units.map((u) => u.id)).filter((f) => f.status === "open") };
+}

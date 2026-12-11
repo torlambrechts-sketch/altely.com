@@ -4,6 +4,22 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 /** When an item was last opened: a click that opens another item must not also close the drawer. */
 export const lastOpen = { at: 0 };
 
+/** The address the last drawer open/close is navigating to (see navSettled). */
+let navTarget = "";
+
+/**
+ * Resolves once the last drawer open/close navigation has landed (the address shows it), at most after 3 s.
+ * Writes wait for this: Next.js drops a server action started while a navigation is in flight, so a Save or Publish
+ * clicked right after Escape would otherwise do nothing.
+ */
+export async function navSettled() {
+  if (typeof window === "undefined" || !navTarget) return;
+  const until = performance.now() + 3000;
+  while (`${window.location.pathname}${window.location.search}` !== navTarget && performance.now() < until) await new Promise((r) => setTimeout(r, 25));
+  navTarget = "";
+  await new Promise((r) => setTimeout(r, 50));
+}
+
 /** The open item lives in the URL (`?open=type:id`), so reload and links keep it. Selection = the open item. */
 export function useItem() {
   const params = useSearchParams();
@@ -14,7 +30,8 @@ export function useItem() {
     const q = new URLSearchParams(params);
     if (key) { q.set("open", key); lastOpen.at = performance.now(); } else q.delete("open");
     const s = q.toString();
-    router.replace(`${path}${s ? `?${s}` : ""}`, { scroll: false });
+    navTarget = `${path}${s ? `?${s}` : ""}`;
+    router.replace(navTarget, { scroll: false });
   };
   return { selected, open: (key: string) => go(key), close: () => go(null), isSelected: (key: string | null | undefined) => !!key && key === selected };
 }

@@ -15,17 +15,23 @@ import { FollowUpCount } from "../home/FollowUps";
 import { BOARD_COLUMNS, boardColumn } from "@/lib/domain/okr";
 import type { KrRow } from "../home/types";
 
+const STATUSES = ["on_track", "at_risk", "off_track", "none"] as const;
+
 /** Execution › Kanban: the key results in scope by status. Cards open the key result drawer; search and team filter above. */
 export function KrKanban({ krs: all, only, switcher }: { krs: KrRow[]; only: string[]; switcher?: React.ReactNode }) {
   const t = useT();
   const krs = useMemo(() => all.filter((k) => only.includes(k.id)), [all, only]);
   const teams = useMemo(() => [...new Map(krs.map((k) => [k.unitId, k.unitName])).entries()].map(([value, label]) => ({ value, label })), [krs]);
-  const filters: ListFilter<KrRow>[] = [{ key: "team", label: t("kanban.team"), options: teams, test: (k, v) => k.unitId === v }];
+  // AC26/AC41: the same search and Status filter as Table (same keys), so switching views keeps them; Team on top.
+  const filters: ListFilter<KrRow>[] = [
+    { key: "status", label: t("outline.status"), options: STATUSES.map((s) => ({ value: s, label: t(`okr.status.${s}`) })), test: (k, v) => (k.status ?? "none") === v },
+    { key: "team", label: t("kanban.team"), options: teams, test: (k, v) => k.unitId === v },
+  ];
   const [move, setMove] = useState<{ kr: KrRow; to: CheckinStatus } | null>(null);
   return (<>
     <ListBox<KrRow> boxKey="execution.kanban" title={t("kanban.title")} sub={t(krs.length === 1 ? "home.tree.kr1" : "home.tree.krN", { n: krs.length })}
-      rows={krs} rowKey={(k) => k.id} columns={[]} kind="kr" view="board" only toolbar={switcher}
-      search={{ placeholder: t("kanban.search"), text: (k) => `${k.title} ${k.objective} ${k.unitName}` }} filters={filters}
+      rows={krs} rowKey={(k) => k.id} columns={[]} kind="kr" view="board" only toolbar={switcher} linkable
+      search={{ placeholder: t("outline.search"), text: (k) => `${k.title} ${k.objective} ${k.unitName}` }} filters={filters}
       board={{
         columns: BOARD_COLUMNS.map((c) => ({ value: c.value, tone: c.tone, label: t(`okr.status.${c.value}`) })),
         column: (k) => boardColumn(k.status),

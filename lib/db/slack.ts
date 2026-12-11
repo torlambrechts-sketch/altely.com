@@ -28,7 +28,7 @@ export async function slackCommand(form: URLSearchParams, lookupEmail?: (token: 
   if (!c) return reply("This Slack workspace is not connected to Altely yet. An admin connects it in Settings › Integrations.");
   const email = await (lookupEmail ?? usersInfoEmail)(decrypt(c.tokenEnc), user);
   const [p] = email ? await db.select().from(people).where(and(eq(people.orgId, c.orgId), eq(people.email, email.toLowerCase()))) : [];
-  const ctx = p ? await ctxForPerson(c.orgId, p.id) : null;
+  const ctx = p ? await ctxForPerson(c.orgId, p.id, "slack") : null;
   if (!ctx) return reply("Your Slack email does not match a person in Altely.");
   const d = await load(ctx);
   const mine = d.krs.filter((k) => k.ownerId === p!.id);

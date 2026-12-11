@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkInRate, rateTone, rollup, toCsv, meanRate } from "./reports";
+import { weekCompletion, checkInRate, rateTone, rollup, toCsv, meanRate } from "./reports";
 import type { CheckIn, Kr } from "./okr";
 
 const kr = (id: string): Kr => ({ id, objectiveId: "o", unitId: "u", title: id, ownerId: null, contributorIds: [], format: "count", startValue: 0, target: 10 });
@@ -8,6 +8,10 @@ const krs = [kr("a"), kr("b")];
 const cis = [ci("a", "2026-11-30", 5), ci("a", "2026-12-07", 6), ci("b", "2026-12-07", 2, "off_track")];
 
 describe("reports", () => {
+  it("counts team completion for the week (6 of 8)", () => {
+    expect(weekCompletion(krs, cis, "2026-11-30")).toEqual({ done: 1, total: 2 });
+    expect(weekCompletion(krs, cis, "2026-12-07")).toEqual({ done: 2, total: 2 });
+  });
   it("measures the check-in rate per week and colours it", () => {
     expect(checkInRate(krs, cis, "2026-11-30")).toBe(50);
     expect(checkInRate(krs, cis, "2026-12-07")).toBe(100);

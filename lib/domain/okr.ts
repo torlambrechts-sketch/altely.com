@@ -163,13 +163,37 @@ export function confidenceDrop(krId: string, checkIns: CheckIn[], week: string):
 export const expectedPct = (n: number, weeks: number) => Math.round(Math.max(0, Math.min(1, n / Math.max(1, weeks))) * 100);
 
 /**
- * Calculated status (F7): gap = progress − expected. On track when gap ≥ −10, at risk when −25 ≤ gap < −10 or confidence ≤ 4, off track below −25.
- * A met target is on track.
+ * Calculated status (F7): gap = progress − expected. On track when gap ≥ −10, at risk when −25 ≤ gap < −10, off track below −25.
+ * Confidence is shown beside the status but does not change it. A met target is on track (shown as Done).
  */
 export function calcStatus(o: { progress: number; expected: number; confidence?: number | null }, th: { risk?: number; off?: number } = {}): CheckinStatus {
   if (o.progress >= 100) return "on_track";
   const gap = o.progress - o.expected;
   if (gap < -(th.off ?? 25)) return "off_track";
-  if (gap < -(th.risk ?? 10) || (o.confidence != null && o.confidence <= 4)) return "at_risk";
+  if (gap < -(th.risk ?? 10)) return "at_risk";
   return "on_track";
+}
+
+/** Average of each key result's latest confidence (1–10) up to a week, one decimal; null when none has one (P1 overview). */
+export function avgConfidence(krs: Kr[], checkIns: CheckIn[], week: string): number | null {
+  const vals = krs.map((k) => history(k.id, checkIns, week).find((c) => c.confidence != null)?.confidence ?? null).filter((v): v is number => v != null);
+  return vals.length ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10 : null;
+}
+
+/** P7 summary line for an objective, from its key result rows: average progress, average expected, the tone (on / risk / off against expected) and the average confidence (1–10). */
+export function objectiveSummary(krs: { progress: number; expectedPct?: number; confidence?: number | null }[]): { progress: number; expected: number | null; tone: Tone; confidence: number | null } {
+  if (!krs.length) return { progress: 0, expected: null, tone: "ns", confidence: null };
+  const avg = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : null);
+  const progress = Math.round(avg(krs.map((k) => k.progress))!);
+  const ex = avg(krs.flatMap((k) => (k.expectedPct == null ? [] : [k.expectedPct])));
+  const expected = ex == null ? null : Math.round(ex);
+  const tone: Tone = expected == null ? "ns" : progress >= expected ? "on" : progress >= expected - 15 ? "risk" : "off";
+  return { progress, expected, tone, confidence: avg(krs.flatMap((k) => (k.confidence == null ? [] : [k.confidence]))) };
+}
+
+/** F2 hand-over: the new owner must be someone else, and the note says what they take over (3–280 characters). Returns a strings key or null. */
+export function handOverError(o: { ownerId: string | null; toId: string; note: string }): string | null {
+  if (!o.toId || o.toId === o.ownerId) return "handover.err.same";
+  const n = o.note.trim().length;
+  return n < 3 || n > 280 ? "handover.err.note" : null;
 }

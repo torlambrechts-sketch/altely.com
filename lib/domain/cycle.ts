@@ -19,8 +19,13 @@ export const checkInDayOf = (settings: { checkInDay?: number } | null | undefine
 export const TIME_ZONES = ["Europe/Lisbon", "Europe/London", "Europe/Dublin", "Europe/Paris", "Europe/Berlin", "Europe/Amsterdam", "Europe/Oslo", "Europe/Stockholm", "Europe/Copenhagen", "Europe/Helsinki", "Europe/Warsaw", "Europe/Athens", "UTC"] as const;
 export const DEFAULT_TIME_ZONE = "Europe/Berlin";
 export const REMINDER_HOUR = 9;
+/** The UTC hours the reminders job runs (vercel.json); together they reach 09:00 in every zone above, summer and winter (AC18). */
+export const REMINDER_UTC_HOURS = [6, 7, 8, 9] as const;
 export const timeZoneOf = (settings: { timeZone?: string } | null | undefined) =>
   settings?.timeZone && (TIME_ZONES as readonly string[]).includes(settings.timeZone) ? settings.timeZone : DEFAULT_TIME_ZONE;
+/** A person's own time zone if they set a known one, else the organisation's (F12: quiet hours follow the user's time zone). */
+export const personTimeZone = (pref: unknown, orgZone: string) =>
+  typeof pref === "string" && (TIME_ZONES as readonly string[]).includes(pref) ? pref : orgZone;
 /** Weekday (0 = Sunday) and hour of `now` in a time zone. */
 export function localClock(now: Date, tz: string): { day: number; hour: number } {
   const parts = new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "short", hour: "2-digit", hourCycle: "h23" }).formatToParts(now);

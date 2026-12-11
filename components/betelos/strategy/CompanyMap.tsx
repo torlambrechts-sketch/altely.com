@@ -35,11 +35,12 @@ export function CompanyMap({ map, objectives: all, krs, switcher }: { map: Compa
     if (l !== null) { const on = new Set(l.split(",")); return Object.fromEntries(LAYER_KEYS.map((k) => [k, on.has(k)])) as Layers; }
     return { ...DEFAULT, ...((prefs["map:layers"] as Partial<Layers> | undefined) ?? {}) };
   });
-  useEffect(() => {
-    const u = new URL(window.location.href); u.searchParams.set("layers", LAYER_KEYS.filter((k) => layers[k]).join(","));
+  // Written to the address only when the person changes a layer, so opening the map changes nothing but the view (AC41).
+  const toggle = (k: (typeof LAYER_KEYS)[number]) => {
+    const next = { ...layers, [k]: !layers[k] }; setLayers(next); void setPref(slug, "map:layers", next);
+    const u = new URL(window.location.href); u.searchParams.set("layers", LAYER_KEYS.filter((x) => next[x]).join(","));
     window.history.replaceState(window.history.state, "", u.href);
-  }, [layers]);
-  const toggle = (k: (typeof LAYER_KEYS)[number]) => { const next = { ...layers, [k]: !layers[k] }; setLayers(next); void setPref(slug, "map:layers", next); };
+  };
   const [link, setLink] = useState<{ objectiveId: string; unitId: string | null } | null>(null);
 
   const krById = useMemo(() => new Map(krs.map((k) => [k.id, k])), [krs]);

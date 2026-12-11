@@ -45,7 +45,7 @@ test("import OKRs from a CSV: map columns, preview lists the 3 bad rows, the res
   // The drafts are on the planning board (checked in a second tab, so this page keeps its Undo toast).
   const p2 = await page.context().newPage();
   await p2.goto("/northwind/execution?tab=planning");
-  const draft = p2.locator("[data-box='execution.planning'] [data-column='draft']");
+  const draft = p2.locator("[data-box='execution.planning'] [data-card-state='draft']");
   await expect(draft.getByText("Harden the imported SOC")).toBeVisible();
   await page.locator("[data-toasts] > *", { hasText: "Imported 1 objective" }).getByRole("button", { name: "Undo" }).click();
   await expect(page.locator("[data-toasts] > *", { hasText: "Imported 1 objective" })).toHaveCount(0);

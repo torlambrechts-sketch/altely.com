@@ -114,11 +114,12 @@ export async function reportReview(ctx: Ctx, periodId?: string, opts: { company?
   if (!d.period) return { period: d.per, week: 0, weeks: 0, expected: 0, objectives: [], attention: [], confidence: [], krs: [], moved: [] };
   const n = Math.min(d.period.weeks, Math.max(1, periodWeek(d.period, week)));
   const expected = expectedPct(n, d.period.weeks);
-  const objectives: ReviewObjective[] = d.objs.map((o) => {
+  const objectives: ReviewObjective[] = d.objs.map((o): ReviewObjective | null => {
     const ks = d.krs.filter((k) => k.objectiveId === o.id);
     if (!ks.length) return null;
     const progress = Math.round(ks.reduce((a, k) => a + krState(k, ci, week).progress, 0) / ks.length);
-    return { id: o.id, title: o.title, unitName: d.unitById.get(o.unitId)?.name ?? "", progress, expected, gap: progress - expected };
+    const then = avgProgress(ks, ci, addWeeks(week, -4));
+    return { id: o.id, title: o.title, unitName: d.unitById.get(o.unitId)?.name ?? "", progress, expected, gap: progress - expected, owner: d.p(o.ownerId)?.name ?? "", trend: progress - then };
   }).filter((x): x is ReviewObjective => !!x).sort((a, b) => a.gap - b.gap);
   const now = new Date();
   const att: AttentionRow[] = d.krs.map((k) => {

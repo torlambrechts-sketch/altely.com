@@ -10,7 +10,7 @@ import { signUndo } from "./undoToken";
 import { writeWithEvents, type UndoOp } from "./writeWithEvents";
 import { notify } from "./notify";
 import { canEditObjective } from "@/lib/domain/okrEdit";
-import { sendBlockers, canReview, ancestors, approvedState } from "@/lib/domain/approval";
+import { sendBlockers, canReview, ancestors, approvedState, publishPlan } from "@/lib/domain/approval";
 import { fill } from "@/lib/domain/format";
 import type { Result } from "./actions";
 
@@ -88,19 +88,27 @@ export async function requestChanges(slug: string, objId: string, note: string):
   return { ok: true, message: t("approval.toast.changes", { title: c.o.title }), undo: signUndo({ kind: "ops", ops }) };
 }
 
-/** Publish every approved objective of a period (admins). Owners are told. */
+/**
+ * Publish every approved objective of a period (admins). When that is every objective of the period it publishes the cycle (AC1):
+ * the period becomes active (a running one moves to Closing) and each objective and key result owner is told.
+ */
 export async function publishApproved(slug: string, periodId: string): Promise<Result> {
   const ctx = await getCtx(slug); const t = tr(ctx);
   if (!ctx.actor.isAdmin) return { ok: false, message: t("okrEdit.err.notAllowed") };
-  const rows = await db.select({ id: objectives.id, ownerId: objectives.ownerId }).from(objectives)
-    .where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.periodId, Id.parse(periodId)), inArray(objectives.approval, ["approved"]), isNull(objectives.deletedAt)));
+  const pid = Id.parse(periodId);
+  const all = await db.select({ id: objectives.id, ownerId: objectives.ownerId, approval: objectives.approval }).from(objectives)
+    .where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.periodId, pid), isNull(objectives.deletedAt)));
+  const rows = all.filter((o) => o.approval === "approved");
   if (!rows.length) return { ok: false, message: t("approval.err.noneApproved") };
+  const ps = await getPeriods(ctx.org.id);
+  const plan = publishPlan({ periodId: pid, approvedIds: rows.map((r) => r.id), unpublishedLeft: all.filter((o) => o.approval !== "approved" && o.approval !== "published").length, periods: ps });
   const ops: UndoOp[] = [];
   for (const r of rows) ops.push(...(await writeWithEvents.update(ctx, "objectives", r.id, { approval: "published" }, { section: "approval" })));
-  // AC1: publishing the next cycle once the current one has moved to Closing (or there is none) makes it the active cycle.
-  const ps = await getPeriods(ctx.org.id);
-  const target = ps.find((p) => p.id === periodId);
-  if (target?.state === "next" && !ps.some((p) => p.state === "current")) ops.push(...(await writeWithEvents.update(ctx, "periods", target.id, { state: "current" }, { section: "periods" })));
-  await notify(ctx.org.id, rows.map((r) => r.ownerId), "review", { title: t("approval.n.published", { n: rows.length }), link: "execution?tab=planning" }, ctx.me.id);
-  return { ok: true, message: t("approval.toast.published", { n: rows.length }), undo: signUndo({ kind: "ops", ops }) };
+  if (plan.toClosing) ops.push(...(await writeWithEvents.update(ctx, "periods", plan.toClosing, { state: "closing" }, { section: "periods" })));
+  if (plan.activate) ops.push(...(await writeWithEvents.update(ctx, "periods", plan.activate, { state: "current" }, { section: "periods" })));
+  const krOwners = (await db.select({ ownerId: keyResults.ownerId }).from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), inArray(keyResults.objectiveId, rows.map((r) => r.id))))).map((k) => k.ownerId);
+  const label = ps.find((p) => p.id === pid)?.label ?? "";
+  await notify(ctx.org.id, [...new Set([...rows.map((r) => r.ownerId), ...krOwners])], "review",
+    { title: plan.whole ? t("approval.n.cycle", { period: label }) : t("approval.n.published", { n: rows.length }), link: plan.whole ? "execution" : "execution?tab=planning" }, ctx.me.id);
+  return { ok: true, message: plan.whole ? t("approval.toast.cycle", { period: label, n: rows.length }) : t("approval.toast.published", { n: rows.length }), undo: signUndo({ kind: "ops", ops }) };
 }

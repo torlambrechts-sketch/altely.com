@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "../Button";
 import { ContentBox } from "../ContentBox";
+import { ProgressBar } from "../ProgressBar";
 import { EmptyState } from "../EmptyState";
 import { Field, Select, TextInput } from "../Field";
 import { PersonAvatar } from "../PersonAvatar";
@@ -28,6 +29,7 @@ export function PlanningSession({ data }: { data: D }) {
       <LookBack data={data} />
       <Ideas data={data} />
       <Poll data={data} />
+      <Capacity data={data} />
       <ContentBox boxKey="execution.session.submit" title={t("session.step5")} sub={t("session.step5.sub")}
         actions={data.canCreate ? <Button variant="primary" onClick={() => run(() => submitSession(slug, data.unit.id))}>{t("session.submitButton")}</Button> : undefined}>
         {data.submitted && <p className="m-0 mb-2 text-sm font-semibold text-fg" data-session-submitted>{t("session.submitted", { date: data.submitted.atLabel, n: data.submitted.ideas })}</p>}
@@ -150,6 +152,24 @@ function Room({ data }: { data: D }) {
             {SESSION_STEPS.map((m, i) => <Button key={i} size="sm" variant={here.timer?.step === i ? "primary" : "outline"} onClick={() => run(() => startStep(slug, data.unit.id, i))}>{t("session.start", { step: t(`session.stepName.${i}`), n: m })}</Button>)}
           </span>
         )}
+      </div>
+    </ContentBox>
+  );
+}
+
+/** Step 5, link work and capacity (P14): planned hours of the linked initiatives against the team's capacity; amber above 85 %. */
+function Capacity({ data }: { data: D }) {
+  const t = useT();
+  const c = data.capacity;
+  return (
+    <ContentBox boxKey="execution.session.capacity" title={t("session.capacity")} sub={t("session.capacitySub", { people: c.people, weeks: c.weeks })}>
+      <div className="flex flex-col gap-3" data-capacity={c.tone}>
+        <span className="flex items-center gap-3">
+          <ProgressBar value={Math.min(100, c.pct)} status={c.tone === "on" ? "on_track" : c.tone === "risk" ? "at_risk" : "off_track"} width={320} label={t("session.capacityBar", { pct: c.pct })} />
+          <b className="text-sm" style={{ color: `var(--st-${c.tone}-tx)` }}>{t("session.capacityLine", { planned: c.planned, capacity: c.capacity, pct: c.pct })}</b>
+        </span>
+        {c.work.length ? <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm text-fg-2">{c.work.map((w) => <li key={w.id}>{t("session.capacityWork", { title: w.title, hours: w.hours })}</li>)}</ul>
+          : <p className="m-0 text-sm text-fg-muted">{t("session.capacityNone")}</p>}
       </div>
     </ContentBox>
   );

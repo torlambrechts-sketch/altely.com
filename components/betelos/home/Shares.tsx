@@ -1,4 +1,5 @@
 "use client";
+import { SpreadBand } from "../overview/Charts";
 import { useEffect, useState } from "react";
 import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
@@ -31,6 +32,7 @@ export function KrShares({ kr }: { kr: KrRow }) {
         {d.spread && <span className="text-xs text-fg-muted" data-share-spread>{t("share.spread", { low: d.spread.low, high: d.spread.high })}</span>}
         {d.shares.length > 0 && <span className="text-xs text-fg-muted" data-share-total>{t("share.total", { v: d.total })}</span>}
       </div>
+      {!edit && d.history.length > 0 && <div data-share-history><p className="m-0 text-xs font-semibold text-fg-muted">{t("share.history")}</p><SpreadBand label={t("share.history")} points={d.history} /></div>}
       {!edit && (d.shares.length ? <ul className="m-0 flex list-none flex-col gap-2 p-0">{d.shares.map((s) => (
         <li key={s.id} className="flex flex-col gap-2 rounded-box bg-page p-3" data-share={s.unitName}>
           <span className="flex items-center gap-3 text-sm">

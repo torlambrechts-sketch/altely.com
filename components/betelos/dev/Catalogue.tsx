@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { ContentBox } from "../ContentBox";
-import { Button } from "../Button";
+import { Button, LinkButton } from "../Button";
 import { IconButton } from "../IconButton";
 import { Field, Select, TextArea, TextInput } from "../Field";
 import { StatusPill, type PillTone } from "../StatusPill";
@@ -22,7 +22,7 @@ import { APP_NAME } from "@/lib/config";
 import { DetailDrawer } from "../templates/DetailDrawer";
 import { DataTable, type Column } from "../DataTable";
 import { STATUSES, UNIT_TYPES, type Status } from "@/lib/domain/enums";
-import { WeekBars, HealthDonut, ConfidenceRing, TrendLine, HeatMap, AccuracyScatter } from "../overview/Charts";
+import { WeekBars, HealthDonut, ConfidenceRing, TrendLine, HeatMap, AccuracyScatter, SpreadBand } from "../overview/Charts";
 import { PillarCard } from "../strategy/Foundation";
 import { AnswerTile, FeedItem, MemberRow } from "../home/Okr";
 import type { Tile } from "../home/types";
@@ -124,6 +124,7 @@ export function Catalogue() {
             <Button variant="danger">{t("common.delete")}</Button>
             <Button variant="primary" disabled>{t("dev.disabled")}</Button>
             <Button variant="primary" size="lg">{t("dev.large")}</Button>
+            <LinkButton href="#catalogue">{t("dev.link")}</LinkButton>
           </Row>
           <Row label="IconButton">
             <IconButton icon="pencil" label={t("dev.edit")} />
@@ -175,6 +176,7 @@ export function Catalogue() {
             <WeekBars label={t("home.confidence")} points={WEEKS} />
             <HealthDonut label={t("home.health")} total={t("home.healthTotal")} slices={[{ key: "on", label: t("okr.status.on_track"), value: 13, tone: "on" }, { key: "risk", label: t("okr.status.at_risk"), value: 6, tone: "risk" }, { key: "off", label: t("okr.status.off_track"), value: 2, tone: "off" }, { key: "ns", label: t("okr.status.none"), value: 1, tone: "ns" }]} />
           </div>
+          <Row label="SpreadBand"><SpreadBand label={t("share.history")} points={[{ label: "W46", low: 6, high: 7 }, { label: "W47", low: 5, high: 8 }, { label: "W48", low: 5, high: 6 }, { label: "W49", low: 4, high: 7 }]} /></Row>
           <Row label="ConfidenceRing"><ConfidenceRing value={100} tone="on" size="sm" label={t("home.confidence")} /><ConfidenceRing value={20} tone="risk" label={t("home.confidence")} /><ConfidenceRing value={-40} tone="off" size="lg" label={t("home.confidence")} /><ConfidenceRing value={null} tone="ns" label={t("home.confidence")} /></Row>
           <HeatMap label={t("reports.discipline")} cols={["W47", "W48", "W49", "W50"]} rows={[{ id: "a", label: "Sales & Marketing", cells: [100, 75, 50, 100] }, { id: "b", label: "Finance", cells: [40, null, 100, 80] }]} />
           <div className="grid grid-cols-2 items-start gap-6">
