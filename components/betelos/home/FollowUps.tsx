@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
 import { Field, Select, TextInput, TextArea } from "../Field";
@@ -76,6 +76,7 @@ function AddForm({ kr, kind, onDone }: { kr: KrRow; kind: "action" | "ask"; onDo
   const t = useT();
   const { slug, units = [] } = useApp();
   const { run } = useWrite();
+  const formId = useId();
   const [text, setText] = useState("");
   const [team, setTeam] = useState("");
   const [due, setDue] = useState(plusDays(kind === "ask" ? 7 : 3));
@@ -87,16 +88,34 @@ function AddForm({ kr, kind, onDone }: { kr: KrRow; kind: "action" | "ask"; onDo
     const r = await run(() => addFollowUp(slug, kr.id, { kind, text, toUnitId: kind === "ask" ? team : null, dueOn: due }));
     if (r.ok) onDone(); else setError(r.message);
   };
+  const textField = <Field label={t(kind === "ask" ? "follow.askText" : "follow.actionText")}><TextInput maxLength={200} value={text} onChange={(e) => { setText(e.target.value); setError(null); }} /></Field>;
+  const dueField = <Field label={t("follow.dueOn")}><TextInput type="date" value={due} onChange={(e) => setDue(e.target.value)} /></Field>;
+  const err = error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>;
+  // Slice 58b (w-form-dependency): an ask to another team opens in the side window with a preview of what they will see.
+  if (kind === "ask") return (
+    <Modal side open onOpenChange={(o) => { if (!o) onDone(); }} title={t("form.ask.title")} context={t("form.ask.ctx", { title: kr.title })}
+      actions={<><Button type="button" onClick={onDone}>{t("common.cancel")}</Button><Button type="submit" form={formId} variant="primary">{t("follow.sendAsk")}</Button></>}>
+      <form id={formId} onSubmit={save} className="flex flex-col gap-4" data-follow-form={kind}>
+        <Field label={t("follow.team")}><Select value={team} onChange={(v) => { setTeam(v); setError(null); }} placeholder={t("follow.pickTeam")} options={units.filter((u) => u.id !== kr.unitId).map((u) => ({ value: u.id, label: u.name }))} /></Field>
+        {textField}
+        {dueField}
+        <dl className="m-0 flex flex-col gap-1"><dt className="text-sm font-semibold text-fg-muted">{t("follow.forKr")}</dt><dd className="m-0 text-base text-fg">{kr.title}</dd></dl>
+        <div className="flex flex-col gap-1 rounded-box bg-soft p-4 text-sm" data-ask-preview>
+          <span className="kicker">{t("form.ask.preview")}</span>
+          <strong className="text-fg">{t("form.ask.from", { team: kr.unitName })}</strong>
+          <span className="text-fg-2">{[text.trim() || "…", due ? t("form.ask.due", { date: new Date(`${due}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) }) : ""].filter(Boolean).join(" · ")}</span>
+        </div>
+        {err}
+      </form>
+    </Modal>
+  );
   return (
     <form onSubmit={save} className="flex flex-col gap-3 rounded-box border border-line bg-page p-4" data-follow-form={kind}>
-      <Field label={t(kind === "ask" ? "follow.askText" : "follow.actionText")}><TextInput maxLength={200} value={text} onChange={(e) => { setText(e.target.value); setError(null); }} /></Field>
-      <div className="grid grid-cols-2 gap-3">
-        {kind === "ask" && <Field label={t("follow.team")}><Select value={team} onChange={(v) => { setTeam(v); setError(null); }} placeholder={t("follow.pickTeam")} options={units.map((u) => ({ value: u.id, label: u.name }))} /></Field>}
-        <Field label={t("follow.dueOn")}><TextInput type="date" value={due} onChange={(e) => setDue(e.target.value)} /></Field>
-      </div>
-      {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
+      {textField}
+      <div className="grid grid-cols-2 gap-3">{dueField}</div>
+      {err}
       <div className="flex gap-2">
-        <Button type="submit" variant="primary">{t(kind === "ask" ? "follow.sendAsk" : "follow.addAction")}</Button>
+        <Button type="submit" variant="primary">{t("follow.addAction")}</Button>
         <Button type="button" variant="ghost" onClick={onDone}>{t("common.cancel")}</Button>
       </div>
     </form>

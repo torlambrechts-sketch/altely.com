@@ -9,7 +9,7 @@ import { ProgressBar } from "../ProgressBar";
 import { PersonAvatar } from "../PersonAvatar";
 import { UnitTag } from "../UnitTag";
 import { EmptyState } from "../EmptyState";
-import { ConfirmDelete } from "../Modal";
+import { ConfirmDelete, Modal } from "../Modal";
 import { ViewSwitch } from "../ViewSwitch";
 import { DisplayMenu, DisplaySection, MoreMenu } from "../PageToolbar";
 import { SectionTabs } from "../SectionTabs";
@@ -68,6 +68,7 @@ export function Catalogue() {
   const [view, setView] = useState("table");
   const [txt, setTxt] = useState("");
   const [confirm, setConfirm] = useState(false);
+  const [sideForm, setSideForm] = useState(false);
   const [drawer, setDrawer] = useState<null | "loading" | "empty">(null);
   const status = (s: Status) => <StatusPill status={s} label={t(`dev.status.${s}`)} dot />;
 
@@ -140,6 +141,7 @@ export function Catalogue() {
           </div>
           <Row label="ViewSwitch / SectionTabs">
             <ViewSwitch label={t("view.label")} options={[{ value: "table", label: t("view.table") }, { value: "board", label: t("view.board") }, { value: "cards", label: t("view.cards") }]} value={view} onChange={setView} />
+            <ViewSwitch radio label={t("dev.radio")} options={[{ value: "a", label: "Option A" }, { value: "b", label: "Option B" }]} value={sel} onChange={setSel} />
             <SectionTabs label={t("dev.tabs")} tabs={[{ value: "table", label: t("view.table") }, { value: "board", label: t("view.board"), badge: "3" }]} value={view === "board" ? "board" : "table"} onChange={setView} />
           </Row>
           <Row label="SummaryStrip (replaces the navy overview box)">
@@ -166,9 +168,15 @@ export function Catalogue() {
         <Row label="Toast / Confirm / Drawer">
           <Button onClick={() => toast({ text: t("dev.toastText"), undo: () => toast({ text: t("dev.undone") }) })}>{t("dev.showToast")}</Button>
           <Button onClick={() => setConfirm(true)}>{t("dev.showConfirm")}</Button>
+          <Button onClick={() => setSideForm(true)}>{t("dev.showSideForm")}</Button>
           <Button onClick={() => setDrawer("loading")}>{t("dev.drawerLoading")}</Button>
           <Button onClick={() => setDrawer("empty")}>{t("dev.drawerEmpty")}</Button>
         </Row>
+        <Modal side open={sideForm} onOpenChange={setSideForm} title={t("okrEdit.newKr")} context={t("form.newKr.ctx", { objective: "Grow in DACH" })}
+          actions={<><Button onClick={() => setSideForm(false)}>{t("common.cancel")}</Button><Button variant="primary" onClick={() => setSideForm(false)}>{t("form.addKr")}</Button></>}>
+          <Field label={t("dev.text")}><TextInput value={txt} onChange={(e) => setTxt(e.target.value)} /></Field>
+          <ViewSwitch radio label={t("form.kr.metric")} options={[{ value: "a", label: "Option A" }, { value: "b", label: "Option B" }]} value={sel} onChange={setSel} />
+        </Modal>
         <ConfirmDelete open={confirm} onOpenChange={setConfirm} title={t("dev.confirmTitle")} body={t("dev.confirmBody")} onConfirm={() => toast({ text: t("dev.deleted") })} />
         <DetailDrawer open={!!drawer} onClose={() => setDrawer(null)} loading={drawer === "loading"} item={null} />
       </ContentBox>

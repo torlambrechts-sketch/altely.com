@@ -41,3 +41,17 @@ export function overwrites<T extends Record<string, unknown>>(base: Partial<T>, 
   const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
   return (Object.keys(base) as (keyof T)[]).filter((k) => k in current && !same(base[k], current[k]) && !same(current[k], next[k]));
 }
+
+/**
+ * Slice 58b: the live line under the new key result form, e.g. "€1.6m → €4.2m · expected €3.3m by week 10".
+ * The expected value is a straight line from the baseline on the period's first day to the target on its last;
+ * only for "increase" and "decrease" key results inside a period that has started.
+ */
+export function krPreview(x: { start: number; target: number; direction: string; startOn?: string; endOn?: string; today: string }): { expected: number | null; week: number | null } {
+  if (!x.startOn || !x.endOn || !Number.isFinite(x.start) || !Number.isFinite(x.target) || (x.direction !== "increase" && x.direction !== "decrease")) return { expected: null, week: null };
+  const day = 86_400_000;
+  const s = Date.parse(x.startOn), e = Date.parse(x.endOn), t = Date.parse(x.today);
+  if (!(e > s) || t < s) return { expected: null, week: null };
+  const f = Math.min(1, (t - s) / (e - s));
+  return { expected: x.start + (x.target - x.start) * f, week: Math.floor((Math.min(t, e) - s) / (7 * day)) + 1 };
+}

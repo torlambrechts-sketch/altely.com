@@ -39,3 +39,18 @@ export function objectiveHints(o: { title: string; top?: boolean; supports?: str
 
 /** Grade of an objective with its key results' hints: A none, B one, C two or three, D four or more. */
 export const grade = (issues: number): "A" | "B" | "C" | "D" => (issues === 0 ? "A" : issues === 1 ? "B" : issues <= 3 ? "C" : "D");
+
+export type ObjectiveCheck = "clear" | "supports" | "krs";
+
+/**
+ * The live quality box on the objective form (slice 58b): the checks passed (✓), the hints still open (!) and the grade
+ * they give. Same grade A–D as everywhere else.
+ */
+export function objectiveChecks(o: { title: string; top?: boolean; supports?: string | null; krs: number; milestones?: number }) {
+  const hints = objectiveHints(o);
+  const passed: ObjectiveCheck[] = [];
+  if (o.title.trim().length >= 10 && !hints.includes("long")) passed.push("clear");
+  if (!hints.includes("noSupports")) passed.push("supports");
+  if (o.krs >= 2 && !hints.includes("tooManyKrs")) passed.push("krs");
+  return { passed, hints, grade: grade(hints.length) };
+}

@@ -3,9 +3,30 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { Button } from "./Button";
 import { useT } from "./Strings";
 
-/** The one modal. */
-export function Modal({ open, onOpenChange, title, children, actions }: { open: boolean; onOpenChange: (o: boolean) => void; title: string; children?: React.ReactNode; actions?: React.ReactNode }) {
+/**
+ * The one modal. `side` opens it as a side-window form (spec v17: 600 px, 12 px from the edges, the page dimmed):
+ * a context line over the title, a body that scrolls and the actions pinned at the bottom.
+ */
+export function Modal({ open, onOpenChange, title, children, actions, side, context, footerStart }: { open: boolean; onOpenChange: (o: boolean) => void; title: string; children?: React.ReactNode; actions?: React.ReactNode; /** Open as a side-window form. */ side?: boolean; /** Side form: the line above the title, e.g. "New key result · Grow in DACH". */ context?: string; /** Side form: left of the footer (e.g. "Skip one with a reason"). */ footerStart?: React.ReactNode }) {
   const t = useT();
+  if (side) return (
+    <Dialog.Root open={open} onOpenChange={onOpenChange}>
+      <Dialog.Portal>
+        <Dialog.Overlay className="fixed inset-0 z-60 bg-scrim" />
+        <Dialog.Content className="fixed inset-y-3 right-3 z-61 flex w-(--size-drawer) flex-col rounded-panel bg-surface shadow-pop" aria-describedby={undefined} data-side-form>
+          <div className="flex items-start justify-between gap-4 border-b border-line px-6 pb-4 pt-6">
+            <div className="flex min-w-0 flex-col gap-1">
+              {context && <span className="kicker" data-side-form-context>{context}</span>}
+              <Dialog.Title className="m-0 text-xl font-bold text-fg">{title}</Dialog.Title>
+            </div>
+            <Dialog.Close className="grid h-9 w-9 shrink-0 place-items-center rounded-control border border-line text-fg-2 outline-none hover:bg-soft focus-visible:ring-2 focus-visible:ring-accent" aria-label={t("common.close")}>×</Dialog.Close>
+          </div>
+          <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 py-5 text-base text-fg-2">{children}</div>
+          {(actions || footerStart) && <div className="flex items-center gap-2 border-t border-line px-6 py-4"><span className="mr-auto flex gap-2">{footerStart}</span>{actions}</div>}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
+  );
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>

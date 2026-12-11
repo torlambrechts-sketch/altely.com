@@ -25,3 +25,17 @@ export function QualityGrade({ quality }: { quality: { grade: "A" | "B" | "C" | 
     </span>
   );
 }
+
+/** The live quality box on the objective form (slice 58b): grade, the checks passed (✓) and the hints still open (!). */
+export function QualityBox({ grade, passed, hints }: { grade: "A" | "B" | "C" | "D"; passed: string[]; hints: string[] }) {
+  const t = useT();
+  return (
+    <div role="status" aria-live="polite" className="flex flex-col gap-2 rounded-box bg-soft p-4" data-quality-box={grade}>
+      <span className="flex items-center gap-2 text-sm font-bold text-fg">{t("quality.label")}<StatusPill status={TONE[grade]} label={t("quality.grade", { g: grade })} /></span>
+      <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
+        {passed.map((c) => <li key={c} className="flex items-start gap-2 text-fg-2" data-quality-pass={c}><Icon name="check" size={16} className="mt-1 shrink-0 text-accent" />{t(`quality.check.${c}`)}</li>)}
+        {hints.map((h) => <li key={h} className="flex items-start gap-2 text-fg-2" data-quality-hint={h}><Icon name="alert" size={16} className="mt-1 shrink-0 text-danger-fg" />{t(`quality.hint.${h}`)}</li>)}
+      </ul>
+    </div>
+  );
+}

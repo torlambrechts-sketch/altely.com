@@ -18,7 +18,7 @@ test("an owner checks in on all due key results with Submit all, then Undo (AC5)
   const due = page.locator("[data-box='home.me.due']");
   const before = await due.getByRole("button").count();
   await page.getByRole("button", { name: /Check in on all/ }).click();
-  const f = page.locator("[data-checkin-all]");
+  const f = page.locator("[data-side-form]:has([data-checkin-all])");
   const rows = f.locator("[data-checkin-row]");
   const n = await rows.count();
   expect(n).toBeGreaterThan(0);
@@ -27,7 +27,7 @@ test("an owner checks in on all due key results with Submit all, then Undo (AC5)
   await rows.nth(0).getByLabel(/^Value for/).fill("2");
   for (let i = 0; i < n; i++) {
     if (i > 0) await rows.nth(i).getByRole("button", { name: "No change" }).click();
-    await rows.nth(i).getByLabel(/^Confidence for/).selectOption("7");
+    await rows.nth(i).getByRole("radiogroup", { name: /^Confidence for/ }).getByRole("radio", { name: "7", exact: true }).click();
   }
   await f.getByRole("button", { name: "Submit all" }).click();
   await expect(page.getByText(`Check-ins saved: 1 updated, ${n - 1} no change`)).toBeVisible();

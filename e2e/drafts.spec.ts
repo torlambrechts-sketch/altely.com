@@ -16,13 +16,13 @@ test("draft an objective from a goal (rules without an API key), create it with 
   await page.goto("/northwind/execution");
   await be(page, /Tor L\./);
   await page.getByRole("button", { name: "New objective" }).click();
-  const f = page.locator("[data-objective-form]");
+  const f = page.locator("[data-side-form]:has([data-objective-form])");
   await f.getByLabel("Draft from a goal or priority").fill("grow our sales pipeline in the Nordics.");
   await f.getByRole("button", { name: "Draft", exact: true }).click();
   await expect(f.locator("[data-drafted='rules']")).toContainText("Qualified pipeline created");
   await expect(f.getByLabel("Title")).toHaveValue("Grow our sales pipeline in the Nordics");
   await noSeriousA11y(page);
-  await f.getByRole("button", { name: "Create" }).click();
+  await f.getByRole("button", { name: "Create objective" }).click();
   await expect(page.getByText("Objective added from a draft: Grow our sales pipeline in the Nordics, with 3 key results")).toBeVisible();
   const drawer = page.getByRole("complementary", { name: "Grow our sales pipeline in the Nordics" });
   await drawer.getByRole("tab", { name: "Key results" }).click();
@@ -39,7 +39,7 @@ test("Ask Altely drafts an objective from a free-text goal (F8)", async ({ page 
   const draft = page.locator("[data-ask-draft]");
   await expect(draft).toContainText("Draft an objective: grow our sales pipeline in the Nordics");
   await draft.click();
-  const f = page.locator("[data-objective-form]");
+  const f = page.locator("[data-side-form]:has([data-objective-form])");
   await expect(f.locator("[data-drafted='rules']")).toContainText("Qualified pipeline created");
   await expect(f.getByLabel("Title")).toHaveValue("Grow our sales pipeline in the Nordics");
   await noSeriousA11y(page);
@@ -56,7 +56,7 @@ test("Ask Altely lists the strategic priorities; picking one drafts a company ob
   await expect(page.locator("[data-ask-item]")).toHaveCount(4);
   await expect(page.locator("[data-ask-draft]")).toHaveCount(0);
   await page.locator("[data-ask-item='Security at the core']").click();
-  const f = page.locator("[data-objective-form]");
+  const f = page.locator("[data-side-form]:has([data-objective-form])");
   await expect(f.locator("[data-drafted]")).toBeVisible();
   await expect(f.getByLabel("Pillar")).toHaveValue(/.+/);
   await noSeriousA11y(page);

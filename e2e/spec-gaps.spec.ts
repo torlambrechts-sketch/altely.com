@@ -35,7 +35,7 @@ test("Submit all: a row skipped with a reason, then a row with a status override
   // Override: needs a reason.
   await page.getByRole("button", { name: /Check in on all/ }).click();
   await row.getByRole("button", { name: "No change" }).click();
-  await row.getByLabel(/^Confidence for/).selectOption("6");
+  await row.getByRole("radiogroup", { name: /^Confidence for/ }).getByRole("radio", { name: "6", exact: true }).click();
   await row.getByLabel(/^Status of/).selectOption({ index: 1 });
   await page.getByRole("button", { name: "Submit all" }).click();
   await expect(page.locator("[data-checkin-all] [role='alert']")).toContainText("Say why you override");
@@ -104,7 +104,7 @@ test("an admin locks the tag list; an objective can't take a tag outside it; Und
   const d = p2.getByRole("complementary", { name: "Grow in DACH" });
   await drawerMore(d);
   await d.getByRole("button", { name: "Edit", exact: true }).click();
-  const form = p2.locator("[data-objective-form]");
+  const form = p2.locator("[data-side-form]:has([data-objective-form])");
   await form.getByLabel("Tags").fill("DACH, Moonshots");
   await form.getByRole("button", { name: "Save" }).click();
   await expect(form).toContainText("not on the organisation's tag list: Moonshots");

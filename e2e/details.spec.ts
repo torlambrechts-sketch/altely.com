@@ -25,7 +25,7 @@ test("a co-owner edits the objective's tags; the drawer shows co-owners, tags an
   await noSeriousA11y(page);
   await drawerMore(d);
   await d.getByRole("button", { name: "Edit", exact: true }).click();
-  const f = page.locator("[data-objective-form]");
+  const f = page.locator("[data-side-form]:has([data-objective-form])");
   await f.getByLabel("Tags").fill("DACH, Growth, Partners");
   await f.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Saved Grow in DACH")).toBeVisible();
@@ -40,13 +40,13 @@ test("a milestone key result with a due date and a monthly cadence (F3)", async 
   await page.getByRole("row", { name: /Win our first German partners/ }).first().click();
   const d = page.getByRole("complementary", { name: "Win our first German partners" });
   await d.getByRole("button", { name: "Add key result" }).click();
-  const kf = page.locator("[data-kr-form]");
+  const kf = page.locator("[data-side-form]:has([data-kr-form])");
   await kf.getByLabel("Title").fill("Partner contract template signed off");
-  await kf.getByLabel("Format").selectOption("milestone");
+  await kf.getByRole("radio", { name: "Milestone" }).click();
   await expect(kf.getByLabel("Target")).toHaveCount(0);
   await kf.getByLabel("Due").fill("2027-01-15");
   await kf.getByLabel("Check-in cadence").selectOption("monthly");
-  await kf.getByRole("button", { name: "Create" }).click();
+  await kf.getByRole("button", { name: "Add key result" }).click();
   await expect(page.getByText("Key result added: Partner contract template signed off")).toBeVisible();
   await d.getByRole("tab", { name: "Key results" }).click();
   await d.getByRole("button", { name: /Partner contract template signed off/ }).click();

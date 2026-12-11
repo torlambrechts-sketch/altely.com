@@ -23,8 +23,8 @@ test("planning: Send to review is blocked without a supports link (AC2), then se
   await noSeriousA11y(page);
   await drawerMore(d);
   await d.getByRole("button", { name: "Edit", exact: true }).click();
-  await page.locator("[data-objective-form]").getByLabel("Supports").selectOption({ index: 1 });
-  await page.locator("[data-objective-form]").getByRole("button", { name: "Save" }).click();
+  await page.locator("[data-side-form]:has([data-objective-form])").getByLabel("Supports").selectOption({ index: 1 });
+  await page.locator("[data-side-form]:has([data-objective-form])").getByRole("button", { name: "Save" }).click();
   await expect(d.getByRole("button", { name: "Send to review" })).toBeEnabled();
   await d.getByRole("button", { name: "Send to review" }).click();
   await expect(page.getByText("Sent to review: Open our Hamburg office")).toBeVisible();

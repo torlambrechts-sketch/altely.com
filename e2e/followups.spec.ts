@@ -26,7 +26,7 @@ test("the KR owner asks another team for help, and Undo takes it back", async ({
   await expect(section.locator("[data-follow='MDR partner offer we can show HanseNet']")).toContainText("Overdue");
 
   await section.getByRole("button", { name: "Ask for help" }).click();
-  const form = section.locator("[data-follow-form=ask]");
+  const form = page.locator("[data-side-form]:has([data-follow-form=ask])");
   await form.getByLabel("What do you need").fill("A reference call with a Hamburg customer");
   await form.getByLabel("Ask team").selectOption({ label: "Security Operations" });
   await noSeriousA11y(page);

@@ -23,7 +23,7 @@ test("a private objective is hidden from others, and its link shows nothing (AC1
   const d = page.getByRole("complementary", { name: SOC });
   await drawerMore(d);
   await d.getByRole("button", { name: "Edit", exact: true }).click();
-  const f = page.locator("[data-objective-form]");
+  const f = page.locator("[data-side-form]:has([data-objective-form])");
   await f.getByLabel("Visibility").selectOption("private");
   await f.getByRole("button", { name: "Save" }).click();
   await expect(f.getByRole("alert")).toContainText("Say why the objective is private.");

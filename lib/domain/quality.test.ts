@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { krHints, objectiveHints, grade } from "./quality";
+import { krHints, objectiveHints, grade, objectiveChecks } from "./quality";
 
 describe("quality checker", () => {
   it("flags a key result that reads like a task (AC11)", () => {
@@ -29,5 +29,20 @@ describe("more quality hints (F3, F8)", () => {
     expect(objectiveHints({ title: "Win our first German partners", supports: "k", krs: 1, milestones: 0 })).toEqual(["fewKrs"]);
     expect(objectiveHints({ title: "Win our first German partners", supports: "k", krs: 3, milestones: 2 })).toEqual(["manyMilestones"]);
     expect(objectiveHints({ title: "Win our first German partners", supports: "k", krs: 2, milestones: 2 })).toEqual(["allMilestones"]);
+  });
+});
+
+describe("objectiveChecks (slice 58b)", () => {
+  it("passes all checks for a clear, linked objective with 3 key results", () => {
+    expect(objectiveChecks({ title: "Grow in DACH markets", supports: "kr1", krs: 3 })).toEqual({ passed: ["clear", "supports", "krs"], hints: [], grade: "A" });
+  });
+  it("a new objective with no key results yet and no link gets two hints", () => {
+    const r = objectiveChecks({ title: "Grow in DACH markets", krs: 0 });
+    expect(r.passed).toEqual(["clear"]);
+    expect(r.hints).toEqual(["noSupports", "noKrs"]);
+    expect(r.grade).toBe("C");
+  });
+  it("a company objective needs no link", () => {
+    expect(objectiveChecks({ title: "Win mid-market", top: true, krs: 2 }).passed).toContain("supports");
   });
 });
