@@ -605,3 +605,8 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
 - **What it does:** a fourth Alignment view, **Cascade**: the top-down list from each strategic priority to its company objectives and the team objectives that support them, as a foldable tree with team and progress. It shares the page's search (a match keeps its parents) and opens items in the side window.
 - **Data:** no new data; it uses the company map's data. e2e in `e2e/okr-views.spec.ts`.
 - **Left out:** image export of the alignment views.
+
+## 2026-12-11 — Kanban by team or owner; overrides and owner changes on the chart (F2, F14)
+- **What it does:** OKRs › Kanban has a **Columns** choice: Status (key result cards, as before), Team or Owner (objective cards with progress, status and confidence). Dropping an objective on another team asks to confirm, then moves it (the owner stays if they belong to the new team, otherwise the team lead takes over); dropping on another owner opens the hand-over with that person picked. The choice is kept in the link (`?by=`). Progress charts now also mark status overrides (with the reason) and direct owner changes, next to approved change requests.
+- **Data:** no new tables; owner changes come from the event log. Unit test in `lib/domain/okr.test.ts`, e2e in `e2e/views.spec.ts`.
+- **Left out:** keyboard moves between Kanban columns.

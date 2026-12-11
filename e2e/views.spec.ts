@@ -94,6 +94,10 @@ test("dropping a Kanban card in another status column asks for a reason; Cancel 
   await f.getByLabel(/Why override/).fill("HanseNet paused all partner contracts until March.");
   await f.getByRole("button", { name: "Override status" }).click();
   await expect(col("at_risk").locator("[data-card='Hamburg partners signed']")).toBeVisible();
+  // F14: the override is a marker on the progress chart.
+  await card().click();
+  await expect(page.getByRole("complementary").locator("[data-trend]")).toContainText("Status overridden to At risk: HanseNet paused");
+  await page.keyboard.press("Escape");
   await undo(page, "Hamburg partners signed");
   await expect(col("off_track").locator("[data-card='Hamburg partners signed']")).toBeVisible();
 });
@@ -124,4 +128,44 @@ test("two people edit the description at the same time: both changes are kept (A
   await expect(b.locator("[data-description-text]")).not.toContainText("Review in week 6.");
   await other.context().close();
   await undo(page, 'Description of "A faster, calmer SOC" saved');
+});
+
+/** HTML drag and drop by events (a mouse drag over the narrow team columns is not reliable headless). */
+async function drop(page: Page, from: import("@playwright/test").Locator, to: import("@playwright/test").Locator) {
+  const dt = await page.evaluateHandle(() => new DataTransfer());
+  await from.dispatchEvent("dragstart", { dataTransfer: dt });
+  await to.dispatchEvent("dragover", { dataTransfer: dt });
+  await to.dispatchEvent("drop", { dataTransfer: dt });
+}
+
+test("Kanban by team or owner shows objective cards; a drop moves the objective after a confirm; Undo (F2)", async ({ page }) => {
+  await page.goto("/northwind/execution?scope=all");
+  await page.getByRole("button", { name: /signed in as/i }).click();
+  await page.getByRole("menuitem", { name: /Tor L\./ }).click();
+  await expect(page.getByRole("button", { name: /signed in as Tor L\./i })).toBeVisible();
+  await page.goto("/northwind/execution?view=kanban&scope=all");
+  await page.locator("[data-kanban-by]").selectOption("team");
+  await expect(page).toHaveURL(/by=team/);
+  const SOC = "A faster, calmer SOC";
+  const card = () => page.locator("article", { has: page.locator(`[data-objective-card='${SOC}']`) });
+  const from = await page.locator("section[data-column]", { has: page.locator(`[data-objective-card='${SOC}']`) }).getAttribute("data-column");
+  const target = page.locator(`section[data-column]:not([data-column='${from}'])`).first();
+  const to = await target.getAttribute("data-column");
+  await noSeriousA11y(page);
+  await drop(page, card(), target);
+  const c = page.locator("[data-move-confirm]");
+  await c.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.locator(`section[data-column='${from}'] [data-objective-card='${SOC}']`)).toBeVisible();
+  await drop(page, card(), target);
+  await c.getByRole("button", { name: "Move" }).click();
+  await expect(page.locator(`section[data-column='${to}'] [data-objective-card='${SOC}']`)).toBeVisible();
+  await undo(page, SOC);
+  await expect(page.locator(`section[data-column='${from}'] [data-objective-card='${SOC}']`)).toBeVisible();
+  // By owner: a drop opens the hand-over with that person picked.
+  await page.locator("[data-kanban-by]").selectOption("owner");
+  const ownerCol = page.locator("section[data-column]:not([data-column='none'])", { hasNot: page.locator(`[data-objective-card='${SOC}']`) }).first();
+  const who = await ownerCol.getAttribute("data-column");
+  await drop(page, card(), ownerCol);
+  await expect(page.locator("[data-handover-form] select")).toHaveValue(who!);
+  await page.locator("[data-handover-form]").getByRole("button", { name: "Cancel" }).click();
 });

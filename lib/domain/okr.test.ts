@@ -179,3 +179,15 @@ describe("ownerInUnit (F2)", () => {
     expect(ownerInUnit(null, "nordics", units, members)).toBe(true);
   });
 });
+
+import { kanbanBy, objectiveColumns } from "./okr";
+describe("Kanban by team or owner (F2)", () => {
+  const objs = [
+    { unitId: "u2", unitName: "Sales", owner: { id: "p2", name: "Zoe" } },
+    { unitId: "u1", unitName: "Finance", owner: null },
+    { unitId: "u2", unitName: "Sales", owner: { id: "p1", name: "Anna" } },
+  ];
+  it("defaults to status", () => { expect(kanbanBy("x")).toBe("status"); expect(kanbanBy("owner")).toBe("owner"); });
+  it("one column per team, by name", () => expect(objectiveColumns(objs, "team").map((c) => c.label)).toEqual(["Finance", "Sales"]));
+  it("owners by name, no owner last", () => expect(objectiveColumns(objs, "owner").map((c) => c.value)).toEqual(["p1", "p2", "none"]));
+});

@@ -217,3 +217,19 @@ export function ownerInUnit(ownerId: string | null, unitId: string, units: { id:
   for (let grew = true; grew;) { grew = false; for (const u of units) if (u.parentId && under.has(u.parentId) && !under.has(u.id)) { under.add(u.id); grew = true; } }
   return units.some((u) => under.has(u.id) && u.leadId === ownerId) || members.some((m) => under.has(m.unitId) && m.personId === ownerId);
 }
+
+/** F2: the Kanban's columns: Status (key result cards) or Team / Owner (objective cards). */
+export const KANBAN_BY = ["status", "team", "owner"] as const;
+export type KanbanBy = (typeof KANBAN_BY)[number];
+export const kanbanBy = (v: string | null | undefined): KanbanBy => (KANBAN_BY as readonly string[]).includes(v ?? "") ? (v as KanbanBy) : "status";
+
+/** F2: one column per team or owner that has objectives, by name; objectives without an owner go to "none" (last). */
+export function objectiveColumns(objs: { unitId?: string; unitName?: string; owner: { id: string; name: string } | null }[], by: "team" | "owner"): { value: string; label: string }[] {
+  const m = new Map<string, string>();
+  for (const o of objs) {
+    if (by === "team") { if (o.unitId) m.set(o.unitId, o.unitName ?? ""); }
+    else m.set(o.owner?.id ?? "none", o.owner?.name ?? "");
+  }
+  return [...m].filter(([v]) => v !== "none").sort((a, b) => a[1].localeCompare(b[1])).map(([value, label]) => ({ value, label }))
+    .concat(m.has("none") ? [{ value: "none", label: "" }] : []);
+}

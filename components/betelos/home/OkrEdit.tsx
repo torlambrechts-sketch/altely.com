@@ -361,7 +361,7 @@ function DescriptionBox({ obj }: { obj: ObjectiveRow }) {
 }
 
 /** P7: one line under the title — progress against expected, the tone, and the average confidence of the key results. */
-function ObjectiveSummary({ krs }: { krs: KrRow[] }) {
+export function ObjectiveSummary({ krs }: { krs: KrRow[] }) {
   const t = useT();
   if (!krs.length) return null;
   const s = objectiveSummary(krs.map((k) => ({ ...k, weight: k.edit?.weight })));
@@ -374,11 +374,11 @@ function ObjectiveSummary({ krs }: { krs: KrRow[] }) {
 }
 
 /** F2: hand the objective over to a new owner, with a note on what they take over. */
-function HandOverForm({ obj, onDone }: { obj: ObjectiveRow; onDone: () => void }) {
+export function HandOverForm({ obj, onDone, initialTo = "" }: { obj: ObjectiveRow; onDone: () => void; /** F2: Kanban by owner preselects the column dropped on. */ initialTo?: string }) {
   const t = useT();
   const { slug, people = [] } = useApp();
   const { run } = useWrite();
-  const [to, setTo] = useState(""); const [note, setNote] = useState(""); const [error, setError] = useState<string | null>(null);
+  const [to, setTo] = useState(initialTo); const [note, setNote] = useState(""); const [error, setError] = useState<string | null>(null);
   const submit = async (e: React.FormEvent) => { e.preventDefault(); const r = await run(() => handOver(slug, obj.id, to, note)); if (r.ok) onDone(); else setError(r.message); };
   return (
     <Modal open onOpenChange={(o) => { if (!o) onDone(); }} title={t("handover.title", { title: obj.title })}>

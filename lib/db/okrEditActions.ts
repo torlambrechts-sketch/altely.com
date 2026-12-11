@@ -382,3 +382,18 @@ export async function handOver(slug: string, objId: string, toId: string, note: 
   await notify(ctx.org.id, [to.id], "mention", { title: t("handover.n.title", { title: o.title }), body: note.trim(), link: `execution?scope=all&open=obj:${objId}` }, ctx.me.id);
   return { ok: true, message: t("handover.toast", { title: o.title, name: to.name }), undo: signUndo({ kind: "ops", ops: [...ops, ...c.undo] }) };
 }
+
+/** F2: Kanban by team: move an objective to another team after a confirm. The owner stays when they belong to the new team, else the team's lead owns it. */
+export async function moveObjectiveUnit(slug: string, objId: string, unitId: string): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const o = await getObjective(ctx, objId);
+  if (!o || o.deletedAt) return { ok: false, message: t("checkin.err.notFound") };
+  if (o.unitId === unitId) return { ok: false, message: t("okrEdit.err.invalid") };
+  if (!canEditObjective(ctx.actor, o) || !canCreateObjective(ctx.actor, String(unitId ?? ""))) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  if (!(await objectiveOpen(ctx, o.id))) return { ok: false, message: t("period.err.closed") };
+  const [u] = await db.select({ id: units.id, name: units.name, leadId: units.leadId }).from(units).where(and(eq(units.orgId, ctx.org.id), eq(units.id, unitId)));
+  if (!u) return { ok: false, message: t("okrEdit.err.invalid") };
+  const ownerId = o.ownerId && !(await ownerError(ctx, o.ownerId, u.id)) ? o.ownerId : u.leadId ?? null;
+  const ops = await writeWithEvents.update(ctx, "objectives", objId, { unitId: u.id, ownerId }, { section: "okrs" });
+  return { ok: true, message: t("kanban.moved", { title: o.title, to: u.name }), undo: signUndo({ kind: "ops", ops }) };
+}

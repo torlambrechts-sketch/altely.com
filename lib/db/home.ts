@@ -2,7 +2,7 @@ import "server-only";
 import type { CheckinStatus } from "@/lib/domain/enums";
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { objectives, keyResults, krContributors, checkIns, strategies, followUps, pillars, comments, changeRequests, suggestions, krInitiatives, follows, accessRequests } from "@/db/schema";
+import { objectives, keyResults, krContributors, checkIns, strategies, followUps, pillars, comments, changeRequests, suggestions, krInitiatives, follows, accessRequests, events } from "@/db/schema";
 import { threads, reactionCounts, canKudos } from "@/lib/domain/discussion";
 import { krHints, objectiveHints, grade } from "@/lib/domain/quality";
 import { sendBlockers, canReview, reviewerUnits } from "@/lib/domain/approval";
@@ -44,7 +44,7 @@ export const periodOptions = (ps: { id: string; label: string; state: string }[]
 export async function load(ctx: Ctx, periodId?: string | null) {
   const org = ctx.org.id;
   const linkedKrs = new Set((await db.select({ k: krInitiatives.keyResultId }).from(krInitiatives).where(eq(krInitiatives.orgId, org))).map((r) => r.k));
-  const [allObjs, krRows, contribs, cis, people, units, [strategy], fus, mine, ps, cms, chs, sgs, ars] = await Promise.all([
+  const [allObjs, krRows, contribs, cis, people, units, [strategy], fus, mine, ps, cms, chs, sgs, ars, ownerEvs] = await Promise.all([
     db.select().from(objectives).where(eq(objectives.orgId, org)).orderBy(asc(objectives.sort)),
     db.select().from(keyResults).where(eq(keyResults.orgId, org)).orderBy(asc(keyResults.sort)),
     db.select().from(krContributors).where(eq(krContributors.orgId, org)),
@@ -58,6 +58,8 @@ export async function load(ctx: Ctx, periodId?: string | null) {
     db.select().from(changeRequests).where(eq(changeRequests.orgId, org)),
     db.select().from(suggestions).where(eq(suggestions.orgId, org)),
     db.select().from(accessRequests).where(eq(accessRequests.orgId, org)),
+    // F14: direct owner changes of key results show as chart markers.
+    db.select({ entityId: events.entityId, before: events.before, after: events.after, createdAt: events.createdAt }).from(events).where(and(eq(events.orgId, org), eq(events.entityType, "key_result"), eq(events.field, "ownerId"))),
   ]);
   const per = pickPeriod(ps, periodId);
   const open = isOpen(per);
@@ -90,8 +92,13 @@ export async function load(ctx: Ctx, periodId?: string | null) {
     if (!period) return undefined;
     const f = (v: number) => formatValue(Math.round(v * 10) / 10, k.format);
     return {
-      markers: changesOf(k).filter((c) => c.status === "approved" && c.decidedAt).map((c) => ({ n: periodWeek(period, c.effectiveOn ? weekOf(new Date(`${c.effectiveOn}T00:00:00Z`)) : weekOf(c.decidedAt!)), label: (c.kind ?? "target") === "target" ? t("change.marker", { from: f(c.before), to: f(c.after) })
-        : t("change.markerAny", { what: t(`change.what.${c.kind}`, { from: c.kind === "owner" ? p(c.beforeText)?.name ?? "—" : c.kind === "weight" ? String(c.before) : c.beforeText || "—", to: c.kind === "owner" ? p(c.afterText)?.name ?? "—" : c.kind === "weight" ? String(c.after) : c.afterText || "—" }) }) })),
+      // F14: overrides and owner changes are markers too.
+      markers: [
+        ...changesOf(k).filter((c) => c.status === "approved" && c.decidedAt).map((c) => ({ n: periodWeek(period, c.effectiveOn ? weekOf(new Date(`${c.effectiveOn}T00:00:00Z`)) : weekOf(c.decidedAt!)), label: (c.kind ?? "target") === "target" ? t("change.marker", { from: f(c.before), to: f(c.after) })
+          : t("change.markerAny", { what: t(`change.what.${c.kind}`, { from: c.kind === "owner" ? p(c.beforeText)?.name ?? "—" : c.kind === "weight" ? String(c.before) : c.beforeText || "—", to: c.kind === "owner" ? p(c.afterText)?.name ?? "—" : c.kind === "weight" ? String(c.after) : c.afterText || "—" }) }) })),
+        ...cis.filter((c) => c.keyResultId === k.id && c.overrideReason).map((c) => ({ n: periodWeek(period, c.week), label: t("change.markerOverride", { status: t(`okr.status.${c.status}`), reason: c.overrideReason }) })),
+        ...ownerEvs.filter((e) => e.entityId === k.id).map((e) => ({ n: periodWeek(period, weekOf(e.createdAt)), label: t("change.markerOwner", { from: p(e.before as string | null)?.name ?? "—", to: p(e.after as string | null)?.name ?? "—" }) })),
+      ].filter((m) => m.n >= 0),
       week: periodWeek(period, week), startText: f(k.startValue), targetText: f(k.target),
       points: trend(k, ci, period, week).map((x) => ({ n: x.n, label: t("okr.week", { n: isoWeek(x.week) }), actual: x.actual, ideal: x.ideal, actualText: x.actual === null ? null : f(x.actual), idealText: f(x.ideal) })),
     };
