@@ -503,6 +503,7 @@ Slice 27 of `docs/features/okr/tasks.md` (spec F5; AC10).
 
 ## 2026-12-10 — Spec listener (GitHub Action)
 - **What it does:** `.github/workflows/spec-sync.yml` runs when a push to main changes `public/specs/**`, or when started by hand with a "since" commit. Claude Code reads the spec diff, changelog and changed mockups, updates the application on a `spec-sync/<sha>` branch following CLAUDE.md, adds tests, logs the change here and runs `npm run check`. The workflow then runs build + e2e and opens a pull request with Claude's summary and the e2e result. It never merges.
+- **Removed 11 Dec 2026:** the workflow was dropped; spec changes are built by instructing Claude Code directly.
 - **Setup:** the repository secret `ANTHROPIC_API_KEY`. API usage is billed per run.
 - **Left out:** auto-merge, screenshots in the pull request.
 
