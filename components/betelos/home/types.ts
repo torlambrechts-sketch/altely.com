@@ -59,7 +59,7 @@ export type ObjectiveRow = { id: string; title: string; owner: P | null; support
   /** Quality checker (F8): grade A–D and the hints behind it (a hint on a key result names it). */
   quality?: { grade: "A" | "B" | "C" | "D"; hints: { key: string; on: string | null }[] };
   /** Carry-over: the next period's label when it can be carried now; where it went, or where it came from. */
-  carryTo?: string | null; carriedTo?: string | null; carriedFrom?: string | null;
+  carryTo?: string | null; carriedTo?: string | null; carriedFrom?: string | null; /** AC56: periods it was carried through (oldest first), when carried two or more times. */ carryChain?: string[]; /** AC55: every key result has a final score. */ graded?: boolean;
   /** Close: decision, learning, objective score and whether the viewer may grade it now. */
   kind?: ObjectiveKind; decision?: "done" | "carry" | "drop" | null; learning?: string; /** F10 retro per OKR. */ worked?: string; notWorked?: string; score?: number | null; canGrade?: boolean; discussion?: ThreadRow[] };
 export type PillarCard = { id: string; title: string; tone: number; owner: P | null; objectives: { id: string; title: string; krs: KrRow[] }[] };
@@ -84,7 +84,7 @@ export type TimelineRow = { id: string; type: "checkin" | "change" | "comment"; 
 /** A key result on two dates (Reports › Compare). */
 export type CompareRow = { id: string; title: string; unitName: string; objective: string; fromText: string; toText: string; fromStatus: CheckinStatus | null; toStatus: CheckinStatus | null; delta: number; checkIns: number; /** Who made the last change in the range, and when (AC14). */ changedBy?: string };
 /** One line of a report table: a pillar, a team or a period, with progress, health and check-in discipline (F11). */
-export type ReportGroup = { id: string; name: string; sub: string; krs: number; progress: number; on: number; risk: number; off: number; none: number; onShare: number | null; rate: number | null; avgRate: number | null; score?: number | null };
+export type ReportGroup = { id: string; name: string; sub: string; krs: number; progress: number; on: number; risk: number; off: number; none: number; onShare: number | null; rate: number | null; avgRate: number | null; score?: number | null; /** AC56: objectives carried over two or more times (Reports › Cycles). */ carried2?: number };
 /** The check-in heat map: teams by week, each cell the share of key results checked in. */
 export type HeatRow = { id: string; label: string; cells: (number | null)[] };
 
@@ -103,3 +103,12 @@ export type SuggestionRow = { id: string; /** What is suggested; a target shows 
 /** A team's health metric (F16) with its latest value, status, last 4 weeks and what the viewer may do. */
 export type HealthRow = { id: string; title: string; owner: P | null; rule: string; valueText: string | null; tone: "green" | "amber" | "red" | null; trend: "better" | "worse" | "flat";
   weeks: { label: string; value: string | null; tone: "green" | "amber" | "red" | null }[]; redHint: boolean; checkedThisWeek: boolean; canCheckIn: boolean; canManage: boolean };
+
+/** Execution › Cycle › Overview (AC53): a key result added, dropped or re-targeted since the start snapshot, with who and when. */
+export type ScopeRow = { id: string; krId: string; kind: "added" | "dropped" | "retargeted"; kindLabel: string; title: string; objective: string; change: string; by: P | null; atLabel: string };
+/** Overview (AC53): one team in the running period. */
+export type TeamReadyRow = { id: string; name: string; krs: number; onPace: number | null; checkedIn: number; plan: string };
+/** Close (AC55): a team's close readiness. */
+export type ReadinessRow = { id: string; name: string; objectives: number; graded: number; decided: number; retro: boolean; ready: boolean };
+/** Planning (AC54): a team's draft, in review and approved counts. */
+export type PlanTeam = { id: string; name: string; draft: number; inReview: number; approved: number };

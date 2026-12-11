@@ -1,7 +1,7 @@
 // The demo seed, shared by `npm run db:seed` and the weekly re-seed job (app/api/cron/reseed-demo).
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { db } from "../client";
-import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods, notifications, comments, events, changeRequests, retros, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes, krSources, initiatives, krInitiatives, krShares, shareCheckIns, savedReports, follows } from "../schema";
+import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods, notifications, comments, events, changeRequests, retros, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes, krSources, initiatives, krInitiatives, krShares, shareCheckIns, savedReports, follows, periodSnapshots } from "../schema";
 import { DEMO_STRATEGY, DEMO_PILLARS } from "./demo-strategy";
 import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT } from "./demo";
 import { DEMO_OKRS, DEMO_FOLLOW_UPS, DEMO_HISTORY, type DemoObjective } from "./demo-okr";
@@ -100,7 +100,32 @@ export async function seedDemo() {
     const vals = m.values.map((v, j) => ({ v, week: addWeeks(thisWeek, j - 3) })).filter((x): x is { v: number; week: string } => x.v !== null);
     await db.insert(healthCheckIns).values(vals.map((x) => ({ orgId, metricId: row!.id, week: x.week, value: x.v, authorId: personIds[m.owner]! })));
   }
+  await seedCycle(orgId, periodIds.closed, periodIds.current, periodIds.next, periodIds.currentStart);
   console.log("demo org", DEMO_ORG.slug, orgId);
+}
+
+/**
+ * Cycle wave 2 (AC53, AC56): the current quarter's start snapshot, taken on its first day with the targets before the
+ * mid-cycle changes logged in seedEvents (two key results re-targeted since); and one objective carried over twice
+ * (Security Operations: Stand up a 24/7 SOC → A faster, calmer SOC → Automate tier-1 triage).
+ */
+async function seedCycle(orgId: string, closedId: string, currentId: string, nextId: string, currentStart: string) {
+  const objs = await db.select().from(objectives).where(and(eq(objectives.orgId, orgId), eq(objectives.periodId, currentId)));
+  const krs = objs.length ? await db.select().from(keyResults).where(and(eq(keyResults.orgId, orgId), inArray(keyResults.objectiveId, objs.map((o) => o.id)))) : [];
+  const before: Record<string, number> = { "Partner-sourced pipeline": 2_500_000, "Hamburg partners signed": 4, "Alerts handled automatically": 75 };
+  // "Deliver bundles on time" was added in week 3, after the start: not in the snapshot, its key results show as added (by Lena, logged then).
+  const late = objs.find((o) => o.title === "Deliver bundles on time");
+  if (late) {
+    const at = new Date(Date.parse(`${currentStart}T00:00:00Z`) + 3 * 7 * 86_400_000 + 10 * 3_600_000);
+    await db.insert(events).values(krs.filter((k) => k.objectiveId === late.id).map((k) => ({ orgId, entityType: "key_result", entityId: k.id, unitId: k.unitId, actorId: late.ownerId, kind: "added" as const, section: "okr", field: null, before: null, after: { title: k.title }, note: k.title, createdAt: at })));
+  }
+  const items = objs.filter((o) => o.id !== late?.id).map((o) => ({ objectiveId: o.id, title: o.title, unitId: o.unitId, ownerId: o.ownerId, approval: o.approval, kind: o.kind,
+    krs: krs.filter((k) => k.objectiveId === o.id).map((k) => ({ id: k.id, title: k.title, ownerId: k.ownerId, target: before[k.title] ?? k.target, startValue: k.startValue, weight: k.weight, direction: k.direction })) }));
+  await db.insert(periodSnapshots).values({ orgId, periodId: currentId, kind: "start", items, createdAt: new Date(`${currentStart}T00:00:00Z`) });
+  const find = async (periodId: string, title: string) => (await db.select({ id: objectives.id }).from(objectives).where(and(eq(objectives.orgId, orgId), eq(objectives.periodId, periodId), eq(objectives.title, title))))[0]?.id;
+  const [q1, q2, q3] = await Promise.all([find(closedId, "Stand up a 24/7 SOC"), find(currentId, "A faster, calmer SOC"), find(nextId, "Automate tier-1 triage")]);
+  if (q1 && q2) await db.update(objectives).set({ carriedFromId: q1 }).where(eq(objectives.id, q2));
+  if (q2 && q3) await db.update(objectives).set({ carriedFromId: q2 }).where(eq(objectives.id, q3));
 }
 
 /** Strategy foundation, pillars and three periods: last quarter (closed), this one (this week = week 10 of 13) and the next (empty). */

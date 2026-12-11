@@ -59,8 +59,9 @@ test("page anatomy: tabs are pages, views only in the toolbar, groups in one box
   await page.goto("/northwind/execution?tab=strategy&scope=all");
   await expect(page.locator("[data-outline-group='Security at the core']")).toBeVisible();
   // Cycle: its stages are sections, a switch at the left of the toolbar; the title is the section (spec v16).
+  // OKR-AC-53: Cycle opens on Overview, its first section.
   await page.getByRole("tab", { name: "Cycle" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Planning");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Overview");
   await page.locator("[data-section-switch]").getByRole("link", { name: "Library" }).click();
   await expect(page).toHaveURL(/tab=library/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Library");
