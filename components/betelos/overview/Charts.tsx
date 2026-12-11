@@ -11,11 +11,11 @@ const signedNum = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(
  * Weekly bars around a zero line (e.g. net confidence, −100 to 100). The last bar is the current week, highlighted and labelled.
  * Each bar shows its value on hover; a hidden table carries the same numbers for screen readers.
  */
-export function WeekBars({ label, points, height = 160, percent = false }: { label: string; points: { label: string; value: number | null }[]; height?: number; /** Values are 0–100 %, shown as "56%". */ percent?: boolean }) {
+export function WeekBars({ label, points, height = 160, percent = false, max }: { label: string; points: { label: string; value: number | null }[]; height?: number; /** Values are 0–100 %, shown as "56%". */ percent?: boolean; /** A fixed top (e.g. 10 for confidence 1–10); values are then shown as plain numbers. */ max?: number }) {
   const t = useT();
-  const signed = (v: number) => (percent ? `${v}%` : signedNum(v));
+  const signed = (v: number) => (percent ? `${v}%` : max !== undefined ? String(v) : signedNum(v));
   const vals = points.map((p) => p.value ?? 0);
-  const top = Math.max(50, Math.ceil(Math.max(...vals, 0) / 25) * 25);
+  const top = max ?? Math.max(50, Math.ceil(Math.max(...vals, 0) / 25) * 25);
   const bottom = Math.min(0, Math.floor(Math.min(...vals, 0) / 25) * 25);
   const W = 100 * points.length, pad = 20, plotH = height - pad * 2;
   const y = (v: number) => pad + ((top - v) / (top - bottom)) * plotH;

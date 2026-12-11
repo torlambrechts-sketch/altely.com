@@ -36,9 +36,10 @@ test("quality hints while typing (AC11), a grade on the objective, and Undo", as
   await kf.getByLabel("Target").fill("40");
   await kf.getByRole("button", { name: "Create" }).click();
   await expect(page.getByText("Key result added: Partner portal sign-ups")).toBeVisible();
-  await expect(drawer.locator("[data-quality-grade='A']")).toBeVisible();
+  // One key result: still B, with a nudge to add another.
+  await expect(drawer.locator("[data-quality-grade='B']")).toContainText("Only one key result");
   await page.getByRole("button", { name: "Undo" }).last().click();
-  await expect(drawer.locator("[data-quality-grade='B']")).toBeVisible();
+  await expect(drawer.locator("[data-quality-grade='B']")).toContainText("No key results yet");
 
   await drawer.getByRole("button", { name: "Delete" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();

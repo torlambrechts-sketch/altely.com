@@ -18,3 +18,16 @@ describe("quality checker", () => {
     expect([grade(0), grade(1), grade(3), grade(5)]).toEqual(["A", "B", "C", "D"]);
   });
 });
+
+describe("more quality hints (F3, F8)", () => {
+  it("flags a target already met at the start", () => {
+    expect(krHints({ title: "Net revenue retention", startValue: 120, target: 110 })).toEqual(["alreadyMet"]);
+    expect(krHints({ title: "Median response time", startValue: 20, target: 30, direction: "decrease" })).toEqual(["alreadyMet"]);
+    expect(krHints({ title: "Median response time", startValue: 40, target: 30, direction: "decrease" })).toEqual([]);
+  });
+  it("asks for 2–5 key results, at most one milestone, and not only milestones", () => {
+    expect(objectiveHints({ title: "Win our first German partners", supports: "k", krs: 1, milestones: 0 })).toEqual(["fewKrs"]);
+    expect(objectiveHints({ title: "Win our first German partners", supports: "k", krs: 3, milestones: 2 })).toEqual(["manyMilestones"]);
+    expect(objectiveHints({ title: "Win our first German partners", supports: "k", krs: 2, milestones: 2 })).toEqual(["allMilestones"]);
+  });
+});

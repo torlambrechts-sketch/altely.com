@@ -1,4 +1,4 @@
-import { OverviewPage, ListPage, ContentBox, EmptyState, StrategyStatement, PillarGrid, HowWeWork, StrategyPeriod, FoundationDiscussion, FoundationEditButton, ShareLinkButton, KrDrawer, ObjectiveDrawer, OutlineTree, NewObjectiveButton, PeriodPicker, ClosedNote, PeriodHistory, AlignmentMatrix, Initiatives, CompanyMap, AlignmentViews, PageViewSwitch } from "@/components/betelos";
+import { OverviewPage, ListPage, ContentBox, EmptyState, StrategyStatement, PillarGrid, HowWeWork, StrategyPeriod, FoundationDiscussion, FoundationEditButton, ShareLinkButton, KrDrawer, ObjectiveDrawer, OutlineTree, NewObjectiveButton, PeriodPicker, ClosedNote, PeriodHistory, AlignmentMatrix, Initiatives, CompanyMap, AlignmentViews, PageViewSwitch, OverviewStats, LinkButton } from "@/components/betelos";
 import { getPrefs } from "@/lib/db/queries";
 import { initiativesPage } from "@/lib/db/initiatives";
 import { getCtx } from "@/lib/db/context";
@@ -54,10 +54,18 @@ export default async function Strategy({ params, searchParams }: { params: Promi
     const c = await companyOkrs(ctx, sp.period);
     const pref = (await getPrefs(ctx))["view:strategy.company"];
     const view = sp.view === "map" || sp.view === "rows" ? sp.view : pref === "map" ? "map" : "rows";
+    const o = c.overview;
     const switcher = <PageViewSwitch value={view} fallback="rows" prefKey="view:strategy.company" options={[{ value: "rows", label: t("map.rows") }, { value: "map", label: t("map.map") }]} />;
     return (
       <ListPage kicker={c.kicker} title={info.item?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")} tabs={tabs} keepTabs activeTab={info.item?.id ?? null}
-        actions={<><PeriodPicker period={c.period} /><NewObjectiveButton options={c.edit} /></>}>
+        actions={<><PeriodPicker period={c.period} /><LinkButton href={`/${org}/reports?tab=review`}>{t("overview.startReview")}</LinkButton><NewObjectiveButton options={c.edit} /></>}
+        overview={c.objectives.length && view !== "map" ? { boxKey: "strategy.company.overview", label: t("overview.company"), summary: t("overview.summary", { p: o.progress, e: o.expected ?? "—" }), children: (
+          <OverviewStats items={[
+            { value: `${o.progress}%`, label: t("overview.progress"), sub: o.expected != null ? t("overview.expected", { n: o.expected }) : undefined, tone: o.expected == null ? undefined : o.progress >= o.expected ? "ok" : o.progress >= o.expected - 15 ? "risk" : "off" },
+            { value: `${o.health.on} · ${o.health.risk} · ${o.health.off}`, label: t("overview.split"), sub: t("overview.splitSub", { n: o.health.none }) },
+            { value: o.confidence ?? "—", label: t("overview.confidence"), sub: o.confidenceChange != null ? t("overview.change", { n: `${o.confidenceChange > 0 ? "+" : ""}${o.confidenceChange}` }) : undefined, tone: o.confidenceChange != null && o.confidenceChange < 0 ? "risk" : undefined },
+            { value: o.checkInRate != null ? `${o.checkInRate}%` : "—", label: t("overview.rate") },
+          ]} />) } : undefined}>
         <ClosedNote period={c.period} />
         {c.objectives.length ? (view === "map"
           ? <CompanyMap map={c.map} objectives={c.objectives} krs={c.krs} switcher={switcher} />

@@ -6,6 +6,7 @@ import { SectionTabs } from "../SectionTabs";
 import { useT } from "../Strings";
 import { lastOpen } from "../drawer/useItem";
 import { PresenceBar } from "../Presence";
+import { useToast } from "../Toast";
 
 export type DrawerField = { label: string; value: React.ReactNode };
 export type DrawerTab = { id: string; label: string; fields?: DrawerField[]; content?: React.ReactNode };
@@ -37,6 +38,7 @@ export function DetailDrawer({ open, onClose, loading = false, item }: { open: b
   const tabs = item?.tabs ?? [];
   const cur = tabs.find((x) => x.id === tab) ?? tabs[0];
 
+  const toast = useToast();
   useEffect(() => { setTab(null); }, [item?.title]);
   useEffect(() => {
     if (!open) return;
@@ -69,6 +71,8 @@ export function DetailDrawer({ open, onClose, loading = false, item }: { open: b
           <button type="button" onClick={item.nav.prev} disabled={!item.nav.prev} aria-label={t("drawer.prev")} className="grid h-9 w-9 shrink-0 place-items-center rounded-control text-fg-muted hover:bg-soft hover:text-accent disabled:opacity-40"><Icon name="chevron-up" size={18} /></button>
           <button type="button" onClick={item.nav.next} disabled={!item.nav.next} aria-label={t("drawer.next")} className="grid h-9 w-9 shrink-0 place-items-center rounded-control text-fg-muted hover:bg-soft hover:text-accent disabled:opacity-40"><Icon name="chevron-down" size={18} /></button>
         </>}
+        {/* F13: share the item: copies its link (?open=), which opens this side window for anyone allowed to see it. */}
+        {item && !loading && <button type="button" data-drawer-share onClick={async () => { await navigator.clipboard?.writeText(window.location.href).catch(() => {}); toast({ text: t("share.itemCopied") }); }} aria-label={t("share.item")} className="grid h-9 w-9 shrink-0 place-items-center rounded-control text-fg-muted hover:bg-soft hover:text-accent"><Icon name="link" size={18} /></button>}
         <button type="button" onClick={onClose} aria-label={t("common.close")} className="grid h-9 w-9 shrink-0 place-items-center rounded-control text-fg-muted hover:bg-soft hover:text-accent">
           <Icon name="x" size={18} />
         </button>

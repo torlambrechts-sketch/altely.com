@@ -57,7 +57,7 @@ export function TeamTree({ objectives, krs, teamKrIds, members, view = "okrs" }:
       const p = r.kind === "kr" ? r.kr.owner : r.kind === "obj" ? r.obj.owner : null;
       return p ? <span className="flex items-center gap-2 whitespace-nowrap"><PersonAvatar initials={p.initials} color={p.color} size={24} />{p.name}</span> : null;
     } },
-    { key: "status", header: t("okr.col.status"), cell: (r) => r.kind === "kr" ? <KrStatus status={r.kr.status} override={r.kr.override} />
+    { key: "status", header: t("okr.col.status"), cell: (r) => r.kind === "kr" ? <KrStatus status={r.kr.status} override={r.kr.override} progress={r.kr.progress} />
       : r.kind === "person" && r.m.owns + r.m.contributes > 0 ? (r.m.due ? <StatusPill status="at_risk" label={t("home.team.dueN", { n: r.m.due })} /> : <StatusPill status="on_track" label={t("home.team.done")} />) : null },
     { key: "progress", header: t("okr.col.progress"), cell: (r) => (r.kind === "kr" ? <span className="flex items-center gap-2 whitespace-nowrap"><ProgressBar value={r.kr.progress} status={r.kr.status ?? "not_started"} width={96} label={t("okr.progressOf", { n: r.kr.progress })} />{r.kr.progress}%</span> : null) },
     { key: "last", header: t("okr.col.last"), cell: (r) => (r.kind === "kr" ? <span className="whitespace-nowrap text-fg-2">{r.kr.lastCheckIn ?? "—"}</span> : null) },

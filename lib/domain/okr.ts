@@ -163,13 +163,19 @@ export function confidenceDrop(krId: string, checkIns: CheckIn[], week: string):
 export const expectedPct = (n: number, weeks: number) => Math.round(Math.max(0, Math.min(1, n / Math.max(1, weeks))) * 100);
 
 /**
- * Calculated status (F7): gap = progress − expected. On track when gap ≥ −10, at risk when −25 ≤ gap < −10 or confidence ≤ 4, off track below −25.
- * A met target is on track.
+ * Calculated status (F7): gap = progress − expected. On track when gap ≥ −10, at risk when −25 ≤ gap < −10, off track below −25.
+ * Confidence is shown beside the status but does not change it. A met target is on track (shown as Done).
  */
 export function calcStatus(o: { progress: number; expected: number; confidence?: number | null }, th: { risk?: number; off?: number } = {}): CheckinStatus {
   if (o.progress >= 100) return "on_track";
   const gap = o.progress - o.expected;
   if (gap < -(th.off ?? 25)) return "off_track";
-  if (gap < -(th.risk ?? 10) || (o.confidence != null && o.confidence <= 4)) return "at_risk";
+  if (gap < -(th.risk ?? 10)) return "at_risk";
   return "on_track";
+}
+
+/** Average of each key result's latest confidence (1–10) up to a week, one decimal; null when none has one (P1 overview). */
+export function avgConfidence(krs: Kr[], checkIns: CheckIn[], week: string): number | null {
+  const vals = krs.map((k) => history(k.id, checkIns, week).find((c) => c.confidence != null)?.confidence ?? null).filter((v): v is number => v != null);
+  return vals.length ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10 : null;
 }

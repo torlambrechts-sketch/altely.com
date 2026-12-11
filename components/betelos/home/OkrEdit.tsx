@@ -171,7 +171,7 @@ export function KrForm({ open, onOpenChange, objectiveId, kr }: { open: boolean;
           <Field label={t("okrEdit.krDue")}><TextInput type="date" value={dueOn} onChange={(e) => setDueOn(e.target.value)} /></Field>
           <Field label={t("okrEdit.cadence")}><Select value={cadence} onChange={(v) => setCadence(v as Cadence)} options={CADENCES.map((c) => ({ value: c, label: t(`okrEdit.cadence.${c}`) }))} /></Field>
         </div>
-        <QualityHints hints={title.trim() ? krHints({ title, startValue: start, target }).filter((h) => h !== "noTarget") : []} />
+        <QualityHints hints={title.trim() ? krHints({ title, startValue: start, target, direction }).filter((h) => h !== "noTarget") : []} />
         {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
         <div className="flex justify-end gap-2">
           <Button type="button" onClick={() => onOpenChange(false)}>{t("common.cancel")}</Button>
@@ -258,7 +258,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
               <button type="button" className="flex w-full items-center gap-3 rounded-control px-2 py-3 text-left outline-none hover:bg-page focus-visible:ring-2 focus-visible:ring-accent" onClick={() => open(`kr:${k.id}`)}>
                 <span className="min-w-0 flex-1 text-sm text-fg">{k.title}</span>
                 <span className="text-xs text-fg-muted">{k.valueShort ?? k.valueText}</span>
-                <KrStatus status={k.status} override={k.override} />
+                <KrStatus status={k.status} override={k.override} progress={k.progress} />
               </button>
             </li>)}
           </ul> : <EmptyState title={t("okrEdit.noKrs")} />}

@@ -117,7 +117,7 @@ describe("calculated status", () => {
     expect(calcStatus({ progress: 70, expected: 77 })).toBe("on_track");
     expect(calcStatus({ progress: 60, expected: 77 })).toBe("at_risk");
     expect(calcStatus({ progress: 47, expected: 77 })).toBe("off_track");
-    expect(calcStatus({ progress: 80, expected: 77, confidence: 4 })).toBe("at_risk");
+    expect(calcStatus({ progress: 80, expected: 77, confidence: 4 })).toBe("on_track");
     expect(calcStatus({ progress: 100, expected: 100, confidence: 2 })).toBe("on_track");
   });
 });
@@ -130,5 +130,17 @@ describe("liveStatus (AC7)", () => {
     expect(liveStatus({ ...o, overridden: true })).toBe("on_track");
     expect(liveStatus({ ...o, progress: 40 })).toBe("on_track");
     expect(liveStatus({ ...o, stored: null })).toBe(null);
+  });
+});
+
+import { avgConfidence } from "./okr";
+describe("avgConfidence (P1)", () => {
+  const k = (id: string) => ({ id, objectiveId: "o", unitId: "u", title: id, ownerId: null, format: "count", startValue: 0, target: 10, direction: "up" }) as unknown as Kr;
+  const c = (kr: string, week: string, confidence: number | null) => ({ id: kr + week, keyResultId: kr, authorId: null, week, value: 1, status: "on_track", note: "", createdAt: new Date(`${week}T10:00:00Z`), confidence }) as CheckIn;
+  it("averages each key result's latest confidence up to the week", () => {
+    const cis = [c("a", "2026-11-02", 6), c("a", "2026-11-09", 8), c("b", "2026-11-02", 5)];
+    expect(avgConfidence([k("a"), k("b")], cis, "2026-11-09")).toBe(6.5);
+    expect(avgConfidence([k("a"), k("b")], cis, "2026-11-02")).toBe(5.5);
+    expect(avgConfidence([k("a")], [], "2026-11-09")).toBeNull();
   });
 });

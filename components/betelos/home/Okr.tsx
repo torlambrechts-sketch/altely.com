@@ -16,7 +16,7 @@ import { ListBox } from "../templates/ListBox";
 import { DetailDrawer } from "../templates/DetailDrawer";
 import { HistoryTimeline } from "./History";
 import { useItem, useItemProps } from "../drawer/useItem";
-import { ConfidenceRing, TrendLine } from "../overview/Charts";
+import { ConfidenceRing, TrendLine, WeekBars } from "../overview/Charts";
 import type { CheckinStatus } from "@/lib/domain/enums";
 import { statusTone, confidenceBand, type Tone } from "@/lib/domain/okr";
 import type { KrRow, FeedRow, MemberLine, UnitLine, Tile, P } from "./types";
@@ -34,9 +34,13 @@ const pillStatus = (s: CheckinStatus | null) => s ?? "not_started";
 const barStatus = (s: CheckinStatus | null) => s ?? "not_started";
 const signed = (v: number | null) => (v === null ? "—" : `${v > 0 ? "" : v < 0 ? "−" : ""}${Math.abs(v)}`);
 
-/** Status chip for a key result's latest check-in ("No check-in" when it has none). An owner override adds a marker and its reason. */
-export function KrStatus({ status, override }: { status: CheckinStatus | null; override?: string | null }) {
+/**
+ * Status chip for a key result's latest check-in ("No check-in" when it has none). An owner override adds a marker and its reason.
+ * F7: with `progress` at 100 % or more the target is met and the chip reads Done.
+ */
+export function KrStatus({ status, override, progress }: { status: CheckinStatus | null; override?: string | null; progress?: number }) {
   const t = useT();
+  if (progress !== undefined && progress >= 100 && status && !override) return <span data-done><StatusPill status="completed" label={t("okr.status.done")} dot /></span>;
   const label = t(`okr.status.${status ?? "none"}`);
   if (!override) return <StatusPill status={pillStatus(status)} label={label} dot />;
   return <span title={t("checkin.overriddenWhy", { reason: override })} data-override><StatusPill status={pillStatus(status)} label={`${label} · ${t("checkin.overridden")}`} dot /></span>;
@@ -179,7 +183,7 @@ export function KrList({ boxKey, title, krs, status, lastCheckIn = false }: { bo
           { key: "title", header: t("okr.col.kr"), sort: (k) => k.title, cell: (k) => <span className="block min-w-0"><span className="block font-semibold">{k.title}</span><span className="block text-xs text-fg-muted">{k.objective}</span></span> },
           { key: "unit", header: t("okr.col.unit"), sort: (k) => k.unitName, cell: (k) => <span className="text-fg-2">{k.unitName}</span> },
           { key: "owner", header: t("okr.col.owner"), sort: (k) => k.owner?.name ?? "", cell: (k) => k.owner ? <span className="flex items-center gap-2"><PersonAvatar initials={k.owner.initials} color={k.owner.color} size={24} />{k.owner.name}</span> : "—" },
-          { key: "status", header: t("okr.col.status"), sort: (k) => k.status ?? "", cell: (k) => <KrStatus status={k.status} override={k.override} /> },
+          { key: "status", header: t("okr.col.status"), sort: (k) => k.status ?? "", cell: (k) => <KrStatus status={k.status} override={k.override} progress={k.progress} /> },
           ...(lastCheckIn ? [{ key: "last", header: t("okr.col.last"), sort: (k: KrRow) => k.history[0]?.at ?? "", cell: (k: KrRow) => <span className="text-fg-2">{k.lastCheckIn ?? "—"}</span> }] : []),
           { key: "progress", header: t("okr.col.progress"), align: "right", sort: (k) => k.progress, cell: (k) => <span className="flex items-center justify-end gap-3"><ProgressBar value={k.progress} status={barStatus(k.status)} width={96} label={t("okr.progressOf", { n: k.progress })} />{k.progress}%</span> },
         ]} />
@@ -224,7 +228,7 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
             <ProgressBar value={kr.progress} status={barStatus(kr.status)} width={240} label={t("okr.progressOf", { n: kr.progress })} />
           </span>
           <span className="flex flex-col items-end gap-1">
-            <span className="flex items-center gap-2">{kr.confidenceDrop && <StatusPill status="off_track" label={t("checkin.drop")} />}{kr.pendingChange && <StatusPill status="at_risk" label={t("change.pending")} />}{kr.riskFlag && <span title={t("follow.riskWhy")} data-risk-flag><StatusPill status="at_risk" label={t("follow.risk")} /></span>}<KrStatus status={kr.status} override={kr.override} /></span>
+            <span className="flex items-center gap-2">{kr.confidenceDrop && <StatusPill status="off_track" label={t("checkin.drop")} />}{kr.pendingChange && <StatusPill status="at_risk" label={t("change.pending")} />}{kr.riskFlag && <span title={t("follow.riskWhy")} data-risk-flag><StatusPill status="at_risk" label={t("follow.risk")} /></span>}<KrStatus status={kr.status} override={kr.override} progress={kr.progress} /></span>
             <span className="text-xs text-fg-muted" data-kr-confidence>{[`${kr.progress}%`, kr.confidence ? t("checkin.confidenceOf", { n: kr.confidence, band: t(`checkin.band.${kr.confidenceBand}`) }) : "", kr.lastCheckIn ?? "—"].filter(Boolean).join(" · ")}</span>
           </span>
         </section>
@@ -242,6 +246,13 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
               <span className="text-xs text-fg-muted">{t("okr.trendSub", { n: kr.trend.week, of: kr.trend.points.length, start: kr.trend.startText, target: kr.trend.targetText })}</span>
             </div>
             <TrendLine label={`${t("okr.trend")}: ${kr.title}`} points={kr.trend.points} markers={kr.trend.markers} />
+          </section>
+        )}
+        {/* P8: confidence over the check-ins, oldest first (1–10). */}
+        {kr.history.some((c) => c.confidence !== null) && (
+          <section className="flex flex-col gap-2" data-confidence-history>
+            <h3 className="m-0 text-base font-bold text-fg">{t("okr.confidenceHistory")}</h3>
+            <WeekBars label={`${t("okr.confidenceHistory")}: ${kr.title}`} height={120} max={10} points={[...kr.history].reverse().filter((c) => !c.skipped).slice(-8).map((c) => ({ label: c.weekLabel, value: c.confidence ?? null }))} />
           </section>
         )}
         <section className="flex flex-col gap-2">

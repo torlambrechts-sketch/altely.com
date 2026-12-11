@@ -2,7 +2,7 @@ import "server-only";
 import type { CheckinStatus } from "@/lib/domain/enums";
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { objectives, keyResults, krContributors, checkIns, strategies, followUps, pillars, comments, changeRequests, suggestions, krInitiatives } from "@/db/schema";
+import { objectives, keyResults, krContributors, checkIns, strategies, followUps, pillars, comments, changeRequests, suggestions, krInitiatives, follows } from "@/db/schema";
 import { threads, reactionCounts, canKudos } from "@/lib/domain/discussion";
 import { krHints, objectiveHints, grade } from "@/lib/domain/quality";
 import { sendBlockers, canReview } from "@/lib/domain/approval";
@@ -155,7 +155,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
     const sup = o.supportsKrId ? krById.get(o.supportsKrId) : undefined;
     const own = krs.filter((k) => k.objectiveId === o.id);
     const hints = [
-      ...objectiveHints({ title: o.title, top: !unitById.get(o.unitId)?.parentId, supports: o.supportsKrId, krs: own.length, siblings: objs.filter((x) => x.unitId === o.unitId).length }).map((h) => ({ key: h, on: null })),
+      ...objectiveHints({ title: o.title, top: !unitById.get(o.unitId)?.parentId, supports: o.supportsKrId, krs: own.length, milestones: own.filter((k) => k.format === "milestone").length, siblings: objs.filter((x) => x.unitId === o.unitId).length }).map((h) => ({ key: h, on: null })),
       ...own.flatMap((k) => krHints(k).map((h) => ({ key: h, on: k.title }))),
     ];
     const top = !unitById.get(o.unitId)?.parentId;
@@ -299,8 +299,23 @@ export async function meHome(ctx: Ctx, periodId?: string) {
   const mine = d.krs.filter((k) => k.ownerId === ctx.me.id || k.contributorIds.includes(ctx.me.id));
   const due = new Set(dueFor(ctx.me.id, d.krs, d.ci, d.week).map((k) => k.id));
   const rows = mine.map(d.row);
-  return { krs: rows, due: d.per && !d.per.open ? [] : rows.filter((r) => due.has(r.id)), period: periodPick(d) };
+  // P10: what waits on me (target changes and title suggestions I decide, asks to my teams) and the objectives I follow.
+  const all = d.krs.map(d.row);
+  const teams = (await myTeams(ctx)).map((u) => u.id);
+  const waiting: WaitingRow[] = [
+    ...all.filter((r) => r.changes?.some((c) => c.canDecide)).map((r) => ({ id: `change:${r.id}`, open: `kr:${r.id}`, title: r.title, why: d.t("waiting.change") })),
+    ...all.filter((r) => r.suggestions?.some((x) => x.canDecide)).map((r) => ({ id: `suggest:${r.id}`, open: `kr:${r.id}`, title: r.title, why: d.t("waiting.suggestion") })),
+    ...d.objs.filter((o) => d.objRow(o, []).suggestions?.some((x) => x.canDecide)).map((o) => ({ id: `suggest:${o.id}`, href: `execution?scope=all&open=obj:${o.id}`, title: o.title, why: d.t("waiting.suggestion") })),
+    ...d.asksTo(teams).map((f) => ({ id: `ask:${f.id}`, open: `kr:${f.krId}`, title: f.text, why: d.t("waiting.ask", { team: f.fromUnit ?? "", kr: f.krTitle }) })),
+  ];
+  const fs = await db.select({ objectiveId: follows.objectiveId }).from(follows).where(and(eq(follows.orgId, ctx.org.id), eq(follows.personId, ctx.me.id)));
+  const following: WaitingRow[] = d.objs.filter((o) => fs.some((f) => f.objectiveId === o.id)).map((o) => {
+    const ks = d.krs.filter((k) => k.objectiveId === o.id);
+    return { id: o.id, href: `execution?scope=all&open=obj:${o.id}`, title: o.title, why: `${d.unitById.get(o.unitId)?.name ?? ""} · ${avgProgress(ks, d.ci, d.week)}%` };
+  });
+  return { krs: [...rows, ...all.filter((r) => !rows.some((x) => x.id === r.id) && waiting.some((w) => w.open === `kr:${r.id}`))], mine: rows, due: d.per && !d.per.open ? [] : rows.filter((r) => due.has(r.id)), waiting, following, period: periodPick(d) };
 }
+export type WaitingRow = { id: string; title: string; why: string; open?: string; href?: string };
 
 /** Choices for the objective and key result forms: units the viewer may create objectives in, key results to support, pillars (company objectives). */
 export async function okrOptions(ctx: Ctx, d: Awaited<ReturnType<typeof load>>): Promise<OkrOptions> {
