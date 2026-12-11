@@ -128,20 +128,20 @@ export async function deletePerson(slug: string, id: string): Promise<Result> {
 }
 
 /** Reverts the write described by an undo token returned above. */
-export async function undo(slug: string, token: string): Promise<void> {
+export async function undo(slug: string, token: string): Promise<boolean> {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const u = readUndo(token) as any;
-  if (!u) return;
+  if (!u) return false;
   if (u.kind === "pref") {
     const ctx = await getCtx(slug);
     await db.insert(userPrefs).values({ orgId: ctx.org.id, personId: ctx.me.id, key: u.key, value: u.value })
       .onConflictDoUpdate({ target: [userPrefs.orgId, userPrefs.personId, userPrefs.key], set: { value: u.value, updatedAt: new Date() } });
-    return;
+    return true;
   }
   if (u.kind === "ops") {
     const ctx = await getCtx(slug);
     await writeWithEvents.undo(ctx, u.ops);
-    return;
+    return true;
   }
   const ctx = await admin(slug);
   const revive = <T extends Record<string, unknown>>(r: T) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, /At$/.test(k) && v ? new Date(v as string) : v])) as T;
@@ -171,6 +171,7 @@ export async function undo(slug: string, token: string): Promise<void> {
       for (const id of u.led) await db.update(units).set({ leadId: u.person.id }).where(eq(units.id, id));
       break;
   }
+  return true;
 }
 
 /** Demo only: switch which demo person you are. */

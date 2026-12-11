@@ -42,7 +42,7 @@ test("planning session: add an idea, dot-vote (3 each), make a top idea a draft 
   await expect(top).toContainText("Draft objective");
   const p2 = await page.context().newPage();
   await p2.goto("/northwind/execution?tab=planning");
-  await expect(p2.locator("[data-box='execution.planning'] [data-column='draft']").getByText("Cut false positives in half")).toBeVisible();
+  await expect(p2.locator("[data-box='execution.planning'] [data-card-state='draft']").getByText("Cut false positives in half")).toBeVisible();
   const rui = await (await browser.newContext()).newPage();
   await rui.goto("/northwind/inbox");
   await be(rui, /Rui A\./);

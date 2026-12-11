@@ -28,7 +28,11 @@ export function usePresence(target: string | null): Here {
     };
     beat();
     const id = setInterval(beat, HEARTBEAT_MS);
-    return () => { live = false; clearInterval(id); heartbeat(slug, target, true).catch(() => {}); };
+    return () => {
+      live = false; clearInterval(id);
+      // A beacon, not the server action: see app/api/presence/leave.
+      navigator.sendBeacon("/api/presence/leave", new Blob([JSON.stringify({ slug, target })], { type: "application/json" }));
+    };
   }, [slug, target, router]);
   return here;
 }
