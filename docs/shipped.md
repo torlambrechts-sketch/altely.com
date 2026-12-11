@@ -681,3 +681,34 @@ Slice 27 of `docs/features/okr/tasks.md` (spec F5; AC10).
   - a header "New action" on Follow-up (actions are added from a key result);
   - "New template" in the Library;
   - group sections remembering open/closed (History periods open each visit).
+
+## 2026-12-11 — Side windows to spec v17 (slice 58: w-side-objective, w-side-kr, w-side-history, w-form-discussion)
+- **Spec:** objective and key result side windows as in the v17 layouts. Tor chose 600 px for side windows and modals (the v17 screens), over the 440 / 560 px still written in `components.md` and `visual-style.md`.
+- **Side window (every item: objectives, key results, initiatives, units, people):**
+  - 600 px card, 12 px from the window edges, radius 16, over a dimmed page; the rows behind still open another item;
+  - header: context line, title, status line (status, owners, confidence or team, last check-in, who is viewing), then tabs;
+  - buttons ‹ › ⤢ ✕: previous, next, expand to the whole content area, close;
+  - footer: the main actions at the right; rare actions and Copy link behind ⋯.
+- **Modals:** 600 px and centred.
+- **Key result:** tabs Overview · Check-ins · Work · History · Discussion.
+  - Overview: value now, "of target · %", chart with the expected line, confidence by week as coloured blocks with each person's latest confidence, latest check-in, linked work, details (baseline lock with icon and date, AC4).
+  - Check-ins: the check-in form (Check in opens this tab), shares, the history with reactions and comments, kudos.
+  - Work: linked initiatives, progress source, asks to other teams.
+  - Footer: Edit target (a change request when the OKR is committed and running, AC12) and Check in.
+- **Objective:** Overview shows progress against expected with a full-width bar, the supports chain (priority › supported key result › this objective › supported by n team objectives), the key results with progress and status, the description and details. Footer: Share · Follow · Add key result; Share opens the share form with a Copy link row.
+- **History tab:** grouped by day, newest first; "All changes" type filter and a "Since" filter; each line reads "name + what they did":
+  - a check-in shows value before → after and the confidence change;
+  - a status change between check-ins shows as its own line by Altely;
+  - a target changed through a request names the requester and "approved by" the approver;
+  - a "Compare two dates" link opens Reports › Compare from the chosen date (AC14).
+- **Discussion tab:** suggested edits above the threads. People without edit rights can now suggest a new **target** as well as a title (AC21). Accepting a target files it as a target change: applied at once, or sent to the approver when the OKR is committed and running (AC12). Undo reverts both.
+- **Code:** the change-request logic moved to `lib/db/changeCore.ts` so suggestions reuse it.
+- **Fix:** the team page's "Start planning session" button showed `{step} ({n} min)`; it now has its own label.
+- **Tests:**
+  - unit test for target suggestions;
+  - e2e specs updated for the new tabs, the ⋯ actions and the "name + verb" history lines.
+- **Left out (later slices):**
+  - forms inside the side window (they are still modals): slice 58b;
+  - live quality score, progress preview, override form with "Keep until", the full share form (teams, Slack, access levels);
+  - the suggested edit shown inside its thread (it shows above the threads);
+  - tab choice in the URL.

@@ -52,9 +52,9 @@ test("a confidence drop of 3+ points tells the team lead", async ({ page }) => {
   await f.getByLabel("Confidence").selectOption("2");
   await f.getByRole("button", { name: "Save check-in" }).click();
   await expect(page.getByText("Checked in on Partner pipeline")).toBeVisible();
-  await expect(d.locator("[data-kr-summary]")).toContainText("Confidence drop");
+  await expect(d.locator("[data-drawer-meta]")).toContainText("Confidence drop");
   await page.getByRole("button", { name: "Undo" }).last().click();
-  await expect(d.locator("[data-kr-summary]")).not.toContainText("Confidence drop");
+  await expect(d.locator("[data-drawer-meta]")).not.toContainText("Confidence drop");
   await page.goto("/northwind/inbox");
   await be(page, /Paul W\./);
   await expect(page.locator("[data-box='inbox.list']")).toContainText("Confidence dropped on Partner pipeline (6 → 2)");

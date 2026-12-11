@@ -16,7 +16,7 @@ import { ListBox } from "../templates/ListBox";
 import { DetailDrawer } from "../templates/DetailDrawer";
 import { HistoryTimeline } from "./History";
 import { useItem, useItemProps } from "../drawer/useItem";
-import { ConfidenceRing, TrendLine, WeekBars } from "../overview/Charts";
+import { ConfidenceRing, TrendLine, ConfidenceBars } from "../overview/Charts";
 import type { CheckinStatus } from "@/lib/domain/enums";
 import { statusTone, confidenceBand, type Tone } from "@/lib/domain/okr";
 import type { KrRow, FeedRow, MemberLine, UnitLine, Tile, P } from "./types";
@@ -191,7 +191,17 @@ export function KrList({ boxKey, title, krs, status, lastCheckIn = false }: { bo
   );
 }
 
-/** The key result drawer for a page (?open=kr:<id>): objective, owner, contributors, progress and check-in history. */
+/** The latest confidence of each person who checked in, newest first ("Mona 3, Per 4"). */
+function confidenceByPerson(kr: KrRow): string {
+  const seen = new Map<string, number>();
+  for (const c of kr.history) if (c.author && c.confidence && !seen.has(c.author.id)) seen.set(c.author.id, c.confidence);
+  return [...seen].map(([id, n]) => `${kr.history.find((c) => c.author?.id === id)!.author!.name.split(" ")[0]} ${n}`).join(", ");
+}
+
+/**
+ * The key result side window (?open=kr:<id>, spec v17 w-side-kr): header with status, owners, confidence and last check-in;
+ * tabs Overview · Check-ins · Work · History · Discussion; footer Edit target and Check in, rare actions behind ⋯.
+ */
 export function KrDrawer({ krs }: { krs: KrRow[] }) {
   const t = useT();
   const { selected, close, open } = useItem();
@@ -200,87 +210,121 @@ export function KrDrawer({ krs }: { krs: KrRow[] }) {
   const kr = i >= 0 ? krs[i] : undefined;
   const step = (j: number) => (krs[j] ? () => open(`kr:${krs[j]!.id}`) : undefined);
   const [form, setForm] = useState(false);
-  // F11: a click on a chart point starts a comment on that week in the discussion below.
+  const [goTo, setGoTo] = useState<{ id: string; n: number } | undefined>();
+  // F11: a click on a chart point starts a comment on that week in the Discussion tab.
   const [draft, setDraft] = useState<{ text: string; n: number } | null>(null);
-  useEffect(() => setForm(false), [kr?.id]);
+  useEffect(() => { setForm(false); setGoTo(undefined); }, [kr?.id]);
+  if (!kr) return <DetailDrawer open={false} onClose={onClose} item={null} />;
+  const latest = kr.history.find((c) => !c.skipped);
+  const people = [...(kr.owner ? [kr.owner] : []), ...kr.contributors];
+  const conf = [...kr.history].reverse().filter((c) => !c.skipped && c.confidence != null).slice(-10);
+  const changeAsTarget = kr.canRequestChange && !kr.pendingChange;
+  const checkIn = () => { setForm(true); setGoTo((g) => ({ id: "checkins", n: (g?.n ?? 0) + 1 })); };
   return (
-    <DetailDrawer open={!!kr} onClose={onClose} item={kr ? {
+    <DetailDrawer open onClose={onClose} item={{
       presence: `kr:${kr.id}`,
-      kicker: `${t("okr.kicker")} · ${kr.unitName}`,
+      kicker: `${t("okr.kicker")} · ${kr.objective}`,
       title: kr.title,
-      subtitle: kr.objective,
       nav: { prev: step(i - 1), next: step(i + 1) },
-      actions: (kr.canCheckIn && !form) || kr.canEdit || kr.canRequestChange || kr.canSuggest ? <>
-        {kr.canSuggest && <SuggestButton on="kr" id={kr.id} title={kr.title} />}
-        <KrEditActions kr={kr} />
-        <ChangeTargetButton kr={kr} />
-        {kr.canCheckIn && !form && <Button variant="primary" onClick={() => setForm(true)}>{kr.checkedInThisWeek ? t("checkin.update") : t("checkin.open")}</Button>}
-      </> : undefined,
-      tabs: [{ id: "overview", label: t("history.tab.overview"), fields: [
-        { label: t("okr.owner"), value: kr.owner ? <span className="flex items-center gap-2"><PersonAvatar initials={kr.owner.initials} color={kr.owner.color} size={24} />{kr.owner.name}</span> : null },
-        { label: t("okr.with"), value: kr.contributors.length ? <span className="flex items-center gap-2"><Avatars people={kr.contributors} size={24} />{kr.contributors.map((c) => c.name).join(", ")}</span> : null },
-        { label: t("okr.objective"), value: kr.objective },
-        ...(kr.trend ? [{ label: t("okr.baseline"), value: <span data-baseline>{kr.edit?.baselineLockedOn ? t("okr.baselineLocked", { value: kr.trend.startText, date: kr.edit.baselineLockedOn }) : kr.trend.startText}</span> }] : []),
-        ...(kr.edit?.dueOn ? [{ label: t("okrEdit.krDue"), value: <span data-kr-due>{kr.edit.dueOn}</span> }] : []),
-        ...(kr.edit && kr.edit.cadence !== "weekly" ? [{ label: t("okrEdit.cadence"), value: <span data-kr-cadence>{t(`okrEdit.cadence.${kr.edit.cadence}`)}</span> }] : []),
-      ],
-      content: (<>
-        <section className="flex items-center gap-4 rounded-box bg-page p-4" data-kr-summary>
-          <span className="flex min-w-0 flex-1 flex-col gap-2">
-            <b className="text-lg leading-tight" style={{ color: `var(--st-${kr.tone}-tx)` }}>{kr.valueText}</b>
-            <ProgressBar value={kr.progress} status={barStatus(kr.status)} width={240} label={t("okr.progressOf", { n: kr.progress })} />
-          </span>
-          <span className="flex flex-col items-end gap-1">
-            <span className="flex items-center gap-2">{kr.confidenceDrop && <StatusPill status="off_track" label={t("checkin.drop")} />}{kr.pendingChange && <StatusPill status="at_risk" label={t("change.pending")} />}{kr.riskFlag && <span title={t("follow.riskWhy")} data-risk-flag><StatusPill status="at_risk" label={t("follow.risk")} /></span>}<KrStatus status={kr.status} override={kr.override} progress={kr.progress} /></span>
-            <span className="text-xs text-fg-muted" data-kr-confidence>{[`${kr.progress}%`, kr.confidence ? t("checkin.confidenceOf", { n: kr.confidence, band: t(`checkin.band.${kr.confidenceBand}`) }) : "", kr.lastCheckIn ?? "—"].filter(Boolean).join(" · ")}</span>
-          </span>
-        </section>
-        {form && <CheckInForm kr={kr} onDone={() => setForm(false)} />}
-        <KrWork kr={kr} />
-        <KrShares kr={kr} />
-        <KrSource krId={kr.id} />
-        <ChangeList kr={kr} />
-        <SuggestionList rows={kr.suggestions} />
-        <FollowUpSection key={kr.id} kr={kr} />
-        {kr.trend && (
-          <section className="flex flex-col gap-2" data-trend>
-            <div className="flex items-baseline justify-between gap-3">
-              <h3 className="m-0 text-base font-bold text-fg">{t("okr.trend")}</h3>
-              <span className="text-xs text-fg-muted">{t("okr.trendSub", { n: kr.trend.week, of: kr.trend.points.length, start: kr.trend.startText, target: kr.trend.targetText })}</span>
-            </div>
-            <TrendLine label={`${t("okr.trend")}: ${kr.title}`} points={kr.trend.points} markers={kr.trend.markers}
-              onPoint={(p) => setDraft((d) => ({ text: `${p.label} (${p.actualText}): `, n: (d?.n ?? 0) + 1 }))} pointLabel={(p) => t("okr.trendComment", { week: p.label })} />
+      tab: goTo,
+      meta: <>
+        <KrStatus status={kr.status} override={kr.override} progress={kr.progress} />
+        {kr.confidenceDrop && <StatusPill status="off_track" label={t("checkin.drop")} />}
+        {kr.pendingChange && <StatusPill status="at_risk" label={t("change.pending")} />}
+        {kr.riskFlag && <span title={t("follow.riskWhy")} data-risk-flag><StatusPill status="at_risk" label={t("follow.risk")} /></span>}
+        <span className="flex items-center gap-2">{t("okr.owner")}<Avatars people={people} size={28} /></span>
+        <span className="flex items-center gap-2" data-kr-confidence>{t("kr.confidence")}<b className="text-fg">{kr.confidence ? t("kr.confidenceN", { n: kr.confidence }) : "—"}</b></span>
+        <span className="ml-auto">{t("kr.lastCheckIn", { day: kr.lastCheckIn ?? "—" })}</span>
+      </>,
+      actions: <>
+        {changeAsTarget ? <ChangeTargetButton kr={kr} label={t("kr.editTarget")} /> : kr.canEdit && <KrEditActions kr={kr} part="edit" label={t("kr.editTarget")} />}
+        {kr.canCheckIn && <Button variant="primary" onClick={checkIn}>{kr.checkedInThisWeek ? t("checkin.update") : t("checkin.open")}</Button>}
+      </>,
+      more: <>
+        {kr.canSuggest && <SuggestButton on="kr" id={kr.id} title={kr.title} target={kr.targetText} />}
+        {changeAsTarget && kr.canEdit && <KrEditActions kr={kr} part="edit" />}
+        <KrEditActions kr={kr} part="delete" />
+      </>,
+      tabs: [
+        { id: "overview", label: t("krTab.overview"), content: <>
+          <section className="flex items-baseline gap-2" data-kr-summary>
+            <b className="text-xl text-fg">{kr.valueNow ?? kr.valueText}</b>
+            <span className="text-sm text-fg-muted">{t("kr.ofTarget", { target: kr.targetText ?? kr.trend?.targetText ?? "—", p: kr.progress })}</span>
           </section>
-        )}
-        {/* P8: confidence over the check-ins, oldest first (1–10). */}
-        {kr.history.some((c) => c.confidence !== null) && (
-          <section className="flex flex-col gap-2" data-confidence-history>
-            <h3 className="m-0 text-base font-bold text-fg">{t("okr.confidenceHistory")}</h3>
-            <WeekBars label={`${t("okr.confidenceHistory")}: ${kr.title}`} height={120} max={10} points={[...kr.history].reverse().filter((c) => !c.skipped).slice(-8).map((c) => ({ label: c.weekLabel, value: c.confidence ?? null }))} />
-          </section>
-        )}
-        <section className="flex flex-col gap-2">
-          <h3 className="m-0 text-base font-bold text-fg">{t("okr.history")}</h3>
-          {!kr.history.length ? <EmptyState title={t("okr.noHistory")} /> : (
-            <ol className="m-0 flex list-none flex-col gap-3 p-0" data-history>
-              {kr.history.map((c) => (
-                <li key={c.id} className="flex gap-3 border-b border-line-subtle pb-3 last:border-0">
-                  <span className="w-12 shrink-0 text-xs font-semibold text-fg-muted">{c.weekLabel}</span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-2 text-sm">{c.skipped ? <StatusPill status="not_started" label={t("checkin.skipped")} /> : <KrStatus status={c.status} override={c.overrideReason} />}<span className="text-fg-2">{c.valueText}</span>{c.confidence ? <span className="text-xs text-fg-muted">{t("checkin.confidenceOf", { n: c.confidence, band: t(`checkin.band.${confidenceBand(c.confidence)}`) })}</span> : null}</div>
-                    {c.note && <p className="m-0 mt-1 text-sm text-fg-2">{c.note}</p>}
-                    <div className="mt-1 text-xs text-fg-muted" data-checkin-meta>{[c.author?.name, c.effectiveLabel ? t("checkin.backdated", { day: c.effectiveLabel, entered: c.atLabel }) : c.atLabel].filter(Boolean).join(" · ")}</div>
-                    <CheckInTalk c={c} />
-                  </div>
-                </li>
-              ))}
-            </ol>
+          {kr.trend && (
+            <section data-trend>
+              <TrendLine label={`${t("okr.trend")}: ${kr.title}`} points={kr.trend.points} markers={kr.trend.markers}
+                onPoint={(p) => { setDraft((d) => ({ text: `${p.label} (${p.actualText}): `, n: (d?.n ?? 0) + 1 })); setGoTo((g) => ({ id: "discussion", n: (g?.n ?? 0) + 1 })); }} pointLabel={(p) => t("okr.trendComment", { week: p.label })} />
+            </section>
           )}
-        </section>
-        {kr.canKudos && <div className="flex justify-end" data-kudos><KudosButton krId={kr.id} /></div>}
-        <Discussion key={`d-${kr.id}`} on="kr" entityId={kr.id} threads={kr.discussion ?? []} draft={draft} />
-      </>) }, { id: "history", label: t("history.tab.history"), content: <HistoryTimeline on="kr" id={kr.id} /> }],
-    } : null} />
+          {conf.length > 0 && (
+            <section className="flex flex-col gap-3" data-confidence-history>
+              <h3 className="m-0 text-xs font-extrabold uppercase tracking-caps text-fg-muted">{t("kr.confidence")}</h3>
+              <span className="flex flex-wrap items-end gap-4">
+                <ConfidenceBars label={`${t("okr.confidenceHistory")}: ${kr.title}`} points={conf.map((c) => ({ label: c.weekLabel, value: c.confidence ?? null }))} />
+                <span className="text-sm text-fg-muted">{confidenceByPerson(kr) ? t("kr.confidenceLatest", { people: confidenceByPerson(kr) }) : t("kr.confidenceByWeek")}</span>
+              </span>
+            </section>
+          )}
+          <section className="flex flex-col gap-2 rounded-box bg-page p-4" data-latest-checkin>
+            {latest ? <>
+              <h3 className="m-0 text-xs font-extrabold uppercase tracking-caps text-fg-muted">{t("kr.latest", { day: latest.atLabel, name: latest.author?.name ?? "—" })}</h3>
+              <p className="m-0 text-base text-fg">{latest.note ? `“${latest.note}”` : latest.valueText}</p>
+            </> : <p className="m-0 text-sm text-fg-muted">{t("kr.noCheckIn")}</p>}
+          </section>
+          <KrWork kr={kr} compact />
+          <section className="flex flex-col gap-2" data-kr-details>
+            <h3 className="m-0 text-xs font-extrabold uppercase tracking-caps text-fg-muted">{t("kr.details")}</h3>
+            <dl className="m-0 grid grid-cols-3 gap-x-4 gap-y-3 text-sm">
+              {[
+                { label: t("okr.objective"), value: kr.objective },
+                ...(kr.contributors.length ? [{ label: t("okr.with"), value: kr.contributors.map((c) => c.name).join(", ") }] : []),
+                ...(kr.trend ? [{ label: t("okr.baseline"), value: <span data-baseline className="flex items-center gap-1">{kr.edit?.baselineLockedOn && <Icon name="lock" size={14} />}{kr.edit?.baselineLockedOn ? t("okr.baselineLocked", { value: kr.trend.startText, date: kr.edit.baselineLockedOn }) : kr.trend.startText}</span> }] : []),
+                ...(kr.expectedText ? [{ label: t("okr.expected"), value: kr.expectedText }] : []),
+                ...(kr.edit?.dueOn ? [{ label: t("okrEdit.krDue"), value: <span data-kr-due>{kr.edit.dueOn}</span> }] : []),
+                ...(kr.edit && kr.edit.cadence !== "weekly" ? [{ label: t("okrEdit.cadence"), value: <span data-kr-cadence>{t(`okrEdit.cadence.${kr.edit.cadence}`)}</span> }] : []),
+              ].map((f) => <div key={f.label} className="contents"><dt className="text-fg-muted">{f.label}</dt><dd className="col-span-2 m-0 text-fg">{f.value}</dd></div>)}
+            </dl>
+          </section>
+        </> },
+        { id: "checkins", label: t("krTab.checkins"), content: <>
+          {form && <CheckInForm kr={kr} onDone={() => setForm(false)} />}
+          <KrShares kr={kr} />
+          <section className="flex flex-col gap-2">
+            <h3 className="m-0 text-base font-bold text-fg">{t("okr.history")}</h3>
+            {!kr.history.length ? <EmptyState title={t("okr.noHistory")} /> : (
+              <ol className="m-0 flex list-none flex-col gap-3 p-0" data-history>
+                {kr.history.map((c) => (
+                  <li key={c.id} className="flex gap-3 border-b border-line-subtle pb-3 last:border-0">
+                    <span className="w-12 shrink-0 text-xs font-semibold text-fg-muted">{c.weekLabel}</span>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-2 text-sm">{c.skipped ? <StatusPill status="not_started" label={t("checkin.skipped")} /> : <KrStatus status={c.status} override={c.overrideReason} />}<span className="text-fg-2">{c.valueText}</span>{c.confidence ? <span className="text-xs text-fg-muted">{t("checkin.confidenceOf", { n: c.confidence, band: t(`checkin.band.${confidenceBand(c.confidence)}`) })}</span> : null}</div>
+                      {c.note && <p className="m-0 mt-1 text-sm text-fg-2">{c.note}</p>}
+                      <div className="mt-1 text-xs text-fg-muted" data-checkin-meta>{[c.author?.name, c.effectiveLabel ? t("checkin.backdated", { day: c.effectiveLabel, entered: c.atLabel }) : c.atLabel].filter(Boolean).join(" · ")}</div>
+                      <CheckInTalk c={c} />
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+          {kr.canKudos && <div className="flex justify-end" data-kudos><KudosButton krId={kr.id} /></div>}
+        </> },
+        { id: "work", label: t("krTab.work"), content: <>
+          <KrWork kr={kr} />
+          <KrSource krId={kr.id} />
+          <FollowUpSection key={kr.id} kr={kr} />
+        </> },
+        { id: "history", label: t("krTab.history"), content: <>
+          <ChangeList kr={kr} />
+          <HistoryTimeline on="kr" id={kr.id} />
+        </> },
+        { id: "discussion", label: t("krTab.discussion"), content: <>
+          <SuggestionList rows={kr.suggestions} />
+          <Discussion key={`d-${kr.id}`} on="kr" entityId={kr.id} threads={kr.discussion ?? []} draft={draft} />
+        </> },
+      ],
+    }} />
   );
 }
 

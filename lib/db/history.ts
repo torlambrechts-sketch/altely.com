@@ -1,7 +1,7 @@
 import "server-only";
 import { and, eq, gte, inArray, lte, ne, or, sql } from "drizzle-orm";
 import { db } from "@/db/client";
-import { events, checkIns, comments, keyResults, objectives, pillars } from "@/db/schema";
+import { events, checkIns, comments, keyResults, objectives, pillars, changeRequests } from "@/db/schema";
 import type { Ctx } from "./context";
 import { getPeople, getUnits } from "./queries";
 import { load } from "./home";
@@ -47,8 +47,8 @@ async function rowsOf(ctx: Ctx) {
   const change = (e: Ev, subject: boolean): TimelineRow | null => {
     if (e.field && QUIET.has(e.field)) return null;
     const format = e.entityType === "key_result" ? kr.get(e.entityId)?.format : undefined;
-    const thing = t(`history.entity.${e.entityType}`);
-    const title = e.kind === "edited" ? t("history.changed", { field: t(`history.field.${e.field}`) }) : t(`history.${e.kind}`, { thing });
+    const thing = t(`history.entity.${e.entityType}`).toLowerCase();
+    const title = e.kind === "edited" ? t("history.changed", { field: t(`history.field.${e.field}`).toLowerCase() }) : t(`history.${e.kind}`, { thing });
     const detail = e.kind === "edited" ? `${show(e.field, e.before, format)} → ${show(e.field, e.after, format)}` : (e.note ?? "");
     return { id: e.id, type: "change", at: e.createdAt.getTime(), atLabel: when(e.createdAt), actor: p(e.actorId), title, detail, subject: subject ? subjectOf(e) : null, note: e.section === "undo" ? t("history.undo") : undefined, source: e.source && e.source !== "web" ? t(`history.source.${e.source}`) : undefined };
   };
@@ -63,7 +63,7 @@ async function rowsOf(ctx: Ctx) {
     id: c.id, type: "comment", at: c.createdAt.getTime(), atLabel: when(c.createdAt), actor: p(c.authorId), title: t(c.kind === "kudos" ? "history.kudos" : c.parentId ? "history.reply" : "history.comment"),
     detail: c.body, subject: subject && c.on === "kr" ? kr.get(c.entityId)?.title ?? null : null,
   });
-  return { t, krs, change, checkIn, comment };
+  return { t, krs, change, checkIn, comment, p, show };
 }
 
 /** The history of one objective (with its key results) or key result, newest first. */
@@ -82,9 +82,34 @@ export async function timelineFor(ctx: Ctx, on: "objective" | "kr", id: string):
     db.select().from(comments).where(and(eq(comments.orgId, org), inArray(comments.entityId, ids))),
   ]);
   const many = on === "objective";
+  // Spec v17 History tab: a check-in shows the value (and confidence) before → after; a change of status between
+  // check-ins shows as its own line by Altely; a target change made through a request names who asked and who approved.
+  const order = (a: typeof cis[number], b: typeof cis[number]) => (a.week === b.week ? a.createdAt.getTime() - b.createdAt.getTime() : a.week.localeCompare(b.week));
+  const sorted = [...cis].sort(order);
+  const krStart = new Map((krIds.length ? await db.select({ id: keyResults.id, startValue: keyResults.startValue, format: keyResults.format }).from(keyResults).where(and(eq(keyResults.orgId, org), inArray(keyResults.id, krIds))) : []).map((k) => [k.id, k]));
+  const crs = krIds.length ? await db.select().from(changeRequests).where(and(eq(changeRequests.orgId, org), inArray(changeRequests.keyResultId, krIds), eq(changeRequests.status, "approved"))) : [];
+  const ciRows: TimelineRow[] = [];
+  for (const c of sorted) {
+    const row = r.checkIn(c, many);
+    const prev = sorted.filter((x) => x.keyResultId === c.keyResultId && x !== c && order(x, c) < 0 && !x.skipped).at(-1);
+    const k = krStart.get(c.keyResultId);
+    if (!c.skipped && k) {
+      const conf = prev?.confidence && c.confidence && prev.confidence !== c.confidence ? r.t("history.confidenceFromTo", { from: prev.confidence, to: c.confidence }) : c.confidence ? r.t("history.confidence", { n: c.confidence }) : "";
+      ciRows.push({ ...row, detail: [`${formatValue(prev?.value ?? k.startValue, k.format)} → ${formatValue(c.value, k.format)}`, conf].filter(Boolean).join(" · ") });
+      if (prev && prev.status !== c.status) ciRows.push({ id: `${c.id}-status`, type: "change", at: row.at + 1, atLabel: row.atLabel, actor: null, title: r.t("history.setStatus"), subject: row.subject,
+        detail: `${r.t(`okr.status.${prev.status}`)} → ${r.t(`okr.status.${c.status}`)}` });
+    } else ciRows.push(row);
+  }
+  const changeRows = evs.map((e) => {
+    const row = r.change(e, many);
+    if (!row || e.entityType !== "key_result" || e.field !== "target") return row;
+    const cr = crs.find((x) => x.keyResultId === e.entityId && x.kind === "target" && x.after === e.after && x.decidedBy === e.actorId);
+    if (!cr || !cr.requestedBy || cr.requestedBy === cr.decidedBy) return row;
+    return { ...row, actor: r.p(cr.requestedBy), detail: `${row.detail} · ${r.t("history.approvedBy", { name: r.p(cr.decidedBy)?.name ?? "—" })}` };
+  }).filter((x): x is TimelineRow => !!x);
   return timeline([
-    ...evs.map((e) => r.change(e, many)).filter((x): x is TimelineRow => !!x),
-    ...cis.map((c) => r.checkIn(c, many)),
+    ...changeRows,
+    ...ciRows,
     ...cms.filter((c) => c.kind !== "reaction").map((c) => r.comment(c, many)),
   ]);
 }

@@ -92,13 +92,13 @@ test("session room: others joining show as present; the lead starts a step timer
   await page.goto("/northwind/execution?tab=session");
   await be(page, /Samuel O\./);
   await page.goto("/northwind/execution?tab=session");
-  const team = await page.getByLabel("Team").inputValue();
+  const team = await page.getByRole("combobox", { name: "Team", exact: true }).inputValue();
   const other = await (await browser.newContext()).newPage();
   await other.goto("/northwind/execution?tab=session");
   await be(other, /Rui A\./);
   await other.goto(`/northwind/execution?tab=session&team=${team}`);
   const room = page.locator("[data-box='execution.session.room']");
-  await expect(room).toContainText("Also here: Rui A.", { timeout: 15_000 });
+  await expect(room).toContainText("Rui A. viewing", { timeout: 15_000 });
   await room.getByRole("button", { name: "Ideas (15 min)" }).click();
   await expect(room.locator("[data-timer]")).toContainText(/Ideas: 1[45]:\d\d left/);
   await expect(other.locator("[data-box='execution.session.room'] [data-timer]")).toContainText("Ideas:", { timeout: 15_000 });

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { drawerMore } from "./drawer";
 
 async function noSeriousA11y(page: Page) {
   const r = await new AxeBuilder({ page: page as never }).analyze();
@@ -41,6 +42,7 @@ test("quality hints while typing (AC11), a grade on the objective, and Undo", as
   await page.getByRole("button", { name: "Undo" }).last().click();
   await expect(drawer.locator("[data-quality-grade='B']")).toContainText("No key results yet");
 
+  await drawerMore(drawer);
   await drawer.getByRole("button", { name: "Delete" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
   await expect(page.getByText("Deleted Win the Hamburg mid-market")).toBeVisible();

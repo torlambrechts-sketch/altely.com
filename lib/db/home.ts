@@ -86,8 +86,12 @@ export async function load(ctx: Ctx, periodId?: string | null) {
 
   const period: Period | null = per ? { start: per.startOn, weeks: per.weeks } : null;
   /** Suggested titles on an item, newest first (AC21); editors decide pending ones. */
-  const suggestionsOf = (id: string, canEdit: boolean): SuggestionRow[] => sgs.filter((x) => x.entityId === id).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).slice(0, 5)
-    .map((x) => ({ id: x.id, value: x.value, note: x.note, status: x.status, by: p(x.suggestedBy), atLabel: day(x.createdAt), canDecide: open && x.status === "pending" && canEdit }));
+  const suggestionsOf = (id: string, canEdit: boolean, k?: Kr): SuggestionRow[] => sgs.filter((x) => x.entityId === id).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).slice(0, 5)
+    .map((x) => {
+      const target = x.field === "target" && k;
+      return { id: x.id, field: target ? "target" as const : "title" as const, value: target ? formatValue(Number(x.value), k.format) : x.value, before: target ? formatValue(k.target, k.format) : undefined,
+        note: x.note, status: x.status, by: p(x.suggestedBy), atLabel: day(x.createdAt), canDecide: open && x.status === "pending" && canEdit };
+    });
   const changesOf = (k: Kr) => chs.filter((c) => c.keyResultId === k.id).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   const trendOf = (k: Kr): Trend | undefined => {
     if (!period) return undefined;
@@ -168,9 +172,9 @@ export async function load(ctx: Ctx, periodId?: string | null) {
       status: s.status, tone: statusTone(s.status), valueText: valueText(k, s.value), progress: s.progress,
       score: effectiveScore({ score: krScore.get(k.id)?.score ?? null, progress: s.progress }), scoreCalc: calcScore(s.progress),
       scoreReason: krScore.get(k.id)?.reason ?? "", adjusted: krScore.get(k.id)?.score != null,
-      lastCheckIn: s.lastCheckIn ? day(s.lastCheckIn.createdAt) : null, checkedInThisWeek: s.checkedInThisWeek, history: hist, trend: trendOf(k), canCheckIn: takesCheckIns(per) && canCheckIn(ctx.actor, k), value: s.value, targetText: formatValue(k.target, k.format), valueShort: `${formatValue(s.value, k.format)} / ${formatValue(k.target, k.format)}`, followUps: followOf(k).map(followRow), follow: followUpSummary(followOf(k), today), canAddFollowUp: open && canAddFollowUp(ctx.actor, k),
+      lastCheckIn: s.lastCheckIn ? day(s.lastCheckIn.createdAt) : null, checkedInThisWeek: s.checkedInThisWeek, history: hist, trend: trendOf(k), canCheckIn: takesCheckIns(per) && canCheckIn(ctx.actor, k), value: s.value, targetText: formatValue(k.target, k.format), valueShort: `${formatValue(s.value, k.format)} / ${formatValue(k.target, k.format)}`, valueNow: formatValue(s.value, k.format), followUps: followOf(k).map(followRow), follow: followUpSummary(followOf(k), today), canAddFollowUp: open && canAddFollowUp(ctx.actor, k),
       canEdit: open && objById.has(k.objectiveId) && canEditObjective(ctx.actor, objById.get(k.objectiveId)!),
-      suggestions: suggestionsOf(k.id, canDecide(objById.has(k.objectiveId) && canEditObjective(ctx.actor, objById.get(k.objectiveId)!), k.ownerId === ctx.me.id)),
+      suggestions: suggestionsOf(k.id, canDecide(objById.has(k.objectiveId) && canEditObjective(ctx.actor, objById.get(k.objectiveId)!), k.ownerId === ctx.me.id), k),
       canSuggest: open && objById.has(k.objectiveId) && canSuggest(ctx.actor, canEditObjective(ctx.actor, objById.get(k.objectiveId)!), k.ownerId === ctx.me.id),
       edit: { objectiveId: k.objectiveId, ownerId: k.ownerId, contributorIds: k.contributorIds, format: k.format, startValue: k.startValue, target: k.target, direction: k.direction ?? "increase", weight: k.weight ?? 1, dueOn: k.dueOn ?? null, cadence: k.cadence ?? "weekly", baselineLockedOn: hist.length ? hist[hist.length - 1]!.atLabel : null },
     };

@@ -15,5 +15,5 @@ export function FollowButton({ objectiveId }: { objectiveId: string }) {
   useEffect(() => { setOn(null); load(); }, [objectiveId]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const h = () => { load(); }; window.addEventListener("bt-write", h); return () => window.removeEventListener("bt-write", h); }, [objectiveId]); // eslint-disable-line react-hooks/exhaustive-deps
   if (on === null) return null;
-  return <Button variant="ghost" aria-pressed={on} onClick={() => run(() => toggleFollow(slug, objectiveId))}>{t(on ? "follow.objOn" : "follow.obj")}</Button>;
+  return <Button aria-pressed={on} onClick={() => run(() => toggleFollow(slug, objectiveId))}>{t(on ? "follow.objOn" : "follow.obj")}</Button>;
 }

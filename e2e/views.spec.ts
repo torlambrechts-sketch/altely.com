@@ -50,7 +50,7 @@ test("moving a Timeline bar's end changes the objective's due date, logged in Hi
   await row.click({ position: { x: 20, y: 10 } });
   const d = page.getByRole("complementary");
   await d.getByRole("tab", { name: "History" }).click();
-  await expect(d.getByText("Due date changed").or(d.getByText(/Due date/)).first()).toBeVisible();
+  await expect(d.locator("[data-timeline-list]")).toContainText("edited due date");
   await undo(page, "now due");
   await expect(row.locator("[data-bar-due]")).toHaveAttribute("data-bar-due", before!);
 });

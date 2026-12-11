@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { drawerMore } from "./drawer";
 
 async function noSeriousA11y(page: Page) {
   const r = await new AxeBuilder({ page: page as never }).analyze();
@@ -18,7 +19,8 @@ test("someone without edit rights suggests a title; the lead accepts it; Undo (A
   await page.goto("/northwind/execution?scope=all");
   await page.getByRole("row", { name: new RegExp(SOC) }).click();
   const d = page.getByRole("complementary", { name: SOC });
-  await expect(d.getByRole("button", { name: "Edit" })).toHaveCount(0);
+  await drawerMore(d);
+  await expect(d.getByRole("button", { name: "Edit", exact: true })).toHaveCount(0);
   await d.getByRole("button", { name: "Suggest a title" }).click();
   const f = page.locator("[data-suggest-form]");
   await f.getByLabel("New title").fill("A calm, fast SOC");

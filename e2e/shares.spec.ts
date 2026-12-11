@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { drawerTab } from "./drawer";
 import AxeBuilder from "@axe-core/playwright";
 
 async function noSeriousA11y(page: Page) {
@@ -17,6 +18,7 @@ test("a shared key result shows each team's share and the confidence spread; a t
   await be(page, /Emma B\./);
   await page.getByRole("row", { name: /Partner-sourced pipeline/ }).first().click();
   const d = page.getByRole("complementary", { name: "Partner-sourced pipeline" });
+  await drawerTab(d, "checkins");
   const s = d.locator("[data-kr-shares]");
   await expect(s.locator("[data-share]")).toHaveCount(2);
   await expect(s.locator("[data-share-spread]")).toHaveText("Confidence 5–6");
@@ -41,6 +43,7 @@ test("an editor splits a key result between teams; someone outside the teams can
   await be(page, /Erik S\./);
   await page.getByRole("row", { name: /Partner-sourced pipeline/ }).first().click();
   const d = page.getByRole("complementary", { name: "Partner-sourced pipeline" });
+  await drawerTab(d, "checkins");
   await expect(d.locator("[data-share]")).toHaveCount(2);
   await expect(d.getByRole("button", { name: "Check in share" })).toHaveCount(0);
 });

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { drawerMore, drawerTab } from "./drawer";
 
 async function noSeriousA11y(page: Page) {
   const r = await new AxeBuilder({ page: page as never }).analyze();
@@ -50,13 +51,15 @@ test("a team lead creates an objective with a key result, edits it, deletes it a
   await drawer.getByRole("button", { name: /Hamburg office open/ }).click();
   const kd = page.getByRole("complementary", { name: "Hamburg office open" });
   await expect(kd).toContainText("Kari N.");
-  await kd.getByRole("button", { name: "Edit" }).click();
+  await drawerMore(kd);
+  await kd.getByRole("button", { name: "Edit", exact: true }).click();
   await kf.getByLabel("Target").fill("2");
   await kf.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Saved Hamburg office open")).toBeVisible();
-  await expect(kd.locator("[data-kr-summary]")).toContainText("0 of 2");
+  await expect(kd.locator("[data-kr-summary]")).toHaveText(/^0\s*of 2/);
 
   await page.getByRole("row", { name: /Make Hamburg our second home/ }).click();
+  await drawerMore(drawer);
   await drawer.getByRole("button", { name: "Delete" }).click();
   await expect(page.getByRole("dialog")).toContainText("1 key result and 0 check-ins");
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
@@ -68,6 +71,7 @@ test("a team lead creates an objective with a key result, edits it, deletes it a
 
   // Leave the demo data as it was for the other specs.
   await page.getByRole("row", { name: /Make Hamburg our second home/ }).click();
+  await drawerMore(drawer);
   await drawer.getByRole("button", { name: "Delete" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
   await expect(page.getByRole("row", { name: /Make Hamburg our second home/ })).toHaveCount(0);
@@ -78,7 +82,10 @@ test("deleting a key result takes its check-ins, and Undo brings them back", asy
   await be(page, /Paul W\./);
   await page.getByRole("row", { name: /German-speaking engineers in place/ }).click();
   const kd = page.getByRole("complementary", { name: "German-speaking engineers in place" });
+  await drawerTab(kd, "checkins");
+  await expect(kd.locator("[data-history] li").first()).toBeVisible();
   const before = await kd.locator("[data-history] li").count();
+  await drawerMore(kd);
   await kd.getByRole("button", { name: "Delete" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
   await expect(page.getByRole("row", { name: /German-speaking engineers in place/ })).toHaveCount(0);
@@ -86,7 +93,9 @@ test("deleting a key result takes its check-ins, and Undo brings them back", asy
   await page.goto("/northwind/execution");
   await expect.poll(async () => { await page.reload(); return page.getByRole("row", { name: /German-speaking engineers in place/ }).count(); }).toBe(1);
   await page.getByRole("row", { name: /German-speaking engineers in place/ }).click();
+  await drawerTab(kd, "checkins");
   await expect(kd.locator("[data-history] li")).toHaveCount(before);
+  await drawerTab(kd, "work");
   await expect(kd.locator("[data-followups]")).toContainText("Two SOC engineers");
 });
 
@@ -100,7 +109,9 @@ test("people who don't lead the team or own the objective can't edit it", async 
   await page.getByRole("row", { name: /Partner pipeline/ }).click();
   const kd = page.getByRole("complementary", { name: "Partner pipeline" });
   await expect(kd.getByRole("button", { name: /Check in|check-in/ })).toBeVisible();
-  await expect(kd.getByRole("button", { name: "Edit" })).toHaveCount(0);
+  await drawerMore(kd);
+  await expect(kd.getByRole("button", { name: "Edit", exact: true })).toHaveCount(0);
+  await expect(kd.getByRole("button", { name: "Delete" })).toHaveCount(0);
 });
 
 test("the start value is locked once a key result has check-ins", async ({ page }) => {
@@ -108,7 +119,8 @@ test("the start value is locked once a key result has check-ins", async ({ page 
   await be(page, /Paul W\./);
   await page.locator("[data-box='home.me.due']").getByRole("button", { name: /Hamburg partners signed/ }).click();
   const kd = page.getByRole("complementary", { name: "Hamburg partners signed" });
-  await kd.getByRole("button", { name: "Edit" }).click();
+  await drawerMore(kd);
+  await kd.getByRole("button", { name: "Edit", exact: true }).click();
   const kf = page.locator("[data-kr-form]");
   await expect(kf.getByLabel("Start")).toBeDisabled();
   await expect(kf.locator("[data-baseline-locked]")).toContainText("Start locked since");

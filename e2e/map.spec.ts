@@ -92,7 +92,7 @@ test("a team dropped on an invalid target changes nothing; on an objective it op
   await page.goto(`/northwind/strategy?tab=company&open=obj:${gid}`);
   const d = page.getByRole("complementary");
   await d.getByRole("tab", { name: "History" }).click();
-  await expect(d.locator("[data-timeline-list]")).toContainText("Supports changed");
+  await expect(d.locator("[data-timeline-list]")).toContainText("edited supports");
 });
 
 test("a card is moved with the keyboard: M, arrows, Enter opens the same form (AC38)", async ({ page }) => {

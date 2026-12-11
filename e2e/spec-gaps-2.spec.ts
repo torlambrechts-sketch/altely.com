@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { drawerMore } from "./drawer";
 
 async function noSeriousA11y(page: Page) {
   const r = await new AxeBuilder({ page: page as never }).analyze();
@@ -17,6 +18,7 @@ test("hand an objective over with a note; the new owner is shown; Undo (F2)", as
   await be(page, /Paul W\./);
   await page.getByRole("row", { name: /Win our first German partners/ }).click();
   const od = page.getByRole("complementary", { name: "Win our first German partners" });
+  await drawerMore(od);
   await od.getByRole("button", { name: "Hand over" }).click();
   const f = page.locator("[data-handover-form]");
   await f.getByLabel("New owner").selectOption({ label: "Emma B." });
@@ -26,10 +28,10 @@ test("hand an objective over with a note; the new owner is shown; Undo (F2)", as
   await noSeriousA11y(page);
   await f.getByRole("button", { name: "Hand over" }).click();
   await expect(page.getByText("Win our first German partners handed over to Emma B.")).toBeVisible();
-  await expect(od).toContainText("Emma B.");
+  await expect(od.locator("[data-drawer-meta]").getByRole("img", { name: "Emma B." })).toBeVisible();
   await undo(page, "handed over to Emma B.");
   await page.reload();
-  await expect(page.getByRole("complementary", { name: "Win our first German partners" })).toContainText("Paul W.");
+  await expect(page.getByRole("complementary", { name: "Win our first German partners" }).locator("[data-drawer-meta]").getByRole("img", { name: "Paul W." })).toBeVisible();
 });
 
 test("Submit all includes my health metrics; Undo (F16)", async ({ page }) => {
@@ -125,6 +127,7 @@ test("a second check-in in the same week is a correction: both are kept; the obj
     await form.getByRole("button", { name: "Save check-in" }).click();
     await expect(page.locator("[data-toasts] > *").last()).toBeVisible();
   };
+  await kd.getByRole("tab", { name: "Check-ins" }).click();
   await expect(kd.locator("[data-history] > li").first()).toBeVisible();
   const before = await kd.locator("[data-history] > li").count();
   await checkIn("2", "First count this week");
@@ -135,7 +138,7 @@ test("a second check-in in the same week is a correction: both are kept; the obj
   // Undo the correction, then the first check-in, so later tests see the week as it was.
   const undoLast = () => Promise.all([page.waitForResponse((r) => r.request().method() === "POST"), page.locator("[data-toasts] > *", { hasText: "Hamburg partners signed" }).last().getByRole("button", { name: "Undo" }).click()]);
   await undoLast();
-  await kd.getByRole("tab", { name: "Overview" }).click();
+  await kd.getByRole("tab", { name: "Check-ins" }).click();
   await expect(kd.locator("[data-history] > li")).toHaveCount(before + 1);
   await undoLast();
   await expect(kd.locator("[data-history] > li")).toHaveCount(before);

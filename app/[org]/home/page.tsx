@@ -49,7 +49,7 @@ export default async function Home({ params, searchParams }: { params: Promise<{
     if (!d) return <OverviewPage {...shell} main={<ContentBox boxKey="home.team" title={t("home.team.okrs")}><EmptyState title={t("home.team.noUnit")} sub={t("home.team.noUnitSub")} /></ContentBox>} />;
     return (
       <OverviewPage {...shell} countdown={d.period?.countdown}
-        actions={<><PeriodPicker period={d.period} />{d.teams.length > 1 && <UnitPicker label={t("home.team.pick")} options={d.teams.map((u) => ({ value: u.id, label: u.name }))} value={d.unit.id} param="team" />}<TeamCheckInButton krs={d.krs.filter((k) => d.teamKrIds.includes(k.id))} /><LinkButton href={`/${org}/execution?tab=session&team=${d.unit.id}`}>{t("session.start")}</LinkButton><NewObjectiveButton options={d.edit} defaultUnitId={d.unit.id} /></>}
+        actions={<><PeriodPicker period={d.period} />{d.teams.length > 1 && <UnitPicker label={t("home.team.pick")} options={d.teams.map((u) => ({ value: u.id, label: u.name }))} value={d.unit.id} param="team" />}<TeamCheckInButton krs={d.krs.filter((k) => d.teamKrIds.includes(k.id))} /><LinkButton href={`/${org}/execution?tab=session&team=${d.unit.id}`}>{t("session.open")}</LinkButton><NewObjectiveButton options={d.edit} defaultUnitId={d.unit.id} /></>}
         header={<><ClosedNote period={d.period} /><TeamHeader unit={d.unit} people={d.members.map((m) => m.person)} /></>}
         main={<>
           <TeamTree objectives={d.objectives} krs={d.krs} teamKrIds={d.teamKrIds} members={d.members} view={sp.view === "members" ? "members" : "okrs"} />

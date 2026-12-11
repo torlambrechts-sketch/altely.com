@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
+import { useToast } from "../Toast";
 import { Button } from "../Button";
 import { Modal } from "../Modal";
 import { Field, Select } from "../Field";
@@ -52,8 +53,10 @@ function PeopleChips({ label, ids, onChange, exclude }: { label: string; ids: st
   );
 }
 
-function ShareModal({ obj, onClose }: { obj: ObjectiveRow; onClose: () => void }) {
+/** F13 Share: the link to the objective (opens its side window, with the viewer's rights) and, for the owner, who may see and edit it. */
+export function ShareModal({ obj, onClose }: { obj: ObjectiveRow; onClose: () => void }) {
   const t = useT();
+  const toast = useToast();
   const { slug } = useApp();
   const { run } = useWrite();
   const [shared, setShared] = useState(obj.sharedWith ?? []);
@@ -69,10 +72,16 @@ function ShareModal({ obj, onClose }: { obj: ObjectiveRow; onClose: () => void }
   return (
     <Modal open onOpenChange={(o) => !o && onClose()} title={t("access.shareTitle", { title: obj.title })}>
       <form className="flex flex-col gap-4" onSubmit={save} data-share-form>
+        <div className="flex items-center gap-3 rounded-control border border-line-input px-3 py-2" data-share-link>
+          <span className="min-w-0 flex-1 truncate text-sm text-fg-2">{typeof window === "undefined" ? "" : window.location.href}</span>
+          <Button type="button" onClick={async () => { await navigator.clipboard?.writeText(window.location.href).catch(() => {}); toast({ text: t("share.itemCopied") }); }}>{t("share.copyLink")}</Button>
+        </div>
+        {obj.canShare && <>
         <PeopleChips label={t("access.sharePeople")} ids={shared} onChange={setShared} exclude={owner} />
         <PeopleChips label={t("access.delegatePeople")} ids={delegates} onChange={setDelegates} exclude={owner} />
         <p className="m-0 text-sm text-fg-2">{t("access.help")}</p>
-        <div className="flex justify-end gap-2"><Button type="button" onClick={onClose}>{t("common.cancel")}</Button><Button type="submit" variant="primary">{t("common.save")}</Button></div>
+        </>}
+        <div className="flex justify-end gap-2">{obj.canShare ? <><Button type="button" onClick={onClose}>{t("common.cancel")}</Button><Button type="submit" variant="primary">{t("common.save")}</Button></> : <Button type="button" variant="primary" onClick={onClose}>{t("common.done")}</Button>}</div>
       </form>
     </Modal>
   );
