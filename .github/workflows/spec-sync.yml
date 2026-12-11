@@ -73,6 +73,8 @@ jobs:
         uses: anthropics/claude-code-action@v1
         with:
           anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Use the workflow's own token: the app-token exchange requires this file to match the default branch.
+          github_token: ${{ github.token }}
           claude_args: >-
             --max-turns 250
             --allowedTools "Read,Edit,Write,Glob,Grep,Bash(npm:*),Bash(npx:*),Bash(node:*),Bash(git diff:*),Bash(git status:*),Bash(git log:*),Bash(git show:*),Bash(cat:*),Bash(ls:*),Bash(grep:*),Bash(sed:*),Bash(python3:*)"
