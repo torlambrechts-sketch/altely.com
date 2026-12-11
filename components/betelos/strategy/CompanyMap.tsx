@@ -1,4 +1,5 @@
 "use client";
+import { filterOptions, filtersFromQuery, FILTER_STATUSES } from "@/lib/domain/okrFilters";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useApp, useT } from "../Strings";
@@ -23,7 +24,7 @@ type Layers = MapLayers & { lines: boolean };
 const LAYER_KEYS = ["krs", "teams", "lines", "gapsOnly"] as const;
 const DEFAULT: Layers = { krs: false, teams: true, lines: true, gapsOnly: false };
 
-export function CompanyMap({ map, objectives: all, krs, switcher }: { map: CompanyMapData; objectives: ObjectiveRow[]; krs: KrRow[]; /** The page view switch: with it, the map gets the same search and status filter as the table, in the address (AC31). */ switcher?: React.ReactNode }) {
+export function CompanyMap({ map, objectives: all, krs, switcher, q: outerQ }: { map: CompanyMapData; objectives: ObjectiveRow[]; krs: KrRow[]; /** The page view switch: with it, the map gets the same search and status filter as the table, in the address (AC31). */ switcher?: React.ReactNode; /** A search owned by the page toolbar (Strategy › Alignment, AC41). */ q?: string }) {
   const t = useT();
   const { slug, prefs } = useApp();
   const { open } = useItem();
@@ -44,20 +45,23 @@ export function CompanyMap({ map, objectives: all, krs, switcher }: { map: Compa
   const [link, setLink] = useState<{ objectiveId: string; unitId: string | null } | null>(null);
 
   const krById = useMemo(() => new Map(krs.map((k) => [k.id, k])), [krs]);
-  // AC31: the same search (?q=) and status filter (?f.status=) as the table, so switching views keeps them.
-  const [q, setQ] = useState(sp.get("q") ?? "");
-  const [f, setF] = useState<Record<string, string>>(() => { const v = sp.get("f.status"); const r: Record<string, string> = {}; if (v) r.status = v; return r; });
+  // AC31: the same search (?q=) and Status, Owner and Team filters (?f.*) as the table, so switching views keeps them.
+  const [ownQ, setQ] = useState(sp.get("q") ?? "");
+  const q = outerQ ?? ownQ;
+  const [f, setF] = useState<Record<string, string>>(() => filtersFromQuery((k) => sp.get(k)));
+  const opts = useMemo(() => filterOptions([...all, ...krs]), [all, krs]);
   useEffect(() => {
     if (!switcher) return;
     const u = new URL(window.location.href);
     if (q) u.searchParams.set("q", q); else u.searchParams.delete("q");
-    if (f.status) u.searchParams.set("f.status", f.status); else u.searchParams.delete("f.status");
+    for (const k of ["status", "owner", "team"]) { if (f[k]) u.searchParams.set(`f.${k}`, f[k]!); else u.searchParams.delete(`f.${k}`); }
     if (u.href !== window.location.href) window.history.replaceState(window.history.state, "", u.href);
   }, [q, f, switcher]);
   const objectives = useMemo(() => all.filter((o) => {
     const ks = o.krIds.map((id) => krById.get(id)).filter((k): k is KrRow => !!k);
     const text = `${o.title} ${o.unitName ?? ""} ${ks.map((k) => k.title).join(" ")}`.toLowerCase();
-    return (!q || text.includes(q.toLowerCase())) && (!f.status || ks.some((k) => (k.status ?? "none") === f.status));
+    return (!q || text.includes(q.toLowerCase())) && (!f.status || ks.some((k) => (k.status ?? "none") === f.status))
+      && (!f.owner || o.owner?.id === f.owner || ks.some((k) => k.owner?.id === f.owner)) && (!f.team || o.unitId === f.team || ks.some((k) => k.unitId === f.team));
   }), [all, q, f, krById]);
   const teamsOf = (o: ObjectiveRow) => map.teams.filter((x) => x.supportsKrId && o.krIds.includes(x.supportsKrId));
   const supported = new Set(map.supported);
@@ -84,7 +88,8 @@ export function CompanyMap({ map, objectives: all, krs, switcher }: { map: Compa
   const canDrag = (id: string) => id.startsWith("team:");
   const canDrop = (src: string, tgt: string) => { const to = objectiveOf(tgt); return canDrag(src) && !!to && src.split(":")[1] !== to; };
   const bar = switcher && <div data-page-toolbar><FilterBar filterSetId="execution.outline" placeholder={t("outline.search")} q={q} onQ={setQ}
-    filters={[{ key: "status", label: t("outline.status"), options: (["on_track", "at_risk", "off_track", "none"] as const).map((s) => ({ value: s, label: t(`okr.status.${s}`) })) }]}
+    filters={[{ key: "status", label: t("outline.status"), options: FILTER_STATUSES.map((s) => ({ value: s, label: t(`okr.status.${s}`) })) },
+      { key: "owner", label: t("outline.owner"), options: opts.owners }, { key: "team", label: t("kanban.team"), options: opts.teams }]}
     values={f} onValues={setF} count={t("common.showing", { n: objectives.length })} action={switcher} /></div>;
   return (<>
     {bar}

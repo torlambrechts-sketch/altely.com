@@ -18,3 +18,17 @@ describe("presence and timer", () => {
     expect(staleEdit(null, now)).toBe(false);
   });
 });
+
+import { canFacilitate, canWriteNotes } from "./presence";
+describe("session roles (P14)", () => {
+  it("leads or the named facilitator run steps", () => {
+    expect(canFacilitate(true, "p", null)).toBe(true);
+    expect(canFacilitate(false, "p", "p")).toBe(true);
+    expect(canFacilitate(false, "p", "q")).toBe(false);
+  });
+  it("the scribe or a facilitator writes notes", () => {
+    expect(canWriteNotes(false, "p", "p")).toBe(true);
+    expect(canWriteNotes(false, "p", null)).toBe(false);
+    expect(canWriteNotes(true, "p", null)).toBe(true);
+  });
+});

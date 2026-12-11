@@ -134,6 +134,40 @@ test("Alignment has Matrix, Tree and Chart views (P3)", async ({ page }) => {
   await page.getByRole("tab", { name: "Matrix" }).click();
 });
 
+test("Alignment › Cascade lists priorities, company objectives and the team objectives under them (F5)", async ({ page }) => {
+  await page.goto("/northwind/strategy?tab=alignment&view=cascade");
+  const c = page.locator("[data-cascade]");
+  await expect(c.locator("[data-cascade-level='pillar']").first()).toBeVisible();
+  await expect(c.locator("[data-cascade-level='company']").first()).toBeVisible();
+  await expect(c.locator("[data-cascade-level='team']").first()).toBeVisible();
+  await noSeriousA11y(page);
+  // F5: export the view as an image for the board.
+  await page.getByRole("button", { name: "Save as image" }).click();
+  const opts = page.getByRole("dialog", { name: "Save as image" });
+  await expect(opts.getByLabel("Add the status legend")).toBeChecked();
+  const [img] = await Promise.all([page.waitForEvent("download"), opts.getByRole("button", { name: "Save image" }).click()]);
+  expect(img.suggestedFilename()).toBe("Cascade.png");
+  // The Tree (company map) has the same button in its tools, and can save only the visible area.
+  await page.goto("/northwind/strategy?tab=alignment&view=tree");
+  await page.locator("[data-map]").getByRole("button", { name: "Save as image" }).click();
+  await opts.getByLabel("Only the visible area").check();
+  await noSeriousA11y(page);
+  const [map] = await Promise.all([page.waitForEvent("download"), opts.getByRole("button", { name: "Save image" }).click()]);
+  expect(map.suggestedFilename()).toMatch(/\.png$/);
+  expect((await import("node:fs")).statSync((await map.path())!).size).toBeGreaterThan(1000);
+});
+
+test("Alignment keeps its search when the view changes; only the content changes (AC41)", async ({ page }) => {
+  await page.goto("/northwind/strategy?tab=alignment&view=chart");
+  await page.getByPlaceholder("Search teams and objectives").fill("Security");
+  await expect(page.locator("[data-org-unit='Security Operations']")).toBeVisible();
+  await expect(page.locator("[data-org-unit='Northwind Germany GmbH']")).toHaveCount(0);
+  await page.getByRole("tab", { name: "Tree" }).click();
+  await expect(page.getByPlaceholder("Search teams and objectives")).toHaveValue("Security");
+  await expect(page).toHaveURL(/view=tree/);
+  await expect(page).toHaveURL(/q=Security/);
+});
+
 test("below 1024 px the view switch is one View menu that changes the view (spec v15)", async ({ page }) => {
   await page.setViewportSize({ width: 900, height: 900 });
   await page.goto("/northwind/execution");

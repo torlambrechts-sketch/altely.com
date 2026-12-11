@@ -63,10 +63,12 @@ export function krState(kr: Kr, checkIns: CheckIn[], week: string) {
 
 /**
  * AC7: a key result that has fallen far behind expected turns Off track without waiting for a new check-in.
- * Callers pass `fresh` for a check-in from this week or last week (not overdue). Only an older, non-overridden check-in is moved, and only towards Off track; finished key results stay as they are.
+ * Callers pass `fresh` for a check-in from this week. A key result with no check-in, or only an older, non-overridden one, is moved,
+ * and only towards Off track (gap below −25 points); finished key results stay as they are. Not started stays for the first weeks,
+ * when the expected progress is still too low for any key result to be that far behind.
  */
 export function liveStatus(o: { stored: CheckinStatus | null; progress: number; expected: number | null; fresh: boolean; overridden: boolean }, th: { off?: number } = {}): CheckinStatus | null {
-  if (!o.stored || o.fresh || o.overridden || o.expected == null || o.progress >= 100) return o.stored;
+  if (o.fresh || o.overridden || o.expected == null || o.progress >= 100) return o.stored;
   return o.progress - o.expected < -(th.off ?? 25) ? "off_track" : o.stored;
 }
 
@@ -180,14 +182,19 @@ export function avgConfidence(krs: Kr[], checkIns: CheckIn[], week: string): num
   return vals.length ? Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10 : null;
 }
 
-/** P7 summary line for an objective, from its key result rows: average progress, average expected, the tone (on / risk / off against expected) and the average confidence (1–10). */
-export function objectiveSummary(krs: { progress: number; expectedPct?: number; confidence?: number | null }[]): { progress: number; expected: number | null; tone: Tone; confidence: number | null } {
+/**
+ * P7 summary line for an objective, from its key result rows (F7): progress is the weighted average (Σ w·p ÷ Σ w), the tone is
+ * the worst status among its key results (each already uses the org's thresholds), plus average expected and confidence (1–10).
+ */
+export function objectiveSummary(krs: { progress: number; status?: CheckinStatus | null; weight?: number; expectedPct?: number; confidence?: number | null }[]): { progress: number; expected: number | null; tone: Tone; confidence: number | null } {
   if (!krs.length) return { progress: 0, expected: null, tone: "ns", confidence: null };
   const avg = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : null);
-  const progress = Math.round(avg(krs.map((k) => k.progress))!);
+  const w = krs.reduce((s, k) => s + (k.weight ?? 1), 0);
+  const progress = w ? Math.round(krs.reduce((s, k) => s + (k.weight ?? 1) * k.progress, 0) / w) : 0;
   const ex = avg(krs.flatMap((k) => (k.expectedPct == null ? [] : [k.expectedPct])));
   const expected = ex == null ? null : Math.round(ex);
-  const tone: Tone = expected == null ? "ns" : progress >= expected ? "on" : progress >= expected - 15 ? "risk" : "off";
+  const ss = krs.map((k) => k.status);
+  const tone: Tone = ss.includes("off_track") ? "off" : ss.includes("at_risk") ? "risk" : ss.includes("on_track") ? "on" : "ns";
   return { progress, expected, tone, confidence: avg(krs.flatMap((k) => (k.confidence == null ? [] : [k.confidence]))) };
 }
 
@@ -196,4 +203,33 @@ export function handOverError(o: { ownerId: string | null; toId: string; note: s
   if (!o.toId || o.toId === o.ownerId) return "handover.err.same";
   const n = o.note.trim().length;
   return n < 3 || n > 280 ? "handover.err.note" : null;
+}
+
+/**
+ * F2: an objective's owner must be a member of the owning unit: a member or lead of it or of a unit under it.
+ * Anyone in the organisation may own a company (top-level) objective; no owner is always allowed.
+ */
+export function ownerInUnit(ownerId: string | null, unitId: string, units: { id: string; parentId: string | null; leadId?: string | null }[], members: { unitId: string; personId: string }[]): boolean {
+  if (!ownerId) return true;
+  const unit = units.find((u) => u.id === unitId);
+  if (!unit || !unit.parentId) return true;
+  const under = new Set([unitId]);
+  for (let grew = true; grew;) { grew = false; for (const u of units) if (u.parentId && under.has(u.parentId) && !under.has(u.id)) { under.add(u.id); grew = true; } }
+  return units.some((u) => under.has(u.id) && u.leadId === ownerId) || members.some((m) => under.has(m.unitId) && m.personId === ownerId);
+}
+
+/** F2: the Kanban's columns: Status (key result cards) or Team / Owner (objective cards). */
+export const KANBAN_BY = ["status", "team", "owner"] as const;
+export type KanbanBy = (typeof KANBAN_BY)[number];
+export const kanbanBy = (v: string | null | undefined): KanbanBy => (KANBAN_BY as readonly string[]).includes(v ?? "") ? (v as KanbanBy) : "status";
+
+/** F2: one column per team or owner that has objectives, by name; objectives without an owner go to "none" (last). */
+export function objectiveColumns(objs: { unitId?: string; unitName?: string; owner: { id: string; name: string } | null }[], by: "team" | "owner"): { value: string; label: string }[] {
+  const m = new Map<string, string>();
+  for (const o of objs) {
+    if (by === "team") { if (o.unitId) m.set(o.unitId, o.unitName ?? ""); }
+    else m.set(o.owner?.id ?? "none", o.owner?.name ?? "");
+  }
+  return [...m].filter(([v]) => v !== "none").sort((a, b) => a[1].localeCompare(b[1])).map(([value, label]) => ({ value, label }))
+    .concat(m.has("none") ? [{ value: "none", label: "" }] : []);
 }

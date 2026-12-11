@@ -539,4 +539,116 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
 ## 2026-12-11 — Planning board by team, personal time zone, locked tag list (P11, F12, F2, AC18)
 - **What it does:** The planning board shows **one column per team**, matching the P11 mockup. Under each team name is the state of its set (Draft, In review, Approved or Published); a set is only as far as its least advanced objective. Each card shows its own state. A **Set state** filter sits next to Team. In **Settings › OKRs › Cycle** an admin can lock the **tag list**: new tags on an objective must then come from it (tags it already has stay; an empty list means free tags). In **Inbox › Settings**, each person can choose **My time zone**: reminders and digests reach them at 09:00 on working days there. The organisation's zone is the default.
 - **Data:** no migration. `setState` in `lib/domain/approval.ts`, `personTimeZone` in `lib/domain/cycle.ts` and `tagsNotAllowed` in `lib/domain/limits.ts` (all unit-tested). The tag list is stored with the limits in the org settings. The zone is stored as the user preference `notify.timeZone`, through the `setTimeZone` server action (Undo). Kanban columns take an optional `badge`.
-- **Left out:** time zones beyond the listed European ones and UTC. The reminder job runs at 06–09 UTC, which covers those.
+- **Left out:** nothing; any time zone followed in the next entry.
+
+## 2026-12-11 — Any time zone, adjustable planning capacity (F12, AC18, P14)
+- **What it does:** The organisation's time zone (Settings › OKRs › Cycle) and each person's own (Inbox › Settings) can be any of the 418 IANA time zones, not just a European list. The reminder job runs every hour, and each person gets reminders and digests in the 09:00 hour on a working day where they are. In Settings › OKRs › Cycle an admin sets **OKR hours per person per week** (default 8, 1–40). The planning session's capacity check uses it: people × weeks × hours.
+- **Data:** no migration. `ALL_TIME_ZONES` in `lib/domain/timezones.ts` (a fixed list, so server and browser match), `isTimeZone` in `lib/domain/cycle.ts`, `okrHours` in the org limits (`lib/domain/limits.ts`, unit-tested). Twenty-four daily cron entries in `vercel.json`, one per UTC hour.
+- **Not gaps, checked against the spec:** Ask Altely is specified as "search and questions" (no language model), and Compare shows before, after, actor and time as AC14 asks. Where a change came from is shown in History (F14).
+
+## 2026-12-11 — Ask Altely drafts an objective from a goal or a priority; Compare shows where a change came from (F8, F14, AC14)
+- **What it does:** In **Ask Altely**, any text that is not one of the built-in questions also offers **Draft an objective: <text>**. It opens Execution with the New objective form, and the objective with 3–4 key results is drafted from that goal straight away (Claude when a key is set, the rules otherwise; baselines start at 0). Nothing is created until the person presses Create, so Undo is the usual Undo of the create. In **Reports › Compare**, the "Changed by" column and the change list show where a check-in came from (Slack, the API or a connected source), as History does.
+- **Data:** no migration. The link is `/<org>/execution?draft=<goal>`; `NewObjectiveButton` opens the form from it and drops the parameter when the form closes. e2e in `e2e/drafts.spec.ts`.
+- **Priorities:** asking "priorities" lists the strategic priorities (with any other words narrowing the list); picking one drafts a company objective for it with the Pillar already set. `askIntent(...).priorities` in `lib/domain/ask.ts` (unit-tested).
+- **Left out:** nothing.
+
+## 2026-12-11 — Spec re-read, item by item: fixes (AC7, AC20, AC26/31/41, F2, F7, F11, F12, P4, P7)
+- **How:** the spec was re-read against the code item by item (F1–F18, P1–P14, AC1–AC42). The gaps found and fixed here:
+  - **Same filters in every Execution view (AC26, AC31, AC41):** Table, Kanban and Map all offer Status, Owner and Team under the same link keys (`f.status`, `f.owner`, `f.team`), so switching views shows the same OKRs. The Heat map (rows are teams) has the Team filter and keeps the others in the link. `lib/domain/okrFilters.ts` (unit-tested).
+  - **Off track without waiting (AC7):** a key result more than 25 points behind expected reads Off track everywhere, also when it has no check-in yet or only one from last week. Counts and tiles agree with the rows. "Not started" stays for the first weeks, as the spec says.
+  - **Check-ins are append-only (AC20, spec business rules):** a second check-in for the same week is a new row with the source "correction"; the latest counts, the earlier one stays in the history, and Undo removes only the new one. Nobody's check-in is overwritten.
+  - **Objective status (F7):** the summary line takes the worst status of its key results (each already using the org's thresholds) and weights progress by key result weight.
+  - **F2 rules:** up to 2 co-owners; the owner must be in the owning team or a team under it (company objectives: anyone); a third visibility, **Unit only** (people in the team and teams under it, plus leads above and admins).
+  - **F12:** followers of an objective are told when one of its key results gets worse; the inbox is grouped by the objective, key result or initiative each notification is about.
+  - **F11:** every report shows its as-of time (organisation time zone).
+  - **P4:** a lead can **Nudge the rest** (Home › My team): an in-app reminder to everyone with key results still due, with Undo.
+  - **P7:** the objective drawer has the tabs Overview · Key results · Initiatives · Check-ins · History · Discussion.
+- **Data:** no migration (the new enum values are plain text in SQLite). Unit tests for every rule; e2e in `e2e/spec-gaps-2.spec.ts`, `kanban.spec.ts` (the card now starts Off track), `dependencies.spec.ts`.
+- **Left out, next batch:** the larger F/P items: several supports links per objective (F2/F5), change requests beyond target changes (F10), approver settings and several reviewers (F9), sharing with people and expiring links plus the commenter role (F13), the full report filter set (F11), scoring/permission/notification settings with preview (P13), editable period dates and a kickoff thread (F1), Kanban objective cards and Columns starts (F2), session roles (P14).
+
+## 2026-12-11 — Change requests for any committed change; approver settings and several reviewers (F10, F9)
+- **What it does (F10):** on a committed key result, **Request a change** now covers the target, the due date, the owner, the weight, dropping the key result, and (when a new key result is added to a committed objective) the addition itself. Each request has a reason and an effective date, waits for the approver, and shows on the key result with before and after. Approving applies it; rejecting an added key result removes it. Every step has Undo. Editing those fields directly on a committed key result is refused with a pointer to Request a change.
+- **What it does (F9):** in **Settings › OKRs › Limits and approvals** an admin picks **who approves team OKRs** (the department lead, the CEO, or both) and, with several reviewers, **any one approves** or **all must approve**. Company OKRs stay with admins (the CEO or strategy lead role). The objective drawer shows the assigned reviewers (✓ once they approved), the rule and the **review due date** (a week after it was sent). Reviewers can **Approve**, **Approve with comments** (the comment shows on the objective and goes to the owner) or **Request changes**. With "all must approve" each approval is recorded and the objective moves on only after the last one; an admin's approval always completes it.
+- **Data:** migration `0036_change_kinds`: `change_requests.kind`, `before_text`, `after_text`; `objectives.approved_by`, `review_due`. `changePatch`/`guardedChanges` in `lib/domain/changes.ts`; `reviewerUnits`, `approveStep`, `reviewDueOn` in `lib/domain/approval.ts` (all unit-tested). e2e in `e2e/changes.spec.ts` and `e2e/planning.spec.ts`. Default: both reviewers, any one approves (as before).
+- **Left out:** review comments on single key results (comments go on the objective's discussion), and the review states Scheduled/Held for F10's mid-cycle review.
+
+## 2026-12-11 — Report filters, rules and notification settings with a preview, one History box, Alignment keeps its search (F11, P13, AC40, AC41)
+- **Report filters (F11):** Reports › Overview and Teams have one line with search and the filters **Owner, Priority, Status and Type** next to the team and cycle pickers. They are kept in the link (`?q=`, `?f.owner=` …), so a saved or shared report keeps them; the line shows how many key results are in the report. `matchesReport` in `lib/domain/reports.ts` (unit-tested).
+- **Rules, permissions and notifications (P13):** a new box in Settings › OKRs: team objectives need a supports link (on by default; off lets them go to review without one), members may create their own team's objectives (off by default), and the check-in day reminder, missed check-in reminder and weekly digest can each be switched off for the organisation. A **preview** says in plain words what the choices mean before you save; Save has Undo. `rulesOf`/`rulesPreview` in `lib/domain/orgRules.ts` (unit-tested); the reminder job, `sendBlockers` and `canCreateObjective` follow them.
+- **Strategy › History (AC40):** one box, "Closed periods", with a collapsible section per period instead of a box each.
+- **Alignment (AC41):** the toolbar with search and the view switch stays the same in Matrix, Tree and Chart; the search also narrows the Tree and the Chart (matching units with the units above them), and stays in the link.
+- **Data:** no migration (settings are JSON on the org).
+- **Left out:** chart annotations and scheduled report emails (F11), and scoring-band settings (P13: the bands stay 0.0–0.3 / 0.4–0.6 / 0.7–1.0 as the spec sets them).
+
+## 2026-12-11 — Cycle dates set by the admin and a kickoff thread (F1)
+- **What it does:** Settings › OKRs › Cycle now sets the next period's **start date** as well as its length. It must be a Monday after the current period ends (within a year); Save has Undo, and the .ics calendar follows. The planning board has a **Kickoff** box: the cycle's discussion thread, where leaders talk through the plan and any date changes before an admin applies them (comment, reply, resolve, Undo, @mentions as everywhere else; board viewers only read).
+- **Data:** no migration. `nextStartError` in `lib/domain/cycle.ts` (unit-tested); comments `on = "period"` (plain text in SQLite). e2e in `e2e/cycle.spec.ts` and `e2e/planning.spec.ts`.
+- **Left out:** the per-team planning-week checklist with owners and due dates (the planning board's set state per team covers draft → review → approved), and cycle champions per department.
+
+## 2026-12-11 — Approve re-checks the review rules; a link to a hidden OKR says access is denied (AC3, AC15)
+- **AC3:** approving an objective runs the same checks as Send to review (supports link, key results with a target, linked work or a priority). If key results changed while it was in review, the reviewer is told what is missing and nothing is approved.
+- **AC15:** opening a link to an objective or key result the person may not see shows "You don't have access to that item" and nothing else about it.
+- **Data:** no migration. `openDenied` in `lib/db/visibility.ts`; e2e in `e2e/visibility.spec.ts`.
+- **Left out:** nothing.
+
+## 2026-12-11 — Share with people, delegate edit rights, access requests (F13)
+- **What it does:** the objective drawer has a **Sharing** field. The owner, the unit's leads and admins can **Share…** an objective with named people (they see it even when it is private or unit only) and **delegate edit rights for the cycle** (delegates edit it and its key results; every change is logged in History). Someone who opens a link to an objective they may not see gets "You don't have access" and a **Request access** button; the owner is told, and the drawer lists the request as **Pending** with **Grant** (shares it) and **Deny**. Decided requests show **Granted** or **Denied** and who decided. Every step has Undo and tells the person.
+- **Data:** migration `0037_sharing`: `objectives.shared_with`, `objectives.delegates`, table `access_requests`. `canSeeObjective`, `canEditObjective`, `canShareObjective` (unit-tested); actions in `lib/db/accessActions.ts`; e2e in `e2e/visibility.spec.ts`.
+- **Left out:** expiring board links and a separate commenter role (members who don't own an OKR already comment and suggest without editing), and team leads opening drafting rights to the whole team during planning week (the "members can create" rule in Settings › OKRs covers it).
+
+## 2026-12-11 — Several supports links per objective (F2, F5)
+- **What it does:** besides its main supports link, an objective can **also support** up to five more key results (company objectives, priorities' OKRs or other teams' key results). The form adds them as chips; the drawer lists them as links; the company map shows a team objective under each company key result it supports.
+- **Data:** migration `0038_also`: `objectives.also_supports` (JSON list of key result ids, checked to be in the organisation). e2e in `e2e/okr-edit.spec.ts`.
+- **Left out:** the alignment matrix and coverage counts still follow the main link; the map draws one line per team objective.
+
+## 2026-12-11 — Alignment › Cascade (F5)
+- **What it does:** a fourth Alignment view, **Cascade**: the top-down list from each strategic priority to its company objectives and the team objectives that support them, as a foldable tree with team and progress. It shares the page's search (a match keeps its parents) and opens items in the side window.
+- **Data:** no new data; it uses the company map's data. e2e in `e2e/okr-views.spec.ts`.
+- **Left out:** image export of the alignment views.
+
+## 2026-12-11 — Kanban by team or owner; overrides and owner changes on the chart (F2, F14)
+- **What it does:** OKRs › Kanban has a **Columns** choice: Status (key result cards, as before), Team or Owner (objective cards with progress, status and confidence). Dropping an objective on another team asks to confirm, then moves it (the owner stays if they belong to the new team, otherwise the team lead takes over); dropping on another owner opens the hand-over with that person picked. The choice is kept in the link (`?by=`). Progress charts now also mark status overrides (with the reason) and direct owner changes, next to approved change requests.
+- **Data:** no new tables; owner changes come from the event log. Unit test in `lib/domain/okr.test.ts`, e2e in `e2e/views.spec.ts`.
+- **Left out:** nothing (Alt+← / Alt+→ moves a focused card to the column before or after, added 2026-12-11).
+
+## 2026-12-11 — Review states, decisions and a live review mode (F10)
+- **What it does:** a drafted mid-cycle review can be **saved as a draft**, **scheduled** for a date, **held** and then **published** (publishing straight from the draft still works). Board viewers see published reviews only. Each decision has an owner, a due date and Open/Done. **Live review** on a scheduled review shows who else is here, the agenda (at-risk items first) with a 5-minute timer per item, and a scribe role: whoever takes notes adds decisions.
+- **Data:** migration `0039_review_states` adds `state`, `scheduled_on`, `items` and `scribe_id` to `published_reviews`. Unit test in `lib/domain/reviews.test.ts`, e2e in `e2e/drafts.spec.ts`.
+- **Left out:** nothing (since 2026-12-11 the agenda timer is shared through the review heartbeat, and leads and admins are reminded the day before a scheduled review).
+
+## 2026-12-11 — Events on charts and weekly report emails (F11)
+- **What it does:** Reports › Overview has **Events on charts**: admins (anywhere) and leads (their teams) annotate a date with an event ("Price change") for the whole organisation or one team; it shows as a marker on every progress chart of that team and the teams under it. A saved report can be **emailed weekly** to its owner (with the Monday digest; in-app always, email outside the demo).
+- **Data:** migration `0040_annotations` adds `annotations` and `saved_reports.email_weekly`. Unit test in `lib/domain/reports.test.ts`, e2e in `e2e/reports-v2.spec.ts`.
+- **Left out:** nothing (since 2026-12-11 a point on the progress chart starts a comment on that week, and the weekly email carries the headline numbers and attaches the key results as CSV).
+
+## 2026-12-11 — Commenter role and access that ends on a date (F13)
+- **What it does:** a new system role, **Commenter**, sees what members see and can comment and suggest edits, but never checks in, creates, edits or shares. Admins can set **Access until** on a person (Settings › Organization › Users, in the person's side window): after that day the person (e.g. a board member) opens nothing in the organisation and sees "Your access has ended"; in the demo a button goes back to the default person. Admins never lose access.
+- **Data:** migration `0041_access_until` adds `people.access_until`; the Commenter role is in the product defaults and the demo seed (`permissions.okrs = "comment"`). Unit tests in `lib/domain/permissions.test.ts`, e2e in `e2e/visibility.spec.ts`.
+- **Left out:** guests (external advisors): the spec puts them in wave 3. Anonymous share links shipped on 2026-12-11 (see below).
+
+## 2026-12-11 — Save maps and alignment views as images (F5)
+- **What it does:** **Save as image** downloads the whole company map (every map on MapCanvas, from its tools) or the current Alignment view (Matrix, Chart, Cascade) as a PNG for a board pack. PDF stays with the browser's print dialog.
+- **Data:** none; uses the `html-to-image` package in the browser. e2e in `e2e/okr-views.spec.ts`.
+- **Left out:** nothing (since 2026-12-11 a dialog offers the whole picture or only the visible area, and the status legend under the image).
+
+## 2026-12-11 — Planning session roles (P14)
+- **What it does:** the session room shows the **facilitator**, the **scribe** and the **participants** present. A team lead names a facilitator from the team, who can then run the step timers like a lead; anyone takes the scribe role with **Take notes** and keeps the session notes, which everyone sees live.
+- **Data:** migration `0042_session_roles` adds `facilitator_id`, `scribe_id` and `notes` to `session_timers` (a row with step −1 holds roles before any step runs). Unit test in `lib/domain/presence.test.ts`, e2e in `e2e/drafts.spec.ts`.
+- **Left out:** nothing (since 2026-12-11 leads, admins and the facilitator merge a duplicate idea into another; its votes move over).
+
+## 2026-12-11 — Columns: "+" rows and ⌥ L linking (F2, F5)
+- **What it does:** in OKRs › Columns, a **+ Add objective** row adds an objective to the team chosen on the left, and **+ Add key result** adds a key result to the chosen objective (for people who may). With an objective selected, **⌥ L** (Alt+L) links it to another team's key result (its "supports" link), with Undo.
+- **Data:** none; reuses the objective and key result forms and the supports link. e2e in `e2e/views.spec.ts`.
+- **Left out:** nothing (since 2026-12-11 a fourth column lists the chosen key result's initiatives; "Open the key result" opens its drawer).
+
+## 2026-12-11 — Closing the remaining gaps (F2, F5, F10, F11, F13, P14)
+- **Kanban (F2):** Alt+← / Alt+→ moves a focused card, the same as a drop (status cards ask for the override reason; team and owner cards confirm).
+- **Columns (F2):** a fourth column lists the chosen key result's initiatives; one opens the initiative, "Open the key result" opens its drawer.
+- **Image export (F5):** "Save as image" asks for the whole picture or only the visible area (maps) and adds the status legend under it; the minimap is left out.
+- **Live review (F10):** the agenda timer is stored on the review and shared through its heartbeat, so every screen shows the same item and time; leads, admins or the scribe start it (Undo). The day before a scheduled review, leads and admins get a notification.
+- **Charts and report emails (F11):** a point on a key result's progress chart starts a comment on that week; the weekly saved-report email carries the headline numbers (also in the inbox) and attaches the key results as CSV.
+- **Share links (F13):** on Reports › Board, admins create an anonymous, read-only link to the board pack that works until a date (from tomorrow up to 90 days), see their links and revoke them (Undo). `/share/<token>` shows the company OKRs only, without signing in; an expired or revoked link says so. Only a hash of the token is stored, and the link is shown once.
+- **Planning session (P14):** leads, admins and the facilitator merge a duplicate idea into another; its votes move over (a person who voted on both gets that vote back); Undo restores both.
+- **Data:** migration 0043 (published_reviews timer columns, share_links table).
+- **Left out:** guests (external advisors) stay in wave 3 as the spec says; share links cover the board pack only.
+

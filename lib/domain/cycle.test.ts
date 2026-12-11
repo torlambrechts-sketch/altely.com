@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { checkInDayOf, missedDayOf, cycleError, addedLate, cycleEvents, toIcs, localClock, timeZoneOf, personTimeZone } from "./cycle";
+import { checkInDayOf, missedDayOf, cycleError, addedLate, cycleEvents, toIcs, localClock, timeZoneOf, personTimeZone, nextStartError } from "./cycle";
 
 const P = { id: "q2", label: "Q2 FY27", startOn: "2026-09-28", weeks: 13, state: "current" as const };
 const W = { planning: "Planning week", checkIn: "Check-in", review: "Mid-cycle review", close: "Close" };
@@ -51,7 +51,7 @@ describe("localClock (AC18: reminders at 09:00 local)", () => {
 
 import { TIME_ZONES as ZONES, REMINDER_UTC_HOURS, localClock as clock } from "./cycle";
 describe("reminder hours (AC18)", () => {
-  it("one of the job's UTC hours is 09:00 local in every zone, in winter and in summer", () => {
+  it("one of the job's UTC hours is the 09:00 hour locally in every zone, in winter and in summer", () => {
     for (const tz of ZONES) for (const day of ["2026-01-12", "2026-07-13"]) {
       const hit = REMINDER_UTC_HOURS.some((h) => clock(new Date(`${day}T${String(h).padStart(2, "0")}:00:00Z`), tz).hour === 9);
       expect(hit, `${tz} ${day}`).toBe(true);
@@ -66,3 +66,15 @@ describe("personTimeZone", () => {
     expect(personTimeZone(undefined, "Europe/Oslo")).toBe("Europe/Oslo");
   });
 });
+
+describe("next period start (F1)", () => {
+  const cur = { startOn: "2026-10-05", weeks: 13 };
+  it("must be a Monday after the current period", () => {
+    expect(nextStartError("2027-01-04", cur)).toBeNull();
+    expect(nextStartError("2027-01-05", cur)).toBe("cycle.err.monday");
+    expect(nextStartError("2026-12-28", cur)).toBe("cycle.err.overlap");
+    expect(nextStartError("nope", cur)).toBe("cycle.err.start");
+    expect(nextStartError("2029-01-01", cur)).toBe("cycle.err.start");
+  });
+});
+

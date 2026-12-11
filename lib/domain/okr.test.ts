@@ -129,7 +129,9 @@ describe("liveStatus (AC7)", () => {
     expect(liveStatus({ ...o, fresh: true })).toBe("on_track");
     expect(liveStatus({ ...o, overridden: true })).toBe("on_track");
     expect(liveStatus({ ...o, progress: 40 })).toBe("on_track");
-    expect(liveStatus({ ...o, stored: null })).toBe(null);
+    // No check-in at all but far behind expected: Off track too (the spec's "Not started" is only for the first 2 weeks).
+    expect(liveStatus({ ...o, stored: null })).toBe("off_track");
+    expect(liveStatus({ ...o, stored: null, expected: 10 })).toBe(null);
   });
 });
 
@@ -146,12 +148,13 @@ describe("avgConfidence (P1)", () => {
 });
 
 describe("objectiveSummary (P7)", () => {
-  it("averages progress, expected and confidence and sets the tone", async () => {
+  it("weights progress, averages expected and confidence, and takes the worst key result status (F7)", async () => {
     const { objectiveSummary } = await import("./okr");
     expect(objectiveSummary([])).toEqual({ progress: 0, expected: null, tone: "ns", confidence: null });
-    expect(objectiveSummary([{ progress: 40, expectedPct: 50, confidence: 7 }, { progress: 60, expectedPct: 50, confidence: null }])).toEqual({ progress: 50, expected: 50, tone: "on", confidence: 7 });
-    expect(objectiveSummary([{ progress: 30, expectedPct: 50 }]).tone).toBe("off");
-    expect(objectiveSummary([{ progress: 40, expectedPct: 50 }]).tone).toBe("risk");
+    expect(objectiveSummary([{ progress: 40, status: "on_track", expectedPct: 50, confidence: 7 }, { progress: 60, status: "on_track", expectedPct: 50, confidence: null }])).toEqual({ progress: 50, expected: 50, tone: "on", confidence: 7 });
+    expect(objectiveSummary([{ progress: 100, weight: 3, status: "on_track" }, { progress: 0, weight: 1, status: "at_risk" }])).toMatchObject({ progress: 75, tone: "risk" });
+    expect(objectiveSummary([{ progress: 90, status: "on_track" }, { progress: 10, status: "off_track" }]).tone).toBe("off");
+    expect(objectiveSummary([{ progress: 0, status: null }]).tone).toBe("ns");
   });
 });
 
@@ -162,4 +165,29 @@ describe("handOverError (F2)", () => {
     expect(handOverError({ ownerId: "a", toId: "b", note: "ok" })).toBe("handover.err.note");
     expect(handOverError({ ownerId: "a", toId: "b", note: "The Hamburg deals are with you now" })).toBeNull();
   });
+});
+
+describe("ownerInUnit (F2)", () => {
+  it("needs the owner in the unit or a unit under it; company objectives and no owner are free", async () => {
+    const { ownerInUnit } = await import("./okr");
+    const units = [{ id: "co", parentId: null }, { id: "sales", parentId: "co", leadId: "lead" }, { id: "nordics", parentId: "sales" }];
+    const members = [{ unitId: "nordics", personId: "ana" }];
+    expect(ownerInUnit("ana", "sales", units, members)).toBe(true);
+    expect(ownerInUnit("lead", "sales", units, members)).toBe(true);
+    expect(ownerInUnit("bob", "sales", units, members)).toBe(false);
+    expect(ownerInUnit("bob", "co", units, members)).toBe(true);
+    expect(ownerInUnit(null, "nordics", units, members)).toBe(true);
+  });
+});
+
+import { kanbanBy, objectiveColumns } from "./okr";
+describe("Kanban by team or owner (F2)", () => {
+  const objs = [
+    { unitId: "u2", unitName: "Sales", owner: { id: "p2", name: "Zoe" } },
+    { unitId: "u1", unitName: "Finance", owner: null },
+    { unitId: "u2", unitName: "Sales", owner: { id: "p1", name: "Anna" } },
+  ];
+  it("defaults to status", () => { expect(kanbanBy("x")).toBe("status"); expect(kanbanBy("owner")).toBe("owner"); });
+  it("one column per team, by name", () => expect(objectiveColumns(objs, "team").map((c) => c.label)).toEqual(["Finance", "Sales"]));
+  it("owners by name, no owner last", () => expect(objectiveColumns(objs, "owner").map((c) => c.value)).toEqual(["p1", "p2", "none"]));
 });

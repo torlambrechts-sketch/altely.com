@@ -174,6 +174,23 @@ export async function undo(slug: string, token: string): Promise<boolean> {
   return true;
 }
 
+/** F13: end a person's access after a day (or keep it open with null). Admins; Undo. */
+export async function setAccessUntil(slug: string, personId: string, until: string | null): Promise<Result> {
+  const ctx = await admin(slug);
+  const v = until ? String(until) : null;
+  if (v && !/^\d{4}-\d{2}-\d{2}$/.test(v)) return { ok: false, message: ctx.t["org.err.accessDate"] ?? "" };
+  const [p] = await db.select().from(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, String(personId ?? ""))));
+  if (!p) return { ok: false, message: "" };
+  const ops = await writeWithEvents.update(ctx, "people", p.id, { accessUntil: v }, { section: "people" });
+  return { ok: true, message: fill(ctx.t[v ? "org.toast.accessUntil" : "org.toast.accessOpen"] ?? "", { name: p.name, date: v ?? "" }), undo: signUndo({ kind: "ops", ops }) };
+}
+
+/** F13, demo only: after a demo person's access ended, go back to the default person. */
+export async function leaveEndedPerson(slug: string) {
+  const [org] = await db.select().from(orgs).where(eq(orgs.slug, String(slug ?? "")));
+  if (org?.isDemo) (await cookies()).delete(PERSON_COOKIE);
+}
+
 /** Demo only: switch which demo person you are. */
 export async function signInAs(slug: string, personId: string) {
   const ctx = await getCtx(slug);

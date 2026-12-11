@@ -30,7 +30,10 @@ export function KanbanBoard<C>({ columns, cards, column, cardKey, renderCard, on
             </h3>
             {col.badge && <div className="px-1">{col.badge}</div>}
             {list.map((c) => (
-              <article key={cardKey(c)} draggable={!!onMove} onDragStart={() => setDrag(c)} {...item(itemKey?.(c))} className="cursor-grab rounded-control border border-line bg-surface p-3 shadow-box outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <article key={cardKey(c)} draggable={!!onMove} onDragStart={() => setDrag(c)} {...item(itemKey?.(c))}
+                aria-keyshortcuts={onMove ? "Alt+ArrowLeft Alt+ArrowRight" : undefined}
+                // Keyboard moves: Alt+← / Alt+→ move the card to the column before or after, the same as a drop.
+                onKeyDownCapture={(e) => { if (!onMove || !e.altKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return; const i = columns.findIndex((x) => x.value === column(c)); const to = columns[i + (e.key === "ArrowLeft" ? -1 : 1)]; if (to) { e.preventDefault(); e.stopPropagation(); onMove(c, to.value); } }} className="cursor-grab rounded-control border border-line bg-surface p-3 shadow-box outline-none focus-visible:ring-2 focus-visible:ring-accent">
                 {renderCard(c)}
               </article>
             ))}

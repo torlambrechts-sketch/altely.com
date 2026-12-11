@@ -70,7 +70,31 @@ test("Columns: Team, then a team's objectives, then the chosen objective's key r
   await expect(cols.locator("[data-column='Key results']")).toContainText("Choose an objective.");
   await noSeriousA11y(page);
   expect(n).toBeGreaterThan(0);
+  // "+" rows add under the item selected to the left; ⌥ L links the selected objective to another team's key result.
+  await cols.getByRole("option", { name: /A faster, calmer SOC/ }).click();
+  // F2: a key result's initiatives in the fourth column; "Open the key result" opens its drawer.
+  await cols.locator("[data-column='Key results']").getByRole("option", { name: /playbook/i }).click();
+  await expect(cols.locator("[data-column='Initiatives']")).toContainText("SOAR playbook rollout");
+  await cols.locator("[data-column='Initiatives']").getByRole("button", { name: "Open the key result" }).click();
+  await expect(page.getByRole("complementary")).toContainText(/playbook/i);
+  await page.keyboard.press("Escape");
+  await cols.locator("[data-column='Key results']").getByRole("button", { name: "+ Add key result" }).click();
+  await expect(page.locator("[data-kr-form]")).toBeVisible();
+  await page.locator("[data-kr-form]").getByRole("button", { name: "Cancel" }).click();
+  await expect(cols.locator("[data-column='Objectives']").getByRole("button", { name: "+ Add objective" })).toBeVisible();
+  await cols.getByRole("option", { name: /A faster, calmer SOC/ }).focus();
+  await page.keyboard.press("Alt+KeyL");
+  const lf = page.locator("[data-link-form]");
+  await expect(lf).toBeVisible();
+  const pick = lf.getByLabel("Supports the key result");
+  const choice = await pick.locator("option").nth(1).getAttribute("value");
+  await pick.selectOption(choice!);
+  await lf.getByRole("button", { name: "Link" }).click();
+  await expect(page.locator("[data-toasts]")).toContainText("now supports");
+  await undo(page, "now supports");
+  // The view is kept per person: wait until Table is saved so the next tests start there.
   await sw(page).getByRole("tab", { name: "Table" }).click();
+  await expect(page).not.toHaveURL(/view=columns/);
 });
 
 test("dropping a Kanban card in another status column asks for a reason; Cancel changes nothing; Undo (AC27)", async ({ page }) => {
@@ -81,21 +105,33 @@ test("dropping a Kanban card in another status column asks for a reason; Cancel 
   await page.goto("/northwind/execution?tab=kanban");
   const card = () => page.locator("article", { has: page.locator("[data-card='Hamburg partners signed']") });
   const col = (s: string) => page.locator(`section[data-column='${s}']`);
-  await expect(col("at_risk").locator("[data-card='Hamburg partners signed']")).toBeVisible();
-  await card().dragTo(col("off_track"));
+  await expect(col("off_track").locator("[data-card='Hamburg partners signed']")).toBeVisible();
+  await card().dragTo(col("at_risk"));
   const f = page.locator("[data-override-form]");
   await expect(f).toBeVisible();
   await f.getByRole("button", { name: "Cancel" }).click();
-  await expect(col("at_risk").locator("[data-card='Hamburg partners signed']")).toBeVisible();
+  await expect(col("off_track").locator("[data-card='Hamburg partners signed']")).toBeVisible();
+  // F2: Alt+← / Alt+→ moves the focused card by keyboard, the same as a drop.
+  await card().focus();
+  await page.keyboard.press("Alt+ArrowLeft");
+  await expect(f).toBeVisible();
+  await f.getByRole("button", { name: "Cancel" }).click();
 
-  await card().dragTo(col("off_track"));
+  await card().dragTo(col("at_risk"));
   await f.getByRole("button", { name: "Override status" }).click();
   await expect(f.getByRole("alert")).toBeVisible();
   await f.getByLabel(/Why override/).fill("HanseNet paused all partner contracts until March.");
   await f.getByRole("button", { name: "Override status" }).click();
-  await expect(col("off_track").locator("[data-card='Hamburg partners signed']")).toBeVisible();
-  await undo(page, "Hamburg partners signed");
   await expect(col("at_risk").locator("[data-card='Hamburg partners signed']")).toBeVisible();
+  // F14: the override is a marker on the progress chart.
+  await card().click();
+  await expect(page.getByRole("complementary").locator("[data-trend]")).toContainText("Status overridden to At risk: HanseNet paused");
+  // F11: a chart point starts a comment on that week.
+  await page.getByRole("complementary").locator("[data-trend-point]").last().click();
+  await expect(page.getByRole("complementary").locator("[data-discussion=kr] > [data-composer] textarea")).toHaveValue(/^\S.* \(.+\): $/);
+  await page.keyboard.press("Escape");
+  await undo(page, "Hamburg partners signed");
+  await expect(col("off_track").locator("[data-card='Hamburg partners signed']")).toBeVisible();
 });
 
 test("two people edit the description at the same time: both changes are kept (AC20)", async ({ page, browser }) => {
@@ -124,4 +160,44 @@ test("two people edit the description at the same time: both changes are kept (A
   await expect(b.locator("[data-description-text]")).not.toContainText("Review in week 6.");
   await other.context().close();
   await undo(page, 'Description of "A faster, calmer SOC" saved');
+});
+
+/** HTML drag and drop by events (a mouse drag over the narrow team columns is not reliable headless). */
+async function drop(page: Page, from: import("@playwright/test").Locator, to: import("@playwright/test").Locator) {
+  const dt = await page.evaluateHandle(() => new DataTransfer());
+  await from.dispatchEvent("dragstart", { dataTransfer: dt });
+  await to.dispatchEvent("dragover", { dataTransfer: dt });
+  await to.dispatchEvent("drop", { dataTransfer: dt });
+}
+
+test("Kanban by team or owner shows objective cards; a drop moves the objective after a confirm; Undo (F2)", async ({ page }) => {
+  await page.goto("/northwind/execution?scope=all");
+  await page.getByRole("button", { name: /signed in as/i }).click();
+  await page.getByRole("menuitem", { name: /Tor L\./ }).click();
+  await expect(page.getByRole("button", { name: /signed in as Tor L\./i })).toBeVisible();
+  await page.goto("/northwind/execution?view=kanban&scope=all");
+  await page.locator("[data-kanban-by]").selectOption("team");
+  await expect(page).toHaveURL(/by=team/);
+  const SOC = "A faster, calmer SOC";
+  const card = () => page.locator("article", { has: page.locator(`[data-objective-card='${SOC}']`) });
+  const from = await page.locator("section[data-column]", { has: page.locator(`[data-objective-card='${SOC}']`) }).getAttribute("data-column");
+  const target = page.locator(`section[data-column]:not([data-column='${from}'])`).first();
+  const to = await target.getAttribute("data-column");
+  await noSeriousA11y(page);
+  await drop(page, card(), target);
+  const c = page.locator("[data-move-confirm]");
+  await c.getByRole("button", { name: "Cancel" }).click();
+  await expect(page.locator(`section[data-column='${from}'] [data-objective-card='${SOC}']`)).toBeVisible();
+  await drop(page, card(), target);
+  await c.getByRole("button", { name: "Move" }).click();
+  await expect(page.locator(`section[data-column='${to}'] [data-objective-card='${SOC}']`)).toBeVisible();
+  await undo(page, SOC);
+  await expect(page.locator(`section[data-column='${from}'] [data-objective-card='${SOC}']`)).toBeVisible();
+  // By owner: a drop opens the hand-over with that person picked.
+  await page.locator("[data-kanban-by]").selectOption("owner");
+  const ownerCol = page.locator("section[data-column]:not([data-column='none'])", { hasNot: page.locator(`[data-objective-card='${SOC}']`) }).first();
+  const who = await ownerCol.getAttribute("data-column");
+  await drop(page, card(), ownerCol);
+  await expect(page.locator("[data-handover-form] select")).toHaveValue(who!);
+  await page.locator("[data-handover-form]").getByRole("button", { name: "Cancel" }).click();
 });

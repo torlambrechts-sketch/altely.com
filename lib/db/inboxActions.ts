@@ -7,7 +7,7 @@ import { getCtx } from "./context";
 import { signUndo } from "./undoToken";
 import { writeWithEvents, type UndoOp } from "./writeWithEvents";
 import { MUTE_KEY, TZ_KEY } from "./notify";
-import { TIME_ZONES } from "@/lib/domain/cycle";
+import { isTimeZone } from "@/lib/domain/cycle";
 import { MUTABLE } from "@/lib/domain/notify";
 import { fill } from "@/lib/domain/format";
 import type { Result } from "./actions";
@@ -45,7 +45,7 @@ export async function setMuted(slug: string, kinds: string[]): Promise<Result> {
 export async function setTimeZone(slug: string, zone: string): Promise<Result> {
   const ctx = await getCtx(slug);
   const t = (k: string) => ctx.t[k] ?? k;
-  const v = z.union([z.enum(TIME_ZONES), z.literal("")]).safeParse(zone);
+  const v = z.union([z.string().refine(isTimeZone), z.literal("")]).safeParse(zone);
   if (!v.success) return { ok: false, message: t("err.invalid") };
   const [before] = await db.select().from(userPrefs).where(and(eq(userPrefs.orgId, ctx.org.id), eq(userPrefs.personId, ctx.me.id), eq(userPrefs.key, TZ_KEY)));
   await db.insert(userPrefs).values({ orgId: ctx.org.id, personId: ctx.me.id, key: TZ_KEY, value: v.data })

@@ -30,3 +30,12 @@ describe("notifications", () => {
     expect(worsened("at_risk", "on_track")).toBe(false);
   });
 });
+
+describe("subjectOf (F12 inbox by object)", () => {
+  it("reads the item from the link", async () => {
+    const { subjectOf } = await import("./notify");
+    expect(subjectOf("home?tab=team&open=kr:k1")).toEqual({ kind: "kr", id: "k1" });
+    expect(subjectOf("execution?open=obj:o2&x=1")).toEqual({ kind: "obj", id: "o2" });
+    expect(subjectOf("home?tab=me")).toBeNull();
+  });
+});

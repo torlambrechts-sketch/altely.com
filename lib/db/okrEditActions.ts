@@ -2,13 +2,15 @@
 import { and, eq, inArray, isNull, max } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
-import { objectives, keyResults, krContributors, checkIns, followUps, units, people, pillars } from "@/db/schema";
+import { objectives, keyResults, krContributors, checkIns, units, people, pillars, members } from "@/db/schema";
 import { getCtx, type Ctx } from "./context";
 import { signUndo } from "./undoToken";
 import { writeWithEvents, type UndoOp } from "./writeWithEvents";
+import { supportLinks, krChildren } from "./krTree";
 import { canCreateObjective, canEditObjective, cleanContributors, contributorDiff, targetError, baselineLocked, overwrites } from "@/lib/domain/okrEdit";
 import { KR_FORMATS, DECISIONS, KR_DIRECTIONS, OBJECTIVE_KINDS, CADENCES } from "@/lib/domain/enums";
 import { fill } from "@/lib/domain/format";
+import { ownerInUnit } from "@/lib/domain/okr";
 import type { Result } from "./actions";
 import { objectiveOpen, periodForNew, objectivePeriod, getPeriods } from "./periods";
 import { canCarry, carriedKrs } from "@/lib/domain/carryOver";
@@ -16,7 +18,7 @@ import { canGrade, needsReason } from "@/lib/domain/grading";
 import { latest, progress, weekOf, handOverError } from "@/lib/domain/okr";
 import { notify } from "./notify";
 import { newState } from "@/lib/domain/approval";
-import { canApproveChange, needsApproval } from "@/lib/domain/changes";
+import { canApproveChange, needsApproval, guardedChanges } from "@/lib/domain/changes";
 import { limitsOf, overHardCap, tagsNotAllowed } from "@/lib/domain/limits";
 import { privateError, canRestore, inTrash } from "@/lib/domain/visibility";
 import { VISIBILITIES } from "@/lib/domain/enums";
@@ -29,7 +31,7 @@ import { mergeText } from "@/lib/domain/merge";
 const id = z.string().min(1);
 const optId = z.string().nullable().transform((v) => v || null);
 const ObjectiveInput = z.object({ unitId: id, title: z.string().trim().min(1).max(120), ownerId: optId, supportsKrId: optId, pillarId: optId, periodId: optId.optional(), kind: z.enum(OBJECTIVE_KINDS).default("committed"), visibility: z.enum(VISIBILITIES).default("public"), privateReason: z.string().trim().max(300).default(""),
-  coOwnerIds: z.array(id).max(5).default([]), tags: z.array(z.string().trim().min(1).max(24)).max(6).default([]) });
+  coOwnerIds: z.array(id).max(2).default([]), tags: z.array(z.string().trim().min(1).max(24)).max(6).default([]), /** F2/F5: more supports links. */ alsoSupports: z.array(id).max(5).default([]) });
 const KrInput = z.object({
   title: z.string().trim().min(1).max(120), ownerId: optId, contributorIds: z.array(id).max(20).default([]),
   format: z.enum(KR_FORMATS), startValue: z.coerce.number().finite(), target: z.coerce.number().finite(),
@@ -38,32 +40,29 @@ const KrInput = z.object({
 });
 
 const tr = (ctx: Ctx) => (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
+/** Every extra supports link is a key result in this org (F2/F5). */
+const allInOrg = async (ctx: Ctx, ids: string[]) => { for (const x of ids) if (!(await inOrg(ctx, keyResults, x))) return false; return true; };
 const inOrg = async <T extends typeof units | typeof people | typeof pillars | typeof keyResults>(ctx: Ctx, table: T, rowId: string | null) =>
   !rowId || (await db.select({ id: table.id }).from(table as typeof units).where(and(eq((table as typeof units).orgId, ctx.org.id), eq((table as typeof units).id, rowId)))).length > 0;
 const getObjective = async (ctx: Ctx, objId: string) => (await db.select().from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.id, objId))))[0];
 const getKr = async (ctx: Ctx, krId: string) => (await db.select().from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId))))[0];
 
 /** Objectives that support these key results lose the link when they go (set null); undo puts it back. */
-async function supportLinks(ctx: Ctx, krIds: string[]): Promise<UndoOp[]> {
-  if (!krIds.length) return [];
-  const rows = await db.select({ id: objectives.id, supportsKrId: objectives.supportsKrId }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), inArray(objectives.supportsKrId, krIds)));
-  return rows.map((r) => ({ op: "update" as const, table: "objectives" as const, id: r.id, values: { supportsKrId: r.supportsKrId } }));
-}
 /** The error message when tags are not on the org's locked tag list (F2), else null. */
 function tagsError(ctx: Ctx, tags: string[]): string | null {
   const lim = limitsOf(ctx.org.settings);
   const bad = tagsNotAllowed(tags, lim);
   return bad.length ? tr(ctx)("limits.err.tags", { tags: bad.join(", "), allowed: lim.tags.join(", ") }) : null;
 }
-async function krChildren(ctx: Ctx, krIds: string[]) {
-  if (!krIds.length) return [];
-  const org = ctx.org.id;
-  const [cs, cis, fus] = await Promise.all([
-    db.select().from(krContributors).where(and(eq(krContributors.orgId, org), inArray(krContributors.keyResultId, krIds))),
-    db.select().from(checkIns).where(and(eq(checkIns.orgId, org), inArray(checkIns.keyResultId, krIds))),
-    db.select().from(followUps).where(and(eq(followUps.orgId, org), inArray(followUps.keyResultId, krIds))),
+
+/** F2: the owner must be a member of the owning unit (or a unit under it). */
+async function ownerError(ctx: Ctx, ownerId: string | null, unitId: string): Promise<string | null> {
+  if (!ownerId) return null;
+  const [us, ms] = await Promise.all([
+    db.select({ id: units.id, parentId: units.parentId, leadId: units.leadId }).from(units).where(eq(units.orgId, ctx.org.id)),
+    db.select({ unitId: members.unitId, personId: members.personId }).from(members).where(eq(members.orgId, ctx.org.id)),
   ]);
-  return [{ table: "krContributors" as const, rows: cs }, { table: "checkIns" as const, rows: cis }, { table: "followUps" as const, rows: fus }];
+  return ownerInUnit(ownerId, unitId, us, ms) ? null : tr(ctx)("okrEdit.err.ownerUnit");
 }
 
 /** A new objective in a unit. Admins and the unit's leads. */
@@ -73,7 +72,8 @@ export async function createObjective(slug: string, input: z.input<typeof Object
   if (!v.success) return { ok: false, message: t("okrEdit.err.title") };
   const pe = privateError(v.data); if (pe) return { ok: false, message: t(pe) };
   if (!canCreateObjective(ctx.actor, v.data.unitId)) return { ok: false, message: t("okrEdit.err.notAllowed") };
-  if (!(await inOrg(ctx, units, v.data.unitId)) || !(await inOrg(ctx, people, v.data.ownerId)) || !(await inOrg(ctx, keyResults, v.data.supportsKrId)) || !(await inOrg(ctx, pillars, v.data.pillarId))) return { ok: false, message: t("okrEdit.err.invalid") };
+  if (!(await inOrg(ctx, units, v.data.unitId)) || !(await inOrg(ctx, people, v.data.ownerId)) || !(await inOrg(ctx, keyResults, v.data.supportsKrId)) || !(await inOrg(ctx, pillars, v.data.pillarId)) || !(await allInOrg(ctx, v.data.alsoSupports))) return { ok: false, message: t("okrEdit.err.invalid") };
+  const oe = await ownerError(ctx, v.data.ownerId, v.data.unitId); if (oe) return { ok: false, message: oe };
   const periodId = await periodForNew(ctx, v.data.periodId);
   if (periodId === false) return { ok: false, message: t("period.err.closed") };
   const tagErr = tagsError(ctx, v.data.tags);
@@ -90,7 +90,7 @@ export async function createObjective(slug: string, input: z.input<typeof Object
   const tpl = !templateId ? undefined : templateId.startsWith("org:") ? (await orgTemplatesFor(ctx)).find((x) => x.id === templateId) : TEMPLATES.find((x) => x.id === templateId);
   // F14: an accepted AI draft is logged with source "ai".
   if (!tpl && drafted?.length) ctx = { ...ctx, source: "ai" };
-  const r = await writeWithEvents.insert(ctx, "objectives", { ...v.data, privateReason: v.data.visibility === "private" ? v.data.privateReason : "", periodId, approval: newState(state), sort: (m?.n ?? 0) + 1, templateId: tpl?.id ?? null }, { section: "okrs", unitId: v.data.unitId });
+  const r = await writeWithEvents.insert(ctx, "objectives", { ...v.data, alsoSupports: [...new Set(v.data.alsoSupports)].filter((x) => x !== v.data.supportsKrId), privateReason: v.data.visibility === "private" ? v.data.privateReason : "", periodId, approval: newState(state), sort: (m?.n ?? 0) + 1, templateId: tpl?.id ?? null }, { section: "okrs", unitId: v.data.unitId });
   // Or from an accepted draft (F8): the drafted key results, baselines left at their suggested start.
   const dk = z.array(DraftKr).max(4).safeParse(drafted ?? []);
   const extra = tpl ? templateKrs(tpl) : dk.success ? templateKrs({ krs: dk.data }) : [];
@@ -117,8 +117,9 @@ export async function updateObjective(slug: string, objId: string, input: z.inpu
   if (!(await objectiveOpen(ctx, o.id))) return { ok: false, message: t("period.err.closed") };
   // AC20: never overwrite someone else's change silently.
   if (version && o.updatedAt.getTime() > version) return { ok: false, message: t("okrEdit.err.stale") };
-  if (!(await inOrg(ctx, people, v.data.ownerId)) || !(await inOrg(ctx, keyResults, v.data.supportsKrId)) || !(await inOrg(ctx, pillars, v.data.pillarId))) return { ok: false, message: t("okrEdit.err.invalid") };
-  const ops = await writeWithEvents.update(ctx, "objectives", objId, { title: v.data.title, ownerId: v.data.ownerId, supportsKrId: v.data.supportsKrId, pillarId: v.data.pillarId, kind: v.data.kind, visibility: v.data.visibility, privateReason: v.data.visibility === "private" ? v.data.privateReason : "", coOwnerIds: v.data.coOwnerIds.filter((x) => x !== v.data.ownerId), tags: [...new Set(v.data.tags)] }, { section: "okrs" });
+  if (!(await inOrg(ctx, people, v.data.ownerId)) || !(await inOrg(ctx, keyResults, v.data.supportsKrId)) || !(await inOrg(ctx, pillars, v.data.pillarId)) || !(await allInOrg(ctx, v.data.alsoSupports))) return { ok: false, message: t("okrEdit.err.invalid") };
+  if (v.data.ownerId !== o.ownerId) { const oe = await ownerError(ctx, v.data.ownerId, o.unitId); if (oe) return { ok: false, message: oe }; }
+  const ops = await writeWithEvents.update(ctx, "objectives", objId, { title: v.data.title, ownerId: v.data.ownerId, supportsKrId: v.data.supportsKrId, pillarId: v.data.pillarId, kind: v.data.kind, visibility: v.data.visibility, privateReason: v.data.visibility === "private" ? v.data.privateReason : "", coOwnerIds: v.data.coOwnerIds.filter((x) => x !== v.data.ownerId), tags: [...new Set(v.data.tags)], alsoSupports: [...new Set(v.data.alsoSupports)].filter((x) => x !== v.data.supportsKrId) }, { section: "okrs" });
   return { ok: true, message: t("okrEdit.toast.saved", { title: v.data.title }), undo: signUndo({ kind: "ops", ops }) };
 }
 
@@ -202,8 +203,12 @@ export async function createKr(slug: string, objId: string, input: z.input<typeo
   const kr = { title, ownerId, format, startValue, target, direction, weight, dueOn, cadence };
   const r = await writeWithEvents.insert(ctx, "keyResults", { ...kr, objectiveId: objId, unitId: o.unitId, sort: (m?.n ?? 0) + 1 }, { section: "okrs", unitId: o.unitId });
   for (const pid of contributors) await writeWithEvents.insert(ctx, "krContributors", { keyResultId: r.id, personId: pid }, { section: "okrs", unitId: o.unitId });
-  // Deleting the key result takes its contributors with it.
-  return { ok: true, message: t("okrEdit.toast.krAdded", { title: kr.title }), undo: signUndo({ kind: "ops", ops: r.undo }) };
+  // F10: a key result added to a committed objective mid-period waits for the approver (rejecting it takes it away again).
+  const per = await objectivePeriod(ctx, o.id);
+  const pending = needsApproval({ committed: o.kind !== "aspirational", running: per?.state === "current", approver: canApproveChange(ctx.actor, o.unitId, await getUnits(ctx.org.id)) }, limitsOf(ctx.org.settings).targetApproval);
+  if (pending) await writeWithEvents.insert(ctx, "changeRequests", { keyResultId: r.id, kind: "add", before: 0, after: kr.target, reason: t("change.addReason"), requestedBy: ctx.me.id, status: "pending" }, { section: "change", unitId: o.unitId });
+  // Deleting the key result takes its contributors (and its change request) with it.
+  return { ok: true, message: t(pending ? "change.toast.addPending" : "okrEdit.toast.krAdded", { title: kr.title }), undo: signUndo({ kind: "ops", ops: r.undo }) };
 }
 
 /** Change a key result: title, owner, contributors, format, start and target. Check-ins stay; progress follows. */
@@ -220,8 +225,8 @@ export async function updateKr(slug: string, krId: string, input: z.input<typeof
   const o = await getObjective(ctx, k.objectiveId);
   if (!o || !canEditObjective(ctx.actor, o)) return { ok: false, message: t("okrEdit.err.notAllowed") };
   if (!(await objectiveOpen(ctx, o.id))) return { ok: false, message: t("period.err.closed") };
-  // A committed key result's target changes mid-period through a change request, unless the editor can approve it (F10, AC12).
-  if (v.data.target !== k.target) {
+  // A committed key result's target, due date, owner and weight change mid-period through a change request, unless the editor can approve it (F10, AC12).
+  if (v.data.target !== k.target || guardedChanges({ dueOn: k.dueOn ?? null, ownerId: k.ownerId, weight: k.weight ?? 1 }, { dueOn: v.data.dueOn ?? null, ownerId: v.data.ownerId ?? null, weight: v.data.weight }).length) {
     const per = await objectivePeriod(ctx, o.id);
     const approver = canApproveChange(ctx.actor, k.unitId, await getUnits(ctx.org.id));
     if (needsApproval({ committed: o.kind !== "aspirational", running: per?.state === "current", approver }, limitsOf(ctx.org.settings).targetApproval)) return { ok: false, message: t("change.err.useRequest") };
@@ -371,8 +376,24 @@ export async function handOver(slug: string, objId: string, toId: string, note: 
   const err = handOverError({ ownerId: o.ownerId, toId: String(toId ?? ""), note: String(note ?? "") }); if (err) return { ok: false, message: t(err) };
   const [to] = await db.select({ id: people.id, name: people.name }).from(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, toId)));
   if (!to) return { ok: false, message: t("okrEdit.err.invalid") };
+  { const oe = await ownerError(ctx, to.id, o.unitId); if (oe) return { ok: false, message: oe }; }
   const ops = await writeWithEvents.update(ctx, "objectives", objId, { ownerId: to.id, coOwnerIds: (o.coOwnerIds ?? []).filter((x: string) => x !== to.id) }, { section: "okrs" });
   const c = await writeWithEvents.insert(ctx, "comments", { on: "objective", entityId: objId, kind: "comment", authorId: ctx.me.id, body: t("handover.comment", { name: to.name, note: note.trim() }) }, { section: "okrs" });
   await notify(ctx.org.id, [to.id], "mention", { title: t("handover.n.title", { title: o.title }), body: note.trim(), link: `execution?scope=all&open=obj:${objId}` }, ctx.me.id);
   return { ok: true, message: t("handover.toast", { title: o.title, name: to.name }), undo: signUndo({ kind: "ops", ops: [...ops, ...c.undo] }) };
+}
+
+/** F2: Kanban by team: move an objective to another team after a confirm. The owner stays when they belong to the new team, else the team's lead owns it. */
+export async function moveObjectiveUnit(slug: string, objId: string, unitId: string): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const o = await getObjective(ctx, objId);
+  if (!o || o.deletedAt) return { ok: false, message: t("checkin.err.notFound") };
+  if (o.unitId === unitId) return { ok: false, message: t("okrEdit.err.invalid") };
+  if (!canEditObjective(ctx.actor, o) || !canCreateObjective(ctx.actor, String(unitId ?? ""))) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  if (!(await objectiveOpen(ctx, o.id))) return { ok: false, message: t("period.err.closed") };
+  const [u] = await db.select({ id: units.id, name: units.name, leadId: units.leadId }).from(units).where(and(eq(units.orgId, ctx.org.id), eq(units.id, unitId)));
+  if (!u) return { ok: false, message: t("okrEdit.err.invalid") };
+  const ownerId = o.ownerId && !(await ownerError(ctx, o.ownerId, u.id)) ? o.ownerId : u.leadId ?? null;
+  const ops = await writeWithEvents.update(ctx, "objectives", objId, { unitId: u.id, ownerId }, { section: "okrs" });
+  return { ok: true, message: t("kanban.moved", { title: o.title, to: u.name }), undo: signUndo({ kind: "ops", ops }) };
 }

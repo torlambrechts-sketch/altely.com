@@ -19,6 +19,10 @@ test("a team lead creates an objective with a key result, edits it, deletes it a
   await of.getByLabel("Title").fill("Make Hamburg our second home");
   await of.getByLabel("Owner").selectOption({ label: "Paul W." });
   await of.getByLabel("Type").selectOption("aspirational");
+  // F2/F5: supports links are many-to-many: a main link and more.
+  await of.getByLabel("Supports").selectOption({ index: 1 });
+  await of.getByLabel("Also supports").selectOption({ index: 1 });
+  await expect(of.locator("[data-also-supports-pick] li")).toHaveCount(1);
   await noSeriousA11y(page);
   await of.getByRole("button", { name: "Create" }).click();
   await expect(page.getByText("Objective added: Make Hamburg our second home")).toBeVisible();
@@ -26,6 +30,7 @@ test("a team lead creates an objective with a key result, edits it, deletes it a
   const drawer = page.getByRole("complementary", { name: "Make Hamburg our second home" });
   await expect(drawer).toBeVisible();
   await expect(drawer.locator("[data-objective-kind]")).toContainText("Aspirational");
+  await expect(drawer.locator("[data-also-supports] button")).toHaveCount(1);
   await drawer.getByRole("button", { name: "Add key result" }).click();
   const kf = page.locator("[data-kr-form]");
   await kf.getByLabel("Title").fill("Hamburg office open");
@@ -39,6 +44,7 @@ test("a team lead creates an objective with a key result, edits it, deletes it a
   await kf.getByLabel("Weight").selectOption("2");
   await kf.getByRole("button", { name: "Create" }).click();
   await expect(page.getByText("Key result added: Hamburg office open")).toBeVisible();
+  await drawer.getByRole("tab", { name: "Key results" }).click();
   await expect(drawer.locator("[data-objective-krs]")).toContainText("Hamburg office open");
 
   await drawer.getByRole("button", { name: /Hamburg office open/ }).click();

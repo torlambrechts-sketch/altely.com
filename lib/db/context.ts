@@ -10,10 +10,12 @@ import { orgs, people, roles, members, units } from "@/db/schema";
 import { UI } from "@/lib/strings";
 import type { Actor } from "@/lib/domain/permissions";
 import { currentUser } from "./auth";
+import { rulesOf } from "@/lib/domain/orgRules";
+import { accessEnded } from "@/lib/domain/permissions";
 
 export const PERSON_COOKIE = "bt_person";
 
-export type EventSource = "web" | "slack" | "api" | "ai" | "sync";
+export type EventSource = "web" | "slack" | "api" | "ai" | "sync" | "correction";
 export type Ctx = { org: typeof orgs.$inferSelect; me: typeof people.$inferSelect; actor: Actor; t: Record<string, string>; /** Where writes come from (F14 History); web when unset. */ source?: EventSource };
 
 const apiStore = new AsyncLocalStorage<Ctx>();
@@ -42,6 +44,8 @@ export const getCtx = cache(async (slug: string): Promise<Ctx> => {
     pick = all.find((r) => r.p.userId === user.id);
   }
   if (!pick) notFound();
+  // F13: access that ended (e.g. a board member's) opens nothing in the org.
+  if (accessEnded(pick.p.accessUntil, new Date().toISOString().slice(0, 10), !!pick.admin)) redirect(`/access-ended?org=${encodeURIComponent(slug)}&until=${pick.p.accessUntil}`);
   return buildCtx(org, pick);
 });
 
@@ -51,8 +55,9 @@ async function buildCtx(org: typeof orgs.$inferSelect, pick: Pick): Promise<Ctx>
     .where(and(eq(members.orgId, org.id), eq(members.personId, pick.p.id), or(eq(members.role, "leader"), eq(members.role, "admin"))));
   // The unit's Lead (units.lead_id) leads it too, as well as members with a leader role.
   const ledUnits = await db.select({ unitId: units.id }).from(units).where(and(eq(units.orgId, org.id), eq(units.leadId, pick.p.id)));
+  const memberOf = await db.select({ unitId: members.unitId }).from(members).where(and(eq(members.orgId, org.id), eq(members.personId, pick.p.id)));
   const t = applyTerms(await getStrings(), org.settings?.terms);
-  return { org, me: pick.p, actor: { personId: pick.p.id, isAdmin: !!pick.admin, leadOf: [...new Set([...lead, ...ledUnits].map((l) => l.unitId))], viewer: !pick.admin && pick.perms?.okrs === "company" }, t };
+  return { org, me: pick.p, actor: { personId: pick.p.id, isAdmin: !!pick.admin, leadOf: [...new Set([...lead, ...ledUnits].map((l) => l.unitId))], viewer: !pick.admin && pick.perms?.okrs === "company", commenter: !pick.admin && pick.perms?.okrs === "comment", memberOf: [...new Set([...memberOf, ...ledUnits].map((l) => l.unitId))], membersCreate: rulesOf(org.settings).membersCreate }, t };
 }
 
 /** Context for one person of an org without a browser session (public API keys). */
@@ -60,6 +65,7 @@ export async function ctxForPerson(orgId: string, personId: string, source?: Eve
   const org = await db.query.orgs.findFirst({ where: eq(orgs.id, orgId) });
   const [pick] = await db.select({ p: people, admin: roles.isAdmin, perms: roles.permissions }).from(people)
     .leftJoin(roles, eq(roles.id, people.roleId)).where(and(eq(people.orgId, orgId), eq(people.id, personId)));
+  if (pick && accessEnded(pick.p.accessUntil, new Date().toISOString().slice(0, 10), !!pick.admin)) return null;
   return org && pick ? { ...(await buildCtx(org, pick as Pick)), ...(source ? { source } : {}) } : null;
 }
 

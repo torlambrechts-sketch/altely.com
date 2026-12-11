@@ -110,7 +110,8 @@ export type TrendPoint = { n: number; label: string; actual: number | null; idea
  * A key result's value by week of the period (solid line, accent) against the ideal path from start to target (dashed, grey).
  * The latest value is labelled; every point has a hover title; a hidden table carries the numbers for screen readers.
  */
-export function TrendLine({ label, points, markers = [], height = 160 }: { label: string; points: TrendPoint[]; markers?: { n: number; label: string }[]; height?: number }) {
+export function TrendLine({ label, points, markers = [], height = 160, onPoint, pointLabel }: { label: string; points: TrendPoint[]; markers?: { n: number; label: string }[]; height?: number;
+  /** F11: points become buttons (click or Enter), e.g. to comment on that week. */ onPoint?: (p: TrendPoint) => void; pointLabel?: (p: TrendPoint) => string }) {
   const t = useT();
   const vals = points.flatMap((p) => (p.actual === null ? [p.ideal] : [p.ideal, p.actual]));
   const lo = Math.min(...vals), hi = Math.max(...vals), span = hi - lo || 1;
@@ -124,7 +125,7 @@ export function TrendLine({ label, points, markers = [], height = 160 }: { label
   const ticks = [points[0], last, points[points.length - 1]].filter((p, i, a): p is TrendPoint => !!p && a.findIndex((q) => q?.n === p.n) === i);
   return (
     <figure className="m-0 flex flex-col gap-2" data-chart="trend-line">
-      <svg viewBox={`0 0 ${W} ${height}`} width="100%" height={height} aria-hidden className="block overflow-visible">
+      <svg viewBox={`0 0 ${W} ${height}`} width="100%" height={height} aria-hidden={onPoint ? undefined : true} role={onPoint ? "group" : undefined} aria-label={onPoint ? label : undefined} className="block overflow-visible">
         <line x1={padX} x2={W - padX} y1={height - padBottom} y2={height - padBottom} stroke="var(--chart-axis)" strokeWidth={1} />
         {markers.map((m, i) => (
           <g key={i} data-trend-marker>
@@ -136,9 +137,10 @@ export function TrendLine({ label, points, markers = [], height = 160 }: { label
         <polyline points={ideal} fill="none" stroke="var(--chart-ideal)" strokeWidth={2} strokeDasharray="6 5" />
         {line && <polyline points={line} fill="none" stroke="var(--accent)" strokeWidth={2} strokeLinejoin="round" />}
         {actual.map((p) => (
-          <g key={p.n}>
-            <title>{`${p.label}: ${p.actualText} (${t("okr.trendIdeal")} ${p.idealText})`}</title>
-            <circle cx={x(p.n)} cy={y(p.actual!)} r={12} fill="transparent" />
+          <g key={p.n} {...(onPoint ? { role: "button", tabIndex: 0, "aria-label": `${p.label}: ${p.actualText}. ${pointLabel?.(p) ?? ""}`, "data-trend-point": p.n, className: "cursor-pointer outline-none [&:focus-visible>circle:first-of-type]:stroke-accent",
+            onClick: () => onPoint(p), onKeyDown: (e: React.KeyboardEvent) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPoint(p); } } } : {})}>
+            <title>{`${p.label}: ${p.actualText} (${t("okr.trendIdeal")} ${p.idealText})${onPoint && pointLabel ? ` · ${pointLabel(p)}` : ""}`}</title>
+            <circle cx={x(p.n)} cy={y(p.actual!)} r={12} fill="transparent" strokeWidth={2} />
             <circle cx={x(p.n)} cy={y(p.actual!)} r={p === last ? 5 : 3.5} fill="var(--accent)" stroke="var(--surface)" strokeWidth={2} />
           </g>
         ))}

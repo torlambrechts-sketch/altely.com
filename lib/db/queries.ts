@@ -24,7 +24,7 @@ export type UnitRow = Awaited<ReturnType<typeof getUnits>>[number];
 export const getPeople = cache(async (orgId: string) => {
   const rows = await db.select({
     id: people.id, name: people.name, initials: people.initials, title: people.title, email: people.email,
-    color: people.color, status: people.status, lastActiveAt: people.lastActiveAt, roleId: people.roleId, roleName: roles.name,
+    color: people.color, status: people.status, lastActiveAt: people.lastActiveAt, roleId: people.roleId, roleName: roles.name, accessUntil: people.accessUntil,
     homeUnitId: sql<string | null>`(select m.unit_id from ${members} m where m.person_id = ${people.id} and m.is_primary = 1 limit 1)`,
   }).from(people).leftJoin(roles, eq(roles.id, people.roleId)).where(eq(people.orgId, orgId)).orderBy(asc(people.createdAt));
   return rows;

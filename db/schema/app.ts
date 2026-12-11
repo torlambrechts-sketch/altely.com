@@ -27,7 +27,9 @@ export type OrgSettings = {
   /** Status thresholds (F7): points behind the expected progress before a key result is at risk / off track (default 10 / 25). */
   thresholds?: { risk?: number; off?: number };
   /** Limits and approvals (P13): soft limits that warn, an optional hard cap on objectives per unit and period, and which target changes need approval. */
-  limits?: { objectives?: number; krsMax?: number; hardCap?: number | null; targetApproval?: "committed" | "all" | "none"; tags?: string[] };
+  /** Rules, permissions and notifications (P13). */
+  rules?: { supportsRequired?: boolean; membersCreate?: boolean; reminders?: boolean; missed?: boolean; digest?: boolean };
+  limits?: { objectives?: number; krsMax?: number; hardCap?: number | null; targetApproval?: "committed" | "all" | "none"; tags?: string[]; okrHours?: number; reviewer?: "lead" | "ceo" | "both"; reviewRule?: "any" | "all" };
 };
 
 export const orgs = sqliteTable("orgs", {
@@ -66,6 +68,8 @@ export const people = sqliteTable("people", {
   roleId: text("role_id").references(() => roles.id, { onDelete: "set null" }),
   status: text("status", { enum: MEMBER_STATUSES }).notNull().default("active"),
   lastActiveAt: integer("last_active_at", { mode: "timestamp_ms" }),
+  /** F13: access ends after this day (YYYY-MM-DD), e.g. for board members; null = no end. Admins are never cut off. */
+  accessUntil: text("access_until"),
 }, (t) => [uniqueIndex("people_org_email").on(t.orgId, t.email)]);
 
 export const units = sqliteTable("units", {
@@ -111,8 +115,8 @@ export const events = sqliteTable("events", {
   before: text("before", { mode: "json" }).$type<unknown>(),
   after: text("after", { mode: "json" }).$type<unknown>(),
   note: text("note"),
-  /** Where the change came from (F14): web, slack, api, ai (an accepted AI draft) or sync (a connected source). */
-  source: text("source", { enum: ["web", "slack", "api", "ai", "sync"] }).notNull().default("web"),
+  /** Where the change came from (F14): web, slack, api, ai (an accepted AI draft), sync (a connected source) or correction (a second check-in for the same week). */
+  source: text("source", { enum: ["web", "slack", "api", "ai", "sync", "correction"] }).notNull().default("web"),
 }, (t) => [index("events_entity").on(t.entityType, t.entityId)]);
 
 /** In-app notifications (the inbox). `link` is an app route under the org ("home?tab=me&open=kr:<id>"). Unread = no `readAt`. */

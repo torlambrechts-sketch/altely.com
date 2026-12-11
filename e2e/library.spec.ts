@@ -28,6 +28,7 @@ test("start an objective from an OKR library template, with its key results; Und
   await f.getByRole("button", { name: "Create" }).click();
   await expect(page.getByText(`Objective added from the library: ${ISO}, with 3 key results`)).toBeVisible();
   const d = page.getByRole("complementary", { name: ISO });
+  await d.getByRole("tab", { name: "Key results" }).click();
   await expect(d.locator("[data-objective-krs] li")).toHaveCount(3);
   await Promise.all([page.waitForResponse((r) => r.request().method() === "POST" && (r.request().postData() ?? "").includes("eyJ")), page.locator("[data-toasts] > *", { hasText: "added from the library" }).getByRole("button", { name: "Undo" }).click()]);
   await page.goto("/northwind/execution?scope=all");

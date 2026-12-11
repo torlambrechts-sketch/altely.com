@@ -46,6 +46,7 @@ test("a milestone key result with a due date and a monthly cadence (F3)", async 
   await kf.getByLabel("Check-in cadence").selectOption("monthly");
   await kf.getByRole("button", { name: "Create" }).click();
   await expect(page.getByText("Key result added: Partner contract template signed off")).toBeVisible();
+  await d.getByRole("tab", { name: "Key results" }).click();
   await d.getByRole("button", { name: /Partner contract template signed off/ }).click();
   const kd = page.getByRole("complementary", { name: "Partner contract template signed off" });
   await expect(kd.locator("[data-kr-due]")).toHaveText("2027-01-15");

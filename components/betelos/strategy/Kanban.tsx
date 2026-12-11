@@ -14,23 +14,38 @@ import { Avatars } from "../home/Okr";
 import { FollowUpCount } from "../home/FollowUps";
 import { BOARD_COLUMNS, boardColumn } from "@/lib/domain/okr";
 import type { KrRow } from "../home/types";
+import { filterOptions } from "@/lib/domain/okrFilters";
+import { useSearchParams } from "next/navigation";
+import { Select } from "../Field";
+import { ConfirmMove } from "./KanbanMove";
+import { HandOverForm, ObjectiveSummary } from "../home/OkrEdit";
+import { KANBAN_BY, kanbanBy, objectiveColumns, type KanbanBy } from "@/lib/domain/okr";
+import type { ObjectiveRow } from "../home/types";
 
 const STATUSES = ["on_track", "at_risk", "off_track", "none"] as const;
 
 /** Execution › Kanban: the key results in scope by status. Cards open the key result drawer; search and team filter above. */
-export function KrKanban({ krs: all, only, switcher }: { krs: KrRow[]; only: string[]; switcher?: React.ReactNode }) {
+export function KrKanban({ krs: all, only, switcher, objectives = [] }: { krs: KrRow[]; only: string[]; switcher?: React.ReactNode; objectives?: ObjectiveRow[] }) {
   const t = useT();
+  const sp = useSearchParams();
+  // F2: columns by Status (key result cards) or by Team / Owner (objective cards); kept in the link (?by=).
+  const [by, setByState] = useState<KanbanBy>(() => kanbanBy(sp.get("by")));
+  const setBy = (v: string) => { const b = kanbanBy(v); setByState(b); const u = new URL(window.location.href); if (b === "status") u.searchParams.delete("by"); else u.searchParams.set("by", b); window.history.replaceState(window.history.state, "", u.href); };
+  const picker = <label className="flex items-center gap-2 text-sm text-fg-2">{t("kanban.by")}<Select width="sm" value={by} onChange={setBy} options={KANBAN_BY.map((b) => ({ value: b, label: t(`kanban.by.${b}`) }))} data-kanban-by /></label>;
+  const bar = <>{picker}{switcher}</>;
   const krs = useMemo(() => all.filter((k) => only.includes(k.id)), [all, only]);
-  const teams = useMemo(() => [...new Map(krs.map((k) => [k.unitId, k.unitName])).entries()].map(([value, label]) => ({ value, label })), [krs]);
-  // AC26/AC41: the same search and Status filter as Table (same keys), so switching views keeps them; Team on top.
+  const { owners, teams } = useMemo(() => filterOptions(krs), [krs]);
+  // AC26/AC41: the same search and Status, Owner and Team filters as Table (same keys), so switching views keeps them.
   const filters: ListFilter<KrRow>[] = [
     { key: "status", label: t("outline.status"), options: STATUSES.map((s) => ({ value: s, label: t(`okr.status.${s}`) })), test: (k, v) => (k.status ?? "none") === v },
+    { key: "owner", label: t("outline.owner"), options: owners, test: (k, v) => k.owner?.id === v },
     { key: "team", label: t("kanban.team"), options: teams, test: (k, v) => k.unitId === v },
   ];
   const [move, setMove] = useState<{ kr: KrRow; to: CheckinStatus } | null>(null);
+  if (by !== "status") return <ObjectiveKanban by={by} objectives={objectives} krs={all} toolbar={bar} />;
   return (<>
     <ListBox<KrRow> boxKey="execution.kanban" title={t("kanban.title")} sub={t(krs.length === 1 ? "home.tree.kr1" : "home.tree.krN", { n: krs.length })}
-      rows={krs} rowKey={(k) => k.id} columns={[]} kind="kr" view="board" only toolbar={switcher} linkable
+      rows={krs} rowKey={(k) => k.id} columns={[]} kind="kr" view="board" only toolbar={bar} linkable
       search={{ placeholder: t("outline.search"), text: (k) => `${k.title} ${k.objective} ${k.unitName}` }} filters={filters}
       board={{
         columns: BOARD_COLUMNS.map((c) => ({ value: c.value, tone: c.tone, label: t(`okr.status.${c.value}`) })),
@@ -79,4 +94,31 @@ function OverrideForm({ kr, to, onClose }: { kr: KrRow; to: CheckinStatus; onClo
       </form>
     </Modal>
   );
+}
+
+/** F2: objective cards in a column per team or per owner. Dropping on another team moves the objective after a confirm; on another owner, it opens the hand-over with that person picked. */
+function ObjectiveKanban({ by, objectives, krs, toolbar }: { by: "team" | "owner"; objectives: ObjectiveRow[]; krs: KrRow[]; toolbar: React.ReactNode }) {
+  const t = useT();
+  const cols = useMemo(() => objectiveColumns(objectives, by).map((c) => ({ ...c, label: c.value === "none" ? t("kanban.noOwner") : c.label })), [objectives, by, t]);
+  const [move, setMove] = useState<{ obj: ObjectiveRow; to: string } | null>(null);
+  const krsOf = (o: ObjectiveRow) => krs.filter((k) => o.krIds.includes(k.id));
+  return (<>
+    <ListBox<ObjectiveRow> boxKey={`execution.kanban.${by}`} title={t(`kanban.title.${by}`)} sub={t("kanban.objectivesN", { n: objectives.length })}
+      rows={objectives} rowKey={(o) => o.id} columns={[]} kind="obj" view="board" only toolbar={toolbar} linkable
+      search={{ placeholder: t("outline.search"), text: (o) => `${o.title} ${o.unitName ?? ""} ${o.owner?.name ?? ""}` }}
+      board={{
+        columns: cols,
+        column: (o) => (by === "team" ? o.unitId ?? "" : o.owner?.id ?? "none"),
+        onMove: (o, to) => { if (o.canEdit && to !== "none") setMove({ obj: o, to }); },
+        card: (o) => (
+          <div className="flex flex-col gap-2" data-objective-card={o.title}>
+            <span className="text-xs text-fg-muted">{by === "team" ? o.owner?.name ?? t("kanban.noOwner") : o.unitName}</span>
+            <b className="text-sm font-semibold text-fg">{o.title}</b>
+            <ObjectiveSummary krs={krsOf(o)} />
+          </div>
+        ),
+      }} />
+    {move && by === "team" && <ConfirmMove obj={move.obj} unitId={move.to} unitName={cols.find((c) => c.value === move.to)?.label ?? ""} onClose={() => setMove(null)} />}
+    {move && by === "owner" && <HandOverForm obj={move.obj} initialTo={move.to} onDone={() => setMove(null)} />}
+  </>);
 }

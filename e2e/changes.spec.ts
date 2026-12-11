@@ -17,7 +17,7 @@ test("an owner asks to change a committed target with a reason and a date; the a
   await page.goto("/northwind/home?tab=me");
   await page.getByRole("row", { name: /^Partner pipeline Win/ }).click();
   const d = page.getByRole("complementary", { name: "Partner pipeline" });
-  await d.getByRole("button", { name: "Change target" }).click();
+  await d.getByRole("button", { name: "Request a change" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("New target").fill("1000000");
   await expect(dialog.getByLabel("Applies from")).not.toHaveValue("");
@@ -26,7 +26,7 @@ test("an owner asks to change a committed target with a reason and a date; the a
   await dialog.getByRole("button", { name: "Send request" }).click();
   await expect(page.getByText("Target change for Partner pipeline sent for approval")).toBeVisible();
   await expect(d.locator("[data-change='pending']")).toContainText("HanseNet moved to next quarter.");
-  await expect(d.getByRole("button", { name: "Change target" })).toHaveCount(0);
+  await expect(d.getByRole("button", { name: "Request a change" })).toHaveCount(0);
   await expect(d.getByRole("button", { name: "Approve" })).toHaveCount(0);
   // The approver (Germany's lead) gets the request in the inbox.
   const lead = await (await browser.newContext()).newPage();
@@ -69,4 +69,41 @@ test("Reports › Mid-cycle review: pace, what needs attention and why; a row op
   await att.getByRole("row", { name: /Automation playbooks live/ }).click();
   const d = page.getByRole("complementary", { name: "Automation playbooks live" });
   await expect(d.locator("[data-change='pending']")).toBeVisible();
+});
+
+test("change requests beyond the target: an owner asks to move the due date (waits for approval); an approver drops a key result at once; both Undo (F10)", async ({ page }) => {
+  await page.goto("/northwind/home?tab=me");
+  await be(page, /Emma B\./);
+  await page.goto("/northwind/home?tab=me");
+  await page.getByRole("row", { name: /^Partner pipeline Win/ }).click();
+  const d = page.getByRole("complementary", { name: "Partner pipeline" });
+  await d.getByRole("button", { name: "Request a change" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("What changes").selectOption("due");
+  await dialog.getByLabel("New due date").fill("2027-01-15");
+  await dialog.getByLabel("Why").fill("The partner summit moved to January.");
+  await noSeriousA11y(page);
+  await dialog.getByRole("button", { name: "Send request" }).click();
+  await expect(page.getByText(/Change to Partner pipeline sent for approval: due date .+ → 2027-01-15/)).toBeVisible();
+  await expect(d.locator("[data-change='pending']")).toContainText("due date");
+  await Promise.all([page.waitForResponse((r) => r.request().method() === "POST"), page.locator("[data-toasts] > *", { hasText: "sent for approval" }).getByRole("button", { name: "Undo" }).click()]);
+  await expect(d.locator("[data-change='pending']")).toHaveCount(0);
+
+  await page.keyboard.press("Escape");
+  await be(page, /Samuel O\./);
+  await page.goto("/northwind/home?tab=team&team=u3");
+  await page.getByRole("button", { name: /Automation playbooks live/ }).first().click();
+  const k = page.getByRole("complementary", { name: "Automation playbooks live" });
+  await expect(k.locator("[data-change='pending']")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: /P1 alerts triaged within 15 minutes/ }).first().click();
+  const m = page.getByRole("complementary", { name: /P1 alerts triaged within 15 minutes/ });
+  await m.getByRole("button", { name: "Request a change" }).click();
+  await page.getByRole("dialog").getByLabel("What changes").selectOption("drop");
+  await page.getByRole("dialog").getByLabel("Why").fill("Measured by the new SIEM instead.");
+  await page.getByRole("dialog").getByRole("button", { name: "Send request" }).click();
+  await expect(page.getByText(/Changed P1 alerts triaged within 15 minutes: drop this key result/)).toBeVisible();
+  await expect(page.getByRole("button", { name: /P1 alerts triaged within 15 minutes/ })).toHaveCount(0);
+  await Promise.all([page.waitForResponse((r) => r.request().method() === "POST"), page.locator("[data-toasts] > *", { hasText: "drop this key result" }).getByRole("button", { name: "Undo" }).click()]);
+  await expect(page.getByRole("button", { name: /P1 alerts triaged within 15 minutes/ }).first()).toBeVisible();
 });

@@ -38,4 +38,8 @@ test("History shows final scores and decisions of the closed quarter", async ({ 
   await expect(q1.locator("[data-period-score]")).toContainText("Score");
   await expect(q1.getByRole("button", { name: /Engaged teams/ })).toContainText("Drop");
   await expect(q1.getByRole("button", { name: /Secure by default/ })).toContainText("Done");
+  // AC40: one box with a collapsible section per period.
+  await expect(page.locator("[data-box^='strategy.history']")).toHaveCount(1);
+  await page.locator("[data-history-section='Q1 FY27'] button[aria-expanded='true']").click();
+  await expect(q1).toHaveCount(0);
 });

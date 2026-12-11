@@ -13,3 +13,10 @@ export async function canSee(ctx: Ctx, on: "objective" | "kr", id: string): Prom
   const [o] = await db.select().from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.id, objId)));
   return !!o && canSeeObjective(ctx.actor, o, await getUnits(ctx.org.id));
 }
+
+/** AC15: a link opens an objective or key result (`?open=obj:<id>` / `kr:<id>`) the person may not see: the page says access is denied. */
+export async function openDenied(ctx: Ctx, open: string | undefined): Promise<boolean> {
+  const m = open?.match(/^(obj|kr):(.{1,64})$/);
+  if (!m) return false;
+  return !(await canSee(ctx, m[1] === "obj" ? "objective" : "kr", m[2]!));
+}

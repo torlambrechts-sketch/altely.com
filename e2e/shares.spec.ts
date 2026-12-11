@@ -53,6 +53,7 @@ test("a draft is shared with peer teams for feedback; peers comment, the card sh
   await card.click();
   const d = page.getByRole("complementary", { name: "Open our Hamburg office" });
   await expect(d.locator("[data-peer-feedback]")).toBeVisible();
+  await d.getByRole("tab", { name: "Discussion" }).click();
   await expect(d.getByText(/Peer feedback: can the Hamburg team/)).toBeVisible();
   await d.getByRole("button", { name: "Stop peer feedback" }).click();
   await expect(page.getByText("Stopped peer feedback on “Open our Hamburg office”")).toBeVisible();

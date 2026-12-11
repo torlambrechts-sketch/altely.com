@@ -2,14 +2,15 @@ import "server-only";
 import type { CheckinStatus } from "@/lib/domain/enums";
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { objectives, keyResults, krContributors, checkIns, strategies, followUps, pillars, comments, changeRequests, suggestions, krInitiatives, follows } from "@/db/schema";
+import { objectives, keyResults, krContributors, checkIns, strategies, followUps, pillars, comments, changeRequests, suggestions, krInitiatives, follows, accessRequests, events, annotations } from "@/db/schema";
 import { threads, reactionCounts, canKudos } from "@/lib/domain/discussion";
 import { krHints, objectiveHints, grade } from "@/lib/domain/quality";
-import { sendBlockers, canReview } from "@/lib/domain/approval";
+import { sendBlockers, canReview, reviewerUnits } from "@/lib/domain/approval";
+import { rulesOf } from "@/lib/domain/orgRules";
 import { canApproveChange } from "@/lib/domain/changes";
 import { canSeeObjective } from "@/lib/domain/visibility";
 import { addedLate } from "@/lib/domain/cycle";
-import { weekCompletion } from "@/lib/domain/reports";
+import { weekCompletion, nudgeTargets, annotationsFor } from "@/lib/domain/reports";
 import { limitsOf } from "@/lib/domain/limits";
 import { canSuggest, canDecide } from "@/lib/domain/suggestions";
 import type { Ctx } from "./context";
@@ -19,9 +20,9 @@ import { pickPeriod, evalWeek, isOpen, takesCheckIns, countdown } from "@/lib/do
 import { canCarry } from "@/lib/domain/carryOver";
 import { calcScore, effectiveScore, objectiveScore, canGrade } from "@/lib/domain/grading";
 import { trend, periodWeek, idealAt, type Period } from "@/lib/domain/strategy";
-import { canCheckIn } from "@/lib/domain/permissions";
+import { canCheckIn, canEditUnit } from "@/lib/domain/permissions";
 import { periodEnd } from "@/lib/domain/timeline";
-import { canEditObjective, creatableUnits } from "@/lib/domain/okrEdit";
+import { canEditObjective, canShareObjective, creatableUnits } from "@/lib/domain/okrEdit";
 import { treeOrder, descendantIds } from "@/lib/domain/units";
 import { canAddFollowUp, canAccept, canFinish, canDecline, riskFlag, isOverdue, followUpSummary, whyMine, followOrder } from "@/lib/domain/followUps";
 import { fill } from "@/lib/domain/format";
@@ -43,7 +44,7 @@ export const periodOptions = (ps: { id: string; label: string; state: string }[]
 export async function load(ctx: Ctx, periodId?: string | null) {
   const org = ctx.org.id;
   const linkedKrs = new Set((await db.select({ k: krInitiatives.keyResultId }).from(krInitiatives).where(eq(krInitiatives.orgId, org))).map((r) => r.k));
-  const [allObjs, krRows, contribs, cis, people, units, [strategy], fus, mine, ps, cms, chs, sgs] = await Promise.all([
+  const [allObjs, krRows, contribs, cis, people, units, [strategy], fus, mine, ps, cms, chs, sgs, ars, ownerEvs, anns] = await Promise.all([
     db.select().from(objectives).where(eq(objectives.orgId, org)).orderBy(asc(objectives.sort)),
     db.select().from(keyResults).where(eq(keyResults.orgId, org)).orderBy(asc(keyResults.sort)),
     db.select().from(krContributors).where(eq(krContributors.orgId, org)),
@@ -56,6 +57,10 @@ export async function load(ctx: Ctx, periodId?: string | null) {
     db.select().from(comments).where(eq(comments.orgId, org)),
     db.select().from(changeRequests).where(eq(changeRequests.orgId, org)),
     db.select().from(suggestions).where(eq(suggestions.orgId, org)),
+    db.select().from(accessRequests).where(eq(accessRequests.orgId, org)),
+    // F14: direct owner changes of key results show as chart markers.
+    db.select({ entityId: events.entityId, before: events.before, after: events.after, createdAt: events.createdAt }).from(events).where(and(eq(events.orgId, org), eq(events.entityType, "key_result"), eq(events.field, "ownerId"))),
+    db.select().from(annotations).where(eq(annotations.orgId, org)),
   ]);
   const per = pickPeriod(ps, periodId);
   const open = isOpen(per);
@@ -88,7 +93,15 @@ export async function load(ctx: Ctx, periodId?: string | null) {
     if (!period) return undefined;
     const f = (v: number) => formatValue(Math.round(v * 10) / 10, k.format);
     return {
-      markers: changesOf(k).filter((c) => c.status === "approved" && c.decidedAt).map((c) => ({ n: periodWeek(period, c.effectiveOn ? weekOf(new Date(`${c.effectiveOn}T00:00:00Z`)) : weekOf(c.decidedAt!)), label: t("change.marker", { from: f(c.before), to: f(c.after) }) })),
+      // F14: overrides and owner changes are markers too.
+      markers: [
+        ...changesOf(k).filter((c) => c.status === "approved" && c.decidedAt).map((c) => ({ n: periodWeek(period, c.effectiveOn ? weekOf(new Date(`${c.effectiveOn}T00:00:00Z`)) : weekOf(c.decidedAt!)), label: (c.kind ?? "target") === "target" ? t("change.marker", { from: f(c.before), to: f(c.after) })
+          : t("change.markerAny", { what: t(`change.what.${c.kind}`, { from: c.kind === "owner" ? p(c.beforeText)?.name ?? "—" : c.kind === "weight" ? String(c.before) : c.beforeText || "—", to: c.kind === "owner" ? p(c.afterText)?.name ?? "—" : c.kind === "weight" ? String(c.after) : c.afterText || "—" }) }) })),
+        ...cis.filter((c) => c.keyResultId === k.id && c.overrideReason).map((c) => ({ n: periodWeek(period, c.week), label: t("change.markerOverride", { status: t(`okr.status.${c.status}`), reason: c.overrideReason }) })),
+        ...ownerEvs.filter((e) => e.entityId === k.id).map((e) => ({ n: periodWeek(period, weekOf(e.createdAt)), label: t("change.markerOwner", { from: p(e.before as string | null)?.name ?? "—", to: p(e.after as string | null)?.name ?? "—" }) })),
+        // F11: dated events for this scope.
+        ...annotationsFor(anns, k.unitId, units).map((a) => ({ n: periodWeek(period, weekOf(new Date(`${a.on}T00:00:00Z`))), label: t("annotate.marker", { label: a.label }) })),
+      ].filter((m) => m.n >= 0),
       week: periodWeek(period, week), startText: f(k.startValue), targetText: f(k.target),
       points: trend(k, ci, period, week).map((x) => ({ n: x.n, label: t("okr.week", { n: isoWeek(x.week) }), actual: x.actual, ideal: x.ideal, actualText: x.actual === null ? null : f(x.actual), idealText: f(x.ideal) })),
     };
@@ -117,12 +130,19 @@ export async function load(ctx: Ctx, periodId?: string | null) {
   const reactions = (ciId: string): Reaction[] => [...reactionCounts(on("check_in", ciId), ctx.me.id)].map(([emoji, r]) => ({ emoji, ...r }));
   const valueText = (k: Kr, v: number) => t("okr.valueOf", { value: formatValue(v, k.format), target: formatValue(k.target, k.format) });
   /** AC7: the status shown everywhere (rows, tiles, counts): an overdue check-in far behind expected reads Off track. */
-  const liveOf = (s0: ReturnType<typeof krState>) => liveStatus({ stored: s0.status, progress: s0.progress, expected: period ? expectedPct(periodWeek(period, week), period.weeks) : null, fresh: !s0.lastCheckIn || s0.lastCheckIn.week >= addWeeks(week, -1), overridden: !!cis.find((x) => x.id === s0.lastCheckIn?.id)?.overrideReason }, ctx.org.settings?.thresholds);
+  const liveOf = (s0: ReturnType<typeof krState>) => liveStatus({ stored: s0.status, progress: s0.progress, expected: period ? expectedPct(periodWeek(period, week), period.weeks) : null, fresh: !!s0.lastCheckIn && s0.lastCheckIn.week >= week, overridden: !!cis.find((x) => x.id === s0.lastCheckIn?.id)?.overrideReason }, ctx.org.settings?.thresholds);
   // Check-ins with each key result's latest status made live, for the counts (health, worst, heat maps); history keeps `ci`.
   const ciLive: CheckIn[] = (() => {
     const swap = new Map<string, CheckinStatus | null>();
-    for (const k of krs) { const s0 = krState(k, ci, week); const live = liveOf(s0); if (s0.lastCheckIn && live !== s0.status) swap.set(s0.lastCheckIn.id, live); }
-    return swap.size ? ci.map((c) => (swap.has(c.id) ? { ...c, status: swap.get(c.id) ?? c.status } : c)) : ci;
+    // A key result with no check-in that is far behind gets a stand-in row (start value, Off track) so the counts agree with its row.
+    const extra: CheckIn[] = [];
+    for (const k of krs) {
+      const s0 = krState(k, ci, week); const live = liveOf(s0);
+      if (s0.lastCheckIn && live !== s0.status) swap.set(s0.lastCheckIn.id, live);
+      if (!s0.lastCheckIn && live) extra.push({ id: `live:${k.id}`, keyResultId: k.id, authorId: null, week: period?.start ?? week, value: k.startValue, status: live, note: "", createdAt: new Date(0) });
+    }
+    const out = swap.size ? ci.map((c) => (swap.has(c.id) ? { ...c, status: swap.get(c.id) ?? c.status } : c)) : ci;
+    return extra.length ? [...out, ...extra] : out;
   })();
   const row = (k: Kr): KrRow => {
     const s0 = krState(k, ci, week);
@@ -137,7 +157,10 @@ export async function load(ctx: Ctx, periodId?: string | null) {
       expectedPct: period ? expectedPct(periodWeek(period, week), period.weeks) : undefined,
       override: hist[0]?.overrideReason || null,
       riskFlag: riskFlag(followOf(k)),
-      changes: changesOf(k).map((c) => ({ id: c.id, beforeText: formatValue(c.before, k.format), afterText: formatValue(c.after, k.format), reason: c.reason, status: c.status, by: p(c.requestedBy), atLabel: day(c.createdAt), canDecide: open && c.status === "pending" && canApproveChange(ctx.actor, k.unitId, units) })),
+      changes: changesOf(k).map((c) => ({ id: c.id, kind: c.kind ?? "target",
+        // F10: what changes, by kind (a person's name for owner, a date for due date).
+        beforeText: c.kind === "owner" ? p(c.beforeText)?.name ?? "—" : c.kind === "due" ? c.beforeText || "—" : c.kind === "weight" ? String(c.before) : c.kind === "drop" || c.kind === "add" ? "" : formatValue(c.before, k.format),
+        afterText: c.kind === "owner" ? p(c.afterText)?.name ?? "—" : c.kind === "due" ? c.afterText || "—" : c.kind === "weight" ? String(c.after) : c.kind === "drop" || c.kind === "add" ? "" : formatValue(c.after, k.format), reason: c.reason, status: c.status, by: p(c.requestedBy), atLabel: day(c.createdAt), canDecide: open && c.status === "pending" && canApproveChange(ctx.actor, k.unitId, units) })),
       pendingChange: changesOf(k).some((c) => c.status === "pending"),
       canRequestChange: takesCheckIns(per) && objById.has(k.objectiveId) && (k.ownerId === ctx.me.id || canEditObjective(ctx.actor, objById.get(k.objectiveId)!)), discussion: discussion("kr", k.id), canKudos: open && canKudos(s.progress),
       id: k.id, title: k.title, objective: objById.get(k.objectiveId)?.title ?? "", unitId: k.unitId, unitName: unitById.get(k.unitId)?.name ?? "",
@@ -153,6 +176,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
     };
   };
   /** An objective row with what the edit forms need. */
+  const lim = limitsOf(ctx.org.settings);
   const objRow = (o: (typeof objs)[number], krIds: string[]): ObjectiveRow => {
     const sup = o.supportsKrId ? krById.get(o.supportsKrId) : undefined;
     const own = krs.filter((k) => k.objectiveId === o.id);
@@ -163,13 +187,21 @@ export async function load(ctx: Ctx, periodId?: string | null) {
     const top = !unitById.get(o.unitId)?.parentId;
     return {
       visibility: o.visibility, privateReason: o.privateReason, addedLate: addedLate(o.createdAt, ps.find((x) => x.id === o.periodId)), version: o.updatedAt.getTime(),
-      approval: o.approval, reviewNote: o.reviewNote, peerFeedback: o.peerFeedback, coOwnerIds: o.coOwnerIds, tags: o.tags, level: unitById.get(o.unitId)?.type, blockers: sendBlockers({ top, supportsKrId: o.supportsKrId, pillarId: o.pillarId, krs: own.map((k) => ({ ...k, linked: linkedKrs.has(k.id) })) }),
-      canSubmit: open && o.approval === "draft" && canEditObjective(ctx.actor, o), canReview: open && o.approval === "in_review" && canReview(ctx.actor, o, units),
+      approval: o.approval, reviewNote: o.reviewNote, peerFeedback: o.peerFeedback, coOwnerIds: o.coOwnerIds, tags: o.tags, level: unitById.get(o.unitId)?.type, blockers: sendBlockers({ top, supportsKrId: o.supportsKrId, pillarId: o.pillarId, krs: own.map((k) => ({ ...k, linked: linkedKrs.has(k.id) })), supportsRequired: rulesOf(ctx.org.settings).supportsRequired }),
+      canSubmit: open && o.approval === "draft" && canEditObjective(ctx.actor, o), canReview: open && o.approval === "in_review" && canReview(ctx.actor, o, units, lim.reviewer) && !o.approvedBy.includes(ctx.me.id),
+      // F9: the assigned reviewers (who has approved), the rule and the due date.
+      reviewers: o.approval === "in_review" ? reviewerUnits(units, o.unitId, lim.reviewer).map((u) => unitById.get(u)?.leadId).filter((x): x is string => !!x).map((id) => ({ name: p(id)?.name ?? "", approved: o.approvedBy.includes(id) })) : undefined,
+      // F13: who it is shared with, who may edit it this cycle, and access requests (only for those who may share it).
+      sharedWith: o.sharedWith, delegates: o.delegates, canShare: open && canShareObjective(ctx.actor, o),
+      accessRequests: canShareObjective(ctx.actor, o) ? ars.filter((r) => r.objectiveId === o.id).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).slice(0, 10)
+        .map((r) => ({ id: r.id, name: p(r.personId)?.name ?? "", status: r.status, by: p(r.decidedBy)?.name ?? null })) : undefined,
+      reviewRule: lim.reviewRule, reviewDue: o.approval === "in_review" ? o.reviewDue : null,
       quality: { grade: grade(hints.length), hints },
       ...(() => { const op = ps.find((x) => x.id === o.periodId) ?? per; if (!op) return {}; const end = periodEnd(op.startOn, op.weeks); return { startOn: op.startOn, endOn: end, dueOn: o.dueOn ?? end }; })(),
       description: o.description,
       id: o.id, title: o.title, owner: p(o.ownerId), unitId: o.unitId, unitName: unitById.get(o.unitId)?.name ?? "", krIds,
       supports: sup ? { krId: sup.id, title: sup.title, unitName: unitById.get(sup.unitId)?.name ?? "" } : null,
+      alsoSupports: o.alsoSupports.map((id) => krById.get(id)).filter((k): k is NonNullable<typeof k> => !!k).map((k) => ({ krId: k.id, title: k.title, unitName: unitById.get(k.unitId)?.name ?? "" })),
       ownerId: o.ownerId, supportsKrId: o.supportsKrId, pillarId: o.pillarId, canEdit: open && canEditObjective(ctx.actor, o),
       suggestions: suggestionsOf(o.id, canDecide(canEditObjective(ctx.actor, o), o.ownerId === ctx.me.id)), canSuggest: open && canSuggest(ctx.actor, canEditObjective(ctx.actor, o), o.ownerId === ctx.me.id),
       carryTo: next && canCarry({ periodState: per?.state ?? "current", hasNext: true, carried: carriedTo.has(o.id), canEdit: canEditObjective(ctx.actor, o) }) ? next.label : null,
@@ -294,7 +326,9 @@ export async function teamHome(ctx: Ctx, teamId?: string, periodId?: string) {
     unit: { id: unit.id, name: unit.name, type: unit.type, people: memberRows.length, lead, confidence: conf, tone: confidenceTone(conf), progress: avgProgress(ks, ci, week), krCount: ks.length },
     asks,
     edit: await okrOptions(ctx, d),
-    objectives: objs, teamKrIds: ks.map((k) => k.id), completion: weekCompletion(ks, ci, week), members, feed: d.feed(ks).slice(0, 8), feedTotal: d.feed(ks).length, krs: d.krs.filter((k) => shown.has(k.id)).map(d.row),
+    objectives: objs, teamKrIds: ks.map((k) => k.id), completion: weekCompletion(ks, ci, week), members,
+    // P4: the lead can nudge the people who still have key results due this week.
+    canNudge: canEditUnit(ctx.actor, unit.id) && nudgeTargets(members.map((m) => ({ id: m.person.id, due: m.due })), ctx.me.id).length > 0, feed: d.feed(ks).slice(0, 8), feedTotal: d.feed(ks).length, krs: d.krs.filter((k) => shown.has(k.id)).map(d.row),
   };
 }
 

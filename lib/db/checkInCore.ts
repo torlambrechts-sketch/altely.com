@@ -3,7 +3,7 @@ import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { after } from "next/server";
 import { db } from "@/db/client";
-import { keyResults, krContributors, checkIns, objectives, units } from "@/db/schema";
+import { keyResults, krContributors, checkIns, objectives, units, follows } from "@/db/schema";
 import type { Ctx } from "./context";
 import { signUndo } from "./undoToken";
 import { writeWithEvents } from "./writeWithEvents";
@@ -34,7 +34,11 @@ export const CheckInInput = z.object({
   effectiveOn: z.string().nullable().default(null),
 });
 
-/** Check in on a key result for this week: value, status, one sentence. A second check-in in the same week replaces the first. Owner and contributors only. */
+/**
+ * Check in on a key result for this week: value, status, one sentence. Owner and contributors only.
+ * Check-ins are append-only (spec, business rules): a second one for the same week is a new row with the "correction" source,
+ * and the latest one counts. Nobody's check-in is overwritten (AC20); Undo removes only the new row.
+ */
 export async function checkInWith(ctx: Ctx, krId: string, input: z.input<typeof CheckInInput>, opts: { rollUp?: boolean } = {}): Promise<Result & { ops?: unknown[]; last?: number | null; value?: number }> {
   const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
   const v = CheckInInput.safeParse(input);
@@ -63,9 +67,7 @@ export async function checkInWith(ctx: Ctx, krId: string, input: z.input<typeof 
         status: v.data.override ?? calcStatus({ progress: progress(kr, v.data.value), expected: per ? expectedPct(periodWeek({ start: per.startOn, weeks: per.weeks }, week), per.weeks) : 0, confidence: v.data.confidence }, ctx.org.settings?.thresholds),
         overrideReason: v.data.override ? v.data.overrideReason : "" };
   const meta = { section: "check-in", unitId: obj?.unitId ?? kr.unitId };
-  const ops = existing
-    ? await writeWithEvents.update(ctx, "checkIns", existing.id, { ...values, createdAt: new Date() }, meta)
-    : (await writeWithEvents.insert(ctx, "checkIns", { ...values, keyResultId: krId, week }, meta)).undo;
+  const ops = (await writeWithEvents.insert(existing && (ctx.source ?? "web") === "web" ? { ...ctx, source: "correction" } : ctx, "checkIns", { ...values, keyResultId: krId, week }, meta)).undo;
   if (!v.data.skipped && !back) after(() => checkInAlerts(ctx, kr, obj?.unitId ?? kr.unitId, week));
   after(() => dispatch(ctx, "checkin.created", { keyResult: { id: kr.id, title: kr.title }, value: values.value, status: values.status, confidence: values.confidence, skipped: values.skipped, note: values.note, week, by: ctx.me.name }));
   return { ok: true, message: t(v.data.skipped ? "checkin.toastSkipped" : back ? "checkin.toastBack" : "checkin.toast", { title: kr.title, date: back ?? "" }), undo: signUndo({ kind: "ops", ops }), ops, last: last?.value ?? null, value: values.value };
@@ -88,7 +90,9 @@ async function checkInAlerts(ctx: Ctx, kr: typeof keyResults.$inferSelect, unitI
     await notify(ctx.org.id, [unit?.leadId], "confidence_drop", { title: t("notify.confidenceDrop", { kr: kr.title, from: prev?.confidence ?? "", to: now.confidence ?? "" }), body: now.note, link }, ctx.me.id);
   if (worsened(prev?.status ?? null, now.status)) {
     await dispatch(ctx, "status.worsened", { keyResult: { id: kr.id, title: kr.title }, from: prev?.status ?? null, to: now.status, note: now.note, by: ctx.me.name });
-    await notify(ctx.org.id, [obj?.ownerId, unit?.leadId, kr.ownerId], "status_change", { title: t("notify.status", { kr: kr.title, status: t(`okr.status.${now.status}`) }), body: all.find((c) => c.id === now.id)?.overrideReason || now.note, link }, ctx.me.id);
+    // F12: the objective owner, the team lead, the key result owner and the objective's followers.
+    const followers = (await db.select({ id: follows.personId }).from(follows).where(and(eq(follows.orgId, ctx.org.id), eq(follows.objectiveId, kr.objectiveId)))).map((f) => f.id);
+    await notify(ctx.org.id, [...new Set([obj?.ownerId, unit?.leadId, kr.ownerId, ...followers])], "status_change", { title: t("notify.status", { kr: kr.title, status: t(`okr.status.${now.status}`) }), body: all.find((c) => c.id === now.id)?.overrideReason || now.note, link }, ctx.me.id);
   }
 }
 

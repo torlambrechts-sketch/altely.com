@@ -31,6 +31,34 @@ test("planning: Send to review is blocked without a supports link (AC2), then se
   await expect(d.locator("[data-approval-state='draft']")).toBeVisible();
 });
 
+test("planning: the reviewer and due date are shown; approve with comments, then Undo; the approver setting (F9)", async ({ page }) => {
+  await page.goto("/northwind/execution?tab=planning");
+  await be(page, /Tor L\./);
+  await page.locator("[data-card='Make DACH our second home market']").click();
+  const d = page.getByRole("complementary", { name: "Make DACH our second home market" });
+  await expect(d.locator("[data-reviewers]")).toContainText("Reviewer: Tor L.");
+  await expect(d.locator("[data-reviewers]")).toContainText("due 20");
+  await d.getByRole("button", { name: "Approve with comments" }).click();
+  await page.getByRole("dialog").getByLabel("Comments for the owner").fill("Add a partner milestone in week 4");
+  await page.getByRole("dialog").getByRole("button", { name: "Approve", exact: true }).click();
+  await expect(page.getByText("Approved: Make DACH our second home market")).toBeVisible();
+  await expect(d.locator("[data-review-note]")).toContainText("Reviewer's comments: Add a partner milestone in week 4");
+  await page.getByRole("button", { name: "Undo" }).last().click();
+  await expect(d.locator("[data-approval-state='in_review']")).toBeVisible();
+
+  await page.goto("/northwind/settings/okrs");
+  const f = page.locator("[data-limits-form]");
+  await f.getByLabel("Who approves team OKRs").selectOption("lead");
+  await f.getByLabel("With several reviewers").selectOption("all");
+  await f.getByRole("button", { name: "Save" }).click();
+  await page.reload();
+  await expect(page.locator("[data-limits-form]").getByLabel("With several reviewers")).toHaveValue("all");
+  await page.locator("[data-limits-form]").getByLabel("Who approves team OKRs").selectOption("both");
+  await page.locator("[data-limits-form]").getByLabel("With several reviewers").selectOption("any");
+  await page.locator("[data-limits-form]").getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText(/saved/i).last()).toBeVisible();
+});
+
 test("planning: a reviewer requests changes (Undo), approves, and an admin publishes (Undo)", async ({ page }) => {
   await page.goto("/northwind/execution?tab=planning");
   await be(page, /Tor L\./);
@@ -43,7 +71,7 @@ test("planning: a reviewer requests changes (Undo), approves, and an admin publi
   await expect(d.locator("[data-review-note]")).toContainText("Add a key result for partner revenue");
   await page.getByRole("button", { name: "Undo" }).last().click();
   await expect(d.locator("[data-approval-state='in_review']")).toBeVisible();
-  await d.getByRole("button", { name: "Approve" }).click();
+  await d.getByRole("button", { name: "Approve", exact: true }).click();
   await expect(page.getByText("Approved: Make DACH our second home market")).toBeVisible();
   await expect(d.locator("[data-approval-state='approved']")).toBeVisible();
   await page.keyboard.press("Escape");
@@ -54,4 +82,16 @@ test("planning: a reviewer requests changes (Undo), approves, and an admin publi
   await expect(column(page, "published")).toHaveCount(2);
   await page.getByRole("button", { name: "Undo" }).last().click();
   await expect(column(page, "approved")).toHaveCount(2);
+});
+
+test("planning: the cycle's kickoff thread; a comment, then Undo (F1)", async ({ page }) => {
+  await page.goto("/northwind/execution?tab=planning");
+  await be(page, /Marta O\./);
+  const k = page.locator("[data-box='execution.planning.kickoff']");
+  await expect(k).toContainText("Kickoff: Q3 FY27");
+  await k.getByLabel("New comment").fill("Can we move the start a week later for the DACH launch?");
+  await k.getByRole("button", { name: "Post" }).click();
+  await expect(k).toContainText("Can we move the start a week later");
+  await page.getByRole("button", { name: "Undo" }).last().click();
+  await expect(k).not.toContainText("Can we move the start a week later");
 });

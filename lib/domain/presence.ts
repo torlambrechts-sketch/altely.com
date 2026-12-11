@@ -1,7 +1,7 @@
 /** Presence (AC19) and the session timer (P14). */
 export const HEARTBEAT_MS = 2000;
 export const GONE_AFTER_MS = 10_000;
-export const TARGET_RE = /^(objective|kr|session):[\w-]{1,64}$/;
+export const TARGET_RE = /^(objective|kr|session|review):[\w-]{1,64}$/;
 
 /** Who else is here: seen in the last 10 seconds, not me, newest first. */
 export const othersHere = <R extends { personId: string; seenAt: Date }>(rows: R[], me: string, now: Date) =>
@@ -18,3 +18,8 @@ export function timeLeft(endsAt: Date | null, now: Date): { seconds: number; tex
 
 /** Optimistic edits (AC20): the save is refused when the item changed after the form was opened. */
 export const staleEdit = (openedAt: number | null | undefined, updatedAt: Date) => !!openedAt && updatedAt.getTime() > openedAt + 500;
+
+/** P14: who may run the session's steps: the team's leads and admins (canCreate), or the person named facilitator. */
+export const canFacilitate = (canCreate: boolean, personId: string, facilitatorId: string | null | undefined) => canCreate || (!!facilitatorId && facilitatorId === personId);
+/** P14: the scribe's notes may be written by the scribe or whoever may facilitate. */
+export const canWriteNotes = (canFac: boolean, personId: string, scribeId: string | null | undefined) => canFac || (!!scribeId && scribeId === personId);

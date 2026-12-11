@@ -32,3 +32,9 @@ export function worsened(before: CheckinStatus | null, after: CheckinStatus): bo
   const rank = { on_track: 0, at_risk: 1, off_track: 2 } as const;
   return after !== "on_track" && (before === null ? true : rank[after] > rank[before]);
 }
+
+/** F12 inbox grouped by object: the item a notification is about, from its link (`open=kr:<id>`, `obj:`, `init:`), else null. */
+export function subjectOf(link: string): { kind: "kr" | "obj" | "init"; id: string } | null {
+  const m = /[?&]open=(kr|obj|init):([^&]+)/.exec(link);
+  return m ? { kind: m[1] as "kr" | "obj" | "init", id: decodeURIComponent(m[2]!) } : null;
+}

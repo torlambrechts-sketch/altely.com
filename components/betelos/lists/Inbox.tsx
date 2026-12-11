@@ -13,18 +13,24 @@ import { Field, Select } from "../Field";
 import { TIME_ZONES } from "@/lib/domain/cycle";
 import type { NotifyKind } from "@/lib/domain/enums";
 
-export type InboxRow = { id: string; kind: NotifyKind; title: string; body: string; link: string; atLabel: string; at: string; unread: boolean };
+export type InboxRow = { id: string; kind: NotifyKind; title: string; body: string; link: string; atLabel: string; at: string; unread: boolean; /** F12: the object it is about. */ subject?: { key: string; label: string } | null; /** A group heading row (built here). */ group?: number };
 
 /** The inbox (F12): newest first, unread in bold with a dot. Open marks it read and goes to the item; Mark all read has Undo. */
-export function InboxList({ rows }: { rows: InboxRow[] }) {
+export function InboxList({ rows: list }: { rows: InboxRow[] }) {
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
   const router = useRouter();
   const open = async (r: InboxRow) => { if (r.unread) await markRead(slug, r.id); router.push(`/${slug}/${r.link}`); router.refresh(); };
-  const unread = rows.filter((r) => r.unread).length;
+  // F12: grouped by object (newest group first); notifications about no object sit under "Other".
+  const rows = useMemo(() => {
+    const groups = new Map<string, { label: string; items: InboxRow[] }>();
+    for (const r of list) { const k = r.subject?.key ?? "other"; const g = groups.get(k) ?? { label: r.subject?.label ?? t("inbox.other"), items: [] }; g.items.push(r); groups.set(k, g); }
+    return [...groups.entries()].flatMap(([k, g]): InboxRow[] => [{ id: `g:${k}`, kind: g.items[0]!.kind, title: g.label, body: "", link: "", at: g.items[0]!.at, atLabel: "", unread: g.items.some((x) => x.unread), group: g.items.length }, ...g.items]);
+  }, [list, t]);
+  const unread = list.filter((r) => r.unread).length;
   const columns: Column<InboxRow>[] = [
-    { key: "what", header: t("inbox.col.what"), cell: (r) => (
+    { key: "what", header: t("inbox.col.what"), cell: (r) => r.group ? <span className="flex items-center gap-2 py-1 font-semibold text-fg" data-inbox-group>{r.title}<span className="text-xs font-normal text-fg-muted">{t("inbox.groupN", { n: r.group })}</span></span> : (
       <span className="flex items-start gap-3 py-1" data-notification={r.kind} data-unread={r.unread || undefined}>
         <i aria-hidden className="mt-2 inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: r.unread ? "var(--accent)" : "transparent" }} />
         <span className="flex min-w-0 flex-col gap-1">
@@ -33,17 +39,18 @@ export function InboxList({ rows }: { rows: InboxRow[] }) {
         </span>
       </span>
     ) },
-    { key: "kind", header: t("inbox.col.kind"), cell: (r) => <span className="whitespace-nowrap text-sm text-fg-2">{t(`inbox.kind.${r.kind}`)}</span> },
-    { key: "at", header: t("inbox.col.at"), sort: (r) => r.at, cell: (r) => <span className="whitespace-nowrap text-sm text-fg-muted">{r.atLabel}</span> },
-    { key: "open", header: t("inbox.col.open"), align: "right", cell: (r) => <Button size="sm" variant="outline" onClick={() => open(r)} aria-label={`${t("inbox.open")}: ${r.title}`}>{t("inbox.open")}</Button> },
+    { key: "kind", header: t("inbox.col.kind"), cell: (r) => r.group ? null : <span className="whitespace-nowrap text-sm text-fg-2">{t(`inbox.kind.${r.kind}`)}</span> },
+    { key: "at", header: t("inbox.col.at"), cell: (r) => r.group ? null : <span className="whitespace-nowrap text-sm text-fg-muted">{r.atLabel}</span> },
+    { key: "open", header: t("inbox.col.open"), align: "right", cell: (r) => r.group ? null : <Button size="sm" variant="outline" onClick={() => open(r)} aria-label={`${t("inbox.open")}: ${r.title}`}>{t("inbox.open")}</Button> },
   ];
   const filters = useMemo<ListFilter<InboxRow>[]>(() => [
-    { key: "read", label: t("inbox.filter.read"), options: [{ value: "unread", label: t("inbox.unread") }, { value: "read", label: t("inbox.read") }], test: (r, v) => (v === "unread" ? r.unread : !r.unread) },
+    { key: "read", label: t("inbox.filter.read"), options: [{ value: "unread", label: t("inbox.unread") }, { value: "read", label: t("inbox.read") }], test: (r, v) => !r.group && (v === "unread" ? r.unread : !r.unread) },
   ], [t]);
-  if (!rows.length) return <ContentBox boxKey="inbox.list" title={t("inbox.title")}><EmptyState title={t("inbox.empty")} sub={t("inbox.emptySub")} /></ContentBox>;
+  if (!list.length) return <ContentBox boxKey="inbox.list" title={t("inbox.title")}><EmptyState title={t("inbox.empty")} sub={t("inbox.emptySub")} /></ContentBox>;
   return (
     <ListBox<InboxRow> boxKey="inbox.list" title={t("inbox.title")} sub={t("inbox.unreadN", { n: unread })} rows={rows} rowKey={(r) => r.id} columns={columns}
-      search={{ placeholder: t("inbox.search"), text: (r) => `${r.title} ${r.body}` }} filters={filters} opens={() => false} pageBar
+      search={{ placeholder: t("inbox.search"), text: (r) => (r.group ? "" : `${r.title} ${r.body}`) }} filters={filters} opens={() => false} pageBar
+      tree={{ parent: (r) => (r.group ? null : `g:${r.subject?.key ?? "other"}`) }}
       action={unread ? <Button onClick={() => run(() => markAllRead(slug))}>{t("inbox.markAll")}</Button> : undefined} />
   );
 }
@@ -60,7 +67,7 @@ export function NotifySettings({ kinds, muted, timeZone = "", orgTimeZone }: { k
     <ContentBox boxKey="inbox.timeZone" title={t("inbox.timeZone")} sub={t("inbox.timeZoneSub")}>
       <form className="flex items-end gap-3 p-6" data-time-zone-form onSubmit={(e) => { e.preventDefault(); run(() => setTimeZone(slug, zone)); }}>
         <Field label={t("inbox.timeZoneLabel")}>
-          <Select width="auto" value={zone} onChange={setZone} placeholder={t("inbox.timeZoneOrg", { zone: orgTimeZone })} options={TIME_ZONES.map((z) => ({ value: z, label: z }))} />
+          <Select width="auto" value={zone} onChange={setZone} placeholder={t("inbox.timeZoneOrg", { zone: orgTimeZone })} options={TIME_ZONES.map((z) => ({ value: z, label: z.replaceAll("_", " ") }))} />
         </Field>
         <Button type="submit" variant="primary">{t("common.save")}</Button>
       </form>

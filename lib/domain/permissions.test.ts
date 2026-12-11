@@ -20,3 +20,21 @@ describe("permissions", () => {
     expect(canCheckIn(a("p3", true), kr)).toBe(false);
   });
 });
+
+import { accessEnded, readOnly, canCheckIn as cci } from "./permissions";
+import { canEditObjective as ceo, canCreateObjective as cco } from "./okrEdit";
+describe("commenter role and access end date (F13)", () => {
+  const commenter = { personId: "p1", isAdmin: false, leadOf: ["u1"], commenter: true };
+  it("a commenter changes nothing", () => {
+    expect(cci(commenter, { ownerId: "p1", contributorIds: [] })).toBe(false);
+    expect(ceo(commenter, { unitId: "u1", ownerId: "p1" })).toBe(false);
+    expect(cco(commenter, "u1")).toBe(false);
+    expect(readOnly(commenter)).toBe(true);
+  });
+  it("access ends the day after the date; admins never lose it", () => {
+    expect(accessEnded("2026-12-10", "2026-12-10")).toBe(false);
+    expect(accessEnded("2026-12-10", "2026-12-11")).toBe(true);
+    expect(accessEnded("2026-12-10", "2026-12-11", true)).toBe(false);
+    expect(accessEnded(null, "2026-12-11")).toBe(false);
+  });
+});

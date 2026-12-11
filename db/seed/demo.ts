@@ -14,6 +14,7 @@ export const DEMO_ROLES = [
   { key: "owner", name: "Strategy owner", description: "Owns parts of the plan: edits strategy, KPIs and governance for their area.", scope: "All units" },
   { key: "contrib", name: "Contributor", description: "Updates their own key results, initiatives and tasks.", scope: "Own units" },
   { key: "board", name: "Board member", description: "Reads strategy, dashboards and board packs. Sees company OKRs only.", scope: "Company OKRs", permissions: { okrs: "company" } },
+  { key: "commenter", name: "Commenter", description: "Comments and suggests edits; cannot change values.", scope: "All units", permissions: { okrs: "comment" } },
 ];
 
 // key, name, title, avatar colour, role, last active (days ago, null = never), status

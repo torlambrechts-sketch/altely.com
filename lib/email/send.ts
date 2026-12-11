@@ -2,7 +2,7 @@ import "server-only";
 import { appendFile } from "node:fs/promises";
 import { APP_NAME } from "@/lib/config";
 
-export type Mail = { to: string; toName?: string; subject: string; html: string; text: string };
+export type Mail = { to: string; toName?: string; subject: string; html: string; text: string; attachments?: { name: string; content: string }[] };
 
 /**
  * Sends through Brevo's transactional email API (BREVO_API_KEY, EMAIL_FROM = a sender verified in Brevo).
@@ -18,7 +18,7 @@ export async function sendEmail(m: Mail): Promise<{ sent: boolean; status?: numb
   const r = await fetch("https://api.brevo.com/v3/smtp/email", {
     method: "POST",
     headers: { "api-key": key, "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({ sender: { email: from, name: APP_NAME }, to: [{ email: m.to, ...(m.toName ? { name: m.toName } : {}) }], subject: m.subject, htmlContent: m.html, textContent: m.text }),
+    body: JSON.stringify({ sender: { email: from, name: APP_NAME }, to: [{ email: m.to, ...(m.toName ? { name: m.toName } : {}) }], subject: m.subject, htmlContent: m.html, textContent: m.text, ...(m.attachments?.length ? { attachment: m.attachments.map((a) => ({ name: a.name, content: Buffer.from(a.content).toString("base64") })) } : {}) }),
   });
   if (!r.ok) console.error(`[email] Brevo ${r.status}: ${(await r.text()).slice(0, 300)}`);
   return { sent: r.ok, status: r.status };

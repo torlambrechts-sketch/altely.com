@@ -37,3 +37,35 @@ export function toCsv(rows: (string | number | null | undefined)[][]): string {
   };
   return rows.map((r) => r.map(cell).join(",")).join("\r\n") + "\r\n";
 }
+
+/** P4 "nudge others": the people who still have key results due this week, except the one nudging. */
+export const nudgeTargets = (members: { id: string; due: number }[], meId: string) => members.filter((m) => m.due > 0 && m.id !== meId).map((m) => m.id);
+
+/** The report filters (F11): search, owner, strategic priority, status and objective type, on the line with search. Empty = all. */
+export type ReportFilter = { q?: string; owner?: string; priority?: string; status?: string; type?: string };
+export const REPORT_FILTER_KEYS = ["owner", "priority", "status", "type"] as const;
+
+/** Keeps the key results that match every filter. `priority` "none" keeps the ones without a priority. */
+export function matchesReport(k: { title: string; objective: string; ownerId: string | null; status: string | null; kind: string; pillarId: string | null }, f: ReportFilter): boolean {
+  const q = f.q?.trim().toLowerCase();
+  if (q && !`${k.title} ${k.objective}`.toLowerCase().includes(q)) return false;
+  if (f.owner && k.ownerId !== f.owner) return false;
+  if (f.status && (k.status ?? "none") !== f.status) return false;
+  if (f.type && k.kind !== f.type) return false;
+  if (f.priority && (k.pillarId ?? "none") !== f.priority) return false;
+  return true;
+}
+
+/** F11: the annotations that show on a chart for a unit: org-wide ones and those of the unit or a unit above it. */
+export function annotationsFor<A extends { unitId: string | null }>(anns: A[], unitId: string, units: { id: string; parentId: string | null }[]): A[] {
+  const up = new Set<string>();
+  for (let u: string | null = unitId; u && !up.has(u); u = units.find((x) => x.id === u)?.parentId ?? null) up.add(u);
+  return anns.filter((a) => !a.unitId || up.has(a.unitId));
+}
+/** F11: an annotation needs a date (YYYY-MM-DD) and a short label. */
+export const annotationError = (a: { on: string; label: string }) => (!/^\d{4}-\d{2}-\d{2}$/.test(a.on) ? "annotate.err.date" : a.label.trim().length < 2 || a.label.trim().length > 60 ? "annotate.err.label" : null);
+
+/** F11: the one-line summary of a saved report for its weekly email, from the overview tiles ("Average progress: 52% · On track: 9 of 14 on track · …"). */
+export function reportSummary(tiles: { question: string; answer: string }[]): string {
+  return tiles.map((x) => `${x.question}: ${x.answer}`).join(" · ");
+}

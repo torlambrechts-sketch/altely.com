@@ -129,6 +129,6 @@ export async function compare(ctx: Ctx, from: unknown, to: unknown) {
   ]);
   const lastBy = new Map<string, TimelineRow>();
   for (const c of cis) { const row = r.checkIn(c, false); const was = lastBy.get(c.keyResultId); if (!was || was.at < row.at) lastBy.set(c.keyResultId, row); }
-  for (const row of rows) { const l = lastBy.get(row.id); if (l) row.changedBy = [l.actor?.name, l.atLabel].filter(Boolean).join(" · "); }
+  for (const row of rows) { const l = lastBy.get(row.id); if (l) row.changedBy = [l.actor?.name, l.atLabel, l.source].filter(Boolean).join(" · "); }
   return { ...range, rows, changes, krs: d.krs.map(d.row), period: d.per?.label ?? "" };
 }

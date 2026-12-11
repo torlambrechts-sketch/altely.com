@@ -23,7 +23,15 @@ test("cycle settings: check-in day and next period length, the .ics calendar fol
   await f.getByLabel("Length of Q3 FY27 (weeks)").fill("30");
   await f.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("A period is 4 to 26 weeks.")).toBeVisible();
+  // F1: the admin sets the next period's start date; a Tuesday is refused.
+  const start = f.getByLabel("Q3 FY27 starts on (a Monday)");
+  const was = await start.inputValue();
+  const tue = new Date(Date.parse(`${was}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10);
   await f.getByLabel("Length of Q3 FY27 (weeks)").fill("6");
+  await start.fill(tue);
+  await f.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Periods start on a Monday.")).toBeVisible();
+  await start.fill(was);
   await f.getByRole("button", { name: "Save" }).click();
   await expect(page.getByText("Cycle settings saved")).toBeVisible();
   await expect(f).toContainText("Q3 FY27: 6 weeks");

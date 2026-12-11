@@ -1,4 +1,5 @@
 import "server-only";
+import { initiativeThreads } from "./initiatives";
 import { teamRetros } from "./retro";
 import { eq, asc } from "drizzle-orm";
 import { db } from "@/db/client";
@@ -121,17 +122,20 @@ export async function companyOkrs(ctx: Ctx, periodId?: string) {
   const ids = new Set(groups.flatMap((g) => g.objectives.flatMap((o) => o.krIds)));
   // Map (AC31–33): the team objectives that support each company objective's key results, and what the link form may offer.
   const teamObjs = d.objs.filter((o) => o.unitId !== top?.id);
+  // F2/F5: links are many-to-many; the map draws the main link, or the first extra one that points at a company key result.
+  const linksOf = (o: (typeof teamObjs)[number]) => [o.supportsKrId, ...o.alsoSupports].filter((x): x is string => !!x);
+  const linkOf = (o: (typeof teamObjs)[number]) => linksOf(o).find((k) => ids.has(k)) ?? o.supportsKrId;
   const teamRow = (o: (typeof teamObjs)[number]) => {
     const ks = d.krs.filter((k) => k.objectiveId === o.id);
-    return { id: o.id, title: o.title, unitId: o.unitId, unitName: d.units.find((u) => u.id === o.unitId)?.name ?? "", owner: d.p(o.ownerId), progress: avgProgress(ks, d.ci, d.week), supportsKrId: o.supportsKrId };
+    return { id: o.id, title: o.title, unitId: o.unitId, unitName: d.units.find((u) => u.id === o.unitId)?.name ?? "", owner: d.p(o.ownerId), progress: avgProgress(ks, d.ci, d.week), supportsKrId: linkOf(o) };
   };
   const map = {
     company: { name: top?.name ?? "", period: periodText(d) },
     pillars: ps.map((p) => ({ id: p.id, title: p.title })),
-    teams: teamObjs.filter((o) => o.supportsKrId && ids.has(o.supportsKrId)).map(teamRow),
+    teams: teamObjs.filter((o) => linksOf(o).some((k) => ids.has(k))).map(teamRow),
     /** Team objectives the viewer may link (edit rights), grouped by team in the form. */
     linkable: teamObjs.filter((o) => d.objRow(o, []).canEdit).map(teamRow),
-    supported: [...ids].filter((k) => teamObjs.some((o) => o.supportsKrId === k)),
+    supported: [...ids].filter((k) => teamObjs.some((o) => linksOf(o).includes(k))),
   };
   // P1 overview: the company key results' progress against expected, status split, average confidence and its weekly change, check-in rate.
   const cks = d.krs.filter((k) => ids.has(k.id));
@@ -225,6 +229,6 @@ export type OrgChartUnit = Awaited<ReturnType<typeof orgChart>>[number];
 
 /** P11 planning board extras: how many planned objectives serve each strategic priority (coverage strip) and the open asks between teams, which must be settled before the cycle starts. */
 export async function planningExtras(ctx: Ctx, periodId: string) {
-  const [a, d] = await Promise.all([alignmentMatrix(ctx, periodId), load(ctx, periodId)]);
-  return { coverage: a.cols.filter((c) => c.id !== "none").map((c) => ({ id: c.id, title: c.title, n: c.coverage })), asks: d.asksTo(d.units.map((u) => u.id)).filter((f) => f.status === "open") };
+  const [a, d, kickoff] = await Promise.all([alignmentMatrix(ctx, periodId), load(ctx, periodId), initiativeThreads(ctx, [periodId], "period")]);
+  return { kickoff: kickoff[periodId] ?? [], coverage: a.cols.filter((c) => c.id !== "none").map((c) => ({ id: c.id, title: c.title, n: c.coverage })), asks: d.asksTo(d.units.map((u) => u.id)).filter((f) => f.status === "open") };
 }

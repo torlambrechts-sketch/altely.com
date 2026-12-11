@@ -17,7 +17,7 @@ export function Field({ label, children }: { label: string; children: React.Reac
 }
 
 /** Multi-line text; `mono` for pasted data such as CSV. */
-export function TextArea({ mono = false, ...p }: { mono?: boolean } & Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "className" | "style">) {
+export function TextArea({ mono = false, ...p }: { mono?: boolean; ref?: React.Ref<HTMLTextAreaElement> } & Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "className" | "style">) {
   return <textarea rows={3} {...p} className={cn("w-full rounded-control border border-line-input bg-surface p-3 text-fg outline-none focus:border-accent focus:ring-2 focus:ring-selected disabled:bg-soft", mono ? "font-mono text-sm" : "text-sm")} />;
 }
 

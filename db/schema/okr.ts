@@ -1,7 +1,7 @@
 import { sqliteTable, text, real, integer, index, uniqueIndex, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import { base, units, people } from "./app";
 import { pillars, periods } from "./strategy";
-import { CHECKIN_STATUSES, KR_FORMATS, FOLLOW_UP_KINDS, FOLLOW_UP_STATUSES, DECISIONS, KR_DIRECTIONS, OBJECTIVE_KINDS, COMMENT_KINDS, COMMENT_ON, APPROVAL_STATES, CHANGE_STATES, VISIBILITIES, CADENCES } from "../../lib/domain/enums";
+import { CHECKIN_STATUSES, KR_FORMATS, FOLLOW_UP_KINDS, FOLLOW_UP_STATUSES, DECISIONS, KR_DIRECTIONS, OBJECTIVE_KINDS, COMMENT_KINDS, COMMENT_ON, APPROVAL_STATES, CHANGE_STATES, CHANGE_KINDS, VISIBILITIES, CADENCES, ACCESS_STATES } from "../../lib/domain/enums";
 
 /** An objective of one unit. A team objective can support a company (or parent unit) key result. */
 export const objectives = sqliteTable("objectives", {
@@ -32,6 +32,14 @@ export const objectives = sqliteTable("objectives", {
   /** Planning (F9): Draft → In review → Approved → Published, and the reviewer's note when changes were requested. */
   approval: text("approval", { enum: APPROVAL_STATES }).notNull().default("published"),
   reviewNote: text("review_note").notNull().default(""),
+  /** F9: the reviewers who approved so far (person ids; with the rule "all must approve") and when the review is due (YYYY-MM-DD). */
+  approvedBy: text("approved_by", { mode: "json" }).$type<string[]>().notNull().default([]),
+  reviewDue: text("review_due"),
+  /** F13: people a private or unit-only objective is shared with, and people the owner delegated edit rights to for its cycle. */
+  sharedWith: text("shared_with", { mode: "json" }).$type<string[]>().notNull().default([]),
+  delegates: text("delegates", { mode: "json" }).$type<string[]>().notNull().default([]),
+  /** F2/F5: more key results it supports, next to the main supports link (links are many-to-many). */
+  alsoSupports: text("also_supports", { mode: "json" }).$type<string[]>().notNull().default([]),
   /** Peer feedback (AC23): a draft shared with peer teams' leads, who comment but cannot edit. */
   peerFeedback: integer("peer_feedback", { mode: "boolean" }).notNull().default(false),
   /** Co-owners (F2): people who may edit it next to the owner. Tags: free labels for filtering. */
@@ -121,6 +129,16 @@ export const comments = sqliteTable("comments", {
   resolvedAt: integer("resolved_at", { mode: "timestamp_ms" }),
 }, (t) => [index("comments_entity").on(t.orgId, t.on, t.entityId)]);
 
+/** Access requests (F13): someone asks to see an objective they may not see; an editor grants (shares it) or denies. */
+export const accessRequests = sqliteTable("access_requests", {
+  ...base(),
+  objectiveId: text("objective_id").notNull().references(() => objectives.id, { onDelete: "cascade" }),
+  personId: text("person_id").notNull().references(() => people.id, { onDelete: "cascade" }),
+  status: text("status", { enum: ACCESS_STATES }).notNull().default("pending"),
+  decidedBy: text("decided_by").references(() => people.id, { onDelete: "set null" }),
+  decidedAt: integer("decided_at", { mode: "timestamp_ms" }),
+}, (t) => [index("access_requests_objective").on(t.objectiveId)]);
+
 /** Change requests (F10): a key result's target change during the period, with a reason. Committed OKRs need the approver; approved changes show as markers on the chart. */
 export const changeRequests = sqliteTable("change_requests", {
   ...base(),
@@ -135,6 +153,11 @@ export const changeRequests = sqliteTable("change_requests", {
   decisionNote: text("decision_note").notNull().default(""),
   /** The date the new target applies from (AC12); the chart marker sits there. Empty = the approval date. */
   effectiveOn: text("effective_on"),
+  /** F10: target (before/after), due (dueOn), owner (ownerId), weight (before/after), drop (the key result goes) or add (a new key result waiting for approval). */
+  kind: text("kind", { enum: CHANGE_KINDS }).notNull().default("target"),
+  /** For due and owner changes: the old and new value as text (a date or a person id). */
+  beforeText: text("before_text").notNull().default(""),
+  afterText: text("after_text").notNull().default(""),
 }, (t) => [index("change_requests_kr").on(t.keyResultId)]);
 
 /** Team retrospective at close (F10): three answers per unit and period. */
@@ -215,8 +238,13 @@ export const sessionTimers = sqliteTable("session_timers", {
   ...base(),
   periodId: text("period_id").notNull().references(() => periods.id, { onDelete: "cascade" }),
   unitId: text("unit_id").notNull().references(() => units.id, { onDelete: "cascade" }),
+  /** The running step; -1 = none yet (the row only holds roles). */
   step: integer("step").notNull(),
   endsAt: integer("ends_at", { mode: "timestamp_ms" }).notNull(),
+  /** P14 session roles: the facilitator (besides the team's leads) runs the steps; the scribe keeps the notes. Everyone else present is a participant. */
+  facilitatorId: text("facilitator_id").references(() => people.id, { onDelete: "set null" }),
+  scribeId: text("scribe_id").references(() => people.id, { onDelete: "set null" }),
+  notes: text("notes").notNull().default(""),
 }, (t) => [uniqueIndex("session_timers_period_unit").on(t.periodId, t.unitId)]);
 
 /** Where a key result gets its value (F15 data connectors): a URL (JSON or CSV), a Jira query or a Linear filter. Synced daily and on demand; a sync records a check-in. */
@@ -294,6 +322,16 @@ export const savedReports = sqliteTable("saved_reports", {
   name: text("name").notNull(),
   query: text("query").notNull(),
   shared: integer("shared", { mode: "boolean" }).notNull().default(false),
+  /** F11: email the report to its owner every week (with the Monday digest). */
+  emailWeekly: integer("email_weekly", { mode: "boolean" }).notNull().default(false),
+});
+
+/** F11: an event on a date ("price change") that shows as a marker on every progress chart for that scope (a unit and the units under it; null = everywhere). */
+export const annotations = sqliteTable("annotations", {
+  ...base(),
+  unitId: text("unit_id").references(() => units.id, { onDelete: "cascade" }),
+  on: text("on").notNull(),
+  label: text("label").notNull(),
 });
 
 /** The organisation's own OKR templates (F17), saved from an objective; drafts until an admin publishes them. */
@@ -313,7 +351,26 @@ export const publishedReviews = sqliteTable("published_reviews", {
   atRisk: text("at_risk", { mode: "json" }).$type<string[]>().notNull().default([]),
   decisions: text("decisions", { mode: "json" }).$type<string[]>().notNull().default([]),
   publishedBy: text("published_by").references(() => people.id, { onDelete: "set null" }),
+  /** F10: Draft → Scheduled → Held → Published. Board viewers see published only. */
+  state: text("state", { enum: ["draft", "scheduled", "held", "published"] }).notNull().default("published"),
+  scheduledOn: text("scheduled_on"),
+  /** F10: each decision is Open or Done, with an owner and a due date (same order as `decisions`). */
+  items: text("items", { mode: "json" }).$type<{ ownerId: string | null; dueOn: string | null; done: boolean }[]>().notNull().default([]),
+  /** F10 live review: who captures the decisions. */
+  scribeId: text("scribe_id").references(() => people.id, { onDelete: "set null" }),
+  /** F10 live review: the agenda item whose timer runs, and when it ends (shared with everyone in the review). */
+  timerItem: integer("timer_item"),
+  timerEndsAt: integer("timer_ends_at", { mode: "timestamp_ms" }),
 }, (t) => [index("published_reviews_period").on(t.periodId)]);
+
+/** F13: an anonymous, read-only link to the company board pack. Only a hash of the token is stored; it stops on `expires_on` or when revoked. */
+export const shareLinks = sqliteTable("share_links", {
+  ...base(),
+  tokenHash: text("token_hash").notNull().unique(),
+  label: text("label").notNull().default(""),
+  expiresOn: text("expires_on").notNull(),
+  revoked: integer("revoked", { mode: "boolean" }).notNull().default(false),
+});
 
 /** A submitted team planning session (AC25): its ideas with their votes and what became of each, kept with the session. */
 export const sessionRecords = sqliteTable("session_records", {

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ExportImageButton, STATUS_LEGEND } from "./ExportImage";
 import { cn } from "./cn";
 import { useT } from "./Strings";
 import { Button } from "./Button";
@@ -110,11 +111,12 @@ export function MapCanvas({ label, nodes, lines = true, canDrag, canDrop, onDrop
           options={[...new Set([...LEVELS, pct])].sort((a, b) => a - b).map((n) => ({ value: String(n), label: `${n}%` }))} />
         <Button variant="ghost" aria-label={t("map.zoomIn")} onClick={() => setView((v) => zoomAt(v, 1.25, (box.current?.clientWidth ?? 0) / 2, (box.current?.clientHeight ?? 0) / 2))}>+</Button>
         <Button onClick={fit}>{t("map.fit")}</Button>
+        <ExportImageButton target={() => box.current?.querySelector<HTMLElement>("[data-map-content]") ?? null} visible={() => box.current} legend={STATUS_LEGEND(t)} filename={label} />
       </div>
       <div ref={box} role="application" aria-label={label} aria-roledescription={t("map.role")} data-zoom={pct}
         className={cn("relative h-(--size-map) touch-none overflow-hidden rounded-box border border-line bg-page select-none", hand ? (pan ? "cursor-grabbing" : "cursor-grab") : "cursor-default")}
         onPointerDown={onDown} onPointerMove={onMoveP} onPointerUp={onUp} onPointerCancel={onUp} onPointerEnter={() => { over.current = true; }} onPointerLeave={() => { over.current = false; }}>
-        <div className="absolute top-0 left-0 origin-top-left" style={{ transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}>
+        <div data-map-content className="absolute top-0 left-0 origin-top-left" style={{ width: bounds.w, height: bounds.h, transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})` }}>
           {lines && <svg aria-hidden className="absolute top-0 left-0 overflow-visible" width={bounds.w} height={bounds.h}>
             {nodes.filter((n) => n.parent && byId.has(n.parent)).map((n) => { const p = byId.get(n.parent!)!; const x1 = p.x + p.w / 2, y1 = p.y + p.h, x2 = n.x + n.w / 2, y2 = n.y; const m = (y1 + y2) / 2;
               return <path key={n.id} d={`M${x1},${y1} C${x1},${m} ${x2},${m} ${x2},${y2}`} fill="none" stroke="var(--line)" strokeWidth={2} />; })}
@@ -146,7 +148,7 @@ function Minimap({ nodes, bounds, view, box, onCenter, label }: { nodes: MapNode
   const el = box.current;
   const vp = el ? { x: -view.x / view.scale * k, y: -view.y / view.scale * k, w: el.clientWidth / view.scale * k, h: el.clientHeight / view.scale * k } : null;
   return (
-    <svg aria-label={label} role="img" className="absolute right-3 bottom-3 h-30 w-(--size-minimap) rounded-control border border-line bg-surface shadow-box" viewBox={`0 0 ${W} ${H}`}
+    <svg aria-label={label} role="img" data-no-export className="absolute right-3 bottom-3 h-30 w-(--size-minimap) rounded-control border border-line bg-surface shadow-box" viewBox={`0 0 ${W} ${H}`}
       onPointerDown={(e) => { e.stopPropagation(); const r = e.currentTarget.getBoundingClientRect(); onCenter((e.clientX - r.left) / k, (e.clientY - r.top) / k); }}>
       {nodes.map((n) => <rect key={n.id} x={n.x * k} y={n.y * k} width={n.w * k} height={n.h * k} fill="var(--line)" />)}
       {vp && <rect x={vp.x} y={vp.y} width={vp.w} height={vp.h} fill="none" stroke="var(--accent)" strokeWidth={1.5} />}

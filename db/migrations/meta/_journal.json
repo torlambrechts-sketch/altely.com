@@ -253,6 +253,62 @@
       "when": 1796970874747,
       "tag": "0035_spec_gaps",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "6",
+      "when": 1796980104301,
+      "tag": "0036_change_kinds",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "6",
+      "when": 1796981482857,
+      "tag": "0037_sharing",
+      "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "6",
+      "when": 1796981704193,
+      "tag": "0038_also",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "6",
+      "when": 1796982857778,
+      "tag": "0039_review_states",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "6",
+      "when": 1796983128215,
+      "tag": "0040_annotations",
+      "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "6",
+      "when": 1796983416514,
+      "tag": "0041_access_until",
+      "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "6",
+      "when": 1796983788295,
+      "tag": "0042_session_roles",
+      "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "6",
+      "when": 1796984940473,
+      "tag": "0043_review_timer_share_links",
+      "breakpoints": true
     }
   ]
 }
