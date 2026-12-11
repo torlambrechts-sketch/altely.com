@@ -141,6 +141,13 @@ test("Alignment › Cascade lists priorities, company objectives and the team ob
   await expect(c.locator("[data-cascade-level='company']").first()).toBeVisible();
   await expect(c.locator("[data-cascade-level='team']").first()).toBeVisible();
   await noSeriousA11y(page);
+  // F5: export the view as an image for the board.
+  const [img] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save as image" }).click()]);
+  expect(img.suggestedFilename()).toBe("Cascade.png");
+  // The Tree (company map) has the same button in its tools.
+  await page.goto("/northwind/strategy?tab=alignment&view=tree");
+  const [map] = await Promise.all([page.waitForEvent("download"), page.locator("[data-map]").getByRole("button", { name: "Save as image" }).click()]);
+  expect(map.suggestedFilename()).toMatch(/\.png$/);
 });
 
 test("Alignment keeps its search when the view changes; only the content changes (AC41)", async ({ page }) => {

@@ -1852,6 +1852,8 @@ export const UI: Record<string, string> = {
   "review.publishedBy": "Published {date} by {name}",
   "review.noneYet": "No review saved or published yet.",
   "review.reviews": "Reviews",
+  "export.image": "Save as image",
+  "export.imageBusy": "Saving…",
   "org.accessUntil": "Access until",
   "org.accessOpen": "No end date",
   "org.accessClear": "Clear",

@@ -12,6 +12,7 @@ import { onTrackShare } from "@/lib/domain/heat";
 import { CompanyMap, type CompanyMapData } from "./CompanyMap";
 import { AlignmentMatrix, type AlignCol, type AlignRow } from "./Alignment";
 import { FilterBar } from "../FilterBar";
+import { ExportImageButton } from "../ExportImage";
 import { DataTable } from "../DataTable";
 import type { KrRow, ObjectiveRow } from "../home/types";
 
@@ -37,8 +38,9 @@ export function AlignmentViews({ matrix, map, objectives, krs, units }: { matrix
   const switcher = <ViewSwitch label={t("align.views")} value={view} onChange={pick} options={[{ value: "matrix", label: t("align.matrix") }, { value: "tree", label: t("align.tree") }, { value: "chart", label: t("align.chart") }, { value: "cascade", label: t("align.cascade") }]} />;
   // AC41: the toolbar (search and view switch) stays the same in every view; only the content changes.
   return <>
-    <div data-page-toolbar><FilterBar filterSetId="strategy.alignment" placeholder={t("align.search")} q={q} onQ={setQ} action={switcher} /></div>
-    {view === "tree" ? <CompanyMap map={map} objectives={objectives} krs={krs} q={q} /> : view === "chart" ? <OrgChart units={units} q={q} /> : view === "cascade" ? <Cascade map={map} objectives={objectives} q={q} /> : <AlignmentMatrix cols={matrix.cols} rows={matrix.rows} q={q} />}
+    {/* F5: Matrix, Chart and Cascade save as an image here; the Tree map has the button in its own tools. */}
+    <div data-page-toolbar><FilterBar filterSetId="strategy.alignment" placeholder={t("align.search")} q={q} onQ={setQ} action={<>{view !== "tree" && <ExportImageButton target={() => document.querySelector<HTMLElement>("[data-align-view]")} filename={t(`align.${view}`)} />}{switcher}</>} /></div>
+    <div data-align-view>{view === "tree" ? <CompanyMap map={map} objectives={objectives} krs={krs} q={q} /> : view === "chart" ? <OrgChart units={units} q={q} /> : view === "cascade" ? <Cascade map={map} objectives={objectives} q={q} /> : <AlignmentMatrix cols={matrix.cols} rows={matrix.rows} q={q} />}</div>
   </>;
 }
 

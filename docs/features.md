@@ -625,3 +625,8 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
 - **What it does:** a new system role, **Commenter**, sees what members see and can comment and suggest edits, but never checks in, creates, edits or shares. Admins can set **Access until** on a person (Settings › Organization › Users, in the person's side window): after that day the person (e.g. a board member) opens nothing in the organisation and sees "Your access has ended"; in the demo a button goes back to the default person. Admins never lose access.
 - **Data:** migration `0041_access_until` adds `people.access_until`; the Commenter role is in the product defaults and the demo seed (`permissions.okrs = "comment"`). Unit tests in `lib/domain/permissions.test.ts`, e2e in `e2e/visibility.spec.ts`.
 - **Left out:** anonymous share links without an account (everyone signs in), and guests (external advisors, wave 3).
+
+## 2026-12-11 — Save maps and alignment views as images (F5)
+- **What it does:** **Save as image** downloads the whole company map (every map on MapCanvas, from its tools) or the current Alignment view (Matrix, Chart, Cascade) as a PNG for a board pack. PDF stays with the browser's print dialog.
+- **Data:** none; uses the `html-to-image` package in the browser. e2e in `e2e/okr-views.spec.ts`.
+- **Left out:** a legend drawn into the image, and a "visible area only" choice (the image is always the whole map).
