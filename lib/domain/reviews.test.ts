@@ -43,3 +43,13 @@ d2("review reminder (F10)", () => {
     e2(reviewReminderDue(null, now)).toBe(false);
   });
 });
+
+import { canRunReviewTimer } from "./reviews";
+d2("review timer (F10)", () => {
+  i2("the scribe or a lead runs it", () => {
+    const member = { personId: "p1", isAdmin: false, leadOf: [] };
+    e2(canRunReviewTimer(member, "p1", "p1")).toBe(true);
+    e2(canRunReviewTimer(member, "p1", "p2")).toBe(false);
+    e2(canRunReviewTimer(member, "p1", null)).toBe(false);
+  });
+});

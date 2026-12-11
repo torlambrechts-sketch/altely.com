@@ -31,3 +31,6 @@ export function decisionItems(decisions: string[], items: { ownerId: string | nu
 
 /** F10: a scheduled review is reminded about the day before (UTC). */
 export const reviewReminderDue = (on: string | null | undefined, now: Date) => !!on && on === new Date(now.getTime() + 864e5).toISOString().slice(0, 10);
+
+/** F10 live review: leads and admins, or the scribe, run the shared agenda timer. */
+export const canRunReviewTimer = (actor: Parameters<typeof canPublishReview>[0], meId: string, scribeId: string | null | undefined) => canPublishReview(actor) || (!!scribeId && scribeId === meId);

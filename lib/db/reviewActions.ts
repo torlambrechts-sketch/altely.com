@@ -9,7 +9,7 @@ import { getUnits } from "./queries";
 import { signUndo } from "./undoToken";
 import { writeWithEvents } from "./writeWithEvents";
 import { notify } from "./notify";
-import { canPublishReview, reviewIsEmpty, sessionSummary, reviewMoveError, REVIEW_STATES, decisionItems } from "@/lib/domain/reviews";
+import { canPublishReview, reviewIsEmpty, sessionSummary, reviewMoveError, REVIEW_STATES, decisionItems, canRunReviewTimer } from "@/lib/domain/reviews";
 import { canCreateObjective } from "@/lib/domain/okrEdit";
 import { ancestors } from "@/lib/domain/approval";
 import { fill } from "@/lib/domain/format";
@@ -84,6 +84,17 @@ export async function takeScribe(slug: string, id: string): Promise<Result> {
   if (!canPublishReview(ctx.actor)) return { ok: false, message: t("okrEdit.err.notAllowed") };
   const ops = await writeWithEvents.update(ctx, "publishedReviews", r.id, { scribeId: ctx.me.id }, { section: "review" });
   return { ok: true, message: t("review.toast.scribe"), undo: signUndo({ kind: "ops", ops }) };
+}
+
+const REVIEW_ITEM_MIN = 5;
+/** F10 live review: start an agenda item's timer for everyone in the review (the heartbeat shares it). Undo. */
+export async function startReviewItem(slug: string, id: string, item: number): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const r = await getReview(ctx, id);
+  if (!r || r.state === "published") return { ok: false, message: t("checkin.err.notFound") };
+  if (!canRunReviewTimer(ctx.actor, ctx.me.id, r.scribeId) || !Number.isInteger(item) || item < 0 || item > 200) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  const ops = await writeWithEvents.update(ctx, "publishedReviews", r.id, { timerItem: item, timerEndsAt: new Date(Date.now() + REVIEW_ITEM_MIN * 60_000) }, { section: "review" });
+  return { ok: true, message: t("review.toast.timer", { n: item + 1 }), undo: signUndo({ kind: "ops", ops }) };
 }
 
 const Decision = z.object({ text: z.string().trim().min(1).max(400), ownerId: z.string().nullable().transform((v) => v || null), dueOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().or(z.literal("")).transform((v) => v || null), done: z.boolean().default(false) });

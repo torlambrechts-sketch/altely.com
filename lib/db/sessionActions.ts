@@ -2,7 +2,7 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
-import { sessionIdeas, sessionVotes, confidenceVotes, members, keyResults, objectives, people } from "@/db/schema";
+import { sessionIdeas, sessionVotes, confidenceVotes, members, keyResults, objectives, people, sessionTimers } from "@/db/schema";
 import { getCtx, type Ctx } from "./context";
 import { signUndo } from "./undoToken";
 import { writeWithEvents, type UndoOp } from "./writeWithEvents";
@@ -10,7 +10,8 @@ import { getPeriods } from "./periods";
 import { getUnits } from "./queries";
 import { notify } from "./notify";
 import { ancestors } from "@/lib/domain/approval";
-import { canJoinSession, voteError } from "@/lib/domain/session";
+import { canJoinSession, voteError, mergeVotes } from "@/lib/domain/session";
+import { canFacilitate } from "@/lib/domain/presence";
 import { canCreateObjective } from "@/lib/domain/okrEdit";
 import { fill } from "@/lib/domain/format";
 import type { Result } from "./actions";
@@ -67,6 +68,23 @@ export async function ideaToObjective(slug: string, ideaId: string, ownerId: str
   // AC25: the new owner hears about it (not when they made it themselves).
   await notify(ctx.org.id, [owner?.id], "review", { title: t("session.n.owner", { title: idea.title }), link: `execution?tab=planning&open=obj:${r.id}` }, ctx.me.id);
   return ok(ctx, "session.toast.objective", { title: idea.title }, [...ops, ...r.undo]);
+}
+
+/** Step 2: merge a duplicate idea into another (leads, admins or the facilitator). Its votes move over; Undo brings both back. */
+export async function mergeIdeas(slug: string, fromId: string, intoId: string): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const [from, into] = [await getIdea(ctx, fromId), await getIdea(ctx, intoId)];
+  if (!from || !into || from.id === into.id || from.unitId !== into.unitId || from.periodId !== into.periodId || from.objectiveId || into.objectiveId) return { ok: false, message: t("checkin.err.notFound") };
+  const [timer] = await db.select({ f: sessionTimers.facilitatorId }).from(sessionTimers).where(and(eq(sessionTimers.orgId, ctx.org.id), eq(sessionTimers.periodId, from.periodId), eq(sessionTimers.unitId, from.unitId)));
+  if (!canFacilitate(canCreateObjective(ctx.actor, from.unitId), ctx.me.id, timer?.f)) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  const votes = await db.select().from(sessionVotes).where(inArray(sessionVotes.ideaId, [from.id, into.id]));
+  const plan = mergeVotes(votes.filter((v) => v.ideaId === from.id), votes.filter((v) => v.ideaId === into.id).map((v) => v.personId));
+  const voteOps: UndoOp[] = [];
+  for (const id of plan.drop) voteOps.push(...(await writeWithEvents.remove(ctx, "sessionVotes", id, [], { unitId: from.unitId })));
+  for (const id of plan.move) voteOps.push(...(await writeWithEvents.update(ctx, "sessionVotes", id, { ideaId: into.id }, { unitId: from.unitId })));
+  const ideaOps = await writeWithEvents.remove(ctx, "sessionIdeas", from.id, [], { unitId: from.unitId });
+  // Undo brings the idea back first, then its votes.
+  return ok(ctx, "session.toast.merged", { from: from.title, into: into.title }, [...ideaOps, ...voteOps]);
 }
 
 /** Step 4: the confidence poll; each participant votes 1–10 on a draft key result's target (a new vote replaces the old). */

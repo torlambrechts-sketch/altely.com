@@ -358,7 +358,19 @@ export const publishedReviews = sqliteTable("published_reviews", {
   items: text("items", { mode: "json" }).$type<{ ownerId: string | null; dueOn: string | null; done: boolean }[]>().notNull().default([]),
   /** F10 live review: who captures the decisions. */
   scribeId: text("scribe_id").references(() => people.id, { onDelete: "set null" }),
+  /** F10 live review: the agenda item whose timer runs, and when it ends (shared with everyone in the review). */
+  timerItem: integer("timer_item"),
+  timerEndsAt: integer("timer_ends_at", { mode: "timestamp_ms" }),
 }, (t) => [index("published_reviews_period").on(t.periodId)]);
+
+/** F13: an anonymous, read-only link to the company board pack. Only a hash of the token is stored; it stops on `expires_on` or when revoked. */
+export const shareLinks = sqliteTable("share_links", {
+  ...base(),
+  tokenHash: text("token_hash").notNull().unique(),
+  label: text("label").notNull().default(""),
+  expiresOn: text("expires_on").notNull(),
+  revoked: integer("revoked", { mode: "boolean" }).notNull().default(false),
+});
 
 /** A submitted team planning session (AC25): its ideas with their votes and what became of each, kept with the session. */
 export const sessionRecords = sqliteTable("session_records", {

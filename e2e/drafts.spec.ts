@@ -150,6 +150,15 @@ test("a review goes Draft → Scheduled → Held → Published; live mode has an
   const live = rv.locator("[data-live-review]");
   await live.locator("[data-agenda] li").first().getByRole("button", { name: /Start/ }).click();
   await expect(live.locator("[data-timer]")).toContainText(/[45]:\d\d left/);
+  // The timer is shared: a second screen in the same review shows it too.
+  const screen2 = await (await browser.newContext()).newPage();
+  await screen2.goto("/northwind/reports?tab=review");
+  await be(screen2, /Paul W\./);
+  await screen2.goto("/northwind/reports?tab=review");
+  const rv2 = screen2.locator("[data-box='reports.review.published'] article").first();
+  await rv2.getByRole("button", { name: "Start live review" }).click();
+  await expect(rv2.locator("[data-live-review] [data-timer]")).toContainText(/[45]:\d\d left/, { timeout: 15_000 });
+  await screen2.context().close();
   await live.getByRole("button", { name: "I'll take notes" }).click();
   await expect(live.locator("[data-scribe]")).toContainText("Scribe: Tor L.");
   const f = live.locator("[data-decision-form]");

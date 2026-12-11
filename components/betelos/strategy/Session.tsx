@@ -9,7 +9,7 @@ import { PersonAvatar } from "../PersonAvatar";
 import { StatusPill } from "../StatusPill";
 import { useWrite } from "../useWrite";
 import { useApp, useT } from "../Strings";
-import { addIdea, toggleVote, ideaToObjective, voteConfidence } from "@/lib/db/sessionActions";
+import { addIdea, toggleVote, ideaToObjective, voteConfidence, mergeIdeas } from "@/lib/db/sessionActions";
 import { submitSession } from "@/lib/db/reviewActions";
 import { startStep, setFacilitator, takeSessionScribe, saveSessionNotes } from "@/lib/db/presenceActions";
 import { TextArea } from "../Field";
@@ -91,6 +91,10 @@ function Ideas({ data }: { data: D }) {
                 </span>
                 {data.canJoin && !i.objectiveId && (
                   <span><Button size="sm" variant={i.mine ? "primary" : "outline"} aria-pressed={i.mine} aria-label={`${t(i.mine ? "session.unvote" : "session.vote")}: ${i.title}`} disabled={!i.mine && data.votesLeft === 0} onClick={() => run(() => toggleVote(slug, i.id))}>{t(i.mine ? "session.unvote" : "session.vote")}</Button></span>
+                )}
+                {data.canCreate && !i.objectiveId && data.ideas.some((x) => x.id !== i.id && !x.objectiveId) && (
+                  <span data-merge><Field label={t("session.mergeInto")}><Select value="" placeholder={t("session.mergePick")} aria-label={`${t("session.mergeInto")}: ${i.title}`}
+                    options={data.ideas.filter((x) => x.id !== i.id && !x.objectiveId).map((x) => ({ value: x.id, label: x.title }))} onChange={(v) => { if (v) void run(() => mergeIdeas(slug, i.id, v)); }} /></Field></span>
                 )}
                 {data.canCreate && i.top && !i.objectiveId && (
                   <span className="flex items-end gap-2">

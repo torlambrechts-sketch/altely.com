@@ -32,7 +32,22 @@ test("planning session: add an idea, dot-vote (3 each), make a top idea a draft 
   await expect(box.getByRole("button", { name: "Vote: 24/7 coverage without overtime" })).toBeDisabled();
   await undo(page, "Voted for Phishing drills");
   await expect(idea.locator("[data-votes]")).toHaveText("0 votes");
-  await undo(page, "Idea added: Phishing drills");
+  // A duplicate is merged into another idea: its votes move over; Undo brings it back.
+  await idea.getByRole("button", { name: "Vote: Phishing drills every month" }).click();
+  await expect(idea.locator("[data-votes]")).toHaveText("1 vote");
+  const keep = box.locator("[data-idea='24/7 coverage without overtime'] [data-votes]");
+  const before = parseInt((await keep.textContent()) ?? "0", 10);
+  await idea.getByLabel("Merge into: Phishing drills every month").selectOption({ label: "24/7 coverage without overtime" });
+  await expect(page.getByText("Merged “Phishing drills every month” into “24/7 coverage without overtime”")).toBeVisible();
+  await expect(idea).toHaveCount(0);
+  const votes = (n: number) => (n === 1 ? "1 vote" : `${n} votes`);
+  await expect(keep).toHaveText(votes(before + 1));
+  await undo(page, "Merged “Phishing drills");
+  await expect(idea.locator("[data-votes]")).toHaveText("1 vote");
+  await expect(keep).toHaveText(votes(before));
+  await idea.getByRole("button", { name: "Remove vote: Phishing drills every month" }).click();
+  await expect(idea.locator("[data-votes]")).toHaveText("0 votes");
+  await idea.getByLabel("Merge into: Phishing drills every month").selectOption({ label: "24/7 coverage without overtime" });
   await expect(idea).toHaveCount(0);
 
   const top = box.locator("[data-idea='Cut false positives in half']");

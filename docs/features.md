@@ -609,34 +609,46 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
 ## 2026-12-11 — Kanban by team or owner; overrides and owner changes on the chart (F2, F14)
 - **What it does:** OKRs › Kanban has a **Columns** choice: Status (key result cards, as before), Team or Owner (objective cards with progress, status and confidence). Dropping an objective on another team asks to confirm, then moves it (the owner stays if they belong to the new team, otherwise the team lead takes over); dropping on another owner opens the hand-over with that person picked. The choice is kept in the link (`?by=`). Progress charts now also mark status overrides (with the reason) and direct owner changes, next to approved change requests.
 - **Data:** no new tables; owner changes come from the event log. Unit test in `lib/domain/okr.test.ts`, e2e in `e2e/views.spec.ts`.
-- **Left out:** keyboard moves between Kanban columns.
+- **Left out:** nothing (Alt+← / Alt+→ moves a focused card to the column before or after, added 2026-12-11).
 
 ## 2026-12-11 — Review states, decisions and a live review mode (F10)
 - **What it does:** a drafted mid-cycle review can be **saved as a draft**, **scheduled** for a date, **held** and then **published** (publishing straight from the draft still works). Board viewers see published reviews only. Each decision has an owner, a due date and Open/Done. **Live review** on a scheduled review shows who else is here, the agenda (at-risk items first) with a 5-minute timer per item, and a scribe role: whoever takes notes adds decisions.
 - **Data:** migration `0039_review_states` adds `state`, `scheduled_on`, `items` and `scribe_id` to `published_reviews`. Unit test in `lib/domain/reviews.test.ts`, e2e in `e2e/drafts.spec.ts`.
-- **Left out:** a shared timer for everyone in the live review (each screen runs its own), and reminders before a scheduled review.
+- **Left out:** nothing (since 2026-12-11 the agenda timer is shared through the review heartbeat, and leads and admins are reminded the day before a scheduled review).
 
 ## 2026-12-11 — Events on charts and weekly report emails (F11)
 - **What it does:** Reports › Overview has **Events on charts**: admins (anywhere) and leads (their teams) annotate a date with an event ("Price change") for the whole organisation or one team; it shows as a marker on every progress chart of that team and the teams under it. A saved report can be **emailed weekly** to its owner (with the Monday digest; in-app always, email outside the demo).
 - **Data:** migration `0040_annotations` adds `annotations` and `saved_reports.email_weekly`. Unit test in `lib/domain/reports.test.ts`, e2e in `e2e/reports-v2.spec.ts`.
-- **Left out:** comments on a single chart point (comment on the key result instead), and attaching the report itself to the email (the email links to it).
+- **Left out:** nothing (since 2026-12-11 a point on the progress chart starts a comment on that week, and the weekly email carries the headline numbers and attaches the key results as CSV).
 
 ## 2026-12-11 — Commenter role and access that ends on a date (F13)
 - **What it does:** a new system role, **Commenter**, sees what members see and can comment and suggest edits, but never checks in, creates, edits or shares. Admins can set **Access until** on a person (Settings › Organization › Users, in the person's side window): after that day the person (e.g. a board member) opens nothing in the organisation and sees "Your access has ended"; in the demo a button goes back to the default person. Admins never lose access.
 - **Data:** migration `0041_access_until` adds `people.access_until`; the Commenter role is in the product defaults and the demo seed (`permissions.okrs = "comment"`). Unit tests in `lib/domain/permissions.test.ts`, e2e in `e2e/visibility.spec.ts`.
-- **Left out:** anonymous share links without an account (everyone signs in), and guests (external advisors, wave 3).
+- **Left out:** guests (external advisors): the spec puts them in wave 3. Anonymous share links shipped on 2026-12-11 (see below).
 
 ## 2026-12-11 — Save maps and alignment views as images (F5)
 - **What it does:** **Save as image** downloads the whole company map (every map on MapCanvas, from its tools) or the current Alignment view (Matrix, Chart, Cascade) as a PNG for a board pack. PDF stays with the browser's print dialog.
 - **Data:** none; uses the `html-to-image` package in the browser. e2e in `e2e/okr-views.spec.ts`.
-- **Left out:** a legend drawn into the image, and a "visible area only" choice (the image is always the whole map).
+- **Left out:** nothing (since 2026-12-11 a dialog offers the whole picture or only the visible area, and the status legend under the image).
 
 ## 2026-12-11 — Planning session roles (P14)
 - **What it does:** the session room shows the **facilitator**, the **scribe** and the **participants** present. A team lead names a facilitator from the team, who can then run the step timers like a lead; anyone takes the scribe role with **Take notes** and keeps the session notes, which everyone sees live.
 - **Data:** migration `0042_session_roles` adds `facilitator_id`, `scribe_id` and `notes` to `session_timers` (a row with step −1 holds roles before any step runs). Unit test in `lib/domain/presence.test.ts`, e2e in `e2e/drafts.spec.ts`.
-- **Left out:** grouping duplicate ideas by the facilitator.
+- **Left out:** nothing (since 2026-12-11 leads, admins and the facilitator merge a duplicate idea into another; its votes move over).
 
 ## 2026-12-11 — Columns: "+" rows and ⌥ L linking (F2, F5)
 - **What it does:** in OKRs › Columns, a **+ Add objective** row adds an objective to the team chosen on the left, and **+ Add key result** adds a key result to the chosen objective (for people who may). With an objective selected, **⌥ L** (Alt+L) links it to another team's key result (its "supports" link), with Undo.
 - **Data:** none; reuses the objective and key result forms and the supports link. e2e in `e2e/views.spec.ts`.
-- **Left out:** an initiatives column (initiatives open from the key result).
+- **Left out:** nothing (since 2026-12-11 a fourth column lists the chosen key result's initiatives; "Open the key result" opens its drawer).
+
+## 2026-12-11 — Closing the remaining gaps (F2, F5, F10, F11, F13, P14)
+- **Kanban (F2):** Alt+← / Alt+→ moves a focused card, the same as a drop (status cards ask for the override reason; team and owner cards confirm).
+- **Columns (F2):** a fourth column lists the chosen key result's initiatives; one opens the initiative, "Open the key result" opens its drawer.
+- **Image export (F5):** "Save as image" asks for the whole picture or only the visible area (maps) and adds the status legend under it; the minimap is left out.
+- **Live review (F10):** the agenda timer is stored on the review and shared through its heartbeat, so every screen shows the same item and time; leads, admins or the scribe start it (Undo). The day before a scheduled review, leads and admins get a notification.
+- **Charts and report emails (F11):** a point on a key result's progress chart starts a comment on that week; the weekly saved-report email carries the headline numbers (also in the inbox) and attaches the key results as CSV.
+- **Share links (F13):** on Reports › Board, admins create an anonymous, read-only link to the board pack that works until a date (from tomorrow up to 90 days), see their links and revoke them (Undo). `/share/<token>` shows the company OKRs only, without signing in; an expired or revoked link says so. Only a hash of the token is stored, and the link is shown once.
+- **Planning session (P14):** leads, admins and the facilitator merge a duplicate idea into another; its votes move over (a person who voted on both gets that vote back); Undo restores both.
+- **Data:** migration 0043 (published_reviews timer columns, share_links table).
+- **Left out:** guests (external advisors) stay in wave 3 as the spec says; share links cover the board pack only.
+

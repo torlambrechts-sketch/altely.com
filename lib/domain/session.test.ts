@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { canJoinSession, voteError, rankIdeas, pollSummary } from "./session";
+import { canJoinSession, voteError, rankIdeas, pollSummary, mergeVotes } from "./session";
 
 const a = (o: Partial<{ isAdmin: boolean; leadOf: string[] }> = {}) => ({ personId: "p", isAdmin: false, leadOf: [], ...o });
 
@@ -37,5 +37,11 @@ describe("capacityCheck (P14)", () => {
     expect(capacityCheck(480, 5, 13).tone).toBe("risk");
     expect(capacityCheck(600, 5, 13).tone).toBe("off");
     expect(capacityCheck(10, 0, 13)).toEqual({ planned: 10, capacity: 0, pct: 999, tone: "off" });
+  });
+});
+
+describe("merging duplicate ideas (P14)", () => {
+  it("moves votes, and hands back a vote when the person already voted on the kept idea", () => {
+    expect(mergeVotes([{ id: "v1", personId: "a" }, { id: "v2", personId: "b" }], ["b"])).toEqual({ move: ["v1"], drop: ["v2"] });
   });
 });

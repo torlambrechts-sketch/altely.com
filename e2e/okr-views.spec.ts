@@ -142,12 +142,19 @@ test("Alignment › Cascade lists priorities, company objectives and the team ob
   await expect(c.locator("[data-cascade-level='team']").first()).toBeVisible();
   await noSeriousA11y(page);
   // F5: export the view as an image for the board.
-  const [img] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Save as image" }).click()]);
+  await page.getByRole("button", { name: "Save as image" }).click();
+  const opts = page.getByRole("dialog", { name: "Save as image" });
+  await expect(opts.getByLabel("Add the status legend")).toBeChecked();
+  const [img] = await Promise.all([page.waitForEvent("download"), opts.getByRole("button", { name: "Save image" }).click()]);
   expect(img.suggestedFilename()).toBe("Cascade.png");
-  // The Tree (company map) has the same button in its tools.
+  // The Tree (company map) has the same button in its tools, and can save only the visible area.
   await page.goto("/northwind/strategy?tab=alignment&view=tree");
-  const [map] = await Promise.all([page.waitForEvent("download"), page.locator("[data-map]").getByRole("button", { name: "Save as image" }).click()]);
+  await page.locator("[data-map]").getByRole("button", { name: "Save as image" }).click();
+  await opts.getByLabel("Only the visible area").check();
+  await noSeriousA11y(page);
+  const [map] = await Promise.all([page.waitForEvent("download"), opts.getByRole("button", { name: "Save image" }).click()]);
   expect(map.suggestedFilename()).toMatch(/\.png$/);
+  expect((await import("node:fs")).statSync((await map.path())!).size).toBeGreaterThan(1000);
 });
 
 test("Alignment keeps its search when the view changes; only the content changes (AC41)", async ({ page }) => {

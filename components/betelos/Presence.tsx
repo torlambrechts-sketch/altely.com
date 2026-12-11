@@ -38,9 +38,10 @@ export function usePresence(target: string | null): Here {
 }
 
 /** "Also here" avatars for an item someone else has open too. */
-export function PresenceBar({ target }: { target: string }) {
+export function PresenceBar({ target, here }: { target: string; /** Pass the heartbeat when the caller already runs one. */ here?: Here }) {
   const t = useT();
-  const { people } = usePresence(target);
+  const own = usePresence(here ? null : target);
+  const { people } = here ?? own;
   if (!people.length) return null;
   return (
     <span className="flex items-center gap-2 text-xs text-fg-muted" data-presence aria-label={t("presence.label", { names: people.map((p) => p.name).join(", ") })}>

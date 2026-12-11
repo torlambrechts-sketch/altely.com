@@ -1,7 +1,8 @@
-import { ListPage, OverviewPage, ContentBox, AnswerTile, WeekBars, HealthDonut, HeatMap, ReportTable, ExportButton, KrDrawer, CompareDates, PeriodPicker, ReviewObjectives, ReviewDraftBox, PublishedReviews, AttentionList, EmptyState, PrintButton, UnitPicker, SaveReportButton, SavedReports, PendingChanges, ReportFilters, AnnotationsBox } from "@/components/betelos";
+import { ListPage, OverviewPage, ContentBox, AnswerTile, WeekBars, HealthDonut, HeatMap, ReportTable, ExportButton, KrDrawer, CompareDates, PeriodPicker, ReviewObjectives, ReviewDraftBox, PublishedReviews, AttentionList, EmptyState, PrintButton, UnitPicker, SaveReportButton, SavedReports, PendingChanges, ReportFilters, AnnotationsBox, ShareLinksBox } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { compare } from "@/lib/db/history";
+import { shareLinksOf } from "@/lib/db/shareLinks";
 import { reportOverview, reportTeams, reportCycles, reportReview, savedReportsOf, annotationsOf } from "@/lib/db/reports";
 import { fill } from "@/lib/domain/format";
 import { timeZoneOf } from "@/lib/domain/cycle";
@@ -80,6 +81,7 @@ export default async function Reports({ params, searchParams }: { params: Promis
     const board = tab === "board" || !canSeeLiveReview(ctx.actor);
     const d = await reportReview(ctx, sp.period, { company: board });
     const published = <PublishedReviews rows={await publishedReviewsOf(ctx, d.period?.id)} />;
+    const share = board ? await shareLinksOf(ctx) : null;
     const behind = d.objectives.filter((o) => o.gap < 0).length;
     const lastConf = d.confidence[d.confidence.length - 1]?.value ?? null;
     return (
@@ -98,6 +100,7 @@ export default async function Reports({ params, searchParams }: { params: Promis
           <ReviewObjectives rows={d.objectives} />
           {!canSeeLiveReview(ctx.actor) ? null : d.attention.length ? <AttentionList rows={d.attention} /> : <ContentBox boxKey="reports.review.attention" title={t("review.attention")}><EmptyState title={t("review.attentionEmpty")} /></ContentBox>}
           {!board && <PendingChanges krs={d.krs} />}
+          {share?.canManage && <ShareLinksBox rows={share.rows} />}
         </> : <EmptyState title={t("review.noPeriod")} />}>
         <KrDrawer krs={d.krs} />
       </OverviewPage>

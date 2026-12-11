@@ -37,6 +37,10 @@ export async function heartbeat(slug: string, target: string, leave = false): Pr
     timer = row && row.step >= 0 ? { step: row.step, endsAt: row.endsAt.getTime() } : null;
     return { people: ps, timer, version: await versionOf(ctx.org.id, kind, id), roles: { facilitatorId: row?.facilitatorId ?? null, scribeId: row?.scribeId ?? null, notes: row?.notes ?? "", meId: ctx.me.id } };
   }
+  if (kind === "review") {
+    const [r] = await db.select({ item: publishedReviews.timerItem, endsAt: publishedReviews.timerEndsAt }).from(publishedReviews).where(and(eq(publishedReviews.orgId, ctx.org.id), eq(publishedReviews.id, id)));
+    timer = r && r.item !== null && r.endsAt ? { step: r.item, endsAt: r.endsAt.getTime() } : null;
+  }
   return { people: ps, timer, version: await versionOf(ctx.org.id, kind, id) };
 }
 

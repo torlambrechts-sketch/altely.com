@@ -98,3 +98,39 @@ test("an event on a date shows as a marker on the progress charts of its scope; 
   await box.getByRole("button", { name: "Delete: Price change" }).click();
   await expect(box.locator("[data-annotation='Price change']")).toHaveCount(0);
 });
+
+test("an admin shares the board pack by an anonymous link that stops on a date; revoke with Undo (F13)", async ({ page, browser }) => {
+  await page.goto("/northwind/reports?tab=board");
+  await be(page, /Tor L\./);
+  await page.goto("/northwind/reports?tab=board");
+  const box = page.locator("[data-box='reports.board.share']");
+  const f = box.locator("[data-share-form]");
+  await f.getByRole("button", { name: "Create link" }).click();
+  await expect(f.getByRole("alert")).toContainText("Pick the date");
+  const until = new Date(Date.now() + 14 * 864e5).toISOString().slice(0, 10);
+  await f.getByLabel("Works until").fill(until);
+  await f.getByLabel("For").fill("Supervisory board");
+  await f.getByRole("button", { name: "Create link" }).click();
+  await expect(page.getByText(`Share link created; it works until ${until}`)).toBeVisible();
+  const url = await box.locator("[data-share-url] input").inputValue();
+  expect(url).toMatch(/\/share\/[\w-]{20,}$/);
+  await expect(box.getByRole("row", { name: /Supervisory board/ })).toContainText(`Until ${until}`);
+  await noSeriousA11y(page);
+
+  const anon = await (await browser.newContext()).newPage();
+  await anon.goto(new URL(url).pathname);
+  await expect(anon.locator("[data-shared-board]")).toContainText("board pack · shared read-only until");
+  await expect(anon.locator("[data-box='reports.review.objectives']")).toBeVisible();
+  await noSeriousA11y(anon);
+  await box.getByRole("button", { name: "Revoke: Supervisory board" }).click();
+  await expect(page.getByText("Share link revoked")).toBeVisible();
+  await anon.reload();
+  await expect(anon.locator("[data-share-gone]")).toBeAttached();
+  await expect(anon.getByText("This link no longer works")).toBeVisible();
+  await undo(page, "Share link revoked");
+  await anon.reload();
+  await expect(anon.locator("[data-shared-board]")).toBeVisible();
+  await anon.context().close();
+  // Clean up: revoke it for good.
+  await box.getByRole("button", { name: "Revoke: Supervisory board" }).click();
+});

@@ -6,8 +6,8 @@ import { ContentBox } from "../ContentBox";
 import { EmptyState } from "../EmptyState";
 import { Button } from "../Button";
 import { Field, Select, TextInput } from "../Field";
-import { PresenceBar } from "../Presence";
-import { moveReview, takeScribe, saveDecision } from "@/lib/db/reviewActions";
+import { PresenceBar, usePresence } from "../Presence";
+import { moveReview, takeScribe, saveDecision, startReviewItem } from "@/lib/db/reviewActions";
 import type { ReviewState } from "@/lib/domain/reviews";
 
 export type PublishedReview = { id: string; moved: string[]; atRisk: string[]; decisions: string[]; by: string; atLabel: string;
@@ -95,15 +95,20 @@ function LiveReview({ r }: { r: PublishedReview }) {
   const { slug } = useApp();
   const { run } = useWrite();
   const agenda = [...r.atRisk, ...r.moved];
-  const [item, setItem] = useState<{ i: number; endsAt: number } | null>(null);
+  // The agenda timer is shared: whoever starts it, everyone in the review sees it through the heartbeat.
+  const here = usePresence(`review:${r.id}`);
+  const [mine, setMine] = useState<{ i: number; endsAt: number } | null>(null);
+  const shared = here.timer ? { i: here.timer.step, endsAt: here.timer.endsAt } : null;
+  const item = mine && (!shared || mine.endsAt > shared.endsAt) ? mine : shared;
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => { if (!item) return; const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, [item]);
   const left = item ? Math.max(0, Math.round((item.endsAt - now) / 1000)) : 0;
   const scribe = !!r.scribeIsMe;
+  const canTimer = scribe || !!r.canManage;
   return (
     <div className="flex flex-col gap-4 rounded-box bg-soft p-4" data-live-review>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <PresenceBar target={`review:${r.id}`} />
+        <PresenceBar target={`review:${r.id}`} here={here} />
         <span className="flex items-center gap-2 text-sm text-fg-2" data-scribe>{r.scribe ? t("review.scribeIs", { name: r.scribe.name }) : t("review.noScribe")}
           {!scribe && r.canManage && <Button size="sm" onClick={() => run(() => takeScribe(slug, r.id))}>{t("review.beScribe")}</Button>}</span>
       </div>
@@ -113,7 +118,7 @@ function LiveReview({ r }: { r: PublishedReview }) {
           <li key={i} className="text-fg-2"><span className="flex flex-wrap items-center gap-3">
             <span className="flex-1">{x}</span>
             {item?.i === i ? <b className="text-xs font-semibold text-fg" data-timer>{t("review.left", { m: Math.floor(left / 60), s: String(left % 60).padStart(2, "0") })}</b>
-              : <Button size="sm" onClick={() => { setItem({ i, endsAt: Date.now() + ITEM_MIN * 60_000 }); setNow(Date.now()); }}>{t("review.startItem", { n: ITEM_MIN })}</Button>}
+              : canTimer && <Button size="sm" onClick={async () => { const at = Date.now(); const res = await run(() => startReviewItem(slug, r.id, i)); if (res.ok) { setMine({ i, endsAt: at + ITEM_MIN * 60_000 }); setNow(Date.now()); } }}>{t("review.startItem", { n: ITEM_MIN })}</Button>}
           </span></li>))}</ol>
       </section>
       <Decisions r={r} adding={scribe || !!r.canManage} />

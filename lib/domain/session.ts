@@ -35,3 +35,9 @@ export function capacityCheck(planned: number, people: number, weeks: number, pe
   const pct = capacity ? Math.round((planned / capacity) * 100) : planned ? 999 : 0;
   return { planned: Math.round(planned), capacity, pct, tone: pct > 100 ? "off" : pct > 85 ? "risk" : "on" };
 }
+
+/** P14: merging a duplicate idea: its votes move to the kept idea, except from people who already voted there (that vote is handed back). */
+export function mergeVotes<V extends { id: string; personId: string }>(fromVotes: V[], intoVoters: string[]): { move: string[]; drop: string[] } {
+  const has = new Set(intoVoters);
+  return { move: fromVotes.filter((v) => !has.has(v.personId)).map((v) => v.id), drop: fromVotes.filter((v) => has.has(v.personId)).map((v) => v.id) };
+}
