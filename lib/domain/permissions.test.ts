@@ -38,3 +38,12 @@ describe("commenter role and access end date (F13)", () => {
     expect(accessEnded(null, "2026-12-11")).toBe(false);
   });
 });
+
+describe("canDiscuss (F18)", () => {
+  it("lets everyone but board viewers comment, react and resolve", async () => {
+    const { canDiscuss } = await import("./permissions");
+    expect(canDiscuss({ personId: "p", isAdmin: false, leadOf: [] })).toBe(true);
+    expect(canDiscuss({ personId: "p", isAdmin: false, leadOf: [], commenter: true })).toBe(true);
+    expect(canDiscuss({ personId: "p", isAdmin: false, leadOf: [], viewer: true })).toBe(false);
+  });
+});

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { canCreateObjective, canEditObjective, creatableUnits, cleanContributors, contributorDiff, overwrites, krPreview } from "./okrEdit";
+import { canCreateObjective, canEditObjective, creatableUnits, cleanContributors, contributorDiff, mergeFields, krPreview } from "./okrEdit";
 
 const admin = { personId: "a", isAdmin: true, leadOf: [] };
 const lead = { personId: "l", isAdmin: false, leadOf: ["u7"] };
@@ -40,11 +40,16 @@ describe("key result rules", () => {
   });
 });
 
-describe("overwrites (AC20, key results)", () => {
-  it("flags a field someone else changed that this save would undo", () => {
-    expect(overwrites({ title: "A", target: 10 }, { title: "B", target: 10 }, { title: "A", target: 12 })).toEqual(["title"]);
-    expect(overwrites({ title: "A", target: 10 }, { title: "A", target: 10 }, { title: "C", target: 12 })).toEqual([]);
-    expect(overwrites({ title: "A" }, { title: "B" }, { title: "B" })).toEqual([]);
+describe("mergeFields (AC20, saved per field)", () => {
+  it("keeps someone else's change to a field I did not touch", () => {
+    const r = mergeFields({ title: "A", target: 10 }, { title: "B", target: 10 }, { title: "A", target: 12 });
+    expect(r.conflicts).toEqual([]);
+    expect(r.merged).toEqual({ title: "B", target: 12 });
+  });
+  it("refuses only when we both changed the same field differently", () => {
+    expect(mergeFields({ title: "A" }, { title: "B" }, { title: "C" }).conflicts).toEqual(["title"]);
+    expect(mergeFields({ title: "A" }, { title: "B" }, { title: "B" }).conflicts).toEqual([]);
+    expect(mergeFields({ ids: ["x", "y"] }, { ids: ["y", "x"] }, { ids: ["x", "y"] }).conflicts).toEqual([]);
   });
 });
 

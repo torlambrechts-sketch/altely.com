@@ -12,6 +12,21 @@ export function periodWeek(p: Period, week: string): number {
   return Math.min(p.weeks, Math.max(1, weeksBetween(p.start, week) + 1));
 }
 
+/**
+ * The stretch a key result has to reach its target (design E(d)): from the period start to its due date when that falls
+ * inside the period, else the whole period.
+ */
+export function krPeriod(p: Period, dueOn?: string | null): Period {
+  if (!dueOn) return p;
+  return { start: p.start, weeks: Math.min(p.weeks, Math.max(1, weeksBetween(p.start, dueOn) + 1)) };
+}
+
+/** Expected progress (0–100) of a key result at the end of `week`: a straight line to its due date (or the period end). */
+export function krExpectedPct(p: Period, week: string, dueOn?: string | null): number {
+  const n = periodWeek(p, week), w = krPeriod(p, dueOn).weeks;
+  return Math.round(Math.max(0, Math.min(1, n / Math.max(1, w))) * 100);
+}
+
 /** The value a key result should have reached by the end of week `n` (1-based) of the period: a straight line from start to target. */
 export function idealAt(kr: Pick<Kr, "startValue" | "target">, p: Period, n: number): number {
   const f = Math.min(1, Math.max(0, n / p.weeks));
@@ -24,7 +39,7 @@ export function trend(kr: Kr, checkIns: CheckIn[], p: Period, now: string): Tren
   return Array.from({ length: p.weeks }, (_, i) => {
     const week = addWeeks(p.start, i);
     const inWeek = week <= now ? mine.filter((c) => c.week === week).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0] : undefined;
-    return { week, n: i + 1, actual: inWeek ? inWeek.value : null, ideal: idealAt(kr, p, i + 1) };
+    return { week, n: i + 1, actual: inWeek ? inWeek.value : null, ideal: idealAt(kr, krPeriod(p, kr.dueOn), i + 1) };
   });
 }
 

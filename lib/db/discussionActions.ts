@@ -14,6 +14,7 @@ import { COMMENT_ON, REACTIONS, type CommentOn } from "@/lib/domain/enums";
 import { fill } from "@/lib/domain/format";
 import type { Result } from "./actions";
 import { canSee } from "./visibility";
+import { canDiscuss } from "@/lib/domain/permissions";
 
 const tr = (ctx: Ctx) => (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
 
@@ -28,7 +29,7 @@ async function target(ctx: Ctx, on: CommentOn, id: string) {
   if (on === "period") {
     // F1: the cycle's kickoff thread, open to everyone in the organisation (viewers only read).
     const [p] = await db.select().from(periods).where(and(eq(periods.orgId, org), eq(periods.id, id)));
-    return p && !ctx.actor.viewer ? { title: p.label, ownerId: null, unitId: null, link: "execution?tab=planning" } : null;
+    return p ? { title: p.label, ownerId: null, unitId: null, link: "execution?tab=planning" } : null;
   }
   if (on === "initiative") {
     const [i] = await db.select().from(initiatives).where(and(eq(initiatives.orgId, org), eq(initiatives.id, id)));
@@ -38,7 +39,7 @@ async function target(ctx: Ctx, on: CommentOn, id: string) {
   if (!krId) return null;
   const [k] = await db.select().from(keyResults).where(and(eq(keyResults.orgId, org), eq(keyResults.id, krId)));
   if (!k || !(await canSee(ctx, "kr", k.id))) return null;
-  const author = on === "check_in" ? (await db.select({ a: checkIns.authorId }).from(checkIns).where(eq(checkIns.id, id)))[0]?.a ?? null : null;
+  const author = on === "check_in" ? (await db.select({ a: checkIns.authorId }).from(checkIns).where(and(eq(checkIns.orgId, org), eq(checkIns.id, id))))[0]?.a ?? null : null;
   return { title: k.title, ownerId: author ?? k.ownerId, unitId: k.unitId, link: `home?tab=team&open=kr:${k.id}`, kr: k };
 }
 
@@ -47,6 +48,7 @@ const PostInput = z.object({ on: z.enum(COMMENT_ON), entityId: z.string().min(1)
 /** Comment (or reply) on an objective, key result or check-in. Everyone in the org may comment. Mentions and the owner are notified. */
 export async function postComment(slug: string, input: z.input<typeof PostInput>): Promise<Result> {
   const ctx = await getCtx(slug); const t = tr(ctx);
+  if (!canDiscuss(ctx.actor)) return { ok: false, message: t("okrEdit.err.notAllowed") };
   const v = PostInput.safeParse(input);
   if (!v.success) return { ok: false, message: t("discuss.err.body") };
   const tg = await target(ctx, v.data.on, v.data.entityId);
@@ -65,11 +67,13 @@ export async function postComment(slug: string, input: z.input<typeof PostInput>
   return { ok: true, message: t(v.data.parentId ? "discuss.toast.replied" : "discuss.toast.posted"), undo: signUndo({ kind: "ops", ops: r.undo }) };
 }
 
-/** Resolve or reopen a thread. Everyone in the org; Undo flips it back. */
+/** Resolve or reopen a thread: everyone who can see the item, not board viewers (F18). Undo flips it back. */
 export async function setResolved(slug: string, id: string, resolved: boolean): Promise<Result> {
   const ctx = await getCtx(slug); const t = tr(ctx);
   const [c] = await db.select().from(comments).where(and(eq(comments.orgId, ctx.org.id), eq(comments.id, id)));
   if (!c || c.parentId) return { ok: false, message: t("checkin.err.notFound") };
+  if (!(await target(ctx, c.on, c.entityId))) return { ok: false, message: t("checkin.err.notFound") };
+  if (!canDiscuss(ctx.actor)) return { ok: false, message: t("okrEdit.err.notAllowed") };
   const ops = await writeWithEvents.update(ctx, "comments", id, { resolvedAt: resolved ? new Date() : null }, { section: "discussion" });
   return { ok: true, message: t(resolved ? "discuss.toast.resolved" : "discuss.toast.reopened"), undo: signUndo({ kind: "ops", ops }) };
 }
@@ -77,6 +81,7 @@ export async function setResolved(slug: string, id: string, resolved: boolean): 
 /** Add or take back my reaction on a check-in. */
 export async function toggleReaction(slug: string, checkInId: string, emoji: string): Promise<Result> {
   const ctx = await getCtx(slug); const t = tr(ctx);
+  if (!canDiscuss(ctx.actor)) return { ok: false, message: t("okrEdit.err.notAllowed") };
   if (!(REACTIONS as readonly string[]).includes(emoji)) return { ok: false, message: t("err.invalid") };
   if (!(await target(ctx, "check_in", checkInId))) return { ok: false, message: t("checkin.err.notFound") };
   const [mine] = await db.select().from(comments).where(and(eq(comments.orgId, ctx.org.id), eq(comments.on, "check_in"), eq(comments.entityId, checkInId), eq(comments.kind, "reaction"), eq(comments.authorId, ctx.me.id), eq(comments.body, emoji)));
@@ -89,6 +94,7 @@ export async function toggleReaction(slug: string, checkInId: string, emoji: str
 /** Kudos on a key result that reached its target: posts to the team feed and tells the owner. */
 export async function giveKudos(slug: string, krId: string, body: string): Promise<Result> {
   const ctx = await getCtx(slug); const t = tr(ctx);
+  if (!canDiscuss(ctx.actor)) return { ok: false, message: t("okrEdit.err.notAllowed") };
   const text = z.string().trim().min(1).max(280).safeParse(body);
   if (!text.success) return { ok: false, message: t("discuss.err.body") };
   const tg = await target(ctx, "kr", krId);

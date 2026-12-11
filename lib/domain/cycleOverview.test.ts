@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { scopeChange, scopeCounts, onPaceShare, planningCounts, closeReadiness, canSeeCloseReadiness, carryChain, carriedTimes, cycleStage } from "./cycleOverview";
+import { scopeChange, scopeCounts, onPaceShare, onPaceTone, planningCounts, closeReadiness, canSeeCloseReadiness, carryChain, carriedTimes, cycleStage } from "./cycleOverview";
 
 describe("scope change since start (AC53)", () => {
   const start = [{ objectiveId: "o1", title: "Grow", krs: [{ id: "k1", title: "Revenue", target: 10 }, { id: "k2", title: "Logos", target: 5 }] }];
@@ -20,6 +20,7 @@ describe("summary figures (AC53)", () => {
   it("share on pace", () => {
     expect(onPaceShare(["on_track", "at_risk", "on_track", null])).toBe(50);
     expect(onPaceShare([])).toBeNull();
+    expect([onPaceTone(70), onPaceTone(40), onPaceTone(39), onPaceTone(null)]).toEqual(["ok", "risk", "off", undefined]);
   });
   it("stage", () => {
     expect(cycleStage(["closed", "current", "next"])).toBe("active");

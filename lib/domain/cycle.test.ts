@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { checkInDayOf, missedDayOf, cycleError, addedLate, cycleEvents, toIcs, localClock, timeZoneOf, personTimeZone, nextStartError } from "./cycle";
+import { checkInDayOf, missedDayOf, missedWeekOf, cycleError, addedLate, cycleEvents, toIcs, localClock, timeZoneOf, personTimeZone, nextStartError } from "./cycle";
 
 const P = { id: "q2", label: "Q2 FY27", startOn: "2026-09-28", weeks: 13, state: "current" as const };
 const W = { planning: "Planning week", checkIn: "Check-in", review: "Mid-cycle review", close: "Close" };
@@ -11,6 +11,9 @@ describe("cycle settings", () => {
     expect(checkInDayOf({ checkInDay: 6 })).toBe(5);
     expect(missedDayOf(5)).toBe(1);
     expect(missedDayOf(2)).toBe(3);
+    // A Friday check-in is missed last week (read on Monday); a Tuesday one this week (read on Wednesday).
+    expect(missedWeekOf("2026-12-14", 5)).toBe("2026-12-07");
+    expect(missedWeekOf("2026-12-14", 2)).toBe("2026-12-14");
   });
   it("checks the day and a 4–26 week length", () => {
     expect(cycleError({ checkInDay: 5, weeks: 13 })).toBeNull();

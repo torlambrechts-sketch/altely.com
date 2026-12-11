@@ -20,7 +20,7 @@ import { pickPeriod, evalWeek, isOpen, takesCheckIns, countdown } from "@/lib/do
 import { carryChain, carriedTimes } from "@/lib/domain/cycleOverview";
 import { canCarry } from "@/lib/domain/carryOver";
 import { calcScore, effectiveScore, objectiveScore, canGrade } from "@/lib/domain/grading";
-import { trend, periodWeek, idealAt, type Period } from "@/lib/domain/strategy";
+import { trend, periodWeek, idealAt, krPeriod, krExpectedPct, type Period } from "@/lib/domain/strategy";
 import { canCheckIn, canEditUnit } from "@/lib/domain/permissions";
 import { periodEnd } from "@/lib/domain/timeline";
 import { canEditObjective, canShareObjective, creatableUnits } from "@/lib/domain/okrEdit";
@@ -29,7 +29,7 @@ import { canAddFollowUp, canAccept, canFinish, canDecline, riskFlag, isOverdue, 
 import { fill } from "@/lib/domain/format";
 import {
   type Kr, type CheckIn, weekOf, lastWeeks, isoWeek, krState, health, confidenceOf, avgProgress, confidenceSeries,
-  dueFor, liveStatus, biggestMove, worst, formatValue, history, confidenceTone, statusTone, addWeeks, confidenceDrop, confidenceBand, expectedPct,
+  dueFor, liveStatus, biggestMove, worst, formatValue, history, confidenceTone, statusTone, addWeeks, confidenceDrop, confidenceBand,
 } from "@/lib/domain/okr";
 import type { ThreadRow, Reaction, FollowUpRow, Trend, P, KrRow, ObjectiveRow, OkrOptions, FeedRow, MemberLine, UnitLine, Tile, CheckInRow, SuggestionRow } from "@/components/betelos/home/types";
 
@@ -136,14 +136,14 @@ export async function load(ctx: Ctx, periodId?: string | null) {
   const reactions = (ciId: string): Reaction[] => [...reactionCounts(on("check_in", ciId), ctx.me.id)].map(([emoji, r]) => ({ emoji, ...r }));
   const valueText = (k: Kr, v: number) => t("okr.valueOf", { value: formatValue(v, k.format), target: formatValue(k.target, k.format) });
   /** AC7: the status shown everywhere (rows, tiles, counts): an overdue check-in far behind expected reads Off track. */
-  const liveOf = (s0: ReturnType<typeof krState>) => liveStatus({ stored: s0.status, progress: s0.progress, expected: period ? expectedPct(periodWeek(period, week), period.weeks) : null, fresh: !!s0.lastCheckIn && s0.lastCheckIn.week >= week, overridden: !!cis.find((x) => x.id === s0.lastCheckIn?.id)?.overrideReason }, ctx.org.settings?.thresholds);
+  const liveOf = (k: Kr, s0: ReturnType<typeof krState>) => liveStatus({ stored: s0.status, progress: s0.progress, expected: period ? krExpectedPct(period, week, k.dueOn) : null, fresh: !!s0.lastCheckIn && s0.lastCheckIn.week >= week, overridden: !!cis.find((x) => x.id === s0.lastCheckIn?.id)?.overrideReason }, ctx.org.settings?.thresholds);
   // Check-ins with each key result's latest status made live, for the counts (health, worst, heat maps); history keeps `ci`.
   const ciLive: CheckIn[] = (() => {
     const swap = new Map<string, CheckinStatus | null>();
     // A key result with no check-in that is far behind gets a stand-in row (start value, Off track) so the counts agree with its row.
     const extra: CheckIn[] = [];
     for (const k of krs) {
-      const s0 = krState(k, ci, week); const live = liveOf(s0);
+      const s0 = krState(k, ci, week); const live = liveOf(k, s0);
       if (s0.lastCheckIn && live !== s0.status) swap.set(s0.lastCheckIn.id, live);
       if (!s0.lastCheckIn && live) extra.push({ id: `live:${k.id}`, keyResultId: k.id, authorId: null, week: period?.start ?? week, value: k.startValue, status: live, note: "", createdAt: new Date(0) });
     }
@@ -152,15 +152,15 @@ export async function load(ctx: Ctx, periodId?: string | null) {
   })();
   const row = (k: Kr): KrRow => {
     const s0 = krState(k, ci, week);
-    const s = { ...s0, status: liveOf(s0) };
+    const s = { ...s0, status: liveOf(k, s0) };
     const hist: CheckInRow[] = ci.filter((c) => c.keyResultId === k.id).sort((a, b) => (a.week === b.week ? b.createdAt.getTime() - a.createdAt.getTime() : a.week < b.week ? 1 : -1))
       .map((c) => ({ id: c.id, week: c.week, weekLabel: t("okr.week", { n: isoWeek(c.week) }), at: c.createdAt.toISOString(), atLabel: day(c.createdAt), valueText: valueText(k, c.value), status: c.status, note: c.note, author: p(c.authorId), confidence: c.confidence ?? null, skipped: !!c.skipped, overrideReason: cis.find((x) => x.id === c.id)?.overrideReason ?? "", effectiveLabel: (() => { const e = cis.find((x) => x.id === c.id)?.effectiveOn; return e ? day(new Date(`${e}T12:00:00Z`)) : undefined; })(), reactions: reactions(c.id), discussion: discussion("check_in", c.id) }));
     const conf = hist.find((c) => c.confidence !== null)?.confidence ?? null;
     const fmt = (v: number) => formatValue(Math.round(v * 10) / 10, k.format);
     return {
       confidence: conf, confidenceBand: confidenceBand(conf), confidenceDrop: confidenceDrop(k.id, ci, week),
-      expectedText: period ? fmt(idealAt(k, period, periodWeek(period, week))) : undefined,
-      expectedPct: period ? expectedPct(periodWeek(period, week), period.weeks) : undefined,
+      expectedText: period ? fmt(idealAt(k, krPeriod(period, k.dueOn), periodWeek(period, week))) : undefined,
+      expectedPct: period ? krExpectedPct(period, week, k.dueOn) : undefined,
       override: hist[0]?.overrideReason || null,
       riskFlag: riskFlag(followOf(k)),
       changes: changesOf(k).map((c) => ({ id: c.id, kind: c.kind ?? "target",

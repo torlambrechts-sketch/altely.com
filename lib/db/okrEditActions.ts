@@ -7,7 +7,7 @@ import { getCtx, type Ctx } from "./context";
 import { signUndo } from "./undoToken";
 import { writeWithEvents, type UndoOp } from "./writeWithEvents";
 import { supportLinks, krChildren } from "./krTree";
-import { canCreateObjective, canEditObjective, cleanContributors, contributorDiff, targetError, baselineLocked, overwrites } from "@/lib/domain/okrEdit";
+import { canCreateObjective, canEditObjective, cleanContributors, contributorDiff, targetError, baselineLocked, mergeFields } from "@/lib/domain/okrEdit";
 import { KR_FORMATS, DECISIONS, KR_DIRECTIONS, OBJECTIVE_KINDS, CADENCES } from "@/lib/domain/enums";
 import { fill } from "@/lib/domain/format";
 import { ownerInUnit } from "@/lib/domain/okr";
@@ -32,6 +32,8 @@ const id = z.string().min(1);
 const optId = z.string().nullable().transform((v) => v || null);
 const ObjectiveInput = z.object({ unitId: id, title: z.string().trim().min(1).max(120), ownerId: optId, supportsKrId: optId, pillarId: optId, periodId: optId.optional(), kind: z.enum(OBJECTIVE_KINDS).default("committed"), visibility: z.enum(VISIBILITIES).default("public"), privateReason: z.string().trim().max(300).default(""),
   coOwnerIds: z.array(id).max(2).default([]), tags: z.array(z.string().trim().min(1).max(24)).max(6).default([]), /** F2/F5: more supports links. */ alsoSupports: z.array(id).max(5).default([]) });
+/** AC20: the values an edit form started from (compared field by field, never written). */
+const Base = z.record(z.string(), z.unknown()).optional();
 const KrInput = z.object({
   title: z.string().trim().min(1).max(120), ownerId: optId, contributorIds: z.array(id).max(20).default([]),
   format: z.enum(KR_FORMATS), startValue: z.coerce.number().finite(), target: z.coerce.number().finite(),
@@ -102,25 +104,29 @@ export async function createObjective(slug: string, input: z.input<typeof Object
   return { ok: true, id: r.id, message: t(tpl ? "library.toast.created" : extra.length ? "drafts.toast.created" : "okrEdit.toast.objAdded", { title: v.data.title, n: extra.length }), undo: signUndo({ kind: "ops", ops }) };
 }
 
-/** Change an objective's title, owner, what it supports and its pillar (not its unit). */
-export async function updateObjective(slug: string, objId: string, input: z.input<typeof ObjectiveInput>, version?: number): Promise<Result> {
+/** Change an objective's title, owner, what it supports and its pillar (not its unit). `base` is what the form started from (AC20). */
+export async function updateObjective(slug: string, objId: string, input: z.input<typeof ObjectiveInput>, base?: Record<string, unknown>): Promise<Result> {
   const ctx = await getCtx(slug); const t = tr(ctx);
   const v = ObjectiveInput.safeParse(input);
-  if (!v.success) return { ok: false, message: t("okrEdit.err.title") };
-  const pe = privateError(v.data); if (pe) return { ok: false, message: t(pe) };
+  const b = Base.safeParse(base);
+  if (!v.success || !b.success) return { ok: false, message: t("okrEdit.err.title") };
   const o = await getObjective(ctx, objId);
   if (!o) return { ok: false, message: t("checkin.err.notFound") };
+  // AC20: saved per field; only a field both people changed to different values is refused.
+  const saved = { title: o.title, ownerId: o.ownerId, supportsKrId: o.supportsKrId, pillarId: o.pillarId, kind: o.kind, visibility: o.visibility, privateReason: o.privateReason, coOwnerIds: o.coOwnerIds ?? [], tags: o.tags ?? [], alsoSupports: o.alsoSupports ?? [] };
+  const m = b.data ? mergeFields(b.data, saved, v.data) : { merged: v.data, conflicts: [] };
+  if (m.conflicts.length) return { ok: false, message: t("okrEdit.err.staleFields", { fields: m.conflicts.map((f) => t(`okrEdit.field.${String(f)}`)).join(", ") }) };
+  const d = m.merged;
+  const pe = privateError(d); if (pe) return { ok: false, message: t(pe) };
   // F2: with a locked tag list, new tags must come from it (tags the objective already had stay).
-  const tagErr = tagsError(ctx, v.data.tags.filter((x) => !(o.tags ?? []).includes(x)));
+  const tagErr = tagsError(ctx, d.tags.filter((x) => !(o.tags ?? []).includes(x)));
   if (tagErr) return { ok: false, message: tagErr };
   if (!canEditObjective(ctx.actor, o)) return { ok: false, message: t("okrEdit.err.notAllowed") };
   if (!(await objectiveOpen(ctx, o.id))) return { ok: false, message: t("period.err.closed") };
-  // AC20: never overwrite someone else's change silently.
-  if (version && o.updatedAt.getTime() > version) return { ok: false, message: t("okrEdit.err.stale") };
-  if (!(await inOrg(ctx, people, v.data.ownerId)) || !(await inOrg(ctx, keyResults, v.data.supportsKrId)) || !(await inOrg(ctx, pillars, v.data.pillarId)) || !(await allInOrg(ctx, v.data.alsoSupports))) return { ok: false, message: t("okrEdit.err.invalid") };
-  if (v.data.ownerId !== o.ownerId) { const oe = await ownerError(ctx, v.data.ownerId, o.unitId); if (oe) return { ok: false, message: oe }; }
-  const ops = await writeWithEvents.update(ctx, "objectives", objId, { title: v.data.title, ownerId: v.data.ownerId, supportsKrId: v.data.supportsKrId, pillarId: v.data.pillarId, kind: v.data.kind, visibility: v.data.visibility, privateReason: v.data.visibility === "private" ? v.data.privateReason : "", coOwnerIds: v.data.coOwnerIds.filter((x) => x !== v.data.ownerId), tags: [...new Set(v.data.tags)], alsoSupports: [...new Set(v.data.alsoSupports)].filter((x) => x !== v.data.supportsKrId) }, { section: "okrs" });
-  return { ok: true, message: t("okrEdit.toast.saved", { title: v.data.title }), undo: signUndo({ kind: "ops", ops }) };
+  if (!(await inOrg(ctx, people, d.ownerId)) || !(await inOrg(ctx, keyResults, d.supportsKrId)) || !(await inOrg(ctx, pillars, d.pillarId)) || !(await allInOrg(ctx, d.alsoSupports))) return { ok: false, message: t("okrEdit.err.invalid") };
+  if (d.ownerId !== o.ownerId) { const oe = await ownerError(ctx, d.ownerId, o.unitId); if (oe) return { ok: false, message: oe }; }
+  const ops = await writeWithEvents.update(ctx, "objectives", objId, { title: d.title, ownerId: d.ownerId, supportsKrId: d.supportsKrId, pillarId: d.pillarId, kind: d.kind, visibility: d.visibility, privateReason: d.visibility === "private" ? d.privateReason : "", coOwnerIds: d.coOwnerIds.filter((x) => x !== d.ownerId), tags: [...new Set(d.tags)], alsoSupports: [...new Set(d.alsoSupports)].filter((x) => x !== d.supportsKrId) }, { section: "okrs" });
+  return { ok: true, message: t("okrEdit.toast.saved", { title: d.title }), undo: signUndo({ kind: "ops", ops }) };
 }
 
 /** Save an objective's description on its own (AC20). `base` is the text the editor started from; when someone saved in between, both changes are merged. */
@@ -216,30 +222,36 @@ export async function updateKr(slug: string, krId: string, input: z.input<typeof
   const ctx = await getCtx(slug); const t = tr(ctx);
   const v = KrInput.safeParse(input);
   if (!v.success) return { ok: false, message: t(v.error.issues.some((i) => i.path[0] === "target") ? "okrEdit.err.target" : "okrEdit.err.title") };
-  const bad = targetError(v.data.direction, v.data.startValue, v.data.target);
-  if (bad) return { ok: false, message: t(bad) };
+  const b = Base.safeParse(base);
+  if (!b.success) return { ok: false, message: t("okrEdit.err.invalid") };
   const k = await getKr(ctx, krId);
   if (!k) return { ok: false, message: t("checkin.err.notFound") };
+  const current = await db.select().from(krContributors).where(and(eq(krContributors.orgId, ctx.org.id), eq(krContributors.keyResultId, krId)));
+  // AC20: saved per field. Fields this form did not change keep what is saved now (someone else's change survives);
+  // a field both changed to different values is refused.
+  const saved = { title: k.title, ownerId: k.ownerId, contributorIds: current.map((c) => c.personId), format: k.format, startValue: k.startValue, target: k.target, direction: k.direction ?? "increase", weight: k.weight ?? 1, dueOn: k.dueOn ?? null, cadence: k.cadence ?? "weekly" };
+  const m = b.data ? mergeFields(b.data, saved, v.data) : { merged: v.data, conflicts: [] };
+  if (m.conflicts.length) return { ok: false, message: t("okrEdit.err.staleFields", { fields: m.conflicts.map((f) => t(`okrEdit.field.${String(f)}`)).join(", ") }) };
+  const d = m.merged;
+  const bad = targetError(d.direction, d.startValue, d.target);
+  if (bad) return { ok: false, message: t(bad) };
   const cis = await db.select({ id: checkIns.id }).from(checkIns).where(and(eq(checkIns.orgId, ctx.org.id), eq(checkIns.keyResultId, krId)));
-  if (baselineLocked(cis.length) && v.data.startValue !== k.startValue) return { ok: false, message: t("okrEdit.err.baselineLocked") };
+  if (baselineLocked(cis.length) && d.startValue !== k.startValue) return { ok: false, message: t("okrEdit.err.baselineLocked") };
   const o = await getObjective(ctx, k.objectiveId);
   if (!o || !canEditObjective(ctx.actor, o)) return { ok: false, message: t("okrEdit.err.notAllowed") };
   if (!(await objectiveOpen(ctx, o.id))) return { ok: false, message: t("period.err.closed") };
   // A committed key result's target, due date, owner and weight change mid-period through a change request, unless the editor can approve it (F10, AC12).
-  if (v.data.target !== k.target || guardedChanges({ dueOn: k.dueOn ?? null, ownerId: k.ownerId, weight: k.weight ?? 1 }, { dueOn: v.data.dueOn ?? null, ownerId: v.data.ownerId ?? null, weight: v.data.weight }).length) {
+  if (d.target !== k.target || guardedChanges({ dueOn: k.dueOn ?? null, ownerId: k.ownerId, weight: k.weight ?? 1 }, { dueOn: d.dueOn ?? null, ownerId: d.ownerId ?? null, weight: d.weight }).length) {
     const per = await objectivePeriod(ctx, o.id);
     const approver = canApproveChange(ctx.actor, k.unitId, await getUnits(ctx.org.id));
     if (needsApproval({ committed: o.kind !== "aspirational", running: per?.state === "current", approver }, limitsOf(ctx.org.settings).targetApproval)) return { ok: false, message: t("change.err.useRequest") };
   }
-  // AC20: never overwrite someone else's change silently.
-  if (base && overwrites(base, { title: k.title, ownerId: k.ownerId, format: k.format, startValue: k.startValue, target: k.target, direction: k.direction ?? "increase", weight: k.weight ?? 1, dueOn: k.dueOn ?? null, cadence: k.cadence ?? "weekly" }, v.data).length) return { ok: false, message: t("okrEdit.err.stale") };
-  const contributors = cleanContributors(v.data.contributorIds, v.data.ownerId);
-  for (const pid of [v.data.ownerId, ...contributors]) if (!(await inOrg(ctx, people, pid))) return { ok: false, message: t("okrEdit.err.invalid") };
-  const { title, ownerId, format, startValue, target, direction, weight, dueOn, cadence } = v.data;
+  const contributors = cleanContributors(d.contributorIds, d.ownerId);
+  for (const pid of [d.ownerId, ...contributors]) if (!(await inOrg(ctx, people, pid))) return { ok: false, message: t("okrEdit.err.invalid") };
+  const { title, ownerId, format, startValue, target, direction, weight, dueOn, cadence } = d;
   const patch = { title, ownerId, format, startValue, target, direction, weight, dueOn, cadence };
   const meta = { section: "okrs", unitId: k.unitId };
   const ops: UndoOp[] = await writeWithEvents.update(ctx, "keyResults", krId, patch, meta);
-  const current = await db.select().from(krContributors).where(and(eq(krContributors.orgId, ctx.org.id), eq(krContributors.keyResultId, krId)));
   const diff = contributorDiff(current.map((c) => c.personId), contributors);
   for (const c of current.filter((c) => diff.remove.includes(c.personId))) ops.push(...(await writeWithEvents.remove(ctx, "krContributors", c.id, [], meta)));
   for (const pid of diff.add) ops.push(...(await writeWithEvents.insert(ctx, "krContributors", { keyResultId: krId, personId: pid }, meta)).undo);

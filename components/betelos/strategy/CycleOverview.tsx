@@ -9,6 +9,7 @@ import { PersonAvatar } from "../PersonAvatar";
 import { ListBox } from "../templates/ListBox";
 import type { Column } from "../DataTable";
 import { StatusPill } from "../StatusPill";
+import { onPaceTone } from "@/lib/domain/cycleOverview";
 import type { ScopeRow, TeamReadyRow, ReadinessRow } from "../home/types";
 
 export type CycleOverviewData = {
@@ -38,7 +39,7 @@ export function CycleOverview({ data, toolbar, change }: { data: CycleOverviewDa
       <SummaryStrip label={t("cycleOverview.summary")} items={[
         { value: data.stageLabel, label: t("cycleOverview.stage"), sub: p.label },
         { value: p.countdown ?? "—", label: t("cycleOverview.daysLeft"), sub: t("cycleOverview.ends", { date: short(p.endOn) }) },
-        { value: pct(data.onPace), label: t("cycleOverview.onPace"), sub: t("cycleOverview.onPaceSub"), tone: data.onPace == null ? undefined : data.onPace >= 70 ? "ok" : data.onPace >= 40 ? "risk" : "off" },
+        { value: pct(data.onPace), label: t("cycleOverview.onPace"), sub: t("cycleOverview.onPaceSub"), tone: onPaceTone(data.onPace) },
         { value: <span className="flex flex-wrap gap-x-3 text-lg" data-scope-counts>{fig("added", "cycleOverview.added")}{fig("dropped", "cycleOverview.dropped")}{fig("retargeted", "cycleOverview.retargeted")}</span>, label: t("cycleOverview.scope"), sub: data.snapshot ? t("cycleOverview.scopeSub") : t("cycleOverview.noSnapshot") },
       ]} />
       <CycleTimeline period={p} next={data.next} />

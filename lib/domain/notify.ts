@@ -18,11 +18,11 @@ export function dueReminders(krs: Kr[], cis: CheckIn[], week: string): { personI
 }
 
 /**
- * Monday: key results whose owner missed last week (`thisWeek` − 1). `twice` = also missed the week before; then the unit's lead is told too.
- * Key results created after that week are not counted.
+ * The day after the check-in day: key results whose owner missed `missedWeek` (see `missedWeekOf`). `twice` = also missed the
+ * week before; then the unit's lead is told too. Key results created after that week are not counted.
  */
-export function missedReminders(krs: (Kr & { createdWeek?: string })[], cis: CheckIn[], thisWeek: string) {
-  const last = addWeeks(thisWeek, -1), before = addWeeks(thisWeek, -2);
+export function missedReminders(krs: (Kr & { createdWeek?: string })[], cis: CheckIn[], missedWeek: string) {
+  const last = missedWeek, before = addWeeks(missedWeek, -1);
   return krs.filter((k) => k.ownerId && (!k.createdWeek || k.createdWeek <= last) && !checkedIn(k, cis, last))
     .map((k) => ({ kr: k, twice: (!k.createdWeek || k.createdWeek <= before) && !checkedIn(k, cis, before) }));
 }

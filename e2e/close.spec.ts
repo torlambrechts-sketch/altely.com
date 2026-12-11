@@ -43,4 +43,9 @@ test("History shows final scores and decisions of the closed quarter", async ({ 
   await expect(page.locator("[data-box^='strategy.history']")).toHaveCount(1);
   await page.locator("[data-history-section='Q1 FY27'] button[aria-expanded='true']").click();
   await expect(q1).toHaveCount(0);
+  // PLAT-AC-45: the closed section stays closed for this person after a reload; opening it again is remembered too.
+  await expect.poll(async () => { await page.reload(); return q1.count(); }).toBe(0);
+  await page.locator("[data-history-section='Q1 FY27'] button[aria-expanded='false']").click();
+  await expect(q1).toHaveCount(1);
+  await expect.poll(async () => { await page.reload(); return q1.count(); }).toBe(1);
 });

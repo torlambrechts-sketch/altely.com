@@ -7,7 +7,7 @@ import { getStrings, ctxForPerson } from "./context";
 import { getPeriods } from "./periods";
 import { notify, emailReminder, TZ_KEY } from "./notify";
 import { dueReminders, missedReminders, isWeekday } from "@/lib/domain/notify";
-import { checkInDayOf, missedDayOf, localClock, timeZoneOf, personTimeZone, REMINDER_HOUR } from "@/lib/domain/cycle";
+import { checkInDayOf, missedDayOf, missedWeekOf, localClock, timeZoneOf, personTimeZone, REMINDER_HOUR } from "@/lib/domain/cycle";
 import { weekOf, type Kr, type CheckIn } from "@/lib/domain/okr";
 import { fill } from "@/lib/domain/format";
 import { digestFor, digestLines, kudosLines, leadershipDigest } from "@/lib/domain/digest";
@@ -65,7 +65,7 @@ export async function runReminders(now = new Date(), forceDay?: number) {
       }
     }
     if (missedNow.size) {
-      const ms = missedReminders(krs, cis, week);
+      const ms = missedReminders(krs, cis, missedWeekOf(week, due));
       const leads = new Map((await db.select({ id: units.id, leadId: units.leadId }).from(units).where(eq(units.orgId, org.id))).map((u) => [u.id, u.leadId]));
       for (const m of rules.missed ? ms : []) {
         const link = `home?tab=me&open=kr:${m.kr.id}`;

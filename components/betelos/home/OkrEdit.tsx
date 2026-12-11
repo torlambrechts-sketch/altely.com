@@ -65,6 +65,8 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId,
   const [also, setAlso] = useState<string[]>(obj?.alsoSupports?.map((x) => x.krId) ?? []);
   const [tags, setTags] = useState((obj?.tags ?? []).join(", "));
   const [error, setError] = useState<string | null>(null);
+  // AC20: what the form started from, frozen when it opens (live refreshes must not move it); the server saves per field.
+  const [base] = useState(() => obj ? { title: obj.title, ownerId: obj.ownerId ?? null, supportsKrId: obj.supportsKrId ?? null, pillarId: obj.pillarId ?? null, kind: obj.kind, visibility: obj.visibility, privateReason: obj.privateReason ?? "", coOwnerIds: obj.coOwnerIds ?? [], tags: obj.tags ?? [], alsoSupports: obj.alsoSupports?.map((x) => x.krId) ?? [] } : undefined);
   // Drafted from a goal (F8): marked as drafted until the person creates the objective.
   const [goal, setGoal] = useState(startGoal ?? "");
   const [draft, setDraft] = useState<(OkrDraftT & { source: "ai" | "rules" }) | null>(null);
@@ -84,7 +86,7 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId,
     e.preventDefault();
     if (!title.trim()) { setError(t("okrEdit.err.title")); return; }
     const input = { unitId, title, ownerId: ownerId || null, supportsKrId: supportsKrId || null, pillarId: isCompany ? pillarId || null : null, kind, visibility, privateReason, coOwnerIds: coOwners.filter((x) => x !== ownerId), tags: tags.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 6), alsoSupports: also.filter((x) => x !== supportsKrId) };
-    const r = obj ? await run(() => updateObjective(slug, obj.id, input, obj.version)) : await run(() => createObjective(slug, { ...input, periodId: options.periodId ?? null }, templateId || null, templateId ? undefined : draft?.krs));
+    const r = obj ? await run(() => updateObjective(slug, obj.id, input, base)) : await run(() => createObjective(slug, { ...input, periodId: options.periodId ?? null }, templateId || null, templateId ? undefined : draft?.krs));
     if (!r.ok) { setError(r.message); return; }
     onOpenChange(false);
     if (!obj && "id" in r && typeof r.id === "string") openItem(`obj:${r.id}`);
@@ -92,6 +94,7 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId,
   return (
     <Modal side open={open} onOpenChange={onOpenChange} title={t(obj ? "okrEdit.editObjective" : "okrEdit.newObjective")}
       context={obj ? t("form.objective.ctx", { title: obj.title }) : t("form.newObjective.ctx", { team: options.units.find((u) => u.value === unitId)?.label ?? "" })}
+      footerStart={error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
       actions={<><Button type="button" onClick={() => onOpenChange(false)}>{t("common.cancel")}</Button><Button type="submit" form={formId} variant="primary">{t(obj ? "common.save" : "form.createObjective")}</Button></>}>
       <form id={formId} onSubmit={save} className="flex flex-col gap-4" data-objective-form>
         {!obj && <Field label={t("library.start")}><Select value={templateId} placeholder={t("library.none")} onChange={(v) => { setTemplateId(v); const x = TEMPLATES.find((y) => y.id === v); if (x) setTitle(x.title); }}
@@ -123,7 +126,6 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId,
         {visibility === "private" && <Field label={t("visibility.reason")}><TextInput maxLength={300} value={privateReason} onChange={(e) => { setPrivateReason(e.target.value); setError(null); }} /></Field>}
         {isCompany && options.pillars.length > 0 && <Field label={t("strategy.pillar")}><Select value={pillarId} onChange={setPillar} placeholder={t("common.none")} options={options.pillars} /></Field>}
         <QualityBox {...objectiveChecks({ title, top: isCompany, supports: supportsKrId || null, krs: obj ? obj.krIds.length : (tpl?.krs.length ?? draft?.krs.length ?? 0) })} />
-        {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
       </form>
     </Modal>
   );
@@ -135,6 +137,8 @@ export function KrForm({ open, onOpenChange, objectiveId, kr, objective }: { ope
   const { slug, people = [] } = useApp();
   const { run } = useWrite();
   const e0 = kr?.edit;
+  // AC20: the values the form started from, frozen when it opens; the server saves only the fields changed here.
+  const [base] = useState(() => kr && e0 ? { title: kr.title, ownerId: e0.ownerId ?? null, contributorIds: e0.contributorIds, format: e0.format, startValue: e0.startValue, target: e0.target, direction: e0.direction, weight: e0.weight, dueOn: e0.dueOn ?? null, cadence: e0.cadence } : undefined);
   const [title, setTitle] = useState(kr?.title ?? "");
   const [ownerId, setOwnerId] = useState(e0?.ownerId ?? "");
   const [contributors, setContributors] = useState<string[]>(e0?.contributorIds ?? []);
@@ -157,7 +161,7 @@ export function KrForm({ open, onOpenChange, objectiveId, kr, objective }: { ope
     if (direction === "decrease" && Number(target) >= Number(start)) { setError(t("okrEdit.err.decrease")); return; }
     if (direction === "between" && Number(target) <= Number(start)) { setError(t("okrEdit.err.range")); return; }
     const input = { title, ownerId: ownerId || null, contributorIds: contributors, format, startValue: Number(start), target: Number(target), direction, weight: Number(weight), dueOn: dueOn || null, cadence };
-    const r = kr ? await run(() => updateKr(slug, kr.id, input, e0 ? { title: kr.title, ownerId: e0.ownerId, format: e0.format, startValue: e0.startValue, target: e0.target, direction: e0.direction, weight: e0.weight, dueOn: e0.dueOn, cadence: e0.cadence } : undefined)) : await run(() => createKr(slug, objectiveId, input));
+    const r = kr ? await run(() => updateKr(slug, kr.id, input, base)) : await run(() => createKr(slug, objectiveId, input));
     if (r.ok) onOpenChange(false); else setError(r.message);
   };
   const others = people.filter((p) => p.id !== ownerId && !contributors.includes(p.id));
@@ -168,6 +172,7 @@ export function KrForm({ open, onOpenChange, objectiveId, kr, objective }: { ope
   return (
     <Modal side open={open} onOpenChange={onOpenChange} title={t(kr ? "okrEdit.editKr" : "okrEdit.newKr")}
       context={kr ? t("form.kr.ctx", { title: kr.title }) : t("form.newKr.ctx", { objective: objective?.title ?? "" })}
+      footerStart={error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
       actions={<><Button type="button" onClick={() => onOpenChange(false)}>{t("common.cancel")}</Button><Button type="submit" form={formId} variant="primary">{t(kr ? "common.save" : "form.addKr")}</Button></>}>
       <form id={formId} onSubmit={save} className="flex flex-col gap-4" data-kr-form>
         <Field label={t("okrEdit.title")}><TextInput maxLength={120} value={title} onChange={(e) => { setTitle(e.target.value); setError(null); }} /></Field>
@@ -201,7 +206,6 @@ export function KrForm({ open, onOpenChange, objectiveId, kr, objective }: { ope
           <span className="text-fg">{[t("form.kr.previewLine", { start: formatValue(Number(start), format), target: formatValue(Number(target), format) }), pv.expected != null && pv.week != null ? t("form.kr.previewExpected", { value: formatValue(pv.expected, format), n: pv.week }) : ""].filter(Boolean).join(" · ")}</span>
         </div>}
         <QualityHints hints={title.trim() ? krHints({ title, startValue: start, target, direction }).filter((h) => h !== "noTarget") : []} />
-        {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
       </form>
     </Modal>
   );

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { drawerMore } from "./drawer";
 
 async function noSeriousA11y(page: Page) {
   const r = await new AxeBuilder({ page: page as never }).analyze();
@@ -160,6 +161,44 @@ test("two people edit the description at the same time: both changes are kept (A
   await expect(b.locator("[data-description-text]")).not.toContainText("Review in week 6.");
   await other.context().close();
   await undo(page, 'Description of "A faster, calmer SOC" saved');
+});
+
+test("two people edit an objective at the same time: each field is saved on its own, both changes are kept (AC20)", async ({ page, browser }) => {
+  const openForm = async (p: Page) => {
+    await p.goto("/northwind/execution?scope=all&q=SOC");
+    await p.getByText("A faster, calmer SOC").first().click();
+    const d = p.getByRole("complementary", { name: "A faster, calmer SOC" });
+    await drawerMore(d);
+    await d.getByRole("button", { name: "Edit", exact: true }).click();
+    return p.locator("[data-side-form]:has([data-objective-form])");
+  };
+  const other = await (await browser.newContext()).newPage();
+  const a = await openForm(page);
+  const b = await openForm(other);
+  await a.getByLabel("Tags").fill("triage");
+  await a.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Saved A faster, calmer SOC")).toBeVisible();
+  // B opened the form before A saved and changes another field: A's tags survive.
+  await b.getByLabel("Type").selectOption("aspirational");
+  await b.getByRole("button", { name: "Save" }).click();
+  await expect(other.getByText("Saved A faster, calmer SOC")).toBeVisible();
+  const c = await openForm(other);
+  await expect(c.getByLabel("Tags")).toHaveValue("triage");
+  await expect(c.getByLabel("Type")).toHaveValue("aspirational");
+  // Both changing the same field to different values is refused, naming the field.
+  await c.getByLabel("Tags").fill("rota");
+  const a2 = await openForm(page);
+  await a2.getByLabel("Tags").fill("week 6");
+  await a2.getByRole("button", { name: "Save" }).click();
+  await c.getByRole("button", { name: "Save" }).click();
+  await expect(c.getByRole("alert")).toContainText("Someone else changed the tags");
+  await other.context().close();
+  // Leave the demo data as it was.
+  const r = await openForm(page);
+  await r.getByLabel("Tags").fill("");
+  await r.getByLabel("Type").selectOption("committed");
+  await r.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Saved A faster, calmer SOC")).toBeVisible();
 });
 
 /** HTML drag and drop by events (a mouse drag over the narrow team columns is not reliable headless). */

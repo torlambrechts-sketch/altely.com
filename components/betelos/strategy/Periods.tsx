@@ -1,4 +1,5 @@
 "use client";
+import { setPref } from "@/lib/db/actions";
 import { useState } from "react";
 import Link from "next/link";
 import { useApp, useT } from "../Strings";
@@ -87,8 +88,10 @@ export function PeriodHistory({ periods }: { periods: HistoryPeriod[] }) {
 
 function HistorySection({ p }: { p: HistoryPeriod }) {
   const t = useT();
-  const { slug } = useApp();
-  const [open, setOpen] = useState(true);
+  const { slug, prefs } = useApp();
+  // PLAT-AC-45: open by default; a closed section stays closed for this person.
+  const [open, setOpenState] = useState(prefs[`open:history:${p.id}`] !== "closed");
+  const setOpen = (v: boolean) => { setOpenState(v); void setPref(slug, `open:history:${p.id}`, v ? "open" : "closed"); };
   return (
     <section className="flex flex-col gap-3 py-3" data-history-section={p.label}>
       <header className="flex items-center gap-3">

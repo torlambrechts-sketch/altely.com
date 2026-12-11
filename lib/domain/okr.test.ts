@@ -117,7 +117,9 @@ describe("calculated status", () => {
     expect(calcStatus({ progress: 70, expected: 77 })).toBe("on_track");
     expect(calcStatus({ progress: 60, expected: 77 })).toBe("at_risk");
     expect(calcStatus({ progress: 47, expected: 77 })).toBe("off_track");
-    expect(calcStatus({ progress: 80, expected: 77, confidence: 4 })).toBe("on_track");
+    expect(calcStatus({ progress: 80, expected: 77, confidence: 4 })).toBe("at_risk");
+    expect(calcStatus({ progress: 80, expected: 77, confidence: 5 })).toBe("on_track");
+    expect(calcStatus({ progress: 47, expected: 77, confidence: 2 })).toBe("off_track");
     expect(calcStatus({ progress: 100, expected: 100, confidence: 2 })).toBe("on_track");
   });
 });

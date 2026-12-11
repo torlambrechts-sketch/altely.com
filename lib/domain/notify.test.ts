@@ -20,7 +20,7 @@ describe("notifications", () => {
   it("finds last week's misses and second misses", () => {
     const krs = [kr("a", "p1"), kr("b", "p2"), kr("c", "p3")];
     const cis = [ci("a", "2026-12-07"), ci("b", "2026-11-30")];
-    const r = missedReminders(krs, cis, "2026-12-14");
+    const r = missedReminders(krs, cis, "2026-12-07");
     expect(r.map((x) => [x.kr.id, x.twice])).toEqual([["b", false], ["c", true]]);
   });
   it("tells when the status gets worse", () => {

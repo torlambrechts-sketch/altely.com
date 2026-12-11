@@ -38,6 +38,9 @@ export function localClock(now: Date, tz: string): { day: number; hour: number }
 /** The weekday "missed" reminders go out: the next working day after the check-in day. */
 export const missedDayOf = (checkInDay: number) => (checkInDay >= 5 ? 1 : checkInDay + 1);
 
+/** The week whose check-in was missed, seen on the missed-reminder day: last week for a Friday check-in (read on Monday), else this week. */
+export const missedWeekOf = (week: string, checkInDay: number) => (checkInDay >= 5 ? addWeeks(week, -1) : week);
+
 export function cycleError(v: { checkInDay: number; weeks: number | null }): string | null {
   if (!CHECKIN_DAYS.includes(v.checkInDay as (typeof CHECKIN_DAYS)[number])) return "cycle.err.day";
   if (v.weeks !== null && (!Number.isInteger(v.weeks) || v.weeks < MIN_WEEKS || v.weeks > MAX_WEEKS)) return "cycle.err.weeks";
