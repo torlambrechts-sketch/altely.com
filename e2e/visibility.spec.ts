@@ -6,6 +6,8 @@ async function noSeriousA11y(page: Page) {
   expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
 }
 async function be(page: Page, who: RegExp) {
+  // An open drawer covers the avatar menu: close it first.
+  if (await page.getByRole("complementary").count()) await page.keyboard.press("Escape");
   await page.getByRole("button", { name: /signed in as/i }).click();
   await page.getByRole("menuitem", { name: who }).click();
   await expect(page.getByRole("button", { name: new RegExp(`signed in as ${who.source}`, "i") })).toBeVisible();
