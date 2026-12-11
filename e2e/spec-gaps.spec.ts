@@ -86,3 +86,29 @@ test("the mid-cycle review lists target changes waiting for a decision (P5)", as
   await be(page, /Tor L\./);
   await expect(page.locator("[data-box='reports.review.changes']")).toBeVisible();
 });
+
+test("an admin locks the tag list; an objective can't take a tag outside it; Undo unlocks (F2)", async ({ page }) => {
+  await page.goto("/northwind/settings/okrs");
+  await be(page, /Tor L\./);
+  await page.goto("/northwind/settings/okrs?tab=cycle");
+  const f = page.locator("[data-limits-form]");
+  await f.getByLabel(/Locked tag list/).fill("DACH, Partners");
+  await f.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Limits and approvals saved")).toBeVisible();
+
+  const p2 = await page.context().newPage();
+  await p2.goto("/northwind/execution");
+  await p2.getByRole("combobox", { name: "Units" }).selectOption({ label: "Northwind Group" });
+  await p2.getByRole("row", { name: /Grow in DACH/ }).first().click();
+  const d = p2.getByRole("complementary", { name: "Grow in DACH" });
+  await d.getByRole("button", { name: "Edit", exact: true }).click();
+  const form = p2.locator("[data-objective-form]");
+  await form.getByLabel("Tags").fill("DACH, Moonshots");
+  await form.getByRole("button", { name: "Save" }).click();
+  await expect(form).toContainText("not on the organisation's tag list: Moonshots");
+  await p2.close();
+
+  await Promise.all([page.waitForResponse((r) => r.request().method() === "POST"), undo(page, "Limits and approvals saved")]);
+  await page.reload();
+  await expect(page.locator("[data-limits-form]").getByLabel(/Locked tag list/)).toHaveValue("");
+});

@@ -17,7 +17,7 @@ import { latest, progress, weekOf, handOverError } from "@/lib/domain/okr";
 import { notify } from "./notify";
 import { newState } from "@/lib/domain/approval";
 import { canApproveChange, needsApproval } from "@/lib/domain/changes";
-import { limitsOf, overHardCap } from "@/lib/domain/limits";
+import { limitsOf, overHardCap, tagsNotAllowed } from "@/lib/domain/limits";
 import { privateError, canRestore, inTrash } from "@/lib/domain/visibility";
 import { VISIBILITIES } from "@/lib/domain/enums";
 import { TEMPLATES, templateKrs } from "@/lib/domain/templates";
@@ -49,6 +49,12 @@ async function supportLinks(ctx: Ctx, krIds: string[]): Promise<UndoOp[]> {
   const rows = await db.select({ id: objectives.id, supportsKrId: objectives.supportsKrId }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), inArray(objectives.supportsKrId, krIds)));
   return rows.map((r) => ({ op: "update" as const, table: "objectives" as const, id: r.id, values: { supportsKrId: r.supportsKrId } }));
 }
+/** The error message when tags are not on the org's locked tag list (F2), else null. */
+function tagsError(ctx: Ctx, tags: string[]): string | null {
+  const lim = limitsOf(ctx.org.settings);
+  const bad = tagsNotAllowed(tags, lim);
+  return bad.length ? tr(ctx)("limits.err.tags", { tags: bad.join(", "), allowed: lim.tags.join(", ") }) : null;
+}
 async function krChildren(ctx: Ctx, krIds: string[]) {
   if (!krIds.length) return [];
   const org = ctx.org.id;
@@ -70,6 +76,8 @@ export async function createObjective(slug: string, input: z.input<typeof Object
   if (!(await inOrg(ctx, units, v.data.unitId)) || !(await inOrg(ctx, people, v.data.ownerId)) || !(await inOrg(ctx, keyResults, v.data.supportsKrId)) || !(await inOrg(ctx, pillars, v.data.pillarId))) return { ok: false, message: t("okrEdit.err.invalid") };
   const periodId = await periodForNew(ctx, v.data.periodId);
   if (periodId === false) return { ok: false, message: t("period.err.closed") };
+  const tagErr = tagsError(ctx, v.data.tags);
+  if (tagErr) return { ok: false, message: tagErr };
   // P13: the org's hard cap on objectives per unit and period (the soft limit only warns).
   const lim = limitsOf(ctx.org.settings);
   if (lim.hardCap != null) {
@@ -102,6 +110,9 @@ export async function updateObjective(slug: string, objId: string, input: z.inpu
   const pe = privateError(v.data); if (pe) return { ok: false, message: t(pe) };
   const o = await getObjective(ctx, objId);
   if (!o) return { ok: false, message: t("checkin.err.notFound") };
+  // F2: with a locked tag list, new tags must come from it (tags the objective already had stay).
+  const tagErr = tagsError(ctx, v.data.tags.filter((x) => !(o.tags ?? []).includes(x)));
+  if (tagErr) return { ok: false, message: tagErr };
   if (!canEditObjective(ctx.actor, o)) return { ok: false, message: t("okrEdit.err.notAllowed") };
   if (!(await objectiveOpen(ctx, o.id))) return { ok: false, message: t("period.err.closed") };
   // AC20: never overwrite someone else's change silently.

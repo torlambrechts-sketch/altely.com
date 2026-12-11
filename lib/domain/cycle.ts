@@ -23,6 +23,9 @@ export const REMINDER_HOUR = 9;
 export const REMINDER_UTC_HOURS = [6, 7, 8, 9] as const;
 export const timeZoneOf = (settings: { timeZone?: string } | null | undefined) =>
   settings?.timeZone && (TIME_ZONES as readonly string[]).includes(settings.timeZone) ? settings.timeZone : DEFAULT_TIME_ZONE;
+/** A person's own time zone if they set a known one, else the organisation's (F12: quiet hours follow the user's time zone). */
+export const personTimeZone = (pref: unknown, orgZone: string) =>
+  typeof pref === "string" && (TIME_ZONES as readonly string[]).includes(pref) ? pref : orgZone;
 /** Weekday (0 = Sunday) and hour of `now` in a time zone. */
 export function localClock(now: Date, tz: string): { day: number; hour: number } {
   const parts = new Intl.DateTimeFormat("en-GB", { timeZone: tz, weekday: "short", hour: "2-digit", hourCycle: "h23" }).formatToParts(now);

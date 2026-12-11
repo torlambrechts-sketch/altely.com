@@ -62,3 +62,33 @@ test("alignment search, planning coverage and asks, session capacity, library us
   await expect(page.locator("[data-review-trend]").first()).toBeVisible();
   await noSeriousA11y(page);
 });
+
+test("planning board: one column per team with its set's state, and a set-state filter (P11)", async ({ page }) => {
+  await page.goto("/northwind/execution?tab=planning");
+  const box = page.locator("[data-box='execution.planning']");
+  const cols = box.locator("[data-column]");
+  expect(await cols.count()).toBeGreaterThan(1);
+  await expect(cols.first().locator("[data-set-state]")).toBeVisible();
+  await page.getByRole("button", { name: /Filter/ }).click();
+  await page.getByRole("combobox", { name: "Set state" }).selectOption("draft");
+  await page.keyboard.press("Escape");
+  await expect(box.locator("[data-column]:has([data-set-state='draft']) [data-card]").first()).toBeVisible();
+  await expect(box.locator("[data-column]:not(:has([data-set-state='draft'])) [data-card]")).toHaveCount(0);
+});
+
+test("a person sets their own time zone for reminders, with Undo (F12)", async ({ page }) => {
+  await page.goto("/northwind/inbox?tab=settings");
+  const f = page.locator("[data-time-zone-form]");
+  const zone = f.getByLabel("Time zone");
+  await expect(zone).toHaveValue("");
+  await zone.selectOption("Europe/London");
+  await f.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Time zone saved")).toBeVisible();
+  await page.reload();
+  await expect(page.locator("[data-time-zone-form]").getByLabel("Time zone")).toHaveValue("Europe/London");
+  await page.locator("[data-time-zone-form]").getByLabel("Time zone").selectOption("");
+  await page.locator("[data-time-zone-form]").getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Undo" }).last().click();
+  await expect.poll(async () => { await page.reload(); return page.locator("[data-time-zone-form]").getByLabel("Time zone").inputValue(); }).toBe("Europe/London");
+  await noSeriousA11y(page);
+});

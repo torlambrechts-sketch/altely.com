@@ -8,10 +8,11 @@ import { PersonAvatar } from "../PersonAvatar";
 import { StatusPill } from "../StatusPill";
 import { ContentBox } from "../ContentBox";
 import { publishApproved } from "@/lib/db/approvalActions";
-import { APPROVAL_STATES } from "@/lib/domain/enums";
+import { APPROVAL_STATES, type ApprovalState } from "@/lib/domain/enums";
+import { setState } from "@/lib/domain/approval";
 import type { ObjectiveRow } from "../home/types";
 
-const TONE = { draft: "ns", in_review: "risk", approved: "on", published: "done" } as const;
+const PILL = { draft: "not_started", in_review: "at_risk", approved: "on_track", published: "completed" } as const;
 
 /** Execution › Planning (F9, P11): the next period's objectives by approval state. Cards open the objective drawer; admins publish what is approved. */
 export function PlanningBoard({ objectives, periodId, periodLabel, canPublish, toolbar, sessions = {} }: { /** Units that submitted their planning session, with the date (AC25). */ sessions?: Record<string, string>; toolbar?: React.ReactNode; objectives: ObjectiveRow[]; periodId: string; periodLabel: string; canPublish: boolean }) {
@@ -19,7 +20,12 @@ export function PlanningBoard({ objectives, periodId, periodLabel, canPublish, t
   const { slug } = useApp();
   const { run } = useWrite();
   const teams = useMemo(() => [...new Map(objectives.map((o) => [o.unitId ?? "", o.unitName ?? ""])).entries()].map(([value, label]) => ({ value, label })), [objectives]);
-  const filters: ListFilter<ObjectiveRow>[] = [{ key: "team", label: t("kanban.team"), options: teams, test: (o, v) => o.unitId === v }];
+  // P11: one column per team with its set's state; the state filter keeps the teams whose set is in that state.
+  const sets = useMemo(() => new Map(teams.map((u) => [u.value, setState(objectives.filter((o) => (o.unitId ?? "") === u.value).map((o) => (o.approval ?? "published") as ApprovalState))])), [teams, objectives]);
+  const filters = useMemo<ListFilter<ObjectiveRow>[]>(() => [
+    { key: "team", label: t("kanban.team"), options: teams, test: (o, v) => o.unitId === v },
+    { key: "state", label: t("planning.setState"), options: APPROVAL_STATES.map((s) => ({ value: s, label: t(`approval.state.${s}`) })), test: (o, v) => sets.get(o.unitId ?? "") === v },
+  ], [t, teams, sets]);
   const approved = objectives.filter((o) => o.approval === "approved").length;
   // AC1: when every objective is approved, the button publishes the cycle (it becomes active).
   const whole = approved > 0 && objectives.every((o) => o.approval === "approved" || o.approval === "published");
@@ -29,11 +35,11 @@ export function PlanningBoard({ objectives, periodId, periodLabel, canPublish, t
       search={{ placeholder: t("approval.search"), text: (o) => `${o.title} ${o.unitName ?? ""}` }}
       action={canPublish && approved > 0 ? <Button variant="primary" onClick={() => run(() => publishApproved(slug, periodId))}>{whole ? t("approval.publishCycle") : t("approval.publish", { n: approved })}</Button> : undefined}
       board={{
-        columns: APPROVAL_STATES.map((s) => ({ value: s, tone: TONE[s], label: t(`approval.state.${s}`) })),
-        column: (o) => o.approval ?? "published",
+        columns: teams.map((u) => { const st = sets.get(u.value) ?? "draft"; return { value: u.value, label: u.label, badge: <span data-set-state={st}><StatusPill status={PILL[st]} dot label={t(`approval.state.${st}`)} /></span> }; }),
+        column: (o) => o.unitId ?? "",
         card: (o) => (
-          <div className="flex flex-col gap-2" data-card={o.title}>
-            <span className="text-xs text-fg-muted">{o.unitName}</span>
+          <div className="flex flex-col gap-2" data-card={o.title} data-card-state={o.approval ?? "published"}>
+            <span className="text-xs text-fg-muted">{t(`approval.state.${o.approval ?? "published"}`)}</span>
             {o.unitId && sessions[o.unitId] && <span className="text-xs font-semibold text-fg-2" data-session-done>{t("approval.sessionDone", { date: sessions[o.unitId] ?? "" })}</span>}
             <b className="text-sm font-semibold text-fg">{o.title}</b>
             <span className="text-xs text-fg-2">{[t(o.krIds.length === 1 ? "home.tree.kr1" : "home.tree.krN", { n: o.krIds.length }), o.quality ? t("quality.grade", { g: o.quality.grade }) : ""].filter(Boolean).join(" · ")}</span>

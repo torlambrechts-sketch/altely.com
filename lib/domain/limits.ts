@@ -1,13 +1,13 @@
 // Limits and approvals (P13): soft limits warn (quality hints), the hard cap blocks a new objective, and the approval mode decides which target changes need a request.
 
 export type TargetApproval = "committed" | "all" | "none";
-export type Limits = { objectives: number; krsMax: number; hardCap: number | null; targetApproval: TargetApproval };
+export type Limits = { objectives: number; krsMax: number; hardCap: number | null; targetApproval: TargetApproval; /** The locked tag list; empty means free tags (F2). */ tags: string[] };
 export const TARGET_APPROVALS: readonly TargetApproval[] = ["committed", "all", "none"];
 
 /** The org's limits with the product defaults: 3 objectives per unit and period, 5 key results per objective, no hard cap, committed objectives need approval. */
 export function limitsOf(settings: { limits?: Partial<Limits> | null } | null | undefined): Limits {
   const l = settings?.limits ?? {};
-  return { objectives: l.objectives ?? 3, krsMax: l.krsMax ?? 5, hardCap: l.hardCap ?? null, targetApproval: l.targetApproval ?? "committed" };
+  return { objectives: l.objectives ?? 3, krsMax: l.krsMax ?? 5, hardCap: l.hardCap ?? null, targetApproval: l.targetApproval ?? "committed", tags: l.tags ?? [] };
 }
 
 /** A new objective is refused when the unit already has the hard cap's number of objectives in the period. */
@@ -18,4 +18,11 @@ export function limitsError(l: Limits): string | null {
   if (l.objectives < 1 || l.objectives > 10 || l.krsMax < 2 || l.krsMax > 10) return "limits.err.range";
   if (l.hardCap != null && (l.hardCap < l.objectives || l.hardCap > 20)) return "limits.err.cap";
   return null;
+}
+
+/** Tags an objective may not use because the admin locked the tag list (F2: "free tags, admin can lock the tag list"). Case-insensitive. */
+export function tagsNotAllowed(tags: string[], l: Pick<Limits, "tags">): string[] {
+  if (!l.tags.length) return [];
+  const ok = new Set(l.tags.map((x) => x.toLowerCase()));
+  return tags.filter((x) => !ok.has(x.toLowerCase()));
 }

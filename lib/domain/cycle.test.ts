@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { checkInDayOf, missedDayOf, cycleError, addedLate, cycleEvents, toIcs, localClock, timeZoneOf } from "./cycle";
+import { checkInDayOf, missedDayOf, cycleError, addedLate, cycleEvents, toIcs, localClock, timeZoneOf, personTimeZone } from "./cycle";
 
 const P = { id: "q2", label: "Q2 FY27", startOn: "2026-09-28", weeks: 13, state: "current" as const };
 const W = { planning: "Planning week", checkIn: "Check-in", review: "Mid-cycle review", close: "Close" };
@@ -56,5 +56,13 @@ describe("reminder hours (AC18)", () => {
       const hit = REMINDER_UTC_HOURS.some((h) => clock(new Date(`${day}T${String(h).padStart(2, "0")}:00:00Z`), tz).hour === 9);
       expect(hit, `${tz} ${day}`).toBe(true);
     }
+  });
+});
+
+describe("personTimeZone", () => {
+  it("uses the person's own zone when it is a known one, else the organisation's", () => {
+    expect(personTimeZone("Europe/London", "Europe/Berlin")).toBe("Europe/London");
+    expect(personTimeZone("Mars/Base", "Europe/Berlin")).toBe("Europe/Berlin");
+    expect(personTimeZone(undefined, "Europe/Oslo")).toBe("Europe/Oslo");
   });
 });

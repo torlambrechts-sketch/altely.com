@@ -49,7 +49,7 @@ export async function saveWording(slug: string, input: z.input<typeof WordingInp
   return { ok: true, message: t("wording.toast"), undo: signUndo({ kind: "cycle", settings: before, ops: [] }) };
 }
 
-const LimitsInput = z.object({ objectives: z.coerce.number().int(), krsMax: z.coerce.number().int(), hardCap: z.coerce.number().int().nullable(), targetApproval: z.enum(TARGET_APPROVALS as [TargetApproval, ...TargetApproval[]]) });
+const LimitsInput = z.object({ objectives: z.coerce.number().int(), krsMax: z.coerce.number().int(), hardCap: z.coerce.number().int().nullable(), targetApproval: z.enum(TARGET_APPROVALS as [TargetApproval, ...TargetApproval[]]), tags: z.array(z.string().trim().min(1).max(24)).max(40).default([]) });
 
 /** Settings › OKRs › Limits and approvals (P13): soft limits (warnings), the optional hard cap and which target changes need approval. Admins; Undo. */
 export async function saveLimits(slug: string, input: z.input<typeof LimitsInput>): Promise<Result> {

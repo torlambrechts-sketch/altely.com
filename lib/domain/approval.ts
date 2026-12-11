@@ -45,3 +45,9 @@ export function publishPlan(o: { periodId: string; approvedIds: string[]; unpubl
   const activate = target?.state === "next" && (whole || !running);
   return { whole, activate: activate ? o.periodId : null, toClosing: activate && running ? running.id : null };
 }
+
+/** A team's planning set is only as far as its least advanced objective (P11): one draft keeps the set in Draft. */
+export function setState(states: ApprovalState[]): ApprovalState {
+  const order: ApprovalState[] = ["draft", "in_review", "approved", "published"];
+  return states.length ? order[Math.min(...states.map((s) => order.indexOf(s)))]! : "draft";
+}

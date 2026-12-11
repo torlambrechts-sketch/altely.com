@@ -16,8 +16,9 @@ export function LimitsSettings({ limits, canEdit }: { limits: Limits; canEdit: b
   const [o, setO] = useState(String(limits.objectives)); const [k, setK] = useState(String(limits.krsMax));
   const [cap, setCap] = useState(limits.hardCap == null ? "" : String(limits.hardCap));
   const [a, setA] = useState<TargetApproval>(limits.targetApproval);
+  const [tags, setTags] = useState(limits.tags.join(", "));
   const [error, setError] = useState("");
-  const save = async () => { const x = await run(() => saveLimits(slug, { objectives: Number(o), krsMax: Number(k), hardCap: cap.trim() === "" ? null : Number(cap), targetApproval: a })); setError(x.ok ? "" : x.message); };
+  const save = async () => { const x = await run(() => saveLimits(slug, { objectives: Number(o), krsMax: Number(k), hardCap: cap.trim() === "" ? null : Number(cap), targetApproval: a, tags: [...new Set(tags.split(",").map((x) => x.trim()).filter(Boolean))] })); setError(x.ok ? "" : x.message); };
   return (
     <ContentBox boxKey="settings.okrs.limits" title={t("limits.box")} sub={t("limits.sub")}>
       <div className="flex flex-col gap-4" data-limits-form>
@@ -27,6 +28,7 @@ export function LimitsSettings({ limits, canEdit }: { limits: Limits; canEdit: b
           <Field label={t("limits.hardCap")}><TextInput type="number" min={1} max={20} placeholder={t("limits.noCap")} value={cap} disabled={!canEdit} onChange={(e) => setCap(e.target.value)} /></Field>
           <Field label={t("limits.approval")}><Select value={a} disabled={!canEdit} onChange={(v) => setA(v as TargetApproval)} options={TARGET_APPROVALS.map((x) => ({ value: x, label: t(`limits.approval.${x}`) }))} /></Field>
         </div>
+        <Field label={t("limits.tags")}><TextInput maxLength={600} placeholder={t("limits.tagsFree")} value={tags} disabled={!canEdit} onChange={(e) => setTags(e.target.value)} /></Field>
         <p className="m-0 text-sm text-fg-2">{t("limits.help")}</p>
         {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
         {canEdit && <span><Button variant="primary" onClick={save}>{t("common.save")}</Button></span>}

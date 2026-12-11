@@ -6,7 +6,8 @@ import { notifications, userPrefs } from "@/db/schema";
 import { getCtx } from "./context";
 import { signUndo } from "./undoToken";
 import { writeWithEvents, type UndoOp } from "./writeWithEvents";
-import { MUTE_KEY } from "./notify";
+import { MUTE_KEY, TZ_KEY } from "./notify";
+import { TIME_ZONES } from "@/lib/domain/cycle";
 import { MUTABLE } from "@/lib/domain/notify";
 import { fill } from "@/lib/domain/format";
 import type { Result } from "./actions";
@@ -38,4 +39,16 @@ export async function setMuted(slug: string, kinds: string[]): Promise<Result> {
   await db.insert(userPrefs).values({ orgId: ctx.org.id, personId: ctx.me.id, key: MUTE_KEY, value })
     .onConflictDoUpdate({ target: [userPrefs.orgId, userPrefs.personId, userPrefs.key], set: { value, updatedAt: new Date() } });
   return { ok: true, message: t("inbox.toast.muted"), undo: signUndo({ kind: "pref", key: MUTE_KEY, value: before?.value ?? [] }) };
+}
+
+/** My own time zone for reminders and digests ("" = the organisation's). Undo restores the earlier one. */
+export async function setTimeZone(slug: string, zone: string): Promise<Result> {
+  const ctx = await getCtx(slug);
+  const t = (k: string) => ctx.t[k] ?? k;
+  const v = z.union([z.enum(TIME_ZONES), z.literal("")]).safeParse(zone);
+  if (!v.success) return { ok: false, message: t("err.invalid") };
+  const [before] = await db.select().from(userPrefs).where(and(eq(userPrefs.orgId, ctx.org.id), eq(userPrefs.personId, ctx.me.id), eq(userPrefs.key, TZ_KEY)));
+  await db.insert(userPrefs).values({ orgId: ctx.org.id, personId: ctx.me.id, key: TZ_KEY, value: v.data })
+    .onConflictDoUpdate({ target: [userPrefs.orgId, userPrefs.personId, userPrefs.key], set: { value: v.data, updatedAt: new Date() } });
+  return { ok: true, message: t("inbox.toast.timeZone"), undo: signUndo({ kind: "pref", key: TZ_KEY, value: before?.value ?? "" }) };
 }

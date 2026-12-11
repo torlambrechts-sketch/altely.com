@@ -1888,4 +1888,13 @@ export const UI: Record<string, string> = {
   "session.capacityWork": "{title}: {hours} h",
   "session.capacityNone": "No initiatives are linked to the draft key results yet. Link work in Strategy › Initiatives.",
   "dev.link": "Link button",
+  "planning.setState": "Set state",
+  "inbox.timeZone": "My time zone",
+  "inbox.timeZoneSub": "Reminders and digests reach you at 09:00 on working days in this time zone.",
+  "inbox.timeZoneLabel": "Time zone",
+  "inbox.timeZoneOrg": "Same as the organisation ({zone})",
+  "inbox.toast.timeZone": "Time zone saved",
+  "limits.tags": "Locked tag list (comma-separated)",
+  "limits.tagsFree": "Empty: anyone can use any tag",
+  "limits.err.tags": "These tags are not on the organisation's tag list: {tags}. Use: {allowed}.",
 };
