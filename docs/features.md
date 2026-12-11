@@ -630,3 +630,8 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
 - **What it does:** **Save as image** downloads the whole company map (every map on MapCanvas, from its tools) or the current Alignment view (Matrix, Chart, Cascade) as a PNG for a board pack. PDF stays with the browser's print dialog.
 - **Data:** none; uses the `html-to-image` package in the browser. e2e in `e2e/okr-views.spec.ts`.
 - **Left out:** a legend drawn into the image, and a "visible area only" choice (the image is always the whole map).
+
+## 2026-12-11 — Planning session roles (P14)
+- **What it does:** the session room shows the **facilitator**, the **scribe** and the **participants** present. A team lead names a facilitator from the team, who can then run the step timers like a lead; anyone takes the scribe role with **Take notes** and keeps the session notes, which everyone sees live.
+- **Data:** migration `0042_session_roles` adds `facilitator_id`, `scribe_id` and `notes` to `session_timers` (a row with step −1 holds roles before any step runs). Unit test in `lib/domain/presence.test.ts`, e2e in `e2e/drafts.spec.ts`.
+- **Left out:** grouping duplicate ideas by the facilitator.

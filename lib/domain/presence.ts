@@ -18,3 +18,8 @@ export function timeLeft(endsAt: Date | null, now: Date): { seconds: number; tex
 
 /** Optimistic edits (AC20): the save is refused when the item changed after the form was opened. */
 export const staleEdit = (openedAt: number | null | undefined, updatedAt: Date) => !!openedAt && updatedAt.getTime() > openedAt + 500;
+
+/** P14: who may run the session's steps: the team's leads and admins (canCreate), or the person named facilitator. */
+export const canFacilitate = (canCreate: boolean, personId: string, facilitatorId: string | null | undefined) => canCreate || (!!facilitatorId && facilitatorId === personId);
+/** P14: the scribe's notes may be written by the scribe or whoever may facilitate. */
+export const canWriteNotes = (canFac: boolean, personId: string, scribeId: string | null | undefined) => canFac || (!!scribeId && scribeId === personId);

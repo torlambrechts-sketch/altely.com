@@ -11,9 +11,10 @@ import { useWrite } from "../useWrite";
 import { useApp, useT } from "../Strings";
 import { addIdea, toggleVote, ideaToObjective, voteConfidence } from "@/lib/db/sessionActions";
 import { submitSession } from "@/lib/db/reviewActions";
-import { startStep } from "@/lib/db/presenceActions";
+import { startStep, setFacilitator, takeSessionScribe, saveSessionNotes } from "@/lib/db/presenceActions";
+import { TextArea } from "../Field";
 import { usePresence } from "../Presence";
-import { SESSION_STEPS, timeLeft } from "@/lib/domain/presence";
+import { SESSION_STEPS, timeLeft, canFacilitate, canWriteNotes } from "@/lib/domain/presence";
 import type { SessionData } from "@/lib/db/session";
 
 type D = Extract<SessionData, { canJoin: boolean }>;
@@ -147,7 +148,8 @@ function Room({ data }: { data: D }) {
         <p className="m-0 text-sm text-fg" data-timer aria-live="polite">
           {here.timer ? (left!.seconds > 0 ? t("session.timer", { step: t(`session.stepName.${here.timer.step}`), left: left!.text }) : t("session.timeUp", { step: t(`session.stepName.${here.timer.step}`) })) : t("session.noTimer")}
         </p>
-        {data.canCreate && (
+        <Roles data={data} roles={here.roles} people={here.people} />
+        {canFacilitate(data.canCreate, here.roles?.meId ?? "", here.roles?.facilitatorId) && (
           <span className="flex flex-wrap gap-2">
             {SESSION_STEPS.map((m, i) => <Button key={i} size="sm" variant={here.timer?.step === i ? "primary" : "outline"} onClick={() => run(() => startStep(slug, data.unit.id, i))}>{t("session.start", { step: t(`session.stepName.${i}`), n: m })}</Button>)}
           </span>
@@ -172,5 +174,34 @@ function Capacity({ data }: { data: D }) {
           : <p className="m-0 text-sm text-fg-muted">{t("session.capacityNone")}</p>}
       </div>
     </ContentBox>
+  );
+}
+
+/** P14: facilitator (a lead names one from the team), scribe (anyone takes it) and the participants present; the scribe keeps notes. */
+function Roles({ data, roles, people }: { data: D; roles?: { facilitatorId: string | null; scribeId: string | null; notes: string; meId: string }; people: { id: string; name: string }[] }) {
+  const t = useT();
+  const { slug } = useApp();
+  const { run } = useWrite();
+  const name = (id: string | null | undefined) => data.owners.find((o) => o.value === id)?.label ?? people.find((p) => p.id === id)?.name ?? (id === roles?.meId ? t("session.you") : null);
+  const [notes, setNotes] = useState<string | null>(null);
+  if (!roles) return null;
+  const fac = canFacilitate(data.canCreate, roles.meId, roles.facilitatorId);
+  const participants = people.filter((p) => p.id !== roles.facilitatorId && p.id !== roles.scribeId).map((p) => p.name);
+  return (
+    <div className="flex flex-col gap-3" data-session-roles>
+      <p className="m-0 flex flex-wrap items-center gap-3 text-sm text-fg-2">
+        <span data-role="facilitator">{t("session.facilitator", { name: name(roles.facilitatorId) ?? t("session.leads") })}</span>
+        <span data-role="scribe">{t("session.scribe", { name: name(roles.scribeId) ?? t("session.nobody") })}</span>
+        <span data-role="participants">{t("session.participants", { names: participants.join(", ") || t("session.nobody") })}</span>
+      </p>
+      <span className="flex flex-wrap items-center gap-2">
+        {data.canCreate && <label className="flex items-center gap-2 text-sm text-fg-2">{t("session.pickFacilitator")}<Select width="sm" value={roles.facilitatorId ?? ""} placeholder={t("session.leads")} options={data.owners} onChange={(v) => run(() => setFacilitator(slug, data.unit.id, v || null))} /></label>}
+        {roles.scribeId !== roles.meId && <Button size="sm" onClick={() => run(() => takeSessionScribe(slug, data.unit.id))}>{t("session.takeNotes")}</Button>}
+      </span>
+      {canWriteNotes(fac, roles.meId, roles.scribeId) ? <form className="flex flex-col gap-2" data-session-notes onSubmit={(e) => { e.preventDefault(); run(() => saveSessionNotes(slug, data.unit.id, notes ?? roles.notes)); }}>
+        <Field label={t("session.notes")}><TextArea rows={3} maxLength={4000} value={notes ?? roles.notes} onChange={(e) => setNotes(e.target.value)} /></Field>
+        <div><Button type="submit" size="sm">{t("session.saveNotes")}</Button></div>
+      </form> : roles.notes ? <p className="m-0 whitespace-pre-wrap text-sm text-fg-2" data-session-notes>{roles.notes}</p> : null}
+    </div>
   );
 }

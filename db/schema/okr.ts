@@ -238,8 +238,13 @@ export const sessionTimers = sqliteTable("session_timers", {
   ...base(),
   periodId: text("period_id").notNull().references(() => periods.id, { onDelete: "cascade" }),
   unitId: text("unit_id").notNull().references(() => units.id, { onDelete: "cascade" }),
+  /** The running step; -1 = none yet (the row only holds roles). */
   step: integer("step").notNull(),
   endsAt: integer("ends_at", { mode: "timestamp_ms" }).notNull(),
+  /** P14 session roles: the facilitator (besides the team's leads) runs the steps; the scribe keeps the notes. Everyone else present is a participant. */
+  facilitatorId: text("facilitator_id").references(() => people.id, { onDelete: "set null" }),
+  scribeId: text("scribe_id").references(() => people.id, { onDelete: "set null" }),
+  notes: text("notes").notNull().default(""),
 }, (t) => [uniqueIndex("session_timers_period_unit").on(t.periodId, t.unitId)]);
 
 /** Where a key result gets its value (F15 data connectors): a URL (JSON or CSV), a Jira query or a Linear filter. Synced daily and on demand; a sync records a check-in. */

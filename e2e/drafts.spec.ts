@@ -105,6 +105,18 @@ test("session room: others joining show as present; the lead starts a step timer
   await noSeriousA11y(page);
   await undo(page, "Ideas started");
   await expect(room.locator("[data-timer]")).toContainText("No step running", { timeout: 15_000 });
+  // P14 roles: the lead names Rui facilitator; Rui can then run steps and takes notes as scribe.
+  await room.getByLabel("Facilitator").selectOption({ label: "Rui A." });
+  await expect(room.locator("[data-role='facilitator']")).toContainText("Facilitator: Rui A.");
+  const oroom = other.locator("[data-box='execution.session.room']");
+  await expect(oroom.getByRole("button", { name: "Ideas (15 min)" })).toBeVisible({ timeout: 15_000 });
+  await oroom.getByRole("button", { name: "Take notes" }).click();
+  await oroom.locator("[data-session-notes]").getByLabel("Session notes").fill("Agreed: one DACH objective, not two.");
+  await oroom.locator("[data-session-notes]").getByRole("button", { name: "Save notes" }).click();
+  await expect(room.locator("[data-role='scribe']")).toContainText("Scribe: Rui A.", { timeout: 15_000 });
+  await expect(room.locator("[data-session-notes]")).toContainText("Agreed: one DACH objective", { timeout: 15_000 });
+  await room.getByLabel("Facilitator").selectOption("");
+  await expect(room.locator("[data-role='facilitator']")).toContainText("Facilitator: the team lead");
   await other.context().close();
 });
 
