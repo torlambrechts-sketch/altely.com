@@ -1,0 +1,74 @@
+<!-- Generated from the Altely OKR spec document; edit the document, not this file. -->
+
+# Shared components
+
+Built once in `components/betelos`, reused by every page.
+
+## Catalogue
+
+- **AppShell:** icon rail, top bar, one tab row.
+- **PageHeader:** kicker with help, title, actions on one line (period picker, team picker, secondary buttons, one primary, ⋯); no description line and no chips.
+- **SummaryStrip (optional):** one white box with 3–4 numbers. It replaces the navy overview box everywhere.
+- **SignalCard (Home tabs only):** question, headline, one line and a link, with a 4 px status line on top.
+- **PageToolbar:** section switch, search, filter, then the view switch and Display at the right.
+- **ContentBox:** heading and count; no collapse button; view tools at the right of the header.
+- **GroupSection:** a collapsible group inside a box, open by default.
+- **SidePanel:** a 360 px right-hand box that can collapse.
+- **DataTable** (outliner rows), **CardGrid**, **KanbanBoard**, **Timeline**, **ColumnBrowser**, **HeatMatrix**, **MapCanvas** (pointer and hand tools, zoom and fit, layers, minimap and drag and drop; see Map component under shared rules).
+- Side window for item detail; buttons in one size (36 px); searchable dropdowns wherever there are more than three options.
+
+## Components used by the OKR pages
+
+| Component | Spec | OKR use |
+| --- | --- | --- |
+| Button | h 36 (sm) or 44 (lg), radius 8; primary navy fill, outline navy border and text, ghost, danger | One primary action per page header; outline for the rest |
+| FilterBar | Search icon + borderless input, selects h 36, toggles; one line | Every list (P2, P3, P6, P11, P12) |
+| ViewSwitch | Navy-bordered segmented control, active segment navy | List / Board, Tree / Chart / Matrix |
+| ContentBox | White, radius 12, shadow-box, heading row with a subtle divider | All lists and panels |
+| SummaryStrip | White box, radius 12, line border; 3–4 cells with value (26 px bold), label and sub line, divided by lines (replaces the navy overview box) | P1, P4, P5, P10, P11 |
+| DataTable | 14 px, header 600 muted, rows with subtle dividers and hover in page grey | List, reviews, reports, import |
+| Field | Label 14 600 muted above; input radius 8, border line-input; focus = navy border + selected ring | Every form |
+| StatusPill, ProgressBar, UnitTag, PersonAvatar | As above; avatars 28 px with initials | Every OKR row |
+| DetailDrawer | 440 px side window with header, body and footer | P7, P8 and all side forms |
+| Modal | 560 px | Override, change request, share |
+| Toast with Undo | Bottom, after every write | Every save, check-in and delete |
+
+## Map component (MapCanvas)
+
+One standard map component, used wherever OKRs are shown as a map: Overview › Map (company OKRs), Alignment › Chart and the strategy plan map. It follows the map tools people already know from Figma, Miro and Lucid, so it works the same everywhere.
+
+| Part | Behaviour |
+| --- | --- |
+| Tools | **Pointer (V)**: select, open and drag cards; drag on empty space to box-select; Shift-click adds to the selection. **Hand (H, or hold Space)**: drag to pan; the cursor shows a hand |
+| Pan | Hand tool, Space + drag, middle-mouse drag, two-finger scroll on a trackpad, arrow keys when the map has focus |
+| Zoom | − and + step through 25, 50, 75, 100, 150 and 200%; the zoom menu offers the steps, 100%, Fit and Zoom to selection; Ctrl/⌘ + scroll and pinch zoom around the cursor; keys + / − / 0 (100%) / Shift+1 (fit) / Shift+2 (selection) |
+| Level of detail | From 100% cards show everything chosen in Layers; below 60% only title, status and progress; below 35% coloured blocks, with the title on hover |
+| Layers | Show or hide levels (strategic priorities, objectives, key results, teams, initiatives), card details (progress, confidence bar, NCS and trend, owners, team coverage) and lines (supports, depends on) |
+| Minimap | Toggled in the toolbar; shows the whole map with the visible area as a frame; click or drag the frame to move |
+| Drag and drop | Pointer tool only. A dragged card outlines valid targets in navy with a label ("Drop to link Product") and dims invalid ones. A drop that links or moves OKRs opens the confirm form; Esc cancels; every drop can be undone from the toast and shows in History |
+| Expand and collapse | A chevron on each card hides or shows its children; the card shows how many are hidden |
+| Layout | Top-down (default) or left-right. Positions are automatic: dragging changes links, not free positions |
+| Saved view | Zoom, centre, layers and expanded cards are kept per person and carried in shared links; Reset view returns to Fit |
+| Export | PNG or PDF of the visible area or the whole map, with the legend |
+
+**Accessibility and performance**
+
+- Each card is a focusable tree item (role treeitem with level and expanded state). Tab enters the map, arrow keys move between cards, Enter opens, Space selects; every map has a Rows or Outline view as the list alternative.
+- Drag and drop has a keyboard path: select a card, press M, choose the target with the arrow keys, Enter to drop.
+- Zoom and pan are not animated when the person has reduced motion on; toolbar buttons are 32 px with tooltips that name the shortcut.
+- Only cards in view are rendered, so maps stay smooth at 500 cards.
+- Acceptance criteria: AC34–AC38.
+
+![Strategy › Company OKRs · Map](../../../public/specs/okr/pages/w-strategy-company-map.png)
+
+Layout: [`w-strategy-company-map`](../../../docs/screens/wireframes/w-strategy-company-map.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
+
+## Acceptance criteria
+
+| ID | Was | Feature | Requirement (EARS) |
+| --- | --- | --- | --- |
+| PLAT-AC-34 | AC34 | MapCanvas | WHEN Ctrl/⌘ + scroll over the map, THE SYSTEM SHALL ensure that it zooms around the cursor point within 25–200%, and the zoom menu shows the new level. |
+| PLAT-AC-35 | AC35 | MapCanvas | WHEN the Hand tool is on, or Space is held, and the map is dragged, THE SYSTEM SHALL ensure that the map pans; no card moves, opens or is selected. |
+| PLAT-AC-36 | AC36 | MapCanvas | WHEN Key results is turned on in Layers, THE SYSTEM SHALL ensure that key result cards appear under each objective, and the setting is kept on the next visit and in a shared link. |
+| PLAT-AC-37 | AC37 | MapCanvas | WHEN a card is dragged onto an invalid target, THE SYSTEM SHALL ensure that the target stays dimmed, the drop is refused and nothing changes. |
+| PLAT-AC-38 | AC38 | MapCanvas | WHEN a card is moved with the keyboard (M, arrow keys, Enter), THE SYSTEM SHALL ensure that the same confirm form opens as with the mouse, and Undo in the toast reverts it. |

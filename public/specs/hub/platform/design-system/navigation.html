@@ -1,0 +1,432 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Navigation · Altely spec hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0000a0;--navy-2:#1a1ab8;--navy-muted:#d6dbff;--page:#f6f7fa;--surface:#fff;--fg:#14142b;--fg-2:#46465a;--line:#e3e5ec;--soft:#edeff4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Source Sans 3",system-ui,sans-serif;font-size:15px;line-height:1.55;color:var(--fg);background:var(--page)}
+.rail{position:fixed;inset:0 auto 0 0;width:280px;background:var(--navy);color:#fff;overflow-y:auto;padding:18px 0 40px}
+.brand{font-weight:700;font-size:18px;padding:0 20px;color:#fff;text-decoration:none;display:block}
+.brand small{display:block;font-weight:400;font-size:13px;color:var(--navy-muted)}
+#navfilter{margin:14px 16px 6px;width:calc(100% - 32px);padding:7px 10px;border-radius:8px;border:1px solid var(--navy-2);background:var(--navy-2);color:#fff;font:inherit;font-size:13.5px}
+#navfilter::placeholder{color:var(--navy-muted)}
+.grp{text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-weight:700;color:var(--navy-muted);padding:16px 20px 4px}
+.rail a.item{display:block;color:#fff;text-decoration:none;padding:5px 20px;border-left:3px solid transparent;font-size:14px}
+.rail a.item:hover{background:var(--navy-2)}
+.rail a.item.active{border-left-color:#fff;background:var(--navy-2);font-weight:600}
+.rail .ext{font-size:13px;color:var(--navy-muted)}
+main{margin-left:280px;padding:28px 40px 80px;max-width:1240px}
+.crumb{font-size:13px;color:var(--fg-2);margin-bottom:6px}
+.crumb a{color:var(--fg-2)}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:28px 36px}
+.doc h1{font-size:28px;margin:0 0 12px}.doc h2{font-size:21px;margin-top:32px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.doc h3{font-size:17px;margin-top:26px}.doc h4{font-size:15px;margin-top:22px}
+.doc table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;display:block;overflow-x:auto}
+.doc th,.doc td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+.doc th{background:var(--soft)}
+.doc img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+.doc code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:13px}
+.doc pre{background:var(--soft);padding:12px 14px;border-radius:8px;overflow-x:auto}.doc pre code{background:none;padding:0}
+.doc a{color:var(--navy)}
+.meta{display:flex;gap:16px;font-size:13px;margin:0 0 14px}.meta a{color:var(--navy)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:16px 0 28px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;color:var(--fg);display:block}
+.card:hover{border-color:var(--navy)}
+.card b{display:block;font-size:16px;margin-bottom:4px}.card span{font-size:13.5px;color:var(--fg-2)}
+.bar{display:flex;gap:12px;align-items:center;margin:16px 0}
+.bar input,.bar select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.bar input{flex:1;max-width:420px}.bar .count{font-size:13px;color:var(--fg-2);margin-left:auto}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.shot{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.shot img{width:100%;display:block;border-bottom:1px solid var(--line);aspect-ratio:1440/1000;object-fit:cover;object-position:top}
+.shot .t{padding:10px 14px}.shot .t b{display:block}.shot .t small{color:var(--fg-2)}
+.shot .l{display:flex;gap:12px;padding:0 14px 12px;font-size:13px}.shot .l a{color:var(--navy)}
+h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;max-width:760px}
+</style></head><body>
+<nav class="rail"><a class="brand" href="/specs/hub/index.html">Altely<small>Spec hub</small></a>
+<input id="navfilter" type="search" placeholder="Find a file" aria-label="Find a file"><div class="grp">Start</div><a class="item" href="/specs/hub/index.html">Overview</a><a class="item" href="/specs/hub/CLAUDE.html">Agent instructions (CLAUDE.md)</a><div class="grp">Platform</div><a class="item" href="/specs/hub/platform/index.html">Platform foundation</a><a class="item active" href="/specs/hub/platform/design-system/navigation.html">Navigation</a><a class="item" href="/specs/hub/platform/design-system/anatomy.html">Page anatomy</a><a class="item" href="/specs/hub/platform/design-system/components.html">Components</a><a class="item" href="/specs/hub/platform/design-system/visual-style.html">Visual style</a><a class="item" href="/specs/hub/platform/collaboration.html">Collaboration model</a><div class="grp">Feature · OKRs</div><a class="item" href="/specs/hub/features/okr/index.html">OKR feature</a><a class="item" href="/specs/hub/features/okr/requirements.html">Requirements</a><a class="item" href="/specs/hub/features/okr/screens.html">Screens</a><a class="item" href="/specs/hub/features/okr/design.html">Design</a><a class="item" href="/specs/hub/features/okr/tasks.html">Tasks</a><a class="item" href="/specs/hub/features/okr/research.html">Research</a><a class="item" href="/specs/hub/features/okr/changelog.html">Changelog</a><div class="grp">Screens</div><a class="item" href="/specs/hub/screens/gallery.html">Screen catalogue</a><a class="item" href="/specs/hub/screens/index.html">Catalogue (table)</a><div class="grp">Build log</div><a class="item" href="/specs/hub/shipped.html">Shipped features</a><div class="grp">Elsewhere</div><a class="item ext" href="/specs/okr-feature-spec.html">Published OKR spec (one page)</a><a class="item ext" href="https://claude.ai/artifact/4d4Z6okkG6HTGQKDdU6G2u" target="_blank" rel="noopener">Design canvas</a><a class="item ext" href="https://github.com/torlambrechts-sketch/altely.com" target="_blank" rel="noopener">Repository</a></nav>
+<main><div class="meta"><span>File: <code>docs/platform/design-system/navigation.md</code></span><a href="https://github.com/torlambrechts-sketch/altely.com/blob/main/docs/platform/design-system/navigation.md" target="_blank" rel="noopener">View on GitHub</a></div><div class="doc"><h1 id="navigation-and-site-structure">Navigation and site structure</h1>
+<p>Applies to every module. Page layout rules are in <a href="/specs/hub/platform/design-system/anatomy.html">anatomy.md</a>.</p>
+<p>OKR work is spread over the app's modules: Home, Strategy, Execution, Follow-up and Reports on the icon rail, Inbox as the bell in the top bar and Settings at the bottom of the rail. Every objective and key result opens in the same side window from any page. Each page and tab has a wireframe and specification under Page wireframes and specification.</p>
+<p><strong>Rail and tabs:</strong> Home · Strategy · Execution · Follow-up · Reports on the icon rail, Settings at its foot and Inbox as the bell in the top bar. Each module has one row of uppercase tabs under the top bar: Home (Company · My team · Me), Strategy (Foundation · Company OKRs · Alignment · Initiatives · History), Execution (Execution · Cycle), Follow-up (For me · All), Inbox (Inbox · Settings), Reports (Overview · Teams · Cycles · Compare · Mid-cycle review · Board pack · Saved) and Settings (Organization · OKRs · Integrations). Where a tab has sections (Cycle, Organization, OKRs), they are a section switch at the left of the toolbar, never a second tab row. The period and team pickers sit in the page header; views, search and filters in the page toolbar (see Page anatomy).</p>
+<h3 id="site-map">Site map</h3>
+<h3 id="navigation-model">Navigation model</h3>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Where</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Rail</td>
+<td>Left: 72 px navy icon rail with the peak logo tile; no section sidebar, so a module's pages are the tabs under the top bar</td>
+<td>Home · Strategy · Execution · Follow-up · Reports; Settings at the bottom; Inbox is the bell in the top bar; the current module is a white tile</td>
+</tr>
+<tr>
+<td>Top bar</td>
+<td>Top of every page</td>
+<td>Collapse button, breadcrumb, Ask Altely (search and questions), organisation button, inbox, person menu. Never pickers, filters or views</td>
+</tr>
+<tr>
+<td>Page tabs</td>
+<td>Under the top bar, uppercase, underlined</td>
+<td>The module's tabs only, never views. Home: Company · My team · Me; Strategy: Foundation · Company OKRs · Alignment · Initiatives · History; Execution: Execution · Cycle; Follow-up: For me · All; Inbox: Inbox · Settings; Reports: Overview · Teams · Cycles · Compare · Mid-cycle review · Board pack · Saved; Settings: Organization · OKRs · Integrations</td>
+</tr>
+<tr>
+<td>View switch</td>
+<td>Right end of the page toolbar, once per page</td>
+<td>The page's views as one segmented control: Table · Cards · Kanban · Timeline · Columns, or Rows · Map, Tree · Chart, as the page allows; never a menu item, tab or per-box control. Below 1024 px it collapses to a “View: Table ▾” menu in the same place. The choice is kept per person and in the URL</td>
+</tr>
+<tr>
+<td>Side window</td>
+<td>Opens over the page from the right</td>
+<td>Objective (P7), key result (P8) and every form; the list row stays highlighted; Esc or × closes it</td>
+</tr>
+<tr>
+<td>Breadcrumb</td>
+<td>In the top bar on every page</td>
+<td>Altely / Module / Tab, for example Altely / Strategy / Company OKRs; with a section, Altely / Execution / Cycle / Planning; when the tab has the module's name only Altely / Module is shown, so no word repeats. Each part is a link; views are not part of it</td>
+</tr>
+<tr>
+<td>Deep links</td>
+<td>Every page, tab, view and side window has its own URL</td>
+<td>Share links open the same place with the viewer's permissions, for example <code>/s/okrs/list?okr=O-142</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="where-each-feature-lives">Where each feature lives</h3>
+<table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Main place in the app</th>
+<th>Also appears in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1 Cycles</td>
+<td>Settings › OKRs › Cycle; Settings › Organization › Periods</td>
+<td>Period picker in page headers; Execution › Cycle</td>
+</tr>
+<tr>
+<td>F2 Objectives</td>
+<td>Execution (Table), objective side window</td>
+<td>Strategy › Company OKRs; Home tabs</td>
+</tr>
+<tr>
+<td>F3 Key results</td>
+<td>Key result side window</td>
+<td>Execution; Home › Me (check in)</td>
+</tr>
+<tr>
+<td>F4 Initiatives and linked work</td>
+<td>Strategy › Initiatives</td>
+<td>Key result side window › Work tab; Execution › Columns</td>
+</tr>
+<tr>
+<td>F5 Alignment and dependencies</td>
+<td>Strategy › Alignment</td>
+<td>Execution › Columns and Map; Cycle › Planning</td>
+</tr>
+<tr>
+<td>F6 Weekly check-ins</td>
+<td>Home › Me (Check in now)</td>
+<td>Home › My team; key result side window; Inbox</td>
+</tr>
+<tr>
+<td>F7 Progress, status and confidence</td>
+<td>Every OKR row and side window</td>
+<td>Summary strip on Strategy › Company OKRs and Reports › Overview</td>
+</tr>
+<tr>
+<td>F8 Quality checker and AI</td>
+<td>Objective and key result forms</td>
+<td>Cycle › Session; Cycle › Planning</td>
+</tr>
+<tr>
+<td>F9 Planning and approval</td>
+<td>Execution › Cycle › Planning</td>
+<td>Cycle › Session</td>
+</tr>
+<tr>
+<td>F10 Reviews</td>
+<td>Execution › Cycle › Close; Reports › Mid-cycle review</td>
+<td>Reports › Board pack</td>
+</tr>
+<tr>
+<td>F11 Dashboards and reports</td>
+<td>Reports (seven tabs)</td>
+<td>Home › Company; summary strip on Company OKRs</td>
+</tr>
+<tr>
+<td>F12 Notifications and digests</td>
+<td>Inbox</td>
+<td>Inbox › Settings; email, Slack, Teams</td>
+</tr>
+<tr>
+<td>F13 Permissions and visibility</td>
+<td>Share window; Settings › Organization › Users</td>
+<td>Every side window</td>
+</tr>
+<tr>
+<td>F14 History and audit</td>
+<td>History tab in each side window</td>
+<td>Reports › Compare; Strategy › History</td>
+</tr>
+<tr>
+<td>F15 Integrations</td>
+<td>Settings › Integrations; Settings › OKRs › Import</td>
+<td>Slack and Teams</td>
+</tr>
+<tr>
+<td>F16 Health metrics</td>
+<td>Home › My team</td>
+<td>Cycle › Session</td>
+</tr>
+<tr>
+<td>F17 OKR library</td>
+<td>Execution › Cycle › Library</td>
+<td>Forms; Cycle › Session</td>
+</tr>
+<tr>
+<td>F18 Discussion and recognition</td>
+<td>Discussion tab in each side window</td>
+<td>Inbox; Home › Me (Waiting on me)</td>
+</tr>
+<tr>
+<td>Follow-up actions and asks</td>
+<td>Follow-up › For me, All</td>
+<td>Home › Me; Execution (Follow-up column)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="pages">Pages</h3>
+<table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Route</th>
+<th>What it shows</th>
+<th>Header actions</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Home › Company</td>
+<td><code>/[org]/home?tab=company</code></td>
+<td>How the company is doing this week, in four answers.</td>
+<td>Period picker</td>
+</tr>
+<tr>
+<td>Home › My team</td>
+<td><code>/[org]/home?tab=team</code></td>
+<td>How my team is doing, what it owes and who has checked in.</td>
+<td>Period picker · Start planning session</td>
+</tr>
+<tr>
+<td>Home › Me</td>
+<td><code>/[org]/home?tab=me</code></td>
+<td>What I own and what waits on me; check in from here.</td>
+<td>Period picker · Check in now (primary)</td>
+</tr>
+<tr>
+<td>Strategy › Foundation</td>
+<td><code>/[org]/strategy?tab=foundation</code></td>
+<td>Why we exist, where we are going and the priorities the company objectives sit under.</td>
+<td>Period picker · Edit foundation</td>
+</tr>
+<tr>
+<td>Strategy › Company OKRs · Rows</td>
+<td><code>/[org]/strategy?tab=company</code></td>
+<td>The company's objectives by strategic priority, with the teams behind them.</td>
+<td>Period picker · Start review · New objective (primary) · ⋯ (Export)</td>
+</tr>
+<tr>
+<td>Strategy › Company OKRs · Map</td>
+<td><code>/[org]/strategy?tab=company&amp;view=map</code></td>
+<td>The same page with the Map view in the content box.</td>
+<td>Period picker · Start review · New objective (primary) · ⋯ (Export)</td>
+</tr>
+<tr>
+<td>Strategy › Alignment</td>
+<td><code>/[org]/strategy?tab=alignment</code></td>
+<td>Which objectives serve which priority, which priority has no OKRs, and what is not linked.</td>
+<td>Period picker</td>
+</tr>
+<tr>
+<td>Strategy › Initiatives</td>
+<td><code>/[org]/strategy?tab=initiatives</code></td>
+<td>The work behind the key results: status, tasks, hours, next milestone and each person's load.</td>
+<td>Period picker · New initiative (primary)</td>
+</tr>
+<tr>
+<td>Strategy › History</td>
+<td><code>/[org]/strategy?tab=history</code></td>
+<td>How past periods ended.</td>
+<td>Period picker</td>
+</tr>
+<tr>
+<td>Execution</td>
+<td><code>/[org]/execution</code></td>
+<td>Every objective and key result, in the view that suits the task.</td>
+<td>Period picker · Team picker · Share view · New objective (primary) · ⋯ (Export)</td>
+</tr>
+<tr>
+<td>Execution · Columns view</td>
+<td><code>/[org]/execution?view=columns</code></td>
+<td>Drill from a chosen start down the hierarchy and add in place.</td>
+<td>Same as Execution</td>
+</tr>
+<tr>
+<td>Execution › Cycle › Planning</td>
+<td><code>/[org]/execution?tab=planning</code></td>
+<td>The next period's board: drafts go to review, are approved or sent back, and admins publish.</td>
+<td>Period picker · Team picker · Publish approved (primary)</td>
+</tr>
+<tr>
+<td>Execution › Cycle › Session</td>
+<td><code>/[org]/execution?tab=session</code></td>
+<td>A team's planning session: look back, ideas, vote, draft, confidence poll.</td>
+<td>Period picker · Team picker · End session (primary)</td>
+</tr>
+<tr>
+<td>Execution › Cycle › Close</td>
+<td><code>/[org]/execution?tab=close</code></td>
+<td>Each objective gets its final score, a decision and what we learned.</td>
+<td>Period picker · Team picker · Publish close (primary)</td>
+</tr>
+<tr>
+<td>Execution › Cycle › Library</td>
+<td><code>/[org]/execution?tab=library</code></td>
+<td>OKR templates by function and priority type.</td>
+<td>Period picker · Team picker · New template (primary)</td>
+</tr>
+<tr>
+<td>Execution › Cycle › Trash</td>
+<td><code>/[org]/execution?tab=trash</code></td>
+<td>Deleted objectives, kept for 30 days.</td>
+<td>Period picker · Team picker</td>
+</tr>
+<tr>
+<td>Follow-up › For me</td>
+<td><code>/[org]/follow-up?tab=mine</code></td>
+<td>My actions, asks to my teams and asks I sent; overdue first.</td>
+<td>Period picker · Team picker · New action (primary)</td>
+</tr>
+<tr>
+<td>Follow-up › All</td>
+<td><code>/[org]/follow-up?tab=all</code></td>
+<td>Everyone's actions and asks.</td>
+<td>Period picker · Team picker · New action (primary)</td>
+</tr>
+<tr>
+<td>Inbox</td>
+<td><code>/[org]/inbox?tab=list</code></td>
+<td>What needs me: check-ins, status changes, confidence drops and asks.</td>
+<td>Mark all read</td>
+</tr>
+<tr>
+<td>Inbox › Settings</td>
+<td><code>/[org]/inbox?tab=settings</code></td>
+<td>Which notifications reach me, and where.</td>
+<td>Save (primary)</td>
+</tr>
+<tr>
+<td>Reports › Overview</td>
+<td><code>/[org]/reports?tab=overview</code></td>
+<td>How the period is going, in numbers.</td>
+<td>Period picker · Team picker · Save report · ⋯ (Export)</td>
+</tr>
+<tr>
+<td>Reports › Teams</td>
+<td><code>/[org]/reports?tab=teams</code></td>
+<td>Each team's key results and check-ins by week.</td>
+<td>Period picker · Team picker · Save report · ⋯ (Export)</td>
+</tr>
+<tr>
+<td>Reports › Cycles</td>
+<td><code>/[org]/reports?tab=cycles</code></td>
+<td>Periods side by side.</td>
+<td>Period picker · Team picker · Save report · ⋯ (Export)</td>
+</tr>
+<tr>
+<td>Reports › Compare</td>
+<td><code>/[org]/reports?tab=compare</code></td>
+<td>Every key result on two dates and the edits in between; the dates are in the link.</td>
+<td>Period picker · Team picker · Save report · ⋯ (Export)</td>
+</tr>
+<tr>
+<td>Reports › Mid-cycle review</td>
+<td><code>/[org]/reports?tab=review</code></td>
+<td>Objectives against the expected pace, what needs attention and why.</td>
+<td>Period picker · Team picker · Save report · ⋯ (Export)</td>
+</tr>
+<tr>
+<td>Reports › Board pack</td>
+<td><code>/[org]/reports?tab=board</code></td>
+<td>Company OKRs laid out to print or save as PDF for the board.</td>
+<td>Period picker · Print · Save as PDF (primary)</td>
+</tr>
+<tr>
+<td>Reports › Saved</td>
+<td><code>/[org]/reports?tab=saved</code></td>
+<td>Reports kept for me or shared.</td>
+<td>Period picker · Team picker</td>
+</tr>
+<tr>
+<td>Settings › Organization › Structure</td>
+<td><code>/[org]/settings/organization?tab=structure</code></td>
+<td>The organisation's units and how they hang together.</td>
+<td>Add unit (primary)</td>
+</tr>
+<tr>
+<td>Settings › Organization › Departments</td>
+<td><code>/[org]/settings/organization?tab=departments</code></td>
+<td>Departments and their leads.</td>
+<td>Add department (primary)</td>
+</tr>
+<tr>
+<td>Settings › Organization › Teams</td>
+<td><code>/[org]/settings/organization?tab=teams</code></td>
+<td>Teams, their department and lead.</td>
+<td>Add team (primary)</td>
+</tr>
+<tr>
+<td>Settings › Organization › Users</td>
+<td><code>/[org]/settings/organization?tab=users</code></td>
+<td>People, their role and team; invite more.</td>
+<td>Invite people (primary)</td>
+</tr>
+<tr>
+<td>Settings › Organization › Periods</td>
+<td><code>/[org]/settings/organization?tab=periods</code></td>
+<td>The quarters OKRs run in; admins start the next one.</td>
+<td>Start next period (primary)</td>
+</tr>
+<tr>
+<td>Settings › OKRs › Cycle</td>
+<td><code>/[org]/settings/okrs?tab=cycle</code></td>
+<td>The weekly check-in day, the period length and the cycle calendar.</td>
+<td>Save (primary)</td>
+</tr>
+<tr>
+<td>Settings › OKRs › Import</td>
+<td><code>/[org]/settings/okrs?tab=import</code></td>
+<td>Bring OKRs in from a CSV file or another tool, as drafts in the planning period.</td>
+<td>Import (primary)</td>
+</tr>
+<tr>
+<td>Settings › Integrations</td>
+<td><code>/[org]/settings/integrations</code></td>
+<td>Connect Altely to other tools.</td>
+<td>Add webhook (primary)</td>
+</tr>
+</tbody>
+</table></div></main><script>
+const f=document.getElementById('navfilter');f&&f.addEventListener('input',()=>{const q=f.value.toLowerCase();
+document.querySelectorAll('.rail a.item').forEach(a=>{a.style.display=a.textContent.toLowerCase().includes(q)?'':'none'});});
+</script></body></html>

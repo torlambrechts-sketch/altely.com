@@ -134,7 +134,7 @@ The product is rebuilt one feature at a time. Each entry: date, what it does, wh
 - Left out: a separate Closing state, team retrospective, confidence accuracy, team-lead confirmation, mid-cycle review, PDF export.
 
 ## 18–20. Check-ins, key result rules and calculated status v2 (2026-12-10)
-Slices 18–20 of `docs/plan.md` (spec F2, F3, F6, F7).
+Slices 18–20 of `docs/features/okr/tasks.md` (spec F2, F3, F6, F7).
 - **Check-in:**
   - confidence 1–10 is required (High 8–10, Medium 5–7, Low 1–4);
   - the form shows the last value and the value expected now;
@@ -158,7 +158,7 @@ Slices 18–20 of `docs/plan.md` (spec F2, F3, F6, F7).
   - org settings for the 10 / 25 thresholds.
 
 ## 21. Notifications inbox and reminders v1 (2026-12-10)
-Slice 21 of `docs/plan.md` (spec F12, AC9, AC18).
+Slice 21 of `docs/features/okr/tasks.md` (spec F12, AC9, AC18).
 - **Inbox:** a new rail module, Inbox, with a red unread badge ("2 new" in the sidebar). It lists my notifications, newest first, with unread in bold. You can search and filter read / unread. Open marks an item read and goes to it. Mark all read has Undo.
 - **Triggers:**
   - confidence drop of 3+ points → the team lead (AC9);
@@ -184,7 +184,7 @@ Slice 21 of `docs/plan.md` (spec F12, AC9, AC18).
   - grouping by object.
 
 ## 22. Discussion and kudos v1 (2026-12-10)
-Slice 22 of `docs/plan.md` (spec F18; collaboration part of every feature).
+Slice 22 of `docs/features/okr/tasks.md` (spec F18; collaboration part of every feature).
 - **Discussion on objectives and key results** (in their drawers):
   - threads with replies; Resolve / Reopen; resolved threads fold to one line;
   - an open-thread count;
@@ -203,7 +203,7 @@ Slice 22 of `docs/plan.md` (spec F18; collaboration part of every feature).
   - live presence.
 
 ## 23. History and Compare (2026-12-10)
-Slice 23 of `docs/plan.md` (spec F14, AC14).
+Slice 23 of `docs/features/okr/tasks.md` (spec F14, AC14).
 - **History tab** in the objective and key result drawers (next to Overview):
   - one timeline, newest first, of check-ins (week, value, status, confidence, note), changes (field, before → after) and comments, replies and kudos;
   - each line shows who and when; a "Show" filter limits it to check-ins, changes or comments;
@@ -221,7 +221,7 @@ Slice 23 of `docs/plan.md` (spec F14, AC14).
   - exporting the comparison.
 
 ## 24. Reports (2026-12-10)
-Slice 24 of `docs/plan.md` (spec F11). Reports now has four tabs: Overview, Teams, Cycles, Compare.
+Slice 24 of `docs/features/okr/tasks.md` (spec F11). Reports now has four tabs: Overview, Teams, Cycles, Compare.
 - **Overview** (with a period picker):
   - tiles for average progress (weighted), on track, checked in this week, and net confidence;
   - progress by week and check-in rate by week;
@@ -239,7 +239,7 @@ Slice 24 of `docs/plan.md` (spec F11). Reports now has four tabs: Overview, Team
   - filters by person.
 
 ## 25. Quality checker (2026-12-10)
-Slice 25 of `docs/plan.md` (spec F8, wave 1; AC11).
+Slice 25 of `docs/features/okr/tasks.md` (spec F8, wave 1; AC11).
 - **Live hints while typing** in the objective and key result forms. They are advice, never a block, and screen readers announce them.
   - Key result:
     - reads like a task (starts with launch, build, hold, create, implement, run, ship, set up, roll out and similar), "This reads like a task" (AC11);
@@ -260,7 +260,7 @@ Slice 25 of `docs/plan.md` (spec F8, wave 1; AC11).
   - "all key results are milestones" (there is no milestone type yet).
 
 ## 26. Planning and approval (2026-12-10)
-Slice 26 of `docs/plan.md` (spec F9; AC2, AC3).
+Slice 26 of `docs/features/okr/tasks.md` (spec F9; AC2, AC3).
 - **Approval state** per objective: Draft → In review → Approved → Published.
   - Objectives made in (or carried to) the next period start as drafts. Everything in the current period is published, so mid-cycle objectives skip review.
   - The objective drawer shows the state and, after "Request changes", the reviewer's note.
@@ -281,7 +281,7 @@ Slice 26 of `docs/plan.md` (spec F9; AC2, AC3).
   - AC1's "publish cycle makes it Active" (publishing and starting stay two steps).
 
 ## 27. Dependencies v2 and alignment (2026-12-10)
-Slice 27 of `docs/plan.md` (spec F5; AC10).
+Slice 27 of `docs/features/okr/tasks.md` (spec F5; AC10).
 - **Decline an ask:**
   - Anyone in the asked team can decline an open or accepted ask. A reason is required (AC10).
   - The ask shows "Declined" and the reason, in Asks to us, the key result's follow-up and the Follow-up list (new "Declined" filter).

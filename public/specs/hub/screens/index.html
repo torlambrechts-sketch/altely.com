@@ -1,0 +1,604 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catalogue (table) · Altely spec hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0000a0;--navy-2:#1a1ab8;--navy-muted:#d6dbff;--page:#f6f7fa;--surface:#fff;--fg:#14142b;--fg-2:#46465a;--line:#e3e5ec;--soft:#edeff4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Source Sans 3",system-ui,sans-serif;font-size:15px;line-height:1.55;color:var(--fg);background:var(--page)}
+.rail{position:fixed;inset:0 auto 0 0;width:280px;background:var(--navy);color:#fff;overflow-y:auto;padding:18px 0 40px}
+.brand{font-weight:700;font-size:18px;padding:0 20px;color:#fff;text-decoration:none;display:block}
+.brand small{display:block;font-weight:400;font-size:13px;color:var(--navy-muted)}
+#navfilter{margin:14px 16px 6px;width:calc(100% - 32px);padding:7px 10px;border-radius:8px;border:1px solid var(--navy-2);background:var(--navy-2);color:#fff;font:inherit;font-size:13.5px}
+#navfilter::placeholder{color:var(--navy-muted)}
+.grp{text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-weight:700;color:var(--navy-muted);padding:16px 20px 4px}
+.rail a.item{display:block;color:#fff;text-decoration:none;padding:5px 20px;border-left:3px solid transparent;font-size:14px}
+.rail a.item:hover{background:var(--navy-2)}
+.rail a.item.active{border-left-color:#fff;background:var(--navy-2);font-weight:600}
+.rail .ext{font-size:13px;color:var(--navy-muted)}
+main{margin-left:280px;padding:28px 40px 80px;max-width:1240px}
+.crumb{font-size:13px;color:var(--fg-2);margin-bottom:6px}
+.crumb a{color:var(--fg-2)}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:28px 36px}
+.doc h1{font-size:28px;margin:0 0 12px}.doc h2{font-size:21px;margin-top:32px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.doc h3{font-size:17px;margin-top:26px}.doc h4{font-size:15px;margin-top:22px}
+.doc table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;display:block;overflow-x:auto}
+.doc th,.doc td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+.doc th{background:var(--soft)}
+.doc img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+.doc code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:13px}
+.doc pre{background:var(--soft);padding:12px 14px;border-radius:8px;overflow-x:auto}.doc pre code{background:none;padding:0}
+.doc a{color:var(--navy)}
+.meta{display:flex;gap:16px;font-size:13px;margin:0 0 14px}.meta a{color:var(--navy)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:16px 0 28px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;color:var(--fg);display:block}
+.card:hover{border-color:var(--navy)}
+.card b{display:block;font-size:16px;margin-bottom:4px}.card span{font-size:13.5px;color:var(--fg-2)}
+.bar{display:flex;gap:12px;align-items:center;margin:16px 0}
+.bar input,.bar select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.bar input{flex:1;max-width:420px}.bar .count{font-size:13px;color:var(--fg-2);margin-left:auto}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.shot{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.shot img{width:100%;display:block;border-bottom:1px solid var(--line);aspect-ratio:1440/1000;object-fit:cover;object-position:top}
+.shot .t{padding:10px 14px}.shot .t b{display:block}.shot .t small{color:var(--fg-2)}
+.shot .l{display:flex;gap:12px;padding:0 14px 12px;font-size:13px}.shot .l a{color:var(--navy)}
+h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;max-width:760px}
+</style></head><body>
+<nav class="rail"><a class="brand" href="/specs/hub/index.html">Altely<small>Spec hub</small></a>
+<input id="navfilter" type="search" placeholder="Find a file" aria-label="Find a file"><div class="grp">Start</div><a class="item" href="/specs/hub/index.html">Overview</a><a class="item" href="/specs/hub/CLAUDE.html">Agent instructions (CLAUDE.md)</a><div class="grp">Platform</div><a class="item" href="/specs/hub/platform/index.html">Platform foundation</a><a class="item" href="/specs/hub/platform/design-system/navigation.html">Navigation</a><a class="item" href="/specs/hub/platform/design-system/anatomy.html">Page anatomy</a><a class="item" href="/specs/hub/platform/design-system/components.html">Components</a><a class="item" href="/specs/hub/platform/design-system/visual-style.html">Visual style</a><a class="item" href="/specs/hub/platform/collaboration.html">Collaboration model</a><div class="grp">Feature · OKRs</div><a class="item" href="/specs/hub/features/okr/index.html">OKR feature</a><a class="item" href="/specs/hub/features/okr/requirements.html">Requirements</a><a class="item" href="/specs/hub/features/okr/screens.html">Screens</a><a class="item" href="/specs/hub/features/okr/design.html">Design</a><a class="item" href="/specs/hub/features/okr/tasks.html">Tasks</a><a class="item" href="/specs/hub/features/okr/research.html">Research</a><a class="item" href="/specs/hub/features/okr/changelog.html">Changelog</a><div class="grp">Screens</div><a class="item" href="/specs/hub/screens/gallery.html">Screen catalogue</a><a class="item active" href="/specs/hub/screens/index.html">Catalogue (table)</a><div class="grp">Build log</div><a class="item" href="/specs/hub/shipped.html">Shipped features</a><div class="grp">Elsewhere</div><a class="item ext" href="/specs/okr-feature-spec.html">Published OKR spec (one page)</a><a class="item ext" href="https://claude.ai/artifact/4d4Z6okkG6HTGQKDdU6G2u" target="_blank" rel="noopener">Design canvas</a><a class="item ext" href="https://github.com/torlambrechts-sketch/altely.com" target="_blank" rel="noopener">Repository</a></nav>
+<main><div class="meta"><span>File: <code>docs/screens/README.md</code></span><a href="https://github.com/torlambrechts-sketch/altely.com/blob/main/docs/screens/README.md" target="_blank" rel="noopener">View on GitHub</a></div><div class="doc"><h1 id="screen-catalogue">Screen catalogue</h1>
+<p>Every screen in Altely, across all features. Before building or changing a screen, open its row, its spec section and its layout file — nothing else.</p>
+<ul>
+<li><strong>ID</strong> is used everywhere: the spec heading, <code>wireframes/&lt;id&gt;.html</code>, the image, the design-canvas board <code>PW-&lt;id&gt;</code>, and the page's e2e test name.</li>
+<li><strong>Layout</strong> (HTML, 1440 px) is the source for structure, order and spacing. Map every colour, size and radius to <code>app/tokens.css</code>; never copy a value.</li>
+<li><strong>Image</strong> is the rendered preview of the same layout, for people and visual checks.</li>
+<li><strong>Status:</strong> <code>Spec v17</code> = specified in version 17 of the OKR spec; compare with what is built before changing a page.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Screen</th>
+<th>Where</th>
+<th>Feature</th>
+<th>Spec</th>
+<th>Layout</th>
+<th>Image</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>w-home-company</code></td>
+<td>Home › Company</td>
+<td>Home › Company</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#home--company">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-home-company.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-home-company.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-home-team</code></td>
+<td>Home › My team</td>
+<td>Home › My team</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#home--my-team">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-home-team.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-home-team.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-home-me</code></td>
+<td>Home › Me</td>
+<td>Home › Me</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#home--me">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-home-me.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-home-me.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-strategy-foundation</code></td>
+<td>Strategy › Foundation</td>
+<td>Strategy › Foundation</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#strategy--foundation">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-strategy-foundation.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-strategy-foundation.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-strategy-company-rows</code></td>
+<td>Strategy › Company OKRs · Rows</td>
+<td>Strategy › Company OKRs</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#strategy--company-okrs--rows">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-strategy-company-rows.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-strategy-company-rows.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-strategy-company-map</code></td>
+<td>Strategy › Company OKRs · Map</td>
+<td>Strategy › Company OKRs</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#strategy--company-okrs--map">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-strategy-company-map.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-strategy-company-map.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-strategy-alignment</code></td>
+<td>Strategy › Alignment</td>
+<td>Strategy › Alignment</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#strategy--alignment">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-strategy-alignment.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-strategy-alignment.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-strategy-initiatives</code></td>
+<td>Strategy › Initiatives</td>
+<td>Strategy › Initiatives</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#strategy--initiatives">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-strategy-initiatives.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-strategy-initiatives.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-strategy-history</code></td>
+<td>Strategy › History</td>
+<td>Strategy › History</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#strategy--history">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-strategy-history.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-strategy-history.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-execution</code></td>
+<td>Execution</td>
+<td>Execution › Execution</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#execution-1">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-execution.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-execution.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-execution-columns</code></td>
+<td>Execution · Columns view</td>
+<td>Execution › Execution</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#execution--columns-view">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-execution-columns.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-execution-columns.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-cycle-planning</code></td>
+<td>Execution › Cycle › Planning</td>
+<td>Execution › Cycle</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#execution--cycle--planning">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-cycle-planning.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-cycle-planning.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-cycle-session</code></td>
+<td>Execution › Cycle › Session</td>
+<td>Execution › Cycle</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#execution--cycle--session">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-cycle-session.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-cycle-session.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-cycle-close</code></td>
+<td>Execution › Cycle › Close</td>
+<td>Execution › Cycle</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#execution--cycle--close">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-cycle-close.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-cycle-close.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-cycle-library</code></td>
+<td>Execution › Cycle › Library</td>
+<td>Execution › Cycle</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#execution--cycle--library">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-cycle-library.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-cycle-library.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-cycle-trash</code></td>
+<td>Execution › Cycle › Trash</td>
+<td>Execution › Cycle</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#execution--cycle--trash">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-cycle-trash.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-cycle-trash.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-follow-me</code></td>
+<td>Follow-up › For me</td>
+<td>Follow-up › For me</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#follow-up--for-me">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-follow-me.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-follow-me.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-follow-all</code></td>
+<td>Follow-up › All</td>
+<td>Follow-up › All</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#follow-up--all">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-follow-all.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-follow-all.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-inbox</code></td>
+<td>Inbox</td>
+<td>Inbox › Inbox</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#inbox-1">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-inbox.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-inbox.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-inbox-settings</code></td>
+<td>Inbox › Settings</td>
+<td>Inbox › Settings</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#inbox--settings">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-inbox-settings.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-inbox-settings.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-reports-overview</code></td>
+<td>Reports › Overview</td>
+<td>Reports › Overview</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#reports--overview">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-reports-overview.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-reports-overview.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-reports-teams</code></td>
+<td>Reports › Teams</td>
+<td>Reports › Teams</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#reports--teams">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-reports-teams.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-reports-teams.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-reports-cycles</code></td>
+<td>Reports › Cycles</td>
+<td>Reports › Cycles</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#reports--cycles">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-reports-cycles.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-reports-cycles.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-reports-compare</code></td>
+<td>Reports › Compare</td>
+<td>Reports › Compare</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#reports--compare">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-reports-compare.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-reports-compare.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-reports-review</code></td>
+<td>Reports › Mid-cycle review</td>
+<td>Reports › Mid-cycle review</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#reports--mid-cycle-review">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-reports-review.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-reports-review.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-reports-board</code></td>
+<td>Reports › Board pack</td>
+<td>Reports › Board pack</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#reports--board-pack">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-reports-board.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-reports-board.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-reports-saved</code></td>
+<td>Reports › Saved</td>
+<td>Reports › Saved</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#reports--saved">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-reports-saved.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-reports-saved.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-settings-structure</code></td>
+<td>Settings › Organization › Structure</td>
+<td>Settings › Organization</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#settings--organization--structure">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-settings-structure.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-settings-structure.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-settings-departments</code></td>
+<td>Settings › Organization › Departments</td>
+<td>Settings › Organization</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#settings--organization--departments">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-settings-departments.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-settings-departments.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-settings-teams</code></td>
+<td>Settings › Organization › Teams</td>
+<td>Settings › Organization</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#settings--organization--teams">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-settings-teams.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-settings-teams.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-settings-users</code></td>
+<td>Settings › Organization › Users</td>
+<td>Settings › Organization</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#settings--organization--users">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-settings-users.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-settings-users.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-settings-periods</code></td>
+<td>Settings › Organization › Periods</td>
+<td>Settings › Organization</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#settings--organization--periods">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-settings-periods.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-settings-periods.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-settings-okrs-cycle</code></td>
+<td>Settings › OKRs › Cycle</td>
+<td>Settings › OKRs</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#settings--okrs--cycle">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-settings-okrs-cycle.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-settings-okrs-cycle.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-settings-okrs-import</code></td>
+<td>Settings › OKRs › Import</td>
+<td>Settings › OKRs</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#settings--okrs--import">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-settings-okrs-import.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-settings-okrs-import.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-settings-integrations</code></td>
+<td>Settings › Integrations</td>
+<td>Settings › Integrations</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#settings--integrations">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-settings-integrations.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-settings-integrations.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-page-regions</code></td>
+<td>Page regions: the same stack on every page</td>
+<td>Strategy › Company OKRs</td>
+<td>platform</td>
+<td><a href="/specs/hub/platform/design-system/anatomy.html">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-page-regions.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-page-regions.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-side-objective</code></td>
+<td>Objective side window</td>
+<td>Execution › Execution</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#objective-side-window">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-side-objective.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-side-objective.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-side-kr</code></td>
+<td>Key result side window</td>
+<td>Execution › Execution</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#key-result-side-window">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-side-kr.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-side-kr.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-side-history</code></td>
+<td>Key result side window · History tab</td>
+<td>Execution › Execution</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#key-result-side-window--history-tab">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-side-history.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-side-history.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-form-discussion</code></td>
+<td>Key result side window · Discussion tab</td>
+<td>Execution › Execution</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#key-result-side-window--discussion-tab">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-form-discussion.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-form-discussion.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-form-objective</code></td>
+<td>Form: New objective</td>
+<td>Execution › Execution</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#form-new-objective">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-form-objective.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-form-objective.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-form-kr</code></td>
+<td>Form: New key result</td>
+<td>Execution › Execution</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#form-new-key-result">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-form-kr.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-form-kr.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-form-checkin</code></td>
+<td>Form: Weekly check-in</td>
+<td>Home › Me</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#form-weekly-check-in">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-form-checkin.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-form-checkin.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-form-override</code></td>
+<td>Form: Status override</td>
+<td>Execution › Execution</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#form-status-override">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-form-override.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-form-override.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-form-change</code></td>
+<td>Form: Target change request</td>
+<td>Execution › Execution</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#form-target-change-request">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-form-change.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-form-change.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-form-dependency</code></td>
+<td>Form: Help request to another team</td>
+<td>Execution › Execution</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#form-help-request-to-another-team">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-form-dependency.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-form-dependency.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-form-share</code></td>
+<td>Form: Share</td>
+<td>Execution › Execution</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#form-share">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-form-share.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-form-share.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-exec-cards</code></td>
+<td>Execution · Cards view</td>
+<td>Execution › Execution</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#execution--cards-view">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-exec-cards.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-exec-cards.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-exec-kanban</code></td>
+<td>Execution · Kanban view</td>
+<td>Execution › Execution</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#execution--kanban-view">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-exec-kanban.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-exec-kanban.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-exec-timeline</code></td>
+<td>Execution · Timeline view</td>
+<td>Execution › Execution</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#execution--timeline-view">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-exec-timeline.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-exec-timeline.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-exec-states</code></td>
+<td>Execution · empty, loading and error states</td>
+<td>Execution › Execution</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#execution--empty-loading-and-error-states">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-exec-states.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-exec-states.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-team-checkin</code></td>
+<td>Home › My team · Team check-in mode</td>
+<td>Home › My team</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#home--my-team--team-check-in-mode">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-team-checkin.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-team-checkin.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+<tr>
+<td><code>w-init-workload</code></td>
+<td>Strategy › Initiatives · Workload view</td>
+<td>Strategy › Initiatives</td>
+<td>okr</td>
+<td><a href="/specs/hub/features/okr/screens.html#strategy--initiatives--workload-view">spec</a></td>
+<td><a href="/specs/hub/screens/wireframes/w-init-workload.html">layout</a></td>
+<td><a href="/specs/okr/pages/w-init-workload.png">image</a></td>
+<td>Spec v17</td>
+</tr>
+</tbody>
+</table></div></main><script>
+const f=document.getElementById('navfilter');f&&f.addEventListener('input',()=>{const q=f.value.toLowerCase();
+document.querySelectorAll('.rail a.item').forEach(a=>{a.style.display=a.textContent.toLowerCase().includes(q)?'':'none'});});
+</script></body></html>

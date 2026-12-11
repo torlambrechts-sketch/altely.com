@@ -1,0 +1,241 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Components · Altely spec hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0000a0;--navy-2:#1a1ab8;--navy-muted:#d6dbff;--page:#f6f7fa;--surface:#fff;--fg:#14142b;--fg-2:#46465a;--line:#e3e5ec;--soft:#edeff4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Source Sans 3",system-ui,sans-serif;font-size:15px;line-height:1.55;color:var(--fg);background:var(--page)}
+.rail{position:fixed;inset:0 auto 0 0;width:280px;background:var(--navy);color:#fff;overflow-y:auto;padding:18px 0 40px}
+.brand{font-weight:700;font-size:18px;padding:0 20px;color:#fff;text-decoration:none;display:block}
+.brand small{display:block;font-weight:400;font-size:13px;color:var(--navy-muted)}
+#navfilter{margin:14px 16px 6px;width:calc(100% - 32px);padding:7px 10px;border-radius:8px;border:1px solid var(--navy-2);background:var(--navy-2);color:#fff;font:inherit;font-size:13.5px}
+#navfilter::placeholder{color:var(--navy-muted)}
+.grp{text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-weight:700;color:var(--navy-muted);padding:16px 20px 4px}
+.rail a.item{display:block;color:#fff;text-decoration:none;padding:5px 20px;border-left:3px solid transparent;font-size:14px}
+.rail a.item:hover{background:var(--navy-2)}
+.rail a.item.active{border-left-color:#fff;background:var(--navy-2);font-weight:600}
+.rail .ext{font-size:13px;color:var(--navy-muted)}
+main{margin-left:280px;padding:28px 40px 80px;max-width:1240px}
+.crumb{font-size:13px;color:var(--fg-2);margin-bottom:6px}
+.crumb a{color:var(--fg-2)}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:28px 36px}
+.doc h1{font-size:28px;margin:0 0 12px}.doc h2{font-size:21px;margin-top:32px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.doc h3{font-size:17px;margin-top:26px}.doc h4{font-size:15px;margin-top:22px}
+.doc table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;display:block;overflow-x:auto}
+.doc th,.doc td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+.doc th{background:var(--soft)}
+.doc img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+.doc code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:13px}
+.doc pre{background:var(--soft);padding:12px 14px;border-radius:8px;overflow-x:auto}.doc pre code{background:none;padding:0}
+.doc a{color:var(--navy)}
+.meta{display:flex;gap:16px;font-size:13px;margin:0 0 14px}.meta a{color:var(--navy)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:16px 0 28px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;color:var(--fg);display:block}
+.card:hover{border-color:var(--navy)}
+.card b{display:block;font-size:16px;margin-bottom:4px}.card span{font-size:13.5px;color:var(--fg-2)}
+.bar{display:flex;gap:12px;align-items:center;margin:16px 0}
+.bar input,.bar select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.bar input{flex:1;max-width:420px}.bar .count{font-size:13px;color:var(--fg-2);margin-left:auto}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.shot{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.shot img{width:100%;display:block;border-bottom:1px solid var(--line);aspect-ratio:1440/1000;object-fit:cover;object-position:top}
+.shot .t{padding:10px 14px}.shot .t b{display:block}.shot .t small{color:var(--fg-2)}
+.shot .l{display:flex;gap:12px;padding:0 14px 12px;font-size:13px}.shot .l a{color:var(--navy)}
+h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;max-width:760px}
+</style></head><body>
+<nav class="rail"><a class="brand" href="/specs/hub/index.html">Altely<small>Spec hub</small></a>
+<input id="navfilter" type="search" placeholder="Find a file" aria-label="Find a file"><div class="grp">Start</div><a class="item" href="/specs/hub/index.html">Overview</a><a class="item" href="/specs/hub/CLAUDE.html">Agent instructions (CLAUDE.md)</a><div class="grp">Platform</div><a class="item" href="/specs/hub/platform/index.html">Platform foundation</a><a class="item" href="/specs/hub/platform/design-system/navigation.html">Navigation</a><a class="item" href="/specs/hub/platform/design-system/anatomy.html">Page anatomy</a><a class="item active" href="/specs/hub/platform/design-system/components.html">Components</a><a class="item" href="/specs/hub/platform/design-system/visual-style.html">Visual style</a><a class="item" href="/specs/hub/platform/collaboration.html">Collaboration model</a><div class="grp">Feature · OKRs</div><a class="item" href="/specs/hub/features/okr/index.html">OKR feature</a><a class="item" href="/specs/hub/features/okr/requirements.html">Requirements</a><a class="item" href="/specs/hub/features/okr/screens.html">Screens</a><a class="item" href="/specs/hub/features/okr/design.html">Design</a><a class="item" href="/specs/hub/features/okr/tasks.html">Tasks</a><a class="item" href="/specs/hub/features/okr/research.html">Research</a><a class="item" href="/specs/hub/features/okr/changelog.html">Changelog</a><div class="grp">Screens</div><a class="item" href="/specs/hub/screens/gallery.html">Screen catalogue</a><a class="item" href="/specs/hub/screens/index.html">Catalogue (table)</a><div class="grp">Build log</div><a class="item" href="/specs/hub/shipped.html">Shipped features</a><div class="grp">Elsewhere</div><a class="item ext" href="/specs/okr-feature-spec.html">Published OKR spec (one page)</a><a class="item ext" href="https://claude.ai/artifact/4d4Z6okkG6HTGQKDdU6G2u" target="_blank" rel="noopener">Design canvas</a><a class="item ext" href="https://github.com/torlambrechts-sketch/altely.com" target="_blank" rel="noopener">Repository</a></nav>
+<main><div class="meta"><span>File: <code>docs/platform/design-system/components.md</code></span><a href="https://github.com/torlambrechts-sketch/altely.com/blob/main/docs/platform/design-system/components.md" target="_blank" rel="noopener">View on GitHub</a></div><div class="doc"><h1 id="shared-components">Shared components</h1>
+<p>Built once in <code>components/betelos</code>, reused by every page.</p>
+<h2 id="catalogue">Catalogue</h2>
+<ul>
+<li><strong>AppShell:</strong> icon rail, top bar, one tab row.</li>
+<li><strong>PageHeader:</strong> kicker with help, title, actions on one line (period picker, team picker, secondary buttons, one primary, ⋯); no description line and no chips.</li>
+<li><strong>SummaryStrip (optional):</strong> one white box with 3–4 numbers. It replaces the navy overview box everywhere.</li>
+<li><strong>SignalCard (Home tabs only):</strong> question, headline, one line and a link, with a 4 px status line on top.</li>
+<li><strong>PageToolbar:</strong> section switch, search, filter, then the view switch and Display at the right.</li>
+<li><strong>ContentBox:</strong> heading and count; no collapse button; view tools at the right of the header.</li>
+<li><strong>GroupSection:</strong> a collapsible group inside a box, open by default.</li>
+<li><strong>SidePanel:</strong> a 360 px right-hand box that can collapse.</li>
+<li><strong>DataTable</strong> (outliner rows), <strong>CardGrid</strong>, <strong>KanbanBoard</strong>, <strong>Timeline</strong>, <strong>ColumnBrowser</strong>, <strong>HeatMatrix</strong>, <strong>MapCanvas</strong> (pointer and hand tools, zoom and fit, layers, minimap and drag and drop; see Map component under shared rules).</li>
+<li>Side window for item detail; buttons in one size (36 px); searchable dropdowns wherever there are more than three options.</li>
+</ul>
+<h2 id="components-used-by-the-okr-pages">Components used by the OKR pages</h2>
+<table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Spec</th>
+<th>OKR use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Button</td>
+<td>h 36 (sm) or 44 (lg), radius 8; primary navy fill, outline navy border and text, ghost, danger</td>
+<td>One primary action per page header; outline for the rest</td>
+</tr>
+<tr>
+<td>FilterBar</td>
+<td>Search icon + borderless input, selects h 36, toggles; one line</td>
+<td>Every list (P2, P3, P6, P11, P12)</td>
+</tr>
+<tr>
+<td>ViewSwitch</td>
+<td>Navy-bordered segmented control, active segment navy</td>
+<td>List / Board, Tree / Chart / Matrix</td>
+</tr>
+<tr>
+<td>ContentBox</td>
+<td>White, radius 12, shadow-box, heading row with a subtle divider</td>
+<td>All lists and panels</td>
+</tr>
+<tr>
+<td>SummaryStrip</td>
+<td>White box, radius 12, line border; 3–4 cells with value (26 px bold), label and sub line, divided by lines (replaces the navy overview box)</td>
+<td>P1, P4, P5, P10, P11</td>
+</tr>
+<tr>
+<td>DataTable</td>
+<td>14 px, header 600 muted, rows with subtle dividers and hover in page grey</td>
+<td>List, reviews, reports, import</td>
+</tr>
+<tr>
+<td>Field</td>
+<td>Label 14 600 muted above; input radius 8, border line-input; focus = navy border + selected ring</td>
+<td>Every form</td>
+</tr>
+<tr>
+<td>StatusPill, ProgressBar, UnitTag, PersonAvatar</td>
+<td>As above; avatars 28 px with initials</td>
+<td>Every OKR row</td>
+</tr>
+<tr>
+<td>DetailDrawer</td>
+<td>440 px side window with header, body and footer</td>
+<td>P7, P8 and all side forms</td>
+</tr>
+<tr>
+<td>Modal</td>
+<td>560 px</td>
+<td>Override, change request, share</td>
+</tr>
+<tr>
+<td>Toast with Undo</td>
+<td>Bottom, after every write</td>
+<td>Every save, check-in and delete</td>
+</tr>
+</tbody>
+</table>
+<h2 id="map-component-mapcanvas">Map component (MapCanvas)</h2>
+<p>One standard map component, used wherever OKRs are shown as a map: Overview › Map (company OKRs), Alignment › Chart and the strategy plan map. It follows the map tools people already know from Figma, Miro and Lucid, so it works the same everywhere.</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Behaviour</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tools</td>
+<td><strong>Pointer (V)</strong>: select, open and drag cards; drag on empty space to box-select; Shift-click adds to the selection. <strong>Hand (H, or hold Space)</strong>: drag to pan; the cursor shows a hand</td>
+</tr>
+<tr>
+<td>Pan</td>
+<td>Hand tool, Space + drag, middle-mouse drag, two-finger scroll on a trackpad, arrow keys when the map has focus</td>
+</tr>
+<tr>
+<td>Zoom</td>
+<td>− and + step through 25, 50, 75, 100, 150 and 200%; the zoom menu offers the steps, 100%, Fit and Zoom to selection; Ctrl/⌘ + scroll and pinch zoom around the cursor; keys + / − / 0 (100%) / Shift+1 (fit) / Shift+2 (selection)</td>
+</tr>
+<tr>
+<td>Level of detail</td>
+<td>From 100% cards show everything chosen in Layers; below 60% only title, status and progress; below 35% coloured blocks, with the title on hover</td>
+</tr>
+<tr>
+<td>Layers</td>
+<td>Show or hide levels (strategic priorities, objectives, key results, teams, initiatives), card details (progress, confidence bar, NCS and trend, owners, team coverage) and lines (supports, depends on)</td>
+</tr>
+<tr>
+<td>Minimap</td>
+<td>Toggled in the toolbar; shows the whole map with the visible area as a frame; click or drag the frame to move</td>
+</tr>
+<tr>
+<td>Drag and drop</td>
+<td>Pointer tool only. A dragged card outlines valid targets in navy with a label ("Drop to link Product") and dims invalid ones. A drop that links or moves OKRs opens the confirm form; Esc cancels; every drop can be undone from the toast and shows in History</td>
+</tr>
+<tr>
+<td>Expand and collapse</td>
+<td>A chevron on each card hides or shows its children; the card shows how many are hidden</td>
+</tr>
+<tr>
+<td>Layout</td>
+<td>Top-down (default) or left-right. Positions are automatic: dragging changes links, not free positions</td>
+</tr>
+<tr>
+<td>Saved view</td>
+<td>Zoom, centre, layers and expanded cards are kept per person and carried in shared links; Reset view returns to Fit</td>
+</tr>
+<tr>
+<td>Export</td>
+<td>PNG or PDF of the visible area or the whole map, with the legend</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Accessibility and performance</strong></p>
+<ul>
+<li>Each card is a focusable tree item (role treeitem with level and expanded state). Tab enters the map, arrow keys move between cards, Enter opens, Space selects; every map has a Rows or Outline view as the list alternative.</li>
+<li>Drag and drop has a keyboard path: select a card, press M, choose the target with the arrow keys, Enter to drop.</li>
+<li>Zoom and pan are not animated when the person has reduced motion on; toolbar buttons are 32 px with tooltips that name the shortcut.</li>
+<li>Only cards in view are rendered, so maps stay smooth at 500 cards.</li>
+<li>Acceptance criteria: AC34–AC38.</li>
+</ul>
+<p><img alt="Strategy › Company OKRs · Map" src="/specs/okr/pages/w-strategy-company-map.png" /></p>
+<p>Layout: <a href="/specs/hub/screens/wireframes/w-strategy-company-map.html"><code>w-strategy-company-map</code></a> · catalogue: <a href="/specs/hub/screens/index.html"><code>docs/screens</code></a></p>
+<h2 id="acceptance-criteria">Acceptance criteria</h2>
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Was</th>
+<th>Feature</th>
+<th>Requirement (EARS)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PLAT-AC-34</td>
+<td>AC34</td>
+<td>MapCanvas</td>
+<td>WHEN Ctrl/⌘ + scroll over the map, THE SYSTEM SHALL ensure that it zooms around the cursor point within 25–200%, and the zoom menu shows the new level.</td>
+</tr>
+<tr>
+<td>PLAT-AC-35</td>
+<td>AC35</td>
+<td>MapCanvas</td>
+<td>WHEN the Hand tool is on, or Space is held, and the map is dragged, THE SYSTEM SHALL ensure that the map pans; no card moves, opens or is selected.</td>
+</tr>
+<tr>
+<td>PLAT-AC-36</td>
+<td>AC36</td>
+<td>MapCanvas</td>
+<td>WHEN Key results is turned on in Layers, THE SYSTEM SHALL ensure that key result cards appear under each objective, and the setting is kept on the next visit and in a shared link.</td>
+</tr>
+<tr>
+<td>PLAT-AC-37</td>
+<td>AC37</td>
+<td>MapCanvas</td>
+<td>WHEN a card is dragged onto an invalid target, THE SYSTEM SHALL ensure that the target stays dimmed, the drop is refused and nothing changes.</td>
+</tr>
+<tr>
+<td>PLAT-AC-38</td>
+<td>AC38</td>
+<td>MapCanvas</td>
+<td>WHEN a card is moved with the keyboard (M, arrow keys, Enter), THE SYSTEM SHALL ensure that the same confirm form opens as with the mouse, and Undo in the toast reverts it.</td>
+</tr>
+</tbody>
+</table></div></main><script>
+const f=document.getElementById('navfilter');f&&f.addEventListener('input',()=>{const q=f.value.toLowerCase();
+document.querySelectorAll('.rail a.item').forEach(a=>{a.style.display=a.textContent.toLowerCase().includes(q)?'':'none'});});
+</script></body></html>

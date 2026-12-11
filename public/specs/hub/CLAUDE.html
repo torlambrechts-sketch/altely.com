@@ -1,0 +1,105 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent instructions (CLAUDE.md) · Altely spec hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0000a0;--navy-2:#1a1ab8;--navy-muted:#d6dbff;--page:#f6f7fa;--surface:#fff;--fg:#14142b;--fg-2:#46465a;--line:#e3e5ec;--soft:#edeff4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Source Sans 3",system-ui,sans-serif;font-size:15px;line-height:1.55;color:var(--fg);background:var(--page)}
+.rail{position:fixed;inset:0 auto 0 0;width:280px;background:var(--navy);color:#fff;overflow-y:auto;padding:18px 0 40px}
+.brand{font-weight:700;font-size:18px;padding:0 20px;color:#fff;text-decoration:none;display:block}
+.brand small{display:block;font-weight:400;font-size:13px;color:var(--navy-muted)}
+#navfilter{margin:14px 16px 6px;width:calc(100% - 32px);padding:7px 10px;border-radius:8px;border:1px solid var(--navy-2);background:var(--navy-2);color:#fff;font:inherit;font-size:13.5px}
+#navfilter::placeholder{color:var(--navy-muted)}
+.grp{text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-weight:700;color:var(--navy-muted);padding:16px 20px 4px}
+.rail a.item{display:block;color:#fff;text-decoration:none;padding:5px 20px;border-left:3px solid transparent;font-size:14px}
+.rail a.item:hover{background:var(--navy-2)}
+.rail a.item.active{border-left-color:#fff;background:var(--navy-2);font-weight:600}
+.rail .ext{font-size:13px;color:var(--navy-muted)}
+main{margin-left:280px;padding:28px 40px 80px;max-width:1240px}
+.crumb{font-size:13px;color:var(--fg-2);margin-bottom:6px}
+.crumb a{color:var(--fg-2)}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:28px 36px}
+.doc h1{font-size:28px;margin:0 0 12px}.doc h2{font-size:21px;margin-top:32px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.doc h3{font-size:17px;margin-top:26px}.doc h4{font-size:15px;margin-top:22px}
+.doc table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;display:block;overflow-x:auto}
+.doc th,.doc td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+.doc th{background:var(--soft)}
+.doc img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+.doc code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:13px}
+.doc pre{background:var(--soft);padding:12px 14px;border-radius:8px;overflow-x:auto}.doc pre code{background:none;padding:0}
+.doc a{color:var(--navy)}
+.meta{display:flex;gap:16px;font-size:13px;margin:0 0 14px}.meta a{color:var(--navy)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:16px 0 28px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;color:var(--fg);display:block}
+.card:hover{border-color:var(--navy)}
+.card b{display:block;font-size:16px;margin-bottom:4px}.card span{font-size:13.5px;color:var(--fg-2)}
+.bar{display:flex;gap:12px;align-items:center;margin:16px 0}
+.bar input,.bar select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.bar input{flex:1;max-width:420px}.bar .count{font-size:13px;color:var(--fg-2);margin-left:auto}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.shot{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.shot img{width:100%;display:block;border-bottom:1px solid var(--line);aspect-ratio:1440/1000;object-fit:cover;object-position:top}
+.shot .t{padding:10px 14px}.shot .t b{display:block}.shot .t small{color:var(--fg-2)}
+.shot .l{display:flex;gap:12px;padding:0 14px 12px;font-size:13px}.shot .l a{color:var(--navy)}
+h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;max-width:760px}
+</style></head><body>
+<nav class="rail"><a class="brand" href="/specs/hub/index.html">Altely<small>Spec hub</small></a>
+<input id="navfilter" type="search" placeholder="Find a file" aria-label="Find a file"><div class="grp">Start</div><a class="item" href="/specs/hub/index.html">Overview</a><a class="item active" href="/specs/hub/CLAUDE.html">Agent instructions (CLAUDE.md)</a><div class="grp">Platform</div><a class="item" href="/specs/hub/platform/index.html">Platform foundation</a><a class="item" href="/specs/hub/platform/design-system/navigation.html">Navigation</a><a class="item" href="/specs/hub/platform/design-system/anatomy.html">Page anatomy</a><a class="item" href="/specs/hub/platform/design-system/components.html">Components</a><a class="item" href="/specs/hub/platform/design-system/visual-style.html">Visual style</a><a class="item" href="/specs/hub/platform/collaboration.html">Collaboration model</a><div class="grp">Feature · OKRs</div><a class="item" href="/specs/hub/features/okr/index.html">OKR feature</a><a class="item" href="/specs/hub/features/okr/requirements.html">Requirements</a><a class="item" href="/specs/hub/features/okr/screens.html">Screens</a><a class="item" href="/specs/hub/features/okr/design.html">Design</a><a class="item" href="/specs/hub/features/okr/tasks.html">Tasks</a><a class="item" href="/specs/hub/features/okr/research.html">Research</a><a class="item" href="/specs/hub/features/okr/changelog.html">Changelog</a><div class="grp">Screens</div><a class="item" href="/specs/hub/screens/gallery.html">Screen catalogue</a><a class="item" href="/specs/hub/screens/index.html">Catalogue (table)</a><div class="grp">Build log</div><a class="item" href="/specs/hub/shipped.html">Shipped features</a><div class="grp">Elsewhere</div><a class="item ext" href="/specs/okr-feature-spec.html">Published OKR spec (one page)</a><a class="item ext" href="https://claude.ai/artifact/4d4Z6okkG6HTGQKDdU6G2u" target="_blank" rel="noopener">Design canvas</a><a class="item ext" href="https://github.com/torlambrechts-sketch/altely.com" target="_blank" rel="noopener">Repository</a></nav>
+<main><div class="meta"><span>File: <code>CLAUDE.md</code></span><a href="https://github.com/torlambrechts-sketch/altely.com/blob/main/CLAUDE.md" target="_blank" rel="noopener">View on GitHub</a></div><div class="doc"><h1 id="altely-working-name-betelos--instructions-for-claude-code">Altely (working name Betelos) — instructions for Claude Code</h1>
+<p>The product is called Altely; code, folders and the repository keep the working name Betelos. It is being rebuilt one feature at a time, together with Tor. The earlier build lives on the <code>archive/v1</code> branch; it is history, not a spec.</p>
+<h2 id="how-we-work">How we work</h2>
+<ul>
+<li>One feature at a time. Each feature starts with a short spec (what it does, what it does not do, the screens, the data) that Tor approves before any code.</li>
+<li>Push back when scope grows: say what the extra costs and suggest the smaller version.</li>
+<li>Ask with options and a recommendation (AskUserQuestion, recommended option first).</li>
+<li>Log each shipped feature in <code>docs/shipped.md</code> (date, spec summary, what was left out).</li>
+<li>This is an MVP: keep implementation and tests lean; get things running first.</li>
+</ul>
+<h2 id="stack">Stack</h2>
+<p>Next.js App Router, TypeScript strict, Tailwind with tokens from <code>app/tokens.css</code>, Radix primitives wrapped in <code>components/betelos</code>, Vercel. Zod for every input. Vitest for unit tests, Playwright (+ axe) for e2e.</p>
+<p>Database: Turso (libSQL, EU). Drizzle ORM; schema in <code>db/schema/</code>, migrations in <code>db/migrations/</code> (drizzle-kit), product defaults and the demo seed in <code>db/seed/</code>.</p>
+<p>Auth: email + password (scrypt hashes in <code>users</code>), sessions in <code>sessions</code> (only a hash of the token is stored; cookie <code>bt_session</code>). Private orgs need a signed-in user who is a person in that org (<code>people.user_id</code>). The demo org (<code>orgs.is_demo</code>, Northwind Group) is open to everyone; there the avatar menu switches demo person (cookie <code>bt_person</code>). Email goes through Brevo (<code>lib/email</code>); without a key, e2e writes mails to <code>EMAIL_OUTBOX</code>.</p>
+<p>Env: <code>TURSO_DATABASE_URL</code>, <code>TURSO_AUTH_TOKEN</code>, <code>UNDO_SECRET</code>, <code>BREVO_API_KEY</code>, <code>EMAIL_FROM</code>, <code>APP_URL</code>, <code>CRON_SECRET</code> (weekly demo re-seed; see <code>.env.example</code>). Local dev and e2e use SQLite files (<code>file:./local.db</code>, <code>file:./e2e.db</code>). In cloud sessions the proxy injects the Turso token: use the https:// URL, <code>TURSO_AUTH_TOKEN=proxy-injected</code> and <code>NODE_USE_ENV_PROXY=1</code>.</p>
+<h2 id="specs-read-first">Specs (read first)</h2>
+<ul>
+<li><code>docs/platform/</code>: rules for every module (navigation, page anatomy, components, visual style, collaboration). Never redefine these in a feature.</li>
+<li><code>docs/features/&lt;feature&gt;/</code>: <code>requirements.md</code> (features, flows, acceptance criteria <code>OKR-AC-nn</code> in EARS form), <code>screens.md</code> (one section per screen), <code>design.md</code> (data and rules), <code>tasks.md</code> (build slices linked to ACs).</li>
+<li><code>docs/screens/README.md</code>: the catalogue of every screen. Before building or changing a screen, open its row, its spec section and its layout file <code>docs/screens/wireframes/&lt;id&gt;.html</code> — nothing else. Map every value to tokens; never copy a hex code or pixel value.</li>
+<li>Each task names the AC IDs it satisfies; each e2e test names the AC ID it proves.</li>
+<li>Where this file and the specs differ on layout, the specs win; tell Tor. Known difference: the specs replace the navy overview with a white summary strip (<code>SummaryStrip</code>).</li>
+<li>Spec files marked "Generated" come from Tor's spec documents; do not edit them by hand. <code>tasks.md</code> and <code>docs/shipped.md</code> are kept by hand.</li>
+</ul>
+<h2 id="rules">Rules</h2>
+<ul>
+<li><strong>Shared components only.</strong> Pages compose from <code>components/betelos</code> (AppShell → PageHeader → ContentBox with FilterBar / ViewSwitch / DataTable (flat or <code>tree</code>) / KanbanBoard / CardGrid). Never build a second table, search bar, view switch or modal; extend the shared one.</li>
+<li><strong>Tenant scoping.</strong> Every query goes through <code>lib/db</code> helpers that take a <code>Ctx</code> and filter by <code>org_id</code>. Pages and components never query tables.</li>
+<li><strong>Permissions</strong> are pure functions in <code>lib/domain/permissions.ts</code>, checked by server actions before every write. Pages never compute status, progress or permissions; that lives in <code>lib/domain</code>.</li>
+<li><strong>Every write shows a toast with Undo</strong>; everything deletable has a confirm. Tracked tables write through <code>lib/db/writeWithEvents</code> (diff + events + undo).</li>
+<li><strong>Text</strong> is plain English in <code>lib/strings.ts</code> (read with <code>useT()</code> on the client, <code>ctx.t</code> on the server). Navigation is <code>lib/nav.ts</code>. No hard-coded colours: use the tokens.</li>
+<li><strong>A test per feature</strong>: a unit test for its <code>lib/domain</code> logic and an e2e spec for its happy path, including Undo.</li>
+<li>English only. Desktop only for now (min width 1280).</li>
+</ul>
+<h2 id="ui-system-enforced-by-lint">UI system (enforced by lint)</h2>
+<p>Three layers. Change a lower layer only on purpose, and update the catalogue (<code>/&lt;org&gt;/dev/ui</code>) in the same PR.
+1. <strong>Tokens</strong> (<code>app/tokens.css</code>: primitives → semantic; <code>app/globals.css</code> @theme exposes only these):
+   - colours by role: <code>page surface soft selected fg fg-2 fg-muted line line-subtle line-input accent accent-hover on-accent* danger danger-fg danger-bg track</code>, status <code>--st-&lt;on|risk|off|done|ns&gt;-*</code>, unit types <code>--unit-&lt;type&gt;-*</code>;
+   - type: <code>text-xs 12 · sm 14 · base 16 · lg 20 · xl 28 · 2xl 40</code>. Body and controls 14, page titles xl;
+   - spacing: 4 px grid, whole steps only (1 2 3 4 6 8 12); radius: <code>rounded-control</code> 8, <code>rounded-box</code> 12, <code>rounded-panel</code> 16, <code>rounded-full</code>;
+   - elevation: <code>shadow-box</code>, <code>shadow-pop</code>; layout sizes: <code>--size-rail sidebar topbar content drawer modal card popover</code>.
+2. <strong>Components</strong> (<code>components/betelos</code>): fixed variants, no <code>className</code>/<code>style</code> overrides (Button <code>variant</code>/<code>size</code>, Select <code>width</code>, TextArea <code>mono</code>). Each owns its empty, loading, disabled and error states.
+3. <strong>Templates</strong> (<code>components/betelos/templates</code>):
+   - <code>ListPage</code>: PageHeader (kicker, help, title, actions, optional navy overview) → PageTabs → list sections;
+   - <code>ListBox</code>: ContentBox + FilterBar (search, filters, count, view switch) + table / board / cards, with the item's <code>DetailDrawer</code>;
+   - <code>DetailDrawer</code>: right-hand panel (<code>?open=&lt;kind&gt;:&lt;id&gt;</code>), title, tabs, fields, actions, loading and empty states. Escape, X or a click outside closes it.
+   - <code>OverviewPage</code>: PageHeader → PageTabs → optional header card → row of answer tiles → main (two thirds) and side (one third) columns (Home, Strategy › Foundation).
+   Pages fill template slots; they never lay out boxes themselves. New page types (form) become templates when the first feature needs them.</p>
+<p>The <code>design/tokens</code> lint rule rejects one-off sizes (<code>text-[13px]</code>, <code>w-[420px]</code>), arbitrary <code>var()</code> classes, half spacing steps, default Tailwind radii, shadows and palette colours. Pages may import only from <code>@/components/betelos</code>. The catalogue has a Playwright screenshot baseline (<code>e2e/shell.spec.ts-snapshots</code>); after an intended visual change, run e2e with <code>--update-snapshots</code> and review the image.</p>
+<p>Accessibility bar: WCAG 2.1 AA. Every e2e page check runs axe (no serious or critical issues), everything works by keyboard with a visible focus ring, and text contrast is at least 4.5:1.</p>
+<h2 id="done-means">Done means</h2>
+<ul>
+<li><code>npm run check</code> (typecheck, lint, unit) and <code>npx playwright test --trace off</code> pass. Rebuild (<code>npm run build</code>) before e2e: the e2e server runs <code>next start</code>.</li>
+<li>Screenshots at 1440 x 1000 of changed pages, shown to Tor.</li>
+</ul></div></main><script>
+const f=document.getElementById('navfilter');f&&f.addEventListener('input',()=>{const q=f.value.toLowerCase();
+document.querySelectorAll('.rail a.item').forEach(a=>{a.style.display=a.textContent.toLowerCase().includes(q)?'':'none'});});
+</script></body></html>

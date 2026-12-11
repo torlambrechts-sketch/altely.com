@@ -6,7 +6,7 @@ The product is called Altely; code, folders and the repository keep the working 
 - One feature at a time. Each feature starts with a short spec (what it does, what it does not do, the screens, the data) that Tor approves before any code.
 - Push back when scope grows: say what the extra costs and suggest the smaller version.
 - Ask with options and a recommendation (AskUserQuestion, recommended option first).
-- Log each shipped feature in `docs/features.md` (date, spec summary, what was left out).
+- Log each shipped feature in `docs/shipped.md` (date, spec summary, what was left out).
 - This is an MVP: keep implementation and tests lean; get things running first.
 
 ## Stack
@@ -17,6 +17,14 @@ Database: Turso (libSQL, EU). Drizzle ORM; schema in `db/schema/`, migrations in
 Auth: email + password (scrypt hashes in `users`), sessions in `sessions` (only a hash of the token is stored; cookie `bt_session`). Private orgs need a signed-in user who is a person in that org (`people.user_id`). The demo org (`orgs.is_demo`, Northwind Group) is open to everyone; there the avatar menu switches demo person (cookie `bt_person`). Email goes through Brevo (`lib/email`); without a key, e2e writes mails to `EMAIL_OUTBOX`.
 
 Env: `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN`, `UNDO_SECRET`, `BREVO_API_KEY`, `EMAIL_FROM`, `APP_URL`, `CRON_SECRET` (weekly demo re-seed; see `.env.example`). Local dev and e2e use SQLite files (`file:./local.db`, `file:./e2e.db`). In cloud sessions the proxy injects the Turso token: use the https:// URL, `TURSO_AUTH_TOKEN=proxy-injected` and `NODE_USE_ENV_PROXY=1`.
+
+## Specs (read first)
+- `docs/platform/`: rules for every module (navigation, page anatomy, components, visual style, collaboration). Never redefine these in a feature.
+- `docs/features/<feature>/`: `requirements.md` (features, flows, acceptance criteria `OKR-AC-nn` in EARS form), `screens.md` (one section per screen), `design.md` (data and rules), `tasks.md` (build slices linked to ACs).
+- `docs/screens/README.md`: the catalogue of every screen. Before building or changing a screen, open its row, its spec section and its layout file `docs/screens/wireframes/<id>.html` — nothing else. Map every value to tokens; never copy a hex code or pixel value.
+- Each task names the AC IDs it satisfies; each e2e test names the AC ID it proves.
+- Where this file and the specs differ on layout, the specs win; tell Tor. Known difference: the specs replace the navy overview with a white summary strip (`SummaryStrip`).
+- Spec files marked "Generated" come from Tor's spec documents; do not edit them by hand. `tasks.md` and `docs/shipped.md` are kept by hand.
 
 ## Rules
 - **Shared components only.** Pages compose from `components/betelos` (AppShell → PageHeader → ContentBox with FilterBar / ViewSwitch / DataTable (flat or `tree`) / KanbanBoard / CardGrid). Never build a second table, search bar, view switch or modal; extend the shared one.

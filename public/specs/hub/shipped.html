@@ -1,0 +1,764 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shipped features · Altely spec hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0000a0;--navy-2:#1a1ab8;--navy-muted:#d6dbff;--page:#f6f7fa;--surface:#fff;--fg:#14142b;--fg-2:#46465a;--line:#e3e5ec;--soft:#edeff4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Source Sans 3",system-ui,sans-serif;font-size:15px;line-height:1.55;color:var(--fg);background:var(--page)}
+.rail{position:fixed;inset:0 auto 0 0;width:280px;background:var(--navy);color:#fff;overflow-y:auto;padding:18px 0 40px}
+.brand{font-weight:700;font-size:18px;padding:0 20px;color:#fff;text-decoration:none;display:block}
+.brand small{display:block;font-weight:400;font-size:13px;color:var(--navy-muted)}
+#navfilter{margin:14px 16px 6px;width:calc(100% - 32px);padding:7px 10px;border-radius:8px;border:1px solid var(--navy-2);background:var(--navy-2);color:#fff;font:inherit;font-size:13.5px}
+#navfilter::placeholder{color:var(--navy-muted)}
+.grp{text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-weight:700;color:var(--navy-muted);padding:16px 20px 4px}
+.rail a.item{display:block;color:#fff;text-decoration:none;padding:5px 20px;border-left:3px solid transparent;font-size:14px}
+.rail a.item:hover{background:var(--navy-2)}
+.rail a.item.active{border-left-color:#fff;background:var(--navy-2);font-weight:600}
+.rail .ext{font-size:13px;color:var(--navy-muted)}
+main{margin-left:280px;padding:28px 40px 80px;max-width:1240px}
+.crumb{font-size:13px;color:var(--fg-2);margin-bottom:6px}
+.crumb a{color:var(--fg-2)}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:28px 36px}
+.doc h1{font-size:28px;margin:0 0 12px}.doc h2{font-size:21px;margin-top:32px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.doc h3{font-size:17px;margin-top:26px}.doc h4{font-size:15px;margin-top:22px}
+.doc table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;display:block;overflow-x:auto}
+.doc th,.doc td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+.doc th{background:var(--soft)}
+.doc img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+.doc code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:13px}
+.doc pre{background:var(--soft);padding:12px 14px;border-radius:8px;overflow-x:auto}.doc pre code{background:none;padding:0}
+.doc a{color:var(--navy)}
+.meta{display:flex;gap:16px;font-size:13px;margin:0 0 14px}.meta a{color:var(--navy)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:16px 0 28px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;color:var(--fg);display:block}
+.card:hover{border-color:var(--navy)}
+.card b{display:block;font-size:16px;margin-bottom:4px}.card span{font-size:13.5px;color:var(--fg-2)}
+.bar{display:flex;gap:12px;align-items:center;margin:16px 0}
+.bar input,.bar select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.bar input{flex:1;max-width:420px}.bar .count{font-size:13px;color:var(--fg-2);margin-left:auto}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.shot{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.shot img{width:100%;display:block;border-bottom:1px solid var(--line);aspect-ratio:1440/1000;object-fit:cover;object-position:top}
+.shot .t{padding:10px 14px}.shot .t b{display:block}.shot .t small{color:var(--fg-2)}
+.shot .l{display:flex;gap:12px;padding:0 14px 12px;font-size:13px}.shot .l a{color:var(--navy)}
+h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;max-width:760px}
+</style></head><body>
+<nav class="rail"><a class="brand" href="/specs/hub/index.html">Altely<small>Spec hub</small></a>
+<input id="navfilter" type="search" placeholder="Find a file" aria-label="Find a file"><div class="grp">Start</div><a class="item" href="/specs/hub/index.html">Overview</a><a class="item" href="/specs/hub/CLAUDE.html">Agent instructions (CLAUDE.md)</a><div class="grp">Platform</div><a class="item" href="/specs/hub/platform/index.html">Platform foundation</a><a class="item" href="/specs/hub/platform/design-system/navigation.html">Navigation</a><a class="item" href="/specs/hub/platform/design-system/anatomy.html">Page anatomy</a><a class="item" href="/specs/hub/platform/design-system/components.html">Components</a><a class="item" href="/specs/hub/platform/design-system/visual-style.html">Visual style</a><a class="item" href="/specs/hub/platform/collaboration.html">Collaboration model</a><div class="grp">Feature · OKRs</div><a class="item" href="/specs/hub/features/okr/index.html">OKR feature</a><a class="item" href="/specs/hub/features/okr/requirements.html">Requirements</a><a class="item" href="/specs/hub/features/okr/screens.html">Screens</a><a class="item" href="/specs/hub/features/okr/design.html">Design</a><a class="item" href="/specs/hub/features/okr/tasks.html">Tasks</a><a class="item" href="/specs/hub/features/okr/research.html">Research</a><a class="item" href="/specs/hub/features/okr/changelog.html">Changelog</a><div class="grp">Screens</div><a class="item" href="/specs/hub/screens/gallery.html">Screen catalogue</a><a class="item" href="/specs/hub/screens/index.html">Catalogue (table)</a><div class="grp">Build log</div><a class="item active" href="/specs/hub/shipped.html">Shipped features</a><div class="grp">Elsewhere</div><a class="item ext" href="/specs/okr-feature-spec.html">Published OKR spec (one page)</a><a class="item ext" href="https://claude.ai/artifact/4d4Z6okkG6HTGQKDdU6G2u" target="_blank" rel="noopener">Design canvas</a><a class="item ext" href="https://github.com/torlambrechts-sketch/altely.com" target="_blank" rel="noopener">Repository</a></nav>
+<main><div class="meta"><span>File: <code>docs/shipped.md</code></span><a href="https://github.com/torlambrechts-sketch/altely.com/blob/main/docs/shipped.md" target="_blank" rel="noopener">View on GitHub</a></div><div class="doc"><h1 id="features">Features</h1>
+<p>The product is rebuilt one feature at a time. Each entry: date, what it does, what was left out on purpose.</p>
+<h2 id="0-foundation-2026-12-09">0. Foundation (2026-12-09)</h2>
+<ul>
+<li>Public pages: landing, sign in, sign up, forgot / reset password, verify email, invite.</li>
+<li>App shell (icon rail, section sidebar, top bar with unit switch and person menu) and an empty Home.</li>
+<li>Settings › Organization: units (structure, departments, teams) and users: add, invite, import CSV, change role / home unit, delete, all with Undo.</li>
+<li>Demo organisation Northwind Group with roles, 15 people and 13 units; no other data.</li>
+<li>Left out: everything else from v1 (strategy, plans, work, meetings, governance, maps, lab). It is on the <code>archive/v1</code> branch.</li>
+</ul>
+<h2 id="1-ui-system-v1-2026-12-09">1. UI system v1 (2026-12-09)</h2>
+<ul>
+<li>Tokens in two layers (primitives → semantic). Tailwind is reset to our scales only: 6 type sizes, a 4 px spacing grid, 3 radii + full, 2 shadows, 2 animation durations.</li>
+<li>Every component snapped to the scales: 20 font sizes became 6, and leftover feature tokens were removed. Controls take variants only.</li>
+<li>Templates: ListPage, ListBox (table / board / cards + search, filters) and DetailDrawer. Settings › Organization uses them; people and units open in the drawer.</li>
+<li>Enforced by the <code>design/tokens</code> lint rule. A <code>/&lt;org&gt;/dev/ui</code> catalogue with a screenshot baseline.</li>
+<li>Left out: FormPage and OverviewPage templates (built with the first feature that needs them), a restyle, Storybook and Figma, dark mode, mobile.</li>
+</ul>
+<h2 id="2-home-v1-company-my-team-me-2026-12-09">2. Home v1: Company, My team, Me (2026-12-09)</h2>
+<ul>
+<li>Data: objectives (per unit, can support a key result above), key results (owner, contributors, start, target, format) and weekly check-ins (value, status, note). Read-only; the Northwind seed has 10 objectives, 22 key results and 8 weeks of check-ins ending this week.</li>
+<li>Rules in <code>lib/domain/okr.ts</code> (unit-tested): progress = (current − start) / (target − start), capped 0–100; net confidence = (on track − off track) / all × 100 from each key result's latest check-in; rollups include sub-units; "due" = an owned key result with no check-in this week.</li>
+<li>Company: four answer tiles (are we on track, what needs me, what moved, what needs a look), confidence over 8 weeks, key result health (each status filters the key result list), departments with members, confidence and progress.</li>
+<li>My team (the viewer's home unit): header with people, lead, confidence and progress; our OKRs with what they support; members with owns / contributes and done / due; this week's check-ins.</li>
+<li>Me: check-ins due this week and my key results (owned or contributing).</li>
+<li>Any key result opens in the drawer with its check-in history.</li>
+<li>UI system: OverviewPage template; AnswerTile, WeekBars, HealthDonut, ConfidenceRing, MemberRow, FeedItem in the catalogue; chart tokens. ListBox can start with filters and leave the drawer to the page.</li>
+<li>The demo stays current: a weekly job (Vercel cron, Mondays 03:00 UTC, <code>/api/cron/reseed-demo</code>, needs <code>CRON_SECRET</code>) rebuilds Northwind so its check-ins end in the current week. Changes made in the demo reset weekly.</li>
+<li>Polish to match the mockups (same day): tab titles with a person · date · week kicker; Company counts only company-level key results; tiles with a tone edge, a sentence and a link; values on every confidence bar; teams as lines; OBJ and supports chips, status marks and feed sentences on My team.</li>
+<li>Left out: editing OKRs and check-ins, asks between teams, replies / reactions / mentions / wins, the written read, Ask Betelos and search, the team round button, the Updates / Asks / Wins switch, the new rail labels.</li>
+</ul>
+<h2 id="3-team-view-one-tree-okrs--members-2026-12-09">3. Team view: one tree, OKRs ⇄ Members (2026-12-09)</h2>
+<ul>
+<li>Home › My team shows the team's key results as a tree table, full width, with a switch: OKRs (objective → key results, with what the objective supports) or Members (person → the key results they own or contribute to, with done / due).</li>
+<li>Columns: name with OBJ / KR chips, value, owner, status, progress, last check-in. Rows fold with the chevron or ← →; key result rows open the drawer.</li>
+<li>UI system: DataTable takes <code>tree</code> (parent per row; depth, toggle and hidden rows from <code>components/betelos/tree.ts</code>, unit-tested); a tree example in the catalogue. The separate Members box on My team is gone (the Members grouping replaces it); This week moved under the tree.</li>
+<li>Left out: editing in the tree (Enter / Tab / <code>/</code>, reorder), pillars, initiatives and tasks, owner / level / quarter filters, Columns / Map / Timeline, zooming into a branch, a separate Teams page.</li>
+</ul>
+<h2 id="4-strategy--foundation-and-execution--outline-2026-12-09">4. Strategy › Foundation and Execution › Outline (2026-12-09)</h2>
+<ul>
+<li>Data: <code>strategies</code> (one per org: purpose, ambition, horizon, current period with start and length in weeks, next review, owner, published date, how we work) and <code>pillars</code> (title, owner, colour 1–4). Company objectives point at a pillar (<code>objectives.pillar_id</code>). Migration <code>0002_strategy</code>. The Northwind seed maps its four company objectives to the pillars from the mockup and places the current period so this week is week 10 of 13.</li>
+<li>Strategy › Foundation (read-only): purpose and ambition, four pillar cards (owner, objectives, key results with status and value of target; key results open the drawer), how we work, the strategy period with a Published chip.</li>
+<li>Execution › Outline (the first OKR view; Kanban, Heat map, Map… come later as tabs): objectives → key results as a tree for my teams (default), the whole organisation or one unit and everything under it (<code>?scope=</code>). Columns: objective / key result with unit and what it supports, progress (value of target, coloured), people, last check-in (day · note). Search and a status filter keep the parents of what matches.</li>
+<li>The key result drawer shows a trend: value by week of the current period against a dashed ideal path from start to target (<code>lib/domain/strategy.ts</code>, unit-tested).</li>
+<li>Several teams: My team gets a team picker (<code>?team=</code>) when the viewer is a member of more than one unit; home unit first.</li>
+<li>UI system: TrendLine and PillarCard in the catalogue; pillar and ideal-path colour tokens; ListBox takes <code>tree</code> (and <code>opens</code> for which rows open the drawer); UnitPicker can drive any query key; the drawer body is keyboard-scrollable.</li>
+<li>Left out: follow-ups, asks, conversation, check-in / ask / add follow-up buttons, editing, Share, Discussion, History and Company OKRs tabs, readers, saved views, quarters, other Execution views, drawer prev / next, a Teams settings screen (next feature).</li>
+</ul>
+<h2 id="5-teams-v1-who-is-in-a-team-2026-12-09">5. Teams v1: who is in a team (2026-12-09)</h2>
+<ul>
+<li>Units are teams for now (no new tables). Settings › Organization › Teams lists every unit with members (plus teams and companies), in org-chart order, with member avatars.</li>
+<li>A team opens in the drawer with two tabs. Overview: type, part of, lead, headcount, the company key results its objectives support (each opens that key result) and its OKR counts. Members: lead, members and contributors (people who own or help on the team's key results without being members), with owns / with counts and the other units they are in.</li>
+<li>Rules in <code>lib/domain/teams.ts</code> (unit-tested). Existing unit editing and delete stay as they were.</li>
+<li>Left out: cross-team and project teams with end dates, badges, role dropdowns, Add people, New team, team round, channel, visibility, a left-list / right-panel layout, new rail modules and renamed Settings tabs, "About this screen".</li>
+</ul>
+<h2 id="6-check-ins-the-first-okr-write-2026-12-09">6. Check-ins: the first OKR write (2026-12-09)</h2>
+<ul>
+<li>The owner and contributors of a key result can check in from its drawer (Home, Outline, Strategy, Teams): value, status and one sentence (max 280 characters). Others don't see the button (<code>canCheckIn</code> in <code>lib/domain/permissions.ts</code>, unit-tested; checked again by the server action).</li>
+<li>One check-in per key result per week: a second one in the same week replaces the first ("Update this week's check-in"). Writes go through <code>writeWithEvents</code> (check-ins are a tracked table), with a toast and Undo. Zod validates the input.</li>
+<li>Everything that reads check-ins moves with it: due lists, status, progress, the trend, confidence, the feed.</li>
+<li>The drawer no longer closes when you click in a toast (so Undo keeps the drawer open).</li>
+<li>In the demo, check-ins made by visitors stay until the weekly re-seed.</li>
+<li>Left out: editing or deleting past check-ins, confidence as a separate number, comments and reactions, asks, reminders and notifications, check-ins by admins on behalf of others, bulk check-in.</li>
+</ul>
+<h2 id="7-polish-to-the-strategy-and-outline-mockups-2026-12-09">7. Polish to the Strategy and Outline mockups (2026-12-09)</h2>
+<ul>
+<li>Foundation: the four pillars side by side under purpose and ambition (with a PILLAR kicker); How we work and the strategy period below. Key result titles wrap in the narrower cards.</li>
+<li>Outline: the views tab row shows even with one view (ListPage <code>keepTabs</code>); progress reads "€0.5m / €1.2m".</li>
+<li>Key result drawer: previous / next buttons (DetailDrawer <code>nav</code>), owner / with / objective fields, and a summary with the value, bar, status and last check-in above the trend.</li>
+<li>Left out: Group: team, quarters, saved views, Share view, the Follow-up column, asks, conversation, Discussion and the readers line.</li>
+</ul>
+<h2 id="8-follow-ups-and-asks-v1-2026-12-09">8. Follow-ups and asks v1 (2026-12-09)</h2>
+<ul>
+<li>One <code>follow_ups</code> table (migration <code>0003_follow_ups</code>): per key result, an action (someone does it) or an ask (another team helps), with text (max 200), owner (doer or asker), asked team, due day and status (actions open / done; asks open / accepted / done).</li>
+<li>Key result drawer: a Follow-up section lists actions (checkbox, owner, due) and asks (team, status chip, Accept / Done). The owner and contributors get Add follow-up and Ask for help (inline forms). Every write has a toast with Undo.</li>
+<li>Rules in <code>lib/domain/followUps.ts</code> (unit-tested): owner and contributors add; the action's owner or the KR owner ticks an action done; a member or lead of the asked team accepts an ask and marks it done; overdue = past its due day and not done.</li>
+<li>Outline gets a Follow-up column ("1 ask · 1 action", red with "Overdue"). Home › My team gets an "Asks to us" box with Accept, each ask linking to its key result.</li>
+<li>Demo seed: follow-ups on the German key results, including one overdue ask to Security Operations.</li>
+<li>Left out: notifications and email, comments on asks, decline / reassign, edit / delete, a Follow-up rail module, reminders, conversation.</li>
+</ul>
+<h2 id="9-create-and-edit-okrs-v1-2026-12-09">9. Create and edit OKRs v1 (2026-12-09)</h2>
+<ul>
+<li>New objective (Outline header and Home › My team): team, title (max 120), owner, the key result it supports, and a pillar for company objectives. The new objective opens in its drawer.</li>
+<li>Objective drawer (<code>?open=obj:&lt;id&gt;</code>; objective rows in the Outline and My team open it): owner, what it supports (opens that key result), pillar, its key results; Edit, Add key result and Delete.</li>
+<li>Key result form (Add key result, and Edit in the key result drawer): title, owner, contributors, format (number / € / % / minutes), start and target. Past check-ins stay when the target changes; progress follows.</li>
+<li>Delete asks first and says what goes with it ("1 key result and 7 check-ins"); Undo brings back the key results, check-ins, contributors, follow-ups and links from objectives that supported them.</li>
+<li>Rules in <code>lib/domain/okrEdit.ts</code> (unit-tested): admins and the team's leads create objectives in that team; they and the objective's owner edit and delete it and its key results. Server actions in <code>lib/db/okrEditActions.ts</code> check again, with Zod and <code>writeWithEvents</code>.</li>
+<li>UI system: ListBox <code>kind</code> can be per row (objectives and key results in one tree).</li>
+<li>Left out: reordering, moving to another team, drafts or approval, periods and quarters, templates and suggestions, bulk import, editing past check-ins.</li>
+</ul>
+<h2 id="10-ask-notifications-v1-2026-12-10">10. Ask notifications v1 (2026-12-10)</h2>
+<ul>
+<li>Email (Brevo, <code>lib/db/mail.ts</code> <code>sendAskMail</code>) when an ask is sent (to the asked team's Lead), accepted and done (both to the asker). The link opens the key result's drawer: the lead lands on My team for that team, the asker on Me.</li>
+<li>Rules in <code>lib/domain/askMail.ts</code> (unit-tested): never to the person who did it, only active people with an email address; never in the demo organisation. Mails go out after the response (<code>after()</code>), so a mail problem never blocks or undoes the write; failures are logged.</li>
+<li>Fix on the way: a unit's Lead (the Lead field on the team) now counts as its lead for permissions and My team, not only members with a leader role. Without it, the lead who got the email could not accept the ask.</li>
+<li>e2e: in a new private org, an ask emails the team lead; the lead opens the link, accepts, and the asker gets the "accepted" email.</li>
+<li>Left out: actions, opt-out and settings, digests, an in-app bell, reminders for overdue asks, a mail when an ask is undone.</li>
+</ul>
+<h2 id="11-execution-views--kanban-v1-2026-12-10">11. Execution views + Kanban v1 (2026-12-10)</h2>
+<ul>
+<li>Execution has view tabs: Outline and Kanban. The scope (my teams, whole organisation, one unit) stays when switching tabs (PageTabs keeps <code>?scope=</code>).</li>
+<li>Kanban: the key results in scope in four columns, No check-in, On track, At risk, Off track (<code>BOARD_COLUMNS</code> / <code>boardColumn</code> in <code>lib/domain/okr.ts</code>, unit-tested). Cards show the team, title, value / target, last check-in, progress, people and follow-ups; they open the key result drawer. Search and a team filter above. A check-in moves the card; Undo moves it back.</li>
+<li>UI system: ListBox can start in a view and hide the view switch (<code>view</code>, <code>only</code>), for a page tab that is a board.</li>
+<li>Left out: dragging cards (status comes from check-ins), swimlanes, objective cards, Heat map / Canvas / Map / Plan map / History tabs, saved views, Group by.</li>
+</ul>
+<h2 id="12-strategy-tabs-v1-company-okrs-2026-12-10">12. Strategy tabs v1: Company OKRs (2026-12-10)</h2>
+<ul>
+<li>Strategy has tabs: Foundation | Company OKRs. Company OKRs lists the top unit's objectives grouped by pillar (one box per pillar, in pillar order; objectives without a pillar under "No pillar"), as the same tree as Outline (progress, people, follow-up, last check-in). Each objective shows "Supported by N team objectives". Rows open the same drawers; New objective for admins.</li>
+<li><code>supportCount</code> / <code>byPillar</code> in <code>lib/domain/strategy.ts</code> (unit-tested); <code>companyOkrs(ctx)</code> in <code>lib/db/strategy.ts</code>. OutlineTree takes <code>boxKey</code> and <code>title</code>.</li>
+<li>Left out: History (comes with Quarters), Discussion, Share, Edit strategy, Readers.</li>
+</ul>
+<h2 id="13-quarters--history-v1-2026-12-10">13. Quarters + History v1 (2026-12-10)</h2>
+<ul>
+<li>New <code>periods</code> table (label, first Monday, weeks, state closed | current | next) and <code>objectives.period_id</code>. Migration <code>0004_periods</code> moves each org's period from <code>strategies</code> into <code>periods</code> and puts existing objectives in it; the period columns leave <code>strategies</code>.</li>
+<li>Period picker (<code>?period=</code>, shown when there is more than one period) on Outline, Kanban, Company OKRs and every Home tab. A closed period is judged at its last week and is read-only: a note says so, and there are no check-ins, follow-up changes or edits. Server actions enforce this too. Check-ins go into the current period only. The next period can be planned: New objective puts objectives into the period on screen.</li>
+<li>Strategy › History: one box per closed period with progress, on track / at risk / off track, counts and its company objectives (each opens its drawer), plus Open in Outline.</li>
+<li>Settings › Organization › Periods: every period with its dates, state and objective count. Admins can Start next period (it asks first): the current period closes, the next one becomes current, and a new next period follows. The toast has Undo.</li>
+<li>Rules in <code>lib/domain/periods.ts</code> (unit-tested): pickPeriod, evalWeek, isOpen, takesCheckIns, nextLabel, startNext. Demo: Q1 FY27 (closed, with 13 weeks of check-ins), Q2 FY27 (current) and Q3 FY27 (next, empty).</li>
+<li>Left out: carry-over of unfinished objectives, editing period dates or labels, automatic close on the end date, period retrospectives or notes, comparing periods.</li>
+</ul>
+<h2 id="14-follow-up-page-v1-2026-12-10">14. Follow-up page v1 (2026-12-10)</h2>
+<ul>
+<li>New rail module Follow-up with tabs For me and All. One table of actions and asks on the current period's key results: the item and its key result, team (asker → asked team), owner, due day (red when overdue), status, and Accept / Done in the row (toast with Undo). Rows open the key result drawer.</li>
+<li>For me lists my open actions, open asks to my teams and open asks I sent. All lists everyone's, done items last. Order: overdue first, then by due day. Search, plus filters for type, team, status (including Overdue) and, on For me, why it is mine.</li>
+<li>The rail icon and sidebar show my overdue count ("1 overdue"), using a new alert-with-text badge form (<code>!key|ui.string</code>).</li>
+<li>Rules <code>whyMine</code> / <code>followOrder</code> in <code>lib/domain/followUps.ts</code> (unit-tested). ListBox takes <code>openKey</code>, so a row can open another item. No schema change.</li>
+<li>Left out: editing or deleting follow-ups, decline / reassign, comments, past periods, digests and reminders.</li>
+</ul>
+<h2 id="15-rebrand-to-altely-2026-12-10">15. Rebrand to Altely (2026-12-10)</h2>
+<ul>
+<li>The product is now Altely, following OKR spec v6/v7. Changed: the app name (page titles, landing, sign-in and sign-up, email sender and subjects), the peak logo (Logo component: <code>light</code> on white tiles, <code>navy</code> on the accent tile) in the rail and site header, a favicon (<code>app/icon.svg</code>), the catalogue (new Logo box, baseline updated), README and CLAUDE.md.</li>
+<li>The name is now fixed in <code>lib/config.ts</code>; the <code>NEXT_PUBLIC_APP_NAME</code> and <code>EMAIL_FROM_NAME</code> overrides are gone, so an old value in Vercel can no longer bring "Betelos" back.</li>
+<li>Left out: the Vercel URL, the repository, folder and package names, the <code>betelos.error</code> log tag and the cookie names (all internal; renaming them would break links or sessions). Colours are unchanged.</li>
+</ul>
+<h2 id="16-carry-over-v1-2026-12-10">16. Carry-over v1 (2026-12-10)</h2>
+<ul>
+<li>People who can edit an objective in the current period see "Carry over to <next period>" in its drawer. After a confirm, the objective is copied into the next period with only its unfinished key results; each starts at its latest value with the same target, owner and contributors. The toast has Undo.</li>
+<li>The original stays as history and shows "Carried over to Q3 FY27". The copy shows "Carried over from Q2 FY27" (new column <code>objectives.carried_from_id</code>, migration <code>0005_carry_over</code>). An objective can be carried once.</li>
+<li><code>canCarry</code> / <code>carriedKrs</code> in <code>lib/domain/carryOver.ts</code> (unit-tested). e2e: carry, Undo, carry again, find the copy in the next period, delete it.</li>
+<li>Spec v7 (F1/F10) places carry-over in the quarter close as one decision (Done / Carry over / Drop). The close step can call the same action later.</li>
+<li>Left out: carrying a whole team at once, picking key results, carrying from closed periods, copying "supports" links (they must be set again).</li>
+</ul>
+<h2 id="17-close-and-grade-v1-2026-12-10">17. Close and grade v1 (2026-12-10)</h2>
+<ul>
+<li>New Execution tab, Close: the current period's objectives (with the scope picker) and how many are graded. Grade opens a form with each key result's final value and a calculated score (progress as 0.0–1.0, red / amber / green). The owner or a team lead can change a score, but a changed score needs a reason.</li>
+<li>Each objective gets a decision (Done / Carry over / Drop) and one line of what we learned. Carry over runs the existing carry-over in the same save. Every save shows a toast with Undo.</li>
+<li>History shows final scores per objective and per period, plus the decision. Start next period warns (does not block) when objectives in the current period are ungraded.</li>
+<li>New columns <code>key_results.score</code>, <code>score_reason</code>, <code>objectives.decision</code>, <code>learning</code> (migration <code>0006_grading</code>); a score is stored only when it differs from the calculated one. The demo's Q1 history is graded.</li>
+<li>Rules in <code>lib/domain/grading.ts</code> (unit-tested). e2e: grade with an adjusted score and reason, Undo; History shows scores and decisions.</li>
+<li>Left out: a separate Closing state, team retrospective, confidence accuracy, team-lead confirmation, mid-cycle review, PDF export.</li>
+</ul>
+<h2 id="1820-check-ins-key-result-rules-and-calculated-status-v2-2026-12-10">18–20. Check-ins, key result rules and calculated status v2 (2026-12-10)</h2>
+<p>Slices 18–20 of <code>docs/features/okr/tasks.md</code> (spec F2, F3, F6, F7).
+- <strong>Check-in:</strong>
+  - confidence 1–10 is required (High 8–10, Medium 5–7, Low 1–4);
+  - the form shows the last value and the value expected now;
+  - "No change" keeps the value;
+  - "Skip this week" needs a reason and keeps value and status;
+  - history shows confidence and "Skipped";
+  - a drop of 3+ points in a week shows a "Confidence drop" chip on the key result.
+- <strong>Calculated status:</strong> the gap between progress and the expected straight line decides it (on ≥ −10, at risk −10 to −25 or confidence ≤ 4, off below −25; a met target is on track). It is stored with the check-in. The owner can override it with a reason. The chip then shows "· override" with the reason as its title, and the override clears with the next check-in (AC7, AC8).
+- <strong>Key results:</strong>
+  - direction Increase / Decrease / Stay above / Stay below, and the target must fit the direction;
+  - weight 1–3 (objective and unit progress are weighted averages);
+  - the start value locks at the first check-in, with a lock note and date (AC4).
+- <strong>Objectives:</strong> type Committed or Aspirational (shown in the drawer, kept on carry-over).
+- <strong>Data:</strong> migrations <code>0007_checkin_confidence</code>, <code>0008_kr_rules</code> (backfills decrease where target &lt; start), <code>0009_checkin_override</code>. Rules <code>confidenceBand</code>, <code>confidenceDrop</code>, <code>calcStatus</code>, <code>expectedPct</code>, <code>targetError</code>, <code>baselineLocked</code> are unit-tested.
+- <strong>Left out:</strong>
+  - the in-app alert to the team lead on a confidence drop (AC9; comes with the inbox, slice 21);
+  - "within range" and milestone key results;
+  - back-dated check-ins;
+  - Submit all for several key results;
+  - logging target changes with a reason (slice 28);
+  - org settings for the 10 / 25 thresholds.</p>
+<h2 id="21-notifications-inbox-and-reminders-v1-2026-12-10">21. Notifications inbox and reminders v1 (2026-12-10)</h2>
+<p>Slice 21 of <code>docs/features/okr/tasks.md</code> (spec F12, AC9, AC18).
+- <strong>Inbox:</strong> a new rail module, Inbox, with a red unread badge ("2 new" in the sidebar). It lists my notifications, newest first, with unread in bold. You can search and filter read / unread. Open marks an item read and goes to it. Mark all read has Undo.
+- <strong>Triggers:</strong>
+  - confidence drop of 3+ points → the team lead (AC9);
+  - a key result turned At risk or Off track → objective owner, key result owner and team lead;
+  - an ask for help → the asked team's lead (alongside the existing email);
+  - never to the person who caused it.
+- <strong>Reminders:</strong> a daily job (<code>/api/cron/reminders</code>, weekdays 08:00 UTC, needs <code>CRON_SECRET</code>).
+  - Friday: "check-in due" to owners with key results not checked in this week.
+  - Monday: "check-in missed" to owners who missed last week; after two misses in a row the team lead is told (AC18).
+  - These go in-app and by email (no email in the demo). Never at weekends.
+- <strong>Settings tab:</strong> mute any trigger except asks addressed to you. Saving has Undo.
+- <strong>Data:</strong>
+  - new table <code>notifications</code> (migration <code>0010_notifications</code>);
+  - mutes are stored in <code>user_prefs</code> (<code>notify.muted</code>);
+  - the demo seeds a few items for Tor L. and Paul W.;
+  - rules <code>isMuted</code>, <code>dueReminders</code>, <code>missedReminders</code>, <code>worsened</code> are unit-tested.
+- <strong>Left out:</strong>
+  - the inbox lives in the rail, not the top bar;
+  - per-user time zones and quiet hours (UTC for now);
+  - weekly and leadership digests;
+  - Slack / Teams;
+  - mention and review notifications (they come with discussion, slice 22, and approval, slice 26);
+  - grouping by object.</p>
+<h2 id="22-discussion-and-kudos-v1-2026-12-10">22. Discussion and kudos v1 (2026-12-10)</h2>
+<p>Slice 22 of <code>docs/features/okr/tasks.md</code> (spec F18; collaboration part of every feature).
+- <strong>Discussion on objectives and key results</strong> (in their drawers):
+  - threads with replies; Resolve / Reopen; resolved threads fold to one line;
+  - an open-thread count;
+  - anyone in the org can comment;
+  - <code>@Name</code> mentions notify the person (inbox, "Mention"), and the owner is told of new comments.
+- <strong>Check-ins:</strong> reactions 👍 🎉 👀 with counts (mine pressed), and a small thread per check-in ("Comment").
+- <strong>Kudos:</strong> "Give kudos" on a key result that reached its target. It posts to the discussion and to the team's "This week" feed, and tells the owner.
+- Every post, reply, resolve, reaction and kudos shows a toast with Undo.
+- <strong>Data:</strong> table <code>comments</code> (kind comment / kudos / reaction, on objective / kr / check_in, reply parent, resolved; migration <code>0011_comments</code>). The demo has a thread on Hamburg partners signed. Rules <code>mentions</code>, <code>threads</code>, <code>reactionCounts</code>, <code>canKudos</code> are unit-tested.
+- <strong>Left out:</strong>
+  - suggested edits (slice 31);
+  - editing or deleting a comment (Undo covers mistakes);
+  - mention autocomplete;
+  - an unanswered-questions count per team;
+  - Slack / Teams posting;
+  - live presence.</p>
+<h2 id="23-history-and-compare-2026-12-10">23. History and Compare (2026-12-10)</h2>
+<p>Slice 23 of <code>docs/features/okr/tasks.md</code> (spec F14, AC14).
+- <strong>History tab</strong> in the objective and key result drawers (next to Overview):
+  - one timeline, newest first, of check-ins (week, value, status, confidence, note), changes (field, before → after) and comments, replies and kudos;
+  - each line shows who and when; a "Show" filter limits it to check-ins, changes or comments;
+  - an objective's history includes its key results, each line naming its key result.
+- <strong>Reports › Compare</strong> (new Reports module in the rail):
+  - every key result of the current period on two dates: value and status on each date, the change in progress points and the check-ins in between;
+  - search, a "Moved" filter (status changed, up, down, no change), and rows open the key result drawer;
+  - below the table, the edits to objectives and key results between the dates, with before and after, who made them and when;
+  - the dates are in the link (<code>reports?tab=compare&amp;from=…&amp;to=…</code>) so a comparison can be shared; the default is period start to today.
+- <strong>Data:</strong> reads the existing <code>events</code> table (written by every tracked change), plus check-ins and comments; no migration. The demo has three past edits. Rules <code>timeline</code>, <code>compareRange</code>, <code>stateAt</code>, <code>compareKr</code> are unit-tested.
+- <strong>Left out:</strong>
+  - the rest of Reports (slice 24);
+  - comparing past periods (current period only);
+  - history for units, people and follow-ups;
+  - exporting the comparison.</p>
+<h2 id="24-reports-2026-12-10">24. Reports (2026-12-10)</h2>
+<p>Slice 24 of <code>docs/features/okr/tasks.md</code> (spec F11). Reports now has four tabs: Overview, Teams, Cycles, Compare.
+- <strong>Overview</strong> (with a period picker):
+  - tiles for average progress (weighted), on track, checked in this week, and net confidence;
+  - progress by week and check-in rate by week;
+  - key result health;
+  - <strong>By strategic pillar</strong>: key results grouped by the pillar their objective serves, directly or through the objective it supports.
+- <strong>Teams:</strong> each team's own key results (progress, on / risk / off / none, this week's and the average check-in rate), plus the <strong>check-in discipline heat map</strong> (teams × weeks; green 80%+, amber 50%+, red below).
+- <strong>Cycles:</strong> every period with OKRs side by side, including the average key result score of closed periods.
+- <strong>CSV export:</strong> key results (team, objective, owner, start / current / target, progress, status, confidence, last check-in) and teams. UTF-8 with a BOM; cells starting with = + − @ are escaped.
+- <strong>Shared:</strong> a new <code>HeatMap</code> chart (in the catalogue), and a <code>percent</code> option on <code>WeekBars</code>. Rules <code>checkInRate</code>, <code>rateTone</code>, <code>rollup</code>, <code>toCsv</code> are unit-tested. No migration.
+- <strong>Left out:</strong>
+  - "By priority" (the spec's priorities are covered by strategic pillars);
+  - scheduled or emailed reports;
+  - PDF board pack;
+  - custom report builder;
+  - filters by person.</p>
+<h2 id="25-quality-checker-2026-12-10">25. Quality checker (2026-12-10)</h2>
+<p>Slice 25 of <code>docs/features/okr/tasks.md</code> (spec F8, wave 1; AC11).
+- <strong>Live hints while typing</strong> in the objective and key result forms. They are advice, never a block, and screen readers announce them.
+  - Key result:
+    - reads like a task (starts with launch, build, hold, create, implement, run, ship, set up, roll out and similar), "This reads like a task" (AC11);
+    - the target equals the start.
+  - Objective:
+    - title under 10 or over 120 characters;
+    - no supports link (not needed at the top of the organisation).
+- <strong>Grade A–D</strong> on every objective, in its drawer (Quality), with the hints behind it. The grade also counts:
+  - no key results, or more than 5;
+  - more than 3 objectives in the team this period;
+  - each key result's hints.
+  - A means no issues, B one, C two or three, D four or more.
+- Rules <code>krHints</code>, <code>objectiveHints</code>, <code>grade</code> are unit-tested. No migration.
+- <strong>Left out:</strong>
+  - AI drafts and AI summaries (wave 2, not in this MVP);
+  - reviewer hints as comments;
+  - the set check for a planning session (coverage, leading / lagging balance, owner workload);
+  - "all key results are milestones" (there is no milestone type yet).</p>
+<h2 id="26-planning-and-approval-2026-12-10">26. Planning and approval (2026-12-10)</h2>
+<p>Slice 26 of <code>docs/features/okr/tasks.md</code> (spec F9; AC2, AC3).
+- <strong>Approval state</strong> per objective: Draft → In review → Approved → Published.
+  - Objectives made in (or carried to) the next period start as drafts. Everything in the current period is published, so mid-cycle objectives skip review.
+  - The objective drawer shows the state and, after "Request changes", the reviewer's note.
+- <strong>Send to review</strong> (owner, admins, unit leads):
+  - disabled, with the reason shown, while the objective has no supports link (AC2), no key results, or a key result whose target equals its start (AC3, as far as our data goes);
+  - tells the lead of the unit above.
+- <strong>Review:</strong> admins and leads of any unit above can Approve (next period: Approved, waiting to publish; current period: published at once) or Request changes with a note (back to Draft). The owner is told in the inbox.
+- <strong>Planning board:</strong> Execution › Planning shows the next period's objectives by state, with search, a team filter, a grade, the first blocker and the owner. Cards open the drawer.
+- <strong>Publish approved:</strong> admins publish every approved objective of the next period in one step, and owners are told. Starting the period itself stays in Settings › Periods.
+- Every step shows a toast with Undo.
+- <strong>Data:</strong> <code>objectives.approval</code> and <code>objectives.review_note</code> (migration <code>0012_approval</code>; existing next-period objectives become drafts). The demo's Q3 has one draft without a link, one objective in review and one approved. Rules <code>sendBlockers</code>, <code>canReview</code>, <code>approvedState</code>, <code>newState</code> are unit-tested.
+- <strong>Left out:</strong>
+  - review on whole team sets and peer feedback;
+  - several reviewers and due dates;
+  - resolving the request-changes thread before resubmitting;
+  - checking open dependencies before the cycle starts;
+  - the planning session (P14);
+  - AC1's "publish cycle makes it Active" (publishing and starting stay two steps).</p>
+<h2 id="27-dependencies-v2-and-alignment-2026-12-10">27. Dependencies v2 and alignment (2026-12-10)</h2>
+<p>Slice 27 of <code>docs/features/okr/tasks.md</code> (spec F5; AC10).
+- <strong>Decline an ask:</strong>
+  - Anyone in the asked team can decline an open or accepted ask. A reason is required (AC10).
+  - The ask shows "Declined" and the reason, in Asks to us, the key result's follow-up and the Follow-up list (new "Declined" filter).
+  - The asking key result shows an <strong>Ask declined</strong> risk flag next to its status.
+  - The asker and the key result's owner are told in the inbox.
+  - Undo reopens the ask.
+  - Declined asks no longer count as open or overdue.
+- <strong>Strategy › Alignment:</strong>
+  - a matrix of units (tree order) × strategic pillars, plus "Not linked";
+  - each cell lists the objectives serving that pillar, directly or through the key result they support up the chain, with a status dot, and opens the objective drawer;
+  - each pillar's header shows its coverage, or "No OKRs support this" in red;
+  - a period picker.
+- <strong>Data:</strong> <code>follow_ups.status</code> gains <code>declined</code>, plus <code>follow_ups.decline_reason</code> (migration <code>0013_declined</code>). Rules <code>canDecline</code>, <code>riskFlag</code>, <code>isClosed</code>, <code>pillarOf</code>, <code>alignment</code> are unit-tested.
+- <strong>Left out:</strong>
+  - the alignment tree, org chart and cascade views;
+  - many-to-many supports links;
+  - a separate thread per dependency (use the key result's discussion);
+  - "Delivered" as its own state (Done covers it);
+  - sharing or exporting a filtered alignment view;
+  - surfacing declined asks in the next review (slice 28).</p>
+<h2 id="2026-12-10--mid-cycle-review-and-target-change-requests-slice-28-spec-f10-ac12">2026-12-10 — Mid-cycle review and target change requests (slice 28, spec F10, AC12)</h2>
+<ul>
+<li><strong>What it does:</strong></li>
+<li>an owner or editor of a key result in the running period clicks "Change target", gives a new target and a reason;</li>
+<li>on a committed OKR, someone who cannot approve sends a request: the nearest unit lead is notified, the drawer shows "Target change waiting" and the request; editing the target directly is blocked with a pointer to the request;</li>
+<li>approvers (admins and leads of the unit or a unit above), and anyone on an aspirational OKR, change the target at once; the change is still recorded;</li>
+<li>the approver approves or turns the request down in the drawer; the requester is notified; on approval the target changes and the trend chart shows a dashed marker on the week of the decision, with "Target changed from X to Y";</li>
+<li>Reports › Mid-cycle review: week n of N, the expected progress by now, objectives on pace, objectives against the expected pace (furthest behind first, with the gap), average confidence by week, and a "Needs attention" list of key results with why (off track, at risk, no check-in for two weeks, ask declined, confidence dropped, target change waiting); a row opens the key result.</li>
+<li>Every write shows a toast with Undo.</li>
+<li><strong>Data:</strong> <code>change_requests</code> (before, after, reason, requested by, status, decided by and when, note), migration <code>0014_change_requests</code>. Rules <code>canApproveChange</code>, <code>needsApproval</code>, <code>isStale</code>, <code>attention</code> are unit-tested. The demo has one approved change (Alerts handled automatically) and one waiting for Samuel O. (Automation playbooks live).</li>
+<li><strong>Left out:</strong></li>
+<li>changes to anything other than the target (title, owner and start edit as before);</li>
+<li>a review meeting mode with notes and agreed actions;</li>
+<li>a decision note field in the UI (the column exists);</li>
+<li>several pending requests on one key result (one at a time).</li>
+</ul>
+<h2 id="2026-12-10--team-retrospective-and-confidence-accuracy-slice-29-spec-f10-uf8">2026-12-10 — Team retrospective and confidence accuracy (slice 29, spec F10, UF8)</h2>
+<ul>
+<li><strong>What it does:</strong></li>
+<li>Execution › Close gains "Team retrospectives": one row per team with key results in the period, showing average confidence at mid-cycle, final score, confidence accuracy and the retrospective;</li>
+<li>the team lead (or a lead above, or an admin) writes three short answers: what worked, what did not, what we change next period; saving shows a toast with Undo; editing replaces the answers;</li>
+<li>"Confidence accuracy": a scatter of each key result's confidence at mid-cycle (0–10) against its final score (0.0–1.0), with the ideal diagonal and the overall accuracy;</li>
+<li>accuracy = 100 minus the mean gap between confidence/10 and score, in points;</li>
+<li>closed periods show their retrospectives via the period picker; the demo has last quarter's for Security Operations.</li>
+<li><strong>Data:</strong> <code>retros</code> (period, unit, worked, not worked, change, author; one per unit and period), migration <code>0015_retros</code>. Rules <code>midWeek</code>, <code>confidenceAccuracy</code>, <code>canWriteRetro</code>, <code>retroDone</code> are unit-tested.</li>
+<li><strong>Left out:</strong></li>
+<li>review states (Draft, Scheduled, Held, Published) and a published read-only review page;</li>
+<li>adding the review to a meeting agenda or board pack, PDF export;</li>
+<li>retro learnings as the first step of the next planning session;</li>
+<li>comments on retrospective answers.</li>
+</ul>
+<h2 id="2026-12-10--visibility-board-viewer-and-trash-slice-30-spec-f13-f2-ac15-ac16-ac24">2026-12-10 — Visibility, board viewer and trash (slice 30, spec F13, F2; AC15, AC16, AC24)</h2>
+<ul>
+<li><strong>What it does:</strong></li>
+<li>an objective can be private, with a reason: only its owner, leads of its unit or a unit above, and admins see it (and its key results, history and discussion); for anyone else the link shows nothing and it is left out of every list, chart and report;</li>
+<li>board members (role permission <code>okrs: company</code>) are read-only and see only the public company OKRs;</li>
+<li>deleting an objective moves it to Execution › Trash with its key results and check-ins, logs a delete event, and shows Undo; whoever may edit it can restore it for 30 days; older items are purged when the trash is opened;</li>
+<li>the drawer shows "Private: reason"; the objective form has Visibility and the reason.</li>
+<li><strong>Data:</strong> <code>objectives.visibility</code>, <code>private_reason</code>, <code>deleted_at</code> (migration <code>0016_visibility_trash</code>). Rules <code>canSeeObjective</code>, <code>inTrash</code>, <code>daysLeft</code>, <code>canRestore</code>, <code>privateError</code> are unit-tested.</li>
+<li><strong>Left out:</strong></li>
+<li>sharing a private objective with named people, access requests, expiring board links;</li>
+<li>counting private objectives in reports as "private";</li>
+<li>trash for single key results (they are still deleted at once, with Undo);</li>
+<li>delegated edit rights and the commenter role.</li>
+</ul>
+<h2 id="2026-12-10--suggested-edits-slice-31-spec-f2-ac21">2026-12-10 — Suggested edits (slice 31, spec F2, AC21)</h2>
+<ul>
+<li><strong>What it does:</strong></li>
+<li>anyone who sees an objective or key result but cannot edit it (not board viewers) clicks "Suggest a title", gives a new title and an optional reason;</li>
+<li>the owner is notified; the drawer shows "Suggested titles" with Accept and Decline for whoever may edit;</li>
+<li>Accept renames the item; Decline keeps it; the suggester is notified, and the decision is in the item's History; every step has Undo.</li>
+<li><strong>Data:</strong> <code>suggestions</code> (on, entity, field, value, note, suggested by, status, decided by and when), migration <code>0017_suggestions</code>. Rules <code>canSuggest</code>, <code>canDecide</code>, <code>suggestionError</code> are unit-tested.</li>
+<li><strong>Left out:</strong> suggestions on fields other than the title (targets go through change requests), inline tracked-changes view, and suggestions on comments or check-ins.</li>
+</ul>
+<h2 id="2026-12-10--health-metrics-slice-32-spec-f16">2026-12-10 — Health metrics (slice 32, spec F16)</h2>
+<ul>
+<li><strong>What it does:</strong></li>
+<li>Home › My team has a "Health metrics" panel: up to 8 per team, each with an owner, whether higher or lower is better, and green and red thresholds (amber in between);</li>
+<li>each row shows this week's value and status, the last 4 weeks as coloured values, and a trend arrow (better, worse, flat);</li>
+<li>a metric red in each of the last two weeks shows "Red for 2 weeks: consider a key result for it next period";</li>
+<li>leads (and admins) add and delete metrics (with a confirm); the owner or a lead checks in this week's value; every write has Undo;</li>
+<li>the demo has two for Security Operations (false positives red for two weeks) and Partner NPS for Germany.</li>
+<li><strong>Data:</strong> <code>health_metrics</code>, <code>health_checkins</code> (one value per metric and week), migration <code>0018_health</code>. Rules <code>healthStatus</code>, <code>thresholdError</code>, <code>healthTrend</code>, <code>redForTwoWeeks</code>, <code>canManageHealth</code>, <code>canCheckInHealth</code> are unit-tested.</li>
+<li><strong>Left out:</strong> checking health metrics in on the KR check-in form, editing a metric (delete and add), the weekly digest and sharing, comments on a breach, and creating the suggested key result in one click.</li>
+</ul>
+<h2 id="2026-12-10--okr-library-slice-33-spec-f17">2026-12-10 — OKR library (slice 33, spec F17)</h2>
+<ul>
+<li><strong>What it does:</strong></li>
+<li>Execution › Library: 10 templates by function (sales, product, engineering, customer success, people, finance, operations) and priority type (grow revenue, enter a market, improve retention, certification); cards or table, search and filters;</li>
+<li>each template has an objective, 3–4 key results with suggested metrics and baselines, and suggested initiatives;</li>
+<li>"Use template" opens New objective pre-filled; New objective also has "Start from template"; creating adds the key results (owned by the objective's owner), with Undo for all of it.</li>
+<li><strong>Data:</strong> none new: the library is product data in <code>lib/domain/templates.ts</code> (unit-tested: every template has 3–4 valid key results; filters).</li>
+<li><strong>Left out:</strong> company templates written by users (draft, publish, retire), times used and average score, co-authors and comments, template packs for a planning session, and creating initiatives from the suggestions.</li>
+</ul>
+<h2 id="2026-12-10--okr-import-from-csv-slice-34-spec-f15-wave-1-ac17">2026-12-10 — OKR import from CSV (slice 34, spec F15 wave 1, AC17)</h2>
+<ul>
+<li><strong>What it does:</strong></li>
+<li>Settings › OKRs › Import (admins): upload or paste a CSV with one row per key result;</li>
+<li>Altely guesses the column mapping from the header (including Viva Goals, Perdoo and Tability style names), and each field can be changed;</li>
+<li>the preview lists every bad row with its error (no objective, unknown team or owner, a non-number, a missing target, start equal to target, unknown format) and the good rows in a table;</li>
+<li>Import groups rows into objectives (same title and team) and creates them as Draft in the planning period (next, else current), with their key results; Undo removes everything.</li>
+<li><strong>Data:</strong> none new; the rules are in <code>lib/domain/okrImport.ts</code> (unit-tested, including AC17's 3 bad rows).</li>
+<li><strong>Left out:</strong> Excel files, ready-made mappings per tool, inviting the owners by email, and importing check-in history.</li>
+</ul>
+<h2 id="2026-12-10--cycle-settings-slice-35-spec-f1">2026-12-10 — Cycle settings (slice 35, spec F1)</h2>
+<ul>
+<li><strong>What it does:</strong></li>
+<li>Settings › OKRs › Cycle (admins edit, others read): the current and next period with their dates;</li>
+<li>the check-in day (Monday–Friday, default Friday): "check-in due" reminders go out that day, and "missed" reminders on the next working day;</li>
+<li>the length of the next period (4–26 weeks); later periods follow it; Save shows a toast with Undo;</li>
+<li>"Download calendar (.ics)" (<code>/&lt;org&gt;/calendar.ics</code>): for every open period, the planning week (3 weeks before the start), the weekly check-in, the mid-cycle review and the close;</li>
+<li>objectives added 2 or more weeks into an active period show "Added late" in their side window (demo: Deliver bundles on time).</li>
+<li><strong>Data:</strong> <code>orgs.settings.checkInDay</code>; no migration. Demo objectives are now dated in the planning week before their period. Rules in <code>lib/domain/cycle.ts</code> (unit-tested).</li>
+<li><strong>Left out:</strong> a separate annual cycle, editing a period's dates, a Closing state with a grading window, cycle kickoff notes and announcements, countdown chips, team readiness on the cycle, and department champions.</li>
+</ul>
+<h2 id="2026-12-10--team-planning-session-slice-36-spec-f9-p14-uf11">2026-12-10 — Team planning session (slice 36, spec F9 P14, UF11)</h2>
+<ul>
+<li><strong>What it does:</strong></li>
+<li>Execution › Session, per team (Team picker), for the next period;</li>
+<li>step 1, look back: last period's objectives with score, decision and learning, and the retro's "change";</li>
+<li>steps 2–3: everyone in the team adds ideas and dot-votes (3 votes each, one per idea); the top 3 are marked, and a lead turns one into a draft objective with an owner chosen in the room;</li>
+<li>step 4, confidence poll: everyone votes 1–10 on each draft key result's target; the average and range show, and a spread over 4 points says "Wide spread: discuss";</li>
+<li>step 5: a link to the planning board to send the set to review. Every step has Undo.</li>
+<li><strong>Data:</strong> <code>session_ideas</code>, <code>session_votes</code>, <code>confidence_votes</code> (migration 0019); rules in <code>lib/domain/session.ts</code> (unit-tested). Demo: Security Operations has 4 ideas with votes and a poll with a wide spread.</li>
+<li><strong>Left out:</strong> live presence, the timer and facilitator/scribe roles (need a realtime service), grouping duplicate ideas, template packs beside the board, and the capacity bar.</li>
+</ul>
+<h2 id="2026-12-10--board-pack-slice-37-spec-f11--uf9">2026-12-10 — Board pack (slice 37, spec F11 / UF9)</h2>
+<ul>
+<li><strong>What it does:</strong> Reports › Board pack: the mid-cycle review for company OKRs only (where we are, expected by now, objectives on pace, what needs attention, confidence by week), with an "as of" date and a "Print or save as PDF" button. Printing leaves out the app chrome, tabs, filters and buttons and lays the page out A4 landscape.</li>
+<li><strong>Data:</strong> none new (<code>reportReview</code> with a company-only option).</li>
+<li><strong>Left out:</strong> a server-made PDF file, scheduled email of the pack, and adding published reviews and meeting notes to it.</li>
+</ul>
+<h2 id="2026-12-10--integrations-slack-teams-webhooks-and-the-public-api-slice-38-spec-f15">2026-12-10 — Integrations: Slack, Teams, webhooks and the public API (slice 38, spec F15)</h2>
+<ul>
+<li><strong>What it does:</strong> Settings › Integrations (admins): add a Slack, Teams or generic webhook for check-ins and worsened status, send a test, see the last delivery status, remove with Undo; create an API key (shown once) and revoke it. API v1 with a Bearer key: <code>GET /api/v1/objectives</code>, <code>GET /api/v1/key-results</code>, <code>POST /api/v1/key-results/&lt;id&gt;/check-ins</code>.</li>
+<li><strong>Data:</strong> <code>api_keys</code> (only a SHA-256 hash is stored), <code>webhooks</code> (migration 0020); rules in <code>lib/domain/integrations.ts</code> (https only, private hosts blocked, Slack/Teams hosts checked; unit-tested). The demo org records deliveries without sending.</li>
+<li><strong>Left out:</strong> Jira/Linear sync, Slack slash commands and interactive check-ins, OAuth apps, per-key scopes and rate limits.</li>
+</ul>
+<h2 id="2026-12-10--presence-session-timer-stale-edit-guard-slice-39-spec-f14-ac1920">2026-12-10 — Presence, session timer, stale-edit guard (slice 39, spec F14, AC19–20)</h2>
+<ul>
+<li><strong>What it does:</strong> "Also here: …" in objective and key result side windows and in the session room (heartbeat every 2 s, gone after 10 s); the lead starts each session step and its timer counts down for everyone (Undo); saving an objective someone else changed meanwhile is refused with a clear message.</li>
+<li><strong>Data:</strong> <code>presence</code>, <code>session_timers</code> (migration 0021); rules in <code>lib/domain/presence.ts</code> (unit-tested).</li>
+<li><strong>Left out:</strong> realtime co-editing and live cursors, facilitator/scribe roles.</li>
+</ul>
+<h2 id="2026-12-10--drafted-okrs-and-review-summary-slice-40-spec-f8-f10f11">2026-12-10 — Drafted OKRs and review summary (slice 40, spec F8, F10/F11)</h2>
+<ul>
+<li><strong>What it does:</strong> New objective › "Draft from a goal or priority" suggests a title and 3–4 key results (start 0, the team sets its baseline), marked as drafted until Create; Reports › Mid-cycle review › "Draft summary": what moved since last week, what is at risk and why (with the latest check-in note), decisions needed, with Copy. Uses Claude when <code>ANTHROPIC_API_KEY</code> is set, otherwise rules (closest library template; review rules). Nothing is saved until a person creates the objective (toast with Undo).</li>
+<li><strong>Data:</strong> none new; rules in <code>lib/domain/drafts.ts</code> (unit-tested), Claude call in <code>lib/ai/claude.ts</code>. The shared Modal now scrolls when a form is taller than the window.</li>
+<li><strong>Left out:</strong> a persisted "AI-drafted" flag on saved items, the weekly digest email, and drafting from a pillar picker.</li>
+</ul>
+<h2 id="2026-12-10--data-connectors-url-jira-linear-slice-41-spec-f15">2026-12-10 — Data connectors: URL, Jira, Linear (slice 41, spec F15)</h2>
+<ul>
+<li><strong>What it does:</strong> a key result's side window has a "Data source": a URL (JSON path or CSV column), a Jira JQL query or a Linear filter (<code>team:KEY label:Name project:Name</code>), counting done issues or the share done. "Sync now" and a daily job (<code>/api/cron/sync</code>, 06:00 UTC) record this week's check-in as the owner, noted "Synced from …", with Undo. Admins connect Jira (site, email, API token) or Linear (API key) in Settings › Integrations; tokens are stored AES-GCM encrypted.</li>
+<li><strong>Data:</strong> <code>connections</code>, <code>kr_sources</code> (migration 0022); rules in <code>lib/domain/connectors.ts</code> (unit-tested). Demo: "Automation playbooks live" syncs from Jira, simulated (the demo org never calls out).</li>
+<li><strong>Left out:</strong> OAuth apps for Jira/Linear, BI tools (Looker, Power BI) beyond a URL that returns JSON or CSV, and syncing initiatives' status both ways.</li>
+</ul>
+<h2 id="2026-12-10--calendar-subscriptions-and-live-refresh-slice-42-spec-f1-share-f14-ac19">2026-12-10 — Calendar subscriptions and live refresh (slice 42, spec F1 Share, F14, AC19)</h2>
+<ul>
+<li><strong>What it does:</strong> Settings › OKRs › Cycle has "Add to Google Calendar" and "Add to Outlook" (Microsoft 365) next to the .ics download; both subscribe to a signed feed URL that needs no sign-in and shows only cycle dates. Objective and key result side windows and the session room now update live: when anyone saves something on the item, the page refreshes within 2 seconds and open forms keep what was typed.</li>
+<li><strong>Data:</strong> none new (<code>lib/db/calendarFeed.ts</code> signs the feed; the presence heartbeat returns a version of the item).</li>
+<li><strong>Left out:</strong> live cursors and character-by-character merging, and creating single events in people's calendars through Microsoft Graph.</li>
+</ul>
+<h2 id="2026-12-10--initiatives-workload-and-capacity-slice-43-spec-f4-ac3">2026-12-10 — Initiatives, workload and capacity (slice 43, spec F4, AC3)</h2>
+<ul>
+<li><strong>What it does:</strong> Strategy › Initiatives lists the work behind the key results (status, tasks done/open/blocked, hours spent/planned, next milestone, key results served) with search, team and status filters, New initiative, and a side window (edit, delete with confirm, linked key results, thread). Workload shows each person's open initiatives and hours left; Capacity compares each team's planned hours with members × 13 weeks × 8 focus hours. A key result's side window has Work: linked initiatives, Link work / New initiative, Unlink (all with Undo), blocked count, "Work done, outcome not moving" (more than half the work done, a quarter of the outcome or less), and initiative threads. Send to review is blocked when an objective has no pillar, no supports link and a key result with no linked work (AC3). "Linked initiatives" is a progress source for key results.</li>
+<li><strong>Data:</strong> <code>initiatives</code>, <code>kr_initiatives</code>, <code>units.capacity_hours</code> (migration 0023); rules in <code>lib/domain/initiatives.ts</code> (unit-tested). Demo: four initiatives, one blocked with a thread.</li>
+<li><strong>Left out:</strong> task lists inside an initiative (counts only), syncing initiatives from Jira/Linear, per-week capacity planning.</li>
+</ul>
+<h2 id="2026-12-10--check-in-on-all-back-dated-check-ins-slice-44-spec-f6-ac5-ac6">2026-12-10 — Check in on all, back-dated check-ins (slice 44, spec F6, AC5, AC6)</h2>
+<ul>
+<li><strong>What it does:</strong> Home › Me has "Check in on all (n)": one form with every due key result (last value, expected now, live status, value, confidence, note, No change), Tab between fields, Submit all saves them in one action with one toast ("1 updated, 2 no change") and one Undo. The check-in form has "Counts for": a check-in up to 14 days back is stored with its effective date and entry time, placed in its week on the chart, and shown as "for Mon 30 Nov, entered Thu 10 Dec".</li>
+<li><strong>Data:</strong> <code>check_ins.effective_on</code> (migration 0024); rules in <code>lib/domain/checkins.ts</code> (unit-tested).</li>
+<li><strong>Left out:</strong> a separate P4 page (it is a form on Home › Me), and alerts for back-dated check-ins (they do not notify).</li>
+</ul>
+<h2 id="2026-12-10--timeline-and-columns-views-view-memory-board-override-description-merge-slice-45--parts-of-4748-spec-f2-ac20-ac2630">2026-12-10 — Timeline and Columns views, view memory, board override, description merge (slice 45 + parts of 47–48, spec F2, AC20, AC26–30)</h2>
+<ul>
+<li><strong>What it does:</strong> Execution › Outline has Table, Timeline and Columns. Timeline puts each objective on a bar from the period start to its due date with month ticks and a today line; drag the bar's end (or focus it and use the arrow keys, Shift for a week, Enter to save) to move the due date, logged in History, with Undo. Columns starts with Team or Owner, then lists that group's objectives, then the chosen objective's key results (which open their side window). The chosen view is kept per person; the link carries view, search and filters, so a shared link opens the same way. On Kanban, dropping a key result in another status column asks why (required); Cancel changes nothing; saving overrides the status with Undo. Objectives have a description edited on its own; when two people edit it at once, both changes are kept (three-way merge by line) and the second person is told.</li>
+<li><strong>Data:</strong> <code>objectives.due_on</code>, <code>objectives.description</code> (migrations 0025–0026); rules in <code>lib/domain/timeline.ts</code> and <code>lib/domain/merge.ts</code> (unit-tested). New shared components: <code>Timeline</code>, <code>ColumnBrowser</code>; <code>ListBox</code> takes extra <code>views</code> and <code>linkable</code>.</li>
+<li><strong>Left out:</strong> key result due dates and cadence, co-owners, tags and levels (slice 47 remainder), live cursors in the description, Timeline for key results.</li>
+</ul>
+<h2 id="2026-12-10--company-map-on-mapcanvas-slice-46-spec-f7-ac3138">2026-12-10 — Company map on MapCanvas (slice 46, spec F7, AC31–38)</h2>
+<ul>
+<li><strong>What it does:</strong> Strategy › Company OKRs has Rows | Map (kept per person and in the link). The map shows the company, its priorities, the company objectives (progress, "n of m key results have a team", red at none) and the team objectives that support them; a dashed "No team yet" card with Assign a team under an objective no team supports; a banner counts company key results with no team. Layers: Key results, Teams, Lines, Show gaps only (kept per person and in the link). The shared MapCanvas has Pointer and Hand tools (or hold Space), Ctrl/⌘ + scroll zooms around the cursor within 25–200% (zoom menu, −, +, Fit), plain scroll pans, a minimap, and drag and drop: a team card dropped on another company objective opens the link form (team objective + company key result), invalid targets stay dimmed and refuse the drop. Keyboard: Enter opens a card; M, arrow keys and Enter move it to the same form; Escape cancels. The link is logged in History, with Undo.</li>
+<li><strong>Data:</strong> none new (uses <code>objectives.supports_kr_id</code>); layout, zoom and fit rules in <code>lib/domain/map.ts</code> (unit-tested).</li>
+<li><strong>Left out:</strong> Colour by confidence, the Team filter, NCS on cards, and a team spanning two objectives as one card (it shows under each).</li>
+</ul>
+<h2 id="2026-12-10--shared-key-results-and-peer-feedback-slice-49-spec-f3-f18-ac2223">2026-12-10 — Shared key results and peer feedback (slice 49, spec F3, F18, AC22–23)</h2>
+<ul>
+<li><strong>What it does:</strong> A key result can be shared between teams ("Share with teams" in its side window: a team and a target each). Each team checks in its own share (value, confidence, note); the key result gets that week's roll-up automatically — the sum of the shares and the lowest confidence — in one toast with one Undo. The side window lists the shares with value of target, confidence and who checked in, the roll-up and the confidence spread ("Confidence 5–8"). Only members of a share's team (and the key result's owner) check in a share. A draft objective can be shared with peer teams for feedback ("Ask peers for feedback"): the leads of sibling teams get an inbox item, comment in its discussion and cannot edit; the planning card and the drawer show "Peer feedback" until it is stopped.</li>
+<li><strong>Data:</strong> <code>kr_shares</code>, <code>share_check_ins</code> (migration 0027), <code>objectives.peer_feedback</code> (0028); rules in <code>lib/domain/shares.ts</code> (unit-tested). The demo splits Partner-sourced pipeline between the Partner channel and Northwind Germany.</li>
+<li><strong>Left out:</strong> share history charts, weighting shares, peer feedback on a check-in (it is on the draft set). The board-viewer report link (AC24) was already covered by slice 30.</li>
+</ul>
+<h2 id="2026-12-10--objective-details-slice-47-remainder-spec-f2-f3">2026-12-10 — Objective details (slice 47 remainder, spec F2, F3)</h2>
+<ul>
+<li><strong>What it does:</strong> Objectives get co-owners ("Also responsible"; they may edit like the owner) and tags; the side window shows Co-owners, Tags and Level (the unit type). Key results get a due date and a check-in cadence (every week, two weeks or month; "due" follows the cadence), and two more types: Milestone (done or not: start 0, target 1, shown as Done / Not done) and Stay in a range (low and high end; 100% inside the range).</li>
+<li><strong>Data:</strong> <code>objectives.co_owner_ids</code>, <code>objectives.tags</code>, <code>key_results.due_on</code>, <code>key_results.cadence</code> (migration 0029); <code>cadenceDue</code> and the range rule in <code>lib/domain/okr.ts</code> (unit-tested).</li>
+<li><strong>Left out:</strong> filtering lists by tag, KR due dates on the Timeline.</li>
+</ul>
+<h2 id="2026-12-10--cycle-states-and-asks-delivered-slice-48-remainder-spec-f1-f5">2026-12-10 — Cycle states and asks Delivered (slice 48 remainder, spec F1, F5)</h2>
+<ul>
+<li><strong>What it does:</strong> Settings › Organization › Periods has "Start closing" (the current quarter moves to Closing: grading and carry-over stay open, check-ins lock) and "Add annual cycle" (a 52-week cycle named after the fiscal year, for company objectives, next to the quarters; Start next period ignores it). Asks that are done show as Delivered, with a "Mark delivered" button.</li>
+<li><strong>Data:</strong> state <code>closing</code>, <code>periods.annual</code> (migration 0030); rules in <code>lib/domain/periods.ts</code> (unit-tested).</li>
+<li><strong>Left out:</strong> automatic Closing on the close date + 7 days, readiness per team on the cycle, objectives spanning an annual cycle with quarterly key results.</li>
+</ul>
+<h2 id="2026-12-10--reports-v2-team-filter-saved-and-shared-reports-follow-weekly-digest-slice-50-spec-f11-f12">2026-12-10 — Reports v2: team filter, saved and shared reports, follow, weekly digest (slice 50, spec F11, F12)</h2>
+<ul>
+<li><strong>What it does:</strong> Reports › Overview and Teams take a Team filter (a unit and everything under it). "Save report" keeps the open tab with its period and team, for yourself or shared with everyone; Reports › Saved lists yours and the shared ones (open, Share / Stop sharing, Delete with confirm, all with Undo). Objectives have Follow / Following. The Monday job sends everyone with key results or follows a weekly digest (in the inbox, and by email outside the demo): their key results by status and the progress of the objectives they follow.</li>
+<li><strong>Data:</strong> <code>follows</code>, <code>saved_reports</code> (migration 0031); digest rules in <code>lib/domain/digest.ts</code> (unit-tested). The demo has a shared "Sales &amp; Marketing this quarter" report.</li>
+<li><strong>Left out:</strong> filters by owner or tag, scheduled report emails, unsubscribe per digest section.</li>
+</ul>
+<h2 id="2026-12-10--org-settings-v2-wording-status-thresholds-own-templates-slice-51-spec-f7-f17-f19">2026-12-10 — Org settings v2: wording, status thresholds, own templates (slice 51, spec F7, F17, F19)</h2>
+<ul>
+<li><strong>What it does:</strong> Settings › OKRs › Cycle has Wording and status: call objectives Objectives or Goals, key results Key results, Results or Measures (the whole interface follows), and set how many points behind expected progress a key result turns at risk / off track (default 10 / 25), with Undo. From an objective's side window, "Save as template" saves it with its key results as a draft template; Execution › Library shows the organisation's templates under "Our templates" (drafts only for their owner and admins), admins Publish / Unpublish with Undo, and "Use template" starts a new objective from it.</li>
+<li><strong>Data:</strong> <code>orgs.settings.terms</code>, <code>orgs.settings.thresholds</code>, <code>org_templates</code> (migration 0032); <code>lib/domain/terms.ts</code> (unit-tested).</li>
+<li><strong>Left out:</strong> custom words beyond the lists, per-team thresholds, editing a saved template (save it again instead).</li>
+</ul>
+<h2 id="2026-12-10--more-integrations-excel-sheets-hubspot-salesforce-slack-write-api-sso-slice-52-spec-f13-f15">2026-12-10 — More integrations: Excel, Sheets, HubSpot, Salesforce, Slack, write API, SSO (slice 52, spec F13, F15)</h2>
+<ul>
+<li><strong>What it does:</strong> Import OKRs and Invite people take an Excel file (.xlsx, first sheet) as well as CSV. Key results can sync from a Google Sheets cell (shared sheet, e.g. <code>B4</code>), a HubSpot deal measure (open pipeline, won deals or won amount) or a Salesforce report value, with HubSpot and Salesforce connections in Settings › Integrations. With a Slack connection (team ID), <code>/checkin</code> lists your key results and <code>/checkin &lt;key result&gt; &lt;value&gt; [note]</code> checks in. The API key can now create objectives (<code>POST /api/v1/objectives</code>) and key results (<code>POST /api/v1/objectives/{id}/key-results</code>), acting as the key's owner. With <code>OIDC_ISSUER</code>, <code>OIDC_CLIENT_ID</code> and <code>OIDC_CLIENT_SECRET</code> set, sign-in shows "Sign in with SSO" (OpenID Connect with PKCE; only people who already have a login get in).</li>
+<li><strong>Data:</strong> new source and connection kinds; parsers in <code>lib/domain/xlsx.ts</code>, <code>connectors.ts</code>, <code>slack.ts</code> and <code>lib/auth/oidc.ts</code> (unit-tested). New env: <code>SLACK_SIGNING_SECRET</code>, <code>OIDC_*</code>.</li>
+<li><strong>Left out:</strong> SAML, creating accounts on first SSO sign-in (SCIM), Slack interactive buttons and reminders, Salesforce OAuth (uses an access token), Excel sheets other than the first.</li>
+</ul>
+<h2 id="2026-12-10--okr-views-and-foundation-layout-from-tors-mockups">2026-12-10 — OKR views and Foundation layout (from Tor's mockups)</h2>
+<ul>
+<li><strong>What it does:</strong> Execution's tabs are now the OKR views, with Outline first: Outline (tree with status squares, progress, people, last check-in and follow-up; Table, Timeline or Columns), Strategy (the same objectives grouped under the pillar they serve), Kanban, Heat map (each team against each pillar: share of key results on track) and Map (the company map). Planning, Session, Close, Library and Trash moved to a new Cycle page under Execution (same links as before). "Share view" copies the link to the open view. Strategy › Foundation: pillar cards keep each key result on one line, and How we work, Strategy period and a new Discussion box (latest comments on company OKRs) sit side by side. Share copies the page link.</li>
+<li><strong>Data:</strong> no new tables; <code>pillarGroups</code> and <code>okrHeatMap</code> in <code>lib/db/strategy.ts</code>, share-on-track rule in <code>lib/domain/heat.ts</code> (unit-tested).</li>
+<li><strong>Left out:</strong> Canvas and Plan map views, "Group: team" on Outline, saved named views, Edit on Foundation, the "About this screen" box (help stays behind the ? button), the "Readers" line on Strategy period.</li>
+</ul>
+<h2 id="2026-12-10--list-and-alignment-views-slice-53-spec-p2-p3">2026-12-10 — List and alignment views (slice 53, spec P2, P3)</h2>
+<ul>
+<li><strong>What it does:</strong> Outline has Group (none, team, owner or status, worst first), a Cards view (one card per objective: team, status, progress, owner, key results), Export CSV (objectives and key results as shown) and Bulk edit: tick key results you may edit, pick a new owner and Set owner; one Undo puts every owner back. Strategy › Alignment switches between Matrix, Tree (priorities → company objectives → teams on the map) and Chart (the org chart on the map, each unit with its objective and key result counts and its share on track; a card opens that team). The view is kept per person and in the link.</li>
+<li><strong>Data:</strong> no new tables; <code>groupObjectives</code> and <code>outlineCsv</code> in <code>lib/domain/outline.ts</code>, <code>treeLayout</code> in <code>lib/domain/map.ts</code> (unit-tested); <code>bulkSetKrOwner</code> server action; <code>orgChart</code> query.</li>
+<li><strong>Left out:</strong> bulk edit of fields other than owner; sorting the Cards view.</li>
+</ul>
+<h2 id="2026-12-10--bulk-edit-fields-cards-sort-session-draft-owners-told-spec-p2-ac25">2026-12-10 — Bulk edit fields, Cards sort, session draft owners told (spec P2, AC25)</h2>
+<ul>
+<li><strong>What it does:</strong> Bulk edit sets the owner, due date and check-in cadence of the selected key results in one step (one toast, one Undo). Cards can be sorted by status, progress, due date or owner. Turning a planning-session idea into a draft objective tells its new owner in the inbox (AC25).</li>
+<li><strong>Data:</strong> no new tables; <code>bulkUpdateKrs</code> server action, <code>cardOrder</code> in <code>lib/domain/outline.ts</code> (unit-tested).</li>
+<li><strong>Left out:</strong> bulk edit of team and tags.</li>
+</ul>
+<h2 id="2026-12-10--page-anatomy-one-place-for-pages-views-filters-and-actions-spec-v15-ac39ac42">2026-12-10 — Page anatomy: one place for pages, views, filters and actions (spec v15, AC39–AC42)</h2>
+<ul>
+<li><strong>What it does:</strong> Every page follows the same nine parts. The icon rail has modules only, and the section sidebar is gone (the collapse button hides the rail). The breadcrumb reads Altely / Module / Page and never repeats a word. Page tabs are the module's pages only: Execution has <strong>Execution · Cycle</strong>. Views sit in one view switch at the right end of the page toolbar: Table · Cards · Kanban · Timeline · Columns · Heat map · Map. The switch keeps the rest of the address (search, filters, scope) and is kept per person. Search and filter sit in that toolbar, above and outside the box. <strong>Display</strong> holds group by (strategic priority, team, owner or status), sort (Cards) and fields (Table). The old Strategy view is now Table grouped by strategic priority, with groups as collapsible sections in one box. Old <code>?tab=</code> links still work. Export CSV moved to the header's ⋯ menu. There is no standing Bulk edit button: selecting key results shows a selection bar with the count, Bulk edit and Clear selection, and Esc clears it. Cycle's stages (Planning, Session, Close, Library, Trash) are its view switch. Strategy › Company OKRs is one box grouped by strategic priority, and its Rows · Map switch and Alignment's Matrix · Tree · Chart switch sit in the page toolbar.</li>
+<li><strong>Data:</strong> no new tables; <code>pillarMap</code> query, strategic-priority grouping in <code>groupObjectives</code> (unit-tested), <code>/[org]/execution/export</code> CSV route; shared <code>PageToolbar</code>, <code>PageViewSwitch</code>, <code>DisplayMenu</code>, <code>MoreMenu</code> (in the catalogue); ListBox <code>toolbar</code> and <code>selection</code> slots.</li>
+<li><strong>Left out:</strong> bulk edit of team and tags. (Ask Altely and the other modules' toolbars followed in the next entry.)</li>
+</ul>
+<h2 id="2026-12-10--spec-listener-github-action">2026-12-10 — Spec listener (GitHub Action)</h2>
+<ul>
+<li><strong>What it does:</strong> <code>.github/workflows/spec-sync.yml</code> runs when a push to main changes <code>public/specs/**</code>, or when started by hand with a "since" commit. Claude Code reads the spec diff, changelog and changed mockups, updates the application on a <code>spec-sync/&lt;sha&gt;</code> branch following CLAUDE.md, adds tests, logs the change here and runs <code>npm run check</code>. The workflow then runs build + e2e and opens a pull request with Claude's summary and the e2e result. It never merges.</li>
+<li><strong>Setup:</strong> the repository secret <code>ANTHROPIC_API_KEY</code>. API usage is billed per run.</li>
+<li><strong>Left out:</strong> auto-merge, screenshots in the pull request.</li>
+</ul>
+<h2 id="2026-12-10--ask-altely-inbox-in-the-top-bar-one-toolbar-everywhere-audit-fixes-spec-v15-ac1-ac7-ac20-ac39-ac40">2026-12-10 — Ask Altely, inbox in the top bar, one toolbar everywhere, audit fixes (spec v15, AC1, AC7, AC20, AC39, AC40)</h2>
+<ul>
+<li><strong>What it does:</strong> <strong>Ask Altely</strong> in the top bar (button or Ctrl/⌘ + K) searches objectives, key results, people and pages, and answers simple questions: "what is off track?", "my key results at risk", "no check-in yet" (the answer line counts the key results; each result opens its item). The <strong>inbox</strong> bell moved from the rail to the top bar, with its unread count. Follow-up, Inbox, Reports › Teams and Cycles, Strategy › Initiatives and every Cycle stage (Planning, Close, Library, Trash) now have one toolbar above the box (search, filters, the view switch); boxes stacked under it (team retrospectives, workload, capacity) have no search bar of their own, and Library no longer shows its own Table/Cards switch. From the spec audit: a key result that falls more than the Off track threshold behind expected now shows Off track without waiting for a check-in (unless that week's check-in or an override says otherwise) (AC7); publishing approved objectives of the next cycle makes it the active cycle when no cycle is running (AC1); saving a key result that someone else changed since the form opened is refused instead of overwriting it (AC20). Strategy › Foundation has <strong>Edit</strong> (admins: purpose, ambition, how we work; Undo) and a <strong>Readers</strong> line under Strategy period. Fixed: a write queue that could get stuck after a page refresh, so a later Undo did nothing.</li>
+<li><strong>Data:</strong> no new tables; <code>askIntent</code>/<code>askAnswer</code> in <code>lib/domain/ask.ts</code>, <code>liveStatus</code> in <code>lib/domain/okr.ts</code>, <code>overwrites</code> in <code>lib/domain/okrEdit.ts</code> (all unit-tested); <code>askAltely</code> and <code>updateFoundation</code> server actions; ListBox <code>pageBar</code> and <code>bare</code> options.</li>
+<li><strong>Left out:</strong> free-text answers from a language model (questions are pattern-matched); blocking cycle close until every objective has a decision (the start dialog warns instead, AC13); time-zone-aware reminders (AC18); "people viewed this month" on Readers (no page-view tracking; it shows everyone who can read it); actor and time per row in Compare (AC14); live Timeline refresh for other viewers (AC28).</li>
+</ul>
+<h2 id="2026-12-10--spec-audit-second-pass-ac12-ac13-ac14-ac18-ac28">2026-12-10 — Spec audit, second pass (AC12, AC13, AC14, AC18, AC28)</h2>
+<ul>
+<li><strong>What it does:</strong> A target change request has an <strong>Applies from</strong> date; the chart marker sits on that week, and the approver gets the request in the inbox (AC12). <strong>Start next period</strong> refuses while any objective of the closing period has no decision, and says how many are left (AC13). <strong>Compare</strong> lists check-ins and deleted objectives among the changes, each with who and when, and the table has a "Last change by" column (AC14). Reminders go out at <strong>09:00 in the organisation's time zone</strong> (Settings › OKRs › Cycle; default Europe/Berlin): the job runs at 07, 08 and 09 UTC and each organisation is handled in its own 09:00 hour (AC18). The <strong>Timeline</strong> refreshes for everyone watching when someone moves a bar (AC28).</li>
+<li><strong>Data:</strong> migration <code>0033_change_effective_on</code> (<code>change_requests.effective_on</code>); <code>ungradedCount</code> in <code>lib/domain/periods.ts</code>, <code>localClock</code>/<code>timeZoneOf</code> in <code>lib/domain/cycle.ts</code> (unit-tested); <code>objectivesVersion</code> server action; three reminder crons in <code>vercel.json</code>.</li>
+<li><strong>Left out:</strong> per-person time zones (the org's is used).</li>
+</ul>
+<h2 id="2026-12-10--published-reviews-session-submit-map-search-team-check-in-mode-ac24-ac25-ac31-f6">2026-12-10 — Published reviews, session submit, map search, team check-in mode (AC24, AC25, AC31, F6)</h2>
+<ul>
+<li><strong>What it does:</strong> An admin or team lead can <strong>Publish review</strong> from the quarterly review draft in Reports; board viewers see only published reviews (and the board pack), never the live draft or the attention list (AC24). A planning session ends with <strong>Submit the session</strong> (step 5): the record is stored, the approver is told in the inbox, and the team's planning cards show "Session submitted" with the date (AC25). The company <strong>Map</strong> has the page toolbar's search and status filter, and the count of objectives shown (AC31). <strong>Team check-in mode</strong> on Home › My team steps through the team's key results, the ones without a check-in this week first, with Previous / Check in / Next (F6). Every write has Undo.</li>
+<li><strong>Data:</strong> migration <code>0034_reviews_sessions</code> (<code>published_reviews</code>, <code>session_records</code>); <code>canPublishReview</code>, <code>canSeeLiveReview</code>, <code>sessionSummary</code> in <code>lib/domain/reviews.ts</code>, <code>teamWalk</code> in <code>lib/domain/checkins.ts</code> (unit-tested); <code>publishReview</code> and <code>submitSession</code> server actions.</li>
+<li><strong>Also:</strong> below 1024 px the view switch collapses to one <strong>View: Table ▾</strong> menu (spec v15 page anatomy).</li>
+<li><strong>Left out:</strong> editing a review after publishing (publish again instead); the rest of the page is still desktop-only (min 1280).</li>
+</ul>
+<h2 id="2026-12-11--spec-audit-feature-and-page-gaps-f1-f2-f10f12-f14f18-p3p5-p7-p8-p11-p13-p14">2026-12-11 — Spec audit, feature and page gaps (F1, F2, F10–F12, F14–F18, P3–P5, P7, P8, P11, P13, P14)</h2>
+<ul>
+<li><strong>What it does:</strong> Closes the gaps the feature (F) and page (P) audit found.</li>
+<li><strong>Home:</strong> a company overview; Me shows "waiting on me" and "following"; the team week box shows check-in completion. <strong>Submit all</strong> has Skip with a reason and a status override per row, plus health metrics in the same Undo (P4, F16).</li>
+<li><strong>Objective and key result drawers:</strong> share, a Done chip, confidence history, a summary line (P7), the locked baseline (P8), and <strong>Hand over</strong> to a new owner with a note, which posts a comment and tells them (F2).</li>
+<li><strong>Cycles:</strong> a countdown chip on the period picker and auto-Closing at the period end (F1). Close asks "What worked" and "What did not work" (F10). The library shows how often each template is used (F17).</li>
+<li><strong>Settings › OKRs › Cycle:</strong> limits per team (soft hints, hard cap) and which changes need approval (P13).</li>
+<li><strong>Strategy:</strong> the alignment matrix has a search (P3). Planning shows a coverage strip and open asks (P11). Session shows a capacity check against 8 OKR hours per person per week (P14).</li>
+<li><strong>Reports:</strong> the review has Pace and Owner filters, a 4-week trend column and pending target changes (F11, P5).</li>
+<li><strong>Feed, history and connections:</strong> the feed shows status changes "from → to" (F18). History shows where a change came from: web, API, Slack, sync or AI (F14). Connections flag a data source that has failed to sync for 7 days (F15).</li>
+<li><strong>Digest:</strong> the weekly digest lists kudos, and admins and top-level team leads get a leadership digest (F12).</li>
+<li><strong>Strategy › Outline:</strong> status, confidence and owner, with more quality hints.</li>
+<li><strong>Data:</strong> migration <code>0035_spec_gaps</code> (<code>events.source</code>, <code>kr_sources.last_ok_at</code>, <code>objectives.retro_worked</code>, <code>retro_not_worked</code>, <code>template_id</code>). Domain logic, all unit-tested: <code>countdown</code>/<code>dueToClose</code>, <code>weekCompletion</code>, <code>objectiveSummary</code>, <code>handOverError</code>, <code>isStale</code>, <code>limitsOf</code>/<code>overHardCap</code>, <code>templateUsage</code>, <code>kudosLines</code>/<code>leadershipDigest</code>, <code>capacityCheck</code>. e2e in <code>e2e/spec-gaps.spec.ts</code> and <code>e2e/spec-gaps-2.spec.ts</code>.</li>
+<li><strong>Left out:</strong> per-person capacity settings (8 hours a week for everyone) and showing the event source in Compare. Limits are one organisation-wide setting, as the spec describes ("admin setting for the hard cap").</li>
+</ul>
+<h2 id="2026-12-11--planning-board-by-team-personal-time-zone-locked-tag-list-p11-f12-f2-ac18">2026-12-11 — Planning board by team, personal time zone, locked tag list (P11, F12, F2, AC18)</h2>
+<ul>
+<li><strong>What it does:</strong> The planning board shows <strong>one column per team</strong>, matching the P11 mockup. Under each team name is the state of its set (Draft, In review, Approved or Published); a set is only as far as its least advanced objective. Each card shows its own state. A <strong>Set state</strong> filter sits next to Team. In <strong>Settings › OKRs › Cycle</strong> an admin can lock the <strong>tag list</strong>: new tags on an objective must then come from it (tags it already has stay; an empty list means free tags). In <strong>Inbox › Settings</strong>, each person can choose <strong>My time zone</strong>: reminders and digests reach them at 09:00 on working days there. The organisation's zone is the default.</li>
+<li><strong>Data:</strong> no migration. <code>setState</code> in <code>lib/domain/approval.ts</code>, <code>personTimeZone</code> in <code>lib/domain/cycle.ts</code> and <code>tagsNotAllowed</code> in <code>lib/domain/limits.ts</code> (all unit-tested). The tag list is stored with the limits in the org settings. The zone is stored as the user preference <code>notify.timeZone</code>, through the <code>setTimeZone</code> server action (Undo). Kanban columns take an optional <code>badge</code>.</li>
+<li><strong>Left out:</strong> nothing; any time zone followed in the next entry.</li>
+</ul>
+<h2 id="2026-12-11--any-time-zone-adjustable-planning-capacity-f12-ac18-p14">2026-12-11 — Any time zone, adjustable planning capacity (F12, AC18, P14)</h2>
+<ul>
+<li><strong>What it does:</strong> The organisation's time zone (Settings › OKRs › Cycle) and each person's own (Inbox › Settings) can be any of the 418 IANA time zones, not just a European list. The reminder job runs every hour, and each person gets reminders and digests in the 09:00 hour on a working day where they are. In Settings › OKRs › Cycle an admin sets <strong>OKR hours per person per week</strong> (default 8, 1–40). The planning session's capacity check uses it: people × weeks × hours.</li>
+<li><strong>Data:</strong> no migration. <code>ALL_TIME_ZONES</code> in <code>lib/domain/timezones.ts</code> (a fixed list, so server and browser match), <code>isTimeZone</code> in <code>lib/domain/cycle.ts</code>, <code>okrHours</code> in the org limits (<code>lib/domain/limits.ts</code>, unit-tested). Twenty-four daily cron entries in <code>vercel.json</code>, one per UTC hour.</li>
+<li><strong>Not gaps, checked against the spec:</strong> Ask Altely is specified as "search and questions" (no language model), and Compare shows before, after, actor and time as AC14 asks. Where a change came from is shown in History (F14).</li>
+</ul>
+<h2 id="2026-12-11--ask-altely-drafts-an-objective-from-a-goal-or-a-priority-compare-shows-where-a-change-came-from-f8-f14-ac14">2026-12-11 — Ask Altely drafts an objective from a goal or a priority; Compare shows where a change came from (F8, F14, AC14)</h2>
+<ul>
+<li><strong>What it does:</strong> In <strong>Ask Altely</strong>, any text that is not one of the built-in questions also offers <strong>Draft an objective: <text></strong>. It opens Execution with the New objective form, and the objective with 3–4 key results is drafted from that goal straight away (Claude when a key is set, the rules otherwise; baselines start at 0). Nothing is created until the person presses Create, so Undo is the usual Undo of the create. In <strong>Reports › Compare</strong>, the "Changed by" column and the change list show where a check-in came from (Slack, the API or a connected source), as History does.</li>
+<li><strong>Data:</strong> no migration. The link is <code>/&lt;org&gt;/execution?draft=&lt;goal&gt;</code>; <code>NewObjectiveButton</code> opens the form from it and drops the parameter when the form closes. e2e in <code>e2e/drafts.spec.ts</code>.</li>
+<li><strong>Priorities:</strong> asking "priorities" lists the strategic priorities (with any other words narrowing the list); picking one drafts a company objective for it with the Pillar already set. <code>askIntent(...).priorities</code> in <code>lib/domain/ask.ts</code> (unit-tested).</li>
+<li><strong>Left out:</strong> nothing.</li>
+</ul>
+<h2 id="2026-12-11--spec-re-read-item-by-item-fixes-ac7-ac20-ac263141-f2-f7-f11-f12-p4-p7">2026-12-11 — Spec re-read, item by item: fixes (AC7, AC20, AC26/31/41, F2, F7, F11, F12, P4, P7)</h2>
+<ul>
+<li><strong>How:</strong> the spec was re-read against the code item by item (F1–F18, P1–P14, AC1–AC42). The gaps found and fixed here:</li>
+<li><strong>Same filters in every Execution view (AC26, AC31, AC41):</strong> Table, Kanban and Map all offer Status, Owner and Team under the same link keys (<code>f.status</code>, <code>f.owner</code>, <code>f.team</code>), so switching views shows the same OKRs. The Heat map (rows are teams) has the Team filter and keeps the others in the link. <code>lib/domain/okrFilters.ts</code> (unit-tested).</li>
+<li><strong>Off track without waiting (AC7):</strong> a key result more than 25 points behind expected reads Off track everywhere, also when it has no check-in yet or only one from last week. Counts and tiles agree with the rows. "Not started" stays for the first weeks, as the spec says.</li>
+<li><strong>Check-ins are append-only (AC20, spec business rules):</strong> a second check-in for the same week is a new row with the source "correction"; the latest counts, the earlier one stays in the history, and Undo removes only the new one. Nobody's check-in is overwritten.</li>
+<li><strong>Objective status (F7):</strong> the summary line takes the worst status of its key results (each already using the org's thresholds) and weights progress by key result weight.</li>
+<li><strong>F2 rules:</strong> up to 2 co-owners; the owner must be in the owning team or a team under it (company objectives: anyone); a third visibility, <strong>Unit only</strong> (people in the team and teams under it, plus leads above and admins).</li>
+<li><strong>F12:</strong> followers of an objective are told when one of its key results gets worse; the inbox is grouped by the objective, key result or initiative each notification is about.</li>
+<li><strong>F11:</strong> every report shows its as-of time (organisation time zone).</li>
+<li><strong>P4:</strong> a lead can <strong>Nudge the rest</strong> (Home › My team): an in-app reminder to everyone with key results still due, with Undo.</li>
+<li><strong>P7:</strong> the objective drawer has the tabs Overview · Key results · Initiatives · Check-ins · History · Discussion.</li>
+<li><strong>Data:</strong> no migration (the new enum values are plain text in SQLite). Unit tests for every rule; e2e in <code>e2e/spec-gaps-2.spec.ts</code>, <code>kanban.spec.ts</code> (the card now starts Off track), <code>dependencies.spec.ts</code>.</li>
+<li><strong>Left out, next batch:</strong> the larger F/P items: several supports links per objective (F2/F5), change requests beyond target changes (F10), approver settings and several reviewers (F9), sharing with people and expiring links plus the commenter role (F13), the full report filter set (F11), scoring/permission/notification settings with preview (P13), editable period dates and a kickoff thread (F1), Kanban objective cards and Columns starts (F2), session roles (P14).</li>
+</ul>
+<h2 id="2026-12-11--change-requests-for-any-committed-change-approver-settings-and-several-reviewers-f10-f9">2026-12-11 — Change requests for any committed change; approver settings and several reviewers (F10, F9)</h2>
+<ul>
+<li><strong>What it does (F10):</strong> on a committed key result, <strong>Request a change</strong> now covers the target, the due date, the owner, the weight, dropping the key result, and (when a new key result is added to a committed objective) the addition itself. Each request has a reason and an effective date, waits for the approver, and shows on the key result with before and after. Approving applies it; rejecting an added key result removes it. Every step has Undo. Editing those fields directly on a committed key result is refused with a pointer to Request a change.</li>
+<li><strong>What it does (F9):</strong> in <strong>Settings › OKRs › Limits and approvals</strong> an admin picks <strong>who approves team OKRs</strong> (the department lead, the CEO, or both) and, with several reviewers, <strong>any one approves</strong> or <strong>all must approve</strong>. Company OKRs stay with admins (the CEO or strategy lead role). The objective drawer shows the assigned reviewers (✓ once they approved), the rule and the <strong>review due date</strong> (a week after it was sent). Reviewers can <strong>Approve</strong>, <strong>Approve with comments</strong> (the comment shows on the objective and goes to the owner) or <strong>Request changes</strong>. With "all must approve" each approval is recorded and the objective moves on only after the last one; an admin's approval always completes it.</li>
+<li><strong>Data:</strong> migration <code>0036_change_kinds</code>: <code>change_requests.kind</code>, <code>before_text</code>, <code>after_text</code>; <code>objectives.approved_by</code>, <code>review_due</code>. <code>changePatch</code>/<code>guardedChanges</code> in <code>lib/domain/changes.ts</code>; <code>reviewerUnits</code>, <code>approveStep</code>, <code>reviewDueOn</code> in <code>lib/domain/approval.ts</code> (all unit-tested). e2e in <code>e2e/changes.spec.ts</code> and <code>e2e/planning.spec.ts</code>. Default: both reviewers, any one approves (as before).</li>
+<li><strong>Left out:</strong> review comments on single key results (comments go on the objective's discussion), and the review states Scheduled/Held for F10's mid-cycle review.</li>
+</ul>
+<h2 id="2026-12-11--report-filters-rules-and-notification-settings-with-a-preview-one-history-box-alignment-keeps-its-search-f11-p13-ac40-ac41">2026-12-11 — Report filters, rules and notification settings with a preview, one History box, Alignment keeps its search (F11, P13, AC40, AC41)</h2>
+<ul>
+<li><strong>Report filters (F11):</strong> Reports › Overview and Teams have one line with search and the filters <strong>Owner, Priority, Status and Type</strong> next to the team and cycle pickers. They are kept in the link (<code>?q=</code>, <code>?f.owner=</code> …), so a saved or shared report keeps them; the line shows how many key results are in the report. <code>matchesReport</code> in <code>lib/domain/reports.ts</code> (unit-tested).</li>
+<li><strong>Rules, permissions and notifications (P13):</strong> a new box in Settings › OKRs: team objectives need a supports link (on by default; off lets them go to review without one), members may create their own team's objectives (off by default), and the check-in day reminder, missed check-in reminder and weekly digest can each be switched off for the organisation. A <strong>preview</strong> says in plain words what the choices mean before you save; Save has Undo. <code>rulesOf</code>/<code>rulesPreview</code> in <code>lib/domain/orgRules.ts</code> (unit-tested); the reminder job, <code>sendBlockers</code> and <code>canCreateObjective</code> follow them.</li>
+<li><strong>Strategy › History (AC40):</strong> one box, "Closed periods", with a collapsible section per period instead of a box each.</li>
+<li><strong>Alignment (AC41):</strong> the toolbar with search and the view switch stays the same in Matrix, Tree and Chart; the search also narrows the Tree and the Chart (matching units with the units above them), and stays in the link.</li>
+<li><strong>Data:</strong> no migration (settings are JSON on the org).</li>
+<li><strong>Left out:</strong> chart annotations and scheduled report emails (F11), and scoring-band settings (P13: the bands stay 0.0–0.3 / 0.4–0.6 / 0.7–1.0 as the spec sets them).</li>
+</ul>
+<h2 id="2026-12-11--cycle-dates-set-by-the-admin-and-a-kickoff-thread-f1">2026-12-11 — Cycle dates set by the admin and a kickoff thread (F1)</h2>
+<ul>
+<li><strong>What it does:</strong> Settings › OKRs › Cycle now sets the next period's <strong>start date</strong> as well as its length. It must be a Monday after the current period ends (within a year); Save has Undo, and the .ics calendar follows. The planning board has a <strong>Kickoff</strong> box: the cycle's discussion thread, where leaders talk through the plan and any date changes before an admin applies them (comment, reply, resolve, Undo, @mentions as everywhere else; board viewers only read).</li>
+<li><strong>Data:</strong> no migration. <code>nextStartError</code> in <code>lib/domain/cycle.ts</code> (unit-tested); comments <code>on = "period"</code> (plain text in SQLite). e2e in <code>e2e/cycle.spec.ts</code> and <code>e2e/planning.spec.ts</code>.</li>
+<li><strong>Left out:</strong> the per-team planning-week checklist with owners and due dates (the planning board's set state per team covers draft → review → approved), and cycle champions per department.</li>
+</ul>
+<h2 id="2026-12-11--approve-re-checks-the-review-rules-a-link-to-a-hidden-okr-says-access-is-denied-ac3-ac15">2026-12-11 — Approve re-checks the review rules; a link to a hidden OKR says access is denied (AC3, AC15)</h2>
+<ul>
+<li><strong>AC3:</strong> approving an objective runs the same checks as Send to review (supports link, key results with a target, linked work or a priority). If key results changed while it was in review, the reviewer is told what is missing and nothing is approved.</li>
+<li><strong>AC15:</strong> opening a link to an objective or key result the person may not see shows "You don't have access to that item" and nothing else about it.</li>
+<li><strong>Data:</strong> no migration. <code>openDenied</code> in <code>lib/db/visibility.ts</code>; e2e in <code>e2e/visibility.spec.ts</code>.</li>
+<li><strong>Left out:</strong> nothing.</li>
+</ul>
+<h2 id="2026-12-11--share-with-people-delegate-edit-rights-access-requests-f13">2026-12-11 — Share with people, delegate edit rights, access requests (F13)</h2>
+<ul>
+<li><strong>What it does:</strong> the objective drawer has a <strong>Sharing</strong> field. The owner, the unit's leads and admins can <strong>Share…</strong> an objective with named people (they see it even when it is private or unit only) and <strong>delegate edit rights for the cycle</strong> (delegates edit it and its key results; every change is logged in History). Someone who opens a link to an objective they may not see gets "You don't have access" and a <strong>Request access</strong> button; the owner is told, and the drawer lists the request as <strong>Pending</strong> with <strong>Grant</strong> (shares it) and <strong>Deny</strong>. Decided requests show <strong>Granted</strong> or <strong>Denied</strong> and who decided. Every step has Undo and tells the person.</li>
+<li><strong>Data:</strong> migration <code>0037_sharing</code>: <code>objectives.shared_with</code>, <code>objectives.delegates</code>, table <code>access_requests</code>. <code>canSeeObjective</code>, <code>canEditObjective</code>, <code>canShareObjective</code> (unit-tested); actions in <code>lib/db/accessActions.ts</code>; e2e in <code>e2e/visibility.spec.ts</code>.</li>
+<li><strong>Left out:</strong> expiring board links and a separate commenter role (members who don't own an OKR already comment and suggest without editing), and team leads opening drafting rights to the whole team during planning week (the "members can create" rule in Settings › OKRs covers it).</li>
+</ul>
+<h2 id="2026-12-11--several-supports-links-per-objective-f2-f5">2026-12-11 — Several supports links per objective (F2, F5)</h2>
+<ul>
+<li><strong>What it does:</strong> besides its main supports link, an objective can <strong>also support</strong> up to five more key results (company objectives, priorities' OKRs or other teams' key results). The form adds them as chips; the drawer lists them as links; the company map shows a team objective under each company key result it supports.</li>
+<li><strong>Data:</strong> migration <code>0038_also</code>: <code>objectives.also_supports</code> (JSON list of key result ids, checked to be in the organisation). e2e in <code>e2e/okr-edit.spec.ts</code>.</li>
+<li><strong>Left out:</strong> the alignment matrix and coverage counts still follow the main link; the map draws one line per team objective.</li>
+</ul>
+<h2 id="2026-12-11--alignment--cascade-f5">2026-12-11 — Alignment › Cascade (F5)</h2>
+<ul>
+<li><strong>What it does:</strong> a fourth Alignment view, <strong>Cascade</strong>: the top-down list from each strategic priority to its company objectives and the team objectives that support them, as a foldable tree with team and progress. It shares the page's search (a match keeps its parents) and opens items in the side window.</li>
+<li><strong>Data:</strong> no new data; it uses the company map's data. e2e in <code>e2e/okr-views.spec.ts</code>.</li>
+<li><strong>Left out:</strong> image export of the alignment views.</li>
+</ul>
+<h2 id="2026-12-11--kanban-by-team-or-owner-overrides-and-owner-changes-on-the-chart-f2-f14">2026-12-11 — Kanban by team or owner; overrides and owner changes on the chart (F2, F14)</h2>
+<ul>
+<li><strong>What it does:</strong> OKRs › Kanban has a <strong>Columns</strong> choice: Status (key result cards, as before), Team or Owner (objective cards with progress, status and confidence). Dropping an objective on another team asks to confirm, then moves it (the owner stays if they belong to the new team, otherwise the team lead takes over); dropping on another owner opens the hand-over with that person picked. The choice is kept in the link (<code>?by=</code>). Progress charts now also mark status overrides (with the reason) and direct owner changes, next to approved change requests.</li>
+<li><strong>Data:</strong> no new tables; owner changes come from the event log. Unit test in <code>lib/domain/okr.test.ts</code>, e2e in <code>e2e/views.spec.ts</code>.</li>
+<li><strong>Left out:</strong> nothing (Alt+← / Alt+→ moves a focused card to the column before or after, added 2026-12-11).</li>
+</ul>
+<h2 id="2026-12-11--review-states-decisions-and-a-live-review-mode-f10">2026-12-11 — Review states, decisions and a live review mode (F10)</h2>
+<ul>
+<li><strong>What it does:</strong> a drafted mid-cycle review can be <strong>saved as a draft</strong>, <strong>scheduled</strong> for a date, <strong>held</strong> and then <strong>published</strong> (publishing straight from the draft still works). Board viewers see published reviews only. Each decision has an owner, a due date and Open/Done. <strong>Live review</strong> on a scheduled review shows who else is here, the agenda (at-risk items first) with a 5-minute timer per item, and a scribe role: whoever takes notes adds decisions.</li>
+<li><strong>Data:</strong> migration <code>0039_review_states</code> adds <code>state</code>, <code>scheduled_on</code>, <code>items</code> and <code>scribe_id</code> to <code>published_reviews</code>. Unit test in <code>lib/domain/reviews.test.ts</code>, e2e in <code>e2e/drafts.spec.ts</code>.</li>
+<li><strong>Left out:</strong> nothing (since 2026-12-11 the agenda timer is shared through the review heartbeat, and leads and admins are reminded the day before a scheduled review).</li>
+</ul>
+<h2 id="2026-12-11--events-on-charts-and-weekly-report-emails-f11">2026-12-11 — Events on charts and weekly report emails (F11)</h2>
+<ul>
+<li><strong>What it does:</strong> Reports › Overview has <strong>Events on charts</strong>: admins (anywhere) and leads (their teams) annotate a date with an event ("Price change") for the whole organisation or one team; it shows as a marker on every progress chart of that team and the teams under it. A saved report can be <strong>emailed weekly</strong> to its owner (with the Monday digest; in-app always, email outside the demo).</li>
+<li><strong>Data:</strong> migration <code>0040_annotations</code> adds <code>annotations</code> and <code>saved_reports.email_weekly</code>. Unit test in <code>lib/domain/reports.test.ts</code>, e2e in <code>e2e/reports-v2.spec.ts</code>.</li>
+<li><strong>Left out:</strong> nothing (since 2026-12-11 a point on the progress chart starts a comment on that week, and the weekly email carries the headline numbers and attaches the key results as CSV).</li>
+</ul>
+<h2 id="2026-12-11--commenter-role-and-access-that-ends-on-a-date-f13">2026-12-11 — Commenter role and access that ends on a date (F13)</h2>
+<ul>
+<li><strong>What it does:</strong> a new system role, <strong>Commenter</strong>, sees what members see and can comment and suggest edits, but never checks in, creates, edits or shares. Admins can set <strong>Access until</strong> on a person (Settings › Organization › Users, in the person's side window): after that day the person (e.g. a board member) opens nothing in the organisation and sees "Your access has ended"; in the demo a button goes back to the default person. Admins never lose access.</li>
+<li><strong>Data:</strong> migration <code>0041_access_until</code> adds <code>people.access_until</code>; the Commenter role is in the product defaults and the demo seed (<code>permissions.okrs = "comment"</code>). Unit tests in <code>lib/domain/permissions.test.ts</code>, e2e in <code>e2e/visibility.spec.ts</code>.</li>
+<li><strong>Left out:</strong> guests (external advisors): the spec puts them in wave 3. Anonymous share links shipped on 2026-12-11 (see below).</li>
+</ul>
+<h2 id="2026-12-11--save-maps-and-alignment-views-as-images-f5">2026-12-11 — Save maps and alignment views as images (F5)</h2>
+<ul>
+<li><strong>What it does:</strong> <strong>Save as image</strong> downloads the whole company map (every map on MapCanvas, from its tools) or the current Alignment view (Matrix, Chart, Cascade) as a PNG for a board pack. PDF stays with the browser's print dialog.</li>
+<li><strong>Data:</strong> none; uses the <code>html-to-image</code> package in the browser. e2e in <code>e2e/okr-views.spec.ts</code>.</li>
+<li><strong>Left out:</strong> nothing (since 2026-12-11 a dialog offers the whole picture or only the visible area, and the status legend under the image).</li>
+</ul>
+<h2 id="2026-12-11--planning-session-roles-p14">2026-12-11 — Planning session roles (P14)</h2>
+<ul>
+<li><strong>What it does:</strong> the session room shows the <strong>facilitator</strong>, the <strong>scribe</strong> and the <strong>participants</strong> present. A team lead names a facilitator from the team, who can then run the step timers like a lead; anyone takes the scribe role with <strong>Take notes</strong> and keeps the session notes, which everyone sees live.</li>
+<li><strong>Data:</strong> migration <code>0042_session_roles</code> adds <code>facilitator_id</code>, <code>scribe_id</code> and <code>notes</code> to <code>session_timers</code> (a row with step −1 holds roles before any step runs). Unit test in <code>lib/domain/presence.test.ts</code>, e2e in <code>e2e/drafts.spec.ts</code>.</li>
+<li><strong>Left out:</strong> nothing (since 2026-12-11 leads, admins and the facilitator merge a duplicate idea into another; its votes move over).</li>
+</ul>
+<h2 id="2026-12-11--columns--rows-and--l-linking-f2-f5">2026-12-11 — Columns: "+" rows and ⌥ L linking (F2, F5)</h2>
+<ul>
+<li><strong>What it does:</strong> in OKRs › Columns, a <strong>+ Add objective</strong> row adds an objective to the team chosen on the left, and <strong>+ Add key result</strong> adds a key result to the chosen objective (for people who may). With an objective selected, <strong>⌥ L</strong> (Alt+L) links it to another team's key result (its "supports" link), with Undo.</li>
+<li><strong>Data:</strong> none; reuses the objective and key result forms and the supports link. e2e in <code>e2e/views.spec.ts</code>.</li>
+<li><strong>Left out:</strong> nothing (since 2026-12-11 a fourth column lists the chosen key result's initiatives; "Open the key result" opens its drawer).</li>
+</ul>
+<h2 id="2026-12-11--closing-the-remaining-gaps-f2-f5-f10-f11-f13-p14">2026-12-11 — Closing the remaining gaps (F2, F5, F10, F11, F13, P14)</h2>
+<ul>
+<li><strong>Kanban (F2):</strong> Alt+← / Alt+→ moves a focused card, the same as a drop (status cards ask for the override reason; team and owner cards confirm).</li>
+<li><strong>Columns (F2):</strong> a fourth column lists the chosen key result's initiatives; one opens the initiative, "Open the key result" opens its drawer.</li>
+<li><strong>Image export (F5):</strong> "Save as image" asks for the whole picture or only the visible area (maps) and adds the status legend under it; the minimap is left out.</li>
+<li><strong>Live review (F10):</strong> the agenda timer is stored on the review and shared through its heartbeat, so every screen shows the same item and time; leads, admins or the scribe start it (Undo). The day before a scheduled review, leads and admins get a notification.</li>
+<li><strong>Charts and report emails (F11):</strong> a point on a key result's progress chart starts a comment on that week; the weekly saved-report email carries the headline numbers (also in the inbox) and attaches the key results as CSV.</li>
+<li><strong>Share links (F13):</strong> on Reports › Board, admins create an anonymous, read-only link to the board pack that works until a date (from tomorrow up to 90 days), see their links and revoke them (Undo). <code>/share/&lt;token&gt;</code> shows the company OKRs only, without signing in; an expired or revoked link says so. Only a hash of the token is stored, and the link is shown once.</li>
+<li><strong>Planning session (P14):</strong> leads, admins and the facilitator merge a duplicate idea into another; its votes move over (a person who voted on both gets that vote back); Undo restores both.</li>
+<li><strong>Data:</strong> migration 0043 (published_reviews timer columns, share_links table).</li>
+<li><strong>Left out:</strong> guests (external advisors) stay in wave 3 as the spec says; share links cover the board pack only.</li>
+</ul></div></main><script>
+const f=document.getElementById('navfilter');f&&f.addEventListener('input',()=>{const q=f.value.toLowerCase();
+document.querySelectorAll('.rail a.item').forEach(a=>{a.style.display=a.textContent.toLowerCase().includes(q)?'':'none'});});
+</script></body></html>
