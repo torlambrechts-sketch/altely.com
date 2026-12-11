@@ -778,7 +778,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li><strong>Navigation:</strong> Execution › Cycle › Planning board (P11); Team › Start planning session (P14)</li>
 <li><strong>Screens:</strong> P11 Cycle planning board, P14 Team planning session, Write key results in the session, Capacity vs planned work</li>
 <li><strong>Flows:</strong> UF3, UF11</li>
-<li><strong>Acceptance criteria:</strong> AC23, AC25</li>
+<li><strong>Acceptance criteria:</strong> AC23, AC25, AC49–AC51, AC54</li>
 </ul>
 <h3 id="execution--cycle--close">Execution › Cycle › Close</h3>
 <p>Mid-cycle review and close (P5). Features: F10.</p>
@@ -829,7 +829,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li><strong>Navigation:</strong> Execution › Cycle › Close (P5); added to Meetings agendas and the board pack</li>
 <li><strong>Screens:</strong> P5 Mid-cycle review, P5 Close, Target change request, Confidence accuracy</li>
 <li><strong>Flows:</strong> UF5, UF7, UF8</li>
-<li><strong>Acceptance criteria:</strong> AC12, AC13</li>
+<li><strong>Acceptance criteria:</strong> AC12, AC13, AC55, AC56</li>
 </ul>
 <h3 id="reports">Reports</h3>
 <p>Cycle overview, trends and compare (P6). Features: F11.</p>
@@ -1235,11 +1235,22 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <p><strong>Purpose:</strong> a shared time box for setting, tracking and closing OKRs.</p>
 <ul>
 <li>Default: quarterly cycles inside a yearly cycle. Admins can add custom lengths (4–26 weeks) and a separate annual cycle for company objectives.</li>
-<li>States: <strong>Planning</strong> (drafts allowed, not visible in reports) → <strong>Active</strong> (check-ins open) → <strong>Closing</strong> (grading open, check-ins locked after the close date + 7 days) → <strong>Closed</strong> (read-only, stays in history).</li>
+<li>States: <strong>Planning</strong> (drafts allowed, not visible in reports) → <strong>Active</strong> (check-ins open) → <strong>Closing</strong> (grading open, check-ins locked after the close date + 7 days) → <strong>Closed</strong> (read-only except late grading, see AC13; stays in history).</li>
 <li>Planning opens 3 weeks before the start date by default; the admin sets the dates.</li>
 <li>An objective can span cycles (annual) while its key results belong to a quarter.</li>
 <li>Carry over at close copies an OKR into the next cycle with a link to its origin; the history of the original is kept.</li>
 <li>Edge cases: a team created mid-cycle can add OKRs in an Active cycle (flagged "added late"); a cycle cannot be deleted once it has check-ins, only archived.</li>
+</ul>
+<h5 id="cycle-history-snapshots-and-overview-v18">Cycle history, snapshots and overview (v18)</h5>
+<p>From the cycle evaluation of 11 December 2026.</p>
+<ul>
+<li><strong>History:</strong> every change to the cycle's settings (check-in day, time zone, wording, thresholds, limits, rules) and every automatic step (moving a period to Closing, purging the trash) is logged with who or what did it, when, and the value before and after. Settings › OKRs › Cycle shows this History.</li>
+<li><strong>Snapshots:</strong> when a period becomes current, and when it closes, Altely stores a snapshot of its objectives and key results (owner, target, start value, weight, approval). Scope change since start (added, dropped, re-targeted) is measured against the start snapshot.</li>
+<li><strong>Overview:</strong> Execution › Cycle gets an Overview section first in its section switch (Overview · Planning · Session · Close · Library · Trash): the stage and days left, share on pace and scope change since start in the summary strip, a timeline from planning to close with today, a scope chart, and a readiness table per team for the current stage.</li>
+<li><strong>Planning</strong> lists every team in scope, including teams with no drafts, and shows the planning deadline in the kicker. The coverage strip says how many planned objectives are not linked to a priority.</li>
+<li><strong>Session</strong> looks back at the current period while the next one is being planned (the last closed period only when there is no current one).</li>
+<li><strong>Close</strong> shows readiness for every team to admins and leads of top-level units. Starting the next period with objectives ungraded warns and lists them; the admin may proceed, and those teams can still grade in the closed period. Objectives carried over two or more times show the chain.</li>
+<li>Built in two waves: wave 1 (history, snapshots, Session look-back, fixes; AC46–AC52) now, wave 2 (Overview, planning and close readiness, carry-over chain; AC53–AC56) next.</li>
 </ul>
 <h5 id="collaboration-status-sharing-and-team-planning-15"><strong>Collaboration, status, sharing and team planning</strong></h5>
 <table>
@@ -1277,7 +1288,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li><strong>Navigation:</strong> Settings › OKRs (P13); cycle picker in the top bar; planning board (P11)</li>
 <li><strong>Screens:</strong> Cycle setup, Settings › OKRs</li>
 <li><strong>Flows:</strong> UF1, UF3, UF8</li>
-<li><strong>Acceptance criteria:</strong> AC1</li>
+<li><strong>Acceptance criteria:</strong> AC1, AC13, AC46–AC48, AC52, AC53</li>
 </ul>
 <h4 id="f13-permissions-and-visibility">F13 Permissions and visibility</h4>
 <h5 id="roles-and-rights">Roles and rights</h5>
@@ -1684,7 +1695,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <td>OKR-AC-13</td>
 <td>AC13</td>
 <td>F10</td>
-<td>WHEN the cycle is closed, THE SYSTEM SHALL ensure that every KR has a score, each OKR has a decision, and carry-overs exist as drafts in the next cycle with an origin link.</td>
+<td>WHEN the cycle is closed, THE SYSTEM SHALL ensure that every KR has a score, each OKR has a decision, and carry-overs exist as drafts in the next cycle with an origin link; if an admin starts the next period with objectives still ungraded, Altely first lists the teams and objectives not done, the admin confirms, and those teams can still grade in the closed period.</td>
 </tr>
 <tr>
 <td>OKR-AC-14</td>
@@ -1805,6 +1816,72 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <td>AC33</td>
 <td>F7</td>
 <td>WHEN a team is dragged onto an objective, or Assign a team is used, THE SYSTEM SHALL ensure that the link form opens; once saved, the team card shows under the objective and the link appears in the objective's History tab.</td>
+</tr>
+<tr>
+<td>OKR-AC-46</td>
+<td>AC46</td>
+<td>F1</td>
+<td>WHEN an admin saves the check-in day, time zone, wording, status thresholds, limits or rules, THE SYSTEM SHALL ensure that one event per changed setting is stored with the admin, time, value before and value after, and shows in Settings › OKRs › Cycle › History in the same session.</td>
+</tr>
+<tr>
+<td>OKR-AC-47</td>
+<td>AC47</td>
+<td>F1</td>
+<td>WHEN the daily job moves a period to Closing, THE SYSTEM SHALL ensure that an event is stored on the period with actor “system”, source “job” and the state before and after.</td>
+</tr>
+<tr>
+<td>OKR-AC-48</td>
+<td>AC48</td>
+<td>F1</td>
+<td>WHEN the trash purge deletes an objective after 30 days, THE SYSTEM SHALL ensure that an event is stored with actor “system” and the objective's title, unit and period.</td>
+</tr>
+<tr>
+<td>OKR-AC-49</td>
+<td>AC49</td>
+<td>F9</td>
+<td>WHEN a team lead opens the Session while the next period is in planning, THE SYSTEM SHALL ensure that the look-back shows the current period (scores so far, decisions, retrospective); the last closed period only when there is no current one.</td>
+</tr>
+<tr>
+<td>OKR-AC-50</td>
+<td>AC50</td>
+<td>F9</td>
+<td>WHEN Home › My team is opened, THE SYSTEM SHALL ensure that the session button reads “Start planning session” and no unfilled placeholder shows anywhere on the page.</td>
+</tr>
+<tr>
+<td>OKR-AC-51</td>
+<td>AC51</td>
+<td>F9</td>
+<td>WHEN planned objectives are not linked to a strategic priority, THE SYSTEM SHALL ensure that the coverage strip shows how many planned objectives are unlinked, with a link to them.</td>
+</tr>
+<tr>
+<td>OKR-AC-52</td>
+<td>AC52</td>
+<td>F1</td>
+<td>WHEN a period becomes current, or closes, THE SYSTEM SHALL ensure that a start (or close) snapshot of its objectives and key results is stored with owner, target, start value, weight and approval; snapshots are never edited.</td>
+</tr>
+<tr>
+<td>OKR-AC-53</td>
+<td>AC53</td>
+<td>F1</td>
+<td>WHEN Execution › Cycle › Overview is opened during a current period, THE SYSTEM SHALL ensure that it shows the stage, days left, share on pace and scope change since start (key results added, dropped, re-targeted), each figure opening its list with who and when.</td>
+</tr>
+<tr>
+<td>OKR-AC-54</td>
+<td>AC54</td>
+<td>F9</td>
+<td>WHEN Planning is opened, THE SYSTEM SHALL ensure that every team in scope is listed, including teams with no drafts, with draft, in review and approved counts, and the planning deadline shows in the kicker.</td>
+</tr>
+<tr>
+<td>OKR-AC-55</td>
+<td>AC55</td>
+<td>F10</td>
+<td>WHEN an admin or a lead of a top-level unit opens Close, THE SYSTEM SHALL ensure that close readiness shows for every team: objectives graded, decisions made, retrospective written.</td>
+</tr>
+<tr>
+<td>OKR-AC-56</td>
+<td>AC56</td>
+<td>F10</td>
+<td>WHEN an objective has been carried over two or more times, THE SYSTEM SHALL ensure that the chain shows on the objective and is counted in Reports › Cycles.</td>
 </tr>
 </tbody>
 </table>
