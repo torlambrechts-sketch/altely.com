@@ -336,6 +336,13 @@ export const publishedReviews = sqliteTable("published_reviews", {
   atRisk: text("at_risk", { mode: "json" }).$type<string[]>().notNull().default([]),
   decisions: text("decisions", { mode: "json" }).$type<string[]>().notNull().default([]),
   publishedBy: text("published_by").references(() => people.id, { onDelete: "set null" }),
+  /** F10: Draft → Scheduled → Held → Published. Board viewers see published only. */
+  state: text("state", { enum: ["draft", "scheduled", "held", "published"] }).notNull().default("published"),
+  scheduledOn: text("scheduled_on"),
+  /** F10: each decision is Open or Done, with an owner and a due date (same order as `decisions`). */
+  items: text("items", { mode: "json" }).$type<{ ownerId: string | null; dueOn: string | null; done: boolean }[]>().notNull().default([]),
+  /** F10 live review: who captures the decisions. */
+  scribeId: text("scribe_id").references(() => people.id, { onDelete: "set null" }),
 }, (t) => [index("published_reviews_period").on(t.periodId)]);
 
 /** A submitted team planning session (AC25): its ideas with their votes and what became of each, kept with the session. */

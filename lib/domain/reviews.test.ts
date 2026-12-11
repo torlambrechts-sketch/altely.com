@@ -13,3 +13,23 @@ describe("reviews and sessions (AC24, AC25)", () => {
     expect(sessionSummary([{ title: "B", votes: 1, objectiveId: null }, { title: "A", votes: 3, objectiveId: "o" }]).map((x) => x.title)).toEqual(["A", "B"]);
   });
 });
+import { describe as d2, it as i2, expect as e2 } from "vitest";
+import { reviewMoveError, canSeeReview, decisionItems } from "./reviews";
+d2("review states (F10)", () => {
+  i2("draft → scheduled needs a date not in the past", () => {
+    e2(reviewMoveError("draft", "scheduled", { on: null, today: "2026-12-11" })).toBe("review.err.date");
+    e2(reviewMoveError("draft", "scheduled", { on: "2026-12-01", today: "2026-12-11" })).toBe("review.err.date");
+    e2(reviewMoveError("draft", "scheduled", { on: "2026-12-18", today: "2026-12-11" })).toBeNull();
+  });
+  i2("only forward moves", () => {
+    e2(reviewMoveError("scheduled", "held")).toBeNull();
+    e2(reviewMoveError("held", "published")).toBeNull();
+    e2(reviewMoveError("published", "draft")).toBe("review.err.state");
+    e2(reviewMoveError("draft", "held")).toBe("review.err.state");
+  });
+  i2("board viewers see published only", () => {
+    const viewer = { personId: "p", isAdmin: false, leadOf: [], memberOf: [], viewer: true } as never;
+    e2(canSeeReview(viewer, "held")).toBe(false); e2(canSeeReview(viewer, "published")).toBe(true);
+  });
+  i2("decisions default to Open with no owner", () => e2(decisionItems(["Hire"], [])).toEqual([{ text: "Hire", ownerId: null, dueOn: null, done: false }]));
+});

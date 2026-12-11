@@ -1,7 +1,7 @@
 /** Presence (AC19) and the session timer (P14). */
 export const HEARTBEAT_MS = 2000;
 export const GONE_AFTER_MS = 10_000;
-export const TARGET_RE = /^(objective|kr|session):[\w-]{1,64}$/;
+export const TARGET_RE = /^(objective|kr|session|review):[\w-]{1,64}$/;
 
 /** Who else is here: seen in the last 10 seconds, not me, newest first. */
 export const othersHere = <R extends { personId: string; seenAt: Date }>(rows: R[], me: string, now: Date) =>

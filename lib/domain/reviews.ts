@@ -11,3 +11,20 @@ export const reviewIsEmpty = (d: { moved: string[]; atRisk: string[]; decisions:
 export function sessionSummary(ideas: { title: string; votes: number; objectiveId: string | null }[]) {
   return [...ideas].sort((a, b) => b.votes - a.votes || a.title.localeCompare(b.title));
 }
+
+/** F10: a review moves Draft → Scheduled → Held → Published; a draft may be published straight away. */
+export const REVIEW_STATES = ["draft", "scheduled", "held", "published"] as const;
+export type ReviewState = (typeof REVIEW_STATES)[number];
+const NEXT: Record<ReviewState, ReviewState[]> = { draft: ["scheduled", "published"], scheduled: ["scheduled", "held"], held: ["published"], published: [] };
+/** Why the move is not allowed (a string key), or null. Scheduling needs a date that is not in the past. */
+export function reviewMoveError(from: ReviewState, to: ReviewState, o: { on?: string | null; today: string } = { today: "" }): string | null {
+  if (!NEXT[from].includes(to)) return "review.err.state";
+  if (to === "scheduled" && (!o.on || !/^\d{4}-\d{2}-\d{2}$/.test(o.on) || o.on < o.today)) return "review.err.date";
+  return null;
+}
+/** F10: who sees a review: board viewers only published ones. */
+export const canSeeReview = (a: Actor, state: ReviewState) => state === "published" || !a.viewer;
+/** F10: each decision with its owner, due date and Open/Done (missing items are Open with no owner). */
+export function decisionItems(decisions: string[], items: { ownerId: string | null; dueOn: string | null; done: boolean }[]) {
+  return decisions.map((text, i) => ({ text, ownerId: items[i]?.ownerId ?? null, dueOn: items[i]?.dueOn ?? null, done: items[i]?.done ?? false }));
+}

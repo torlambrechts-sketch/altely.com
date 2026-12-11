@@ -610,3 +610,8 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
 - **What it does:** OKRs › Kanban has a **Columns** choice: Status (key result cards, as before), Team or Owner (objective cards with progress, status and confidence). Dropping an objective on another team asks to confirm, then moves it (the owner stays if they belong to the new team, otherwise the team lead takes over); dropping on another owner opens the hand-over with that person picked. The choice is kept in the link (`?by=`). Progress charts now also mark status overrides (with the reason) and direct owner changes, next to approved change requests.
 - **Data:** no new tables; owner changes come from the event log. Unit test in `lib/domain/okr.test.ts`, e2e in `e2e/views.spec.ts`.
 - **Left out:** keyboard moves between Kanban columns.
+
+## 2026-12-11 — Review states, decisions and a live review mode (F10)
+- **What it does:** a drafted mid-cycle review can be **saved as a draft**, **scheduled** for a date, **held** and then **published** (publishing straight from the draft still works). Board viewers see published reviews only. Each decision has an owner, a due date and Open/Done. **Live review** on a scheduled review shows who else is here, the agenda (at-risk items first) with a 5-minute timer per item, and a scribe role: whoever takes notes adds decisions.
+- **Data:** migration `0039_review_states` adds `state`, `scheduled_on`, `items` and `scribe_id` to `published_reviews`. Unit test in `lib/domain/reviews.test.ts`, e2e in `e2e/drafts.spec.ts`.
+- **Left out:** a shared timer for everyone in the live review (each screen runs its own), and reminders before a scheduled review.

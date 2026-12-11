@@ -1,7 +1,7 @@
 "use server";
 import { and, eq, inArray, max, count } from "drizzle-orm";
 import { db } from "@/db/client";
-import { presence, people, sessionTimers, objectives, keyResults, checkIns, comments, sessionIdeas, sessionVotes, confidenceVotes } from "@/db/schema";
+import { presence, people, sessionTimers, objectives, keyResults, checkIns, comments, sessionIdeas, sessionVotes, confidenceVotes, publishedReviews } from "@/db/schema";
 import { getCtx } from "./context";
 import { canSee } from "./visibility";
 import { getPeriods } from "./periods";
@@ -20,8 +20,9 @@ export async function heartbeat(slug: string, target: string, leave = false): Pr
   const ctx = await getCtx(slug);
   const none: Here = { people: [], timer: null, version: "" };
   if (!TARGET_RE.test(target)) return none;
-  const [kind, id] = target.split(":") as ["objective" | "kr" | "session", string];
-  if (kind !== "session" && !(await canSee(ctx, kind, id))) return none;
+  const [kind, id] = target.split(":") as ["objective" | "kr" | "session" | "review", string];
+  // F10 live review: everyone but board viewers.
+  if (kind === "review" ? ctx.actor.viewer : kind !== "session" && !(await canSee(ctx, kind, id))) return none;
   const now = new Date();
   if (leave) { await db.delete(presence).where(and(eq(presence.personId, ctx.me.id), eq(presence.target, target))); return none; }
   await db.insert(presence).values({ orgId: ctx.org.id, personId: ctx.me.id, target, seenAt: now })
@@ -52,9 +53,10 @@ export async function startStep(slug: string, unitId: string, step: number): Pro
 }
 
 /** A fingerprint of everything shown for an item: latest change time and row counts (so deletes count too). */
-async function versionOf(orgId: string, kind: "objective" | "kr" | "session", id: string): Promise<string> {
+async function versionOf(orgId: string, kind: "objective" | "kr" | "session" | "review", id: string): Promise<string> {
   const v = (rows: { m: unknown; n: number }[]) => rows.map((r) => `${r.m instanceof Date ? r.m.getTime() : r.m ?? 0}/${r.n}`).join(",");
   const agg = (col: Parameters<typeof max>[0]) => ({ m: max(col), n: count() });
+  if (kind === "review") return v([(await db.select(agg(publishedReviews.updatedAt)).from(publishedReviews).where(and(eq(publishedReviews.orgId, orgId), eq(publishedReviews.id, id))))[0]!]);
   if (kind === "session") {
     return v(await Promise.all([
       db.select(agg(sessionIdeas.updatedAt)).from(sessionIdeas).where(and(eq(sessionIdeas.orgId, orgId), eq(sessionIdeas.unitId, id))).then((r) => r[0]!),

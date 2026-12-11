@@ -107,3 +107,58 @@ test("session room: others joining show as present; the lead starts a step timer
   await expect(room.locator("[data-timer]")).toContainText("No step running", { timeout: 15_000 });
   await other.context().close();
 });
+
+test("a review goes Draft → Scheduled → Held → Published; live mode has an agenda timer and a scribe who adds decisions (F10)", async ({ page, browser }) => {
+  await page.goto("/northwind/reports?tab=review");
+  await be(page, /Tor L\./);
+  await page.goto("/northwind/reports?tab=review");
+  const box = page.locator("[data-box='reports.review.draft']");
+  await box.getByRole("button", { name: "Draft summary" }).click();
+  await box.getByRole("button", { name: "Save as draft" }).click();
+  await expect(page.getByText("Review saved as a draft")).toBeVisible();
+  const rv = page.locator("[data-box='reports.review.published'] article").first();
+  await expect(rv.locator("[data-review-state]")).toHaveText("Draft");
+  // A board viewer does not see drafts.
+  const ben = await (await browser.newContext()).newPage();
+  await ben.goto("/northwind/reports?tab=review");
+  await be(ben, /Ben R\./);
+  await ben.goto("/northwind/reports?tab=review");
+  await expect(ben.locator("[data-review='draft']")).toHaveCount(0);
+  await ben.context().close();
+
+  await rv.getByRole("button", { name: "Schedule" }).click();
+  await expect(rv.getByRole("alert")).toContainText("Pick a date");
+  const next = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10);
+  await rv.getByLabel("On").fill(next);
+  await rv.getByRole("button", { name: "Schedule" }).click();
+  await expect(rv.locator("[data-review-state]")).toHaveText("Scheduled");
+  await expect(rv).toContainText(`Scheduled for ${next}`);
+
+  await rv.getByRole("button", { name: "Start live review" }).click();
+  const live = rv.locator("[data-live-review]");
+  await live.locator("[data-agenda] li").first().getByRole("button", { name: /Start/ }).click();
+  await expect(live.locator("[data-timer]")).toContainText(/[45]:\d\d left/);
+  await live.getByRole("button", { name: "I'll take notes" }).click();
+  await expect(live.locator("[data-scribe]")).toContainText("Scribe: Tor L.");
+  const f = live.locator("[data-decision-form]");
+  await f.getByLabel("Decision").fill("Pause the Hamburg partner push until March");
+  await f.getByLabel("Owner").selectOption({ label: "Paul W." });
+  await f.getByLabel("Due").fill(next);
+  await f.getByRole("button", { name: "Add decision" }).click();
+  const dec = live.locator("[data-decision]", { hasText: "Pause the Hamburg partner push" });
+  await expect(dec).toContainText(`Paul W. · due ${next}`);
+  await noSeriousA11y(page);
+  await dec.getByRole("button", { name: "Open" }).click();
+  await expect(live.locator("[data-decision='done']", { hasText: "Pause the Hamburg" })).toBeVisible();
+  await undo(page, "Decision updated");
+  await expect(live.locator("[data-decision='open']", { hasText: "Pause the Hamburg" })).toBeVisible();
+
+  await rv.getByRole("button", { name: "Mark as held" }).click();
+  await expect(rv.locator("[data-review-state]")).toHaveText("Held");
+  await rv.getByRole("button", { name: "Publish review" }).click();
+  await expect(rv.locator("[data-review-state]")).toHaveText("Published");
+  await expect(rv.locator("[data-decision='open']", { hasText: "Pause the Hamburg partner push" })).toBeVisible();
+  // Clean up for other specs: undo the publish.
+  await undo(page, "Review published");
+  await expect(rv.locator("[data-review-state]")).toHaveText("Held");
+});
