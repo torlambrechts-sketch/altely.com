@@ -10,7 +10,7 @@ export function Modal({ open, onOpenChange, title, children, actions }: { open: 
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-60 bg-scrim" />
-        <Dialog.Content className="fixed left-1/2 top-16 z-61 flex max-h-(--size-modal-max) w-(--size-modal) -translate-x-1/2 flex-col rounded-panel bg-surface shadow-pop" aria-describedby={undefined}>
+        <Dialog.Content className="fixed left-1/2 top-1/2 z-61 flex max-h-(--size-modal-max) w-(--size-modal) -translate-x-1/2 -translate-y-1/2 flex-col rounded-panel bg-surface shadow-pop" aria-describedby={undefined}>
           <div className="flex items-center justify-between border-b border-line px-6 py-4">
             <Dialog.Title className="text-lg font-bold text-fg">{title}</Dialog.Title>
             <Dialog.Close className="grid h-8 w-8 place-items-center rounded-control text-fg-muted hover:bg-soft" aria-label={t("common.close")}>×</Dialog.Close>

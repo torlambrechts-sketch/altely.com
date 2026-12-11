@@ -24,6 +24,7 @@ export type KrRow = {
   canCheckIn?: boolean; value?: number; targetText?: string;
   /** "€0.5m / €1.2m" */
   valueShort?: string;
+  /** The current value alone ("€2.9m"). */ valueNow?: string;
   followUps?: FollowUpRow[]; follow?: { asks: number; actions: number; overdue: boolean }; canAddFollowUp?: boolean;
   /** Whether the viewer may edit or delete it, and its raw fields for the edit form. */
   canEdit?: boolean; edit?: KrEdit;
@@ -98,7 +99,7 @@ export type AccuracyPoint = { id: string; label: string; confidence: number; sco
 /** An objective in the trash (AC16): restorable until `daysLeft` reaches 0. */
 export type TrashRow = { id: string; title: string; unitName: string; owner: P | null; krs: number; deletedLabel: string; daysLeft: number };
 /** A suggested title on an objective or key result (AC21). */
-export type SuggestionRow = { id: string; value: string; note: string; status: "pending" | "accepted" | "declined"; by: P | null; atLabel: string; canDecide: boolean };
+export type SuggestionRow = { id: string; /** What is suggested; a target shows before → after. */ field?: "title" | "target"; before?: string; value: string; note: string; status: "pending" | "accepted" | "declined"; by: P | null; atLabel: string; canDecide: boolean };
 /** A team's health metric (F16) with its latest value, status, last 4 weeks and what the viewer may do. */
 export type HealthRow = { id: string; title: string; owner: P | null; rule: string; valueText: string | null; tone: "green" | "amber" | "red" | null; trend: "better" | "worse" | "flat";
   weeks: { label: string; value: string | null; tone: "green" | "amber" | "red" | null }[]; redHint: boolean; checkedThisWeek: boolean; canCheckIn: boolean; canManage: boolean };

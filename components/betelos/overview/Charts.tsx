@@ -237,3 +237,29 @@ export function SpreadBand({ label, points, height = 120 }: { label: string; poi
     </figure>
   );
 }
+
+/**
+ * P8 (spec v17): confidence by week as a row of blocks, each as tall as its confidence (1–10) and coloured by band
+ * (8–10 on track, 5–7 at risk, 1–4 off track). A hidden table carries the numbers for screen readers.
+ */
+export function ConfidenceBars({ label, points }: { label: string; points: { label: string; value: number | null }[] }) {
+  const t = useT();
+  const tone = (v: number): Tone => (v >= 8 ? "on" : v >= 5 ? "risk" : "off");
+  const H = 64, W = 48 * points.length;
+  return (
+    <figure className="m-0" data-chart="confidence-bars">
+      <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden className="block">
+        {points.map((p, i) => {
+          const v = p.value ?? 0, h = Math.max(4, (v / 10) * H);
+          return <g key={`${p.label}-${i}`}><title>{`${p.label}: ${p.value ?? "—"}`}</title>
+            {p.value !== null && <rect x={i * 48 + 4} y={H - h} width={40} height={h} rx={4} fill={dot(tone(v))} />}</g>;
+        })}
+      </svg>
+      <table className="sr-only">
+        <caption>{label}</caption>
+        <thead><tr><th>{t("chart.week")}</th><th>{t("chart.value")}</th></tr></thead>
+        <tbody>{points.map((p, i) => <tr key={`${p.label}-${i}`}><td>{p.label}</td><td>{p.value ?? "—"}</td></tr>)}</tbody>
+      </table>
+    </figure>
+  );
+}

@@ -19,7 +19,7 @@ const rowText = (t: (k: string, v?: Record<string, string | number>) => string, 
 const PILL = { pending: "at_risk", approved: "completed", rejected: "not_started" } as const;
 
 /** "Request a change" (F10): target (default), due date, owner, weight, or drop the key result, with a reason; committed OKRs wait for the approver (AC12). */
-export function ChangeTargetButton({ kr }: { kr: KrRow }) {
+export function ChangeTargetButton({ kr, label, primary = false }: { kr: KrRow; /** v17 footer: "Edit target". */ label?: string; primary?: boolean }) {
   const t = useT();
   const { slug, people = [] } = useApp();
   const { run } = useWrite();
@@ -37,7 +37,7 @@ export function ChangeTargetButton({ kr }: { kr: KrRow }) {
     if (r.ok) setOpen(false);
   };
   return <>
-    <Button onClick={() => { setKind("target"); setValue(""); setReason(""); setFrom(new Date().toISOString().slice(0, 10)); setOpen(true); }}>{t("change.requestButton")}</Button>
+    <Button variant={primary ? "primary" : undefined} onClick={() => { setKind("target"); setValue(""); setReason(""); setFrom(new Date().toISOString().slice(0, 10)); setOpen(true); }}>{label ?? t("change.requestButton")}</Button>
     {open && <Modal open onOpenChange={setOpen} title={t("change.requestTitle")}>
       <form className="flex flex-col gap-4" onSubmit={send} data-change-form>
         <Field label={t("change.kind")}><Select value={kind} onChange={(v) => { setKind(v as typeof kind); setValue(""); }} options={(["target", "due", "owner", "weight", "drop"] as const).map((k) => ({ value: k, label: t(`change.kind.${k}`) }))} /></Field>

@@ -15,7 +15,8 @@ import type { KrRow } from "./types";
 type W = Awaited<ReturnType<typeof krWork>>;
 
 /** The key result's Work (F4): linked initiatives with status and tasks, "Work done, outcome not moving", blocked count, Add work and their threads. */
-export function KrWork({ kr }: { kr: KrRow }) {
+/** A key result's linked work (F4). `compact` (Overview tab) lists it read-only: title, status and tasks. */
+export function KrWork({ kr, compact = false }: { kr: KrRow; compact?: boolean }) {
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
@@ -25,6 +26,16 @@ export function KrWork({ kr }: { kr: KrRow }) {
   useEffect(() => { setD(null); setAdding(false); load(); }, [kr.id]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const on = () => { load(); }; window.addEventListener("bt-write", on); return () => window.removeEventListener("bt-write", on); }, [kr.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!d || (!d.rows.length && !d.canEdit)) return null;
+  if (compact) return d.rows.length ? (
+    <section className="flex flex-col gap-1" data-kr-work-summary>
+      <h3 className="m-0 text-xs font-extrabold uppercase tracking-caps text-fg-muted">{t("init.workN", { n: d.rows.length })}</h3>
+      <ul className="m-0 flex list-none flex-col p-0">{d.rows.map((r) => (
+        <li key={r.id} className="flex items-center gap-3 border-b border-line-subtle py-3 text-sm last:border-0">
+          <Link prefetch={false} href={href(slug, `strategy?tab=initiatives&open=init:${r.id}`, null)} className="min-w-0 flex-1 truncate font-semibold text-fg underline-offset-2 hover:underline">{r.title}</Link>
+          <StatusPill status={INIT_PILL[r.status]} label={t(`init.status.${r.status}`)} />
+          <span className="text-xs text-fg-muted">{t("init.tasksShort", { done: r.tasksDone, all: r.tasksDone + r.tasksOpen })}</span>
+        </li>))}</ul>
+    </section>) : null;
   const link = async () => { if (!pick) return; const r = await run(() => linkInitiative(slug, kr.id, pick)); if (r.ok) { setPick(""); setAdding(false); } };
   return (
     <section className="flex flex-col gap-2" data-kr-work>

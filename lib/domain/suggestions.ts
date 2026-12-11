@@ -12,3 +12,11 @@ export function suggestionError(current: string, value: string): string | null {
   if (v === current.trim()) return "suggest.err.same";
   return null;
 }
+
+/** A suggested target (spec v17 Discussion tab): a number, different from the current target and valid for the key result's direction. */
+export function targetSuggestionError(current: number, value: string, valid: (n: number) => string | null): string | null {
+  const n = Number(value.trim().replace(",", "."));
+  if (!value.trim() || !Number.isFinite(n)) return "okrEdit.err.target";
+  if (n === current) return "suggest.err.sameTarget";
+  return valid(n);
+}

@@ -59,6 +59,7 @@ Every slice is the smallest version that meets the spec's acceptance criteria (A
 | 55 | ✅ **Ask Altely + one toolbar**: Ask Altely (search and questions, Ctrl+K), inbox in the top bar, page toolbar on Follow-up, Inbox, Reports, Initiatives, Cycle stages; Off track between check-ins, publish activates the cycle, key-result overwrite guard | OKR-AC-01, OKR-AC-07, OKR-AC-20, OKR-AC-39, OKR-AC-40 | — | — |
 | 56 | ✅ **Spec audit, second pass**: target change effective date and approver inbox, close needs every decision, Compare actors and check-ins, reminders at 09:00 local, live Timeline | OKR-AC-12, OKR-AC-13, OKR-AC-14, OKR-AC-18, OKR-AC-28 | 0033 | — |
 | 57 | ✅ **Reviews and sessions**: published quarterly review for board viewers, planning session Submit with approver inbox, Map search and status filter, team check-in mode | OKR-AC-24, OKR-AC-25, OKR-AC-31, F6 | 0034 | — |
+| 58 | ✅ **Side windows to v17** (w-side-objective, w-side-kr, w-side-history, w-form-discussion): 600 px floating side window and modal, ‹ › ⤢ ✕, status line, key result tabs Overview · Check-ins · Work · History · Discussion, footer Edit target / Check in and Share / Follow / Add key result, History by day with Since and Compare, suggested target edits | OKR-AC-04, OKR-AC-08, OKR-AC-12, OKR-AC-14, OKR-AC-19, OKR-AC-21 | — | — |
 
 ## Not in this MVP
 The spec marks these as later: mobile layouts, guest access, performance reviews. Configuration Tor sets in Vercel:

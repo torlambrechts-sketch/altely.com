@@ -14,13 +14,15 @@ import { DetailDrawer } from "../templates/DetailDrawer";
 import { PersonAvatar } from "../PersonAvatar";
 import { EmptyState } from "../EmptyState";
 import { useItem } from "../drawer/useItem";
-import { KrStatus } from "./Okr";
+import { KrStatus, StatusMark } from "./Okr";
+import { ProgressBar } from "../ProgressBar";
+import { Chip } from "./TeamTree";
 import { StatusPill } from "../StatusPill";
 import { objectiveSummary } from "@/lib/domain/okr";
 import { Discussion } from "./Discussion";
 import { HistoryTimeline } from "./History";
 import { QualityHints, QualityGrade } from "./Quality";
-import { ObjectiveAccess } from "./Access";
+import { ObjectiveAccess, ShareModal } from "./Access";
 import { ApprovalField, ApprovalActions } from "./Approval";
 import { krHints, objectiveHints } from "@/lib/domain/quality";
 import { draftObjective } from "@/lib/db/draftActions";
@@ -216,7 +218,7 @@ export function NewObjectiveButton({ options, defaultUnitId }: { options: OkrOpt
 }
 
 /** Edit and Delete for a key result (in its drawer). Delete asks first and says what goes with it. */
-export function KrEditActions({ kr }: { kr: KrRow }) {
+export function KrEditActions({ kr, part, label }: { kr: KrRow; /** Only the Edit or the Delete button. */ part?: "edit" | "delete"; label?: string }) {
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
@@ -226,8 +228,8 @@ export function KrEditActions({ kr }: { kr: KrRow }) {
   const [del, setDel] = useState(false);
   if (!kr.canEdit || !kr.edit) return null;
   return <>
-    <Button variant="ghost" onClick={() => setDel(true)}>{t("common.delete")}</Button>
-    <Button onClick={() => setEdit(true)}>{t("okrEdit.edit")}</Button>
+    {part !== "edit" && <Button variant="ghost" onClick={() => setDel(true)}>{t("common.delete")}</Button>}
+    {part !== "delete" && <Button onClick={() => setEdit(true)}>{label ?? t("okrEdit.edit")}</Button>}
     {edit && <KrForm open onOpenChange={setEdit} objectiveId={kr.edit.objectiveId} kr={kr} />}
     <ConfirmDelete open={del} onOpenChange={setDel} title={t("okrEdit.deleteKr", { title: kr.title })} body={t("okrEdit.deleteKrBody", { checkIns: counts([kr]).checkIns })}
       onConfirm={async () => { const r = await run(() => deleteKr(slug, kr.id)); if (r.ok) close(); }} />
@@ -244,40 +246,83 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
   const onClose = useCallback(() => close(), [close]);
   const i = selected?.startsWith("obj:") ? objectives.findIndex((o) => o.id === selected.slice(4)) : -1;
   const obj = i >= 0 ? objectives[i] : undefined;
-  const [modal, setModal] = useState<"edit" | "kr" | "delete" | "carry" | "handover" | null>(null);
+  const [modal, setModal] = useState<"edit" | "kr" | "delete" | "carry" | "handover" | "share" | null>(null);
   useEffect(() => setModal(null), [obj?.id]);
   const mine = obj ? obj.krIds.flatMap((id) => krs.filter((k) => k.id === id)) : [];
   const step = (j: number) => (objectives[j] ? () => open(`obj:${objectives[j]!.id}`) : undefined);
   const pillar = obj?.pillarId ? options.pillars.find((p) => p.value === obj.pillarId)?.label : undefined;
   const c = counts(mine);
+  const sum = mine.length ? objectiveSummary(mine.map((k) => ({ ...k, weight: k.edit?.weight }))) : null;
+  const tonePill = (tone: string) => (tone === "on" ? "on_track" : tone === "risk" ? "at_risk" : tone === "off" ? "off_track" : "not_started") as "on_track" | "at_risk" | "off_track" | "not_started";
+  const toneLabel = (tone: string) => t(tone === "on" ? "okr.status.on_track" : tone === "risk" ? "okr.status.at_risk" : tone === "off" ? "okr.status.off_track" : "okr.status.none");
+  // "supported by n team objectives": the objectives whose supports link points at one of this objective's key results.
+  const supportedBy = obj ? obj.supportedBy ?? objectives.filter((o) => [o.supports, ...(o.alsoSupports ?? [])].some((x) => x && obj.krIds.includes(x.krId))).length : 0;
+  const link = "rounded-control text-left text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent";
   return <>
     <DetailDrawer open={!!obj} onClose={onClose} item={obj ? {
       presence: `objective:${obj.id}`,
-      kicker: `${t("okrEdit.objective")} · ${obj.unitName ?? ""}`,
+      kicker: `${t("okrEdit.objective")} · ${pillar ?? obj.supports?.title ?? obj.unitName ?? ""}`,
       title: obj.title,
       nav: { prev: step(i - 1), next: step(i + 1) },
-      tabs: [{ id: "overview", label: t("history.tab.overview"), fields: [
-        { label: t("okr.owner"), value: obj.owner ? <span className="flex items-center gap-2"><PersonAvatar initials={obj.owner.initials} color={obj.owner.color} size={24} />{obj.owner.name}</span> : null },
-        { label: t("okrEdit.supports"), value: obj.supports ? <button type="button" className="rounded-control text-left text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent" onClick={() => open(`kr:${obj.supports!.krId}`)}>{obj.supports.title} · {obj.supports.unitName}</button> : null },
-        ...(obj.alsoSupports?.length ? [{ label: t("okrEdit.alsoSupports"), value: <span className="flex flex-col gap-1" data-also-supports>{obj.alsoSupports.map((x) => <button key={x.krId} type="button" className="rounded-control text-left text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent" onClick={() => open(`kr:${x.krId}`)}>{x.title} · {x.unitName}</button>)}</span> }] : []),
-        ...(obj.coOwnerIds?.length ? [{ label: t("okrEdit.coOwners"), value: <span data-co-owners>{obj.coOwnerIds.map((id) => people.find((p) => p.id === id)?.name ?? "").filter(Boolean).join(", ")}</span> }] : []),
-        ...(obj.tags?.length ? [{ label: t("okrEdit.tags"), value: <span className="flex flex-wrap gap-1" data-tags>{obj.tags.map((x) => <span key={x} className="rounded-full bg-soft px-2 py-1 text-xs text-fg-2">{x}</span>)}</span> }] : []),
-        ...(obj.level ? [{ label: t("okrEdit.level"), value: <span data-level>{t(`unitType.${obj.level}`)}</span> }] : []),
-        ...(pillar ? [{ label: t("strategy.pillar"), value: pillar }] : []),
-        ...(obj.approval && obj.approval !== "published" ? [{ label: t("approval.label"), value: <ApprovalField obj={obj} /> }] : []),
-        ...(obj.quality ? [{ label: t("quality.label"), value: <QualityGrade quality={obj.quality} /> }] : []),
-        ...(obj.visibility === "unit" ? [{ label: t("visibility.label"), value: <span data-unit-only>{t("visibility.unitField")}</span> }] : []),
-        ...(obj.visibility === "private" ? [{ label: t("visibility.label"), value: <span data-private>{t("visibility.field", { reason: obj.privateReason ?? "" })}</span> }] : []),
-        ...(obj.canShare || obj.sharedWith?.length || obj.delegates?.length ? [{ label: t("access.label"), value: <ObjectiveAccess obj={obj} /> }] : []),
-        ...(obj.addedLate ? [{ label: t("cycle.late.label"), value: <span data-added-late>{t("cycle.late.field")}</span> }] : []),
-        { label: t("okrEdit.kind"), value: <span data-objective-kind>{t(`okrEdit.kind.${obj.kind ?? "committed"}`)}</span> },
-        ...(obj.carriedTo ? [{ label: t("carry.field"), value: <span data-carried>{t("carry.carriedTo", { label: obj.carriedTo })}</span> }] : []),
-        ...(obj.carriedFrom ? [{ label: t("carry.field"), value: <span data-carried>{t("carried.from", { label: obj.carriedFrom })}</span> }] : []),
-      ],
-      content: (<>
-        <ObjectiveSummary krs={mine} />
+      meta: <>
+        <Chip kind="obj" label={t("home.objective")} />
+        {sum && <span data-objective-status><StatusPill status={tonePill(sum.tone)} label={toneLabel(sum.tone)} dot /></span>}
+        <span className="flex items-center gap-2">{t("okr.owner")}{obj.owner ? <span title={obj.owner.name}><PersonAvatar initials={obj.owner.initials} color={obj.owner.color} size={28} /></span> : "—"}</span>
+        {obj.unitName && <span className="flex items-center gap-2">{t("obj.team")}<b className="text-fg">{obj.unitName}</b></span>}
+      </>,
+      tabs: [{ id: "overview", label: t("history.tab.overview"), content: (<>
+        {sum && <section className="flex flex-col gap-3" data-objective-summary data-tone={sum.tone}>
+          <span className="flex items-baseline justify-between gap-3 text-sm">
+            <b className="text-base text-fg">{t("obj.progress", { p: sum.progress })}</b>
+            {sum.expected != null && <span className="text-fg-muted">{t("obj.expected", { e: sum.expected })}</span>}
+          </span>
+          <ProgressBar width="full" value={sum.progress} status={tonePill(sum.tone)} label={t("okr.progressOf", { n: sum.progress })} />
+        </section>}
+        {(pillar || obj.supports || obj.alsoSupports?.length || supportedBy > 0) && <section className="flex flex-col gap-2 rounded-box bg-page p-4" data-supports-chain>
+          <h3 className="m-0 text-xs font-extrabold uppercase tracking-caps text-fg-muted">{t("obj.supports")}</h3>
+          <p className="m-0 flex flex-wrap items-center gap-1 text-sm text-fg-2">
+            {pillar && <><span>{pillar}</span><span aria-hidden>›</span></>}
+            {obj.supports && <><button type="button" className={link} onClick={() => open(`kr:${obj.supports!.krId}`)}>{obj.supports.title} · {obj.supports.unitName}</button><span aria-hidden>›</span></>}
+            <b className="text-fg">{obj.title}</b>
+            {supportedBy > 0 && <><span aria-hidden>›</span><span>{supportedBy === 1 ? t("obj.supportedBy1") : t("obj.supportedBy", { n: supportedBy })}</span></>}
+          </p>
+          {obj.alsoSupports?.length ? <p className="m-0 flex flex-wrap items-center gap-2 text-sm text-fg-2" data-also-supports>{t("okrEdit.alsoSupports")}: {obj.alsoSupports.map((x) => <button key={x.krId} type="button" className={link} onClick={() => open(`kr:${x.krId}`)}>{x.title} · {x.unitName}</button>)}</p> : null}
+        </section>}
+        <section className="flex flex-col gap-1" data-objective-krs-summary>
+          <h3 className="m-0 text-xs font-extrabold uppercase tracking-caps text-fg-muted">{t("obj.krsN", { n: mine.length })}</h3>
+          {mine.length ? <ul className="m-0 flex list-none flex-col p-0">
+            {mine.map((k) => <li key={k.id} className="border-b border-line-subtle last:border-0">
+              <button type="button" className="flex w-full items-center gap-3 rounded-control py-3 text-left outline-none hover:bg-page focus-visible:ring-2 focus-visible:ring-accent" onClick={() => open(`kr:${k.id}`)}>
+                <StatusMark status={k.status} />
+                <span className="min-w-0 flex-1 truncate text-sm text-fg">{k.title}</span>
+                <ProgressBar value={k.progress} status={k.status ?? "not_started"} width={128} label={t("okr.progressOf", { n: k.progress })} />
+                <span className="w-12 text-right text-sm text-fg-2">{k.progress}%</span>
+                <KrStatus status={k.status} override={k.override} progress={k.progress} />
+              </button>
+            </li>)}
+          </ul> : <EmptyState title={t("okrEdit.noKrs")} />}
+        </section>
         <DescriptionBox key={obj.id} obj={obj} />
         <SuggestionList rows={obj.suggestions} />
+        <section className="flex flex-col gap-2" data-objective-details>
+          <h3 className="m-0 text-xs font-extrabold uppercase tracking-caps text-fg-muted">{t("kr.details")}</h3>
+          <dl className="m-0 grid grid-cols-3 gap-x-4 gap-y-3 text-sm">
+            {[
+              ...(obj.coOwnerIds?.length ? [{ label: t("okrEdit.coOwners"), value: <span data-co-owners>{obj.coOwnerIds.map((id) => people.find((p) => p.id === id)?.name ?? "").filter(Boolean).join(", ")}</span> }] : []),
+              ...(obj.tags?.length ? [{ label: t("okrEdit.tags"), value: <span className="flex flex-wrap gap-1" data-tags>{obj.tags.map((x) => <span key={x} className="rounded-full bg-soft px-2 py-1 text-xs text-fg-2">{x}</span>)}</span> }] : []),
+              ...(obj.level ? [{ label: t("okrEdit.level"), value: <span data-level>{t(`unitType.${obj.level}`)}</span> }] : []),
+              ...(obj.approval && obj.approval !== "published" ? [{ label: t("approval.label"), value: <ApprovalField obj={obj} /> }] : []),
+              ...(obj.quality ? [{ label: t("quality.label"), value: <QualityGrade quality={obj.quality} /> }] : []),
+              ...(obj.visibility === "unit" ? [{ label: t("visibility.label"), value: <span data-unit-only>{t("visibility.unitField")}</span> }] : []),
+              ...(obj.visibility === "private" ? [{ label: t("visibility.label"), value: <span data-private>{t("visibility.field", { reason: obj.privateReason ?? "" })}</span> }] : []),
+              ...(obj.canShare || obj.sharedWith?.length || obj.delegates?.length ? [{ label: t("access.label"), value: <ObjectiveAccess obj={obj} /> }] : []),
+              ...(obj.addedLate ? [{ label: t("cycle.late.label"), value: <span data-added-late>{t("cycle.late.field")}</span> }] : []),
+              { label: t("okrEdit.kind"), value: <span data-objective-kind>{t(`okrEdit.kind.${obj.kind ?? "committed"}`)}</span> },
+              ...(obj.carriedTo ? [{ label: t("carry.field"), value: <span data-carried>{t("carry.carriedTo", { label: obj.carriedTo })}</span> }] : []),
+              ...(obj.carriedFrom ? [{ label: t("carry.field"), value: <span data-carried>{t("carried.from", { label: obj.carriedFrom })}</span> }] : []),
+            ].map((f) => <div key={f.label} className="contents"><dt className="text-fg-muted">{f.label}</dt><dd className="col-span-2 m-0 text-fg">{f.value}</dd></div>)}
+          </dl>
+        </section>
       </>) },
       // P7: Overview · Key results · Initiatives · Check-ins · History · Discussion.
       { id: "krs", label: t("objTab.krs"), content: (
@@ -309,18 +354,22 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
       { id: "history", label: t("history.tab.history"), content: <HistoryTimeline on="objective" id={obj.id} /> },
       { id: "discussion", label: t("objTab.discussion"), content: <Discussion key={`d-${obj.id}`} on="objective" entityId={obj.id} threads={obj.discussion ?? []} /> }],
       actions: <>
+        <Button onClick={() => setModal("share")}>{t("obj.share")}</Button>
         <FollowButton objectiveId={obj.id} />
-        {obj.canSuggest && <SuggestButton on="objective" id={obj.id} title={obj.title} />}
-        {obj.canEdit && <Button variant="ghost" onClick={() => setModal("delete")}>{t("common.delete")}</Button>}
-        {obj.canEdit && obj.krIds.length > 0 && <Button variant="ghost" onClick={() => run(() => saveAsTemplate(slug, obj.id))}>{t("library.saveAs")}</Button>}
-        {obj.canEdit && obj.carryTo && <Button onClick={() => setModal("carry")}>{t("carry.action", { label: obj.carryTo })}</Button>}
-        {obj.canEdit && <Button variant="ghost" onClick={() => setModal("handover")}>{t("handover.action")}</Button>}
-        {obj.canEdit && <Button onClick={() => setModal("edit")}>{t("okrEdit.edit")}</Button>}
-        {obj.canEdit && <Button variant={obj.canSubmit || obj.canReview ? "outline" : "primary"} onClick={() => setModal("kr")}>{t("okrEdit.addKr")}</Button>}
         <ApprovalActions obj={obj} />
+        {obj.canEdit && <Button variant={obj.canSubmit || obj.canReview ? "outline" : "primary"} onClick={() => setModal("kr")}>{t("okrEdit.addKr")}</Button>}
+      </>,
+      more: <>
+        {obj.canSuggest && <SuggestButton on="objective" id={obj.id} title={obj.title} />}
+        {obj.canEdit && <Button onClick={() => setModal("edit")}>{t("okrEdit.edit")}</Button>}
+        {obj.canEdit && <Button variant="ghost" onClick={() => setModal("handover")}>{t("handover.action")}</Button>}
+        {obj.canEdit && obj.carryTo && <Button onClick={() => setModal("carry")}>{t("carry.action", { label: obj.carryTo })}</Button>}
+        {obj.canEdit && obj.krIds.length > 0 && <Button variant="ghost" onClick={() => run(() => saveAsTemplate(slug, obj.id))}>{t("library.saveAs")}</Button>}
+        {obj.canEdit && <Button variant="ghost" onClick={() => setModal("delete")}>{t("common.delete")}</Button>}
       </>,
     } : null} />
     {obj && modal === "edit" && <ObjectiveForm open onOpenChange={(o) => setModal(o ? "edit" : null)} options={options} obj={obj} />}
+    {obj && modal === "share" && <ShareModal obj={obj} onClose={() => setModal(null)} />}
     {obj && modal === "handover" && <HandOverForm obj={obj} onDone={() => setModal(null)} />}
     {obj && modal === "kr" && <KrForm open onOpenChange={(o) => setModal(o ? "kr" : null)} objectiveId={obj.id} />}
     {obj && <ConfirmDelete open={modal === "delete"} onOpenChange={(o) => setModal(o ? "delete" : null)} title={t("okrEdit.deleteObjective", { title: obj.title })}

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { canSuggest, canDecide, suggestionError } from "./suggestions";
+import { canSuggest, canDecide, suggestionError, targetSuggestionError } from "./suggestions";
 
 const a = (viewer = false) => ({ personId: "me", isAdmin: false, leadOf: [], viewer });
 describe("suggested edits", () => {
@@ -21,5 +21,18 @@ describe("the item's owner (AC21)", () => {
     expect(canDecide(false, true)).toBe(true);
     expect(canDecide(false, false)).toBe(false);
     expect(canSuggest({ personId: "p", isAdmin: false, viewer: false, leadOf: [] } as never, false, true)).toBe(false);
+  });
+});
+
+describe("targetSuggestionError (spec v17 Discussion tab, AC21)", () => {
+  const ok = () => null;
+  it("needs a number different from the current target", () => {
+    expect(targetSuggestionError(4.2, "", ok)).toBe("okrEdit.err.target");
+    expect(targetSuggestionError(4.2, "abc", ok)).toBe("okrEdit.err.target");
+    expect(targetSuggestionError(4.2, "4,2", ok)).toBe("suggest.err.sameTarget");
+    expect(targetSuggestionError(4.2, "3,6", ok)).toBeNull();
+  });
+  it("applies the key result's own target rule", () => {
+    expect(targetSuggestionError(10, "1", () => "okrEdit.err.targetDirection")).toBe("okrEdit.err.targetDirection");
   });
 });
