@@ -4,6 +4,7 @@ import { FollowButton } from "../reports/Follow";
 import { TEMPLATES, type OkrTemplate } from "@/lib/domain/templates";
 import { SuggestButton, SuggestionList } from "./Suggestions";
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
 import { Field, Select, TextInput, TextArea } from "../Field";
@@ -38,7 +39,7 @@ function useCounts() {
 }
 
 /** Create or edit an objective: team (create only), title, owner, the key result it supports, and a pillar for company objectives. */
-export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId, templateId: startTemplate, templates: ours = [] }: { open: boolean; onOpenChange: (o: boolean) => void; options: OkrOptions; obj?: ObjectiveRow; defaultUnitId?: string; /** Start from this library template (F17). */ templateId?: string; /** The organisation's own templates. */ templates?: OkrTemplate[] }) {
+export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId, templateId: startTemplate, templates: ours = [], goal: startGoal }: { open: boolean; /** Draft from this goal when the form opens (Ask Altely, F8). */ goal?: string; onOpenChange: (o: boolean) => void; options: OkrOptions; obj?: ObjectiveRow; defaultUnitId?: string; /** Start from this library template (F17). */ templateId?: string; /** The organisation's own templates. */ templates?: OkrTemplate[] }) {
   const t = useT();
   const { slug, people = [] } = useApp();
   const { run } = useWrite();
@@ -58,16 +59,18 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId,
   const [tags, setTags] = useState((obj?.tags ?? []).join(", "));
   const [error, setError] = useState<string | null>(null);
   // Drafted from a goal (F8): marked as drafted until the person creates the objective.
-  const [goal, setGoal] = useState("");
+  const [goal, setGoal] = useState(startGoal ?? "");
   const [draft, setDraft] = useState<(OkrDraftT & { source: "ai" | "rules" }) | null>(null);
   const [drafting, setDrafting] = useState(false);
-  const makeDraft = async () => {
+  const makeDraft = async (g = goal) => {
     setDrafting(true); setError(null);
-    const r = await draftObjective(slug, unitId, goal);
+    const r = await draftObjective(slug, unitId, g);
     setDrafting(false);
     if (!r.ok) { setError(r.message); return; }
     setDraft({ ...r.draft, source: r.source }); setTitle(r.draft.objective); setTemplateId("");
   };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => { if (startGoal && startGoal.trim().length >= 3) void makeDraft(startGoal); }, []);
   const isCompany = unitId === options.rootUnitId;
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -85,7 +88,7 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId,
           options={TEMPLATES.map((x) => ({ value: x.id, label: `${x.title} · ${t(`library.fn.${x.fn}`)}` }))} /></Field>}
         {!obj && tpl && <p className="m-0 text-sm text-fg-2" data-template-krs>{t("library.willAdd", { krs: tpl.krs.map((k) => k.title).join(", ") })}</p>}
         {!obj && !tpl && <Field label={t("drafts.goal")}><div className="flex gap-2"><TextInput maxLength={300} aria-label={t("drafts.goal")} placeholder={t("drafts.goalHint")} value={goal} onChange={(e) => setGoal(e.target.value)} data-draft-goal />
-          <Button type="button" onClick={makeDraft} disabled={drafting || goal.trim().length < 3}>{t(drafting ? "drafts.drafting" : "drafts.draft")}</Button></div></Field>}
+          <Button type="button" onClick={() => makeDraft()} disabled={drafting || goal.trim().length < 3}>{t(drafting ? "drafts.drafting" : "drafts.draft")}</Button></div></Field>}
         {!obj && !tpl && draft && <div className="flex flex-col gap-1 rounded-control bg-soft p-3 text-sm" data-drafted={draft.source}>
           <strong>{t(draft.source === "ai" ? "drafts.markAi" : "drafts.markRules")}</strong>
           <ul className="m-0 pl-4">{draft.krs.map((k, i) => <li key={i}>{k.title} ({t("drafts.target", { n: k.target })})</li>)}</ul>
@@ -187,11 +190,19 @@ export function KrForm({ open, onOpenChange, objectiveId, kr }: { open: boolean;
 /** "New objective" for people who may create one (admins and team leads). */
 export function NewObjectiveButton({ options, defaultUnitId }: { options: OkrOptions; defaultUnitId?: string }) {
   const t = useT();
+  // Ask Altely sends "?draft=<goal>" to open the form with a drafted objective (F8).
+  const query = useSearchParams();
+  const goal = query.get("draft") ?? "";
   const [open, setOpen] = useState(false);
+  const shown = open || !!goal;
+  const onOpenChange = (o: boolean) => {
+    setOpen(o);
+    if (!o && goal) { const u = new URL(window.location.href); u.searchParams.delete("draft"); window.history.replaceState(null, "", u); }
+  };
   if (!options.units.length) return null;
   return <>
     <Button variant="primary" onClick={() => setOpen(true)}>{t("okrEdit.newObjective")}</Button>
-    {open && <ObjectiveForm open onOpenChange={setOpen} options={options} defaultUnitId={defaultUnitId} />}
+    {shown && <ObjectiveForm key={goal} open onOpenChange={onOpenChange} options={options} defaultUnitId={defaultUnitId} goal={goal || undefined} />}
   </>;
 }
 

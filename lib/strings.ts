@@ -1732,6 +1732,7 @@ export const UI: Record<string, string> = {
   "ask.placeholder": "Search or ask, e.g. what is off track?",
   "ask.hint": "Search objectives, key results, people and pages, or ask: what is off track? my key results at risk? no check-in yet? (Ctrl + K)",
   "ask.none": "Nothing found.",
+  "ask.draft": "Draft an objective: {goal}",
   "ask.answer1": "1 key result",
   "ask.answerN": "{n} key results",
   "ask.kind.obj": "Objective",

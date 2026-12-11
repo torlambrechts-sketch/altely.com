@@ -30,6 +30,23 @@ test("draft an objective from a goal (rules without an API key), create it with 
   await expect(page.getByText("Grow our sales pipeline in the Nordics")).toHaveCount(0);
 });
 
+test("Ask Altely drafts an objective from a free-text goal (F8)", async ({ page }) => {
+  await page.goto("/northwind/execution");
+  await be(page, /Tor L\./);
+  await page.locator("[data-ask-altely]").click();
+  await page.locator("[data-ask-input]").fill("grow our sales pipeline in the Nordics");
+  const draft = page.locator("[data-ask-draft]");
+  await expect(draft).toContainText("Draft an objective: grow our sales pipeline in the Nordics");
+  await draft.click();
+  const f = page.locator("[data-objective-form]");
+  await expect(f.locator("[data-drafted='rules']")).toContainText("Qualified pipeline created");
+  await expect(f.getByLabel("Title")).toHaveValue("Grow our sales pipeline in the Nordics");
+  await noSeriousA11y(page);
+  await page.keyboard.press("Escape");
+  await expect(f).toHaveCount(0);
+  await expect(page).not.toHaveURL(/draft=/);
+});
+
 test("Reports › Review drafts a summary, publishes it; a board viewer sees the published review only (F10/F11, AC24)", async ({ page, browser }) => {
   await page.goto("/northwind/reports?tab=review");
   const box = page.locator("[data-box='reports.review.draft']");

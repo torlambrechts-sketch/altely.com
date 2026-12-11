@@ -35,6 +35,9 @@ export function AskAltely({ nav }: { nav: NavItem[] }) {
     return s ? flatten(nav).filter((i) => (i.kind === "page" || i.kind === "tab") && i.route && i.label.toLowerCase().includes(s)).slice(0, 5) : [];
   }, [q, nav]);
   const close = () => { setOpen(false); setQ(""); };
+  // F8: any text that is not a question can become a drafted objective.
+  const goal = q.trim();
+  const canDraft = goal.length >= 3 && !res.answer;
   const kindLabel = (k: AskItem["kind"]) => t(`ask.kind.${k}`);
 
   return (
@@ -50,7 +53,9 @@ export function AskAltely({ nav }: { nav: NavItem[] }) {
         </label>
         {!q.trim() && <p className="m-0 text-sm text-fg-muted">{t("ask.hint")}</p>}
         {res.answer && <p className="m-0 font-semibold text-fg" data-ask-answer>{res.answer}</p>}
-        {q.trim() && !pending && !res.items.length && !pages.length && <p className="m-0 text-sm text-fg-muted">{t("ask.none")}</p>}
+        {canDraft && <Link prefetch={false} href={`/${slug}/execution?draft=${encodeURIComponent(goal)}`} onClick={close} className="flex items-center gap-3 rounded-control px-3 py-2 text-accent hover:bg-soft focus:bg-soft" data-ask-draft>
+          <Icon name="sparkles" size={17} /><span className="truncate">{t("ask.draft", { goal })}</span></Link>}
+        {q.trim() && !pending && !res.items.length && !pages.length && !canDraft && <p className="m-0 text-sm text-fg-muted">{t("ask.none")}</p>}
         {(res.items.length > 0 || pages.length > 0) && (
           <ul className="m-0 flex list-none flex-col gap-1 p-0" data-ask-results>
             {res.items.map((x) => (
