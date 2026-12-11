@@ -1,6 +1,6 @@
 # Spec listener: when a design specification on main changes (public/specs/**, docs/platform/**, feature specs, docs/screens/**), Claude Code reads the change,
 # updates the application on a new branch, runs the checks and opens a pull request for review. It never merges.
-# Needs the repository secret CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token` (Settings › Secrets and variables › Actions).
+# Needs the repository secret ANTHROPIC_API_KEY from console.anthropic.com (Settings › Secrets and variables › Actions).
 name: Spec sync
 
 on:
@@ -72,7 +72,7 @@ jobs:
         if: steps.diff.outputs.none != 'true'
         uses: anthropics/claude-code-action@v1
         with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
           # Use the workflow's own token: the app-token exchange requires this file to match the default branch.
           github_token: ${{ github.token }}
           claude_args: >-
