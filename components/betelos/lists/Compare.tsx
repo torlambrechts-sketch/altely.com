@@ -30,6 +30,7 @@ export function CompareDates({ from, to, period, rows, changes }: { from: string
     { key: "to", header: t("compare.col.to", { date: dayLabel(to) }), cell: (r) => <span data-compare-to>{value(r.toText, r.toStatus)}</span> },
     { key: "delta", header: t("compare.col.delta"), align: "right", sort: (r) => r.delta, cell: (r) => <b className="whitespace-nowrap text-sm" data-compare-delta style={{ color: r.delta > 0 ? "var(--st-on-tx)" : r.delta < 0 ? "var(--st-off-tx)" : "var(--fg-muted)" }}>{t("compare.points", { n: r.delta > 0 ? `+${r.delta}` : r.delta })}</b> },
     { key: "checkIns", header: t("compare.col.checkIns"), align: "right", sort: (r) => r.checkIns, cell: (r) => <span className="text-sm text-fg-2">{r.checkIns}</span> },
+    { key: "by", header: t("compare.col.by"), cell: (r) => <span className="whitespace-nowrap text-sm text-fg-2" data-compare-by>{r.changedBy ?? "—"}</span> },
   ];
   const filters = useMemo<ListFilter<CompareRow>[]>(() => [
     { key: "moved", label: t("compare.filter.moved"), options: ["status", "up", "down", "none"].map((v) => ({ value: v, label: t(`compare.moved.${v}`) })),

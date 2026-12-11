@@ -6,7 +6,7 @@ import { objectives, keyResults, krContributors, checkIns, followUps, units, peo
 import { getCtx, type Ctx } from "./context";
 import { signUndo } from "./undoToken";
 import { writeWithEvents, type UndoOp } from "./writeWithEvents";
-import { canCreateObjective, canEditObjective, cleanContributors, contributorDiff, targetError, baselineLocked } from "@/lib/domain/okrEdit";
+import { canCreateObjective, canEditObjective, cleanContributors, contributorDiff, targetError, baselineLocked, overwrites } from "@/lib/domain/okrEdit";
 import { KR_FORMATS, DECISIONS, KR_DIRECTIONS, OBJECTIVE_KINDS, CADENCES } from "@/lib/domain/enums";
 import { fill } from "@/lib/domain/format";
 import type { Result } from "./actions";
@@ -186,7 +186,7 @@ export async function createKr(slug: string, objId: string, input: z.input<typeo
 }
 
 /** Change a key result: title, owner, contributors, format, start and target. Check-ins stay; progress follows. */
-export async function updateKr(slug: string, krId: string, input: z.input<typeof KrInput>): Promise<Result> {
+export async function updateKr(slug: string, krId: string, input: z.input<typeof KrInput>, base?: Record<string, unknown>): Promise<Result> {
   const ctx = await getCtx(slug); const t = tr(ctx);
   const v = KrInput.safeParse(input);
   if (!v.success) return { ok: false, message: t(v.error.issues.some((i) => i.path[0] === "target") ? "okrEdit.err.target" : "okrEdit.err.title") };
@@ -205,6 +205,8 @@ export async function updateKr(slug: string, krId: string, input: z.input<typeof
     const approver = canApproveChange(ctx.actor, k.unitId, await getUnits(ctx.org.id));
     if (needsApproval({ committed: o.kind !== "aspirational", running: per?.state === "current", approver })) return { ok: false, message: t("change.err.useRequest") };
   }
+  // AC20: never overwrite someone else's change silently.
+  if (base && overwrites(base, { title: k.title, ownerId: k.ownerId, format: k.format, startValue: k.startValue, target: k.target, direction: k.direction ?? "increase", weight: k.weight ?? 1, dueOn: k.dueOn ?? null, cadence: k.cadence ?? "weekly" }, v.data).length) return { ok: false, message: t("okrEdit.err.stale") };
   const contributors = cleanContributors(v.data.contributorIds, v.data.ownerId);
   for (const pid of [v.data.ownerId, ...contributors]) if (!(await inOrg(ctx, people, pid))) return { ok: false, message: t("okrEdit.err.invalid") };
   const { title, ownerId, format, startValue, target, direction, weight, dueOn, cadence } = v.data;

@@ -84,7 +84,7 @@ export function HowWeWork({ items }: { items: string[] }) {
   );
 }
 
-export type PeriodInfo = { horizon: string; current: string; nextReview: string; owner: P | null; ownerNote: string; published: string | null };
+export type PeriodInfo = { horizon: string; current: string; nextReview: string; owner: P | null; ownerNote: string; published: string | null; readers?: string };
 
 /** The strategy period: horizon, current period, next review, owner, and when it was published. */
 export function StrategyPeriod({ period }: { period: PeriodInfo }) {
@@ -94,6 +94,7 @@ export function StrategyPeriod({ period }: { period: PeriodInfo }) {
     [t("strategy.current"), period.current],
     [t("strategy.nextReview"), period.nextReview],
     [t("strategy.owner"), period.owner ? <span className="flex items-center gap-2"><PersonAvatar initials={period.owner.initials} color={period.owner.color} size={20} /><span>{[period.owner.name, period.ownerNote].filter(Boolean).join(" ")}</span></span> : "—"],
+    ...(period.readers ? [[t("strategy.readers"), period.readers] as [string, React.ReactNode]] : []),
   ];
   return (
     <ContentBox boxKey="strategy.period" title={t("strategy.period")}

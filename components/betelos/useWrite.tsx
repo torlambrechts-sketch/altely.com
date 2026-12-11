@@ -20,7 +20,12 @@ export function WriteProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!pending) { const w = waiters.current; waiters.current = []; w.forEach((f) => f()); }
   }, [pending]);
-  const refreshed = () => new Promise<void>((resolve) => { waiters.current.push(resolve); start(() => router.refresh()); });
+  // A refresh whose transition never shows as pending would block every later write (an Undo click then does nothing),
+  // so stop waiting after a few seconds.
+  const refreshed = () => Promise.race([
+    new Promise<void>((resolve) => { waiters.current.push(resolve); start(() => router.refresh()); }),
+    new Promise<void>((resolve) => setTimeout(resolve, 3000)),
+  ]);
   const run: Run = useCallback((p) => {
     const next = chain.current.then(async () => { const r = await p(); await refreshed(); return r; });
     chain.current = next.catch(() => undefined);

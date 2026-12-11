@@ -87,10 +87,12 @@ export function StartNextPeriodButton({ current, next, ungraded = 0 }: { current
   const { slug } = useApp();
   const { run } = useWrite();
   const [open, setOpen] = useState(false);
+  const [error, setError] = useState("");
   return <>
-    <Button variant="primary" onClick={() => setOpen(true)}>{t("period.start")}</Button>
+    {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
+    <Button variant="primary" onClick={() => { setError(""); setOpen(true); }}>{t("period.start")}</Button>
     <ConfirmDelete open={open} onOpenChange={setOpen} title={t("period.startTitle", { label: next })} body={[t("period.startBody", { current, label: next }), ungraded ? t("period.ungraded", { n: ungraded, current }) : ""].filter(Boolean).join(" ")}
-      confirmLabel={t("period.startConfirm", { label: next })} onConfirm={() => run(() => startNextPeriod(slug))} />
+      confirmLabel={t("period.startConfirm", { label: next })} onConfirm={async () => { const r = await run(() => startNextPeriod(slug)); setError(r.ok ? "" : r.message); }} />
   </>;
 }
 

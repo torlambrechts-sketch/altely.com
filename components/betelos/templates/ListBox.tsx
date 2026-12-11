@@ -19,7 +19,7 @@ export type ListFilter<R> = { key: string; label: string; options: Option[]; tes
  * The one list section: ContentBox + FilterBar (search, filters, count, view switch) + table / board / cards, and the item's DetailDrawer.
  * Give it rows, columns and how to search and filter; give it `detail` and rows open in the drawer (?open=<kind>:<id>).
  */
-export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, filters = [], initialFilters, kind, opens, openKey, detail, indent, tree, board, cards, views: extra = [], linkable = false, action, tools, toolbar, selection, children, view: startView = "table", only = false }: {
+export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, filters = [], initialFilters, kind, opens, openKey, detail, indent, tree, board, cards, views: extra = [], linkable = false, action, tools, toolbar, pageBar = false, bare = false, selection, children, view: startView = "table", only = false }: {
   boxKey: string; title: string; sub?: string;
   rows: R[]; columns: Column<R>[]; rowKey: (r: R) => string;
   search: { placeholder: string; text: (r: R) => string };
@@ -52,6 +52,10 @@ export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, 
   tools?: React.ReactNode;
   /** Page toolbar mode (spec v15): search and filters sit above the box, outside it, with these on the right (the page's view switch and Display). */
   toolbar?: React.ReactNode;
+  /** Page toolbar mode with the box's own view switch: search, filters and views above the box (spec v15, one box per page). */
+  pageBar?: boolean;
+  /** A second box under the page toolbar: no search or filter bar of its own (AC40). */
+  bare?: boolean;
   /** While rows are selected: the selection bar (count, Bulk edit) shown over the toolbar's left side (AC42). */
   selection?: React.ReactNode;
   /** Extra content under the table, e.g. a confirm dialog. */
@@ -114,11 +118,11 @@ export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, 
       {children}
       {prefix && detail && <DetailDrawer open={!!open} onClose={onClose} item={open ? detail(open) : null} />}
   </>);
-  if (toolbar) return (
+  if (toolbar || pageBar) return (
     <>
       <div data-page-toolbar>{selection ? <div className="flex h-12 items-center gap-3 rounded-control bg-selected px-4" data-selection-bar>{selection}<span className="ml-auto flex items-center gap-3">{toolbar}</span></div> : bar}</div>
       <ContentBox boxKey={boxKey} title={title} sub={sub}>{content}</ContentBox>
     </>
   );
-  return <ContentBox boxKey={boxKey} title={title} sub={sub} bar={bar}>{content}</ContentBox>;
+  return <ContentBox boxKey={boxKey} title={title} sub={sub} bar={bare ? undefined : bar}>{content}</ContentBox>;
 }

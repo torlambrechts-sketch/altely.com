@@ -3,6 +3,7 @@ import { and, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
 import { objectives, keyResults, periods, krInitiatives } from "@/db/schema";
+import { getPeriods } from "./periods";
 import { getCtx, type Ctx } from "./context";
 import { getUnits } from "./queries";
 import { signUndo } from "./undoToken";
@@ -96,6 +97,10 @@ export async function publishApproved(slug: string, periodId: string): Promise<R
   if (!rows.length) return { ok: false, message: t("approval.err.noneApproved") };
   const ops: UndoOp[] = [];
   for (const r of rows) ops.push(...(await writeWithEvents.update(ctx, "objectives", r.id, { approval: "published" }, { section: "approval" })));
+  // AC1: publishing the next cycle once the current one has moved to Closing (or there is none) makes it the active cycle.
+  const ps = await getPeriods(ctx.org.id);
+  const target = ps.find((p) => p.id === periodId);
+  if (target?.state === "next" && !ps.some((p) => p.state === "current")) ops.push(...(await writeWithEvents.update(ctx, "periods", target.id, { state: "current" }, { section: "periods" })));
   await notify(ctx.org.id, rows.map((r) => r.ownerId), "review", { title: t("approval.n.published", { n: rows.length }), link: "execution?tab=planning" }, ctx.me.id);
   return { ok: true, message: t("approval.toast.published", { n: rows.length }), undo: signUndo({ kind: "ops", ops }) };
 }

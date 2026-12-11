@@ -8,6 +8,7 @@ import { outline, pillarMap, okrHeatMap, companyOkrs } from "@/lib/db/strategy";
 import { trashList } from "@/lib/db/trash";
 import { fill } from "@/lib/domain/format";
 import { OUTLINE_GROUPS, type OutlineGroup } from "@/lib/domain/outline";
+import { submittedSessions } from "@/lib/db/reviews";
 
 /** The OKR views of the Execution page: one view switch at the right end of the page toolbar (spec v15, AC39). */
 const OKR_VIEWS = ["table", "cards", "kanban", "timeline", "columns", "heatmap", "map"] as const;
@@ -55,19 +56,18 @@ export default async function Execution({ params, searchParams }: { params: Prom
         : <>{stage !== "planning" && <PeriodPicker period={d.period} />}{view !== "heatmap" && view !== "map" && <UnitPicker label={t("outline.scope")} options={d.options} value={d.scope} param="scope" />}{view && <ShareLinkButton label={t("share.view")} />}<NewObjectiveButton options={d.edit} />{view && <MoreMenu items={[{ label: t("export.csv"), href: exportHref, download: true }]} />}</>}>
       <ClosedNote period={d.period} />
       {stage ? <>
-        <PageToolbar>{switcher}</PageToolbar>
-        {s ? (s.next && s.unit ? <PlanningSession data={s} /> : <ContentBox boxKey="execution.session" title={t("session.title")}><EmptyState title={t("approval.noNext")} /></ContentBox>)
-          : stage === "trash" ? <TrashList rows={await trashList(ctx)} />
-          : stage === "library" ? <OkrLibrary options={d.edit} ours={await orgTemplatesFor(ctx)} />
-          : stage === "planning" ? (next ? <PlanningBoard objectives={d.objectives} periodId={next.id} periodLabel={next.label} canPublish={ctx.actor.isAdmin} />
-            : <ContentBox boxKey="execution.planning" title={t("approval.boardEmpty")}><EmptyState title={t("approval.noNext")} /></ContentBox>)
+        {s ? (s.next && s.unit ? <><PageToolbar>{switcher}</PageToolbar><PlanningSession data={s} /></> : <><PageToolbar>{switcher}</PageToolbar><ContentBox boxKey="execution.session" title={t("session.title")}><EmptyState title={t("approval.noNext")} /></ContentBox></>)
+          : stage === "trash" ? <TrashList rows={await trashList(ctx)} toolbar={switcher} />
+          : stage === "library" ? <OkrLibrary options={d.edit} ours={await orgTemplatesFor(ctx)} toolbar={switcher} />
+          : stage === "planning" ? (next ? <PlanningBoard objectives={d.objectives} periodId={next.id} periodLabel={next.label} canPublish={ctx.actor.isAdmin} toolbar={switcher} sessions={Object.fromEntries([...(await submittedSessions(ctx, next.id))].map(([u, s]) => [u, s.atLabel]))} />
+            : <><PageToolbar>{switcher}</PageToolbar><ContentBox boxKey="execution.planning" title={t("approval.boardEmpty")}><EmptyState title={t("approval.noNext")} /></ContentBox></>)
           : <>
-            <CloseList objectives={d.objectives} krs={d.krs} nextLabel={d.nextLabel} />
+            <CloseList objectives={d.objectives} krs={d.krs} nextLabel={d.nextLabel} toolbar={switcher} />
             {d.retros && d.period && <><RetroList rows={d.retros.rows} periodId={d.period.value} /><AccuracyBox points={d.retros.points} accuracy={d.retros.accuracy} /></>}
           </>}
       </>
         : heat ? <><PageToolbar>{switcher}</PageToolbar><OkrHeatMap cols={heat.cols} rows={heat.rows} /></>
-        : map ? <><PageToolbar>{switcher}</PageToolbar>{map.objectives.length ? <CompanyMap map={map.map} objectives={map.objectives} krs={map.krs} /> : <ContentBox boxKey="execution.map" title={t("map.map")}><EmptyState title={t("company.empty")} /></ContentBox>}</>
+        : map ? <>{map.objectives.length ? <CompanyMap map={map.map} objectives={map.objectives} krs={map.krs} switcher={switcher} /> : <><PageToolbar>{switcher}</PageToolbar><ContentBox boxKey="execution.map" title={t("map.map")}><EmptyState title={t("company.empty")} /></ContentBox></>}</>
         : !d.objectives.length ? <><PageToolbar>{switcher}</PageToolbar><ContentBox boxKey="execution.outline" title={t("outline.title")}><EmptyState title={t("outline.empty")} /></ContentBox></>
         : view === "kanban" ? <KrKanban krs={d.krs} only={d.boardKrIds} switcher={switcher} />
         : <OutlineTree objectives={d.objectives} krs={d.krs} linkable view={list ?? "table"} switcher={switcher} pillars={pillars} group={group} />}

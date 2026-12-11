@@ -35,6 +35,9 @@ export function nextLabel(label: string): string {
 }
 
 /** What "Start next period" changes: the current period closes, the next one becomes current (made if missing), and a new next one follows it. */
+/** AC13: a period closes only when each of its objectives has a decision (Done, Carry over or Drop). Returns how many still need one. */
+export const ungradedCount = (objs: { decision: string | null; deletedAt?: Date | null }[]) => objs.filter((o) => !o.deletedAt && !o.decision).length;
+
 export function startNext(periods: PeriodRow[]): { close: string | null; promote: string | null; create: Omit<PeriodRow, "id">[] } {
   const qs = periods.filter((p) => !p.annual);
   const cur = qs.find((p) => p.state === "current") ?? qs.find((p) => p.state === "closing") ?? null;

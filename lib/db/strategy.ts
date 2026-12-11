@@ -37,6 +37,7 @@ export async function foundation(ctx: Ctx) {
   const period = d.period;
   const owner: P | null = d.p(s.ownerId);
   return {
+    edit: { purpose: s.purpose, ambition: s.ambition, howWeWork: s.howWeWork }, canEdit: ctx.actor.isAdmin,
     purpose: s.purpose, ambition: s.ambition, horizon: s.horizon, pillars: cards, howWeWork: s.howWeWork, krs: [...rows.values()],
     discussion: cards.flatMap((c) => c.objectives.flatMap((o) => [
       ...(d.objRow(d.objs.find((x) => x.id === o.id)!, []).discussion ?? []).map((th) => ({ ...th, on: c.title, item: `kr:${o.krs[0]?.id ?? ""}` })),
@@ -48,6 +49,7 @@ export async function foundation(ctx: Ctx) {
       nextReview: [s.nextReview, s.nextReviewOn ? dm(s.nextReviewOn) : ""].filter(Boolean).join(" · "),
       owner, ownerNote: s.ownerNote,
       published: s.publishedOn ? dm(s.publishedOn) : null,
+      readers: d.t("strategy.readersAll", { n: d.people.length }),
     },
   };
 }

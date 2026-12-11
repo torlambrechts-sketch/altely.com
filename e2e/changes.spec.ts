@@ -11,7 +11,7 @@ async function be(page: Page, who: RegExp) {
   await expect(page.getByRole("button", { name: new RegExp(`signed in as ${who.source}`, "i") })).toBeVisible();
 }
 
-test("an owner asks to change a committed target with a reason; it waits for approval; Undo", async ({ page }) => {
+test("an owner asks to change a committed target with a reason and a date; the approver is told; it waits for approval; Undo (AC12)", async ({ page, browser }) => {
   await page.goto("/northwind/home?tab=me");
   await be(page, /Emma B\./);
   await page.goto("/northwind/home?tab=me");
@@ -20,6 +20,7 @@ test("an owner asks to change a committed target with a reason; it waits for app
   await d.getByRole("button", { name: "Change target" }).click();
   const dialog = page.getByRole("dialog");
   await dialog.getByLabel("New target").fill("1000000");
+  await expect(dialog.getByLabel("Applies from")).not.toHaveValue("");
   await dialog.getByLabel("Why").fill("HanseNet moved to next quarter.");
   await noSeriousA11y(page);
   await dialog.getByRole("button", { name: "Send request" }).click();
@@ -27,6 +28,13 @@ test("an owner asks to change a committed target with a reason; it waits for app
   await expect(d.locator("[data-change='pending']")).toContainText("HanseNet moved to next quarter.");
   await expect(d.getByRole("button", { name: "Change target" })).toHaveCount(0);
   await expect(d.getByRole("button", { name: "Approve" })).toHaveCount(0);
+  // The approver (Germany's lead) gets the request in the inbox.
+  const lead = await (await browser.newContext()).newPage();
+  await lead.goto("/northwind/inbox");
+  await be(lead, /Paul W\./);
+  await lead.goto("/northwind/inbox");
+  await expect(lead.locator("[data-box='inbox.list']")).toContainText("Emma B. asks to change the target of Partner pipeline");
+  await lead.context().close();
   await page.locator("[data-toasts] > *", { hasText: "sent for approval" }).getByRole("button", { name: "Undo" }).click();
   await expect(d.locator("[data-change]")).toHaveCount(0);
 });

@@ -48,6 +48,13 @@ test("page anatomy: tabs are pages, views only in the toolbar, groups in one box
   await noSeriousA11y(page);
   await sw.getByRole("tab", { name: "Map", exact: true }).click();
   await expect(page.locator("[data-box='strategy.map']")).toBeVisible();
+  // The map has the table's search and status filter, from the same link (AC31).
+  const bar = page.locator("[data-page-toolbar]");
+  await page.goto("/northwind/execution?view=map&scope=all");
+  const all = Number((await bar.getByText(/^\d+ shown$/).textContent())!.match(/\d+/)![0]);
+  await page.goto("/northwind/execution?view=map&scope=all&q=MDR");
+  await expect(bar.getByRole("textbox", { name: "Search" })).toHaveValue("MDR");
+  await expect.poll(async () => Number((await bar.getByText(/^\d+ shown$/).textContent())!.match(/\d+/)![0])).toBeLessThan(all);
   // Old links still open the right view: Strategy is Table grouped by strategic priority.
   await page.goto("/northwind/execution?tab=strategy&scope=all");
   await expect(page.locator("[data-outline-group='Security at the core']")).toBeVisible();
@@ -100,8 +107,7 @@ test("Table: selecting key results shows the selection bar with Bulk edit, Esc c
   await form.getByRole("button", { name: "Apply" }).click();
   await expect(page.getByText("Updated 2 key results")).toBeVisible();
   await expect.poll(async () => (await page.getByRole("row", { name: /Cash conversion/ }).first().textContent()) ?? "").toContain("PW");
-  await page.locator("[data-toasts] > *", { hasText: "Updated 2 key results" }).getByRole("button", { name: "Undo" }).click();
-  await page.waitForLoadState("networkidle");
+  await Promise.all([page.waitForResponse((r) => r.request().method() === "POST"), page.locator("[data-toasts] > *", { hasText: "Updated 2 key results" }).getByRole("button", { name: "Undo" }).click()]);
   await expect.poll(async () => { await page.reload(); return page.getByRole("row", { name: /Cash conversion/ }).first().textContent(); }).toContain("HS");
 
   await page.locator("[data-view-switch]").getByRole("tab", { name: "Cards" }).click();
@@ -126,4 +132,18 @@ test("Alignment has Matrix, Tree and Chart views (P3)", async ({ page }) => {
   await page.goto("/northwind/strategy?tab=alignment&view=tree");
   await expect(page.locator("[data-box='strategy.map']")).toBeVisible();
   await page.getByRole("tab", { name: "Matrix" }).click();
+});
+
+test("below 1024 px the view switch is one View menu that changes the view (spec v15)", async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 900 });
+  await page.goto("/northwind/execution");
+  await expect(page.locator("[data-view-switch]")).toBeHidden();
+  await page.getByRole("button", { name: "View: Table" }).click();
+  await page.getByRole("menuitemradio", { name: "Kanban" }).click();
+  await expect(page).toHaveURL(/view=kanban/);
+  await expect(page.getByRole("button", { name: "View: Kanban" })).toBeVisible();
+  // The choice is saved per person; put Table back for the tests that follow.
+  await page.getByRole("button", { name: "View: Kanban" }).click();
+  await page.getByRole("menuitemradio", { name: "Table" }).click();
+  await expect(page.getByRole("button", { name: "View: Table" })).toBeVisible();
 });

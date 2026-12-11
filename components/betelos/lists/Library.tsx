@@ -11,7 +11,7 @@ import { TEMPLATES, TEMPLATE_FUNCTIONS, TEMPLATE_PRIORITIES, type OkrTemplate } 
 import type { OkrOptions } from "../home/types";
 
 /** Execution › Library (F17): OKR templates by function and priority type; "Use template" starts a new objective with its key results. */
-export function OkrLibrary({ options, ours = [] }: { options: OkrOptions; /** The organisation's own templates (F17). */ ours?: OkrTemplate[] }) {
+export function OkrLibrary({ options, ours = [], toolbar }: { toolbar?: React.ReactNode; options: OkrOptions; /** The organisation's own templates (F17). */ ours?: OkrTemplate[] }) {
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
@@ -30,7 +30,7 @@ export function OkrLibrary({ options, ours = [] }: { options: OkrOptions; /** Th
     { key: "act", header: "", align: "right", cell: use },
   ];
   return <>
-    <ListBox<OkrTemplate> boxKey="execution.library" title={t("library.box")} sub={t("library.sub")} rows={all} rowKey={(x) => x.id} columns={columns} opens={() => false} view="cards"
+    <ListBox<OkrTemplate> boxKey="execution.library" title={t("library.box")} sub={t("library.sub")} rows={all} rowKey={(x) => x.id} columns={columns} opens={() => false} view="cards" only toolbar={toolbar}
       filters={filters} search={{ placeholder: t("library.search"), text: (x) => `${x.title} ${x.krs.map((k) => k.title).join(" ")}` }}
       cards={(x) => <div className="flex h-full flex-col gap-3" data-template={x.id}>
         <span className="kicker">{[t(`library.fn.${x.fn}`), x.priority ? t(`library.pr.${x.priority}`) : ""].filter(Boolean).join(" · ")}</span>

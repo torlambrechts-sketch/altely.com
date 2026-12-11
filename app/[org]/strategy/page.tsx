@@ -1,4 +1,4 @@
-import { OverviewPage, ListPage, ContentBox, EmptyState, StrategyStatement, PillarGrid, HowWeWork, StrategyPeriod, FoundationDiscussion, ShareLinkButton, KrDrawer, ObjectiveDrawer, OutlineTree, NewObjectiveButton, PeriodPicker, ClosedNote, PeriodHistory, AlignmentMatrix, Initiatives, CompanyMap, AlignmentViews, PageToolbar, PageViewSwitch } from "@/components/betelos";
+import { OverviewPage, ListPage, ContentBox, EmptyState, StrategyStatement, PillarGrid, HowWeWork, StrategyPeriod, FoundationDiscussion, FoundationEditButton, ShareLinkButton, KrDrawer, ObjectiveDrawer, OutlineTree, NewObjectiveButton, PeriodPicker, ClosedNote, PeriodHistory, AlignmentMatrix, Initiatives, CompanyMap, AlignmentViews, PageToolbar, PageViewSwitch } from "@/components/betelos";
 import { getPrefs } from "@/lib/db/queries";
 import { initiativesPage } from "@/lib/db/initiatives";
 import { getCtx } from "@/lib/db/context";
@@ -70,7 +70,7 @@ export default async function Strategy({ params, searchParams }: { params: Promi
     );
   }
   const d = await foundation(ctx);
-  const shell = { kicker: [ctx.org.name, d?.horizon].filter(Boolean).join(" · "), title: info.item?.label ?? info.page?.label ?? "", help: info.page?.help, helpLabel: t("app.help"), tabs, activeTab: info.item?.id ?? null, actions: <ShareLinkButton /> };
+  const shell = { kicker: [ctx.org.name, d?.horizon].filter(Boolean).join(" · "), title: info.item?.label ?? info.page?.label ?? "", help: info.page?.help, helpLabel: t("app.help"), tabs, activeTab: info.item?.id ?? null, actions: <><ShareLinkButton />{d?.canEdit && <FoundationEditButton value={d.edit} />}</> };
   if (!d) return <OverviewPage {...shell} main={<ContentBox boxKey="strategy.empty" title={t("strategy.pillars")}><EmptyState title={t("strategy.empty")} sub={t("strategy.emptySub")} /></ContentBox>} />;
   return (
     <OverviewPage {...shell}

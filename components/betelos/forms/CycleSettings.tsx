@@ -7,21 +7,22 @@ import { Field, Select, TextInput } from "../Field";
 import { useWrite } from "../useWrite";
 import { useApp, useT } from "../Strings";
 import { saveCycle } from "@/lib/db/cycleActions";
-import { CHECKIN_DAYS, MIN_WEEKS, MAX_WEEKS } from "@/lib/domain/cycle";
+import { CHECKIN_DAYS, MIN_WEEKS, MAX_WEEKS, TIME_ZONES, DEFAULT_TIME_ZONE } from "@/lib/domain/cycle";
 
 /** Settings › OKRs › Cycle (F1): check-in day, the next period's length, and the cycle calendar (.ics). */
-export function CycleSettings({ checkInDay, current, next, canEdit, feedUrl }: {
-  checkInDay: number; current: { label: string; weeks: number; dates: string } | null; next: { label: string; weeks: number; dates: string } | null; canEdit: boolean;
+export function CycleSettings({ checkInDay, timeZone = DEFAULT_TIME_ZONE, current, next, canEdit, feedUrl }: {
+  checkInDay: number; timeZone?: string; current: { label: string; weeks: number; dates: string } | null; next: { label: string; weeks: number; dates: string } | null; canEdit: boolean;
   /** The signed feed URL Google Calendar and Outlook subscribe to. */ feedUrl?: string;
 }) {
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
   const [day, setDay] = useState(String(checkInDay));
+  const [tz, setTz] = useState(timeZone);
   const [weeks, setWeeks] = useState(String(next?.weeks ?? ""));
   const [error, setError] = useState("");
-  const save = async () => { const r = await run(() => saveCycle(slug, { checkInDay: Number(day), weeks: next ? Number(weeks) : null })); setError(r.ok ? "" : r.message); };
-  const dirty = day !== String(checkInDay) || (next !== null && weeks !== String(next.weeks));
+  const save = async () => { const r = await run(() => saveCycle(slug, { checkInDay: Number(day), weeks: next ? Number(weeks) : null, timeZone: tz as (typeof TIME_ZONES)[number] })); setError(r.ok ? "" : r.message); };
+  const dirty = day !== String(checkInDay) || tz !== timeZone || (next !== null && weeks !== String(next.weeks));
   const link = "rounded-control border border-accent px-3 py-1 text-sm font-semibold text-accent outline-none hover:bg-selected focus-visible:ring-2 focus-visible:ring-accent";
   const sub = feedUrl ? subscribeLinks(feedUrl, t("cycle.calName")) : null;
   const calendar = <span className="flex flex-wrap gap-2" data-calendar>
@@ -40,12 +41,15 @@ export function CycleSettings({ checkInDay, current, next, canEdit, feedUrl }: {
             </div>
           ))}
         </dl>
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-3 gap-4">
           <Field label={t("cycle.day")}>
             <Select value={day} disabled={!canEdit} onChange={setDay} options={CHECKIN_DAYS.map((d) => ({ value: String(d), label: t(`cycle.day.${d}`) }))} />
           </Field>
           <Field label={t("cycle.weeks", { label: next?.label ?? "" })}>
             <TextInput type="number" min={MIN_WEEKS} max={MAX_WEEKS} value={weeks} disabled={!canEdit || !next} onChange={(e) => setWeeks(e.target.value)} />
+          </Field>
+          <Field label={t("cycle.timeZone")}>
+            <Select value={tz} disabled={!canEdit} onChange={setTz} options={TIME_ZONES.map((z) => ({ value: z, label: z.replace("_", " ") }))} />
           </Field>
         </div>
         {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}

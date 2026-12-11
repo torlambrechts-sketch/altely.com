@@ -5,6 +5,7 @@ import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
 import { useItem } from "../drawer/useItem";
 import { ContentBox } from "../ContentBox";
+import { FilterBar } from "../FilterBar";
 import { Button } from "../Button";
 import { Modal } from "../Modal";
 import { Field, Select } from "../Field";
@@ -22,7 +23,7 @@ type Layers = MapLayers & { lines: boolean };
 const LAYER_KEYS = ["krs", "teams", "lines", "gapsOnly"] as const;
 const DEFAULT: Layers = { krs: false, teams: true, lines: true, gapsOnly: false };
 
-export function CompanyMap({ map, objectives, krs }: { map: CompanyMapData; objectives: ObjectiveRow[]; krs: KrRow[] }) {
+export function CompanyMap({ map, objectives: all, krs, switcher }: { map: CompanyMapData; objectives: ObjectiveRow[]; krs: KrRow[]; /** The page view switch: with it, the map gets the same search and status filter as the table, in the address (AC31). */ switcher?: React.ReactNode }) {
   const t = useT();
   const { slug, prefs } = useApp();
   const { open } = useItem();
@@ -42,6 +43,21 @@ export function CompanyMap({ map, objectives, krs }: { map: CompanyMapData; obje
   const [link, setLink] = useState<{ objectiveId: string; unitId: string | null } | null>(null);
 
   const krById = useMemo(() => new Map(krs.map((k) => [k.id, k])), [krs]);
+  // AC31: the same search (?q=) and status filter (?f.status=) as the table, so switching views keeps them.
+  const [q, setQ] = useState(sp.get("q") ?? "");
+  const [f, setF] = useState<Record<string, string>>(() => { const v = sp.get("f.status"); const r: Record<string, string> = {}; if (v) r.status = v; return r; });
+  useEffect(() => {
+    if (!switcher) return;
+    const u = new URL(window.location.href);
+    if (q) u.searchParams.set("q", q); else u.searchParams.delete("q");
+    if (f.status) u.searchParams.set("f.status", f.status); else u.searchParams.delete("f.status");
+    if (u.href !== window.location.href) window.history.replaceState(window.history.state, "", u.href);
+  }, [q, f, switcher]);
+  const objectives = useMemo(() => all.filter((o) => {
+    const ks = o.krIds.map((id) => krById.get(id)).filter((k): k is KrRow => !!k);
+    const text = `${o.title} ${o.unitName ?? ""} ${ks.map((k) => k.title).join(" ")}`.toLowerCase();
+    return (!q || text.includes(q.toLowerCase())) && (!f.status || ks.some((k) => (k.status ?? "none") === f.status));
+  }), [all, q, f, krById]);
   const teamsOf = (o: ObjectiveRow) => map.teams.filter((x) => x.supportsKrId && o.krIds.includes(x.supportsKrId));
   const supported = new Set(map.supported);
   const gaps = gapCount(objectives, supported);
@@ -66,7 +82,11 @@ export function CompanyMap({ map, objectives, krs }: { map: CompanyMapData; obje
   const objectiveOf = (id: string) => (id.startsWith("gap:") ? id.slice(4) : objById.has(id) ? id : null);
   const canDrag = (id: string) => id.startsWith("team:");
   const canDrop = (src: string, tgt: string) => { const to = objectiveOf(tgt); return canDrag(src) && !!to && src.split(":")[1] !== to; };
-  return (
+  const bar = switcher && <div data-page-toolbar><FilterBar filterSetId="execution.outline" placeholder={t("outline.search")} q={q} onQ={setQ}
+    filters={[{ key: "status", label: t("outline.status"), options: (["on_track", "at_risk", "off_track", "none"] as const).map((s) => ({ value: s, label: t(`okr.status.${s}`) })) }]}
+    values={f} onValues={setF} count={t("common.showing", { n: objectives.length })} action={switcher} /></div>;
+  return (<>
+    {bar}
     <ContentBox boxKey="strategy.map" title={t("map.title")} sub={t("map.sub")}>
       <div className="flex flex-col gap-3 p-4">
         {gaps.none > 0 && <p role="status" className="m-0 rounded-control bg-danger-bg px-4 py-2 text-sm text-danger-fg" data-gap-banner>{t("map.gaps", { n: gaps.none, of: gaps.all })}</p>}
@@ -85,7 +105,7 @@ export function CompanyMap({ map, objectives, krs }: { map: CompanyMapData; obje
       </div>
       {link && <LinkForm objective={objById.get(link.objectiveId)!} unitId={link.unitId} teams={map.linkable} krById={krById} onClose={() => setLink(null)} />}
     </ContentBox>
-  );
+  </>);
 }
 
 /** Link a team to a company objective (AC33): choose the team objective and the company key result it moves. */

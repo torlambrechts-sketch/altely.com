@@ -17,3 +17,8 @@ export function submitSummary(rows: { value: number; last: number | null }[]) {
   const same = rows.filter((r) => r.last !== null && r.value === r.last).length;
   return { updated: rows.length - same, same };
 }
+
+/** Team check-in mode (F6): the key results not checked in this week first, then the rest, each group in its own order. */
+export function teamWalk<K extends { checkedInThisWeek: boolean }>(krs: K[]): K[] {
+  return [...krs.filter((k) => !k.checkedInThisWeek), ...krs.filter((k) => k.checkedInThisWeek)];
+}

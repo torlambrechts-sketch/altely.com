@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq, gte, inArray, lte } from "drizzle-orm";
+import { and, eq, gte, inArray, lte, or } from "drizzle-orm";
 import { db } from "@/db/client";
 import { events, checkIns, comments, keyResults, objectives, pillars } from "@/db/schema";
 import type { Ctx } from "./context";
@@ -95,11 +95,22 @@ export async function compare(ctx: Ctx, from: unknown, to: unknown) {
   });
   const ids = [...d.objs.map((o) => o.id), ...d.krs.map((k) => k.id)];
   const r = await rowsOf(ctx);
-  const evs = ids.length ? await db.select().from(events).where(and(eq(events.orgId, ctx.org.id), inArray(events.entityId, ids),
-    gte(events.createdAt, new Date(Date.parse(`${range.from}T00:00:00Z`))), lte(events.createdAt, new Date(endOfDay(range.to))))) : [];
-  const changes = timeline(evs.map((e) => {
-    const row = r.change(e, true);
-    return row && { ...row, subject: row.subject ?? objTitle.get(e.entityId) ?? null };
-  }).filter((x): x is TimelineRow => !!x));
+  const start = new Date(Date.parse(`${range.from}T00:00:00Z`)), end = new Date(endOfDay(range.to));
+  // AC14: every changed value (check-ins), status and OKR, with actor and time; deleted objectives too.
+  const [evs, cis] = await Promise.all([
+    db.select().from(events).where(and(eq(events.orgId, ctx.org.id), gte(events.createdAt, start), lte(events.createdAt, end),
+      ids.length ? or(inArray(events.entityId, ids), and(eq(events.entityType, "objective"), eq(events.kind, "removed"))) : and(eq(events.entityType, "objective"), eq(events.kind, "removed")))),
+    d.krs.length ? db.select().from(checkIns).where(and(eq(checkIns.orgId, ctx.org.id), inArray(checkIns.keyResultId, d.krs.map((k) => k.id)), gte(checkIns.createdAt, start), lte(checkIns.createdAt, end))) : [],
+  ]);
+  const changes = timeline([
+    ...evs.map((e) => {
+      const row = r.change(e, true);
+      return row && { ...row, subject: row.subject ?? objTitle.get(e.entityId) ?? e.note ?? null };
+    }).filter((x): x is TimelineRow => !!x),
+    ...cis.map((c) => r.checkIn(c, true)),
+  ]);
+  const lastBy = new Map<string, TimelineRow>();
+  for (const c of cis) { const row = r.checkIn(c, false); const was = lastBy.get(c.keyResultId); if (!was || was.at < row.at) lastBy.set(c.keyResultId, row); }
+  for (const row of rows) { const l = lastBy.get(row.id); if (l) row.changedBy = [l.actor?.name, l.atLabel].filter(Boolean).join(" · "); }
   return { ...range, rows, changes, krs: d.krs.map(d.row), period: d.per?.label ?? "" };
 }

@@ -8,12 +8,12 @@ import { signUndo } from "./undoToken";
 import { writeWithEvents, type UndoOp } from "./writeWithEvents";
 import { getPeriods } from "./periods";
 import { canManageOrg } from "@/lib/domain/permissions";
-import { cycleError, checkInDayOf } from "@/lib/domain/cycle";
+import { cycleError, checkInDayOf, timeZoneOf, TIME_ZONES } from "@/lib/domain/cycle";
 import { OBJECTIVE_TERMS, KR_TERMS } from "@/lib/domain/terms";
 import { fill } from "@/lib/domain/format";
 import type { Result } from "./actions";
 
-const CycleInput = z.object({ checkInDay: z.coerce.number().int(), weeks: z.coerce.number().int().nullable() });
+const CycleInput = z.object({ checkInDay: z.coerce.number().int(), weeks: z.coerce.number().int().nullable(), timeZone: z.enum(TIME_ZONES).optional() });
 
 /** Settings › OKRs › Cycle (F1): the check-in day and the length of the next period (4–26 weeks; later periods follow it). Admins only; Undo. */
 export async function saveCycle(slug: string, input: z.input<typeof CycleInput>): Promise<Result> {
@@ -28,7 +28,8 @@ export async function saveCycle(slug: string, input: z.input<typeof CycleInput>)
   let ops: UndoOp[] = [];
   const next = (await getPeriods(ctx.org.id)).find((p) => p.state === "next");
   if (next && v.data.weeks !== null && v.data.weeks !== next.weeks) ops = await writeWithEvents.update(ctx, "periods", next.id, { weeks: v.data.weeks }, { section: "periods" });
-  if (checkInDayOf(before) !== v.data.checkInDay) await db.update(orgs).set({ settings: { ...before, checkInDay: v.data.checkInDay }, updatedAt: new Date() }).where(eq(orgs.id, ctx.org.id));
+  const tz = v.data.timeZone ?? timeZoneOf(before);
+  if (checkInDayOf(before) !== v.data.checkInDay || timeZoneOf(before) !== tz) await db.update(orgs).set({ settings: { ...before, checkInDay: v.data.checkInDay, timeZone: tz }, updatedAt: new Date() }).where(eq(orgs.id, ctx.org.id));
   return { ok: true, message: t("cycle.toast"), undo: signUndo({ kind: "cycle", settings: before, ops }) };
 }
 

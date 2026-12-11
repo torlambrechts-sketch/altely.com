@@ -24,7 +24,7 @@ import { canAddFollowUp, canAccept, canFinish, canDecline, riskFlag, isOverdue, 
 import { fill } from "@/lib/domain/format";
 import {
   type Kr, type CheckIn, weekOf, lastWeeks, isoWeek, krState, health, confidenceOf, avgProgress, confidenceSeries,
-  dueFor, biggestMove, worst, formatValue, history, confidenceTone, statusTone, addWeeks, confidenceDrop, confidenceBand, expectedPct,
+  dueFor, liveStatus, biggestMove, worst, formatValue, history, confidenceTone, statusTone, addWeeks, confidenceDrop, confidenceBand, expectedPct,
 } from "@/lib/domain/okr";
 import type { ThreadRow, Reaction, FollowUpRow, Trend, P, KrRow, ObjectiveRow, OkrOptions, FeedRow, MemberLine, UnitLine, Tile, CheckInRow, SuggestionRow } from "@/components/betelos/home/types";
 
@@ -85,7 +85,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
     if (!period) return undefined;
     const f = (v: number) => formatValue(Math.round(v * 10) / 10, k.format);
     return {
-      markers: changesOf(k).filter((c) => c.status === "approved" && c.decidedAt).map((c) => ({ n: periodWeek(period, weekOf(c.decidedAt!)), label: t("change.marker", { from: f(c.before), to: f(c.after) }) })),
+      markers: changesOf(k).filter((c) => c.status === "approved" && c.decidedAt).map((c) => ({ n: periodWeek(period, c.effectiveOn ? weekOf(new Date(`${c.effectiveOn}T00:00:00Z`)) : weekOf(c.decidedAt!)), label: t("change.marker", { from: f(c.before), to: f(c.after) }) })),
       week: periodWeek(period, week), startText: f(k.startValue), targetText: f(k.target),
       points: trend(k, ci, period, week).map((x) => ({ n: x.n, label: t("okr.week", { n: isoWeek(x.week) }), actual: x.actual, ideal: x.ideal, actualText: x.actual === null ? null : f(x.actual), idealText: f(x.ideal) })),
     };
@@ -114,7 +114,8 @@ export async function load(ctx: Ctx, periodId?: string | null) {
   const reactions = (ciId: string): Reaction[] => [...reactionCounts(on("check_in", ciId), ctx.me.id)].map(([emoji, r]) => ({ emoji, ...r }));
   const valueText = (k: Kr, v: number) => t("okr.valueOf", { value: formatValue(v, k.format), target: formatValue(k.target, k.format) });
   const row = (k: Kr): KrRow => {
-    const s = krState(k, ci, week);
+    const s0 = krState(k, ci, week);
+    const s = { ...s0, status: liveStatus({ stored: s0.status, progress: s0.progress, expected: period ? expectedPct(periodWeek(period, week), period.weeks) : null, fresh: !s0.lastCheckIn || s0.lastCheckIn.week >= addWeeks(week, -1), overridden: !!cis.find((x) => x.id === s0.lastCheckIn?.id)?.overrideReason }, ctx.org.settings?.thresholds) };
     const hist: CheckInRow[] = ci.filter((c) => c.keyResultId === k.id).sort((a, b) => (a.week === b.week ? b.createdAt.getTime() - a.createdAt.getTime() : a.week < b.week ? 1 : -1))
       .map((c) => ({ id: c.id, week: c.week, weekLabel: t("okr.week", { n: isoWeek(c.week) }), at: c.createdAt.toISOString(), atLabel: day(c.createdAt), valueText: valueText(k, c.value), status: c.status, note: c.note, author: p(c.authorId), confidence: c.confidence ?? null, skipped: !!c.skipped, overrideReason: cis.find((x) => x.id === c.id)?.overrideReason ?? "", effectiveLabel: (() => { const e = cis.find((x) => x.id === c.id)?.effectiveOn; return e ? day(new Date(`${e}T12:00:00Z`)) : undefined; })(), reactions: reactions(c.id), discussion: discussion("check_in", c.id) }));
     const conf = hist.find((c) => c.confidence !== null)?.confidence ?? null;

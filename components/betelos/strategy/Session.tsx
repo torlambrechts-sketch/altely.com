@@ -9,6 +9,7 @@ import { StatusPill } from "../StatusPill";
 import { useWrite } from "../useWrite";
 import { useApp, useT } from "../Strings";
 import { addIdea, toggleVote, ideaToObjective, voteConfidence } from "@/lib/db/sessionActions";
+import { submitSession } from "@/lib/db/reviewActions";
 import { startStep } from "@/lib/db/presenceActions";
 import { usePresence } from "../Presence";
 import { SESSION_STEPS, timeLeft } from "@/lib/domain/presence";
@@ -19,13 +20,17 @@ type D = Extract<SessionData, { canJoin: boolean }>;
 /** Execution › Session (F9, P14, UF11): a team's planning session for the next period in five steps. */
 export function PlanningSession({ data }: { data: D }) {
   const t = useT();
+  const { slug } = useApp();
+  const { run } = useWrite();
   return (
     <>
       <Room data={data} />
       <LookBack data={data} />
       <Ideas data={data} />
       <Poll data={data} />
-      <ContentBox boxKey="execution.session.submit" title={t("session.step5")} sub={t("session.step5.sub")}>
+      <ContentBox boxKey="execution.session.submit" title={t("session.step5")} sub={t("session.step5.sub")}
+        actions={data.canCreate ? <Button variant="primary" onClick={() => run(() => submitSession(slug, data.unit.id))}>{t("session.submitButton")}</Button> : undefined}>
+        {data.submitted && <p className="m-0 mb-2 text-sm font-semibold text-fg" data-session-submitted>{t("session.submitted", { date: data.submitted.atLabel, n: data.submitted.ideas })}</p>}
         <p className="m-0 text-sm text-fg-2">{t("session.submit", { period: data.next.label })} <a className="rounded-control font-semibold text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent" href={`?tab=planning`}>{t("session.toBoard")}</a></p>
       </ContentBox>
     </>

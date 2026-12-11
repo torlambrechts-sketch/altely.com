@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { pickPeriod, evalWeek, isOpen, nextLabel, startNext, type PeriodRow } from "./periods";
+import { pickPeriod, evalWeek, isOpen, nextLabel, startNext, ungradedCount, type PeriodRow } from "./periods";
 
 const q1: PeriodRow = { id: "q1", label: "Q1 FY27", startOn: "2026-07-06", weeks: 13, state: "closed" };
 const q2: PeriodRow = { id: "q2", label: "Q2 FY27", startOn: "2026-10-05", weeks: 13, state: "current" };
@@ -51,5 +51,11 @@ describe("closing and annual cycles (F1)", () => {
     const withY = [...ps, { ...y, id: "y" }];
     expect(annualCycle(withY)).toBeNull();
     expect(startNext2(withY).close).toBe("b");
+  });
+});
+
+describe("ungradedCount (AC13)", () => {
+  it("counts live objectives without a decision", () => {
+    expect(ungradedCount([{ decision: "done" }, { decision: null }, { decision: null, deletedAt: new Date() }])).toBe(1);
   });
 });

@@ -56,8 +56,8 @@ test("a team lead creates an objective with a key result, edits it, deletes it a
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
   await expect(page.getByText("Deleted Make Hamburg our second home")).toBeVisible();
   await expect(page.getByRole("row", { name: /Make Hamburg our second home/ })).toHaveCount(0);
-  await page.locator("[data-toasts] > *", { hasText: "Deleted Make Hamburg our second home" }).getByRole("button", { name: "Undo" }).click();
-  await expect(page.getByRole("row", { name: /Make Hamburg our second home/ })).toBeVisible();
+  await Promise.all([page.waitForResponse((r) => r.request().method() === "POST"), page.locator("[data-toasts] > *", { hasText: "Deleted Make Hamburg our second home" }).getByRole("button", { name: "Undo" }).click()]);
+  await expect.poll(async () => { await page.reload(); return page.getByRole("row", { name: /Make Hamburg our second home/ }).count(); }).toBe(1);
   await expect(page.getByRole("row", { name: /Hamburg office open/ })).toBeVisible();
 
   // Leave the demo data as it was for the other specs.
@@ -76,8 +76,7 @@ test("deleting a key result takes its check-ins, and Undo brings them back", asy
   await kd.getByRole("button", { name: "Delete" }).click();
   await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
   await expect(page.getByRole("row", { name: /German-speaking engineers in place/ })).toHaveCount(0);
-  await page.locator("[data-toasts] > *", { hasText: "German-speaking engineers in place" }).getByRole("button", { name: "Undo" }).click();
-  await page.waitForLoadState("networkidle");
+  await Promise.all([page.waitForResponse((r) => r.request().method() === "POST"), page.locator("[data-toasts] > *", { hasText: "German-speaking engineers in place" }).getByRole("button", { name: "Undo" }).click()]);
   await page.goto("/northwind/execution");
   await expect.poll(async () => { await page.reload(); return page.getByRole("row", { name: /German-speaking engineers in place/ }).count(); }).toBe(1);
   await page.getByRole("row", { name: /German-speaking engineers in place/ }).click();
