@@ -1,0 +1,195 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design · Altely spec hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0000a0;--navy-2:#1a1ab8;--navy-muted:#d6dbff;--page:#f6f7fa;--surface:#fff;--fg:#14142b;--fg-2:#46465a;--line:#e3e5ec;--soft:#edeff4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Source Sans 3",system-ui,sans-serif;font-size:15px;line-height:1.55;color:var(--fg);background:var(--page)}
+.rail{position:fixed;inset:0 auto 0 0;width:280px;background:var(--navy);color:#fff;overflow-y:auto;padding:18px 0 40px}
+.brand{font-weight:700;font-size:18px;padding:0 20px;color:#fff;text-decoration:none;display:block}
+.brand small{display:block;font-weight:400;font-size:13px;color:var(--navy-muted)}
+#navfilter{margin:14px 16px 6px;width:calc(100% - 32px);padding:7px 10px;border-radius:8px;border:1px solid var(--navy-2);background:var(--navy-2);color:#fff;font:inherit;font-size:13.5px}
+#navfilter::placeholder{color:var(--navy-muted)}
+.grp{text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-weight:700;color:var(--navy-muted);padding:16px 20px 4px}
+.rail a.item{display:block;color:#fff;text-decoration:none;padding:5px 20px;border-left:3px solid transparent;font-size:14px}
+.rail a.item:hover{background:var(--navy-2)}
+.rail a.item.active{border-left-color:#fff;background:var(--navy-2);font-weight:600}
+.rail .ext{font-size:13px;color:var(--navy-muted)}
+main{margin-left:280px;padding:28px 40px 80px;max-width:1240px}
+.crumb{font-size:13px;color:var(--fg-2);margin-bottom:6px}
+.crumb a{color:var(--fg-2)}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:28px 36px}
+.doc h1{font-size:28px;margin:0 0 12px}.doc h2{font-size:21px;margin-top:32px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.doc h3{font-size:17px;margin-top:26px}.doc h4{font-size:15px;margin-top:22px}
+.doc table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;display:block;overflow-x:auto}
+.doc th,.doc td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+.doc th{background:var(--soft)}
+.doc img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+.doc code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:13px}
+.doc pre{background:var(--soft);padding:12px 14px;border-radius:8px;overflow-x:auto}.doc pre code{background:none;padding:0}
+.doc a{color:var(--navy)}
+.meta{display:flex;gap:16px;font-size:13px;margin:0 0 14px}.meta a{color:var(--navy)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:16px 0 28px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;color:var(--fg);display:block}
+.card:hover{border-color:var(--navy)}
+.card b{display:block;font-size:16px;margin-bottom:4px}.card span{font-size:13.5px;color:var(--fg-2)}
+.bar{display:flex;gap:12px;align-items:center;margin:16px 0}
+.bar input,.bar select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.bar input{flex:1;max-width:420px}.bar .count{font-size:13px;color:var(--fg-2);margin-left:auto}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.shot{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.shot img{width:100%;display:block;border-bottom:1px solid var(--line);aspect-ratio:1440/1000;object-fit:cover;object-position:top}
+.shot .t{padding:10px 14px}.shot .t b{display:block}.shot .t small{color:var(--fg-2)}
+.shot .l{display:flex;gap:12px;padding:0 14px 12px;font-size:13px}.shot .l a{color:var(--navy)}
+h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;max-width:760px}
+</style></head><body>
+<nav class="rail"><a class="brand" href="/specs/hub/index.html">Altely<small>Spec hub</small></a>
+<input id="navfilter" type="search" placeholder="Find a file" aria-label="Find a file"><div class="grp">Start</div><a class="item" href="/specs/hub/index.html">Overview</a><a class="item" href="/specs/hub/CLAUDE.html">Agent instructions (CLAUDE.md)</a><div class="grp">Platform</div><a class="item" href="/specs/hub/platform/index.html">Platform foundation</a><a class="item" href="/specs/hub/platform/design-system/navigation.html">Navigation</a><a class="item" href="/specs/hub/platform/design-system/anatomy.html">Page anatomy</a><a class="item" href="/specs/hub/platform/design-system/components.html">Components</a><a class="item" href="/specs/hub/platform/design-system/visual-style.html">Visual style</a><a class="item" href="/specs/hub/platform/collaboration.html">Collaboration model</a><div class="grp">Feature · OKRs</div><a class="item" href="/specs/hub/features/okr/index.html">OKR feature</a><a class="item" href="/specs/hub/features/okr/requirements.html">Requirements</a><a class="item" href="/specs/hub/features/okr/screens.html">Screens</a><a class="item active" href="/specs/hub/features/okr/design.html">Design</a><a class="item" href="/specs/hub/features/okr/tasks.html">Tasks</a><a class="item" href="/specs/hub/features/okr/research.html">Research</a><a class="item" href="/specs/hub/features/okr/changelog.html">Changelog</a><div class="grp">Screens</div><a class="item" href="/specs/hub/screens/gallery.html">Screen catalogue</a><a class="item" href="/specs/hub/screens/index.html">Catalogue (table)</a><div class="grp">Build log</div><a class="item" href="/specs/hub/shipped.html">Shipped features</a><div class="grp">Elsewhere</div><a class="item ext" href="/specs/okr-feature-spec.html">Published OKR spec (one page)</a><a class="item ext" href="https://claude.ai/artifact/4d4Z6okkG6HTGQKDdU6G2u" target="_blank" rel="noopener">Design canvas</a><a class="item ext" href="https://github.com/torlambrechts-sketch/altely.com" target="_blank" rel="noopener">Repository</a></nav>
+<main><div class="meta"><span>File: <code>docs/features/okr/design.md</code></span><a href="https://github.com/torlambrechts-sketch/altely.com/blob/main/docs/features/okr/design.md" target="_blank" rel="noopener">View on GitHub</a></div><div class="doc"><h1 id="okr-feature-design">OKR feature: design</h1>
+<p>Data model, calculations and business rules. Shared entities and tenancy rules are platform-wide.</p>
+<p>Nine tables hold the OKR module, and one append-only event table records every change; progress, status and scores are always derived from the stored values, never typed in.</p>
+<h2 id="objects">Objects</h2>
+<table>
+<thead>
+<tr>
+<th>Table</th>
+<th>Key fields</th>
+<th>Relations</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>okr_cycle</code></td>
+<td>id, org_id, name, type (annual/quarter/custom), start_date, end_date, planning_opens, close_date, state</td>
+<td>has many objectives</td>
+</tr>
+<tr>
+<td><code>objective</code></td>
+<td>id, cycle_id, unit_type, unit_id, owner_id, title, description, type (committed/aspirational), visibility, approval_state, weight, tags, origin_objective_id, deleted_at</td>
+<td>belongs to cycle and unit; has many key results</td>
+</tr>
+<tr>
+<td><code>objective_link</code></td>
+<td>objective_id, target_type (objective/priority/must_win), target_id</td>
+<td>many-to-many "supports"</td>
+</tr>
+<tr>
+<td><code>key_result</code></td>
+<td>id, objective_id, owner_id, title, metric_type, direction, baseline, target, range_low, range_high, unit, weight, due_date, progress_source, cadence, current_value, current_confidence, status_override, override_reason, override_until</td>
+<td>belongs to objective</td>
+</tr>
+<tr>
+<td><code>kr_link</code></td>
+<td>key_result_id, target_type (initiative/priority/workspace/sprint/task), target_id</td>
+<td>at least one initiative or priority link required</td>
+</tr>
+<tr>
+<td><code>kr_contributor</code></td>
+<td>key_result_id, user_id or team_id, share_pct</td>
+<td>shared key results</td>
+</tr>
+<tr>
+<td><code>checkin</code></td>
+<td>id, key_result_id, author_id, value, confidence, note, blocker, effective_date, entered_at, source, skipped_reason</td>
+<td>belongs to key result</td>
+</tr>
+<tr>
+<td><code>dependency</code></td>
+<td>id, from_kr_id, to_unit_id, owner_id, description, due_date, state, decline_reason</td>
+<td>between teams</td>
+</tr>
+<tr>
+<td><code>review</code></td>
+<td>id, cycle_id, scope_type, scope_id, kind (mid/close), summary, state, published_at; child rows per OKR: score, worked, not_worked, learned, decision</td>
+<td>per scope</td>
+</tr>
+<tr>
+<td><code>okr_event</code></td>
+<td>id, org_id, actor_id, occurred_at, object_type, object_id, field, value_before, value_after, source, reason</td>
+<td>append-only</td>
+</tr>
+</tbody>
+</table>
+<h2 id="progress-formulas">Progress formulas</h2>
+<p>Increase or decrease key results (clamped to 0–1):</p>
+<pre><code class="language-latex">p = \min\left(1, \max\left(0, \frac{v - b}{t - b}\right)\right)
+</code></pre>
+<p>where <em>v</em> is the current value, <em>b</em> the baseline and <em>t</em> the target; the same formula works for decrease because <em>t − b</em> is negative.</p>
+<ul>
+<li><strong>Stay above / stay below:</strong> progress is 1 while the latest value is on the right side of the threshold, else 0; status follows the last 2 check-ins.</li>
+<li><strong>Within range:</strong> 1 inside the range; outside it, progress falls off linearly to 0 at a distance equal to the range width.</li>
+<li><strong>Milestone:</strong> 0 or 1.</li>
+<li><strong>Child key results:</strong> weighted average of the children's progress.</li>
+<li><strong>Initiatives source:</strong> share of linked initiative milestones done, weighted by milestone weight.</li>
+</ul>
+<p>Objective progress is the weighted average of its key results:</p>
+<pre><code class="language-latex">P = \frac{\sum_i w_i \, p_i}{\sum_i w_i}
+</code></pre>
+<h2 id="expected-progress-and-status">Expected progress and status</h2>
+<pre><code class="language-latex">E(d) = \frac{d - d_{start}}{d_{due} - d_{start}}
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Status</th>
+<th>Rule (gap = progress − expected, in points)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Not started</td>
+<td>No check-in yet and the cycle is under 2 weeks old</td>
+</tr>
+<tr>
+<td>On track</td>
+<td>gap ≥ −10</td>
+</tr>
+<tr>
+<td>At risk</td>
+<td>−25 ≤ gap &lt; −10, or confidence ≤ 4</td>
+</tr>
+<tr>
+<td>Off track</td>
+<td>gap &lt; −25</td>
+</tr>
+<tr>
+<td>Done</td>
+<td>progress = 100%</td>
+</tr>
+<tr>
+<td>Stale (flag)</td>
+<td>No check-in in 14 days</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>An owner override replaces the calculated status until the next check-in; the reason is required and stored as an event.</li>
+<li>Objective status = the worst status among its committed key results, unless overridden.</li>
+<li>Thresholds (10 and 25 points) are organisation settings.</li>
+</ul>
+<h2 id="scoring-at-close">Scoring at close</h2>
+<ul>
+<li>Default score = final progress, rounded to one decimal (0.0–1.0).</li>
+<li>Display bands: 0.0–0.3 red, 0.4–0.6 amber, 0.7–1.0 green. For aspirational OKRs 0.7 counts as success; for committed OKRs 1.0 is expected.</li>
+<li><strong>Confidence accuracy</strong> per team = 1 minus the mean absolute difference between mid-cycle confidence / 10 and the final score.</li>
+</ul>
+<h2 id="business-rules">Business rules</h2>
+<ol>
+<li>A key result must link to at least one initiative or priority before its objective can leave Draft.</li>
+<li>Team and department objectives must have a supports link (setting, on by default).</li>
+<li>Baseline locks at the first check-in; target, due date, owner and weight changes after Active are logged with a reason; for committed OKRs they need approval.</li>
+<li>Check-ins are append-only; a correction is a new check-in with the same effective date and "correction" source.</li>
+<li>Everything is deletable by its editors; deletions are soft for 30 days and logged.</li>
+<li>A closed cycle is read-only; only admins can reopen it, and the reopening is logged.</li>
+<li>OKR scores are never exported to compensation or performance-review modules.</li>
+</ol>
+<h2 id="history-queries-the-event-log-must-answer">History queries the event log must answer</h2>
+<ul>
+<li>What was the value, status and confidence of any KR on any date?</li>
+<li>What changed between date A and date B, and who changed it?</li>
+<li>Which targets were changed in the cycle, by how much, and why?</li>
+<li>How many check-ins were due vs entered, per team and week?</li>
+</ul></div></main><script>
+const f=document.getElementById('navfilter');f&&f.addEventListener('input',()=>{const q=f.value.toLowerCase();
+document.querySelectorAll('.rail a.item').forEach(a=>{a.style.display=a.textContent.toLowerCase().includes(q)?'':'none'});});
+</script></body></html>

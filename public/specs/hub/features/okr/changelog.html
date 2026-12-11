@@ -1,0 +1,178 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Changelog · Altely spec hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0000a0;--navy-2:#1a1ab8;--navy-muted:#d6dbff;--page:#f6f7fa;--surface:#fff;--fg:#14142b;--fg-2:#46465a;--line:#e3e5ec;--soft:#edeff4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Source Sans 3",system-ui,sans-serif;font-size:15px;line-height:1.55;color:var(--fg);background:var(--page)}
+.rail{position:fixed;inset:0 auto 0 0;width:280px;background:var(--navy);color:#fff;overflow-y:auto;padding:18px 0 40px}
+.brand{font-weight:700;font-size:18px;padding:0 20px;color:#fff;text-decoration:none;display:block}
+.brand small{display:block;font-weight:400;font-size:13px;color:var(--navy-muted)}
+#navfilter{margin:14px 16px 6px;width:calc(100% - 32px);padding:7px 10px;border-radius:8px;border:1px solid var(--navy-2);background:var(--navy-2);color:#fff;font:inherit;font-size:13.5px}
+#navfilter::placeholder{color:var(--navy-muted)}
+.grp{text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-weight:700;color:var(--navy-muted);padding:16px 20px 4px}
+.rail a.item{display:block;color:#fff;text-decoration:none;padding:5px 20px;border-left:3px solid transparent;font-size:14px}
+.rail a.item:hover{background:var(--navy-2)}
+.rail a.item.active{border-left-color:#fff;background:var(--navy-2);font-weight:600}
+.rail .ext{font-size:13px;color:var(--navy-muted)}
+main{margin-left:280px;padding:28px 40px 80px;max-width:1240px}
+.crumb{font-size:13px;color:var(--fg-2);margin-bottom:6px}
+.crumb a{color:var(--fg-2)}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:28px 36px}
+.doc h1{font-size:28px;margin:0 0 12px}.doc h2{font-size:21px;margin-top:32px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.doc h3{font-size:17px;margin-top:26px}.doc h4{font-size:15px;margin-top:22px}
+.doc table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;display:block;overflow-x:auto}
+.doc th,.doc td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+.doc th{background:var(--soft)}
+.doc img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+.doc code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:13px}
+.doc pre{background:var(--soft);padding:12px 14px;border-radius:8px;overflow-x:auto}.doc pre code{background:none;padding:0}
+.doc a{color:var(--navy)}
+.meta{display:flex;gap:16px;font-size:13px;margin:0 0 14px}.meta a{color:var(--navy)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:16px 0 28px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;color:var(--fg);display:block}
+.card:hover{border-color:var(--navy)}
+.card b{display:block;font-size:16px;margin-bottom:4px}.card span{font-size:13.5px;color:var(--fg-2)}
+.bar{display:flex;gap:12px;align-items:center;margin:16px 0}
+.bar input,.bar select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.bar input{flex:1;max-width:420px}.bar .count{font-size:13px;color:var(--fg-2);margin-left:auto}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.shot{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.shot img{width:100%;display:block;border-bottom:1px solid var(--line);aspect-ratio:1440/1000;object-fit:cover;object-position:top}
+.shot .t{padding:10px 14px}.shot .t b{display:block}.shot .t small{color:var(--fg-2)}
+.shot .l{display:flex;gap:12px;padding:0 14px 12px;font-size:13px}.shot .l a{color:var(--navy)}
+h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;max-width:760px}
+</style></head><body>
+<nav class="rail"><a class="brand" href="/specs/hub/index.html">Altely<small>Spec hub</small></a>
+<input id="navfilter" type="search" placeholder="Find a file" aria-label="Find a file"><div class="grp">Start</div><a class="item" href="/specs/hub/index.html">Overview</a><a class="item" href="/specs/hub/CLAUDE.html">Agent instructions (CLAUDE.md)</a><div class="grp">Platform</div><a class="item" href="/specs/hub/platform/index.html">Platform foundation</a><a class="item" href="/specs/hub/platform/design-system/navigation.html">Navigation</a><a class="item" href="/specs/hub/platform/design-system/anatomy.html">Page anatomy</a><a class="item" href="/specs/hub/platform/design-system/components.html">Components</a><a class="item" href="/specs/hub/platform/design-system/visual-style.html">Visual style</a><a class="item" href="/specs/hub/platform/collaboration.html">Collaboration model</a><div class="grp">Feature · OKRs</div><a class="item" href="/specs/hub/features/okr/index.html">OKR feature</a><a class="item" href="/specs/hub/features/okr/requirements.html">Requirements</a><a class="item" href="/specs/hub/features/okr/screens.html">Screens</a><a class="item" href="/specs/hub/features/okr/design.html">Design</a><a class="item" href="/specs/hub/features/okr/tasks.html">Tasks</a><a class="item" href="/specs/hub/features/okr/research.html">Research</a><a class="item active" href="/specs/hub/features/okr/changelog.html">Changelog</a><div class="grp">Screens</div><a class="item" href="/specs/hub/screens/gallery.html">Screen catalogue</a><a class="item" href="/specs/hub/screens/index.html">Catalogue (table)</a><div class="grp">Build log</div><a class="item" href="/specs/hub/shipped.html">Shipped features</a><div class="grp">Elsewhere</div><a class="item ext" href="/specs/okr-feature-spec.html">Published OKR spec (one page)</a><a class="item ext" href="https://claude.ai/artifact/4d4Z6okkG6HTGQKDdU6G2u" target="_blank" rel="noopener">Design canvas</a><a class="item ext" href="https://github.com/torlambrechts-sketch/altely.com" target="_blank" rel="noopener">Repository</a></nav>
+<main><div class="meta"><span>File: <code>docs/features/okr/changelog.md</code></span><a href="https://github.com/torlambrechts-sketch/altely.com/blob/main/docs/features/okr/changelog.md" target="_blank" rel="noopener">View on GitHub</a></div><div class="doc"><h1 id="okr-feature-changelog">OKR feature: changelog</h1>
+<p>Newest first. Each change to this document gets a line here; references point to the section changed and the commit of the web version.</p>
+<table>
+<thead>
+<tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+<th>References</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>17</td>
+<td>11 Dec 2026</td>
+<td>Every remaining narrow mockup replaced by a 1440 px desktop wireframe, in the doc and on the web page; 17 new wireframes with a specification each: objective and key result side windows (incl. History and Discussion tabs), all forms, Execution Cards, Kanban, Timeline and states, team check-in mode, initiatives workload; feature sections now show the Columns cards and Home signal cards; old site map image removed</td>
+<td>Mockups; Page wireframes and specification › Side windows, forms and views (new); Feature specifications: shared rules; feature sections; <a href="https://github.com/torlambrechts-sketch/betelos/commit/7715fad">7715fad</a></td>
+</tr>
+<tr>
+<td>16</td>
+<td>11 Dec 2026</td>
+<td>Page map and layout made consistent with the app: the spec now follows the app's modules (Home, Strategy, Execution, Follow-up, Inbox, Reports, Settings); one fixed top stack on every page; navy overview box replaced by a white summary strip; only group sections and side panels collapse; a view change replaces only the content box; 36 page wireframes at canvas scale with a specification each (also on the design canvas); feature mockups redrawn in the new shell; AC43–AC45</td>
+<td>Navigation and site structure; Page anatomy; Page wireframes and specification (new); Shared components; Visual style › Components; feature sections renamed to app pages; AC43–AC45; <a href="https://github.com/torlambrechts-sketch/betelos/commit/4350ed6">4350ed6</a></td>
+</tr>
+<tr>
+<td>15</td>
+<td>10 Dec 2026</td>
+<td>Page anatomy: one place for pages, views, filters and actions, after the build put views in the sidebar, the tabs and every box. Views only in the page toolbar's view switch; group, sort and fields in Display; Export in ⋯; Bulk edit on selection; List view renamed Table; cycle and team pickers in the page header; anatomy figure; affected screens redrawn</td>
+<td>Navigation and site structure › Page anatomy; Shared components; Execution views; AC39–AC42; <a href="https://github.com/torlambrechts-sketch/betelos/commit/fbb0f46">fbb0f46</a></td>
+</tr>
+<tr>
+<td>14</td>
+<td>10 Dec 2026</td>
+<td>Mockups and layout matched to the design canvas: no section sidebar (module pages are tabs, Planning and Library added), top bar with breadcrumb, Ask Altely, organisation button and avatar, blue kicker header, #F4F6FB page, floating side panel; all screens redrawn</td>
+<td>Visual style › Layout, Colour, Type, Shape; Navigation and site structure; all screens; <a href="https://github.com/torlambrechts-sketch/betelos/commit/bcc4f2f">bcc4f2f</a></td>
+</tr>
+<tr>
+<td>13</td>
+<td>10 Dec 2026</td>
+<td>Standard map component (MapCanvas): pointer and hand tools, zoom and fit, level of detail, layers, minimap, drag and drop, keyboard and saved view; company map uses it; AC34–AC38</td>
+<td>Shared rules › Map component; Shared components; Strategy › Company OKRs › Company OKR views; AC34–AC38; <a href="https://github.com/torlambrechts-sketch/betelos/commit/1cea270">1cea270</a></td>
+</tr>
+<tr>
+<td>12</td>
+<td>10 Dec 2026</td>
+<td>Map view for company OKRs on the Overview (Rows | Map), like the plan map, with team coverage gaps; AC31–AC33</td>
+<td>Strategy › Company OKRs › Company OKR views; AC31–AC33; <a href="https://github.com/torlambrechts-sketch/betelos/commit/c482642">c482642</a></td>
+</tr>
+<tr>
+<td>11</td>
+<td>10 Dec 2026</td>
+<td>Content scales to the full window width with room on the sides (no 1200 px cap); icon rail text updated to the peak mark</td>
+<td>Visual style › Layout (Content, Icon rail); style sheet; <a href="https://github.com/torlambrechts-sketch/betelos/commit/f0826dd">f0826dd</a></td>
+</tr>
+<tr>
+<td>10</td>
+<td>10 Dec 2026</td>
+<td>Changelog added at the top of the document</td>
+<td>Changelog; <a href="https://github.com/torlambrechts-sketch/betelos/commit/237ea85">237ea85</a></td>
+</tr>
+<tr>
+<td>9</td>
+<td>10 Dec 2026</td>
+<td>List views: Cards, Kanban, Timeline and Columns on Execution, with rules and AC26–AC30</td>
+<td>Execution › List views; AC26–AC30; <a href="https://github.com/torlambrechts-sketch/betelos/commit/18e299b">18e299b</a></td>
+</tr>
+<tr>
+<td>8.1</td>
+<td>10 Dec 2026</td>
+<td>Web version moved to altely.com</td>
+<td>Byline; <a href="https://github.com/torlambrechts-sketch/betelos/commit/e6816e0">e6816e0</a></td>
+</tr>
+<tr>
+<td>8</td>
+<td>10 Dec 2026</td>
+<td>Features grouped by the app menu: menu pages as main sections, features under them</td>
+<td>Feature specifications; <a href="https://github.com/torlambrechts-sketch/betelos/commit/4621265">4621265</a></td>
+</tr>
+<tr>
+<td>7.1</td>
+<td>10 Dec 2026</td>
+<td>Web version served from the app (public/specs)</td>
+<td><a href="https://github.com/torlambrechts-sketch/betelos/pull/57">PR #57</a></td>
+</tr>
+<tr>
+<td>7</td>
+<td>10 Dec 2026</td>
+<td>Peak logo in every screen and on the brand board</td>
+<td>Visual style › Logo and brand colour; <a href="https://github.com/torlambrechts-sketch/betelos/commit/ebae1aa">ebae1aa</a></td>
+</tr>
+<tr>
+<td>6</td>
+<td>10 Dec 2026</td>
+<td>Renamed from Betelos to Altely; logo and colour board added</td>
+<td>Title; Visual style; <a href="https://github.com/torlambrechts-sketch/betelos/commit/362d702">362d702</a></td>
+</tr>
+<tr>
+<td>5</td>
+<td>10 Dec 2026</td>
+<td>All mockups in the app's style; Visual style section with tokens</td>
+<td>Visual style; Mockups; <a href="https://github.com/torlambrechts-sketch/betelos/commit/2e7fe31">2e7fe31</a></td>
+</tr>
+<tr>
+<td>4</td>
+<td>10 Dec 2026</td>
+<td>One section per feature; navigation and site structure</td>
+<td>Navigation and site structure; <a href="https://github.com/torlambrechts-sketch/betelos/commit/de6a65f">de6a65f</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td>10 Dec 2026</td>
+<td>Wireframes for every page, form, graph and view</td>
+<td>Mockups; <a href="https://github.com/torlambrechts-sketch/betelos/commit/75e2d39">75e2d39</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>10 Dec 2026</td>
+<td>Collaboration, status, sharing and team planning added to every feature</td>
+<td>Shared rules; each feature; <a href="https://github.com/torlambrechts-sketch/betelos/commit/a81a2b1">a81a2b1</a></td>
+</tr>
+<tr>
+<td>1</td>
+<td>10 Dec 2026</td>
+<td>First version: research, benchmark of 20 platforms, features, flows, data model and acceptance criteria</td>
+<td>Whole document; <a href="https://github.com/torlambrechts-sketch/betelos/commit/40b0d3d">40b0d3d</a></td>
+</tr>
+</tbody>
+</table></div></main><script>
+const f=document.getElementById('navfilter');f&&f.addEventListener('input',()=>{const q=f.value.toLowerCase();
+document.querySelectorAll('.rail a.item').forEach(a=>{a.style.display=a.textContent.toLowerCase().includes(q)?'':'none'});});
+</script></body></html>

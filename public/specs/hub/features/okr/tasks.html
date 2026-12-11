@@ -1,0 +1,336 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tasks · Altely spec hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0000a0;--navy-2:#1a1ab8;--navy-muted:#d6dbff;--page:#f6f7fa;--surface:#fff;--fg:#14142b;--fg-2:#46465a;--line:#e3e5ec;--soft:#edeff4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Source Sans 3",system-ui,sans-serif;font-size:15px;line-height:1.55;color:var(--fg);background:var(--page)}
+.rail{position:fixed;inset:0 auto 0 0;width:280px;background:var(--navy);color:#fff;overflow-y:auto;padding:18px 0 40px}
+.brand{font-weight:700;font-size:18px;padding:0 20px;color:#fff;text-decoration:none;display:block}
+.brand small{display:block;font-weight:400;font-size:13px;color:var(--navy-muted)}
+#navfilter{margin:14px 16px 6px;width:calc(100% - 32px);padding:7px 10px;border-radius:8px;border:1px solid var(--navy-2);background:var(--navy-2);color:#fff;font:inherit;font-size:13.5px}
+#navfilter::placeholder{color:var(--navy-muted)}
+.grp{text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-weight:700;color:var(--navy-muted);padding:16px 20px 4px}
+.rail a.item{display:block;color:#fff;text-decoration:none;padding:5px 20px;border-left:3px solid transparent;font-size:14px}
+.rail a.item:hover{background:var(--navy-2)}
+.rail a.item.active{border-left-color:#fff;background:var(--navy-2);font-weight:600}
+.rail .ext{font-size:13px;color:var(--navy-muted)}
+main{margin-left:280px;padding:28px 40px 80px;max-width:1240px}
+.crumb{font-size:13px;color:var(--fg-2);margin-bottom:6px}
+.crumb a{color:var(--fg-2)}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:28px 36px}
+.doc h1{font-size:28px;margin:0 0 12px}.doc h2{font-size:21px;margin-top:32px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.doc h3{font-size:17px;margin-top:26px}.doc h4{font-size:15px;margin-top:22px}
+.doc table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;display:block;overflow-x:auto}
+.doc th,.doc td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+.doc th{background:var(--soft)}
+.doc img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+.doc code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:13px}
+.doc pre{background:var(--soft);padding:12px 14px;border-radius:8px;overflow-x:auto}.doc pre code{background:none;padding:0}
+.doc a{color:var(--navy)}
+.meta{display:flex;gap:16px;font-size:13px;margin:0 0 14px}.meta a{color:var(--navy)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:16px 0 28px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;color:var(--fg);display:block}
+.card:hover{border-color:var(--navy)}
+.card b{display:block;font-size:16px;margin-bottom:4px}.card span{font-size:13.5px;color:var(--fg-2)}
+.bar{display:flex;gap:12px;align-items:center;margin:16px 0}
+.bar input,.bar select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.bar input{flex:1;max-width:420px}.bar .count{font-size:13px;color:var(--fg-2);margin-left:auto}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.shot{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.shot img{width:100%;display:block;border-bottom:1px solid var(--line);aspect-ratio:1440/1000;object-fit:cover;object-position:top}
+.shot .t{padding:10px 14px}.shot .t b{display:block}.shot .t small{color:var(--fg-2)}
+.shot .l{display:flex;gap:12px;padding:0 14px 12px;font-size:13px}.shot .l a{color:var(--navy)}
+h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;max-width:760px}
+</style></head><body>
+<nav class="rail"><a class="brand" href="/specs/hub/index.html">Altely<small>Spec hub</small></a>
+<input id="navfilter" type="search" placeholder="Find a file" aria-label="Find a file"><div class="grp">Start</div><a class="item" href="/specs/hub/index.html">Overview</a><a class="item" href="/specs/hub/CLAUDE.html">Agent instructions (CLAUDE.md)</a><div class="grp">Platform</div><a class="item" href="/specs/hub/platform/index.html">Platform foundation</a><a class="item" href="/specs/hub/platform/design-system/navigation.html">Navigation</a><a class="item" href="/specs/hub/platform/design-system/anatomy.html">Page anatomy</a><a class="item" href="/specs/hub/platform/design-system/components.html">Components</a><a class="item" href="/specs/hub/platform/design-system/visual-style.html">Visual style</a><a class="item" href="/specs/hub/platform/collaboration.html">Collaboration model</a><div class="grp">Feature · OKRs</div><a class="item" href="/specs/hub/features/okr/index.html">OKR feature</a><a class="item" href="/specs/hub/features/okr/requirements.html">Requirements</a><a class="item" href="/specs/hub/features/okr/screens.html">Screens</a><a class="item" href="/specs/hub/features/okr/design.html">Design</a><a class="item active" href="/specs/hub/features/okr/tasks.html">Tasks</a><a class="item" href="/specs/hub/features/okr/research.html">Research</a><a class="item" href="/specs/hub/features/okr/changelog.html">Changelog</a><div class="grp">Screens</div><a class="item" href="/specs/hub/screens/gallery.html">Screen catalogue</a><a class="item" href="/specs/hub/screens/index.html">Catalogue (table)</a><div class="grp">Build log</div><a class="item" href="/specs/hub/shipped.html">Shipped features</a><div class="grp">Elsewhere</div><a class="item ext" href="/specs/okr-feature-spec.html">Published OKR spec (one page)</a><a class="item ext" href="https://claude.ai/artifact/4d4Z6okkG6HTGQKDdU6G2u" target="_blank" rel="noopener">Design canvas</a><a class="item ext" href="https://github.com/torlambrechts-sketch/altely.com" target="_blank" rel="noopener">Repository</a></nav>
+<main><div class="meta"><span>File: <code>docs/features/okr/tasks.md</code></span><a href="https://github.com/torlambrechts-sketch/altely.com/blob/main/docs/features/okr/tasks.md" target="_blank" rel="noopener">View on GitHub</a></div><div class="doc"><h1 id="okr-feature-tasks-build-plan-f1f18">OKR feature: tasks (build plan, F1–F18)</h1>
+<p>Each slice names the acceptance criteria (OKR-AC-nn) it satisfies; each e2e test names the ID it proves.</p>
+<p>Goal set by Tor on 2026-12-10: complete the features in <code>docs/features/okr/requirements.md</code> (published as <code>public/specs/okr-feature-spec.html</code>). We build in the order below, one slice per PR. Tor said not to ask about each change, so every slice follows this plan as its approved spec. Each slice ships the same way:</p>
+<ol>
+<li>Build it.</li>
+<li>Run <code>npm run check</code>, build, and run e2e (with Undo and axe).</li>
+<li>Add an entry to <code>docs/shipped.md</code> and take screenshots.</li>
+<li>Migrate live if the schema changed, merge, and check live.</li>
+</ol>
+<p>Every slice is the smallest version that meets the spec's acceptance criteria (ACs).</p>
+<h2 id="already-shipped-features-017">Already shipped (features 0–17)</h2>
+<ul>
+<li><strong>Cycles (F1):</strong> quarters, start next period, history, carry-over.</li>
+<li><strong>Objectives and key results (F2/F3):</strong> create and edit, owners, contributors, supports link.</li>
+<li><strong>Check-ins (F6):</strong> value, status, note.</li>
+<li><strong>Status (F7):</strong> status from the check-in.</li>
+<li><strong>Follow-ups and asks (F5, part):</strong> accepted and done, with email.</li>
+<li><strong>Close and grade (F10, part).</strong></li>
+<li><strong>Strategy views (F5/F11, part):</strong> Home overview, Strategy, Outline, Kanban.</li>
+</ul>
+<h2 id="slices-in-build-order">Slices, in build order</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Slice</th>
+<th>Spec</th>
+<th>Data</th>
+<th>Acceptance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>18</td>
+<td><strong>Check-in v2</strong>: confidence 1–10, "No change", skip with reason, previous value and expected value shown while typing, "Confidence drop" flag (3+ points)</td>
+<td>F6, F7</td>
+<td><code>check_ins.confidence</code>, <code>skipped</code>, <code>skip_reason</code></td>
+<td>OKR-AC-09 (flag)</td>
+</tr>
+<tr>
+<td>19</td>
+<td><strong>Key result rules</strong>: direction (increase / decrease), weight 1–3, baseline locked after the first check-in, objective type Committed / Aspirational, progress formula per direction, weighted objective progress</td>
+<td>F2, F3, F7</td>
+<td><code>key_results.direction</code>, <code>weight</code>; <code>objectives.kind</code></td>
+<td>OKR-AC-04</td>
+</tr>
+<tr>
+<td>20</td>
+<td><strong>Calculated status and override</strong>: status from progress vs the expected line (on / risk / off thresholds); the owner may override with a reason; the override clears at the next check-in</td>
+<td>F7</td>
+<td><code>key_results.override_status</code>, <code>override_reason</code></td>
+<td>OKR-AC-07, OKR-AC-08</td>
+</tr>
+<tr>
+<td>21</td>
+<td><strong>Notifications inbox and reminders</strong>: in-app inbox in the top bar (unread count, read / unread); Friday check-in-due and Monday missing reminders by email (cron, weekdays only), team lead told after 2 misses; triggers: confidence drop, status turned risk / off, ask requested / declined, mention; mute per trigger in Settings › Notifications</td>
+<td>F12</td>
+<td><code>notifications</code>, prefs</td>
+<td>OKR-AC-18</td>
+</tr>
+<tr>
+<td>22</td>
+<td><strong>Discussion and kudos</strong>: a thread on objectives, key results and check-ins (Discussion tab), @mentions notify, resolve / reopen, reactions on check-ins, kudos on done key results; team feed on the team view</td>
+<td>F18</td>
+<td><code>comments</code>, <code>reactions</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>23</td>
+<td><strong>History tab and Compare</strong>: timeline of events per objective and key result, with type filters; Reports › Compare two dates (values, statuses, changes with before / after, actor, time; dates in the link)</td>
+<td>F14</td>
+<td>events (exists)</td>
+<td>OKR-AC-14</td>
+</tr>
+<tr>
+<td>24</td>
+<td><strong>Reports</strong>: Reports page with Cycle overview, By priority, By team (check-in rate), Trend, Check-in discipline (heat map), Cycle comparison; CSV export</td>
+<td>F11</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>25</td>
+<td><strong>Quality checker</strong>: rule hints while typing (title length, task verbs, no target, target = baseline, limits, no supports link) and an A–D score on objectives</td>
+<td>F8 (wave 1)</td>
+<td>—</td>
+<td>OKR-AC-11</td>
+</tr>
+<tr>
+<td>26</td>
+<td><strong>Planning and approval</strong>: approval state per objective (Draft → In review → Approved → Published); Send to review is blocked without a supports link; approve / request changes with a comment; Planning board per unit in the next period; Publish period</td>
+<td>F9, F1</td>
+<td><code>objectives.approval</code>, <code>review_note</code></td>
+<td>OKR-AC-02, OKR-AC-03, OKR-AC-01</td>
+</tr>
+<tr>
+<td>27</td>
+<td><strong>Dependencies v2 and alignment</strong>: decline an ask with a reason, which raises the requesting key result's risk flag; Strategy › Alignment matrix (teams × pillars) with coverage ("No OKRs support this")</td>
+<td>F5</td>
+<td><code>follow_ups.status</code> + <code>declined</code>, <code>decline_reason</code></td>
+<td>OKR-AC-10</td>
+</tr>
+<tr>
+<td>28</td>
+<td><strong>Mid-cycle review and change requests</strong>: Reviews tab with an auto-drafted mid-cycle page (progress vs expected, at-risk, stale &gt; 14 days, declined asks, confidence trend); target change requests with a reason, approved by the unit lead; markers on the chart</td>
+<td>F10</td>
+<td><code>change_requests</code></td>
+<td>OKR-AC-12</td>
+</tr>
+<tr>
+<td>29</td>
+<td><strong>Team retrospective and confidence accuracy</strong>: three questions per team at close, plus mid-cycle confidence vs final score</td>
+<td>F10</td>
+<td><code>retros</code></td>
+<td>OKR-AC-13 (close completeness)</td>
+</tr>
+<tr>
+<td>30</td>
+<td><strong>Visibility and roles</strong>: private objectives with a reason (owner, unit lead, admins); board viewer role sees only company OKRs; trash for 30 days with restore</td>
+<td>F13, F2</td>
+<td><code>objectives.visibility</code>, <code>deleted_at</code></td>
+<td>OKR-AC-15, OKR-AC-16, OKR-AC-24</td>
+</tr>
+<tr>
+<td>31</td>
+<td><strong>Suggested edits</strong>: people without edit rights suggest a new title; the owner accepts or declines; the decision is logged</td>
+<td>F2</td>
+<td><code>suggestions</code></td>
+<td>OKR-AC-21</td>
+</tr>
+<tr>
+<td>32</td>
+<td><strong>Health metrics</strong>: up to 8 per unit with green / amber / red thresholds, checked in on Friday, 4-week trend, a red-for-2-weeks hint</td>
+<td>F16</td>
+<td><code>health_metrics</code>, <code>health_checkins</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>33</td>
+<td><strong>OKR library</strong>: templates by function and priority type, "Start from template" in New objective</td>
+<td>F17</td>
+<td><code>templates</code> (seeded)</td>
+<td>—</td>
+</tr>
+<tr>
+<td>34</td>
+<td><strong>OKR import</strong>: CSV with column mapping, preview with errors per row, import as drafts</td>
+<td>F15 (wave 1)</td>
+<td>—</td>
+<td>OKR-AC-17</td>
+</tr>
+<tr>
+<td>35</td>
+<td><strong>Cycle settings</strong>: check-in day, custom length (4–26 weeks), "added late" flag, .ics calendar download</td>
+<td>F1</td>
+<td>org settings</td>
+<td>—</td>
+</tr>
+<tr>
+<td>36</td>
+<td><strong>Team planning session</strong>: look back, ideas, dot voting (3 each), top ideas to drafts, confidence poll</td>
+<td>F9 (P14, UF11)</td>
+<td>session tables</td>
+<td>—</td>
+</tr>
+<tr>
+<td>37</td>
+<td><strong>Board pack</strong>: company OKRs review laid out to print or save as PDF</td>
+<td>F11 (UF9)</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>43</td>
+<td><strong>Initiatives</strong>: Strategy › Initiatives (status, tasks, hours, next milestone, linked key results), workload per person, team capacity; a key result's Work with Link work / New initiative, "Work done, outcome not moving", blocked count; Send to review blocked when nothing links the objective to strategy or work; "Linked initiatives" as a progress source</td>
+<td>F4</td>
+<td><code>initiatives</code>, <code>kr_initiatives</code>, <code>units.capacity_hours</code></td>
+<td>OKR-AC-03</td>
+</tr>
+<tr>
+<td>44</td>
+<td><strong>Fast check-ins</strong>: "Check in on all" on Home › Me with one Submit all and one Undo; back-dated check-ins up to 14 days with effective date and entry time</td>
+<td>F6 (P4, UF4)</td>
+<td><code>check_ins.effective_on</code></td>
+<td>OKR-AC-05, OKR-AC-06</td>
+</tr>
+<tr>
+<td>45</td>
+<td>✅ <strong>More views</strong> (shipped with the board override OKR-AC-27 and description merge OKR-AC-20): Timeline (objectives on a time axis by due date), Columns (owner / team columns), per-person view memory</td>
+<td>F2</td>
+<td>user prefs</td>
+<td>OKR-AC-26, OKR-AC-28–30</td>
+</tr>
+<tr>
+<td>46</td>
+<td>✅ <strong>Map canvas</strong>: objectives and key results as a pan/zoom tree with supports links, filters and focus</td>
+<td>F5</td>
+<td>—</td>
+<td>OKR-AC-31–38</td>
+</tr>
+<tr>
+<td>47</td>
+<td>✅ <strong>Objective details</strong>: description with per-field merge on concurrent edits, co-owners, tags, level; KR due date and cadence; milestone and range metric types</td>
+<td>F2, F3</td>
+<td><code>objectives.description</code>, <code>co_owners</code>, <code>tags</code>; <code>key_results.due_on</code>, <code>cadence</code></td>
+<td>OKR-AC-20</td>
+</tr>
+<tr>
+<td>48</td>
+<td>✅ <strong>Kanban and states</strong>: drag objectives between statuses with an override reason; cycle Closing state; annual cycles; review states and decisions; asks "Delivered"</td>
+<td>F1, F5, F7, F10</td>
+<td>status/state enums</td>
+<td>OKR-AC-27</td>
+</tr>
+<tr>
+<td>49</td>
+<td>✅ <strong>Shared key results and peer feedback</strong>: one key result shared by several teams with shares; peer feedback requests on a check-in; board-viewer report link</td>
+<td>F3, F18, F13</td>
+<td><code>kr_shares</code>, <code>feedback</code></td>
+<td>OKR-AC-22–24</td>
+</tr>
+<tr>
+<td>50</td>
+<td>✅ <strong>Reports v2</strong>: filters, saved and shared reports, weekly digest email, follow an objective</td>
+<td>F11, F12</td>
+<td><code>saved_reports</code>, <code>follows</code></td>
+<td>—</td>
+</tr>
+<tr>
+<td>51</td>
+<td>✅ <strong>Org settings v2</strong>: terminology (Objective/Goal…), status thresholds, templates save and publish</td>
+<td>F17, F19</td>
+<td>org settings</td>
+<td>—</td>
+</tr>
+<tr>
+<td>52</td>
+<td>✅ <strong>More integrations</strong>: Excel import, Google Sheets, HubSpot, Salesforce sources, Slack inline check-ins, write API, SSO</td>
+<td>F15, F13</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>53</td>
+<td>✅ <strong>List and alignment views</strong> (spec P2, P3): Outline first among the OKR views, group by team / owner / status, Cards view, CSV export, bulk owner edit; Alignment Tree and Chart views beside the Matrix; Foundation discussion</td>
+<td>P2, P3, F5</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>54</td>
+<td>✅ <strong>Page anatomy</strong> (spec v15): page tabs are pages, one toolbar view switch, Display (group by strategic priority / team / owner / status, sort, fields), Export in ⋯, selection bar with Bulk edit, no section sidebar; spec listener Action</td>
+<td>OKR-AC-39–OKR-AC-42, P2</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>55</td>
+<td>✅ <strong>Ask Altely + one toolbar</strong>: Ask Altely (search and questions, Ctrl+K), inbox in the top bar, page toolbar on Follow-up, Inbox, Reports, Initiatives, Cycle stages; Off track between check-ins, publish activates the cycle, key-result overwrite guard</td>
+<td>OKR-AC-01, OKR-AC-07, OKR-AC-20, OKR-AC-39, OKR-AC-40</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>56</td>
+<td>✅ <strong>Spec audit, second pass</strong>: target change effective date and approver inbox, close needs every decision, Compare actors and check-ins, reminders at 09:00 local, live Timeline</td>
+<td>OKR-AC-12, OKR-AC-13, OKR-AC-14, OKR-AC-18, OKR-AC-28</td>
+<td>0033</td>
+<td>—</td>
+</tr>
+<tr>
+<td>57</td>
+<td>✅ <strong>Reviews and sessions</strong>: published quarterly review for board viewers, planning session Submit with approver inbox, Map search and status filter, team check-in mode</td>
+<td>OKR-AC-24, OKR-AC-25, OKR-AC-31, F6</td>
+<td>0034</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<h2 id="not-in-this-mvp">Not in this MVP</h2>
+<p>The spec marks these as later: mobile layouts, guest access, performance reviews. Configuration Tor sets in Vercel:
+- <code>CRON_SECRET</code>: runs the daily data sync, reminders and the weekly demo re-seed.
+- <code>ANTHROPIC_API_KEY</code> (optional): drafts come from Claude instead of the rules.</p>
+<h2 id="delivery-roadmap">Delivery roadmap</h2>
+<p><img alt="Delivery roadmap · 3 waves, proposed gates" src="/specs/okr/roadmap.png" /></p>
+<p>Each wave ends with a proposed gate; no dates are set yet, so the bands show order, not time.</p></div></main><script>
+const f=document.getElementById('navfilter');f&&f.addEventListener('input',()=>{const q=f.value.toLowerCase();
+document.querySelectorAll('.rail a.item').forEach(a=>{a.style.display=a.textContent.toLowerCase().includes(q)?'':'none'});});
+</script></body></html>

@@ -1,0 +1,304 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visual style · Altely spec hub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#0000a0;--navy-2:#1a1ab8;--navy-muted:#d6dbff;--page:#f6f7fa;--surface:#fff;--fg:#14142b;--fg-2:#46465a;--line:#e3e5ec;--soft:#edeff4}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:"Source Sans 3",system-ui,sans-serif;font-size:15px;line-height:1.55;color:var(--fg);background:var(--page)}
+.rail{position:fixed;inset:0 auto 0 0;width:280px;background:var(--navy);color:#fff;overflow-y:auto;padding:18px 0 40px}
+.brand{font-weight:700;font-size:18px;padding:0 20px;color:#fff;text-decoration:none;display:block}
+.brand small{display:block;font-weight:400;font-size:13px;color:var(--navy-muted)}
+#navfilter{margin:14px 16px 6px;width:calc(100% - 32px);padding:7px 10px;border-radius:8px;border:1px solid var(--navy-2);background:var(--navy-2);color:#fff;font:inherit;font-size:13.5px}
+#navfilter::placeholder{color:var(--navy-muted)}
+.grp{text-transform:uppercase;letter-spacing:.06em;font-size:11px;font-weight:700;color:var(--navy-muted);padding:16px 20px 4px}
+.rail a.item{display:block;color:#fff;text-decoration:none;padding:5px 20px;border-left:3px solid transparent;font-size:14px}
+.rail a.item:hover{background:var(--navy-2)}
+.rail a.item.active{border-left-color:#fff;background:var(--navy-2);font-weight:600}
+.rail .ext{font-size:13px;color:var(--navy-muted)}
+main{margin-left:280px;padding:28px 40px 80px;max-width:1240px}
+.crumb{font-size:13px;color:var(--fg-2);margin-bottom:6px}
+.crumb a{color:var(--fg-2)}
+.doc{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:28px 36px}
+.doc h1{font-size:28px;margin:0 0 12px}.doc h2{font-size:21px;margin-top:32px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.doc h3{font-size:17px;margin-top:26px}.doc h4{font-size:15px;margin-top:22px}
+.doc table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px;display:block;overflow-x:auto}
+.doc th,.doc td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+.doc th{background:var(--soft)}
+.doc img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+.doc code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:13px}
+.doc pre{background:var(--soft);padding:12px 14px;border-radius:8px;overflow-x:auto}.doc pre code{background:none;padding:0}
+.doc a{color:var(--navy)}
+.meta{display:flex;gap:16px;font-size:13px;margin:0 0 14px}.meta a{color:var(--navy)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:16px 0 28px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;color:var(--fg);display:block}
+.card:hover{border-color:var(--navy)}
+.card b{display:block;font-size:16px;margin-bottom:4px}.card span{font-size:13.5px;color:var(--fg-2)}
+.bar{display:flex;gap:12px;align-items:center;margin:16px 0}
+.bar input,.bar select{font:inherit;font-size:14px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.bar input{flex:1;max-width:420px}.bar .count{font-size:13px;color:var(--fg-2);margin-left:auto}
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+.shot{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.shot img{width:100%;display:block;border-bottom:1px solid var(--line);aspect-ratio:1440/1000;object-fit:cover;object-position:top}
+.shot .t{padding:10px 14px}.shot .t b{display:block}.shot .t small{color:var(--fg-2)}
+.shot .l{display:flex;gap:12px;padding:0 14px 12px;font-size:13px}.shot .l a{color:var(--navy)}
+h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;max-width:760px}
+</style></head><body>
+<nav class="rail"><a class="brand" href="/specs/hub/index.html">Altely<small>Spec hub</small></a>
+<input id="navfilter" type="search" placeholder="Find a file" aria-label="Find a file"><div class="grp">Start</div><a class="item" href="/specs/hub/index.html">Overview</a><a class="item" href="/specs/hub/CLAUDE.html">Agent instructions (CLAUDE.md)</a><div class="grp">Platform</div><a class="item" href="/specs/hub/platform/index.html">Platform foundation</a><a class="item" href="/specs/hub/platform/design-system/navigation.html">Navigation</a><a class="item" href="/specs/hub/platform/design-system/anatomy.html">Page anatomy</a><a class="item" href="/specs/hub/platform/design-system/components.html">Components</a><a class="item active" href="/specs/hub/platform/design-system/visual-style.html">Visual style</a><a class="item" href="/specs/hub/platform/collaboration.html">Collaboration model</a><div class="grp">Feature · OKRs</div><a class="item" href="/specs/hub/features/okr/index.html">OKR feature</a><a class="item" href="/specs/hub/features/okr/requirements.html">Requirements</a><a class="item" href="/specs/hub/features/okr/screens.html">Screens</a><a class="item" href="/specs/hub/features/okr/design.html">Design</a><a class="item" href="/specs/hub/features/okr/tasks.html">Tasks</a><a class="item" href="/specs/hub/features/okr/research.html">Research</a><a class="item" href="/specs/hub/features/okr/changelog.html">Changelog</a><div class="grp">Screens</div><a class="item" href="/specs/hub/screens/gallery.html">Screen catalogue</a><a class="item" href="/specs/hub/screens/index.html">Catalogue (table)</a><div class="grp">Build log</div><a class="item" href="/specs/hub/shipped.html">Shipped features</a><div class="grp">Elsewhere</div><a class="item ext" href="/specs/okr-feature-spec.html">Published OKR spec (one page)</a><a class="item ext" href="https://claude.ai/artifact/4d4Z6okkG6HTGQKDdU6G2u" target="_blank" rel="noopener">Design canvas</a><a class="item ext" href="https://github.com/torlambrechts-sketch/altely.com" target="_blank" rel="noopener">Repository</a></nav>
+<main><div class="meta"><span>File: <code>docs/platform/design-system/visual-style.md</code></span><a href="https://github.com/torlambrechts-sketch/altely.com/blob/main/docs/platform/design-system/visual-style.md" target="_blank" rel="noopener">View on GitHub</a></div><div class="doc"><h1 id="visual-style">Visual style</h1>
+<p>The OKR feature uses the existing Altely system unchanged: navy on light grey, Source Sans 3, 8 px controls and 12 px boxes. All values below come from <code>app/tokens.css</code> and <code>components/betelos</code> in the repo; nothing new is introduced. The wireframes in this spec are drawn at about 80% of the real type size so whole pages fit.</p>
+<p><img alt="Altely style sheet for the OKR feature" src="/specs/okr/style-sheet.png" /></p>
+<h2 id="logo-and-brand-colour">Logo and brand colour</h2>
+<p>The logo is the <strong>peak mark</strong>: an A drawn as a summit in one round-ended line, with a dot inside for the target. On light backgrounds and in the white rail tile the line is navy (#0000a0) and the dot accent hover (#1a1ab8); on navy the line is white and the dot sky (#a9cbf2). The wordmark sets <strong>Altely</strong> in Source Sans 3 Bold beside the mark. Colours are unchanged from the app tokens.</p>
+<p><img alt="Altely logo and colour board" src="/specs/okr/brand-board.png" /></p>
+<h2 id="colour-tokens">Colour tokens</h2>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Value</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>--accent</code></td>
+<td>#0000a0</td>
+<td>Icon rail, primary buttons, active tab text, active view, links, progress fill</td>
+</tr>
+<tr>
+<td><code>--accent-hover</code></td>
+<td>#1a1ab8</td>
+<td>Hover on rail icons and primary buttons</td>
+</tr>
+<tr>
+<td><code>--selected</code></td>
+<td>#e5e8ff</td>
+<td>Active rail item, focus ring, selected rows, outline-button hover</td>
+</tr>
+<tr>
+<td><code>--page</code></td>
+<td>#f4f6fb</td>
+<td>App background behind content boxes</td>
+</tr>
+<tr>
+<td><code>--surface</code></td>
+<td>#ffffff</td>
+<td>Content boxes, top bar, side panel, modal</td>
+</tr>
+<tr>
+<td><code>--soft</code></td>
+<td>#edeff4</td>
+<td>Sub-tab track, skeletons, hover on icon buttons</td>
+</tr>
+<tr>
+<td><code>--fg</code> / <code>--fg-2</code> / <code>--fg-muted</code></td>
+<td>#14142b / #2e2e45 / #46465a</td>
+<td>Text, secondary text, labels and table headers</td>
+</tr>
+<tr>
+<td><code>--line</code> / <code>--line-subtle</code> / <code>--line-input</code></td>
+<td>#e3e5ec / #edeff4 / #bfc3d1</td>
+<td>Box borders, row dividers, input borders</td>
+</tr>
+<tr>
+<td><code>--on-accent-soft</code></td>
+<td>#d6dbff</td>
+<td>Labels inside the navy overview box</td>
+</tr>
+<tr>
+<td><code>--danger</code></td>
+<td>#dc2645</td>
+<td>Delete buttons, alert badges on the rail</td>
+</tr>
+<tr>
+<td><code>--scrim</code></td>
+<td>rgb(11 16 53 / 0.45)</td>
+<td>Behind drawers and modals</td>
+</tr>
+</tbody>
+</table>
+<h2 id="status-units-and-charts">Status, units and charts</h2>
+<table>
+<thead>
+<tr>
+<th>Element</th>
+<th>Tokens</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Status pill</td>
+<td><code>--st-on/risk/off/done/ns</code> (bg, text, dot)</td>
+<td>Rounded-full pill, 8 px dot + semibold word; never colour alone</td>
+</tr>
+<tr>
+<td>On track / At risk / Off track</td>
+<td>#e3f5ec·#0e5e39 / #fff3dc·#8a4b07 / #fde7ea·#9f1d33</td>
+<td>Same words and colours in lists, drawers, reports and digests</td>
+</tr>
+<tr>
+<td>Status on the navy box</td>
+<td><code>--ov-ok</code> #86efac, <code>--ov-warn</code> #facc15, <code>--ov-off</code> #f59e9e</td>
+<td>Dots inside the overview box</td>
+</tr>
+<tr>
+<td>Unit tag</td>
+<td><code>--unit-company/department/team</code></td>
+<td>Uppercase 12 px 800 tag: amber company, navy department, green team</td>
+</tr>
+<tr>
+<td>Progress bar</td>
+<td><code>--track</code> + <code>--accent</code></td>
+<td>6 px, fully rounded</td>
+</tr>
+<tr>
+<td>Charts</td>
+<td><code>--chart-bar</code> #a9cbf2, <code>--chart-bar-now</code> #0000a0, <code>--chart-ideal</code> #94a3b8, <code>--chart-axis</code> #e3e5ec</td>
+<td>Expected line dashed in ideal grey; the current period in navy</td>
+</tr>
+</tbody>
+</table>
+<h2 id="type">Type</h2>
+<table>
+<thead>
+<tr>
+<th>Style</th>
+<th>Size / line</th>
+<th>Weight</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2xl</td>
+<td>40 / 48</td>
+<td>700</td>
+<td>Hero numbers</td>
+</tr>
+<tr>
+<td>xl</td>
+<td>28 / 36</td>
+<td>700</td>
+<td>Page title (PageHeader), overview numbers</td>
+</tr>
+<tr>
+<td>lg</td>
+<td>20 / 28</td>
+<td>700</td>
+<td>Side panel and modal titles</td>
+</tr>
+<tr>
+<td>base</td>
+<td>16 / 24</td>
+<td>400</td>
+<td>Body, inputs</td>
+</tr>
+<tr>
+<td>sm</td>
+<td>14 / 20</td>
+<td>400–700</td>
+<td>Tables, buttons, labels, page tabs (700, uppercase, letter-spaced)</td>
+</tr>
+<tr>
+<td>xs kicker</td>
+<td>12 / 16</td>
+<td>800, uppercase</td>
+<td>Kicker above titles, in blue #1F3FD1 (organisation · cycle · week)</td>
+</tr>
+</tbody>
+</table>
+<p>Font: Source Sans 3 (variable). English only, desktop only, minimum width 1280 px.</p>
+<h2 id="shape-spacing-and-depth">Shape, spacing and depth</h2>
+<table>
+<thead>
+<tr>
+<th>Token</th>
+<th>Value</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>rounded-control</code></td>
+<td>8 px</td>
+<td>Buttons, inputs, selects, rail items</td>
+</tr>
+<tr>
+<td><code>rounded-box</code></td>
+<td>12 px</td>
+<td>Content boxes, summary strip, cards, rail icons</td>
+</tr>
+<tr>
+<td><code>rounded-panel</code></td>
+<td>16 px</td>
+<td>Modals</td>
+</tr>
+<tr>
+<td>Spacing</td>
+<td>4 px grid (steps 1, 2, 3, 4, 6, 8, 12)</td>
+<td>All padding and gaps</td>
+</tr>
+<tr>
+<td><code>shadow-box</code></td>
+<td>0 1 2 rgb(20 20 43 / 0.04)</td>
+<td>Content boxes</td>
+</tr>
+<tr>
+<td><code>shadow-pop</code></td>
+<td>0 12 32 rgb(20 20 43 / 0.16)</td>
+<td>Drawers, modals, popovers</td>
+</tr>
+</tbody>
+</table>
+<h2 id="layout">Layout</h2>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Size</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Icon rail</td>
+<td>72 px</td>
+<td>Navy; white tile with the peak mark; 44 px icon buttons; active module = white tile with navy icon; Settings at the bottom; red alert badges</td>
+</tr>
+<tr>
+<td>Section sidebar (removed)</td>
+<td>—</td>
+<td>Removed to match the design: a module's pages are the page tabs under the top bar</td>
+</tr>
+<tr>
+<td>Top bar</td>
+<td>72 px</td>
+<td>Collapse button, breadcrumb “Altely / Module / Page”, Ask Altely and organisation buttons (navy outline, radius 10), person avatar. The cycle and team pickers sit in the page header</td>
+</tr>
+<tr>
+<td>Page tabs</td>
+<td>under the top bar</td>
+<td>Uppercase 14 px bold, about 24 px apart, 3 px navy underline on the active tab; one row per module (OKRs: Overview · List · Alignment · Check-ins · Planning · Reviews · Reports · Library)</td>
+</tr>
+<tr>
+<td>Content</td>
+<td>Full width, with side room</td>
+<td>Scales to fill the window right of the icon rail at every screen size, with room kept on both sides: 48 px side padding from 1440 px wide, 32 px from 1024 px, 16 px below. No fixed maximum width: tables, boards and timelines stretch with the window; running text (descriptions, comments) keeps a readable line of about 80 characters. Page background #F4F6FB. PageHeader: kicker in blue #1F3FD1 (organisation · cycle · week), title 28 px bold, help, actions; then content boxes.</td>
+</tr>
+<tr>
+<td>Side panel</td>
+<td>440 px</td>
+<td>Floating card 12 px from the window edges, radius 16, shadow; context line and title; previous, next, expand and close buttons; footer actions</td>
+</tr>
+<tr>
+<td>Modal</td>
+<td>560 px</td>
+<td>64 px from the top, radius 16, header and footer rules</td>
+</tr>
+</tbody>
+</table></div></main><script>
+const f=document.getElementById('navfilter');f&&f.addEventListener('input',()=>{const q=f.value.toLowerCase();
+document.querySelectorAll('.rail a.item').forEach(a=>{a.style.display=a.textContent.toLowerCase().includes(q)?'':'none'});});
+</script></body></html>
