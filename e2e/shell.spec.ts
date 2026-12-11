@@ -13,7 +13,7 @@ test.describe.serial("demo shell and organization settings", () => {
     await expect(page.getByRole("row", { name: /^Security Operations Department/ })).toBeVisible();
     await shot(page, "settings-structure");
     await noSeriousA11y(page);
-    await page.getByRole("tab", { name: /Users/ }).click();
+    await page.locator("[data-section-switch]").getByRole("link", { name: /Users/ }).click();
     await expect(page).toHaveURL(/tab=users/);
     await expect(page.getByRole("row", { name: /^Marta O\./ })).toBeVisible();
     await shot(page, "settings-users");

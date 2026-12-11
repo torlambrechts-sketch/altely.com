@@ -65,3 +65,22 @@ export function href(slug: string, route: string | null, unit: string | null) {
   const qs = r.query.toString();
   return `/${slug}/${r.path}${qs ? `?${qs}` : ""}`;
 }
+
+/**
+ * The shell's one tab row, sections and breadcrumb for a located page (spec v16 page anatomy):
+ * a module with several pages shows its pages as tabs, and the tabs of the active page become sections (the toolbar's section switch);
+ * a module with one page shows that page's tabs. No tab asked for = the first. The breadcrumb never repeats a word.
+ */
+export function shellNav(here: ReturnType<typeof locate>) {
+  const mod = here?.module ?? null;
+  const isOn = (i: NavItem) => here?.item.id === i.id || here?.page?.id === i.id;
+  const tabOf = (p: NavItem | undefined) => (p?.children ?? []).filter((c) => c.kind === "tab");
+  const pages = mod ? tabPages(mod) : [];
+  const multi = pages.length > 1;
+  const tabs = multi ? pages : tabOf(pages[0]);
+  const activeTab = multi ? pages.find((p) => isOn(p) || p.children.some(isOn)) ?? null : tabs.find(isOn) ?? tabs[0] ?? null;
+  const sections = multi && activeTab ? tabOf(activeTab) : [];
+  const activeSection = sections.find(isOn) ?? sections[0] ?? null;
+  const crumbs = [mod, activeTab, activeSection].filter((x): x is NavItem => !!x).filter((x, i, xs) => xs.findIndex((y) => y.label === x.label) === i);
+  return { tabs, activeTab, sections, activeSection, crumbs };
+}

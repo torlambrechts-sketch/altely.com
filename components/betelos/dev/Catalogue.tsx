@@ -13,6 +13,7 @@ import { ConfirmDelete } from "../Modal";
 import { ViewSwitch } from "../ViewSwitch";
 import { DisplayMenu, DisplaySection, MoreMenu } from "../PageToolbar";
 import { SectionTabs } from "../SectionTabs";
+import { SummaryStrip } from "../SummaryStrip";
 import { CardKicker, CardTitle, CardText } from "../CardGrid";
 import { useToast } from "../Toast";
 import { useT } from "../Strings";
@@ -140,6 +141,9 @@ export function Catalogue() {
           <Row label="ViewSwitch / SectionTabs">
             <ViewSwitch label={t("view.label")} options={[{ value: "table", label: t("view.table") }, { value: "board", label: t("view.board") }, { value: "cards", label: t("view.cards") }]} value={view} onChange={setView} />
             <SectionTabs label={t("dev.tabs")} tabs={[{ value: "table", label: t("view.table") }, { value: "board", label: t("view.board"), badge: "3" }]} value={view === "board" ? "board" : "table"} onChange={setView} />
+          </Row>
+          <Row label="SummaryStrip (replaces the navy overview box)">
+            <div className="w-full"><SummaryStrip label={t("dev.summary")} items={[{ value: "61%", label: t("overview.progress"), sub: t("overview.expected", { n: 77 }), tone: "off" }, { value: "5 · 2 · 3", label: t("overview.split") }, { value: "6.9", label: t("overview.confidence") }, { value: "70%", label: t("overview.rate") }]} /></div>
           </Row>
           <Row label="Page toolbar: Display / ⋯ menu">
             <DisplayMenu><DisplaySection label={t("display.group")}><Select width="md" options={[{ value: "a", label: "Option A" }, { value: "b", label: "Option B" }]} value={sel} onChange={setSel} /></DisplaySection></DisplayMenu>

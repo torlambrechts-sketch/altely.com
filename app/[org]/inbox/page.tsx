@@ -17,7 +17,6 @@ export default async function Inbox({ params, searchParams }: { params: Promise<
   const ctx = await getCtx(org);
   const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
   const info = await pageInfo(ctx, "inbox", { tab: settings ? "settings" : "list" });
-  const tabs = (info.page?.children ?? []).filter((c) => c.kind === "tab").map((c) => ({ id: c.id, label: c.label, route: c.route }));
   const ns = settings ? [] : await inboxRows(ctx.org.id, ctx.me.id);
   // F12: grouped by the object each notification is about.
   const subjects = await inboxSubjects(ctx.org.id, ns.map((n) => n.link));
@@ -27,7 +26,7 @@ export default async function Inbox({ params, searchParams }: { params: Promise<
   const muted = (prefs[MUTE_KEY] as string[] | undefined) ?? [];
   const zone = typeof prefs[TZ_KEY] === "string" ? (prefs[TZ_KEY] as string) : "";
   return (
-    <ListPage kicker={ctx.me.name} title={info.item?.label ?? info.page?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")} tabs={tabs} activeTab={info.item?.id ?? null}>
+    <ListPage kicker={ctx.me.name} title={info.tab?.label ?? info.page?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")}>
       {settings ? <NotifySettings kinds={MUTABLE} muted={muted} timeZone={zone} orgTimeZone={timeZoneOf(ctx.org.settings)} /> : <InboxList rows={rows} />}
     </ListPage>
   );

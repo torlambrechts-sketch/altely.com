@@ -1,18 +1,17 @@
 "use client";
 import * as Popover from "@radix-ui/react-popover";
-import { OverviewBox, OverviewControls } from "./overview/OverviewBox";
+import { HeaderActionsSlot } from "./HeaderActions";
 
-/** The page's navy overview: its hide/show and double-size controls sit in the heading, the box right under it. */
-export type PageOverview = { boxKey: string; label: string; summary: string; double?: boolean; children: React.ReactNode };
-
-/** Kicker + help icon, title and actions on one line, then the optional overview box. No description under the title (it lives in the help icon). */
-export function PageHeader({ kicker, title, help, helpLabel, actions, meta, overview, summary }: { kicker: string; title: string; help?: string | null; helpLabel: string; actions?: React.ReactNode; meta?: React.ReactNode; overview?: PageOverview; summary?: React.ReactNode }) {
+/**
+ * Kicker (organisation · period · week · days left) + help icon, then title and actions on one line (spec v16 page anatomy).
+ * No description line, no chips, no summaries: numbers go in a SummaryStrip under the header.
+ */
+export function PageHeader({ kicker, countdown, title, help, helpLabel, actions }: { kicker: string; /** "24 days left": shown in the kicker, never as a chip. */ countdown?: string | null; title: string; help?: string | null; helpLabel: string; actions?: React.ReactNode }) {
   return (
-    <>
-    <div className="mb-6 flex items-end justify-between gap-6">
+    <div className="mb-6 flex items-end justify-between gap-6" data-page-header>
       <div className="min-w-0">
         <div className="flex items-center gap-2">
-          <span className="kicker">{kicker}</span>
+          <span className="kicker" data-kicker>{[kicker, countdown].filter(Boolean).join(" · ")}</span>
           {help && (
             <Popover.Root>
               <Popover.Trigger className="grid h-5 w-5 place-items-center rounded-full border border-fg-muted text-xs font-bold text-fg-muted hover:bg-soft" aria-label={helpLabel}>?</Popover.Trigger>
@@ -24,14 +23,7 @@ export function PageHeader({ kicker, title, help, helpLabel, actions, meta, over
         </div>
         <h1 className="m-0 mt-1 text-xl font-bold leading-tight text-fg">{title}</h1>
       </div>
-      <div className="flex shrink-0 items-center gap-3">
-        {meta}
-        {actions}
-        {summary && !overview && <span className="text-sm text-fg-2" data-testid="page-summary">{summary}</span>}
-        {overview && <OverviewControls boxKey={overview.boxKey} summary={overview.summary} more={!!overview.double} />}
-      </div>
+      <div className="flex shrink-0 items-center gap-3">{actions}<HeaderActionsSlot /></div>
     </div>
-    {overview && <OverviewBox boxKey={overview.boxKey} label={overview.label}>{overview.children}</OverviewBox>}
-    </>
   );
 }

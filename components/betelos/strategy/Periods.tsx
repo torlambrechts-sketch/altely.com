@@ -16,17 +16,18 @@ import { startNextPeriod, startClosing, addAnnualCycle } from "@/lib/db/periodAc
 import type { ObjectiveRow } from "../home/types";
 import { ScoreChip } from "./Close";
 import { Icon } from "../Icon";
+import { FilterBar } from "../FilterBar";
 import { RequestAccessButton } from "../home/Access";
 
 export type PeriodPick = { value: string; options: { value: string; label: string }[]; open: boolean; label: string; /** F1 countdown chip: "Planning closes in 4 days", "12 days left". */ countdown?: string | null } | null;
 
-/** Page-header period dropdown (?period=). Hidden when the org has only one period. */
+/** Page-header period dropdown (?period=). Hidden when the org has only one period; pass `countdown` to the page header for the kicker. */
 export function PeriodPicker({ period }: { period: PeriodPick }) {
   const t = useT();
   if (!period) return null;
-  const chip = period.countdown ? <span className="rounded-full bg-soft px-3 py-1 text-xs font-semibold text-fg-2" data-countdown>{period.countdown}</span> : null;
-  if (period.options.length < 2) return chip;
-  return <>{chip}<UnitPicker label={t("period.pick")} options={period.options} value={period.value} param="period" /></>;
+  // The countdown ("24 days left") is in the page kicker (spec v16: no chips in the header).
+  if (period.options.length < 2) return null;
+  return <><UnitPicker label={t("period.pick")} options={period.options} value={period.value} param="period" /></>;
 }
 
 /** A line above the content when the page shows a closed period. */
@@ -71,11 +72,17 @@ function HistoryObjective({ o }: { o: ObjectiveRow }) {
 /** Strategy › History: one box per closed period with how it ended and its company objectives (rows open the objective). */
 export function PeriodHistory({ periods }: { periods: HistoryPeriod[] }) {
   const t = useT();
+  const [q, setQ] = useState("");
   if (!periods.length) return <ContentBox boxKey="strategy.history" title={t("period.title")}><EmptyState title={t("history.empty")} sub={t("history.emptySub")} /></ContentBox>;
-  // AC40: one content box, one collapsible section per period; sections have no search, filters or views of their own.
-  return <ContentBox boxKey="strategy.history" title={t("history.box")}>
-    <div className="flex flex-col divide-y divide-line-subtle">{periods.map((p) => <HistorySection key={p.id} p={p} />)}</div>
-  </ContentBox>;
+  // AC40: one content box, one collapsible section per period; the page toolbar has the one search (spec v16).
+  const hit = (p: HistoryPeriod) => !q || [p.label, ...p.company.map((o) => o.title)].some((x) => x.toLowerCase().includes(q.toLowerCase()));
+  const shown = periods.filter(hit);
+  return <>
+    <div data-page-toolbar><FilterBar filterSetId="strategy.history" placeholder={t("history.search")} q={q} onQ={setQ} count={t("common.showing", { n: shown.length })} /></div>
+    <ContentBox boxKey="strategy.history" title={t("history.box")} sub={String(shown.length)}>
+      {shown.length ? <div className="flex flex-col divide-y divide-line-subtle">{shown.map((p) => <HistorySection key={p.id} p={p} />)}</div> : <EmptyState title={t("common.noMatches")} />}
+    </ContentBox>
+  </>;
 }
 
 function HistorySection({ p }: { p: HistoryPeriod }) {

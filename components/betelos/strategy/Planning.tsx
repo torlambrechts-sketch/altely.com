@@ -16,10 +16,20 @@ import { Discussion } from "../home/Discussion";
 const PILL = { draft: "not_started", in_review: "at_risk", approved: "on_track", published: "completed" } as const;
 
 /** Execution › Planning (F9, P11): the next period's objectives by approval state. Cards open the objective drawer; admins publish what is approved. */
-export function PlanningBoard({ objectives, periodId, periodLabel, canPublish, toolbar, sessions = {} }: { /** Units that submitted their planning session, with the date (AC25). */ sessions?: Record<string, string>; toolbar?: React.ReactNode; objectives: ObjectiveRow[]; periodId: string; periodLabel: string; canPublish: boolean }) {
+/** Planning's primary action, in the page header (spec v16): publish what is approved. */
+export function PublishApprovedButton({ objectives, periodId }: { objectives: ObjectiveRow[]; periodId: string }) {
   const t = useT();
   const { slug } = useApp();
   const { run } = useWrite();
+  const approved = objectives.filter((o) => o.approval === "approved").length;
+  // AC1: when every objective is approved, the button publishes the cycle (it becomes active).
+  const whole = approved > 0 && objectives.every((o) => o.approval === "approved" || o.approval === "published");
+  if (!approved) return null;
+  return <Button variant="primary" onClick={() => run(() => publishApproved(slug, periodId))}>{whole ? t("approval.publishCycle") : t("approval.publish", { n: approved })}</Button>;
+}
+
+export function PlanningBoard({ objectives, periodLabel, toolbar, sessions = {} }: { /** Units that submitted their planning session, with the date (AC25). */ sessions?: Record<string, string>; toolbar?: React.ReactNode; objectives: ObjectiveRow[]; periodLabel: string }) {
+  const t = useT();
   const teams = useMemo(() => [...new Map(objectives.map((o) => [o.unitId ?? "", o.unitName ?? ""])).entries()].map(([value, label]) => ({ value, label })), [objectives]);
   // P11: one column per team with its set's state; the state filter keeps the teams whose set is in that state.
   const sets = useMemo(() => new Map(teams.map((u) => [u.value, setState(objectives.filter((o) => (o.unitId ?? "") === u.value).map((o) => (o.approval ?? "published") as ApprovalState))])), [teams, objectives]);
@@ -28,13 +38,10 @@ export function PlanningBoard({ objectives, periodId, periodLabel, canPublish, t
     { key: "state", label: t("planning.setState"), options: APPROVAL_STATES.map((s) => ({ value: s, label: t(`approval.state.${s}`) })), test: (o, v) => sets.get(o.unitId ?? "") === v },
   ], [t, teams, sets]);
   const approved = objectives.filter((o) => o.approval === "approved").length;
-  // AC1: when every objective is approved, the button publishes the cycle (it becomes active).
-  const whole = approved > 0 && objectives.every((o) => o.approval === "approved" || o.approval === "published");
   return (
     <ListBox<ObjectiveRow> boxKey="execution.planning" title={t("approval.board", { period: periodLabel })} sub={t("approval.boardSub", { n: objectives.length, a: approved })}
       rows={objectives} rowKey={(o) => o.id} columns={[]} kind="obj" view="board" only toolbar={toolbar} filters={filters}
       search={{ placeholder: t("approval.search"), text: (o) => `${o.title} ${o.unitName ?? ""}` }}
-      action={canPublish && approved > 0 ? <Button variant="primary" onClick={() => run(() => publishApproved(slug, periodId))}>{whole ? t("approval.publishCycle") : t("approval.publish", { n: approved })}</Button> : undefined}
       board={{
         columns: teams.map((u) => { const st = sets.get(u.value) ?? "draft"; return { value: u.value, label: u.label, badge: <span data-set-state={st}><StatusPill status={PILL[st]} dot label={t(`approval.state.${st}`)} /></span> }; }),
         column: (o) => o.unitId ?? "",

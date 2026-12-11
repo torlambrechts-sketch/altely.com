@@ -8,7 +8,8 @@ import { Button } from "../Button";
 import { Modal, ConfirmDelete } from "../Modal";
 import { Field, TextInput } from "../Field";
 import { ContentBox } from "../ContentBox";
-import { DataTable, type Column } from "../DataTable";
+import { type Column } from "../DataTable";
+import { ListBox, type ListFilter } from "../templates/ListBox";
 import { EmptyState } from "../EmptyState";
 import { saveReport, shareReport, deleteReport, emailReport } from "@/lib/db/reportActions";
 import type { SavedReport } from "@/lib/db/reports";
@@ -59,10 +60,12 @@ export function SavedReports({ rows }: { rows: SavedReport[] }) {
       <Button size="sm" variant="ghost" onClick={() => run(() => shareReport(slug, r.id, !r.shared))}>{t(r.shared ? "reports.unshare" : "reports.share")}</Button>
       <Button size="sm" variant="ghost" aria-label={`${t("reports.delete")}: ${r.name}`} onClick={() => setDel(r)}>{t("common.delete")}</Button></span> : null },
   ];
+  const filters: ListFilter<SavedReport>[] = [{ key: "shared", label: t("reports.col.shared"), options: [{ value: "yes", label: t("reports.sharedYes") }, { value: "no", label: t("reports.sharedNo") }], test: (r, v) => r.shared === (v === "yes") }];
+  if (!rows.length) return <ContentBox boxKey="reports.saved" title={t("reports.saved")} sub={t("reports.savedSub")}><EmptyState title={t("reports.savedEmpty")} sub={t("reports.savedEmptySub")} /></ContentBox>;
   return (
-    <ContentBox boxKey="reports.saved" title={t("reports.saved")} sub={t("reports.savedSub")}>
-      {rows.length ? <DataTable label={t("reports.saved")} columns={columns} rows={rows} rowKey={(r) => r.id} /> : <EmptyState title={t("reports.savedEmpty")} sub={t("reports.savedEmptySub")} />}
+    <ListBox<SavedReport> boxKey="reports.saved" title={t("reports.saved")} sub={t("reports.savedSub")} rows={rows} rowKey={(r) => r.id} columns={columns} pageBar filters={filters}
+      search={{ placeholder: t("reports.savedSearch"), text: (r) => `${r.name} ${r.owner}` }}>
       {del && <ConfirmDelete open onOpenChange={(o) => !o && setDel(null)} title={t("reports.deleteTitle", { name: del.name })} body={t("reports.deleteBody")} onConfirm={() => { run(() => deleteReport(slug, del.id)); setDel(null); }} />}
-    </ContentBox>
+    </ListBox>
   );
 }

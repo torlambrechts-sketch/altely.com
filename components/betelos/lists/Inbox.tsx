@@ -6,6 +6,7 @@ import { useWrite } from "../useWrite";
 import { ListBox, type ListFilter } from "../templates/ListBox";
 import type { Column } from "../DataTable";
 import { Button } from "../Button";
+import { HeaderAction } from "../HeaderActions";
 import { ContentBox } from "../ContentBox";
 import { EmptyState } from "../EmptyState";
 import { markRead, markAllRead, setMuted, setTimeZone } from "@/lib/db/inboxActions";
@@ -51,7 +52,7 @@ export function InboxList({ rows: list }: { rows: InboxRow[] }) {
     <ListBox<InboxRow> boxKey="inbox.list" title={t("inbox.title")} sub={t("inbox.unreadN", { n: unread })} rows={rows} rowKey={(r) => r.id} columns={columns}
       search={{ placeholder: t("inbox.search"), text: (r) => (r.group ? "" : `${r.title} ${r.body}`) }} filters={filters} opens={() => false} pageBar
       tree={{ parent: (r) => (r.group ? null : `g:${r.subject?.key ?? "other"}`) }}
-      action={unread ? <Button onClick={() => run(() => markAllRead(slug))}>{t("inbox.markAll")}</Button> : undefined} />
+      action={unread ? <HeaderAction><Button onClick={() => run(() => markAllRead(slug))}>{t("inbox.markAll")}</Button></HeaderAction> : undefined} />
   );
 }
 

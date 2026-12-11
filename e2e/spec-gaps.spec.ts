@@ -55,7 +55,7 @@ test("objective summary line, locked baseline, countdown chip and team completio
   const kd = page.getByRole("complementary", { name: "Hamburg partners signed" });
   await expect(kd.locator("[data-baseline]")).toContainText("locked since the first check-in");
   await page.goto("/northwind/home?tab=team");
-  await expect(page.locator("[data-countdown]").first()).toContainText(/days left|Ended|Grading|lock/);
+  await expect(page.locator("[data-kicker]")).toContainText(/days left|Ended|Grading|lock/);
   await expect(page.locator("[data-box='home.team.week']")).toContainText(/\d+ of \d+ checked in this week/);
 });
 

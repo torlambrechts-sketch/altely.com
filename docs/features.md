@@ -652,3 +652,31 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
 - **Data:** migration 0043 (published_reviews timer columns, share_links table).
 - **Left out:** guests (external advisors) stay in wave 3 as the spec says; share links cover the board pack only.
 
+
+## 2026-12-11 — Page layout to spec v16 (AC43–AC45)
+- **Spec:** every page has the same top stack: top bar → one tab row (48 px) → header → optional summary strip → toolbar → content, all on one left edge (48 px from 1440 px, 32 px below), with no maximum width.
+- **Tab row:** sits directly under the top bar on every page. A module with several pages shows its pages (Execution · Cycle; Organization · OKRs · Integrations). A one-page module shows that page's tabs.
+- **Sections:** where a tab has sections (Cycle, Organization, OKRs), they are a section switch at the left of the toolbar. There is no second tab row, and the title is the section's name.
+- **Breadcrumb:** Altely / Module / Tab / Section, never repeating a word.
+- **Header:** no chips or summaries; "24 days left" is in the kicker. The navy overview box is gone. Strategy › Company OKRs, Reports › Overview and the Mid-cycle review have a white summary strip instead.
+- **Boxes:** main boxes have no collapse button; only side panels do. Box header is 56 px with the view's own tools at its right: the map's pointer, hand, zoom, layers and image export, and the Columns view's "Start with".
+- **Page actions move to the header:** Publish approved, Mark all read, New initiative, Submit the session, and on the Board pack, Print and Save as PDF.
+- **Toolbars added:**
+  - Compare: Search, Filter, From/To;
+  - Saved: Search, Filter;
+  - History: Search;
+  - Settings: section switch, with search on the lists.
+- **Mid-cycle review:** the objectives list comes first, and "Needs attention" is a side panel.
+- **Board pack:** has no toolbar.
+- **Tests:**
+  - unit test for `shellNav` (tab row, sections, breadcrumb);
+  - e2e for AC43–AC45;
+  - the existing specs were moved to the new places.
+- **Left out:**
+  - Board pack as an A4 print preview (it still prints the page as it is);
+  - Reports chart changes (line chart, stacked health bars, Cycles bar chart);
+  - Display menus on the Reports tabs;
+  - one Save in the header for Settings › OKRs › Cycle (each form keeps its own Save);
+  - a header "New action" on Follow-up (actions are added from a key result);
+  - "New template" in the Library;
+  - group sections remembering open/closed (History periods open each visit).

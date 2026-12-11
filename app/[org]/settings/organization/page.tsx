@@ -1,7 +1,6 @@
-import { ListPage, KrDrawer, UnitsList, PeopleList, AddUnitButton, InvitePersonButton, ImportPeopleButton, PeriodsList, StartNextPeriodButton, CycleButtons } from "@/components/betelos";
+import { ListPage, SectionSwitch, PageToolbar, KrDrawer, UnitsList, PeopleList, AddUnitButton, InvitePersonButton, ImportPeopleButton, PeriodsList, StartNextPeriodButton, CycleButtons } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { orgLists, pageInfo } from "@/lib/db/views";
-import { getBadges } from "@/lib/db/queries";
 import { teamInfo } from "@/lib/db/teams";
 import { periodList } from "@/lib/db/periods";
 import { canManageOrg } from "@/lib/domain/permissions";
@@ -20,8 +19,6 @@ export default async function Organization({ params, searchParams }: { params: P
   const edit = canManageOrg(ctx.actor);
   const addUnit = edit ? <AddUnitButton units={d.unitOptions} people={d.personOptions} /> : null;
   const invite = edit ? <span className="flex gap-2"><ImportPeopleButton /><InvitePersonButton units={d.unitOptions} roles={d.roleOptions} /></span> : null;
-  const badges = await getBadges(ctx);
-  const tabs = (info.page?.children ?? []).filter((c) => c.kind === "tab").map((c) => ({ id: c.id, label: c.label, route: c.route, count: c.badge ? badges[c.badge] : undefined }));
   const tabLabel = info.item?.kind === "tab" ? info.item.label : "";
 
   const team = tab === "teams" ? await teamInfo(ctx) : null;
@@ -32,22 +29,20 @@ export default async function Organization({ params, searchParams }: { params: P
 
   return (
     <ListPage
-      kicker={`${info.module?.label ?? ""} · ${info.page?.label ?? ""}`}
-      title={ctx.org.name}
+      kicker={ctx.org.name}
+      title={tabLabel || (info.page?.label ?? "")}
       help={info.page?.help}
       helpLabel={t("app.help")}
       actions={tab === "users" ? invite : pl ? (edit ? <><CycleButtons closing={pl.closing} annual={pl.annual} />{pl.start && <StartNextPeriodButton current={pl.start.current} next={pl.start.next} ungraded={pl.start.ungraded} />}</> : null) : addUnit}
-      tabs={tabs}
-      activeTab={info.item?.kind === "tab" ? info.item.id : null}
     >
-      {pl && <PeriodsList periods={pl.rows} />}
+      {pl && <><PageToolbar><SectionSwitch /></PageToolbar><PeriodsList periods={pl.rows} /></>}
       {tab !== "users" && !pl && (
-        <UnitsList pageBar={tab === "structure"} boxKey={`org-${tab}-units`} title={tab === "structure" ? t("org.units") : tabLabel} units={units} parents={d.parents} editable={edit}
+        <UnitsList pageBar action={<SectionSwitch />} boxKey={`org-${tab}-units`} title={tab === "structure" ? t("org.units") : tabLabel} units={units} parents={d.parents} editable={edit}
           types={tab === "departments" ? ["department"] : undefined} teams={team?.teams} />
       )}
       {team && <KrDrawer krs={team.krs} />}
       {(tab === "users" || tab === "structure") && (
-        <PeopleList bare={tab === "structure"} boxKey={`org-${tab}-people`} title={tab === "users" ? tabLabel : t("org.people")} people={d.people} units={d.unitOptions} roles={d.roleOptions} editable={edit} now={Date.now()} />
+        <PeopleList bare={tab === "structure"} pageBar={tab === "users"} action={tab === "users" ? <SectionSwitch /> : undefined} boxKey={`org-${tab}-people`} title={tab === "users" ? tabLabel : t("org.people")} people={d.people} units={d.unitOptions} roles={d.roleOptions} editable={edit} now={Date.now()} />
       )}
     </ListPage>
   );

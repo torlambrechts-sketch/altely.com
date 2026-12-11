@@ -17,16 +17,15 @@ export default async function Home({ params, searchParams }: { params: Promise<{
   const ctx = await getCtx(org);
   const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
   const info = await pageInfo(ctx, "home", { tab });
-  const tabs = (info.page?.children ?? []).filter((c) => c.kind === "tab").map((c) => ({ id: c.id, label: c.label, route: c.route }));
   const active = info.item?.kind === "tab" ? info.item : null;
-  const shell = { kicker: homeKicker(ctx), title: active?.label ?? info.page?.label ?? "", help: info.page?.help, helpLabel: t("app.help"), tabs, activeTab: active?.id ?? null };
+  const shell = { kicker: homeKicker(ctx), title: active?.label ?? info.page?.label ?? "", help: info.page?.help, helpLabel: t("app.help") };
 
   if (tab === "company") {
     const d = await companyHome(ctx, sp.period);
     const status = STATUSES.includes(sp.status ?? "") ? sp.status : undefined;
     const slice = (key: string, value: number, tone: "on" | "risk" | "off" | "ns") => ({ key, value, tone, label: t(`okr.status.${key}`), route: `home?tab=company&status=${key}#home-krs` });
     return (
-      <OverviewPage {...shell} actions={<PeriodPicker period={d.period} />} header={d.period?.open === false ? <ClosedNote period={d.period} /> : undefined}
+      <OverviewPage {...shell} countdown={d.period?.countdown} actions={<PeriodPicker period={d.period} />} header={d.period?.open === false ? <ClosedNote period={d.period} /> : undefined}
         tiles={d.tiles.map((x) => <AnswerTile key={x.id} tile={x} />)}
         main={<>
           <ContentBox boxKey="home.confidence" title={t("home.companyConfidence")} sub={t("home.confidenceSubAxis")}>
@@ -49,7 +48,7 @@ export default async function Home({ params, searchParams }: { params: Promise<{
     const d = await teamHome(ctx, sp.team, sp.period);
     if (!d) return <OverviewPage {...shell} main={<ContentBox boxKey="home.team" title={t("home.team.okrs")}><EmptyState title={t("home.team.noUnit")} sub={t("home.team.noUnitSub")} /></ContentBox>} />;
     return (
-      <OverviewPage {...shell}
+      <OverviewPage {...shell} countdown={d.period?.countdown}
         actions={<><PeriodPicker period={d.period} />{d.teams.length > 1 && <UnitPicker label={t("home.team.pick")} options={d.teams.map((u) => ({ value: u.id, label: u.name }))} value={d.unit.id} param="team" />}<TeamCheckInButton krs={d.krs.filter((k) => d.teamKrIds.includes(k.id))} /><LinkButton href={`/${org}/execution?tab=session&team=${d.unit.id}`}>{t("session.start")}</LinkButton><NewObjectiveButton options={d.edit} defaultUnitId={d.unit.id} /></>}
         header={<><ClosedNote period={d.period} /><TeamHeader unit={d.unit} people={d.members.map((m) => m.person)} /></>}
         main={<>
@@ -68,7 +67,7 @@ export default async function Home({ params, searchParams }: { params: Promise<{
 
   const d = await meHome(ctx, sp.period);
   return (
-    <OverviewPage {...shell} actions={<><PeriodPicker period={d.period} /><CheckInAll krs={d.due} health={await myHealthDue(ctx)} /></>} header={d.period?.open === false ? <ClosedNote period={d.period} /> : undefined}
+    <OverviewPage {...shell} countdown={d.period?.countdown} actions={<><PeriodPicker period={d.period} /><CheckInAll krs={d.due} health={await myHealthDue(ctx)} /></>} header={d.period?.open === false ? <ClosedNote period={d.period} /> : undefined}
       main={<>
         <ContentBox boxKey="home.me.due" title={t("home.me.due")} sub={String(d.due.length)}>
           {d.due.length ? <div className="flex flex-col">{d.due.map((k) => <KrLine key={k.id} kr={k} />)}</div> : <EmptyState title={t("home.me.noDue")} />}

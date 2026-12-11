@@ -17,7 +17,7 @@ test("Inbox: unread items, Mark all read and Undo; opening an item goes to it", 
   await expect(box.locator("[data-unread]")).toHaveCount(2);
   await expect(box).toContainText("German revenue turned Off track");
   await noSeriousA11y(page);
-  await page.locator("[data-page-toolbar]").getByRole("button", { name: "Mark all read" }).click();
+  await page.locator("[data-page-header]").getByRole("button", { name: "Mark all read" }).click();
   await expect(page.getByText("Marked 2 read")).toBeVisible();
   await expect(box.locator("[data-unread]")).toHaveCount(0);
   await page.getByRole("button", { name: "Undo" }).last().click();

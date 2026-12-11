@@ -5,6 +5,7 @@ import { href } from "../nav";
 import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
 import { Button } from "../Button";
+import { HeaderAction } from "../HeaderActions";
 import { Modal, ConfirmDelete } from "../Modal";
 import { Field, Select, TextInput, TextArea } from "../Field";
 import { StatusPill } from "../StatusPill";
@@ -54,7 +55,7 @@ export function Initiatives({ rows, work, threads, units, capacity }: { rows: In
   const teams = [...new Map(rows.map((r) => [r.unitId, r.unitName])).entries()].map(([value, label]) => ({ value, label }));
   return <>
     <ListBox<InitiativeRow> boxKey="strategy.initiatives" title={t("init.box")} sub={t("init.sub")} rows={rows} rowKey={(r) => r.id} columns={columns} kind="init" pageBar
-      action={units.length ? <Button variant="primary" onClick={() => setAdding(true)}>{t("init.new")}</Button> : undefined}
+      action={units.length ? <HeaderAction><Button variant="primary" onClick={() => setAdding(true)}>{t("init.new")}</Button></HeaderAction> : undefined}
       search={{ placeholder: t("init.search"), text: (r) => `${r.title} ${r.unitName} ${r.owner?.name ?? ""}` }}
       filters={[{ key: "team", label: t("kanban.team"), options: teams, test: (r, v) => r.unitId === v }, { key: "status", label: t("init.col.status"), options: INITIATIVE_STATUSES.map((s) => ({ value: s, label: t(`init.status.${s}`) })), test: (r, v) => r.status === v }]} />
     <ListBox<Work> boxKey="strategy.workload" title={t("init.workload")} sub={t("init.workloadSub")} rows={work} rowKey={(r) => r.id} columns={wcols} opens={() => false} bare

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Button } from "../Button";
+import { HeaderAction } from "../HeaderActions";
 import { ContentBox } from "../ContentBox";
 import { ProgressBar } from "../ProgressBar";
 import { EmptyState } from "../EmptyState";
@@ -32,7 +33,7 @@ export function PlanningSession({ data }: { data: D }) {
       <Poll data={data} />
       <Capacity data={data} />
       <ContentBox boxKey="execution.session.submit" title={t("session.step5")} sub={t("session.step5.sub")}
-        actions={data.canCreate ? <Button variant="primary" onClick={() => run(() => submitSession(slug, data.unit.id))}>{t("session.submitButton")}</Button> : undefined}>
+        actions={data.canCreate ? <HeaderAction><Button variant="primary" onClick={() => run(() => submitSession(slug, data.unit.id))}>{t("session.submitButton")}</Button></HeaderAction> : undefined}>
         {data.submitted && <p className="m-0 mb-2 text-sm font-semibold text-fg" data-session-submitted>{t("session.submitted", { date: data.submitted.atLabel, n: data.submitted.ideas })}</p>}
         <p className="m-0 text-sm text-fg-2">{t("session.submit", { period: data.next.label })} <a className="rounded-control font-semibold text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent" href={`?tab=planning`}>{t("session.toBoard")}</a></p>
       </ContentBox>

@@ -64,7 +64,7 @@ test("planning session: add an idea, dot-vote (3 each), make a top idea a draft 
   await rui.goto("/northwind/inbox");
   await expect(rui.getByText("You own a new draft objective from the planning session: Cut false positives in half")).toBeVisible();
   // Step 5: submit the session (AC25): it is stored with its votes, the board marks the team, Undo takes it back.
-  await page.locator("[data-box='execution.session.submit']").getByRole("button", { name: "Submit the session" }).click();
+  await page.locator("[data-page-header]").getByRole("button", { name: "Submit the session" }).click();
   await expect(page.getByText(/Session of .+ submitted/)).toBeVisible();
   await expect(page.locator("[data-session-submitted]")).toBeVisible();
   await p2.reload();
