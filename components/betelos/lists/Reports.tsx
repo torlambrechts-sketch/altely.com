@@ -28,6 +28,7 @@ export function ReportTable({ boxKey, title, sub, rows, first, score = false, ac
     { key: "rate", header: t("reports.col.rate"), align: "right", sort: (r) => r.rate ?? -1, cell: (r) => <b className="text-sm" style={{ color: `var(--st-${toneOf(r.rate)}-tx)` }} data-report-rate>{pct(r.rate)}</b> },
     { key: "avgRate", header: t("reports.col.avgRate"), align: "right", sort: (r) => r.avgRate ?? -1, cell: (r) => <span className="text-sm text-fg-2">{pct(r.avgRate)}</span> },
     ...(score ? [{ key: "score", header: t("reports.col.score"), align: "right" as const, sort: (r: ReportGroup) => r.score ?? -1, cell: (r: ReportGroup) => <span className="text-sm text-fg-2" data-report-score>{r.score === null || r.score === undefined ? "—" : r.score.toFixed(1)}</span> }] : []),
+    ...(rows.some((r) => r.carried2 !== undefined) ? [{ key: "carried2", header: t("reports.col.carried"), align: "right" as const, sort: (r: ReportGroup) => r.carried2 ?? 0, cell: (r: ReportGroup) => <span className="text-sm text-fg-2" data-report-carried>{r.carried2 ?? 0}</span> }] : []),
   ];
   return <ListBox<ReportGroup> boxKey={boxKey} title={title} sub={sub} rows={rows} rowKey={(r) => r.id} columns={columns} opens={() => false} action={action} pageBar={pageBar}
     bare={!search} search={{ placeholder: t("reports.search"), text: (r) => `${r.name} ${r.sub}` }} />;

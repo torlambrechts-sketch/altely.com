@@ -1,6 +1,7 @@
 import "server-only";
 import { initiativeThreads } from "./initiatives";
 import { teamRetros } from "./retro";
+import { closeReadiness, canSeeCloseReadiness } from "@/lib/domain/cycleOverview";
 import { eq, asc } from "drizzle-orm";
 import { db } from "@/db/client";
 import { pillars } from "@/db/schema";
@@ -85,6 +86,7 @@ export async function outline(ctx: Ctx, scope: OutlineScope, periodId?: string, 
   });
   // Rows for the drawer: the shown key results plus the ones they support.
   const ids = new Set([...objectives.flatMap((o) => o.krIds), ...objectives.flatMap((o) => (o.supports ? [o.supports.krId] : []))]);
+  const retros = opts.retros ? await teamRetros(ctx, d, unitIds) : null;
   const scopeName = scope === "all" ? d.t("outline.all") : scope !== "mine" && d.unitById.has(scope) ? d.unitById.get(scope)!.name : mine.map((u) => u.name).join(" + ");
   return {
     edit: await okrOptions(ctx, d),
@@ -94,7 +96,13 @@ export async function outline(ctx: Ctx, scope: OutlineScope, periodId?: string, 
     kicker: [scopeName, periodText(d)].filter(Boolean).join(" · "),
     period: periodPick(d), nextLabel: d.nextLabel,
     /** Close: team retrospectives and confidence accuracy for the units in scope. */
-    retros: opts.retros ? await teamRetros(ctx, d, unitIds) : null,
+    retros,
+    /** AC54: every unit in scope, in tree order (Planning lists teams without drafts too). */
+    units: ordered.filter((u) => unitIds.has(u.id)).map((u) => ({ id: u.id, name: u.name })),
+    /** AC55: close readiness per team, for admins and leads of top-level units. */
+    readiness: retros && canSeeCloseReadiness(ctx.actor, d.units)
+      ? closeReadiness(ordered.filter((u) => unitIds.has(u.id)), objectives.map((o) => ({ unitId: o.unitId ?? null, graded: !!o.graded, decision: o.decision ?? null })), new Set(retros.rows.filter((r) => r.retro?.done).map((r) => r.unitId)))
+      : null,
     scope: scope === "all" || (scope !== "mine" && d.unitById.has(scope)) ? scope : "mine",
     options: [
       { value: "mine", label: d.t("outline.mine") },
@@ -230,5 +238,7 @@ export type OrgChartUnit = Awaited<ReturnType<typeof orgChart>>[number];
 /** P11 planning board extras: how many planned objectives serve each strategic priority (coverage strip) and the open asks between teams, which must be settled before the cycle starts. */
 export async function planningExtras(ctx: Ctx, periodId: string) {
   const [a, d, kickoff] = await Promise.all([alignmentMatrix(ctx, periodId), load(ctx, periodId), initiativeThreads(ctx, [periodId], "period")]);
-  return { kickoff: kickoff[periodId] ?? [], coverage: a.cols.filter((c) => c.id !== "none").map((c) => ({ id: c.id, title: c.title, n: c.coverage })), asks: d.asksTo(d.units.map((u) => u.id)).filter((f) => f.status === "open") };
+  // AC51: planned objectives linked to no strategic priority (the "Not linked" column of Strategy › Alignment).
+  const unlinked = a.cols.find((c) => c.id === "none")?.coverage ?? 0;
+  return { kickoff: kickoff[periodId] ?? [], unlinked, coverage: a.cols.filter((c) => c.id !== "none").map((c) => ({ id: c.id, title: c.title, n: c.coverage })), asks: d.asksTo(d.units.map((u) => u.id)).filter((f) => f.status === "open") };
 }

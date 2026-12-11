@@ -74,3 +74,26 @@ describe("countdown and auto-Closing (F1)", () => {
     expect(dueToClose([q1, q2], "2027-01-04")).toEqual(["q2"]);
   });
 });
+
+import { lookBackPeriod } from "./periods";
+describe("planning session look-back (AC49)", () => {
+  const p = (id: string, state: PeriodRow["state"], startOn: string, annual = false): PeriodRow => ({ id, label: id, startOn, weeks: 13, state, annual });
+  it("looks back on the quarter being finished while the next one is planned", () => {
+    expect(lookBackPeriod([p("q1", "closed", "2026-07-06"), p("q2", "current", "2026-10-05"), p("q3", "next", "2027-01-04")])?.id).toBe("q2");
+  });
+  it("uses a closing quarter, else the last closed one, and ignores annual cycles", () => {
+    expect(lookBackPeriod([p("q1", "closed", "2026-07-06"), p("q2", "closing", "2026-10-05"), p("q3", "next", "2027-01-04")])?.id).toBe("q2");
+    expect(lookBackPeriod([p("q0", "closed", "2026-04-06"), p("q1", "closed", "2026-07-06"), p("fy", "current", "2026-07-06", true), p("q3", "next", "2027-01-04")])?.id).toBe("q1");
+    expect(lookBackPeriod([p("q3", "next", "2027-01-04")])).toBeNull();
+  });
+});
+
+describe("teams not done grading (AC13 v18)", () => {
+  it("counts objectives without a decision per team, most first", async () => {
+    const { ungradedByTeam } = await import("./periods");
+    const units = [{ id: "a", name: "Sales" }, { id: "b", name: "Finance" }];
+    expect(ungradedByTeam([{ unitId: "a", decision: null }, { unitId: "b", decision: null }, { unitId: "b", decision: null }, { unitId: "a", decision: "done" }], units))
+      .toEqual([{ name: "Finance", n: 2 }, { name: "Sales", n: 1 }]);
+    expect(ungradedByTeam([{ unitId: "a", decision: "done" }], units)).toEqual([]);
+  });
+});

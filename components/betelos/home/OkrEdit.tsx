@@ -329,7 +329,8 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
               ...(obj.addedLate ? [{ label: t("cycle.late.label"), value: <span data-added-late>{t("cycle.late.field")}</span> }] : []),
               { label: t("okrEdit.kind"), value: <span data-objective-kind>{t(`okrEdit.kind.${obj.kind ?? "committed"}`)}</span> },
               ...(obj.carriedTo ? [{ label: t("carry.field"), value: <span data-carried>{t("carry.carriedTo", { label: obj.carriedTo })}</span> }] : []),
-              ...(obj.carriedFrom ? [{ label: t("carry.field"), value: <span data-carried>{t("carried.from", { label: obj.carriedFrom })}</span> }] : []),
+              ...(obj.carryChain ? [{ label: t("carry.field"), value: <span data-carried data-carry-chain>{t("carried.chain", { n: obj.carryChain.length - 1, chain: obj.carryChain.join(" → ") })}</span> }]
+                : obj.carriedFrom ? [{ label: t("carry.field"), value: <span data-carried>{t("carried.from", { label: obj.carriedFrom })}</span> }] : []),
             ].map((f) => <div key={f.label} className="contents"><dt className="text-fg-muted">{f.label}</dt><dd className="col-span-2 m-0 text-fg">{f.value}</dd></div>)}
           </dl>
         </section>

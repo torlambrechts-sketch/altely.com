@@ -528,7 +528,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <p><strong>Purpose:</strong> connect outcomes to the effort that should move them.</p>
 <ul>
 <li>Initiatives are the existing Altely Strategy object; a key result links to one or more initiatives, and an initiative can serve several key results.</li>
-<li>From a key result, "Add work" offers: link an existing initiative, create a new initiative, link a workspace, link tasks or a sprint.</li>
+<li>From a key result, "Add work" offers: link an existing initiative, create a new initiative, add tasks (F19); workspaces and sprints come later.</li>
 <li>Linked work shows open/done counts, effort (planned vs spent hours where timesheets exist) and the next milestone.</li>
 <li><strong>Effort vs progress signal:</strong> when more than 50% of the linked work is done but the key result is below 25% progress, the KR shows "Work done, outcome not moving".</li>
 <li>Initiatives keep their own status; they never set the KR progress unless the KR progress source is "initiatives" (then progress = weighted share of initiative milestones done).</li>
@@ -570,8 +570,70 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li><strong>Screens:</strong> New key result form (linked initiative), Capacity vs planned work</li>
 <li><strong>Flows:</strong> UF2, UF11</li>
 </ul>
-<h4 id="f8-quality-checker-and-ai-assistance">F8 Quality checker and AI assistance</h4>
+<h4 id="f19-tasks-and-collaboration">F19 Tasks and collaboration</h4>
 <h5 id="purpose-and-behaviour-4">Purpose and behaviour</h5>
+<p><strong>Purpose:</strong> one chain from outcome to work, Objective → Key result → Initiative → Task, built around the team: asking for help, sharing work, comments and doing work together. Decided 11 Dec 2026 (assessment: Altely: OKRs, initiatives and tasks).</p>
+<ul>
+<li><strong>Task:</strong> a light object with title, owner, collaborators, due date and status (To do, Doing, Blocked, Done). It has exactly one parent: an initiative, or a key result for small actions.</li>
+<li><strong>One view:</strong> the Execution tree shows objectives, key results, initiatives and tasks. Display › Levels sets the depth; the default stays objectives and key results. Kanban can show tasks by status.</li>
+<li><strong>Initiatives count real work:</strong> open, done and blocked counts are calculated from tasks. The "Work done, outcome not moving" signal (F4) uses these counts. An initiative with no tasks shows "No tasks yet".</li>
+<li><strong>Outcome stays separate from output:</strong> tasks never move key result progress unless the key result's progress source is "initiatives". Task completion shows beside the key result.</li>
+<li><strong>Ask for help:</strong> from a task, initiative or key result, a person asks a person or a team for help. The helper accepts and joins the task, or declines with a reason. Marking a task Blocked asks "Who can unblock this?" and creates the help request in the same step.</li>
+<li><strong>Help wanted:</strong> Home › My team lists the team's open help requests and those sent to the team. Anyone in the organisation can offer to help.</li>
+<li><strong>Work together:</strong> anyone with access can join a task as a collaborator. Owner and collaborators see it in My work and are told about its comments and status changes.</li>
+<li><strong>Comments:</strong> every task and initiative has a discussion thread (F18): mentions, replies, reactions, resolve, kudos when done.</li>
+<li><strong>Working out loud:</strong> an initiative owner posts a short update (what moved, what's next, help needed). It shows on the initiative, in the team feed and in the weekly digest.</li>
+<li><strong>My work:</strong> Home › Me lists my check-ins due and my tasks due this week, owned or collaborating, overdue first. Each can be completed in place.</li>
+<li><strong>Follow-up:</strong> existing key result actions become tasks on the same key result. Asks keep their accept and decline flow and can now also target a task or a person.</li>
+</ul>
+<h5 id="data">Data</h5>
+<ul>
+<li><code>tasks</code>: parent (initiative or key result, exactly one), title, owner, collaborators, due date, status, blocked reason, order. Every write goes through the event log with Undo.</li>
+<li>Help requests reuse asks (<code>follow_ups</code> kind <code>ask</code>), extended to point at a task, an initiative or a key result, and to a person or a team.</li>
+<li>Initiative updates: author, text, help needed, time.</li>
+<li>The typed counts on <code>initiatives</code> (<code>tasksOpen</code>, <code>tasksDone</code>, <code>tasksBlocked</code>) are replaced by calculated values.</li>
+</ul>
+<h5 id="collaboration-status-sharing-and-team-planning-4"><strong>Collaboration, status, sharing and team planning</strong></h5>
+<table>
+<thead>
+<tr>
+<th>Aspect</th>
+<th>How it works for tasks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Collaborate</td>
+<td>Discussion on every task and initiative; ask for help to a person or a team; join a task</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>To do, Doing, Blocked, Done; blocked tasks show on the key result and in the team check-in</td>
+</tr>
+<tr>
+<td>Share</td>
+<td>Share an initiative or task with another team or person (F13); follow it for updates</td>
+</tr>
+<tr>
+<td>Work together</td>
+<td>Owner plus collaborators; Help wanted on the team page; My work on Home › Me</td>
+</tr>
+<tr>
+<td>Team planning</td>
+<td>In the planning session, each draft key result gets its initiatives and first tasks</td>
+</tr>
+</tbody>
+</table>
+<h5 id="where-it-lives-screens-and-flows-4">Where it lives, screens and flows</h5>
+<ul>
+<li><strong>Navigation:</strong> Execution tree (Display › Levels); initiative side window › Tasks tab; key result side window › Work tab; Home › Me › My work; Home › My team › Help wanted; Follow-up.</li>
+<li><strong>Screens:</strong> no wireframes yet. Built from the shared components: DataTable tree, KanbanBoard, DetailDrawer tabs, ListBox and the discussion thread.</li>
+<li><strong>Acceptance criteria:</strong> AC57–AC68</li>
+</ul>
+<h5 id="not-now">Not now</h5>
+<p>Sprints, story points, timesheets, custom statuses, task dependencies, sub-tasks, recurring tasks, real-time co-editing, team chat rooms, a skills directory, and Jira, Linear or Asana sync.</p>
+<h4 id="f8-quality-checker-and-ai-assistance">F8 Quality checker and AI assistance</h4>
+<h5 id="purpose-and-behaviour-5">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> help people write good OKRs and save time on reporting, without writing the OKRs for them.</p>
 <ul>
 <li><strong>Rule-based checks (wave 1),</strong> shown as hints while typing and as a score A–D on the draft:</li>
@@ -586,7 +648,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li><strong>AI summaries (wave 2):</strong> weekly team digest and the review draft: what moved, what is at risk and why (from check-in notes), decisions needed. Every sentence links to the check-ins it came from.</li>
 <li><strong>AI never</strong> changes values, statuses or targets on its own.</li>
 </ul>
-<h5 id="collaboration-status-sharing-and-team-planning-4"><strong>Collaboration, status, sharing and team planning</strong></h5>
+<h5 id="collaboration-status-sharing-and-team-planning-5"><strong>Collaboration, status, sharing and team planning</strong></h5>
 <table>
 <thead>
 <tr>
@@ -617,7 +679,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-4">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-5">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> objective and key result forms; planning session (P14); reviews (P5)</li>
 <li><strong>Screens:</strong> New objective form (quality score), Write key results in the session</li>
@@ -627,7 +689,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <h3 id="strategy--alignment">Strategy › Alignment</h3>
 <p>The tree, chart and matrix from strategic priorities to team objectives (P3). Features: F5.</p>
 <h4 id="f5-alignment-and-dependencies">F5 Alignment and dependencies</h4>
-<h5 id="purpose-and-behaviour-5">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-6">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> show how every OKR supports the strategy, and make cross-team needs explicit.</p>
 <ul>
 <li><strong>Supports link:</strong> team and department objectives link to a company objective, a strategic priority or a must-win battle. Links are many-to-many.</li>
@@ -637,7 +699,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li><strong>Dependencies:</strong> a key result can request help from another team. The request has a description, a due date and a requested owner. States: Requested → Accepted / Declined (reason required) → Delivered. Accepted requests appear in the other team's OKRs tab and in both teams' check-ins.</li>
 <li>A declined dependency sets the requesting KR's risk flag and is surfaced in the next review.</li>
 </ul>
-<h5 id="collaboration-status-sharing-and-team-planning-5"><strong>Collaboration, status, sharing and team planning</strong></h5>
+<h5 id="collaboration-status-sharing-and-team-planning-6"><strong>Collaboration, status, sharing and team planning</strong></h5>
 <table>
 <thead>
 <tr>
@@ -668,7 +730,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-5">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-6">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> Strategy › Alignment (P3) with Tree, Chart and Matrix views; planning board (P11)</li>
 <li><strong>Screens:</strong> P3 Alignment tree, Alignment › Chart, Coverage matrix, Help request between teams</li>
@@ -678,7 +740,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <h3 id="home--me-check-ins">Home › Me (check-ins)</h3>
 <p>The weekly check-in form for every due key result (P4). Features: F6.</p>
 <h4 id="f6-weekly-check-ins">F6 Weekly check-ins</h4>
-<h5 id="purpose-and-behaviour-6">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-7">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> keep the feedback loop short, so goals keep working.</p>
 <ul>
 <li>Check-in day is set per organisation (default Friday). Key results due show on Home, on P4 and in the Friday reminder.</li>
@@ -691,7 +753,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li>Contributors on a shared KR can check in; the owner sees who entered each value.</li>
 <li>Slack and Teams: a Friday message with the due KRs and inline fields (wave 2).</li>
 </ul>
-<h5 id="collaboration-status-sharing-and-team-planning-6"><strong>Collaboration, status, sharing and team planning</strong></h5>
+<h5 id="collaboration-status-sharing-and-team-planning-7"><strong>Collaboration, status, sharing and team planning</strong></h5>
 <table>
 <thead>
 <tr>
@@ -722,7 +784,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-6">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-7">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> Home › Me (check-ins) (P4); Home (P10); Team › Rhythm › weekly check-in mode</li>
 <li><strong>Screens:</strong> P4 Friday check-in, Team check-in mode, Check-in rate by team and week</li>
@@ -732,7 +794,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <h3 id="execution--cycle--planning">Execution › Cycle › Planning</h3>
 <p>The planning board (P11) and the team planning session (P14). Features: F9.</p>
 <h4 id="f9-planning-and-approval">F9 Planning and approval</h4>
-<h5 id="purpose-and-behaviour-7">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-8">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> a short, structured planning week that ends with a published, linked set of OKRs.</p>
 <ul>
 <li>Planning board (P11) shows every unit as a column with its OKR set and a state: <strong>Draft → In review → Approved → Published</strong>.</li>
@@ -742,7 +804,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li>Dependencies raised in planning must be accepted or declined before the cycle starts; open requests are listed on the board.</li>
 <li>"Publish cycle" moves the cycle to Active and notifies everyone. OKRs approved later are published one by one.</li>
 </ul>
-<h5 id="collaboration-status-sharing-and-team-planning-7"><strong>Collaboration, status, sharing and team planning</strong></h5>
+<h5 id="collaboration-status-sharing-and-team-planning-8"><strong>Collaboration, status, sharing and team planning</strong></h5>
 <table>
 <thead>
 <tr>
@@ -773,7 +835,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-7">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-8">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> Execution › Cycle › Planning board (P11); Team › Start planning session (P14)</li>
 <li><strong>Screens:</strong> P11 Cycle planning board, P14 Team planning session, Write key results in the session, Capacity vs planned work</li>
@@ -783,7 +845,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <h3 id="execution--cycle--close">Execution › Cycle › Close</h3>
 <p>Mid-cycle review and close (P5). Features: F10.</p>
 <h4 id="f10-reviews-mid-cycle-close-and-retrospective">F10 Reviews: mid-cycle, close and retrospective</h4>
-<h5 id="purpose-and-behaviour-8">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-9">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> adapt in the middle, learn at the end.</p>
 <ul>
 <li><strong>Mid-cycle review</strong> (default week 6 of 13): auto-drafted page with progress vs expected for each OKR, confidence trend, at-risk list, declined dependencies and stale KRs (no check-in in 14 days).</li>
@@ -793,7 +855,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li><strong>Team retrospective:</strong> three questions plus the team's average confidence accuracy (how well confidence predicted the final score).</li>
 <li>Published review becomes a read-only page under Reviews and can be added to a Meetings agenda or the board pack.</li>
 </ul>
-<h5 id="collaboration-status-sharing-and-team-planning-8"><strong>Collaboration, status, sharing and team planning</strong></h5>
+<h5 id="collaboration-status-sharing-and-team-planning-9"><strong>Collaboration, status, sharing and team planning</strong></h5>
 <table>
 <thead>
 <tr>
@@ -824,7 +886,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-8">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-9">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> Execution › Cycle › Close (P5); added to Meetings agendas and the board pack</li>
 <li><strong>Screens:</strong> P5 Mid-cycle review, P5 Close, Target change request, Confidence accuracy</li>
@@ -834,7 +896,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <h3 id="reports">Reports</h3>
 <p>Cycle overview, trends and compare (P6). Features: F11.</p>
 <h4 id="f11-dashboards-and-reports">F11 Dashboards and reports</h4>
-<h5 id="purpose-and-behaviour-9">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-10">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> answer the leadership questions without a spreadsheet.</p>
 <table>
 <thead>
@@ -891,7 +953,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li>Every report filters by cycle, unit, owner, priority, status and type on the line with search.</li>
 <li>Exports: PDF (board pack layout), CSV and a share link with the viewer's permissions.</li>
 </ul>
-<h5 id="collaboration-status-sharing-and-team-planning-9"><strong>Collaboration, status, sharing and team planning</strong></h5>
+<h5 id="collaboration-status-sharing-and-team-planning-10"><strong>Collaboration, status, sharing and team planning</strong></h5>
 <table>
 <thead>
 <tr>
@@ -922,7 +984,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-9">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-10">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> Reports (P6) with a report picker; overview boxes on P1 and P9</li>
 <li><strong>Screens:</strong> P6 Reports, Progress trend, Cycle comparison, What changed between two dates</li>
@@ -932,13 +994,13 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <h3 id="execution--cycle--library">Execution › Cycle › Library</h3>
 <p>OKR templates by function and priority type (P12). Features: F17.</p>
 <h4 id="f17-okr-library-and-templates">F17 OKR library and templates</h4>
-<h5 id="purpose-and-behaviour-10">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-11">Purpose and behaviour</h5>
 <ul>
 <li>Templates by function (sales, product, engineering, customer success, people, finance, operations) and by priority type (grow revenue, enter a market, improve retention, ISO certification).</li>
 <li>Each template holds an objective, 3–4 key results with suggested metrics (baselines blank) and suggested initiatives.</li>
 <li>Company templates: anyone can draft, admins publish, in the central Templates library.</li>
 </ul>
-<h5 id="collaboration-status-sharing-and-team-planning-10"><strong>Collaboration, status, sharing and team planning</strong></h5>
+<h5 id="collaboration-status-sharing-and-team-planning-11"><strong>Collaboration, status, sharing and team planning</strong></h5>
 <table>
 <thead>
 <tr>
@@ -969,7 +1031,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-10">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-11">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> OKRs › OKR library (P12); “Start from template” in forms and the planning session</li>
 <li><strong>Screens:</strong> P12 OKR library</li>
@@ -978,14 +1040,14 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <h3 id="home--my-team">Home › My team</h3>
 <p>The OKRs tab on a team page (P9). Features: F16.</p>
 <h4 id="f16-health-metrics">F16 Health metrics</h4>
-<h5 id="purpose-and-behaviour-11">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-12">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> keep watching what must not break while the OKRs push for change (the OKR vs KPI separation).</p>
 <ul>
 <li>A unit can track up to 8 health metrics with a green/amber/red threshold (for example churn below 2%, uptime above 99.9%).</li>
 <li>Health metrics are checked in on the same Friday form but are not OKRs and have no score.</li>
 <li>A health metric in red for 2 weeks suggests creating a key result for it next cycle.</li>
 </ul>
-<h5 id="collaboration-status-sharing-and-team-planning-11"><strong>Collaboration, status, sharing and team planning</strong></h5>
+<h5 id="collaboration-status-sharing-and-team-planning-12"><strong>Collaboration, status, sharing and team planning</strong></h5>
 <table>
 <thead>
 <tr>
@@ -1016,7 +1078,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-11">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-12">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> Team › OKRs (P9); Friday check-in form (P4)</li>
 <li><strong>Screens:</strong> Health metrics panel, P9 Team › OKRs tab</li>
@@ -1025,7 +1087,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <h3 id="side-window-tabs">Side window tabs</h3>
 <p>The History and Discussion tabs on every objective and key result. Features: F14, F18.</p>
 <h4 id="f14-history-and-audit">F14 History and audit</h4>
-<h5 id="purpose-and-behaviour-12">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-13">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> answer "what changed, when, and who changed it" for any date range.</p>
 <ul>
 <li>Every create, edit, delete, check-in, status override, link change and approval writes an event: actor, time, object, field, value before, value after, source (web, Slack, API, AI-accepted) and reason where required.</li>
@@ -1034,7 +1096,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li>"Compare two dates" (P6, and the History tab): values, statuses and the OKR set on date A vs date B, with the change list between them.</li>
 <li>Events are append-only. Deletions are soft for 30 days, then the object is removed but its events are kept, pseudonymised if the user is deleted.</li>
 </ul>
-<h5 id="collaboration-status-sharing-and-team-planning-12"><strong>Collaboration, status, sharing and team planning</strong></h5>
+<h5 id="collaboration-status-sharing-and-team-planning-13"><strong>Collaboration, status, sharing and team planning</strong></h5>
 <table>
 <thead>
 <tr>
@@ -1065,7 +1127,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-12">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-13">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> History tab in each side window; Reports › Compare (P6)</li>
 <li><strong>Screens:</strong> History tab, What changed between two dates</li>
@@ -1073,13 +1135,13 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li><strong>Acceptance criteria:</strong> AC14</li>
 </ul>
 <h4 id="f18-discussion-and-recognition">F18 Discussion and recognition</h4>
-<h5 id="purpose-and-behaviour-13">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-14">Purpose and behaviour</h5>
 <ul>
 <li>Comment threads on objectives, KRs and single check-ins; mentions notify; resolved threads collapse.</li>
 <li>Reactions on check-ins (a small set) to make progress visible without a meeting.</li>
 <li>"Kudos" on a done KR posts to the team feed and the weekly digest.</li>
 </ul>
-<h5 id="collaboration-status-sharing-and-team-planning-13"><strong>Collaboration, status, sharing and team planning</strong></h5>
+<h5 id="collaboration-status-sharing-and-team-planning-14"><strong>Collaboration, status, sharing and team planning</strong></h5>
 <table>
 <thead>
 <tr>
@@ -1110,7 +1172,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-13">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-14">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> Discussion tab in each side window; Team › OKRs feed (P9); inbox</li>
 <li><strong>Screens:</strong> Discussion and suggested edit, P7 Objective side window, P9 Team › OKRs tab</li>
@@ -1190,7 +1252,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li>Each person can mute any trigger except dependency requests addressed to them.</li>
 <li>Quiet hours follow the user's time zone; reminders never go out at weekends.</li>
 </ul>
-<h5 id="collaboration-status-sharing-and-team-planning-14"><strong>Collaboration, status, sharing and team planning</strong></h5>
+<h5 id="collaboration-status-sharing-and-team-planning-15"><strong>Collaboration, status, sharing and team planning</strong></h5>
 <table>
 <thead>
 <tr>
@@ -1221,7 +1283,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-14">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-15">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> inbox in the top bar; Settings › Notifications; email, Slack and Teams</li>
 <li><strong>Screens:</strong> Inbox and Monday digest</li>
@@ -1231,7 +1293,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <h3 id="settings--okrs">Settings › OKRs</h3>
 <p>Cycles, rules, scoring, check-ins and permissions (P13), plus Settings › Integrations. Features: F1, F13, F15.</p>
 <h4 id="f1-cycles">F1 Cycles</h4>
-<h5 id="purpose-and-behaviour-14">Purpose and behaviour</h5>
+<h5 id="purpose-and-behaviour-15">Purpose and behaviour</h5>
 <p><strong>Purpose:</strong> a shared time box for setting, tracking and closing OKRs.</p>
 <ul>
 <li>Default: quarterly cycles inside a yearly cycle. Admins can add custom lengths (4–26 weeks) and a separate annual cycle for company objectives.</li>
@@ -1250,9 +1312,32 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li><strong>Planning</strong> lists every team in scope, including teams with no drafts, and shows the planning deadline in the kicker. The coverage strip says how many planned objectives are not linked to a priority.</li>
 <li><strong>Session</strong> looks back at the current period while the next one is being planned (the last closed period only when there is no current one).</li>
 <li><strong>Close</strong> shows readiness for every team to admins and leads of top-level units. Starting the next period with objectives ungraded warns and lists them; the admin may proceed, and those teams can still grade in the closed period. Objectives carried over two or more times show the chain.</li>
-<li>Built in two waves: wave 1 (history, snapshots, Session look-back, fixes; AC46–AC52) now, wave 2 (Overview, planning and close readiness, carry-over chain; AC53–AC56) next.</li>
+<li>Built in two waves: wave 1 (history, snapshots, Session look-back, fixes; AC46–AC52) and wave 2 (Overview, planning and close readiness, carry-over chain; AC53–AC56). Both are built and merged; see Built (v19) below.</li>
 </ul>
-<h5 id="collaboration-status-sharing-and-team-planning-15"><strong>Collaboration, status, sharing and team planning</strong></h5>
+<h5 id="built-v19">Built (v19)</h5>
+<p>Built and merged on 11 December 2026: wave 1 in <a href="https://github.com/torlambrechts-sketch/altely.com/pull/93">PR #93</a>, wave 2 in <a href="https://github.com/torlambrechts-sketch/altely.com/pull/94">PR #94</a>. The screenshots are of the Northwind demo at 1440 × 1000.</p>
+<ul>
+<li><strong>Overview (AC53):</strong> Execution › Cycle opens on Overview. The summary strip shows the stage, time left, the share of key results on pace and scope change since start (added, dropped, re-targeted). Each scope figure opens the Scope change list filtered to it, with who and when. Below: a timeline of the period (start, mid-cycle review, end and next period's start, grading closes, today) and a Teams table (key results, on pace, checked in this week, next period's plan).</li>
+<li><strong>Planning (AC54):</strong> the board keeps one column per team that has drafts, each with its draft, in review and approved counts. A Teams table under it lists every team in scope, also those not started, with the same counts and the session date. The header shows "Planning closes in N days". Decided while building: 13 board columns were unreadable at 1440 px, so the full list is a table.</li>
+<li><strong>Session (AC49):</strong> looks back on the period being finished.</li>
+<li><strong>Coverage (AC51):</strong> the strip says how many planned objectives are not linked to a priority, with "Link them".</li>
+<li><strong>Close (AC55):</strong> admins and leads of top-level units see Close readiness per team: objectives graded, decisions made, retrospective written, ready or not.</li>
+<li><strong>Starting the next period (AC13):</strong> the confirm lists the teams not done grading and offers "Start … anyway"; those teams can still grade in the closed period.</li>
+<li><strong>Carry-over chain (AC56):</strong> shown in the objective's side window; Reports › Cycles counts objectives carried two or more times.</li>
+<li><strong>History (AC46–AC48):</strong> Settings › OKRs › Cycle has a History box: setting changes with who, when, before and after, Undo, and the daily job's steps.</li>
+<li><strong>Snapshots (AC52):</strong> a start snapshot when a period becomes current, a close snapshot when it closes; Undo removes them with the step.</li>
+<li><strong>Left out:</strong> the scope chart over time (needs a snapshot per week) and comparing two periods from their close snapshots.</li>
+</ul>
+<p><img alt="Execution › Cycle › Overview" src="/specs/okr/built/cycle-overview.png" /></p>
+<p><img alt="Overview › Teams" src="/specs/okr/built/cycle-overview-teams.png" /></p>
+<p><img alt="Planning › Teams" src="/specs/okr/built/planning-teams.png" /></p>
+<p><img alt="Planning › Coverage" src="/specs/okr/built/planning-coverage.png" /></p>
+<p><img alt="Session › Look back" src="/specs/okr/built/session-look-back.png" /></p>
+<p><img alt="Close › Close readiness" src="/specs/okr/built/close-readiness.png" /></p>
+<p><img alt="Start next period with objectives ungraded" src="/specs/okr/built/start-next-warning.png" /></p>
+<p><img alt="Objective side window › Carry-over chain" src="/specs/okr/built/carry-chain.png" /></p>
+<p><img alt="Settings › OKRs › Cycle › History" src="/specs/okr/built/cycle-history.png" /></p>
+<h5 id="collaboration-status-sharing-and-team-planning-16"><strong>Collaboration, status, sharing and team planning</strong></h5>
 <table>
 <thead>
 <tr>
@@ -1283,7 +1368,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-15">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-16">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> Settings › OKRs (P13); cycle picker in the top bar; planning board (P11)</li>
 <li><strong>Screens:</strong> Cycle setup, Settings › OKRs</li>
@@ -1392,7 +1477,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li>Private OKRs are visible to the owner, the owning unit's lead, the approver and admins, and are left out of public reports (counted as "private").</li>
 <li>Board viewers get a read-only role limited to company OKRs and published reviews.</li>
 </ul>
-<h5 id="collaboration-status-sharing-and-team-planning-16"><strong>Collaboration, status, sharing and team planning</strong></h5>
+<h5 id="collaboration-status-sharing-and-team-planning-17"><strong>Collaboration, status, sharing and team planning</strong></h5>
 <table>
 <thead>
 <tr>
@@ -1423,7 +1508,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-16">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-17">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> Share in every side window; Settings › OKRs › Approvals and permissions</li>
 <li><strong>Screens:</strong> Share, Settings › OKRs</li>
@@ -1480,7 +1565,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <ul>
 <li>A KR fed by a connector still accepts a confidence and a note each week; a failed sync shows the KR as stale after 7 days.</li>
 </ul>
-<h5 id="collaboration-status-sharing-and-team-planning-17"><strong>Collaboration, status, sharing and team planning</strong></h5>
+<h5 id="collaboration-status-sharing-and-team-planning-18"><strong>Collaboration, status, sharing and team planning</strong></h5>
 <table>
 <thead>
 <tr>
@@ -1511,7 +1596,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h5 id="where-it-lives-screens-and-flows-17">Where it lives, screens and flows</h5>
+<h5 id="where-it-lives-screens-and-flows-18">Where it lives, screens and flows</h5>
 <ul>
 <li><strong>Navigation:</strong> Settings › Integrations; Settings › OKRs › Import</li>
 <li><strong>Screens:</strong> Import</li>
@@ -1882,6 +1967,78 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <td>AC56</td>
 <td>F10</td>
 <td>WHEN an objective has been carried over two or more times, THE SYSTEM SHALL ensure that the chain shows on the objective and is counted in Reports › Cycles.</td>
+</tr>
+<tr>
+<td>OKR-AC-57</td>
+<td>AC57</td>
+<td>F19</td>
+<td>WHEN a person adds a task to an initiative or a key result, THE SYSTEM SHALL ensure that the task has exactly one parent, an owner, a due date and status To do; it shows in that parent's task list and in the owner's My work, and Undo removes it.</td>
+</tr>
+<tr>
+<td>OKR-AC-58</td>
+<td>AC58</td>
+<td>F19</td>
+<td>WHEN a task's status changes, THE SYSTEM SHALL ensure that the initiative's open, done and blocked counts are recalculated from its tasks, and the "Work done, outcome not moving" signal uses them.</td>
+</tr>
+<tr>
+<td>OKR-AC-59</td>
+<td>AC59</td>
+<td>F19</td>
+<td>WHEN Display › Levels in Execution includes tasks, THE SYSTEM SHALL ensure that the tree shows objective, key result, initiative and task, with key result tasks directly under the key result; new viewers default to objectives and key results.</td>
+</tr>
+<tr>
+<td>OKR-AC-60</td>
+<td>AC60</td>
+<td>F19</td>
+<td>WHEN a task is marked Blocked, THE SYSTEM SHALL ensure that Altely asks who can unblock it and creates a help request in the same step; the blocked task shows on its key result and in the team check-in.</td>
+</tr>
+<tr>
+<td>OKR-AC-61</td>
+<td>AC61</td>
+<td>F19</td>
+<td>WHEN someone asks a person or a team for help on a task, initiative or key result, THE SYSTEM SHALL ensure that the request reaches them in the Inbox; accepting adds them as a collaborator; declining needs a reason and notifies the asker.</td>
+</tr>
+<tr>
+<td>OKR-AC-62</td>
+<td>AC62</td>
+<td>F19</td>
+<td>WHEN Home › My team is opened, THE SYSTEM SHALL ensure that Help wanted lists the team's open help requests and those sent to the team, with who asked, for what and since when, and anyone in the organisation can offer to help.</td>
+</tr>
+<tr>
+<td>OKR-AC-63</td>
+<td>AC63</td>
+<td>F19</td>
+<td>WHEN a person joins a task, THE SYSTEM SHALL ensure that they become a collaborator, see it in My work and are notified of its comments and status changes.</td>
+</tr>
+<tr>
+<td>OKR-AC-64</td>
+<td>AC64</td>
+<td>F19</td>
+<td>WHEN a task or initiative is discussed, THE SYSTEM SHALL ensure that comments, mentions, replies, reactions, resolve and kudos work as on objectives and key results (F18).</td>
+</tr>
+<tr>
+<td>OKR-AC-65</td>
+<td>AC65</td>
+<td>F19</td>
+<td>WHEN a person opens Home › Me, THE SYSTEM SHALL ensure that My work lists their check-ins due and their tasks due this week, owned or collaborating, overdue first, each completable in place.</td>
+</tr>
+<tr>
+<td>OKR-AC-66</td>
+<td>AC66</td>
+<td>F19</td>
+<td>WHEN an initiative owner posts an update, THE SYSTEM SHALL ensure that it shows on the initiative, in the team feed and in the weekly digest, with any help needed.</td>
+</tr>
+<tr>
+<td>OKR-AC-67</td>
+<td>AC67</td>
+<td>F19</td>
+<td>WHEN tasks are released, THE SYSTEM SHALL ensure that each existing Follow-up action becomes a task on the same key result with the same owner, due date and status; asks keep accept and decline and can target a task or a person.</td>
+</tr>
+<tr>
+<td>OKR-AC-68</td>
+<td>AC68</td>
+<td>F19</td>
+<td>WHEN a task changes, THE SYSTEM SHALL ensure that the key result's progress does not change unless its progress source is "initiatives"; task completion shows beside the key result.</td>
 </tr>
 </tbody>
 </table>

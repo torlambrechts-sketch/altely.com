@@ -380,3 +380,14 @@ export const sessionRecords = sqliteTable("session_records", {
   submittedBy: text("submitted_by").references(() => people.id, { onDelete: "set null" }),
   ideas: text("ideas", { mode: "json" }).$type<{ title: string; votes: number; objectiveId: string | null }[]>().notNull().default([]),
 }, (t) => [index("session_records_period_unit").on(t.periodId, t.unitId)]);
+
+/** A snapshot of a period's objectives and key results (F1, AC52), taken when the period becomes current ("start") and when it closes ("close").
+ *  Never edited: scope change since start (added, dropped, re-targeted) is measured against the start snapshot. */
+export type SnapshotItem = { objectiveId: string; title: string; unitId: string; ownerId: string | null; approval: string; kind: string;
+  krs: { id: string; title: string; ownerId: string | null; target: number; startValue: number; weight: number; direction: string }[] };
+export const periodSnapshots = sqliteTable("period_snapshots", {
+  ...base(),
+  periodId: text("period_id").notNull().references(() => periods.id, { onDelete: "cascade" }),
+  kind: text("kind", { enum: ["start", "close"] }).notNull(),
+  items: text("items", { mode: "json" }).$type<SnapshotItem[]>().notNull().default([]),
+}, (t) => [index("period_snapshots_period").on(t.periodId, t.kind)]);

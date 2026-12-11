@@ -17,6 +17,7 @@ import type { Ctx } from "./context";
 import { getPeople, getUnits, getMembers, getMemberships } from "./queries";
 import { getPeriods } from "./periods";
 import { pickPeriod, evalWeek, isOpen, takesCheckIns, countdown } from "@/lib/domain/periods";
+import { carryChain, carriedTimes } from "@/lib/domain/cycleOverview";
 import { canCarry } from "@/lib/domain/carryOver";
 import { calcScore, effectiveScore, objectiveScore, canGrade } from "@/lib/domain/grading";
 import { trend, periodWeek, idealAt, type Period } from "@/lib/domain/strategy";
@@ -74,6 +75,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
   const periodLabel = new Map(ps.map((x) => [x.id, x.label]));
   const carriedTo = new Map(allObjs.filter((o) => o.carriedFromId).map((o) => [o.carriedFromId!, periodLabel.get(o.periodId ?? "") ?? ""]));
   const fromPeriod = new Map(allObjs.map((o) => [o.id, periodLabel.get(o.periodId ?? "") ?? ""]));
+  const chainSrc = new Map(allObjs.map((o) => [o.id, { carriedFromId: o.carriedFromId, periodLabel: periodLabel.get(o.periodId ?? "") ?? "" }]));
   const krs: Kr[] = krRows.filter((k) => objIds.has(k.objectiveId)).map((k) => ({ id: k.id, objectiveId: k.objectiveId, unitId: k.unitId, title: k.title, ownerId: k.ownerId, contributorIds: contribs.filter((c) => c.keyResultId === k.id).map((c) => c.personId), format: k.format, startValue: k.startValue, target: k.target, direction: k.direction, weight: k.weight, cadence: k.cadence, dueOn: k.dueOn }));
   const ci: CheckIn[] = cis.map((c) => ({ id: c.id, keyResultId: c.keyResultId, authorId: c.authorId, week: c.week, value: c.value, status: c.status, note: c.note, createdAt: c.createdAt, confidence: c.confidence, skipped: c.skipped }));
   const person = new Map(people.map((p) => [p.id, { id: p.id, name: p.name, initials: p.initials, color: p.color } satisfies P]));
@@ -212,6 +214,10 @@ export async function load(ctx: Ctx, periodId?: string | null) {
       decision: o.decision, learning: o.learning, worked: o.retroWorked, notWorked: o.retroNotWorked, kind: o.kind, discussion: discussion("objective", o.id), canGrade: canGrade(ctx.actor, o, per?.state ?? null),
       score: objectiveScore(krs.filter((k) => k.objectiveId === o.id).map((k) => effectiveScore({ score: krScore.get(k.id)?.score ?? null, progress: krState(k, ci, week).progress }))),
       carriedTo: carriedTo.get(o.id) ?? null, carriedFrom: o.carriedFromId ? fromPeriod.get(o.carriedFromId) ?? null : null,
+      // AC56: the periods it was carried through, when carried over two or more times.
+      carryChain: (() => { const c = carryChain(o.id, chainSrc); return carriedTimes(c) >= 2 ? c : undefined; })(),
+      // AC55: graded = every key result has a final score.
+      graded: krIds.length > 0 && krIds.every((id) => krScore.get(id)?.score != null),
     };
   };
   const under = (unitId: string) => { const ids = new Set(descendantIds(units, unitId)); return krs.filter((k) => ids.has(k.unitId)); };

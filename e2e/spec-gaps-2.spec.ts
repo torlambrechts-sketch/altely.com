@@ -71,7 +71,7 @@ test("planning board: one column per team with its set's state, and a set-state 
   const cols = box.locator("[data-column]");
   expect(await cols.count()).toBeGreaterThan(1);
   await expect(cols.first().locator("[data-set-state]")).toBeVisible();
-  await page.getByRole("button", { name: /Filter/ }).click();
+  await page.getByRole("button", { name: /Filter/ }).first().click(); // the board's bar is the page toolbar; the Teams table has its own
   await page.getByRole("combobox", { name: "Set state" }).selectOption("draft");
   await page.keyboard.press("Escape");
   await expect(box.locator("[data-column]:has([data-set-state='draft']) [data-card]").first()).toBeVisible();

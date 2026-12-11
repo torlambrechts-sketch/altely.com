@@ -33,7 +33,7 @@ export default async function Organization({ params, searchParams }: { params: P
       title={tabLabel || (info.page?.label ?? "")}
       help={info.page?.help}
       helpLabel={t("app.help")}
-      actions={tab === "users" ? invite : pl ? (edit ? <><CycleButtons closing={pl.closing} annual={pl.annual} />{pl.start && <StartNextPeriodButton current={pl.start.current} next={pl.start.next} ungraded={pl.start.ungraded} />}</> : null) : addUnit}
+      actions={tab === "users" ? invite : pl ? (edit ? <><CycleButtons closing={pl.closing} annual={pl.annual} />{pl.start && <StartNextPeriodButton current={pl.start.current} next={pl.start.next} ungraded={pl.start.ungraded} notDone={pl.start.notDone} />}</> : null) : addUnit}
     >
       {pl && <><PageToolbar><SectionSwitch /></PageToolbar><PeriodsList periods={pl.rows} /></>}
       {tab !== "users" && !pl && (

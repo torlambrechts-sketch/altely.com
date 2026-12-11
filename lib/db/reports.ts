@@ -105,7 +105,8 @@ export async function reportCycles(ctx: Ctx) {
     if (!d.krs.length) continue;
     const g = group(d, p.id, p.label, d.t(`period.state.${p.state}`), d.krs, weeksOf(d));
     const scores = d.krs.map((k) => d.row(k).score).filter((s): s is number => typeof s === "number");
-    out.push({ ...g, score: p.state === "closed" && scores.length ? Math.round((scores.reduce((s, x) => s + x, 0) / scores.length) * 10) / 10 : null });
+    out.push({ ...g, score: p.state === "closed" && scores.length ? Math.round((scores.reduce((s, x) => s + x, 0) / scores.length) * 10) / 10 : null,
+      carried2: d.objs.filter((o) => d.objRow(o, []).carryChain).length });
   }
   return out;
 }

@@ -45,7 +45,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </style></head><body>
 <nav class="rail"><a class="brand" href="/specs/hub/index.html">Altely<small>Spec hub</small></a>
 <input id="navfilter" type="search" placeholder="Find a file" aria-label="Find a file"><div class="grp">Start</div><a class="item" href="/specs/hub/index.html">Overview</a><a class="item" href="/specs/hub/CLAUDE.html">Agent instructions (CLAUDE.md)</a><div class="grp">Platform</div><a class="item" href="/specs/hub/platform/index.html">Platform foundation</a><a class="item" href="/specs/hub/platform/design-system/navigation.html">Navigation</a><a class="item" href="/specs/hub/platform/design-system/anatomy.html">Page anatomy</a><a class="item" href="/specs/hub/platform/design-system/components.html">Components</a><a class="item" href="/specs/hub/platform/design-system/visual-style.html">Visual style</a><a class="item" href="/specs/hub/platform/collaboration.html">Collaboration model</a><div class="grp">Feature · OKRs</div><a class="item" href="/specs/hub/features/okr/index.html">OKR feature</a><a class="item" href="/specs/hub/features/okr/requirements.html">Requirements</a><a class="item" href="/specs/hub/features/okr/screens.html">Screens</a><a class="item" href="/specs/hub/features/okr/design.html">Design</a><a class="item active" href="/specs/hub/features/okr/tasks.html">Tasks</a><a class="item" href="/specs/hub/features/okr/research.html">Research</a><a class="item" href="/specs/hub/features/okr/changelog.html">Changelog</a><div class="grp">Screens</div><a class="item" href="/specs/hub/screens/gallery.html">Screen catalogue</a><a class="item" href="/specs/hub/screens/index.html">Catalogue (table)</a><div class="grp">Build log</div><a class="item" href="/specs/hub/shipped.html">Shipped features</a><div class="grp">Elsewhere</div><a class="item ext" href="/specs/okr-feature-spec.html">Published OKR spec (one page)</a><a class="item ext" href="https://claude.ai/artifact/4d4Z6okkG6HTGQKDdU6G2u" target="_blank" rel="noopener">Design canvas</a><a class="item ext" href="https://github.com/torlambrechts-sketch/altely.com" target="_blank" rel="noopener">Repository</a></nav>
-<main><div class="meta"><span>File: <code>docs/features/okr/tasks.md</code></span><a href="https://github.com/torlambrechts-sketch/altely.com/blob/main/docs/features/okr/tasks.md" target="_blank" rel="noopener">View on GitHub</a></div><div class="doc"><h1 id="okr-feature-tasks-build-plan-f1f18">OKR feature: tasks (build plan, F1–F18)</h1>
+<main><div class="meta"><span>File: <code>docs/features/okr/tasks.md</code></span><a href="https://github.com/torlambrechts-sketch/altely.com/blob/main/docs/features/okr/tasks.md" target="_blank" rel="noopener">View on GitHub</a></div><div class="doc"><h1 id="okr-feature-tasks-build-plan-f1f19">OKR feature: tasks (build plan, F1–F19)</h1>
 <p>Each slice names the acceptance criteria (OKR-AC-nn) it satisfies; each e2e test names the ID it proves.</p>
 <p>Goal set by Tor on 2026-12-10: complete the features in <code>docs/features/okr/requirements.md</code> (published as <code>public/specs/okr-feature-spec.html</code>). We build in the order below, one slice per PR. Tor said not to ask about each change, so every slice follows this plan as its approved spec. Each slice ships the same way:</p>
 <ol>
@@ -331,17 +331,38 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>59</td>
-<td><strong>Cycle wave 1: history, snapshots, fixes</strong> (cycle evaluation, spec v18): log cycle settings changes and automatic steps (auto-Closing, trash purge) with actor "system"; Settings › OKRs › Cycle › History; start and close snapshots of each period; Session looks back at the current period; "Start planning session" button text on Home › My team; unlinked count on the coverage strip; Start next period warns and lists ungraded objectives instead of blocking</td>
+<td>✅ <strong>Cycle wave 1: history, snapshots, fixes</strong> (cycle evaluation, spec v18): log cycle settings changes and automatic steps (auto-Closing, trash purge) with actor "system"; Settings › OKRs › Cycle › History; start and close snapshots of each period; Session looks back at the current period; "Start planning session" button text on Home › My team; unlinked count on the coverage strip; Start next period warns and lists ungraded objectives instead of blocking</td>
 <td>F1, F9, F10</td>
 <td><code>period_snapshots</code>; events actor "system"</td>
 <td>OKR-AC-13, OKR-AC-46–OKR-AC-52</td>
 </tr>
 <tr>
 <td>60</td>
-<td><strong>Cycle wave 2: one view of the cycle</strong>: Execution › Cycle › Overview (stage, days left, on pace, scope change since start, timeline, scope chart, readiness per team); Planning lists every team with the planning deadline; close readiness for every team; carry-over chains</td>
+<td>✅ <strong>Cycle wave 2: one view of the cycle</strong>: Execution › Cycle › Overview (stage, days left, on pace, scope change since start, timeline, scope chart, readiness per team); Planning lists every team with the planning deadline; close readiness for every team; carry-over chains</td>
 <td>F1, F9, F10</td>
 <td>—</td>
 <td>OKR-AC-53–OKR-AC-56</td>
+</tr>
+<tr>
+<td>61</td>
+<td><strong>Tasks: the object and one tree</strong> (F19, spec v20): <code>tasks</code> table (one parent: initiative or key result; owner, collaborators, due date, status To do · Doing · Blocked · Done, blocked reason, order) through <code>writeWithEvents</code> with Undo; initiative side window › Tasks tab (list, quick add, tick to complete); key result Work tab lists its initiatives' counts and its own tasks; Execution Display › Levels adds initiatives and tasks to the tree (default stays objectives and key results); Kanban by task status; initiative open, done and blocked counts calculated from tasks and used by "Work done, outcome not moving"; migrate Follow-up actions to tasks; tasks never move key result progress unless its source is initiatives</td>
+<td>F19, F4</td>
+<td>—</td>
+<td>OKR-AC-57, OKR-AC-58, OKR-AC-59, OKR-AC-67, OKR-AC-68</td>
+</tr>
+<tr>
+<td>62</td>
+<td><strong>Tasks: working together</strong> (F19): ask for help on a task, initiative or key result to a person or a team (asks extended), accept joins the task, decline needs a reason; Blocked asks "Who can unblock this?" and creates the request; blocked tasks on the key result and in the team check-in; join a task as collaborator; discussion threads (F18) on tasks and initiatives</td>
+<td>F19, F18</td>
+<td>61</td>
+<td>OKR-AC-60, OKR-AC-61, OKR-AC-63, OKR-AC-64</td>
+</tr>
+<tr>
+<td>63</td>
+<td><strong>Tasks: my work and the team</strong> (F19): Home › Me › My work (check-ins due and tasks due this week, overdue first, complete in place); Home › My team › Help wanted (open requests from and to the team; anyone can offer help); initiative updates to the initiative, the team feed and the weekly digest</td>
+<td>F19, F12, F16</td>
+<td>62</td>
+<td>OKR-AC-62, OKR-AC-65, OKR-AC-66</td>
 </tr>
 </tbody>
 </table>

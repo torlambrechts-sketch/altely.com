@@ -3,6 +3,7 @@ import { and, eq, isNotNull, lt, inArray } from "drizzle-orm";
 import { db } from "@/db/client";
 import { objectives, keyResults } from "@/db/schema";
 import type { Ctx } from "./context";
+import { logSystem } from "./writeWithEvents";
 import { getUnits, getPeople } from "./queries";
 import { TRASH_DAYS, daysLeft, canRestore } from "@/lib/domain/visibility";
 import type { TrashRow } from "@/components/betelos/home/types";
@@ -12,7 +13,13 @@ const DAY = 86_400_000;
 /** Execution › Trash: deleted objectives the viewer may restore, newest first. Items older than 30 days are purged first (AC16). */
 export async function trashList(ctx: Ctx): Promise<TrashRow[]> {
   const now = new Date();
-  await db.delete(objectives).where(and(eq(objectives.orgId, ctx.org.id), lt(objectives.deletedAt, new Date(now.getTime() - TRASH_DAYS * DAY))));
+  const expired = and(eq(objectives.orgId, ctx.org.id), lt(objectives.deletedAt, new Date(now.getTime() - TRASH_DAYS * DAY)));
+  const purge = await db.select({ id: objectives.id, title: objectives.title, unitId: objectives.unitId, periodId: objectives.periodId }).from(objectives).where(expired);
+  if (purge.length) {
+    // AC48: the purge is logged with actor Altely (empty), source "job", and the objective's title, unit and period.
+    await logSystem(purge.map((o) => ({ orgId: ctx.org.id, entityType: "objective", entityId: o.id, unitId: o.unitId, kind: "removed" as const, section: "trash", field: "purged", before: { title: o.title, unitId: o.unitId, periodId: o.periodId }, after: null, note: o.title })));
+    await db.delete(objectives).where(expired);
+  }
   const [rows, units, people] = await Promise.all([
     db.select().from(objectives).where(and(eq(objectives.orgId, ctx.org.id), isNotNull(objectives.deletedAt))),
     getUnits(ctx.org.id), getPeople(ctx.org.id),

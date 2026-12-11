@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { feedKey } from "@/lib/db/calendarFeed";
-import { ListPage, SectionSwitch, PageToolbar, ImportOkrs, CycleSettings, WordingSettings, LimitsSettings, RulesSettings } from "@/components/betelos";
+import { ListPage, SectionSwitch, PageToolbar, ImportOkrs, CycleSettings, WordingSettings, LimitsSettings, RulesSettings, CycleHistory } from "@/components/betelos";
+import { cycleHistory } from "@/lib/db/history";
 import { limitsOf } from "@/lib/domain/limits";
 import { rulesOf } from "@/lib/domain/orgRules";
 import { getCtx } from "@/lib/db/context";
@@ -35,6 +36,7 @@ export default async function OkrSettings({ params, searchParams }: { params: Pr
       {tab === "cycle" && <WordingSettings key={JSON.stringify(ctx.org.settings?.terms ?? {}) + JSON.stringify(ctx.org.settings?.thresholds ?? {})} objective={ctx.org.settings?.terms?.objective ?? "Objective"} keyResult={ctx.org.settings?.terms?.keyResult ?? "Key result"} risk={ctx.org.settings?.thresholds?.risk ?? 10} off={ctx.org.settings?.thresholds?.off ?? 25} canEdit={admin} />}
       {tab === "cycle" && <LimitsSettings key={`limits:${JSON.stringify(ctx.org.settings?.limits ?? {})}`} limits={limitsOf(ctx.org.settings)} canEdit={admin} />}
       {tab === "cycle" && <RulesSettings key={`rules:${JSON.stringify(ctx.org.settings?.rules ?? {})}`} rules={rulesOf(ctx.org.settings)} canEdit={admin} />}
+      {tab === "cycle" && <CycleHistory rows={await cycleHistory(ctx)} />}
       {tab === "import" && <ImportOkrs refData={ref} period={period?.label ?? ""} canImport={admin} />}
     </ListPage>
   );

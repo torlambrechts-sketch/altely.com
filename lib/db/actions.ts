@@ -8,7 +8,7 @@ import { units, people, members, userPrefs, roles, orgs } from "@/db/schema";
 import { parseCsv, validateImport } from "@/lib/domain/csvImport";
 import { getCtx, PERSON_COOKIE } from "./context";
 import { getUnits } from "./queries";
-import { writeWithEvents } from "./writeWithEvents";
+import { writeWithEvents, logSettings } from "./writeWithEvents";
 import { sendInvite } from "./mail";
 import { canManageOrg } from "@/lib/domain/permissions";
 import { descendantIds } from "@/lib/domain/units";
@@ -163,7 +163,12 @@ export async function undo(slug: string, token: string): Promise<boolean> {
       break;
     case "person-delete": await db.delete(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, u.id))); break;
     case "org-name": await db.update(orgs).set({ name: u.name }).where(eq(orgs.id, ctx.org.id)); break;
-    case "cycle": await db.update(orgs).set({ settings: u.settings }).where(eq(orgs.id, ctx.org.id)); await writeWithEvents.undo(ctx, u.ops); break;
+    case "cycle": {
+      const [o] = await db.select({ settings: orgs.settings }).from(orgs).where(eq(orgs.id, ctx.org.id));
+      await db.update(orgs).set({ settings: u.settings }).where(eq(orgs.id, ctx.org.id));
+      await logSettings(ctx, (o?.settings ?? {}) as Record<string, unknown>, u.settings as Record<string, unknown>, "undo"); // AC46: the undo is history too
+      await writeWithEvents.undo(ctx, u.ops); break;
+    }
     case "people-delete": for (const id of u.ids as string[]) await db.delete(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, id))); break;
     case "person-restore":
       await db.insert(people).values(revive(u.person));

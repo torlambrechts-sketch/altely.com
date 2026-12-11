@@ -1,14 +1,14 @@
 import "server-only";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db/client";
-import { events, units, people, members, checkIns, followUps, objectives, keyResults, krContributors, periods, notifications, comments, changeRequests, retros, suggestions, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes, webhooks, apiKeys, sessionTimers, connections, krSources, initiatives, krInitiatives, krShares, shareCheckIns, follows, savedReports, orgTemplates, strategies, publishedReviews, sessionRecords, accessRequests, annotations, shareLinks } from "@/db/schema";
-import { diffFields } from "@/lib/domain/diff";
+import { events, units, people, members, checkIns, followUps, objectives, keyResults, krContributors, periods, notifications, comments, changeRequests, retros, suggestions, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes, webhooks, apiKeys, sessionTimers, connections, krSources, initiatives, krInitiatives, krShares, shareCheckIns, follows, savedReports, orgTemplates, strategies, publishedReviews, sessionRecords, accessRequests, annotations, shareLinks, periodSnapshots } from "@/db/schema";
+import { diffFields, settingsChanges } from "@/lib/domain/diff";
 import type { Ctx } from "./context";
 
 /** Tables that writes (and undo) may touch, by name. */
-export const TABLES = { units, people, members, checkIns, followUps, objectives, keyResults, krContributors, periods, notifications, comments, changeRequests, retros, suggestions, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes, webhooks, apiKeys, sessionTimers, connections, krSources, initiatives, krInitiatives, krShares, shareCheckIns, follows, savedReports, orgTemplates, strategies, publishedReviews, sessionRecords, accessRequests, annotations, shareLinks } as const;
+export const TABLES = { units, people, members, checkIns, followUps, objectives, keyResults, krContributors, periods, notifications, comments, changeRequests, retros, suggestions, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes, webhooks, apiKeys, sessionTimers, connections, krSources, initiatives, krInitiatives, krShares, shareCheckIns, follows, savedReports, orgTemplates, strategies, publishedReviews, sessionRecords, accessRequests, annotations, shareLinks, periodSnapshots } as const;
 export type TableName = keyof typeof TABLES;
-const ENTITY: Record<TableName, string> = { units: "unit", people: "person", members: "member", checkIns: "check_in", followUps: "follow_up", objectives: "objective", keyResults: "key_result", krContributors: "kr_contributor", periods: "period", notifications: "notification", comments: "comment", changeRequests: "change_request", retros: "retro", suggestions: "suggestion", healthMetrics: "health_metric", healthCheckIns: "health_check_in", sessionIdeas: "session_idea", sessionVotes: "session_vote", confidenceVotes: "confidence_vote", webhooks: "webhook", apiKeys: "api_key", sessionTimers: "session_timer", connections: "connection", krSources: "kr_source", initiatives: "initiative", krInitiatives: "kr_initiative", krShares: "kr_share", shareCheckIns: "share_check_in", follows: "follow", savedReports: "saved_report", orgTemplates: "org_template" , strategies: "strategy" , publishedReviews: "published_review", sessionRecords: "session_record", accessRequests: "access_request", annotations: "annotation", shareLinks: "share_link" };
+const ENTITY: Record<TableName, string> = { units: "unit", people: "person", members: "member", checkIns: "check_in", followUps: "follow_up", objectives: "objective", keyResults: "key_result", krContributors: "kr_contributor", periods: "period", notifications: "notification", comments: "comment", changeRequests: "change_request", retros: "retro", suggestions: "suggestion", healthMetrics: "health_metric", healthCheckIns: "health_check_in", sessionIdeas: "session_idea", sessionVotes: "session_vote", confidenceVotes: "confidence_vote", webhooks: "webhook", apiKeys: "api_key", sessionTimers: "session_timer", connections: "connection", krSources: "kr_source", initiatives: "initiative", krInitiatives: "kr_initiative", krShares: "kr_share", shareCheckIns: "share_check_in", follows: "follow", savedReports: "saved_report", orgTemplates: "org_template" , strategies: "strategy" , publishedReviews: "published_review", sessionRecords: "session_record", accessRequests: "access_request", annotations: "annotation", shareLinks: "share_link", periodSnapshots: "period_snapshot" };
 
 export type Meta = { section?: string; unitId?: string | null; /** Log the update as this kind (e.g. a move to trash is "removed"). */ kind?: "edited" | "added" | "removed" };
 const label = (r: Record<string, unknown>) => ((r.name ?? r.title ?? r.key ?? null) as string | null);
@@ -33,6 +33,16 @@ async function getRow(ctx: Ctx, table: TableName, id: string): Promise<Row | und
   const t = T(table);
   const [r] = await db.select().from(t).where(and(eq(t.orgId, ctx.org.id), eq(t.id, id)));
   return r as Row | undefined;
+}
+
+/** AC46: log each changed cycle setting of the organisation (entity "org_settings", field = the dotted setting key). */
+export async function logSettings(ctx: Ctx, before: Record<string, unknown>, after: Record<string, unknown>, section = "settings") {
+  await log(ctx, settingsChanges(before, after).map((c) => ({ orgId: ctx.org.id, entityType: "org_settings", entityId: ctx.org.id, unitId: null, actorId: ctx.me.id, kind: "edited" as const, section, field: c.field, before: c.before, after: c.after, note: null })));
+}
+
+/** AC47–AC48: an automatic step (a job, no signed-in person): actor empty, source "job". */
+export async function logSystem(rows: Omit<typeof events.$inferInsert, "actorId" | "source">[]) {
+  if (rows.length) await db.insert(events).values(rows.map((r) => ({ ...r, actorId: null, source: "job" as const })));
 }
 
 /** The single way to change tracked tables: write, diff before/after, append events rows, return the undo. */

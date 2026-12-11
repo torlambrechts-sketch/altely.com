@@ -1,4 +1,4 @@
-import { ListPage, SectionSwitch, PublishApprovedButton, OutlineTree, UnitPicker, KrDrawer, ContentBox, EmptyState, KrKanban, NewObjectiveButton, ObjectiveDrawer, PeriodPicker, ClosedNote, NoAccessNote, CloseList, PlanningBoard, KickoffThread, RetroList, AccuracyBox, TrashList, OkrLibrary, PlanningSession, OkrHeatMap, CompanyMap, ShareLinkButton, PageToolbar, PageViewSwitch, MoreMenu, CoverageStrip, AsksToUs } from "@/components/betelos";
+import { ListPage, SectionSwitch, PublishApprovedButton, OutlineTree, UnitPicker, KrDrawer, ContentBox, EmptyState, KrKanban, NewObjectiveButton, ObjectiveDrawer, PeriodPicker, ClosedNote, NoAccessNote, CloseList, PlanningBoard, KickoffThread, RetroList, AccuracyBox, TrashList, OkrLibrary, PlanningSession, OkrHeatMap, CompanyMap, ShareLinkButton, PageToolbar, PageViewSwitch, MoreMenu, CoverageStrip, AsksToUs, CycleOverview, CloseReadiness } from "@/components/betelos";
 import { orgTemplatesFor, getPrefs, templateUsageFor } from "@/lib/db/queries";
 import { sessionData } from "@/lib/db/session";
 import { getPeriods } from "@/lib/db/periods";
@@ -10,12 +10,13 @@ import { trashList } from "@/lib/db/trash";
 import { fill } from "@/lib/domain/format";
 import { OUTLINE_GROUPS, type OutlineGroup } from "@/lib/domain/outline";
 import { submittedSessions } from "@/lib/db/reviews";
+import { cycleOverview } from "@/lib/db/cycleOverview";
 
 /** The OKR views of the Execution page: one view switch at the right end of the page toolbar (spec v15, AC39). */
 const OKR_VIEWS = ["table", "cards", "kanban", "timeline", "columns", "heatmap", "map"] as const;
 type OkrView = (typeof OKR_VIEWS)[number];
 /** The Cycle page's stages, shown in the same place: its view switch. */
-const STAGES = ["planning", "session", "close", "library", "trash"] as const;
+const STAGES = ["overview", "planning", "session", "close", "library", "trash"] as const;
 /** Links from before v15 (?tab=outline …) still open the right view; Strategy is now Table grouped by strategic priority. */
 const LEGACY: Record<string, OkrView> = { outline: "table", strategy: "table", kanban: "kanban", heatmap: "heatmap", map: "map" };
 
@@ -25,7 +26,7 @@ const LEGACY: Record<string, OkrView> = { outline: "table", strategy: "table", k
  * kept per person and in the link (?view=); group by, sort and fields are in Display. Cycle (?tab=planning|session|close|library|trash)
  * runs the OKR cycle, its stages in the same view switch.
  */
-export default async function Execution({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ scope?: string; tab?: string; view?: string; group?: string; period?: string; team?: string; open?: string }> }) {
+export default async function Execution({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ scope?: string; tab?: string; view?: string; group?: string; period?: string; team?: string; open?: string; change?: string }> }) {
   const { org } = await params;
   const sp = await searchParams;
   const ctx = await getCtx(org);
@@ -39,7 +40,7 @@ export default async function Execution({ params, searchParams }: { params: Prom
   const info = await pageInfo(ctx, "execution", { tab: stage ?? undefined });
   // Planning works on the next period (all units by default, so reviewers see every set).
   const next = stage === "planning" ? (await getPeriods(ctx.org.id)).find((p) => p.state === "next") ?? null : null;
-  const d = await outline(ctx, sp.scope ?? (stage === "planning" ? "all" : "mine"), next?.id ?? sp.period, { retros: stage === "close" });
+  const d = await outline(ctx, sp.scope ?? (stage === "planning" || stage === "overview" ? "all" : "mine"), next?.id ?? sp.period, { retros: stage === "close" });
   const s = stage === "session" ? await sessionData(ctx, sp.team) : null;
   const pillars = view === "table" || view === "cards" ? await pillarMap(ctx, d.period?.value) : {};
   const heat = view === "heatmap" ? await okrHeatMap(ctx, d.period?.value) : null;
@@ -54,19 +55,21 @@ export default async function Execution({ params, searchParams }: { params: Prom
   const list = view === "table" || view === "cards" || view === "timeline" || view === "columns" ? view : null;
 
   return (
-    <ListPage kicker={s?.next && s.unit ? t("session.kicker", { team: s.unit.name, period: s.next.label }) : d.kicker} countdown={stage === "planning" ? null : d.period?.countdown} title={stage && info.item?.kind === "tab" ? info.item.label : info.page?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")}
+    <ListPage kicker={s?.next && s.unit ? t("session.kicker", { team: s.unit.name, period: s.next.label }) : d.kicker} countdown={stage === "overview" ? null : d.period?.countdown} title={stage && info.item?.kind === "tab" ? info.item.label : info.page?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")}
       actions={s ? <UnitPicker label={t("session.team")} options={s.options} value={s.unit?.id ?? ""} param="team" />
-        : <>{stage !== "planning" && <PeriodPicker period={d.period} />}{view && <UnitPicker label={t("outline.scope")} options={d.options} value={d.scope} param="scope" disabled={view === "heatmap" || view === "map"} />}{view && <ShareLinkButton label={t("share.view")} />}<NewObjectiveButton options={d.edit} />{next && ctx.actor.isAdmin && <PublishApprovedButton objectives={d.objectives} periodId={next.id} />}{view && <MoreMenu items={[{ label: t("export.csv"), href: exportHref, download: true }]} />}</>}>
+        : <>{stage !== "planning" && stage !== "overview" && <PeriodPicker period={d.period} />}{view && <UnitPicker label={t("outline.scope")} options={d.options} value={d.scope} param="scope" disabled={view === "heatmap" || view === "map"} />}{view && <ShareLinkButton label={t("share.view")} />}<NewObjectiveButton options={d.edit} />{next && ctx.actor.isAdmin && <PublishApprovedButton objectives={d.objectives} periodId={next.id} />}{view && <MoreMenu items={[{ label: t("export.csv"), href: exportHref, download: true }]} />}</>}>
       <ClosedNote period={d.period} />
       <NoAccessNote denied={await openDenied(ctx, sp.open)} objectiveId={sp.open?.startsWith("obj:") ? sp.open.slice(4) : null} />
       {stage ? <>
         {s ? (s.next && s.unit ? <><PageToolbar>{switcher}</PageToolbar><PlanningSession data={s} /></> : <><PageToolbar>{switcher}</PageToolbar><ContentBox boxKey="execution.session" title={t("session.title")}><EmptyState title={t("approval.noNext")} /></ContentBox></>)
+          : stage === "overview" ? <CycleOverview data={await cycleOverview(ctx)} toolbar={<PageToolbar>{switcher}</PageToolbar>} change={sp.change} />
           : stage === "trash" ? <TrashList rows={await trashList(ctx)} toolbar={switcher} />
           : stage === "library" ? <OkrLibrary options={d.edit} ours={await orgTemplatesFor(ctx)} usage={await templateUsageFor(ctx)} toolbar={switcher} />
-          : stage === "planning" ? (next ? <><PlanningBoard objectives={d.objectives} periodLabel={next.label} toolbar={switcher} sessions={Object.fromEntries([...(await submittedSessions(ctx, next.id))].map(([u, s]) => [u, s.atLabel]))} /><CoverageStrip coverage={extras!.coverage} /><AsksToUs boxKey="execution.planning.asks" title={t("planning.asks")} asks={extras!.asks} /><KickoffThread periodId={next.id} periodLabel={next.label} threads={extras!.kickoff} /></>
+          : stage === "planning" ? (next ? <><PlanningBoard objectives={d.objectives} teams={d.units} periodLabel={next.label} toolbar={switcher} sessions={Object.fromEntries([...(await submittedSessions(ctx, next.id))].map(([u, s]) => [u, s.atLabel]))} /><CoverageStrip coverage={extras!.coverage} unlinked={extras!.unlinked} unlinkedHref={`/${org}/strategy?tab=alignment&period=${next.id}`} /><AsksToUs boxKey="execution.planning.asks" title={t("planning.asks")} asks={extras!.asks} /><KickoffThread periodId={next.id} periodLabel={next.label} threads={extras!.kickoff} /></>
             : <><PageToolbar>{switcher}</PageToolbar><ContentBox boxKey="execution.planning" title={t("approval.boardEmpty")}><EmptyState title={t("approval.noNext")} /></ContentBox></>)
           : <>
             <CloseList objectives={d.objectives} krs={d.krs} nextLabel={d.nextLabel} toolbar={switcher} />
+            {d.readiness && <CloseReadiness rows={d.readiness} />}
             {d.retros && d.period && <><RetroList rows={d.retros.rows} periodId={d.period.value} /><AccuracyBox points={d.retros.points} accuracy={d.retros.accuracy} /></>}
           </>}
       </>

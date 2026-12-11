@@ -713,6 +713,36 @@ Slice 27 of `docs/features/okr/tasks.md` (spec F5; AC10).
   - the suggested edit shown inside its thread (it shows above the threads);
   - tab choice in the URL.
 
+## 2026-12-11 — Cycle wave 1 (slice 59: OKR-AC-13, OKR-AC-46–OKR-AC-52)
+- **History of the cycle (AC46–AC48):**
+  - every change to the cycle settings (check-in day, time zone, wording, thresholds, limits, rules) is logged per setting with who, when, before and after; Undo is logged too;
+  - the daily job's moves to Closing and the trash's 30-day purge are logged as "Altely" (source "job");
+  - Settings › OKRs › Cycle has a History box listing these, newest first.
+- **Snapshots (AC52):** starting a period stores its objectives and key results as a "start" snapshot, and closing one stores a "close" snapshot (new table `period_snapshots`, migration 0044). Undo removes them with the step.
+- **Late grading (AC13):** starting the next period with objectives ungraded now warns instead of blocking. The confirm lists the teams not done (with counts); the admin can start anyway, and those teams can still grade in the closed period.
+- **Fixes:**
+  - the planning session looks back on the running quarter, not the last closed one (AC49);
+  - Home › My team button text has no placeholder (AC50, fixed in #92; now tested);
+  - the coverage strip shows how many planned objectives are not linked to a priority, with "Link them" (AC51).
+- **Tests:** unit tests for late grading, the look-back period, setting changes and teams not done; e2e `cycle-wave-1.spec.ts`. The old "can't start while ungraded" e2e was removed (the rule changed).
+- **Left out (wave 2, slice 60):** reading snapshots (scope change view, period compare), the one-view cycle overview in Execution › Cycle, and AC53–AC56.
+
+## 2026-12-11 — Cycle wave 2 (slice 60: OKR-AC-53–OKR-AC-56)
+- **Overview (AC53):** Execution › Cycle opens on a new Overview section (Overview · Planning · Session · Close · Library · Trash).
+  - Summary strip: stage, time left, share of key results on pace, and scope change since start (added, dropped, re-targeted), measured against the period's start snapshot.
+  - Each scope figure opens the Scope change list filtered to it, with who and when (from the event log, or the approved change request); a row opens its key result.
+  - Timeline of the running period: start, mid-cycle review, end (and when the next period starts), grading closes, today.
+  - Teams table: key results, on pace, checked in this week, and the next period's plan (draft, in review, approved, or not started).
+- **Planning (AC54):** a Teams table under the board lists every team in scope, also those with no drafts ("Not started"), with draft, in review and approved counts and the session date; board columns show the same counts. The header shows "Planning closes in N days".
+- **Close (AC55):** admins and leads of top-level units see Close readiness per team: objectives graded (every key result has a final score), decisions made, retrospective written, ready or not.
+- **Carry-over chain (AC56):** an objective carried over two or more times shows its chain in the side window ("Carried over 2 times: Q1 FY27 → Q2 FY27 → Q3 FY27"); Reports › Cycles has a "Carried 2+ times" column.
+- **Demo data:** Q2 FY27 has a start snapshot (three key results re-targeted since, two added with "Deliver bundles on time"); Security Operations' triage objective is carried twice.
+- **Tests:** unit tests for scope change, on pace, stage, planning counts, close readiness and who sees it, and the carry chain; e2e `cycle-wave-2.spec.ts`.
+- **Left out:**
+  - the scope chart over time (the figures and the list are there; the chart needs a snapshot per week);
+  - comparing two periods from their close snapshots;
+  - a wireframe for Overview (none in the catalogue; built from the spec section with the shared components).
+
 ## 2026-12-11 — Forms in the side window (slice 58b: w-form-objective, w-form-kr, w-form-checkin, w-form-dependency)
 - **Spec:** the four forms the v17 screens put in the side window move there from centred modals. Override, target change and Share stay modals, as the spec says.
 - **Side-window form** (the shared `Modal` with `side`): 600 px, 12 px from the edges, the page dimmed; context line over the title, ✕; the body scrolls and Cancel / the main action stay pinned in the footer.
