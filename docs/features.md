@@ -590,3 +590,18 @@ Slice 27 of `docs/plan.md` (spec F5; AC10).
 - **AC15:** opening a link to an objective or key result the person may not see shows "You don't have access to that item" and nothing else about it.
 - **Data:** no migration. `openDenied` in `lib/db/visibility.ts`; e2e in `e2e/visibility.spec.ts`.
 - **Left out:** nothing.
+
+## 2026-12-11 — Share with people, delegate edit rights, access requests (F13)
+- **What it does:** the objective drawer has a **Sharing** field. The owner, the unit's leads and admins can **Share…** an objective with named people (they see it even when it is private or unit only) and **delegate edit rights for the cycle** (delegates edit it and its key results; every change is logged in History). Someone who opens a link to an objective they may not see gets "You don't have access" and a **Request access** button; the owner is told, and the drawer lists the request as **Pending** with **Grant** (shares it) and **Deny**. Decided requests show **Granted** or **Denied** and who decided. Every step has Undo and tells the person.
+- **Data:** migration `0037_sharing`: `objectives.shared_with`, `objectives.delegates`, table `access_requests`. `canSeeObjective`, `canEditObjective`, `canShareObjective` (unit-tested); actions in `lib/db/accessActions.ts`; e2e in `e2e/visibility.spec.ts`.
+- **Left out:** expiring board links and a separate commenter role (members who don't own an OKR already comment and suggest without editing), and team leads opening drafting rights to the whole team during planning week (the "members can create" rule in Settings › OKRs covers it).
+
+## 2026-12-11 — Several supports links per objective (F2, F5)
+- **What it does:** besides its main supports link, an objective can **also support** up to five more key results (company objectives, priorities' OKRs or other teams' key results). The form adds them as chips; the drawer lists them as links; the company map shows a team objective under each company key result it supports.
+- **Data:** migration `0038_also`: `objectives.also_supports` (JSON list of key result ids, checked to be in the organisation). e2e in `e2e/okr-edit.spec.ts`.
+- **Left out:** the alignment matrix and coverage counts still follow the main link; the map draws one line per team objective.
+
+## 2026-12-11 — Alignment › Cascade (F5)
+- **What it does:** a fourth Alignment view, **Cascade**: the top-down list from each strategic priority to its company objectives and the team objectives that support them, as a foldable tree with team and progress. It shares the page's search (a match keeps its parents) and opens items in the side window.
+- **Data:** no new data; it uses the company map's data. e2e in `e2e/okr-views.spec.ts`.
+- **Left out:** image export of the alignment views.

@@ -20,6 +20,7 @@ import { objectiveSummary } from "@/lib/domain/okr";
 import { Discussion } from "./Discussion";
 import { HistoryTimeline } from "./History";
 import { QualityHints, QualityGrade } from "./Quality";
+import { ObjectiveAccess } from "./Access";
 import { ApprovalField, ApprovalActions } from "./Approval";
 import { krHints, objectiveHints } from "@/lib/domain/quality";
 import { draftObjective } from "@/lib/db/draftActions";
@@ -57,6 +58,7 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId,
   const [visibility, setVisibility] = useState<"public" | "unit" | "private">(obj?.visibility ?? "public");
   const [privateReason, setPrivateReason] = useState(obj?.privateReason ?? "");
   const [coOwners, setCoOwners] = useState<string[]>(obj?.coOwnerIds ?? []);
+  const [also, setAlso] = useState<string[]>(obj?.alsoSupports?.map((x) => x.krId) ?? []);
   const [tags, setTags] = useState((obj?.tags ?? []).join(", "));
   const [error, setError] = useState<string | null>(null);
   // Drafted from a goal (F8): marked as drafted until the person creates the objective.
@@ -76,7 +78,7 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId,
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) { setError(t("okrEdit.err.title")); return; }
-    const input = { unitId, title, ownerId: ownerId || null, supportsKrId: supportsKrId || null, pillarId: isCompany ? pillarId || null : null, kind, visibility, privateReason, coOwnerIds: coOwners.filter((x) => x !== ownerId), tags: tags.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 6) };
+    const input = { unitId, title, ownerId: ownerId || null, supportsKrId: supportsKrId || null, pillarId: isCompany ? pillarId || null : null, kind, visibility, privateReason, coOwnerIds: coOwners.filter((x) => x !== ownerId), tags: tags.split(",").map((x) => x.trim()).filter(Boolean).slice(0, 6), alsoSupports: also.filter((x) => x !== supportsKrId) };
     const r = obj ? await run(() => updateObjective(slug, obj.id, input, obj.version)) : await run(() => createObjective(slug, { ...input, periodId: options.periodId ?? null }, templateId || null, templateId ? undefined : draft?.krs));
     if (!r.ok) { setError(r.message); return; }
     onOpenChange(false);
@@ -104,6 +106,11 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId,
         </ul>}
         <Field label={t("okrEdit.tags")}><TextInput maxLength={160} placeholder={t("okrEdit.tagsHint")} value={tags} onChange={(e) => setTags(e.target.value)} /></Field>
         <Field label={t("okrEdit.supports")}><Select value={supportsKrId} onChange={setSupports} placeholder={t("common.none")} options={options.krs.filter((k) => !obj || !obj.krIds.includes(k.value))} /></Field>
+        {supportsKrId && also.length < 5 && <Field label={t("okrEdit.alsoSupports")}><Select value="" onChange={(v) => v && setAlso((a) => [...a, v])} placeholder={t("common.none")} options={options.krs.filter((k) => k.value !== supportsKrId && !also.includes(k.value) && (!obj || !obj.krIds.includes(k.value)))} /></Field>}
+        {also.length > 0 && <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label={t("okrEdit.alsoSupports")} data-also-supports-pick>
+          {also.map((id) => <li key={id} className="flex items-center gap-1 rounded-full bg-soft py-1 pl-3 pr-1 text-sm text-fg">{options.krs.find((k) => k.value === id)?.label ?? ""}
+            <Button size="sm" variant="ghost" aria-label={t("access.remove", { name: options.krs.find((k) => k.value === id)?.label ?? "" })} onClick={() => setAlso((a) => a.filter((x) => x !== id))}>×</Button></li>)}
+        </ul>}
         <Field label={t("okrEdit.kind")}><Select value={kind} onChange={(v) => setKind(v as ObjectiveKind)} options={OBJECTIVE_KINDS.map((k) => ({ value: k, label: t(`okrEdit.kind.${k}`) }))} /></Field>
         <Field label={t("visibility.label")}><Select value={visibility} onChange={(v) => { setVisibility(v as "public" | "unit" | "private"); setError(null); }} options={[{ value: "public", label: t("visibility.public") }, { value: "unit", label: t("visibility.unit") }, { value: "private", label: t("visibility.private") }]} /></Field>
         {visibility === "private" && <Field label={t("visibility.reason")}><TextInput maxLength={300} value={privateReason} onChange={(e) => { setPrivateReason(e.target.value); setError(null); }} /></Field>}
@@ -252,6 +259,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
       tabs: [{ id: "overview", label: t("history.tab.overview"), fields: [
         { label: t("okr.owner"), value: obj.owner ? <span className="flex items-center gap-2"><PersonAvatar initials={obj.owner.initials} color={obj.owner.color} size={24} />{obj.owner.name}</span> : null },
         { label: t("okrEdit.supports"), value: obj.supports ? <button type="button" className="rounded-control text-left text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent" onClick={() => open(`kr:${obj.supports!.krId}`)}>{obj.supports.title} · {obj.supports.unitName}</button> : null },
+        ...(obj.alsoSupports?.length ? [{ label: t("okrEdit.alsoSupports"), value: <span className="flex flex-col gap-1" data-also-supports>{obj.alsoSupports.map((x) => <button key={x.krId} type="button" className="rounded-control text-left text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent" onClick={() => open(`kr:${x.krId}`)}>{x.title} · {x.unitName}</button>)}</span> }] : []),
         ...(obj.coOwnerIds?.length ? [{ label: t("okrEdit.coOwners"), value: <span data-co-owners>{obj.coOwnerIds.map((id) => people.find((p) => p.id === id)?.name ?? "").filter(Boolean).join(", ")}</span> }] : []),
         ...(obj.tags?.length ? [{ label: t("okrEdit.tags"), value: <span className="flex flex-wrap gap-1" data-tags>{obj.tags.map((x) => <span key={x} className="rounded-full bg-soft px-2 py-1 text-xs text-fg-2">{x}</span>)}</span> }] : []),
         ...(obj.level ? [{ label: t("okrEdit.level"), value: <span data-level>{t(`unitType.${obj.level}`)}</span> }] : []),
@@ -260,6 +268,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
         ...(obj.quality ? [{ label: t("quality.label"), value: <QualityGrade quality={obj.quality} /> }] : []),
         ...(obj.visibility === "unit" ? [{ label: t("visibility.label"), value: <span data-unit-only>{t("visibility.unitField")}</span> }] : []),
         ...(obj.visibility === "private" ? [{ label: t("visibility.label"), value: <span data-private>{t("visibility.field", { reason: obj.privateReason ?? "" })}</span> }] : []),
+        ...(obj.canShare || obj.sharedWith?.length || obj.delegates?.length ? [{ label: t("access.label"), value: <ObjectiveAccess obj={obj} /> }] : []),
         ...(obj.addedLate ? [{ label: t("cycle.late.label"), value: <span data-added-late>{t("cycle.late.field")}</span> }] : []),
         { label: t("okrEdit.kind"), value: <span data-objective-kind>{t(`okrEdit.kind.${obj.kind ?? "committed"}`)}</span> },
         ...(obj.carriedTo ? [{ label: t("carry.field"), value: <span data-carried>{t("carry.carriedTo", { label: obj.carriedTo })}</span> }] : []),

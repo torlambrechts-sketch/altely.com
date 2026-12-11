@@ -134,6 +134,15 @@ test("Alignment has Matrix, Tree and Chart views (P3)", async ({ page }) => {
   await page.getByRole("tab", { name: "Matrix" }).click();
 });
 
+test("Alignment › Cascade lists priorities, company objectives and the team objectives under them (F5)", async ({ page }) => {
+  await page.goto("/northwind/strategy?tab=alignment&view=cascade");
+  const c = page.locator("[data-cascade]");
+  await expect(c.locator("[data-cascade-level='pillar']").first()).toBeVisible();
+  await expect(c.locator("[data-cascade-level='company']").first()).toBeVisible();
+  await expect(c.locator("[data-cascade-level='team']").first()).toBeVisible();
+  await noSeriousA11y(page);
+});
+
 test("Alignment keeps its search when the view changes; only the content changes (AC41)", async ({ page }) => {
   await page.goto("/northwind/strategy?tab=alignment&view=chart");
   await page.getByPlaceholder("Search teams and objectives").fill("Security");

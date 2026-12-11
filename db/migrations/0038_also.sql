@@ -1,0 +1,1 @@
+ALTER TABLE `objectives` ADD `also_supports` text DEFAULT '[]' NOT NULL;

@@ -41,7 +41,7 @@ export type TrendPoint = { n: number; label: string; actual: number | null; idea
 export type Trend = { points: TrendPoint[]; week: number; startText: string; targetText: string; /** Approved target changes (AC12): week number and label. */ markers?: { n: number; label: string }[] };
 /** A target change request on a key result (F10). */
 export type ChangeRow = { id: string; /** F10: target, due, owner, weight, drop or add. */ kind: string; beforeText: string; afterText: string; reason: string; status: "pending" | "approved" | "rejected"; by: P | null; atLabel: string; canDecide: boolean };
-export type ObjectiveRow = { id: string; title: string; owner: P | null; supports: { krId: string; title: string; unitName: string } | null; krIds: string[]; unitName?: string; progress?: number;
+export type ObjectiveRow = { id: string; title: string; owner: P | null; supports: { krId: string; title: string; unitName: string } | null; /** F2/F5: more supports links. */ alsoSupports?: { krId: string; title: string; unitName: string }[]; krIds: string[]; unitName?: string; progress?: number;
   unitId?: string; ownerId?: string | null; supportsKrId?: string | null; pillarId?: string | null; canEdit?: boolean;
   /** Company OKRs: how many objectives support one of its key results. */
   supportedBy?: number;
@@ -54,7 +54,7 @@ export type ObjectiveRow = { id: string; title: string; owner: P | null; support
   /** Added 2+ weeks into an active period (F1). */ addedLate?: boolean;
   /** Last change (ms): an edit made from an older version is refused (AC20). */ version?: number;
   approval?: "draft" | "in_review" | "approved" | "published"; reviewNote?: string; peerFeedback?: boolean; blockers?: string[]; canSubmit?: boolean; canReview?: boolean;
-  reviewers?: { name: string; approved: boolean }[]; reviewRule?: "any" | "all"; reviewDue?: string | null;
+  reviewers?: { name: string; approved: boolean }[]; sharedWith?: string[]; delegates?: string[]; canShare?: boolean; accessRequests?: { id: string; name: string; status: "pending" | "granted" | "denied"; by: string | null }[]; reviewRule?: "any" | "all"; reviewDue?: string | null;
   /** Quality checker (F8): grade A–D and the hints behind it (a hint on a key result names it). */
   quality?: { grade: "A" | "B" | "C" | "D"; hints: { key: string; on: string | null }[] };
   /** Carry-over: the next period's label when it can be carried now; where it went, or where it came from. */

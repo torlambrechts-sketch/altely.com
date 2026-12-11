@@ -37,6 +37,18 @@ test("a private objective is hidden from others, and its link shows nothing (AC1
   await expect(page.getByRole("complementary", { name: SOC })).toHaveCount(0);
   await expect(page.locator("main")).not.toContainText(SOC);
   await expect(page.locator("[data-no-access]")).toContainText("You don't have access to that item.");
+  // F13: ask for access; the owner grants it from the drawer; then it opens (Undo of the grant is covered by the toast).
+  await page.locator("[data-no-access]").getByRole("button", { name: "Request access" }).click();
+  await expect(page.getByText("Access requested. The owner is told.")).toBeVisible();
+  await be(page, /Samuel O\./);
+  await page.goto(link);
+  await expect(d.locator("[data-access-request='pending']")).toContainText("Emma B. asks for access");
+  await d.locator("[data-access-request='pending']").getByRole("button", { name: "Grant" }).click();
+  await expect(page.getByText("Access granted")).toBeVisible();
+  await expect(d.locator("[data-shared-with]")).toContainText("Emma B.");
+  await be(page, /Emma B\./);
+  await page.goto(link);
+  await expect(page.getByRole("complementary", { name: SOC })).toBeVisible();
 
   // Back to public for the other specs.
   await be(page, /Samuel O\./);

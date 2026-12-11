@@ -31,7 +31,7 @@ import { mergeText } from "@/lib/domain/merge";
 const id = z.string().min(1);
 const optId = z.string().nullable().transform((v) => v || null);
 const ObjectiveInput = z.object({ unitId: id, title: z.string().trim().min(1).max(120), ownerId: optId, supportsKrId: optId, pillarId: optId, periodId: optId.optional(), kind: z.enum(OBJECTIVE_KINDS).default("committed"), visibility: z.enum(VISIBILITIES).default("public"), privateReason: z.string().trim().max(300).default(""),
-  coOwnerIds: z.array(id).max(2).default([]), tags: z.array(z.string().trim().min(1).max(24)).max(6).default([]) });
+  coOwnerIds: z.array(id).max(2).default([]), tags: z.array(z.string().trim().min(1).max(24)).max(6).default([]), /** F2/F5: more supports links. */ alsoSupports: z.array(id).max(5).default([]) });
 const KrInput = z.object({
   title: z.string().trim().min(1).max(120), ownerId: optId, contributorIds: z.array(id).max(20).default([]),
   format: z.enum(KR_FORMATS), startValue: z.coerce.number().finite(), target: z.coerce.number().finite(),
@@ -40,6 +40,8 @@ const KrInput = z.object({
 });
 
 const tr = (ctx: Ctx) => (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
+/** Every extra supports link is a key result in this org (F2/F5). */
+const allInOrg = async (ctx: Ctx, ids: string[]) => { for (const x of ids) if (!(await inOrg(ctx, keyResults, x))) return false; return true; };
 const inOrg = async <T extends typeof units | typeof people | typeof pillars | typeof keyResults>(ctx: Ctx, table: T, rowId: string | null) =>
   !rowId || (await db.select({ id: table.id }).from(table as typeof units).where(and(eq((table as typeof units).orgId, ctx.org.id), eq((table as typeof units).id, rowId)))).length > 0;
 const getObjective = async (ctx: Ctx, objId: string) => (await db.select().from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.id, objId))))[0];
@@ -70,7 +72,7 @@ export async function createObjective(slug: string, input: z.input<typeof Object
   if (!v.success) return { ok: false, message: t("okrEdit.err.title") };
   const pe = privateError(v.data); if (pe) return { ok: false, message: t(pe) };
   if (!canCreateObjective(ctx.actor, v.data.unitId)) return { ok: false, message: t("okrEdit.err.notAllowed") };
-  if (!(await inOrg(ctx, units, v.data.unitId)) || !(await inOrg(ctx, people, v.data.ownerId)) || !(await inOrg(ctx, keyResults, v.data.supportsKrId)) || !(await inOrg(ctx, pillars, v.data.pillarId))) return { ok: false, message: t("okrEdit.err.invalid") };
+  if (!(await inOrg(ctx, units, v.data.unitId)) || !(await inOrg(ctx, people, v.data.ownerId)) || !(await inOrg(ctx, keyResults, v.data.supportsKrId)) || !(await inOrg(ctx, pillars, v.data.pillarId)) || !(await allInOrg(ctx, v.data.alsoSupports))) return { ok: false, message: t("okrEdit.err.invalid") };
   const oe = await ownerError(ctx, v.data.ownerId, v.data.unitId); if (oe) return { ok: false, message: oe };
   const periodId = await periodForNew(ctx, v.data.periodId);
   if (periodId === false) return { ok: false, message: t("period.err.closed") };
@@ -88,7 +90,7 @@ export async function createObjective(slug: string, input: z.input<typeof Object
   const tpl = !templateId ? undefined : templateId.startsWith("org:") ? (await orgTemplatesFor(ctx)).find((x) => x.id === templateId) : TEMPLATES.find((x) => x.id === templateId);
   // F14: an accepted AI draft is logged with source "ai".
   if (!tpl && drafted?.length) ctx = { ...ctx, source: "ai" };
-  const r = await writeWithEvents.insert(ctx, "objectives", { ...v.data, privateReason: v.data.visibility === "private" ? v.data.privateReason : "", periodId, approval: newState(state), sort: (m?.n ?? 0) + 1, templateId: tpl?.id ?? null }, { section: "okrs", unitId: v.data.unitId });
+  const r = await writeWithEvents.insert(ctx, "objectives", { ...v.data, alsoSupports: [...new Set(v.data.alsoSupports)].filter((x) => x !== v.data.supportsKrId), privateReason: v.data.visibility === "private" ? v.data.privateReason : "", periodId, approval: newState(state), sort: (m?.n ?? 0) + 1, templateId: tpl?.id ?? null }, { section: "okrs", unitId: v.data.unitId });
   // Or from an accepted draft (F8): the drafted key results, baselines left at their suggested start.
   const dk = z.array(DraftKr).max(4).safeParse(drafted ?? []);
   const extra = tpl ? templateKrs(tpl) : dk.success ? templateKrs({ krs: dk.data }) : [];
@@ -115,9 +117,9 @@ export async function updateObjective(slug: string, objId: string, input: z.inpu
   if (!(await objectiveOpen(ctx, o.id))) return { ok: false, message: t("period.err.closed") };
   // AC20: never overwrite someone else's change silently.
   if (version && o.updatedAt.getTime() > version) return { ok: false, message: t("okrEdit.err.stale") };
-  if (!(await inOrg(ctx, people, v.data.ownerId)) || !(await inOrg(ctx, keyResults, v.data.supportsKrId)) || !(await inOrg(ctx, pillars, v.data.pillarId))) return { ok: false, message: t("okrEdit.err.invalid") };
+  if (!(await inOrg(ctx, people, v.data.ownerId)) || !(await inOrg(ctx, keyResults, v.data.supportsKrId)) || !(await inOrg(ctx, pillars, v.data.pillarId)) || !(await allInOrg(ctx, v.data.alsoSupports))) return { ok: false, message: t("okrEdit.err.invalid") };
   if (v.data.ownerId !== o.ownerId) { const oe = await ownerError(ctx, v.data.ownerId, o.unitId); if (oe) return { ok: false, message: oe }; }
-  const ops = await writeWithEvents.update(ctx, "objectives", objId, { title: v.data.title, ownerId: v.data.ownerId, supportsKrId: v.data.supportsKrId, pillarId: v.data.pillarId, kind: v.data.kind, visibility: v.data.visibility, privateReason: v.data.visibility === "private" ? v.data.privateReason : "", coOwnerIds: v.data.coOwnerIds.filter((x) => x !== v.data.ownerId), tags: [...new Set(v.data.tags)] }, { section: "okrs" });
+  const ops = await writeWithEvents.update(ctx, "objectives", objId, { title: v.data.title, ownerId: v.data.ownerId, supportsKrId: v.data.supportsKrId, pillarId: v.data.pillarId, kind: v.data.kind, visibility: v.data.visibility, privateReason: v.data.visibility === "private" ? v.data.privateReason : "", coOwnerIds: v.data.coOwnerIds.filter((x) => x !== v.data.ownerId), tags: [...new Set(v.data.tags)], alsoSupports: [...new Set(v.data.alsoSupports)].filter((x) => x !== v.data.supportsKrId) }, { section: "okrs" });
   return { ok: true, message: t("okrEdit.toast.saved", { title: v.data.title }), undo: signUndo({ kind: "ops", ops }) };
 }
 

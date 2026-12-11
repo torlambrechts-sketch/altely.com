@@ -16,6 +16,7 @@ import { startNextPeriod, startClosing, addAnnualCycle } from "@/lib/db/periodAc
 import type { ObjectiveRow } from "../home/types";
 import { ScoreChip } from "./Close";
 import { Icon } from "../Icon";
+import { RequestAccessButton } from "../home/Access";
 
 export type PeriodPick = { value: string; options: { value: string; label: string }[]; open: boolean; label: string; /** F1 countdown chip: "Planning closes in 4 days", "12 days left". */ countdown?: string | null } | null;
 
@@ -36,10 +37,12 @@ export function ClosedNote({ period }: { period: PeriodPick }) {
 }
 
 /** AC15: the link was to an OKR the person may not see. Nothing about it is shown, only that access is denied. */
-export function NoAccessNote({ denied }: { denied: boolean }) {
+export function NoAccessNote({ denied, objectiveId }: { denied: boolean; /** F13: with an objective link, the person can ask its owner for access. */ objectiveId?: string | null }) {
   const t = useT();
   if (!denied) return null;
-  return <p role="alert" className="m-0 rounded-box border border-line bg-danger-bg px-4 py-3 text-sm text-danger-fg" data-no-access>{t("access.denied")}</p>;
+  return <div role="alert" className="flex items-center gap-3 rounded-box border border-line bg-danger-bg px-4 py-3 text-sm text-danger-fg" data-no-access>
+    <span className="flex-1">{t("access.denied")}</span>{objectiveId && <RequestAccessButton objectiveId={objectiveId} />}
+  </div>;
 }
 
 export type HistoryPeriod = {

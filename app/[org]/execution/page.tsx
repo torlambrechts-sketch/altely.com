@@ -57,7 +57,7 @@ export default async function Execution({ params, searchParams }: { params: Prom
       actions={s ? <UnitPicker label={t("session.team")} options={s.options} value={s.unit?.id ?? ""} param="team" />
         : <>{stage !== "planning" && <PeriodPicker period={d.period} />}{view && <UnitPicker label={t("outline.scope")} options={d.options} value={d.scope} param="scope" disabled={view === "heatmap" || view === "map"} />}{view && <ShareLinkButton label={t("share.view")} />}<NewObjectiveButton options={d.edit} />{view && <MoreMenu items={[{ label: t("export.csv"), href: exportHref, download: true }]} />}</>}>
       <ClosedNote period={d.period} />
-      <NoAccessNote denied={await openDenied(ctx, sp.open)} />
+      <NoAccessNote denied={await openDenied(ctx, sp.open)} objectiveId={sp.open?.startsWith("obj:") ? sp.open.slice(4) : null} />
       {stage ? <>
         {s ? (s.next && s.unit ? <><PageToolbar>{switcher}</PageToolbar><PlanningSession data={s} /></> : <><PageToolbar>{switcher}</PageToolbar><ContentBox boxKey="execution.session" title={t("session.title")}><EmptyState title={t("approval.noNext")} /></ContentBox></>)
           : stage === "trash" ? <TrashList rows={await trashList(ctx)} toolbar={switcher} />

@@ -38,6 +38,8 @@ export const objectives = sqliteTable("objectives", {
   /** F13: people a private or unit-only objective is shared with, and people the owner delegated edit rights to for its cycle. */
   sharedWith: text("shared_with", { mode: "json" }).$type<string[]>().notNull().default([]),
   delegates: text("delegates", { mode: "json" }).$type<string[]>().notNull().default([]),
+  /** F2/F5: more key results it supports, next to the main supports link (links are many-to-many). */
+  alsoSupports: text("also_supports", { mode: "json" }).$type<string[]>().notNull().default([]),
   /** Peer feedback (AC23): a draft shared with peer teams' leads, who comment but cannot edit. */
   peerFeedback: integer("peer_feedback", { mode: "boolean" }).notNull().default(false),
   /** Co-owners (F2): people who may edit it next to the owner. Tags: free labels for filtering. */
