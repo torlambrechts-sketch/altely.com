@@ -703,6 +703,7 @@ Slice 27 of `docs/features/okr/tasks.md` (spec F5; AC10).
   - a "Compare two dates" link opens Reports › Compare from the chosen date (AC14).
 - **Discussion tab:** suggested edits above the threads. People without edit rights can now suggest a new **target** as well as a title (AC21). Accepting a target files it as a target change: applied at once, or sent to the approver when the OKR is committed and running (AC12). Undo reverts both.
 - **Code:** the change-request logic moved to `lib/db/changeCore.ts` so suggestions reuse it.
+- **Fix:** the team page's "Start planning session" button showed `{step} ({n} min)`; it now has its own label.
 - **Tests:**
   - unit test for target suggestions;
   - e2e specs updated for the new tabs, the ⋯ actions and the "name + verb" history lines.

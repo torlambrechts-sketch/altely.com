@@ -1407,6 +1407,7 @@ export const UI: Record<string, string> = {
   "session.timer": "{step}: {left} left",
   "session.timeUp": "{step}: time is up",
   "session.start": "{step} ({n} min)",
+  "session.open": "Start planning session",
   "session.toast.step": "{step} started: {n} minutes",
   "session.stepName.0": "Look back",
   "session.stepName.1": "Ideas",
