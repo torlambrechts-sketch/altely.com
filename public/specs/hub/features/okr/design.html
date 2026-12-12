@@ -47,66 +47,111 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <input id="navfilter" type="search" placeholder="Find a file" aria-label="Find a file"><div class="grp">Start</div><a class="item" href="/specs/hub/index.html">Overview</a><a class="item" href="/specs/hub/CLAUDE.html">Agent instructions (CLAUDE.md)</a><div class="grp">Platform</div><a class="item" href="/specs/hub/platform/index.html">Platform foundation</a><a class="item" href="/specs/hub/platform/design-system/navigation.html">Navigation</a><a class="item" href="/specs/hub/platform/design-system/anatomy.html">Page anatomy</a><a class="item" href="/specs/hub/platform/design-system/components.html">Components</a><a class="item" href="/specs/hub/platform/design-system/visual-style.html">Visual style</a><a class="item" href="/specs/hub/platform/collaboration.html">Collaboration model</a><div class="grp">Feature · OKRs</div><a class="item" href="/specs/hub/features/okr/index.html">OKR feature</a><a class="item" href="/specs/hub/features/okr/requirements.html">Requirements</a><a class="item" href="/specs/hub/features/okr/screens.html">Screens</a><a class="item active" href="/specs/hub/features/okr/design.html">Design</a><a class="item" href="/specs/hub/features/okr/tasks.html">Tasks</a><a class="item" href="/specs/hub/features/okr/research.html">Research</a><a class="item" href="/specs/hub/features/okr/changelog.html">Changelog</a><div class="grp">Screens</div><a class="item" href="/specs/hub/screens/gallery.html">Screen catalogue</a><a class="item" href="/specs/hub/screens/index.html">Catalogue (table)</a><div class="grp">Build log</div><a class="item" href="/specs/hub/shipped.html">Shipped features</a><div class="grp">Elsewhere</div><a class="item ext" href="/specs/okr-feature-spec.html">Published OKR spec (one page)</a><a class="item ext" href="https://claude.ai/artifact/4d4Z6okkG6HTGQKDdU6G2u" target="_blank" rel="noopener">Design canvas</a><a class="item ext" href="https://github.com/torlambrechts-sketch/altely.com" target="_blank" rel="noopener">Repository</a></nav>
 <main><div class="meta"><span>File: <code>docs/features/okr/design.md</code></span><a href="https://github.com/torlambrechts-sketch/altely.com/blob/main/docs/features/okr/design.md" target="_blank" rel="noopener">View on GitHub</a></div><div class="doc"><h1 id="okr-feature-design">OKR feature: design</h1>
 <p>Data model, calculations and business rules. Shared entities and tenancy rules are platform-wide.</p>
-<p>Nine tables hold the OKR module, and one append-only event table records every change; progress, status and scores are always derived from the stored values, never typed in.</p>
+<p>The tables below are the OKR module as built, by their real names in <code>db/schema/</code>. Every table has <code>org_id</code> and is read through the <code>lib/db</code> helpers. Tracked tables write through <code>writeWithEvents</code>, which logs one event per changed field and gives Undo. Progress, status, scores and counts are always derived and never typed in. Shared platform tables (<code>orgs</code>, <code>people</code>, <code>units</code>, <code>members</code>, <code>events</code>, <code>notifications</code>, <code>comments</code>, <code>follows</code>) are listed where the module relies on them.</p>
 <h2 id="objects">Objects</h2>
 <table>
 <thead>
 <tr>
 <th>Table</th>
 <th>Key fields</th>
-<th>Relations</th>
+<th>Relations and rules</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><code>okr_cycle</code></td>
-<td>id, org_id, name, type (annual/quarter/custom), start_date, end_date, planning_opens, close_date, state</td>
-<td>has many objectives</td>
+<td><code>periods</code></td>
+<td>id, name, type (annual, quarter, custom), start, end, planning opens, close date, state</td>
+<td>The cycle. Has many objectives</td>
 </tr>
 <tr>
-<td><code>objective</code></td>
-<td>id, cycle_id, unit_type, unit_id, owner_id, title, description, type (committed/aspirational), visibility, approval_state, weight, tags, origin_objective_id, deleted_at</td>
-<td>belongs to cycle and unit; has many key results</td>
+<td><code>objectives</code></td>
+<td>id, period, unit, owner, title, description, type (committed, aspirational), visibility, approval state, weight, tags, origin objective, deleted at</td>
+<td>Belongs to a period and one owning unit; has many key results</td>
 </tr>
 <tr>
-<td><code>objective_link</code></td>
-<td>objective_id, target_type (objective/priority/must_win), target_id</td>
-<td>many-to-many "supports"</td>
+<td><code>objective_links</code></td>
+<td>objective, target type (objective, priority, must-win), target</td>
+<td>Many-to-many "supports"</td>
 </tr>
 <tr>
-<td><code>key_result</code></td>
-<td>id, objective_id, owner_id, title, metric_type, direction, baseline, target, range_low, range_high, unit, weight, due_date, progress_source, cadence, current_value, current_confidence, status_override, override_reason, override_until</td>
-<td>belongs to objective</td>
+<td><code>key_results</code></td>
+<td>id, objective, owner, title, metric type, direction, start value (baseline), target, range low and high, unit, weight, due date, progress source (value, child key results, milestones, connector), cadence, deleted at</td>
+<td>Current value, confidence and status are derived from the latest check-in; an override lives on the check-in</td>
 </tr>
 <tr>
-<td><code>kr_link</code></td>
-<td>key_result_id, target_type (initiative/priority/workspace/sprint/task), target_id</td>
-<td>at least one initiative or priority link required</td>
+<td><code>kr_initiatives</code></td>
+<td>key result, initiative</td>
+<td>Links key results to initiatives; a key result also links to priorities through <code>objective_links</code> of its objective. A task is never linked here: its one parent is on the task</td>
 </tr>
 <tr>
-<td><code>kr_contributor</code></td>
-<td>key_result_id, user_id or team_id, share_pct</td>
-<td>shared key results</td>
+<td><code>kr_contributors</code>, <code>kr_shares</code></td>
+<td>key result, person or unit, share %</td>
+<td>Contributors and shared key results across teams</td>
 </tr>
 <tr>
-<td><code>checkin</code></td>
-<td>id, key_result_id, author_id, value, confidence, note, blocker, effective_date, entered_at, source, skipped_reason</td>
-<td>belongs to key result</td>
+<td><code>check_ins</code></td>
+<td>id, key result, author, value, confidence, note, blocker, skipped reason, status override, override reason, week, effective on, source</td>
+<td>Belongs to a key result. Undo rule below</td>
 </tr>
 <tr>
-<td><code>dependency</code></td>
-<td>id, from_kr_id, to_unit_id, owner_id, description, due_date, state, decline_reason</td>
-<td>between teams</td>
+<td><code>initiatives</code></td>
+<td>id, owning unit, owner, title, status, start, due, deleted at</td>
+<td>Counts of open, done and blocked tasks are derived from <code>tasks</code>; the typed count columns are dropped</td>
 </tr>
 <tr>
-<td><code>review</code></td>
-<td>id, cycle_id, scope_type, scope_id, kind (mid/close), summary, state, published_at; child rows per OKR: score, worked, not_worked, learned, decision</td>
-<td>per scope</td>
+<td><code>initiative_teams</code></td>
+<td>initiative, unit, contact person, what they deliver</td>
+<td>Contributing teams (F20). Added and removed by the initiative owner or the owning team's lead; tracked</td>
 </tr>
 <tr>
-<td><code>okr_event</code></td>
-<td>id, org_id, actor_id, occurred_at, object_type, object_id, field, value_before, value_after, source, reason</td>
-<td>append-only</td>
+<td><code>initiative_updates</code></td>
+<td>id, initiative, author, text, help needed, created at</td>
+<td>Working out loud (F19). Edited or deleted by the author; tracked</td>
+</tr>
+<tr>
+<td><code>tasks</code></td>
+<td>id, initiative or key result (exactly one, enforced by a database check), title, owner, due date, status (To do, Doing, Blocked, Done), blocked reason, order</td>
+<td>Tracked. Rights in F13</td>
+</tr>
+<tr>
+<td><code>task_collaborators</code></td>
+<td>task, person</td>
+<td>People who joined a task; tracked</td>
+</tr>
+<tr>
+<td><code>help_requests</code></td>
+<td>id, from person, to person or to unit (exactly one), about: key result, initiative or task (exactly one), text, due date, status (Open, Accepted, Done, Declined, Withdrawn), accepted by, decline reason</td>
+<td>The one model for asking for help; replaces <code>follow_ups</code> asks and F5 dependencies. Follow-up actions become <code>tasks</code></td>
+</tr>
+<tr>
+<td><code>change_requests</code></td>
+<td>key result, field, from, to, reason, requested by, state, decided by</td>
+<td>Target, due date, owner and weight changes on committed OKRs</td>
+</tr>
+<tr>
+<td><code>suggestions</code></td>
+<td>object, field, proposed value, author, state</td>
+<td>Suggested edits (F18)</td>
+</tr>
+<tr>
+<td><code>retros</code>, <code>published_reviews</code></td>
+<td>scope, period, kind (mid, close), text, scores, decisions</td>
+<td>Reviews and retrospectives (F10)</td>
+</tr>
+<tr>
+<td><code>period_snapshots</code></td>
+<td>period, kind (start, close), data</td>
+<td>Frozen copies for Compare and reports</td>
+</tr>
+<tr>
+<td><code>home_visits</code></td>
+<td>person, tab (company, team, me), last seen at</td>
+<td>Start of What changed on Home (F21)</td>
+</tr>
+<tr>
+<td><code>events</code></td>
+<td>id, actor, occurred at, object type, object id, field, value before, value after, source, section</td>
+<td>Append-only. A reason given by a person is stored on its own row (check-in, change request, override) and the event points to it</td>
 </tr>
 </tbody>
 </table>
@@ -120,7 +165,8 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li><strong>Within range:</strong> 1 inside the range; outside it, progress falls off linearly to 0 at a distance equal to the range width.</li>
 <li><strong>Milestone:</strong> 0 or 1.</li>
 <li><strong>Child key results:</strong> weighted average of the children's progress.</li>
-<li><strong>Initiatives source:</strong> share of linked initiative milestones done, weighted by milestone weight.</li>
+<li><strong>Milestones source:</strong> share of the key result's milestones done, weighted by milestone weight.</li>
+<li><strong>Tasks never move progress.</strong> Task completion is shown beside the key result ("4 of 9 tasks done"), never in its progress.</li>
 </ul>
 <p>Objective progress is the weighted average of its key results:</p>
 <pre><code class="language-latex">P = \frac{\sum_i w_i \, p_i}{\sum_i w_i}
@@ -138,7 +184,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <tbody>
 <tr>
 <td>Not started</td>
-<td>No check-in yet and the cycle is under 2 weeks old</td>
+<td>No check-in yet and the cycle is under 2 weeks old; after that, a key result with no check-in is calculated like any other</td>
 </tr>
 <tr>
 <td>On track</td>
@@ -146,7 +192,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>At risk</td>
-<td>−25 ≤ gap &lt; −10, or confidence ≤ 4</td>
+<td>−25 ≤ gap &lt; −10, or latest confidence ≤ 4</td>
 </tr>
 <tr>
 <td>Off track</td>
@@ -157,15 +203,19 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <td>progress = 100%</td>
 </tr>
 <tr>
+<td>Closed</td>
+<td>the cycle is closed and the key result is graded</td>
+</tr>
+<tr>
 <td>Stale (flag)</td>
 <td>No check-in in 14 days</td>
 </tr>
 </tbody>
 </table>
 <ul>
-<li>An owner override replaces the calculated status until the next check-in; the reason is required and stored as an event.</li>
+<li>An owner override replaces the calculated status until the next check-in clears it; the owner renews it by setting it again on that check-in. The reason is required and stored on the check-in.</li>
 <li>Objective status = the worst status among its committed key results, unless overridden.</li>
-<li>Thresholds (10 and 25 points) are organisation settings.</li>
+<li>Thresholds (10 and 25 points) and the confidence limit (4) are organisation settings.</li>
 </ul>
 <h2 id="scoring-at-close">Scoring at close</h2>
 <ul>
@@ -178,9 +228,11 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li>A key result must link to at least one initiative or priority before its objective can leave Draft.</li>
 <li>Team and department objectives must have a supports link (setting, on by default).</li>
 <li>Baseline locks at the first check-in; target, due date, owner and weight changes after Active are logged with a reason; for committed OKRs they need approval.</li>
-<li>Check-ins are append-only; a correction is a new check-in with the same effective date and "correction" source.</li>
-<li>Everything is deletable by its editors; deletions are soft for 30 days and logged.</li>
-<li>A closed cycle is read-only; only admins can reopen it, and the reopening is logged.</li>
+<li>Check-ins are append-only, with one exception: Undo in the toast (while it shows) removes the check-in and logs a "removed" event with source "undo". After that, a correction is a new check-in with the same effective date and source "correction".</li>
+<li>Objectives, key results and initiatives go to Trash for 30 days when deleted, then a daily job purges them and logs it. Tasks, comments, updates and help requests are deleted for good after a confirm, with Undo in the toast. Every delete asks first.</li>
+<li>Undo of an insert or a delete logs a "removed" or "added" event with source "undo", like any other change.</li>
+<li>A closed cycle is read-only, except late grading of key results not yet graded (F1, AC13). Only admins can reopen it, and the reopening is logged.</li>
+<li>Tasks never move key result progress.</li>
 <li>OKR scores are never exported to compensation or performance-review modules.</li>
 </ol>
 <h2 id="history-queries-the-event-log-must-answer">History queries the event log must answer</h2>

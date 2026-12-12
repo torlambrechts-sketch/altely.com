@@ -6,7 +6,7 @@ Rules that apply to every module and feature. Feature folders in [`docs/features
 
 | File | Status |
 | --- | --- |
-| [design-system/navigation.md](design-system/navigation.md) | Done (from the OKR spec v17) |
+| [design-system/navigation.md](design-system/navigation.md) | Done (from the OKR spec) |
 | [design-system/anatomy.md](design-system/anatomy.md) | Done |
 | [design-system/components.md](design-system/components.md) | Done |
 | [design-system/visual-style.md](design-system/visual-style.md) | Done |

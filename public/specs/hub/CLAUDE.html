@@ -63,8 +63,8 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <h2 id="specs-read-first">Specs (read first)</h2>
 <ul>
 <li><code>docs/platform/</code>: rules for every module (navigation, page anatomy, components, visual style, collaboration). Never redefine these in a feature.</li>
-<li><code>docs/features/&lt;feature&gt;/</code>: <code>requirements.md</code> (features, flows, acceptance criteria <code>OKR-AC-nn</code> in EARS form), <code>screens.md</code> (one section per screen), <code>design.md</code> (data and rules), <code>tasks.md</code> (build slices linked to ACs).</li>
-<li><code>docs/screens/README.md</code>: the catalogue of every screen. Before building or changing a screen, open its row, its spec section and its layout file <code>docs/screens/wireframes/&lt;id&gt;.html</code> — nothing else. Map every value to tokens; never copy a hex code or pixel value.</li>
+<li><code>docs/features/&amp;lt;feature&amp;gt;/</code>: <code>requirements.md</code> (features, flows, acceptance criteria <code>OKR-AC-nn</code> in EARS form), <code>screens.md</code> (one section per screen), <code>design.md</code> (data and rules), <code>tasks.md</code> (build slices linked to ACs).</li>
+<li><code>docs/screens/README.md</code>: the catalogue of every screen. Before building or changing a screen, open its row, its spec section and its layout file <code>docs/screens/wireframes/&amp;lt;id&amp;gt;.html</code> — nothing else. Map every value to tokens; never copy a hex code or pixel value.</li>
 <li>Each task names the AC IDs it satisfies; each e2e test names the AC ID it proves.</li>
 <li>Where this file and the specs differ on layout, the specs win; tell Tor. Known difference: the specs replace the navy overview with a white summary strip (<code>SummaryStrip</code>).</li>
 <li>Spec files marked "Generated" come from Tor's spec documents; do not edit them by hand. <code>tasks.md</code> and <code>docs/shipped.md</code> are kept by hand.</li>
@@ -80,9 +80,9 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li>English only. Desktop only for now (min width 1280).</li>
 </ul>
 <h2 id="ui-system-enforced-by-lint">UI system (enforced by lint)</h2>
-<p>Three layers. Change a lower layer only on purpose, and update the catalogue (<code>/&lt;org&gt;/dev/ui</code>) in the same PR.
+<p>Three layers. Change a lower layer only on purpose, and update the catalogue (<code>/&amp;lt;org&amp;gt;/dev/ui</code>) in the same PR.
 1. <strong>Tokens</strong> (<code>app/tokens.css</code>: primitives → semantic; <code>app/globals.css</code> @theme exposes only these):
-   - colours by role: <code>page surface soft selected fg fg-2 fg-muted line line-subtle line-input accent accent-hover on-accent* danger danger-fg danger-bg track</code>, status <code>--st-&lt;on|risk|off|done|ns&gt;-*</code>, unit types <code>--unit-&lt;type&gt;-*</code>;
+   - colours by role: <code>page surface soft selected fg fg-2 fg-muted line line-subtle line-input accent accent-hover on-accent* danger danger-fg danger-bg track</code>, status <code>--st-&amp;lt;on|risk|off|done|ns&amp;gt;-*</code>, unit types <code>--unit-&amp;lt;type&amp;gt;-*</code>;
    - type: <code>text-xs 12 · sm 14 · base 16 · lg 20 · xl 28 · 2xl 40</code>. Body and controls 14, page titles xl;
    - spacing: 4 px grid, whole steps only (1 2 3 4 6 8 12); radius: <code>rounded-control</code> 8, <code>rounded-box</code> 12, <code>rounded-panel</code> 16, <code>rounded-full</code>;
    - elevation: <code>shadow-box</code>, <code>shadow-pop</code>; layout sizes: <code>--size-rail sidebar topbar content drawer modal card popover</code>.
@@ -90,7 +90,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 3. <strong>Templates</strong> (<code>components/betelos/templates</code>):
    - <code>ListPage</code>: PageHeader (kicker, help, title, actions, optional navy overview) → PageTabs → list sections;
    - <code>ListBox</code>: ContentBox + FilterBar (search, filters, count, view switch) + table / board / cards, with the item's <code>DetailDrawer</code>;
-   - <code>DetailDrawer</code>: right-hand panel (<code>?open=&lt;kind&gt;:&lt;id&gt;</code>), title, tabs, fields, actions, loading and empty states. Escape, X or a click outside closes it.
+   - <code>DetailDrawer</code>: right-hand panel (<code>?open=&amp;lt;kind&amp;gt;:&amp;lt;id&amp;gt;</code>), title, tabs, fields, actions, loading and empty states. Escape, X or a click outside closes it.
    - <code>OverviewPage</code>: PageHeader → PageTabs → optional header card → row of answer tiles → main (two thirds) and side (one third) columns (Home, Strategy › Foundation).
    Pages fill template slots; they never lay out boxes themselves. New page types (form) become templates when the first feature needs them.</p>
 <p>The <code>design/tokens</code> lint rule rejects one-off sizes (<code>text-[13px]</code>, <code>w-[420px]</code>), arbitrary <code>var()</code> classes, half spacing steps, default Tailwind radii, shadows and palette colours. Pages may import only from <code>@/components/betelos</code>. The catalogue has a Playwright screenshot baseline (<code>e2e/shell.spec.ts-snapshots</code>); after an intended visual change, run e2e with <code>--update-snapshots</code> and review the image.</p>

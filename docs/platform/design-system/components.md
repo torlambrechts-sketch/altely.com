@@ -9,12 +9,12 @@ Built once in `components/betelos`, reused by every page.
 - **AppShell:** icon rail, top bar, one tab row.
 - **PageHeader:** kicker with help, title, actions on one line (period picker, team picker, secondary buttons, one primary, ⋯); no description line and no chips.
 - **SummaryStrip (optional):** one white box with 3–4 numbers. It replaces the navy overview box everywhere.
-- **SignalCard (Home tabs only):** question, headline, one line and a link, with a 4 px status line on top.
+- **SignalCard (Home tabs and the team page Overview):** question, headline, one line and a link, with a 4 px status line on top.
 - **PageToolbar:** section switch, search, filter, then the view switch and Display at the right.
 - **ContentBox:** heading and count; no collapse button; view tools at the right of the header.
 - **GroupSection:** a collapsible group inside a box, open by default.
 - **SidePanel:** a 360 px right-hand box that can collapse.
-- **DataTable** (outliner rows), **CardGrid**, **KanbanBoard**, **Timeline**, **ColumnBrowser**, **HeatMatrix**, **MapCanvas** (pointer and hand tools, zoom and fit, layers, minimap and drag and drop; see Map component under shared rules).
+- **DataTable** (outliner rows), **CardGrid**, **KanbanBoard**, **Timeline**, **ColumnBrowser**, **HeatMatrix (one shared heat table for Alignment and Reports; the two hand-written ones are replaced), MapCanvas** (pointer and hand tools, zoom and fit, layers, minimap and drag and drop; see Map component under shared rules).
 - Side window for item detail; buttons in one size (36 px); searchable dropdowns wherever there are more than three options.
 
 #### Show switch (one component on every list page)
@@ -37,8 +37,21 @@ One shared control decides which levels a list shows: Objectives, Key results, I
 | Follow-up (For me, All) | Tasks | Asks are always listed beside them |
 | Teams › team page › OKRs | Objectives · Key results | The Execution list scoped to the team |
 | Teams › team page › Work | Initiatives · Tasks | Ours, Contributing or All; tasks done by our members on other teams' work included |
+| Home (Company, My team, Me) · key results box | Objectives · Key results | Scoped to the tab; F21 |
 
-Not on dashboards and other pages that are not level lists: Home tabs, Reports, Session, Library, Trash, Inbox and Settings.
+#### States, deletes, Undo and keyboard (every component)
+
+- **States:** every list, box and board owns four states. Empty: a one-line invitation and the main action ("No tasks yet. Add a task"), with the count 0. Loading: skeleton rows in the box, never a page spinner. Error: one line saying what failed and a Try again button, keeping the page around it. Not found: "This item was deleted or you can't see it" with a link back. Each route has `loading`, `error` and `not-found` files.
+- **Delete always asks first** (ConfirmDelete): it names what goes, what goes with it, and whether it can be restored from Trash. Then the toast offers Undo.
+- **Undo** is offered on every write that can be taken back. Sends that cannot be taken back (publishing a cycle with its notifications, the kickoff email, a Slack or Teams share, an email digest) confirm first instead and offer no Undo.
+- **Keyboard and focus:** every control shows the same visible focus ring (2 px accent outline, 2 px offset). Every drag has a keyboard path: in Kanban, Space picks a card up, arrows move it, Space drops and Escape cancels; in Timeline, a focused bar's dates move with the arrow keys (Shift for a week).
+- **Sizes come from tokens only:** side window `--size-drawer` 600 px, modal `--size-modal` 560 px, side panel `--size-sidebar` 360 px.
+
+#### Names used in screen specs
+
+Screen specs may name these parts; each is one shared component, not a new one: NeedsYouCard (Home header card, F21) · Sparkline (small trend line in an answer tile) · HelpRequestCard (one help request with its actions) · FeedItem (one line of What changed or an update) · TeamChip (team name pill) · QuickAdd (one-line add row in a list) · PersonPicker, TeamPicker and PersonOrTeamPicker (the searchable Select in its person, team or both modes) · DateField (Field with a date picker) · SideWindow (= DetailDrawer) · CommentThread (the Discussion tab) · SuggestedEdit (a suggestion card in Discussion) · ShowLevels (the Show switch).
+
+The page toolbar is not used on dashboards and other pages that are not level lists: Reports, Session, Library, Trash, Inbox and Settings. Home tabs and the team page Overview put Search and Show inside their key results box (F21).
 
 ## Components used by the OKR pages
 
@@ -48,17 +61,17 @@ Not on dashboards and other pages that are not level lists: Home tabs, Reports, 
 | FilterBar | Search icon + borderless input, selects h 36, toggles; one line | Every list (P2, P3, P6, P11, P12) |
 | ViewSwitch | Navy-bordered segmented control, active segment navy | List / Board, Tree / Chart / Matrix |
 | ContentBox | White, radius 12, shadow-box, heading row with a subtle divider | All lists and panels |
-| SummaryStrip | White box, radius 12, line border; 3–4 cells with value (26 px bold), label and sub line, divided by lines (replaces the navy overview box) | P1, P4, P5, P10, P11 |
+| SummaryStrip | White box, radius 12, line border; 3–4 cells with value (26 px bold), label and sub line, divided by lines (replaces the navy overview box) | P1, P4, P5, P11 (not on Home) |
 | DataTable | 14 px, header 600 muted, rows with subtle dividers and hover in page grey | List, reviews, reports, import |
 | Field | Label 14 600 muted above; input radius 8, border line-input; focus = navy border + selected ring | Every form |
 | StatusPill, ProgressBar, UnitTag, PersonAvatar | As above; avatars 28 px with initials | Every OKR row |
-| DetailDrawer | 440 px side window with header, body and footer | P7, P8 and all side forms |
+| DetailDrawer | 600 px side window (token --size-drawer) with header, body and footer | P7, P8 and all side forms |
 | Modal | 560 px | Override, change request, share |
 | Toast with Undo | Bottom, after every write | Every save, check-in and delete |
 
 ## Map component (MapCanvas)
 
-One standard map component, used wherever OKRs are shown as a map: Overview › Map (company OKRs), Alignment › Chart and the strategy plan map. It follows the map tools people already know from Figma, Miro and Lucid, so it works the same everywhere.
+One standard map component, used wherever OKRs are shown as a map: Overview › Map (company OKRs), Alignment › Tree and the strategy plan map. It follows the map tools people already know from Figma, Miro and Lucid, so it works the same everywhere.
 
 | Part | Behaviour |
 | --- | --- |

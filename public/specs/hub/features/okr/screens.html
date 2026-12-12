@@ -46,9 +46,9 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <nav class="rail"><a class="brand" href="/specs/hub/index.html">Altely<small>Spec hub</small></a>
 <input id="navfilter" type="search" placeholder="Find a file" aria-label="Find a file"><div class="grp">Start</div><a class="item" href="/specs/hub/index.html">Overview</a><a class="item" href="/specs/hub/CLAUDE.html">Agent instructions (CLAUDE.md)</a><div class="grp">Platform</div><a class="item" href="/specs/hub/platform/index.html">Platform foundation</a><a class="item" href="/specs/hub/platform/design-system/navigation.html">Navigation</a><a class="item" href="/specs/hub/platform/design-system/anatomy.html">Page anatomy</a><a class="item" href="/specs/hub/platform/design-system/components.html">Components</a><a class="item" href="/specs/hub/platform/design-system/visual-style.html">Visual style</a><a class="item" href="/specs/hub/platform/collaboration.html">Collaboration model</a><div class="grp">Feature · OKRs</div><a class="item" href="/specs/hub/features/okr/index.html">OKR feature</a><a class="item" href="/specs/hub/features/okr/requirements.html">Requirements</a><a class="item active" href="/specs/hub/features/okr/screens.html">Screens</a><a class="item" href="/specs/hub/features/okr/design.html">Design</a><a class="item" href="/specs/hub/features/okr/tasks.html">Tasks</a><a class="item" href="/specs/hub/features/okr/research.html">Research</a><a class="item" href="/specs/hub/features/okr/changelog.html">Changelog</a><div class="grp">Screens</div><a class="item" href="/specs/hub/screens/gallery.html">Screen catalogue</a><a class="item" href="/specs/hub/screens/index.html">Catalogue (table)</a><div class="grp">Build log</div><a class="item" href="/specs/hub/shipped.html">Shipped features</a><div class="grp">Elsewhere</div><a class="item ext" href="/specs/okr-feature-spec.html">Published OKR spec (one page)</a><a class="item ext" href="https://claude.ai/artifact/4d4Z6okkG6HTGQKDdU6G2u" target="_blank" rel="noopener">Design canvas</a><a class="item ext" href="https://github.com/torlambrechts-sketch/altely.com" target="_blank" rel="noopener">Repository</a></nav>
 <main><div class="meta"><span>File: <code>docs/features/okr/screens.md</code></span><a href="https://github.com/torlambrechts-sketch/altely.com/blob/main/docs/features/okr/screens.md" target="_blank" rel="noopener">View on GitHub</a></div><div class="doc"><h1 id="okr-feature-screens">OKR feature: screens</h1>
-<p>One section per screen. Every screen has an ID used everywhere: here, in the <a href="/specs/hub/screens/index.html">screen catalogue</a>, in <code>docs/screens/wireframes/&lt;id&gt;.html</code>, the image, and the design-canvas board <code>PW-&lt;id&gt;</code>. Build from the layout file and map every value to tokens.</p>
+<p>One section per screen. Every screen has an ID used everywhere: here, in the <a href="/specs/hub/screens/index.html">screen catalogue</a>, in <code>docs/screens/wireframes/&amp;lt;id&amp;gt;.html</code>, the image, and the design-canvas board <code>PW-&amp;lt;id&amp;gt;</code>. Build from the layout file and map every value to tokens.</p>
 <p>One wireframe and one short specification for every page and tab in the app's menu. Every page uses the same top stack, boxes and toolbar (see Page anatomy); the violet letters mark the regions: <strong>S</strong> summary, <strong>T</strong> toolbar, <strong>C</strong> content, <strong>P</strong> side panel. Each wireframe opens full size from its “Full size” link, and its “Canvas board” link names the matching board on the design canvas page “Altely · Page wireframes (spec v17)” (<a href="https://claude.ai/artifact/4d4Z6okkG6HTGQKDdU6G2u">open the canvas</a>).</p>
-<p><strong>Source of truth.</strong> This document, and the web page built from it, is what gets built. The design canvas is where screens are designed and explored. A board on the canvas becomes binding only when its wireframe and specification are copied into this document, with a changelog entry. When the two differ, this document wins. Each wireframe here and its canvas board share one name: <code>w-&lt;page&gt;</code> here, <code>PW-&lt;page&gt;</code> on the canvas.</p>
+<p><strong>Source of truth.</strong> This document, and the web page built from it, is what gets built. The design canvas is where screens are designed and explored. A board on the canvas becomes binding only when its wireframe and specification are copied into this document, with a changelog entry. When the two differ, this document wins. Each wireframe here and its canvas board share one name: <code>w-&amp;lt;page&amp;gt;</code> here, <code>PW-&amp;lt;page&amp;gt;</code> on the canvas.</p>
 <h3 id="page-regions">Page regions</h3>
 <h4 id="page-regions-the-same-stack-on-every-page">Page regions: the same stack on every page</h4>
 <p>ID: <code>w-page-regions</code></p>
@@ -71,31 +71,35 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <tbody>
 <tr>
 <td>Purpose</td>
-<td>How the company is doing this week, in four answers.</td>
+<td>What needs me today, then how the company is doing and what changed (F21, AC80–AC84, AC87).</td>
 </tr>
 <tr>
 <td>Header</td>
-<td>Period picker</td>
+<td>Kicker (name · date · week · days left) · Period picker</td>
 </tr>
 <tr>
 <td>Summary</td>
-<td>Signal cards (4): Are we on track? · What needs me? · What moved? · What needs a look?</td>
+<td>Needs you card: check-ins due · asks and help requests for me · decisions waiting (approvals, change requests) · my overdue tasks; each with its own action. Then 3 answer tiles: Are we on track? (with 8-week confidence sparkline) · What moved? · What needs a look?</td>
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>None (dashboard)</td>
+<td>On the key results box only: Search · Filter · Show (default Objectives · Key results) · count</td>
 </tr>
 <tr>
 <td>Content</td>
-<td>Company confidence (bar chart, 8 weeks) · Teams table (people, confidence, progress)</td>
+<td>Company key results grouped by objective (tree): key result, owner, status, progress, last check-in. No Unit column, no separate confidence chart</td>
 </tr>
 <tr>
 <td>Side panel</td>
-<td>Key result health (donut + legend)</td>
+<td>Help wanted across the company (top 3, Offer help) · What changed since your last visit (from the history log) · Teams (compact: status bar and confidence; opens the team page)</td>
 </tr>
 <tr>
 <td>Components</td>
-<td>SignalCard, ContentBox, BarChart, Donut, DataTable</td>
+<td>NeedsYouCard (new), SignalCard, Sparkline (new), ContentBox, PageToolbar, ShowLevels, DataTable (tree), HelpRequestCard, FeedItem, PersonAvatar, StatusPill</td>
+</tr>
+<tr>
+<td>Notes</td>
+<td>Template: Home (action first) — PageHeader → PageTabs → Needs you card → 3 answer tiles → main (two thirds) and side (one third). Same template on all three tabs.</td>
 </tr>
 </tbody>
 </table>
@@ -114,31 +118,35 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <tbody>
 <tr>
 <td>Purpose</td>
-<td>How my team is doing, what it owes and who has checked in.</td>
+<td>What the team owes today, then how its OKRs and work are going and where help is wanted (F21 on the F20 team page; AC70, AC62, AC66, AC80–AC86).</td>
 </tr>
 <tr>
 <td>Header</td>
-<td>Period picker · Start planning session</td>
+<td>Kicker: Teams · department · lead; title = team name; Period picker · Team check-in (primary) · Follow · Start planning session (in the More menu)</td>
 </tr>
 <tr>
 <td>Summary</td>
-<td>Signal cards (4) for the team</td>
+<td>Needs us card: team check-ins due (who) · asks and help requests to us · blocked tasks · decisions waiting. Then 3 answer tiles: Are we on track? (sparkline) · What moved? · What needs a look?</td>
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>None (dashboard)</td>
+<td>On the key results box only: Search · Filter · Show (default Objectives · Key results) · count</td>
 </tr>
 <tr>
 <td>Content</td>
-<td>Team key results table with progress, status and due check-in</td>
+<td>Our key results grouped by objective (tree) · Who is on what (person, doing now, blocked, due this week, including helpers from other teams)</td>
 </tr>
 <tr>
 <td>Side panel</td>
-<td>Check-ins this week (people and state)</td>
+<td>Help wanted: from us and to us (Accept, Decline, Offer help) · What changed since your last visit · Check-ins this week (who has, who has not)</td>
 </tr>
 <tr>
 <td>Components</td>
-<td>SignalCard, ContentBox, DataTable, PersonAvatar, StatusPill</td>
+<td>NeedsYouCard, SignalCard, Sparkline, ContentBox, PageToolbar, ShowLevels, DataTable (tree), HelpRequestCard, FeedItem, PersonAvatar, StatusPill</td>
+</tr>
+<tr>
+<td>Notes</td>
+<td>Template: Home (action first) — PageHeader → PageTabs → Needs you card → 3 answer tiles → main (two thirds) and side (one third). Same template on all three tabs. Home › My team opens this team page (AC70); this is the same page under both paths.</td>
 </tr>
 </tbody>
 </table>
@@ -157,31 +165,35 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <tbody>
 <tr>
 <td>Purpose</td>
-<td>What I own and what waits on me; check in from here.</td>
+<td>What waits on me today, then my key results and my work for the week (F21; AC65, AC80–AC86).</td>
 </tr>
 <tr>
 <td>Header</td>
-<td>Period picker · Check in now (primary)</td>
+<td>Kicker · Period picker · Check in now (primary)</td>
 </tr>
 <tr>
 <td>Summary</td>
-<td>Signal cards (4) for me</td>
+<td>Needs you card: check-ins due · asks and help requests to accept or decline · questions to answer · overdue tasks. Then 3 answer tiles: My key results on track (sparkline of my average confidence) · What moved? · What needs a look?</td>
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>None (dashboard)</td>
+<td>On the key results box only: Search · Show (default Objectives · Key results) · count</td>
 </tr>
 <tr>
 <td>Content</td>
-<td>My key results with Check in buttons</td>
+<td>My key results grouped by objective, with Check in in the row · My work: tasks I own or help on, grouped Overdue · Today · This week, tick to complete in place</td>
 </tr>
 <tr>
 <td>Side panel</td>
-<td>Waiting on me (asks to accept or decline)</td>
+<td>Help I asked for and help I give (status) · What changed on my things since your last visit</td>
 </tr>
 <tr>
 <td>Components</td>
-<td>SignalCard, ContentBox, DataTable, Button</td>
+<td>NeedsYouCard, SignalCard, Sparkline, ContentBox, PageToolbar, ShowLevels, DataTable (tree), Button, HelpRequestCard, FeedItem, StatusPill</td>
+</tr>
+<tr>
+<td>Notes</td>
+<td>Template: Home (action first) — PageHeader → PageTabs → Needs you card → 3 answer tiles → main (two thirds) and side (one third). Same template on all three tabs. My work (F19, AC65) is a box on this page, no longer a separate section.</td>
 </tr>
 </tbody>
 </table>
@@ -256,7 +268,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>Search · Filter · view switch Rows / Map · Display (group by priority, team, owner; fields)</td>
+<td>Search · Filter · Show (default Objectives · Key results) · count · view switch Rows / Map · Display (group by priority, team, owner; fields)</td>
 </tr>
 <tr>
 <td>Content</td>
@@ -299,7 +311,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>Search · Filter · view switch Rows / Map · Display (group by priority, team, owner; fields)</td>
+<td>Search · Filter · Show (default Objectives · Key results) · count · view switch Rows / Map · Display (group by priority, team, owner; fields)</td>
 </tr>
 <tr>
 <td>Content</td>
@@ -385,7 +397,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>Search · Filter · view switch Table / Kanban / Workload · Display</td>
+<td>Search · Filter · Show (default Initiatives) · count · view switch Table / Kanban / Workload · Display</td>
 </tr>
 <tr>
 <td>Content</td>
@@ -472,7 +484,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>Search · Filter · view switch Table / Cards / Kanban / Timeline / Columns / Heat map / Map · Display</td>
+<td>Search · Filter · Show (default Objectives · Key results) · count · view switch Table / Cards / Kanban / Timeline / Columns · Display</td>
 </tr>
 <tr>
 <td>Content</td>
@@ -558,7 +570,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>Section switch Planning / Session / Close / Library / Trash (left) · Search · Filter</td>
+<td>Section switch Planning / Session / Close / Library / Trash (left) · Search · Filter · Show (default Objectives · Key results) · count</td>
 </tr>
 <tr>
 <td>Content</td>
@@ -644,7 +656,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>Section switch Planning / Session / Close / Library / Trash (left) · Search · Filter</td>
+<td>Section switch Planning / Session / Close / Library / Trash (left) · Search · Filter · Show (default Objectives · Key results) · count</td>
 </tr>
 <tr>
 <td>Content</td>
@@ -762,11 +774,11 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <tbody>
 <tr>
 <td>Purpose</td>
-<td>My actions, asks to my teams and asks I sent; overdue first.</td>
+<td>My tasks, and help requests to me, to my teams and sent by me; overdue first.</td>
 </tr>
 <tr>
 <td>Header</td>
-<td>Period picker · Team picker · New action (primary)</td>
+<td>Period picker · Team picker · New task (primary)</td>
 </tr>
 <tr>
 <td>Summary</td>
@@ -774,11 +786,11 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>Search · Filter · view switch Table / Kanban · Display (group by)</td>
+<td>Search · Filter · Show (default Tasks; help requests are always listed beside them) · count · view switch Table / Kanban · Display (group by)</td>
 </tr>
 <tr>
 <td>Content</td>
-<td>One box “Actions and asks”, grouped: My actions · Asks to my teams · Asks I sent</td>
+<td>One box “Tasks and help requests”, grouped: My tasks · Help requests to me and my teams · Help requests I sent; tasks show To do, Doing, Blocked, Done; help requests show Open, Accepted, Done</td>
 </tr>
 <tr>
 <td>Side panel</td>
@@ -805,11 +817,11 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <tbody>
 <tr>
 <td>Purpose</td>
-<td>Everyone's actions and asks.</td>
+<td>Everyone's tasks and help requests.</td>
 </tr>
 <tr>
 <td>Header</td>
-<td>Period picker · Team picker · New action (primary)</td>
+<td>Period picker · Team picker · New task (primary)</td>
 </tr>
 <tr>
 <td>Summary</td>
@@ -817,7 +829,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>Search · Filter · view switch Table / Kanban · Display (group by)</td>
+<td>Search · Filter · Show (default Tasks; help requests are always listed beside them) · count · view switch Table / Kanban · Display (group by)</td>
 </tr>
 <tr>
 <td>Content</td>
@@ -849,7 +861,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <tbody>
 <tr>
 <td>Purpose</td>
-<td>What needs me: check-ins, status changes, confidence drops and asks.</td>
+<td>What needs me: check-ins, status changes, confidence drops, help requests and task updates.</td>
 </tr>
 <tr>
 <td>Header</td>
@@ -1410,7 +1422,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <tbody>
 <tr>
 <td>Purpose</td>
-<td>The quarters OKRs run in; admins start the next one.</td>
+<td>The cycles OKRs run in; admins start the next one.</td>
 </tr>
 <tr>
 <td>Header</td>
@@ -1956,49 +1968,6 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h4 id="form-help-request-to-another-team">Form: Help request to another team</h4>
-<p>ID: <code>w-form-dependency</code></p>
-<p><img alt="Form: Help request to another team" src="/specs/okr/pages/w-form-dependency.png" /></p>
-<p>Layout: <a href="/specs/hub/screens/wireframes/w-form-dependency.html"><code>w-form-dependency</code></a> · catalogue: <a href="/specs/hub/screens/index.html"><code>docs/screens</code></a></p>
-<p><a href="https://altely.com/specs/okr/pages/w-form-dependency.png">Full size</a> · Canvas board <a href="https://claude.ai/artifact/4d4Z6okkG6HTGQKDdU6G2u">PW-form-dependency</a></p>
-<table>
-<thead>
-<tr>
-<th>Region</th>
-<th>Specification</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Purpose</td>
-<td>Ask another team for something a key result depends on; they accept or decline.</td>
-</tr>
-<tr>
-<td>Header</td>
-<td>Form header: context line and title; close button</td>
-</tr>
-<tr>
-<td>Summary</td>
-<td>None</td>
-</tr>
-<tr>
-<td>Toolbar</td>
-<td>None; the page behind keeps its toolbar</td>
-</tr>
-<tr>
-<td>Content</td>
-<td>Side window: team, what is needed, by when, linked key result; the receiving team sees it in Follow-up › For me</td>
-</tr>
-<tr>
-<td>Side panel</td>
-<td>The form opens in the side window (600 px) or, for short confirmations, a 600 px modal</td>
-</tr>
-<tr>
-<td>Components</td>
-<td>SideWindow, Field, TeamPicker</td>
-</tr>
-</tbody>
-</table>
 <h4 id="form-share">Form: Share</h4>
 <p>ID: <code>w-form-share</code></p>
 <p><img alt="Form: Share" src="/specs/okr/pages/w-form-share.png" /></p>
@@ -2073,7 +2042,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Content</td>
-<td>Inside the same “All OKRs” box: one card per objective, grouped by priority, with progress, status and key result count</td>
+<td>Inside the same “All OKRs” box: one card per key result (the lowest level shown), grouped by objective, with owner, status, progress and confidence</td>
 </tr>
 <tr>
 <td>Side panel</td>
@@ -2116,7 +2085,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Content</td>
-<td>Inside the same box: columns by status (Not started, On track, At risk, Off track, Done); drag a card to override its status (asks for a reason)</td>
+<td>Inside the same box: key result cards (the lowest level shown) in columns by status (Not started, On track, At risk, Off track, Done); drag a card to override its status (asks for a reason). With Tasks shown, columns are To do, Doing, Blocked, Done</td>
 </tr>
 <tr>
 <td>Side panel</td>
@@ -2159,7 +2128,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Content</td>
-<td>Inside the same box: objectives as bars across the period's 13 weeks, with today and the mid-cycle review marked</td>
+<td>Inside the same box: key results (the lowest level shown) as bars across the cycle's 13 weeks, grouped by objective, with today and the mid-cycle review marked</td>
 </tr>
 <tr>
 <td>Side panel</td>
@@ -2214,9 +2183,9 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h4 id="home--my-team--team-check-in-mode">Home › My team · Team check-in mode</h4>
+<h4 id="team-page--team-check-in">Team page · Team check-in</h4>
 <p>ID: <code>w-team-checkin</code></p>
-<p><img alt="Home › My team · Team check-in mode" src="/specs/okr/pages/w-team-checkin.png" /></p>
+<p><img alt="Team page · Team check-in" src="/specs/okr/pages/w-team-checkin.png" /></p>
 <p>Layout: <a href="/specs/hub/screens/wireframes/w-team-checkin.html"><code>w-team-checkin</code></a> · catalogue: <a href="/specs/hub/screens/index.html"><code>docs/screens</code></a></p>
 <p><a href="https://altely.com/specs/okr/pages/w-team-checkin.png">Full size</a> · Canvas board <a href="https://claude.ai/artifact/4d4Z6okkG6HTGQKDdU6G2u">PW-team-checkin</a></p>
 <table>
@@ -2229,11 +2198,11 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <tbody>
 <tr>
 <td>Purpose</td>
-<td>Run the weekly team meeting from Altely, one key result at a time.</td>
+<td>Run the weekly team meeting from Altely, one key result at a time, with its blocked tasks (F6, F20, AC60, AC71).</td>
 </tr>
 <tr>
 <td>Header</td>
-<td>Period picker · End check-in (primary)</td>
+<td>Opened from the team page: title Team check-in; Period picker · End check-in (primary)</td>
 </tr>
 <tr>
 <td>Summary</td>
@@ -2241,19 +2210,19 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>Step through key results: previous, 2 of 4, next</td>
+<td>None; the step controls (previous, 2 of 4, next) sit in the box header</td>
 </tr>
 <tr>
 <td>Content</td>
-<td>The current key result large: value, status, confidence by person, latest note, decision and follow-up input</td>
+<td>The current key result large: value, status, confidence by person, latest note, blocked tasks on it with who can unblock and the open help request, and a decision or next-step input that creates a task on the key result</td>
 </tr>
 <tr>
 <td>Side panel</td>
-<td>Agenda: all key results with their state</td>
+<td>Agenda: all key results with their state and blocked-task count</td>
 </tr>
 <tr>
 <td>Components</td>
-<td>ContentBox, ConfidenceBars, SidePanel, FollowUpInput</td>
+<td>ContentBox, ConfidenceBars, SidePanel, TaskList, HelpRequestCard, QuickAdd</td>
 </tr>
 </tbody>
 </table>
@@ -2284,7 +2253,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>Search · Filter · view switch Table / Kanban / Workload (Workload active) · Display</td>
+<td>Search · Filter · Show (Initiatives; kept when switching views) · count · view switch Table / Kanban / Workload (Workload active) · Display</td>
 </tr>
 <tr>
 <td>Content</td>
@@ -2429,92 +2398,6 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 </tbody>
 </table>
-<h4 id="home--my-team--work-and-help-wanted">Home › My team · Work and Help wanted</h4>
-<p>ID: <code>w-home-team-work</code></p>
-<p><img alt="Home › My team · Work and Help wanted" src="/specs/okr/pages/w-home-team-work.png" /></p>
-<p>Layout: <a href="/specs/hub/screens/wireframes/w-home-team-work.html"><code>w-home-team-work</code></a> · catalogue: <a href="/specs/hub/screens/index.html"><code>docs/screens</code></a></p>
-<p><a href="https://altely.com/specs/okr/pages/w-home-team-work.png">Full size</a> · F19 Tasks and collaboration (v21)</p>
-<table>
-<thead>
-<tr>
-<th>Region</th>
-<th>Specification</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Purpose</td>
-<td>Who in the team is on what, what is blocked, and where help is wanted, from and to the team (F19, AC62, AC66).</td>
-</tr>
-<tr>
-<td>Header</td>
-<td>Period picker · Start planning session (primary)</td>
-</tr>
-<tr>
-<td>Summary</td>
-<td>Signal cards (4): on track · blocked tasks · help wanted · what moved</td>
-</tr>
-<tr>
-<td>Toolbar</td>
-<td>None (dashboard)</td>
-</tr>
-<tr>
-<td>Content</td>
-<td>Who is on what: one row per person with doing now, blocked, due this week · Initiative updates (working out loud)</td>
-</tr>
-<tr>
-<td>Side panel</td>
-<td>Help wanted: open requests from the team and to the team, with who asked, for what and since when; Offer help, Accept, Decline</td>
-</tr>
-<tr>
-<td>Components</td>
-<td>SignalCard, ContentBox, DataTable, PersonAvatar, StatusPill, HelpRequestCard, FeedItem</td>
-</tr>
-</tbody>
-</table>
-<h4 id="home--me--my-work">Home › Me · My work</h4>
-<p>ID: <code>w-home-me-work</code></p>
-<p><img alt="Home › Me · My work" src="/specs/okr/pages/w-home-me-work.png" /></p>
-<p>Layout: <a href="/specs/hub/screens/wireframes/w-home-me-work.html"><code>w-home-me-work</code></a> · catalogue: <a href="/specs/hub/screens/index.html"><code>docs/screens</code></a></p>
-<p><a href="https://altely.com/specs/okr/pages/w-home-me-work.png">Full size</a> · F19 Tasks and collaboration (v21)</p>
-<table>
-<thead>
-<tr>
-<th>Region</th>
-<th>Specification</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Purpose</td>
-<td>Everything I have to do this week in one list: check-ins due and tasks I own or help on (F19, AC65).</td>
-</tr>
-<tr>
-<td>Header</td>
-<td>Period picker · Check in now (primary)</td>
-</tr>
-<tr>
-<td>Summary</td>
-<td>Signal cards (4) for me</td>
-</tr>
-<tr>
-<td>Toolbar</td>
-<td>None (dashboard)</td>
-</tr>
-<tr>
-<td>Content</td>
-<td>My work: grouped Overdue · Today · This week; each row is a check-in or a task with where it belongs; Check in or tick to complete in place</td>
-</tr>
-<tr>
-<td>Side panel</td>
-<td>Waiting on me: help requests and asks to accept or decline, questions to answer</td>
-</tr>
-<tr>
-<td>Components</td>
-<td>SignalCard, ContentBox, DataTable, Button, StatusPill, HelpRequestCard</td>
-</tr>
-</tbody>
-</table>
 <h4 id="teams--all-teams">Teams › All teams</h4>
 <p>ID: <code>w-teams-all</code></p>
 <p><img alt="Teams › All teams" src="/specs/okr/pages/w-teams-all.png" /></p>
@@ -2542,7 +2425,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>Search · Filter (department, lead, needs attention) · Show is not used here · count · view switch Table · Cards</td>
+<td>Search · Filter (department, lead, needs attention) · Show is not used here · count · view switch Table · Cards (Cards reuses the shared CardGrid). Empty state: "No teams yet" with Add team for admins</td>
 </tr>
 <tr>
 <td>Content</td>
@@ -2573,31 +2456,35 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <tbody>
 <tr>
 <td>Purpose</td>
-<td>A team's week in one place: how its OKRs are doing, who is on what, what is blocked, and help between teams (F20, AC70, AC71). Home › My team opens this page for your own team.</td>
+<td>A team's week in one place, action first: what the team owes today, then how its OKRs and work are going and where help is wanted (F20 AC70, AC71; F21 AC80–AC86). Home › My team opens this page for your own team.</td>
 </tr>
 <tr>
 <td>Header</td>
-<td>Kicker: Teams · department · lead; title = team name; period picker · Team check-in (primary) · Follow</td>
+<td>Kicker: Teams · department · lead; title = team name; Period picker · Team check-in (primary) · Follow</td>
 </tr>
 <tr>
 <td>Summary</td>
-<td>Signal cards (4): on track · blocked tasks · help wanted · what moved</td>
+<td>Needs us card: team check-ins due · asks and help requests to us · blocked tasks · decisions waiting. Then 3 answer tiles: Are we on track? (sparkline) · What moved? · What needs a look?</td>
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>None (dashboard)</td>
+<td>On the key results box only: Search · Filter · Show (default Objectives · Key results) · count</td>
 </tr>
 <tr>
 <td>Content</td>
-<td>Our key results (compact) · Who is on what · Initiative updates, including initiatives we contribute to</td>
+<td>Our key results grouped by objective (tree) · Who is on what, including helpers from other teams · Initiative updates, including initiatives we contribute to</td>
 </tr>
 <tr>
 <td>Side panel</td>
-<td>Help wanted: from us and to us, with Accept, Decline, Offer help</td>
+<td>Help wanted: from us and to us (Accept, Decline, Offer help) · What changed since your last visit · Check-ins this week</td>
 </tr>
 <tr>
 <td>Components</td>
-<td>SignalCard, ContentBox, DataTable, PersonAvatar, StatusPill, HelpRequestCard, FeedItem</td>
+<td>NeedsYouCard, SignalCard, Sparkline, ContentBox, PageToolbar, ShowLevels, DataTable (tree), HelpRequestCard, FeedItem, PersonAvatar, StatusPill</td>
+</tr>
+<tr>
+<td>Notes</td>
+<td>Same layout and content as Home › My team (one page, two paths). Uses the Home (action first) template.</td>
 </tr>
 </tbody>
 </table>
@@ -2616,11 +2503,11 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <tbody>
 <tr>
 <td>Purpose</td>
-<td>All work the team owns or does: its initiatives, initiatives of other teams it contributes to, and tasks its members do, each tied to an outcome (F20, AC72, AC73).</td>
+<td>All work the team owns or does: its initiatives, initiatives of other teams it contributes to, and tasks its members do, each tied to an outcome (F20, AC73, AC77).</td>
 </tr>
 <tr>
 <td>Header</td>
-<td>As the team page</td>
+<td>As the team page: kicker Teams · department · lead; Period picker · Follow · Team check-in (primary)</td>
 </tr>
 <tr>
 <td>Summary</td>
@@ -2628,7 +2515,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>Toolbar</td>
-<td>Search · Filter (person, status) · Show (default Initiatives · Tasks) · Ours · Contributing · All · count · view switch Table · Kanban · Timeline</td>
+<td>Search · Filter (person, status) · Show (default Initiatives · Tasks) · Ours · Contributing · All · count of tasks · view switch Table · Kanban · Timeline</td>
 </tr>
 <tr>
 <td>Content</td>
@@ -2641,6 +2528,92 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <tr>
 <td>Components</td>
 <td>PageToolbar, ContentBox, DataTable (tree), StatusPill, PersonAvatar, TeamChip</td>
+</tr>
+</tbody>
+</table>
+<h4 id="team-page--okrs">Team page · OKRs</h4>
+<p>ID: <code>w-team-okrs</code></p>
+<p><img alt="Team page · OKRs" src="/specs/okr/pages/w-team-okrs.png" /></p>
+<p>Layout: <a href="/specs/hub/screens/wireframes/w-team-okrs.html"><code>w-team-okrs</code></a> · catalogue: <a href="/specs/hub/screens/index.html"><code>docs/screens</code></a></p>
+<p><a href="https://altely.com/specs/okr/pages/w-team-okrs.png">Full size</a> · F20 Teams</p>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose</td>
+<td>The team's objectives and key results, and key results other teams share with us (F20, AC72).</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>As the team page: kicker Teams · department · lead; Period picker · Follow · Team check-in (primary)</td>
+</tr>
+<tr>
+<td>Summary</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Toolbar</td>
+<td>Search · Filter (owner, status) · Show (default Objectives · Key results) · count · view switch Table · Cards · Kanban · Timeline · Display</td>
+</tr>
+<tr>
+<td>Content</td>
+<td>The Execution list scoped to the team: our objectives › key results; a group "Shared with us" lists other teams' key results we contribute to, with our share</td>
+</tr>
+<tr>
+<td>Side panel</td>
+<td>None; rows open the objective or key result side window</td>
+</tr>
+<tr>
+<td>Components</td>
+<td>PageToolbar, ShowLevels, ContentBox, DataTable (tree), StatusPill, PersonAvatar, TeamChip</td>
+</tr>
+</tbody>
+</table>
+<h4 id="team-page--help-wanted">Team page · Help wanted</h4>
+<p>ID: <code>w-team-help</code></p>
+<p><img alt="Team page · Help wanted" src="/specs/okr/pages/w-team-help.png" /></p>
+<p>Layout: <a href="/specs/hub/screens/wireframes/w-team-help.html"><code>w-team-help</code></a> · catalogue: <a href="/specs/hub/screens/index.html"><code>docs/screens</code></a></p>
+<p><a href="https://altely.com/specs/okr/pages/w-team-help.png">Full size</a> · F20 Teams</p>
+<table>
+<thead>
+<tr>
+<th>Region</th>
+<th>Specification</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Purpose</td>
+<td>Help requests from and to the team, with who asked, for what and since when; anyone can offer help (F19, F20, AC79, AC92).</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>As the team page: kicker Teams · department · lead; Period picker · Follow · Team check-in (primary)</td>
+</tr>
+<tr>
+<td>Summary</td>
+<td>None</td>
+</tr>
+<tr>
+<td>Toolbar</td>
+<td>Search · Filter (status, person) · From us · To us · All · count</td>
+</tr>
+<tr>
+<td>Content</td>
+<td>Two groups. To us: Open requests first (overdue after 3 working days marked), with Accept, Decline and Offer help; Accepted ones with who took them. From us: Open, Accepted and Done, with Withdraw, Remind and Mark done</td>
+</tr>
+<tr>
+<td>Side panel</td>
+<td>None; a row opens the request with its thread</td>
+</tr>
+<tr>
+<td>Components</td>
+<td>PageToolbar, ContentBox, GroupSection, HelpRequestCard, StatusPill, PersonAvatar</td>
 </tr>
 </tbody>
 </table>

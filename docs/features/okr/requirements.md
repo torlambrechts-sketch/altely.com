@@ -40,15 +40,41 @@ The Altely OKR feature turns the company strategy into team-owned objectives and
 
 ## Features
 
-Eighteen features make up the OKR module. Each spec gives the purpose, the behaviour, the rules, the edge cases and how a team collaborates on it (status, sharing, working together and team planning); the calculations are in *Data model and rules* and the testable statements in *Acceptance criteria*.
+Twenty-one features (F1–F21) make up the OKR module. Each spec gives the purpose, the behaviour, the rules, the edge cases and how a team collaborates on it (status, sharing, working together and team planning); the calculations are in *Data model and rules* and the testable statements in *Acceptance criteria*.
 
-The features follow the app menu: each main section below is a page tab in OKRs (or the place outside OKRs where the feature lives), and each feature sits under the page where it lives. Feature numbers F1–F18 stay the same, so references elsewhere in this document still hold.
+**Terms used everywhere in this spec and in the app:** *cycle* is the OKR period people see (the table is `periods`; user text never says period or quarter for it); *team* is a unit of type team, and *unit* means any level of the organisation (company, department, team); *help request* is the one word for asking another person or team for help (no dependencies or asks); *collaborator* is a person who joined a task; *contributor* is a person or team sharing a key result; *contributing team* is a team helping on another team's initiative; *key result* is written out in text, KR only in tight tables; *organisation* in prose, Organization only as the Settings tab name.
+
+**Old page codes and names:** some feature texts still use page codes (P1–P14) or older names. Each maps to a screen ID:
+
+| Old code or name | Screen |
+| --- | --- |
+| P1 OKRs overview | Strategy › Company OKRs (w-strategy-company-rows, w-strategy-company-map) |
+| P2 List | Execution (w-execution and its views) |
+| P3 Alignment; Coverage matrix | Strategy › Alignment (w-strategy-alignment) |
+| P4 Friday check-in | Form: Weekly check-in (w-form-checkin), opened from Home › Me (w-home-me) |
+| P5 Reviews | Execution › Cycle › Close (w-cycle-close); Reports › Mid-cycle review (w-reports-review) |
+| P6 Reports; Progress trend; Confidence history and spread; Confidence accuracy | Reports › Overview, Cycles and Compare (w-reports-overview, w-reports-cycles, w-reports-compare) |
+| P7, P8 side windows | Objective side window (w-side-objective); Key result side window (w-side-kr) |
+| P9 Team › OKRs; Health metrics panel | Team page · OKRs (w-team-okrs); health metrics show on Team page · Overview when built |
+| P10 Home | Home › Company, My team, Me (w-home-company, w-home-team, w-home-me) |
+| P11 Planning board | Execution › Cycle › Planning (w-cycle-planning) |
+| P12 OKR library; OKRs › OKR library | Execution › Cycle › Library (w-cycle-library) |
+| P13 Settings › OKRs; Settings › OKRs › Approvals and permissions | Settings › OKRs › Cycle (w-settings-okrs-cycle) |
+| P14 Team planning session | Execution › Cycle › Session (w-cycle-session) |
+| Team › Rhythm; Team check-in mode | Team page · Team check-in (w-team-checkin) |
+| Work module; Capacity vs planned work | Strategy › Initiatives and its Workload view (w-strategy-initiatives, w-init-workload) |
+| Settings › Notifications; Inbox Monday digest | Inbox › Settings (w-inbox-settings); Inbox (w-inbox) |
+| Check-in rate by team and week | Reports › Teams (w-reports-teams) |
+
+A view offered in a view switch without its own wireframe (for example Kanban on Initiatives or Follow-up, Table on Library, Cards on All teams, Kanban and Timeline on a team's Work) is the shared view component showing that page's items and toolbar.
+
+The features follow the app menu: each main section below is a page tab in OKRs (or the place outside OKRs where the feature lives), and each feature sits under the page where it lives. Feature numbers F1–F21 stay the same, so references elsewhere in this document still hold.
 
 Collaboration on every feature follows [the collaboration model](../../platform/collaboration.md).
 
 ### Strategy › Company OKRs
 
-The landing page of the OKRs module (P1): the navy overview box, then company objectives as expandable rows. Features: F7.
+The landing page of the OKRs module (P1): the summary strip, then company objectives as expandable rows. Features: F7.
 
 #### Company OKR views: Rows and Map
 
@@ -105,6 +131,10 @@ Layout: [`w-strategy-company-map`](../../../docs/screens/wireframes/w-strategy-c
 - **Flows:** UF4
 - **Acceptance criteria:** AC7, AC8, AC9, AC31–AC33
 
+##### Not now
+
+Custom status sets, a status formula per key result, and confidence averaged into progress.
+
 
 ### Execution
 
@@ -112,15 +142,15 @@ The outliner of all OKRs (P2), the objective and key result side windows (P7, P8
 
 #### List views
 
-The List page's view switch sits at the right end of the page toolbar: **Table, Cards, Kanban, Timeline and Columns**. Every view shows the same OKRs with the same search and filters (Team, Owner, Status); group by, sort and fields are set in Display. Each person's last view is kept, and a shared link opens in the view it was shared from. The Columns view follows the strategy planner's "Choose the first column" board.
+The Execution page's view switch sits at the right end of the page toolbar: **Table, Cards, Kanban, Timeline and Columns** (five views; the map lives on Strategy › Company OKRs). The toolbar is Search · Filter · Show (default Objectives · Key results) · count, then the view switch and Display. Every view shows the same items with the same search, filters and Show levels; group by, sort and fields are set in Display. **Views follow the lowest level shown:** with Objectives · Key results, Cards, Kanban and Timeline show key results; with Tasks ticked they show tasks. Each person's last view is kept, and a shared link opens in the view it was shared from.
 
-| View | Shows | Grouping control | Best for |
+| View | Shows (lowest level shown) | Grouping control | Best for |
 | --- | --- | --- | --- |
-| List | Outliner of objectives with their key results (P2) | Group: Team, Owner, Status or none | Scanning and bulk edit |
-| Cards | One card per objective: team, title, status, progress, owner, key results and confidence | Sort: Status, Progress, Due or Owner | Showing a team's set at a glance |
-| Kanban | Objective cards in columns | Columns: Status, Team or Owner | Weekly meetings; spotting what is off track |
-| Timeline | A bar per objective across the cycle's weeks, with progress fill, key result due dates and a today line | Group: Team or Owner | Timing, overlaps and late starts |
-| Columns | Drill-down columns: choose the first column, then each next column lists the children of the item selected to its left (objectives → key results → initiatives) | Start with: Team, Objective, Owner or Strategic priority | Planning and following one line from team to work |
+| Table | Outliner tree of the levels shown, down to tasks | Group: Team, Owner, Status or none | Scanning and bulk edit |
+| Cards | One card per item: team, title, status, progress, owner and confidence | Sort: Status, Progress, Due or Owner | Showing a team's set at a glance |
+| Kanban | Cards in columns | Columns: that level's statuses, Team or Owner | Weekly meetings; spotting what is off track |
+| Timeline | A bar per item across the cycle's weeks, with progress fill, due dates and a today line | Group: Team or Owner | Timing, overlaps and late starts |
+| Columns | Drill-down columns: choose the first column, then each next column lists the children of the item selected to its left (objectives → key results → initiatives → tasks) | Start with: Team, Objective, Owner or Strategic priority | Planning and following one line from team to work |
 
 **Rules**
 
@@ -128,7 +158,7 @@ The List page's view switch sits at the right end of the page toolbar: **Table, 
 - Timeline: dragging a bar's ends changes the objective's start or due date; dates outside the cycle show an arrow at the edge.
 - Columns: the "+" row at the bottom of a column adds an item under the item selected to its left; ⌥ L links the selected item to another team's objective (F5).
 - Cards, Kanban and Timeline open the objective side window (P7) on click, like a list row.
-- Every view uses the list's empty, loading and error states (shared rules).
+- Every view uses the shared empty, loading and error states (Shared components › States).
 - Acceptance criteria: AC26–AC30.
 
 ![Execution · Cards view](../../../public/specs/okr/pages/w-exec-cards.png)
@@ -187,6 +217,10 @@ Layout: [`w-execution-columns`](../../../docs/screens/wireframes/w-execution-col
 - **Flows:** UF2, UF3, UF10
 - **Acceptance criteria:** AC2, AC16, AC21, AC26–AC30
 
+##### Not now
+
+Dependencies between objectives, OKR scores used in performance reviews, and objectives owned by several units.
+
 #### F3 Key results
 
 ##### Purpose and behaviour
@@ -204,7 +238,7 @@ Layout: [`w-execution-columns`](../../../docs/screens/wireframes/w-execution-col
 | Owner | One person | Yes |  |
 | Due date | Date | Default cycle end |  |
 | Weight | 1–3 | Default 1 | Used in objective progress |
-| Progress source | Manual / child key results / initiatives / data connector | Default Manual | Only one source per KR |
+| Progress source | Manual / child key results / milestones / data connector | Default Manual | Only one source per KR |
 | Linked initiative or priority | Link | **Yes** | A key result must always be tied to a priority or an initiative |
 | Check-in cadence | Weekly / bi-weekly / monthly | Default weekly | Due day = organisation check-in day (Friday) |
 
@@ -229,6 +263,10 @@ Layout: [`w-execution-columns`](../../../docs/screens/wireframes/w-execution-col
 - **Flows:** UF2, UF4
 - **Acceptance criteria:** AC3, AC4, AC22
 
+##### Not now
+
+Formula key results that combine several metrics, and progress from tasks or issues.
+
 #### F4 Initiatives and linked work
 
 ##### Purpose and behaviour
@@ -239,7 +277,7 @@ Layout: [`w-execution-columns`](../../../docs/screens/wireframes/w-execution-col
 - From a key result, "Add work" offers: link an existing initiative, create a new initiative, add tasks (F19); workspaces and sprints come later.
 - Linked work shows open/done counts, effort (planned vs spent hours where timesheets exist) and the next milestone.
 - **Effort vs progress signal:** when more than 50% of the linked work is done but the key result is below 25% progress, the KR shows "Work done, outcome not moving".
-- Initiatives keep their own status; they never set the KR progress unless the KR progress source is "initiatives" (then progress = weighted share of initiative milestones done).
+- Initiatives keep their own status; neither initiatives nor their tasks ever set the KR progress.
 
 ##### **Collaboration, status, sharing and team planning**
 
@@ -257,30 +295,39 @@ Layout: [`w-execution-columns`](../../../docs/screens/wireframes/w-execution-col
 - **Screens:** New key result form (linked initiative), Capacity vs planned work
 - **Flows:** UF2, UF11
 
+##### Data
+
+- `initiatives`, `kr_initiatives`, `initiative_teams` and `initiative_updates` in *Data model and rules*. Task counts are calculated from `tasks` (F19).
+- **Acceptance criteria:** AC58, AC89
+
+##### Not now
+
+Budgets, Gantt dependencies between initiatives, workspaces and sprints, and timesheets (planned and spent hours show only where an integration provides them).
+
 #### F19 Tasks and collaboration
 
 ##### Purpose and behaviour
 
 **Purpose:** one chain from outcome to work, Objective → Key result → Initiative → Task, built around the team: asking for help, sharing work, comments and doing work together. Decided 11 Dec 2026 (assessment: Altely: OKRs, initiatives and tasks).
 
-- **Task:** a light object with title, owner, collaborators, due date and status (To do, Doing, Blocked, Done). It has exactly one parent: an initiative, or a key result for small actions.
+- **Task:** a light object with title, owner, collaborators, due date (optional) and status (To do, Doing, Blocked, Done). It has exactly one parent: an initiative, or a key result for small actions. The server and the database refuse a task without one.
 - **One view:** every list page has the Show switch (Objectives, Key results, Initiatives, Tasks), so Execution can show the whole chain as one tree. Each page keeps its own default; Execution's stays objectives and key results. Kanban can show tasks by status.
 - **Initiatives count real work:** open, done and blocked counts are calculated from tasks. The "Work done, outcome not moving" signal (F4) uses these counts. An initiative with no tasks shows "No tasks yet".
-- **Outcome stays separate from output:** tasks never move key result progress unless the key result's progress source is "initiatives". Task completion shows beside the key result.
-- **Ask for help:** from a task, initiative or key result, a person asks a person or a team for help. The helper accepts and joins the task, or declines with a reason. Marking a task Blocked asks "Who can unblock this?" and creates the help request in the same step.
-- **Help wanted:** Home › My team lists the team's open help requests and those sent to the team. Anyone in the organisation can offer to help.
-- **Work together:** anyone with access can join a task as a collaborator. Owner and collaborators see it in My work and are told about its comments and status changes.
+- **Outcome stays separate from output:** tasks never move key result progress. Task completion shows beside the key result as "4 of 9 tasks done".
+- **Help requests:** the one way to ask for help (it replaces F5 dependencies and Follow-up asks). From a task, initiative or key result, a person asks a person or a team. States: Open → Accepted → Done, or Declined (reason required) or Withdrawn (by the asker). A request to a person is answered by that person; a request to a team by any member who is not read-only, and the first accept takes it; the team lead is reminded if it is still open after 3 working days. Accepting a request about a task adds the helper as a collaborator; about an initiative or key result it names them as the helper. The asker marks it Done and can thank the helper. A declined request about a key result sets that key result's risk flag and goes into the next review. Marking a task Blocked asks "Who can unblock this?" and creates the request in the same step.
+- **Help wanted:** the team page's Help wanted tab and box list open requests from and to the team; Home › Company lists the oldest open requests across the organisation. Anyone in the organisation can offer to help, which sends the asker an offer to accept.
+- **Work together:** anyone with access can join a task as a collaborator and leave it again. Owner and collaborators see it in My work and are told about its comments and status changes. The owner can hand a task over to someone else with a note.
 - **Comments:** every task and initiative has a discussion thread (F18): mentions, replies, reactions, resolve, kudos when done.
-- **Working out loud:** an initiative owner posts a short update (what moved, what's next, help needed). It shows on the initiative, in the team feed and in the weekly digest.
-- **My work:** Home › Me lists my check-ins due and my tasks due this week, owned or collaborating, overdue first. Each can be completed in place.
-- **Follow-up:** existing key result actions become tasks on the same key result. Asks keep their accept and decline flow and can now also target a task or a person.
+- **Working out loud:** anyone in the owning or a contributing team posts a short initiative update (what moved, what's next, help needed). It shows on the initiative, in the team's What changed and in the weekly digest.
+- **My work:** a box on Home › Me (F21) lists my tasks owned or collaborating, grouped Overdue, Today and This week; check-ins due sit in the Needs you card. Each can be completed in place.
+- **Follow-up:** the task migration turns each Follow-up action into a task on the same key result, and each ask into a help request about that key result.
 
 ##### Data
 
-- `tasks`: parent (initiative or key result, exactly one), title, owner, collaborators, due date, status, blocked reason, order. Every write goes through the event log with Undo.
-- Help requests reuse asks (`follow_ups` kind `ask`), extended to point at a task, an initiative or a key result, and to a person or a team.
-- Initiative updates: author, text, help needed, time.
-- The typed counts on `initiatives` (`tasksOpen`, `tasksDone`, `tasksBlocked`) are replaced by calculated values.
+- `tasks`, `task_collaborators`, `help_requests` and `initiative_updates`, with their fields, in *Data model and rules*. Every write goes through the event log with Undo.
+- `help_requests` replaces `follow_ups` asks; Follow-up actions become `tasks`.
+- The typed counts on `initiatives` are dropped; counts are calculated from `tasks`.
+- New notification triggers are in F12; rights are in F13.
 
 ##### **Collaboration, status, sharing and team planning**
 
@@ -295,8 +342,8 @@ Layout: [`w-execution-columns`](../../../docs/screens/wireframes/w-execution-col
 ##### Where it lives, screens and flows
 
 - **Navigation:** the Show switch on every list page; initiative side window › Tasks tab; key result side window › Work tab; Home › Me › My work; Home › My team › Help wanted; Follow-up.
-- **Screens:** Execution · Show all levels (w-exec-tasks), Initiative side window · Tasks tab (w-side-initiative-tasks), Form: Ask for help (w-form-help), Home › My team · Work and Help wanted (w-home-team-work), Home › Me · My work (w-home-me-work). All built from the shared components.
-- **Acceptance criteria:** AC57–AC68
+- **Screens:** Execution · Show all levels (w-exec-tasks), Initiative side window · Tasks tab (w-side-initiative-tasks), Form: Ask for help (w-form-help), Help wanted and Who is on what on Home › My team (w-home-team), My work on Home › Me (w-home-me), both in the F21 layout. All built from the shared components.
+- **Acceptance criteria: AC57–AC61, AC63–AC68, AC88, AC92**
 
 ##### Not now
 
@@ -308,17 +355,17 @@ Sprints, story points, timesheets, custom statuses, task dependencies, sub-tasks
 
 **Purpose:** a place for each team: its OKRs, its work, the help it gives and gets, and its people, built for collaboration between teams. Decided 12 Dec 2026 after a board review.
 
-- **Teams in the rail:** All teams lists every team; each team has a page with the tabs Overview, OKRs, Work, Help wanted and Members. Home › My team opens your own team's page; Settings › Organization › Teams stays for admin work.
-- **Team OKRs:** as today. Every objective belongs to one team; shared key results (F3) cover outcomes several teams own together and name the other teams.
-- **Team initiatives:** one owning team stays accountable (status, check-ins, close, delete). Contributing teams are added with a contact and what they deliver; the initiative then shows on their Work tab, and their members can add, take and complete its tasks and comment.
-- **Tasks:** always tied to an initiative or a key result (F19); there are no team tasks without an outcome. A task shows on the owning team's page and on the page of the team of the person doing it, and in that person's My work.
-- **Collaboration on the team page:** help wanted from and to the team (F19 asks and help requests), who is on what including helpers from other teams, initiative updates, and the team check-in.
-- **Reuse:** Overview reuses Home › My team; OKRs and Work are the shared list with the Show switch, scoped to the team; Help wanted reuses the F19 list; nothing is rebuilt.
+- **Teams in the rail**, between Execution and Follow-up: All teams lists every team; each team has a page with the tabs Overview, OKRs, Work, Help wanted and Members. Home › My team opens your home team's page, with a team picker in the header if you are in several teams. Settings › Organization › Teams stays for admin work.
+- **Team OKRs:** as today. Every objective has one owning unit; shared key results (F3) cover outcomes several teams own together and name the other teams.
+- **Team initiatives:** one owning team stays accountable for the initiative's status, closing and deleting. The initiative owner or the owning team's lead adds contributing teams, each with a contact and what they deliver; the initiative then shows on their Work tab, and their members can add, take (assign to themselves) and complete its tasks, post updates and comment. Removing a contributing team keeps its tasks and their owners. Rights in F13.
+- **Tasks:** always tied to an initiative or a key result (F19); there are no team tasks without an outcome. A task shows on the owning team's page, on the home team page of the person doing it, and in that person's My work.
+- **Collaboration on the team page:** help requests from and to the team (F19), who is on what including helpers from other teams, initiative updates, and the team check-in.
+- **Reuse:** Overview uses the Home template (F21) and is the same page as Home › My team; OKRs and Work are the shared list with the Show switch, scoped to the team; Help wanted is the F19 list; nothing is rebuilt.
 
 ##### Data
 
-- `initiative_teams`: initiative, team (unit), contact person, what they deliver. The owning team stays `initiatives.unit_id`.
-- A task's doing team comes from its owner's team memberships (`members`); no new task field.
+- `initiative_teams` (in *Data model and rules*): initiative, unit, contact person, what they deliver. The owning team stays `initiatives.unit_id`.
+- A task's doing team is its owner's home unit (`people.home_unit_id`); no new task field.
 - Writes go through the event log with Undo.
 
 ##### **Collaboration, status, sharing and team planning**
@@ -334,12 +381,48 @@ Sprints, story points, timesheets, custom statuses, task dependencies, sub-tasks
 ##### Where it lives, screens and flows
 
 - **Navigation:** Teams in the rail (All teams; team page: Overview, OKRs, Work, Help wanted, Members); Home › My team opens your team's page; initiative side window Overview shows contributing teams.
-- **Screens:** Teams › All teams (w-teams-all), Team page · Overview (w-team-overview), Team page · Work (w-team-work), Team page · Members (w-team-members), Initiative side window · Overview with contributing teams (w-side-initiative-teams). Other wireframes show the rail without Teams until they are redrawn.
-- **Acceptance criteria:** AC69–AC79
+- **Screens:** Teams › All teams (w-teams-all), Team page · Overview (w-team-overview), Team page · OKRs (w-team-okrs), Team page · Work (w-team-work), Team page · Help wanted (w-team-help), Team page · Members (w-team-members), Team page · Team check-in (w-team-checkin), Initiative side window · Overview with contributing teams (w-side-initiative-teams).
+- **Acceptance criteria:** AC69–AC77, AC79, AC93
 
 ##### Not now
 
 Team charter and working agreements, meeting rhythm, team chat, capacity planning, several owning teams on one initiative.
+
+#### F21 Home: action first
+
+##### Purpose and behaviour
+
+**Purpose:** open with what needs me, then show how things are going and what changed, on one shared Home template (chosen by the board from five layouts, 12 Dec 2026).
+
+- **One template on every Home tab and the team page Overview:** PageHeader → PageTabs → Needs you card → three answer tiles → main column (two thirds) and side column (one third). Company, My team (the team page, F20) and Me each fill it at their level.
+- **Needs you card** (Needs us on a team): one cell per kind of action, each with its count, the oldest item, when, and its own button. Company and Me: check-ins due, asks and help requests to me, decisions waiting (change requests, approvals) or questions, overdue tasks. Team: check-ins due, asks to us, blocked tasks, decisions. Acting from the card completes in place, with Undo.
+- **Three answer tiles:** Are we on track? (with the 8-week confidence sparkline), What moved?, What needs a look?. The separate confidence chart and the key result health donut leave Home; Reports keeps them.
+- **Main column:** key results grouped by objective, using the Show switch (default Objectives · Key results); columns key result, owner, status, progress, last check-in; no Unit column. Team adds Who is on what; Me adds My work (F19).
+- **Side column:** Help wanted (Company: oldest open requests across the organisation; team: from us and to us; Me: help I asked for and help I give), What changed since your last visit (from the history log, F14), and Teams on Company or Check-ins this week on a team.
+
+##### Data
+
+- `home_visits`: person, tab (company, team id, me), last seen at. Sets the start of What changed; first visit = last 7 days.
+- Everything else is read from existing data: check-ins (F6), change requests (F9), help requests and asks (F19), tasks (F19), events (F14). No counts are stored.
+
+##### **Collaboration, status, sharing and team planning**
+
+| Aspect | How it works on Home |
+| --- | --- |
+| Collaborate | Asks, help requests and questions are answered from the Needs you card and the Help wanted box |
+| Status | Answer tiles and the grouped key results show status; the sparkline shows the confidence trend |
+| Share | Each box opens the full list it summarises (Execution, Follow-up, Strategy › History, the team page) |
+| Work together | What changed shows who moved what since your last visit; Help wanted invites anyone to offer help |
+| Team planning | The team page keeps Start planning session in its More menu |
+
+##### Where it lives, screens and flows
+
+- **Navigation:** Home › Company, Home › My team (opens the team page), Home › Me; Teams › team page › Overview.
+- **Screens:** Home › Company (w-home-company), Home › My team (w-home-team), Home › Me (w-home-me), Team page · Overview (w-team-overview). New shared parts: NeedsYouCard, Sparkline, and the Home template.
+
+##### Not now
+
+Personal layout editing (moving or hiding boxes), a written weekly brief from Ask Altely at the top of Home, and a full-width team scoreboard.
 
 #### F8 Quality checker and AI assistance
 
@@ -376,10 +459,14 @@ Team charter and working agreements, meeting rhythm, team chat, capacity plannin
 - **Flows:** UF2, UF11
 - **Acceptance criteria:** AC11
 
+##### Not now
+
+Whole OKR sets written by AI without a person's review, and automatic approval.
+
 
 ### Strategy › Alignment
 
-The tree, chart and matrix from strategic priorities to team objectives (P3). Features: F5.
+The matrix and tree from strategic priorities to team objectives (P3). Features: F5.
 
 #### F5 Alignment and dependencies
 
@@ -388,28 +475,32 @@ The tree, chart and matrix from strategic priorities to team objectives (P3). Fe
 **Purpose:** show how every OKR supports the strategy, and make cross-team needs explicit.
 
 - **Supports link:** team and department objectives link to a company objective, a strategic priority or a must-win battle. Links are many-to-many.
-- **Alignment views:** Tree (left to right from the strategy), Chart (org chart with OKR counts and status), Matrix (teams × priorities, cells show linked OKRs), Cascade (top-down list).
+- **Alignment views:** Matrix (teams × priorities, cells show linked OKRs) and Tree (left to right from the strategy). An org chart and a top-down cascade list come later.
 - **Coverage check:** each priority shows how many OKRs support it; a priority with none shows "No OKRs support this" on P3 and in planning.
 - **Orphans:** an OKR with no supports link is listed under "Not linked" and blocks approval of a team's OKR set (setting, on by default).
-- **Dependencies:** a key result can request help from another team. The request has a description, a due date and a requested owner. States: Requested → Accepted / Declined (reason required) → Delivered. Accepted requests appear in the other team's OKRs tab and in both teams' check-ins.
-- A declined dependency sets the requesting KR's risk flag and is surfaced in the next review.
+- **Help between teams:** help between teams uses F19 help requests. From a key result, a team asks another team for help with a description and a due date. States: Open → Accepted → Done, or Declined (reason required) or Withdrawn. Accepted requests appear on both teams' Help wanted tabs and in both teams' check-ins.
+- A declined help request about a key result sets that key result's risk flag and is surfaced in the next review.
 
 ##### **Collaboration, status, sharing and team planning**
 
 | Aspect | How it works for alignment and dependencies |
 | --- | --- |
-| Collaborate | Each dependency has its own thread for negotiating scope and date between the two teams |
-| Status | Requested / Accepted / Declined / Delivered; coverage colours per priority on the alignment views |
+| Collaborate | Each help request has its own thread for agreeing scope and date between the two teams |
+| Status | Open / Accepted / Done / Declined / Withdrawn; coverage colours per priority on the alignment views |
 | Share | Share a filtered alignment view (for example one priority) by link; export it as an image for the board |
-| Work together | Joint key results between teams; a named owner on each side of every dependency |
-| Team planning | A dependency board during planning week where teams post requests and accept or decline them before the cycle starts |
+| Work together | Joint key results between teams; the asker and the person who accepted are named on every help request |
+| Team planning | During planning week the planning board lists open help requests between teams, which are accepted or declined before the cycle starts |
 
 ##### Where it lives, screens and flows
 
-- **Navigation:** Strategy › Alignment (P3) with Tree, Chart and Matrix views; planning board (P11)
-- **Screens:** P3 Alignment tree, Alignment › Chart, Coverage matrix, Help request between teams
+- **Navigation:** Strategy › Alignment (P3) with Matrix and Tree views; planning board (P11)
+- **Screens:** Strategy › Alignment (w-strategy-alignment), Form: Ask for help (w-form-help)
 - **Flows:** UF6
 - **Acceptance criteria:** AC10
+
+##### Not now
+
+Team OKRs generated automatically from company OKRs, and weighted alignment scores.
 
 
 ### Home › Me (check-ins)
@@ -440,7 +531,7 @@ The weekly check-in form for every due key result (P4). Features: F6.
 | Status | Per key result: due, done, skipped; team completion ("6 of 8") on the team page and Home |
 | Share | An auto-composed weekly team update (what moved, risks, blockers) that the lead edits and posts to the team channel |
 | Work together | Team check-in mode for the weekly meeting: the team walks through the KRs on one screen, each owner updates live, and presence shows who is in |
-| Team planning | Each check-in can add "next steps" that become tasks on the linked initiative, so the weekly check-in also plans the next week |
+| Team planning | Each check-in can add "next steps" that become tasks on the key result (or on one of its initiatives, if the owner picks one), so the weekly check-in also plans the next week |
 
 ##### Where it lives, screens and flows
 
@@ -448,6 +539,10 @@ The weekly check-in form for every due key result (P4). Features: F6.
 - **Screens:** P4 Friday check-in, Team check-in mode, Check-in rate by team and week
 - **Flows:** UF4
 - **Acceptance criteria:** AC5, AC6, AC18
+
+##### Not now
+
+Check-ins by voice, and check-ins from Slack or Teams before wave 2.
 
 
 ### Execution › Cycle › Planning
@@ -464,7 +559,7 @@ The planning board (P11) and the team planning session (P14). Features: F9.
 - Company OKRs are approved by the CEO (or the strategy lead role); team OKRs by the department lead or the CEO (setting).
 - Review comments sit on the objective or key result; the reviewer can approve, request changes or approve with comments.
 - Checks before a set can be sent to review: every objective has a supports link, every KR has baseline, target and a linked initiative or priority, and limits are respected (warnings are allowed through with a note).
-- Dependencies raised in planning must be accepted or declined before the cycle starts; open requests are listed on the board.
+- Help requests between teams raised in planning must be accepted or declined before the cycle starts; open requests are listed on the board.
 - "Publish cycle" moves the cycle to Active and notifies everyone. OKRs approved later are published one by one.
 
 ##### **Collaboration, status, sharing and team planning**
@@ -484,6 +579,10 @@ The planning board (P11) and the team planning session (P14). Features: F9.
 - **Flows:** UF3, UF11
 - **Acceptance criteria:** AC23, AC25, AC49–AC51, AC54
 
+##### Not now
+
+Approval chains with more than one approver, and budget approval.
+
 
 ### Execution › Cycle › Close
 
@@ -495,7 +594,7 @@ Mid-cycle review and close (P5). Features: F10.
 
 **Purpose:** adapt in the middle, learn at the end.
 
-- **Mid-cycle review** (default week 6 of 13): auto-drafted page with progress vs expected for each OKR, confidence trend, at-risk list, declined dependencies and stale KRs (no check-in in 14 days).
+- **Mid-cycle review** (default week 6 of 13): auto-drafted page with progress vs expected for each OKR, confidence trend, at-risk list, declined help requests and stale KRs (no check-in in 14 days).
 - **Change requests** during Active: change target, change due date, drop KR, add KR, change owner. Each needs a reason; committed OKR changes need approval from the approver role. Approved changes are logged and shown as markers on the progress chart.
 - **Close:** each KR gets a final value and a score 0.0–1.0 (calculated, owner can adjust with a reason). Objective score = weighted average.
 - **Retrospective per OKR:** what worked, what did not, what we learned (short text each) and a decision: Done · Carry over · Drop.
@@ -506,7 +605,7 @@ Mid-cycle review and close (P5). Features: F10.
 
 | Aspect | How it works for reviews |
 | --- | --- |
-| Collaborate | The review draft is a pre-read; participants comment on items before the meeting; decisions and actions are recorded on each item |
+| Collaborate | The review draft is a pre-read; participants comment on items before the meeting; decisions are recorded on each item, and each action becomes a task on that item's key result |
 | Status | Review: Draft, Scheduled, Held, Published; each decision: Open or Done, with an owner and due date |
 | Share | Publish to the team feed and to board viewers; export as PDF; link from the meeting notes |
 | Work together | Live review mode: shared screen with presence, an agenda timer per item, and a scribe role that captures decisions |
@@ -518,6 +617,10 @@ Mid-cycle review and close (P5). Features: F10.
 - **Screens:** P5 Mid-cycle review, P5 Close, Target change request, Confidence accuracy
 - **Flows:** UF5, UF7, UF8
 - **Acceptance criteria:** AC12, AC13, AC55, AC56
+
+##### Not now
+
+Feedback on people and performance ratings.
 
 
 ### Reports
@@ -561,6 +664,10 @@ Cycle overview, trends and compare (P6). Features: F11.
 - **Flows:** UF9
 - **Acceptance criteria:** AC24
 
+##### Not now
+
+A custom report builder with formulas, and scheduled exports to BI tools.
+
 
 ### Execution › Cycle › Library
 
@@ -589,6 +696,12 @@ OKR templates by function and priority type (P12). Features: F17.
 - **Navigation:** OKRs › OKR library (P12); “Start from template” in forms and the planning session
 - **Screens:** P12 OKR library
 - **Flows:** UF2, UF11
+
+##### Not now
+
+A public template marketplace and AI-generated templates.
+
+- **Acceptance criteria:** AC91
 
 
 ### Home › My team
@@ -620,6 +733,12 @@ The OKRs tab on a team page (P9). Features: F16.
 - **Navigation:** Team › OKRs (P9); Friday check-in form (P4)
 - **Screens:** Health metrics panel, P9 Team › OKRs tab
 - **Flows:** UF4, UF11
+
+##### Not now
+
+Metric import beyond the F15 connectors, and alert escalation chains.
+
+- **Acceptance criteria:** AC90
 
 
 ### Side window tabs
@@ -655,6 +774,10 @@ The History and Discussion tabs on every objective and key result. Features: F14
 - **Flows:** UF5
 - **Acceptance criteria:** AC14
 
+##### Not now
+
+Editing or deleting history, and restoring single fields beyond Undo and Trash.
+
 #### F18 Discussion and recognition
 
 ##### Purpose and behaviour
@@ -679,6 +802,10 @@ The History and Discussion tabs on every objective and key result. Features: F14
 - **Screens:** Discussion and suggested edit, P7 Objective side window, P9 Team › OKRs tab
 - **Acceptance criteria:** AC21
 
+##### Not now
+
+Real-time chat rooms and video.
+
 
 ### Inbox
 
@@ -694,13 +821,16 @@ Notifications in the top bar, with email, Slack and Teams digests. Features: F12
 | Check-in still missing (Monday 09:00) | KR owner; team lead after 2 misses | In-app, email | On |
 | Status turned At risk or Off track | Objective owner, team lead, followers | In-app | On |
 | Confidence drop of 3+ points | Team lead | In-app | On |
-| Dependency requested / declined | Receiving team lead / requester | In-app, email | On |
+| Help request received, accepted, declined, offered or done; still open after 3 working days | Receiving team lead / requester | In-app, email | On |
+| Task assigned to me, handed over, joined by someone, commented on, or its status changed | Task owner and collaborators | In-app | On |
+| Task due tomorrow or overdue | Task owner | In-app; in the weekly digest | On |
+| Contributing team added or removed; initiative update posted; initiative status changed | Contributing team's contact; followers of the initiative | In-app; in the weekly digest | On |
 | Review requested or approved | Approver / owner | In-app, email | On |
 | Comment or mention | Mentioned person, owner | In-app, email | On |
 | Weekly digest (Monday) | Everyone, scoped to my teams and follows | Email | On |
 | Leadership digest (Monday) | CEO, leaders | Email | On |
 
-- Each person can mute any trigger except dependency requests addressed to them.
+- Each person can mute any trigger except help requests addressed to them.
 - Quiet hours follow the user's time zone; reminders never go out at weekends.
 
 ##### **Collaboration, status, sharing and team planning**
@@ -719,6 +849,10 @@ Notifications in the top bar, with email, Slack and Teams digests. Features: F12
 - **Screens:** Inbox and Monday digest
 - **Flows:** UF4
 - **Acceptance criteria:** AC18
+
+##### Not now
+
+SMS, and reminder schedules set per person.
 
 
 ### Settings › OKRs
@@ -795,10 +929,14 @@ Built and merged on 11 December 2026: wave 1 in [PR #93](https://github.com/torl
 
 ##### Where it lives, screens and flows
 
-- **Navigation:** Settings › OKRs (P13); cycle picker in the top bar; planning board (P11)
+- **Navigation:** Settings › OKRs (P13); cycle picker in the page header; planning board (P11)
 - **Screens:** Cycle setup, Settings › OKRs
 - **Flows:** UF1, UF3, UF8
 - **Acceptance criteria:** AC1, AC13, AC46–AC48, AC52, AC53
+
+##### Not now
+
+Several overlapping cycles per team, and fiscal calendars other than the organisation's.
 
 #### F13 Permissions and visibility
 
@@ -815,6 +953,17 @@ Built and merged on 11 December 2026: wave 1 in [PR #93](https://github.com/torl
 | Override status | — | Yes | Own unit | Own KR | — | — |
 | Delete | Yes | Yes | Own unit | Own KR | — | — |
 | View | All | All | Public + own unit | Public + own | Public + own | Public, or as shared |
+| Create initiative | Yes | Yes | Own unit | For own KR | — | — |
+| Edit, close or delete initiative; add or remove contributing teams | Yes | Yes | Owning unit | Initiative owner | — | — |
+| Post an initiative update | Yes | Yes | Owning or contributing unit | Initiative owner | In owning or contributing unit | — |
+| Add a task; take a task (assign to me); complete a task | Yes | Yes | Owning or contributing unit | Own KR and its initiatives | In owning or contributing unit; complete if owner or collaborator | — |
+| Join or leave a task as collaborator | Yes | Yes | Yes | Yes | Anyone who can see the task | — |
+| Edit, hand over or delete a task | Yes | Yes | Owning unit of the parent | Own KR and its initiatives | Task owner or creator | — |
+| Ask for help; withdraw or mark done own request; offer help | Yes | Yes | Yes | Yes | Yes | — |
+| Accept or decline a help request | If addressed | If addressed | To own unit | If addressed | To me, or to my unit (first accept wins) | — |
+| Resolve a thread; grant an access request | Yes | Yes | Own unit | Own KR | Resolve own thread | — |
+| Write a retrospective; publish a review; manage health metrics | Yes | Yes | Own unit | Own KR retro | — | — |
+| Save a report; add an annotation; follow | Yes | Yes | Yes | Yes | Yes | Follow only |
 
 - Private OKRs are visible to the owner, the owning unit's lead, the approver and admins, and are left out of public reports (counted as "private").
 - Board viewers get a read-only role limited to company OKRs and published reviews.
@@ -835,6 +984,10 @@ Built and merged on 11 December 2026: wave 1 in [PR #93](https://github.com/torl
 - **Screens:** Share, Settings › OKRs
 - **Acceptance criteria:** AC15, AC24
 
+##### Not now
+
+Custom roles, field-level permissions, and guests (wave 3).
+
 #### F15 Integrations
 
 ##### Integrations by wave
@@ -845,7 +998,7 @@ Built and merged on 11 December 2026: wave 1 in [PR #93](https://github.com/torl
 | Import from Viva Goals, Perdoo, Tability exports | Mapped templates for the common export files | 1 |
 | Microsoft 365 calendar | Review and planning meetings with the OKR agenda link | 1 |
 | Slack, Microsoft Teams | Check-in prompts with inline entry, digest, status-change alerts | 2 |
-| Jira, Linear | Link epics/issues to KRs; progress from issue completion if chosen | 3 |
+| Jira, Linear | Link epics and issues to initiatives; issue completion shows beside the key result, never in its progress | 3 |
 | Data connectors (Google Sheets, HubSpot, Salesforce, SQL) | Auto-update KR values on a schedule, with the last sync time shown | 3 |
 | Public API and webhooks | Read/write OKRs and check-ins; events for every change | 3 |
 
@@ -867,6 +1020,10 @@ Built and merged on 11 December 2026: wave 1 in [PR #93](https://github.com/torl
 - **Screens:** Import
 - **Flows:** UF1
 - **Acceptance criteria:** AC17
+
+##### Not now
+
+Two-way sync of tasks with Jira, Linear or Asana, and writing back to source systems.
 
 
 ## User flows
@@ -914,11 +1071,11 @@ Eleven flows cover the whole cycle, from first import to the board report. Each 
 3. Approver accepts or declines with a comment.
 4. Result: the progress chart shows a marker on the date; history keeps the old and new target.
 
-### UF6 Ask another team for help (dependency)
+### UF6 Ask another team for help (help request)
 
-1. KR side window → Dependencies → Request help: team, what is needed, due date.
-2. The other team lead gets a request in P4 and on their team page: Accept (with an owner) or Decline (reason).
-3. Accepted: the item appears in both teams' OKRs tab and check-ins until Delivered. Declined: the requesting KR gets a risk flag and the item goes into the next review.
+1. KR side window → Ask for help: a team or a person, what is needed, due date.
+2. The team's members get it in the Inbox and on the team's Help wanted tab; any member who is not read-only accepts (the first accept takes it) or declines with a reason. The lead is reminded after 3 working days.
+3. Accepted: it shows on both teams' Help wanted tabs and in their check-ins until the asker marks it Done. Declined: the key result gets a risk flag and the request goes into the next review. The asker can withdraw it at any time.
 
 ### UF7 Mid-cycle review (leadership, 60 minutes)
 
@@ -970,16 +1127,16 @@ One testable line per criterion, in EARS form. Every task in [tasks.md](tasks.md
 
 | ID | Was | Feature | Requirement (EARS) |
 | --- | --- | --- | --- |
-| OKR-AC-01 | AC1 | F1 | WHEN an admin publishes a cycle, THE SYSTEM SHALL ensure that its state becomes Active, every OKR in it is Published and each owner is notified within 1 minute. |
+| OKR-AC-01 | AC1 | F1 | WHEN an admin publishes a cycle, THE SYSTEM SHALL ensure that its state becomes Active, every approved OKR in it is Published and each owner is notified within 1 minute. |
 | OKR-AC-02 | AC2 | F2 | WHEN a team objective has no supports link, THE SYSTEM SHALL ensure that Send to review is disabled and the reason is shown. |
 | OKR-AC-03 | AC3 | F3 | WHEN a KR has no linked initiative or priority, THE SYSTEM SHALL ensure that the objective cannot leave Draft. |
 | OKR-AC-04 | AC4 | F3 | WHEN the first check-in is saved, THE SYSTEM SHALL ensure that the baseline field is locked and shows a lock icon with the date. |
 | OKR-AC-05 | AC5 | F6 | WHEN an owner submits 5 check-ins with Submit all, THE SYSTEM SHALL ensure that 5 check-in rows and 5+ events are stored, statuses update on every page in the same session, and the team feed shows the update with who and when. |
 | OKR-AC-06 | AC6 | F6 | WHEN a check-in is back-dated 10 days, THE SYSTEM SHALL ensure that it is stored with effective date and entry time, and the chart places it on the effective date. |
 | OKR-AC-07 | AC7 | F7 | WHEN progress is 30 points below expected, THE SYSTEM SHALL ensure that status shows Off track on P1, P2, P7 and Home. |
-| OKR-AC-08 | AC8 | F7 | WHEN an owner overrides status, THE SYSTEM SHALL ensure that a reason is required, a marker shows on the status chip, and the override clears at the next check-in. |
+| OKR-AC-08 | AC8 | F7 | WHEN an owner overrides status, THE SYSTEM SHALL ensure that a reason is required, a marker shows on the status chip, and the override clears at the next check-in unless the owner sets it again on that check-in. |
 | OKR-AC-09 | AC9 | F7 | WHEN confidence drops by 3+ points in a week, THE SYSTEM SHALL ensure that the team lead gets an in-app alert. |
-| OKR-AC-10 | AC10 | F5 | WHEN a dependency is declined, THE SYSTEM SHALL ensure that a reason is required and the requesting KR shows a risk flag. |
+| OKR-AC-10 | AC10 | F5 | WHEN a help request about a key result is declined, THE SYSTEM SHALL ensure that a reason is required and the requesting KR shows a risk flag. |
 | OKR-AC-11 | AC11 | F8 | WHEN a KR title starts with "Launch", THE SYSTEM SHALL ensure that the quality hint "This reads like a task" appears before saving. |
 | OKR-AC-12 | AC12 | F10 | WHEN a target change is requested on a committed OKR, THE SYSTEM SHALL ensure that the approver receives a request; on approval the chart shows a marker on the effective date. |
 | OKR-AC-13 | AC13 | F10 | WHEN the cycle is closed, THE SYSTEM SHALL ensure that every KR has a score, each OKR has a decision, and carry-overs exist as drafts in the next cycle with an origin link; if an admin starts the next period with objectives still ungraded, Altely first lists the teams and objectives not done, the admin confirms, and those teams can still grade in the closed period. |
@@ -1000,43 +1157,55 @@ One testable line per criterion, in EARS form. Every task in [tasks.md](tasks.md
 | OKR-AC-28 | AC28 | F2 | WHEN a Timeline bar's end is dragged, THE SYSTEM SHALL ensure that the objective's due date changes, shows in its History tab, and other viewers see it in the same session. |
 | OKR-AC-29 | AC29 | F2 | WHEN Columns starts with Team and Sales is selected, THE SYSTEM SHALL ensure that the next column lists only Sales objectives, and the one after lists the selected objective's key results. |
 | OKR-AC-30 | AC30 | F2 | WHEN a shared link to the List is opened, THE SYSTEM SHALL ensure that it opens in the view, grouping and filters it was shared with. |
-| OKR-AC-31 | AC31 | F7 | WHEN Map is chosen in the Company OKRs box on the Overview, THE SYSTEM SHALL ensure that the company, its strategic priorities, company objectives and supporting teams show as a tree, with the same cycle and filters as Rows. |
-| OKR-AC-32 | AC32 | F7 | WHEN a company objective has no key result with a team, THE SYSTEM SHALL ensure that its card shows the count in red, a dashed No team yet card sits under it, and the gap banner counts its key results. |
-| OKR-AC-33 | AC33 | F7 | WHEN a team is dragged onto an objective, or Assign a team is used, THE SYSTEM SHALL ensure that the link form opens; once saved, the team card shows under the objective and the link appears in the objective's History tab. |
+| OKR-AC-31 | AC31 | Company OKR views | WHEN Map is chosen in the Company OKRs box on the Overview, THE SYSTEM SHALL ensure that the company, its strategic priorities, company objectives and supporting teams show as a tree, with the same cycle and filters as Rows. |
+| OKR-AC-32 | AC32 | Company OKR views | WHEN a company objective has no key result with a team, THE SYSTEM SHALL ensure that its card shows the count in red, a dashed No team yet card sits under it, and the gap banner counts its key results. |
+| OKR-AC-33 | AC33 | Company OKR views | WHEN a team is dragged onto an objective, or Assign a team is used, THE SYSTEM SHALL ensure that the link form opens; once saved, the team card shows under the objective and the link appears in the objective's History tab. |
 | OKR-AC-46 | AC46 | F1 | WHEN an admin saves the check-in day, time zone, wording, status thresholds, limits or rules, THE SYSTEM SHALL ensure that one event per changed setting is stored with the admin, time, value before and value after, and shows in Settings › OKRs › Cycle › History in the same session. |
 | OKR-AC-47 | AC47 | F1 | WHEN the daily job moves a period to Closing, THE SYSTEM SHALL ensure that an event is stored on the period with actor “system”, source “job” and the state before and after. |
 | OKR-AC-48 | AC48 | F1 | WHEN the trash purge deletes an objective after 30 days, THE SYSTEM SHALL ensure that an event is stored with actor “system” and the objective's title, unit and period. |
 | OKR-AC-49 | AC49 | F9 | WHEN a team lead opens the Session while the next period is in planning, THE SYSTEM SHALL ensure that the look-back shows the current period (scores so far, decisions, retrospective); the last closed period only when there is no current one. |
-| OKR-AC-50 | AC50 | F9 | WHEN Home › My team is opened, THE SYSTEM SHALL ensure that the session button reads “Start planning session” and no unfilled placeholder shows anywhere on the page. |
+| OKR-AC-50 | AC50 | F9 | WHEN Home › My team is opened, THE SYSTEM SHALL ensure that its More menu offers “Start planning session”, and no unfilled placeholder such as {team} shows in the header, tabs, answer tiles or boxes. |
 | OKR-AC-51 | AC51 | F9 | WHEN planned objectives are not linked to a strategic priority, THE SYSTEM SHALL ensure that the coverage strip shows how many planned objectives are unlinked, with a link to them. |
 | OKR-AC-52 | AC52 | F1 | WHEN a period becomes current, or closes, THE SYSTEM SHALL ensure that a start (or close) snapshot of its objectives and key results is stored with owner, target, start value, weight and approval; snapshots are never edited. |
 | OKR-AC-53 | AC53 | F1 | WHEN Execution › Cycle › Overview is opened during a current period, THE SYSTEM SHALL ensure that it shows the stage, days left, share on pace and scope change since start (key results added, dropped, re-targeted), each figure opening its list with who and when. |
 | OKR-AC-54 | AC54 | F9 | WHEN Planning is opened, THE SYSTEM SHALL ensure that every team in scope is listed, including teams with no drafts, with draft, in review and approved counts, and the planning deadline shows in the kicker. |
 | OKR-AC-55 | AC55 | F10 | WHEN an admin or a lead of a top-level unit opens Close, THE SYSTEM SHALL ensure that close readiness shows for every team: objectives graded, decisions made, retrospective written. |
 | OKR-AC-56 | AC56 | F10 | WHEN an objective has been carried over two or more times, THE SYSTEM SHALL ensure that the chain shows on the objective and is counted in Reports › Cycles. |
-| OKR-AC-57 | AC57 | F19 | WHEN a person adds a task to an initiative or a key result, THE SYSTEM SHALL ensure that the task has exactly one parent, an owner, a due date and status To do; it shows in that parent's task list and in the owner's My work, and Undo removes it. |
+| OKR-AC-57 | AC57 | F19 | WHEN a person adds a task to an initiative or a key result, THE SYSTEM SHALL ensure that the task has exactly one parent, an owner, status To do and a due date if one was given; it shows in that parent's task list and in the owner's My work, and Undo removes it; a task with no parent is refused by the server and by the database. |
 | OKR-AC-58 | AC58 | F19 | WHEN a task's status changes, THE SYSTEM SHALL ensure that the initiative's open, done and blocked counts are recalculated from its tasks, and the "Work done, outcome not moving" signal uses them. |
 | OKR-AC-59 | AC59 | F19 | WHEN someone ticks Tasks in Show on a list page, THE SYSTEM SHALL ensure that the tree shows objective, key result, initiative and task, with key result tasks directly under the key result; ticked without their parents, tasks list flat with what they belong to; each page keeps its own default and each person's choice is remembered per page. |
 | OKR-AC-60 | AC60 | F19 | WHEN a task is marked Blocked, THE SYSTEM SHALL ensure that Altely asks who can unblock it and creates a help request in the same step; the blocked task shows on its key result and in the team check-in. |
-| OKR-AC-61 | AC61 | F19 | WHEN someone asks a person or a team for help on a task, initiative or key result, THE SYSTEM SHALL ensure that the request reaches them in the Inbox; accepting adds them as a collaborator; declining needs a reason and notifies the asker. |
-| OKR-AC-62 | AC62 | F19 | WHEN Home › My team is opened, THE SYSTEM SHALL ensure that Help wanted lists the team's open help requests and those sent to the team, with who asked, for what and since when, and anyone in the organisation can offer to help. |
+| OKR-AC-61 | AC61 | F19 | WHEN someone asks a person or a team for help on a task, initiative or key result, THE SYSTEM SHALL ensure that the request reaches them in the Inbox with status Open; for a team, any member who is not read-only can answer and the first accept takes it; accepting a request about a task adds the helper as a collaborator, otherwise names them as the helper; declining needs a reason and notifies the asker; the asker can withdraw it or mark it Done. |
 | OKR-AC-63 | AC63 | F19 | WHEN a person joins a task, THE SYSTEM SHALL ensure that they become a collaborator, see it in My work and are notified of its comments and status changes. |
 | OKR-AC-64 | AC64 | F19 | WHEN a task or initiative is discussed, THE SYSTEM SHALL ensure that comments, mentions, replies, reactions, resolve and kudos work as on objectives and key results (F18). |
 | OKR-AC-65 | AC65 | F19 | WHEN a person opens Home › Me, THE SYSTEM SHALL ensure that My work lists their check-ins due and their tasks due this week, owned or collaborating, overdue first, each completable in place. |
 | OKR-AC-66 | AC66 | F19 | WHEN an initiative owner posts an update, THE SYSTEM SHALL ensure that it shows on the initiative, in the team feed and in the weekly digest, with any help needed. |
-| OKR-AC-67 | AC67 | F19 | WHEN tasks are released, THE SYSTEM SHALL ensure that each existing Follow-up action becomes a task on the same key result with the same owner, due date and status; asks keep accept and decline and can target a task or a person. |
-| OKR-AC-68 | AC68 | F19 | WHEN a task changes, THE SYSTEM SHALL ensure that the key result's progress does not change unless its progress source is "initiatives"; task completion shows beside the key result. |
+| OKR-AC-67 | AC67 | F19 | WHEN the task migration runs, THE SYSTEM SHALL ensure that each existing Follow-up action becomes a task on the same key result with the same owner, due date and status (open → To do, done → Done). |
+| OKR-AC-68 | AC68 | F19 | WHEN a task changes, THE SYSTEM SHALL ensure that the key result's progress never changes; task completion shows beside the key result as "done of total tasks". |
 | OKR-AC-69 | AC69 | F20 | WHEN someone opens Teams in the rail, THE SYSTEM SHALL ensure that All teams lists every team with its lead, members, share of key results on track, checked in this week, blocked tasks, help from and to it, and initiatives it contributes to; their own teams come first and a row opens the team page. |
-| OKR-AC-70 | AC70 | F20 | WHEN someone opens Home › My team, THE SYSTEM SHALL ensure that it opens the team page of their team (the same page, not a copy); a person in several teams picks which. |
+| OKR-AC-70 | AC70 | F20 | WHEN someone opens Home › My team, THE SYSTEM SHALL ensure that it opens the team page of their team (the same page, not a copy); a person in several teams lands on their home team and switches with the team picker in the page header. |
 | OKR-AC-71 | AC71 | F20 | WHEN a team page's Overview is opened, THE SYSTEM SHALL ensure that it shows on track, blocked tasks, help wanted and what moved, the team's key results, who is on what including helpers from other teams, and help wanted from and to the team; Team check-in starts the team check-in. |
 | OKR-AC-72 | AC72 | F20 | WHEN a team page's OKRs tab is opened, THE SYSTEM SHALL ensure that it is the Execution list scoped to that team with the Show switch (default Objectives · Key results); shared key results name the other teams. |
 | OKR-AC-73 | AC73 | F20 | WHEN a team page's Work tab is opened, THE SYSTEM SHALL ensure that it lists initiatives the team owns and those it contributes to (marked Contributing, with what it delivers), with their tasks; Show defaults to Initiatives · Tasks and Ours · Contributing · All filters the list. |
 | OKR-AC-74 | AC74 | F20 | WHEN an initiative's owner or the owning team's lead adds a contributing team with a contact and what it delivers, THE SYSTEM SHALL ensure that the initiative shows on that team's Work tab, the contact is notified, and Undo removes the team. |
-| OKR-AC-75 | AC75 | F20 | WHEN a member of a contributing team works on an initiative, THE SYSTEM SHALL ensure that they can add, take and complete its tasks and comment, but status, check-ins, close and delete stay with the owning team. |
+| OKR-AC-75 | AC75 | F20 | WHEN a member of a contributing team works on an initiative, THE SYSTEM SHALL ensure that they can add, take and complete its tasks and comment, and post updates, but the initiative's status, closing and deleting stay with the owning team. |
 | OKR-AC-76 | AC76 | F20 | WHEN a team page's Members tab is opened, THE SYSTEM SHALL ensure that it lists members with role, key results owned, tasks open and last check-in, and Helping us lists people from other teams on the team's tasks; editing members stays in Settings › Organization › Teams. |
 | OKR-AC-77 | AC77 | F20 | WHEN a member of team B owns a task on team A's initiative, THE SYSTEM SHALL ensure that the task shows on team A's Work tab, on team B's Work tab and in the person's My work. |
-| OKR-AC-78 | AC78 | F20 | WHEN someone tries to create a task without an initiative or key result, THE SYSTEM SHALL ensure that Altely does not allow it; every task needs one of the two as its parent. |
-| OKR-AC-79 | AC79 | F20 | WHEN a team page's Help wanted tab is opened, THE SYSTEM SHALL ensure that it lists open help requests from and to the team with who, what and since when, and Accept, Decline and Offer help work as in F19. |
+| OKR-AC-79 | AC79 | F20 | WHEN a team page's Help wanted tab is opened, THE SYSTEM SHALL ensure that it lists open help requests from and to the team with who asked, for what and since when; Accept, Decline and Offer help work as in F19, and anyone in the organisation can offer to help. |
+| OKR-AC-80 | AC80 | F21 | WHEN any Home tab or a team page's Overview opens, THE SYSTEM SHALL ensure that the page shows, in order, the Needs you card (Needs us on a team), three answer tiles, then the main column (two thirds) and the side column (one third); the side column holds What changed on every tab. |
+| OKR-AC-81 | AC81 | F21 | WHEN the Needs you card shows, THE SYSTEM SHALL ensure that it has one cell per kind (Company and Me: check-ins due, asks and help requests to me, decisions waiting or questions, overdue tasks; team: check-ins due, asks to us, blocked tasks, decisions), each with its count, the oldest item, when, and its own action; a kind with nothing shows 0; when every count is 0 the card reads "Nothing waits on you this week.". |
+| OKR-AC-82 | AC82 | F21 | WHEN someone checks in, accepts, declines, replies or approves from the Needs you card, THE SYSTEM SHALL ensure that the action completes without leaving Home, the count drops in the same session, and a toast with Undo shows. |
+| OKR-AC-83 | AC83 | F21 | WHEN the Are we on track? tile shows, THE SYSTEM SHALL ensure that it carries the 8-week confidence sparkline with the latest value; Home has no separate confidence chart and no key result health donut. |
+| OKR-AC-84 | AC84 | F21 | WHEN the key results box on any Home tab shows, THE SYSTEM SHALL ensure that key results are grouped under their objectives (Show default Objectives · Key results) with the columns key result, owner, status, progress and last check-in; there is no Unit column; the Show switch changes the levels as on list pages. |
+| OKR-AC-85 | AC85 | F21 | WHEN What changed shows, THE SYSTEM SHALL ensure that it lists, newest first, the events from the history log (F14) on the tab's key results, initiatives and tasks since the person last opened that tab, each with who, what (before → after) and when; on a first visit it shows the last 7 days; at most 5 rows, with See all opening Strategy › History filtered the same way. |
+| OKR-AC-86 | AC86 | F21 | WHEN the Help wanted box shows, THE SYSTEM SHALL ensure that on Company it lists the oldest 3 open help requests across the organisation with Offer help; on a team it lists from us and to us with Accept, Decline and Offer help; on Me it lists help I asked for and help I give, each with its status. |
+| OKR-AC-87 | AC87 | F21 | WHEN the Teams box on Home › Company shows, THE SYSTEM SHALL ensure that it lists every team with a status bar and its confidence, and a click opens that team's page. |
+| OKR-AC-88 | AC88 | F19 | WHEN the task migration runs, THE SYSTEM SHALL ensure that each existing ask becomes a help request about the same key result, from the same person to the same team, with the same due date and status (open → Open, accepted → Accepted, done → Done, declined → Declined with its reason), and nothing is lost. |
+| OKR-AC-89 | AC89 | F4 | WHEN more than half of the tasks on a key result's initiatives are done while its progress is below 25%, THE SYSTEM SHALL ensure that the key result shows "Work done, outcome not moving" in its side window and on Execution, and the signal goes away when either condition stops holding. |
+| OKR-AC-90 | AC90 | F16 | WHEN a health metric is red at two check-ins in a row, THE SYSTEM SHALL ensure that its owner and the team lead are told, and the next planning session lists it as a key result candidate. |
+| OKR-AC-91 | AC91 | F17 | WHEN someone starts an objective from a template, THE SYSTEM SHALL ensure that the form opens filled with the template's objective, key results with metrics and blank baselines, and suggested initiatives; nothing is saved until they save, and the template's times-used count goes up by one. |
+| OKR-AC-92 | AC92 | F19 | WHEN a help request to a team is still Open after 3 working days, THE SYSTEM SHALL ensure that the team lead gets a reminder in the Inbox once, and the request shows as overdue on the team's Help wanted tab. |
+| OKR-AC-93 | AC93 | F13 | WHEN someone who is not in the owning or a contributing team opens a task on an initiative, THE SYSTEM SHALL ensure that they can join it as a collaborator and comment, but cannot add, edit, take or delete tasks there; the server refuses those actions with a message naming who can. |
 
 ## Non-functional requirements
 
@@ -1053,6 +1222,4 @@ One testable line per criterion, in EARS form. Every task in [tasks.md](tasks.md
 
 ## Open questions
 
-- Should individual OKRs be offered at all, or only team OKRs with personal contributions?
-- Which approver applies when a team sits under two departments?
-- Are back-loaded expected-progress curves needed in wave 1, or only the straight line?
+- None open. Resolved 12 Dec 2026: individual OKRs are allowed (F2); every team has exactly one parent unit, and that unit's lead approves; the back-loaded curve is an organisation setting for aspirational OKRs (F7), off by default.

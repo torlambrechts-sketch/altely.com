@@ -34,13 +34,14 @@ Layout: [`w-home-company`](../../../docs/screens/wireframes/w-home-company.html)
 
 | Region | Specification |
 | --- | --- |
-| Purpose | How the company is doing this week, in four answers. |
-| Header | Period picker |
-| Summary | Signal cards (4): Are we on track? · What needs me? · What moved? · What needs a look? |
-| Toolbar | None (dashboard) |
-| Content | Company confidence (bar chart, 8 weeks) · Teams table (people, confidence, progress) |
-| Side panel | Key result health (donut + legend) |
-| Components | SignalCard, ContentBox, BarChart, Donut, DataTable |
+| Purpose | What needs me today, then how the company is doing and what changed (F21, AC80–AC84, AC87). |
+| Header | Kicker (name · date · week · days left) · Period picker |
+| Summary | Needs you card: check-ins due · asks and help requests for me · decisions waiting (approvals, change requests) · my overdue tasks; each with its own action. Then 3 answer tiles: Are we on track? (with 8-week confidence sparkline) · What moved? · What needs a look? |
+| Toolbar | On the key results box only: Search · Filter · Show (default Objectives · Key results) · count |
+| Content | Company key results grouped by objective (tree): key result, owner, status, progress, last check-in. No Unit column, no separate confidence chart |
+| Side panel | Help wanted across the company (top 3, Offer help) · What changed since your last visit (from the history log) · Teams (compact: status bar and confidence; opens the team page) |
+| Components | NeedsYouCard (new), SignalCard, Sparkline (new), ContentBox, PageToolbar, ShowLevels, DataTable (tree), HelpRequestCard, FeedItem, PersonAvatar, StatusPill |
+| Notes | Template: Home (action first) — PageHeader → PageTabs → Needs you card → 3 answer tiles → main (two thirds) and side (one third). Same template on all three tabs. |
 
 #### Home › My team
 
@@ -54,13 +55,14 @@ Layout: [`w-home-team`](../../../docs/screens/wireframes/w-home-team.html) · ca
 
 | Region | Specification |
 | --- | --- |
-| Purpose | How my team is doing, what it owes and who has checked in. |
-| Header | Period picker · Start planning session |
-| Summary | Signal cards (4) for the team |
-| Toolbar | None (dashboard) |
-| Content | Team key results table with progress, status and due check-in |
-| Side panel | Check-ins this week (people and state) |
-| Components | SignalCard, ContentBox, DataTable, PersonAvatar, StatusPill |
+| Purpose | What the team owes today, then how its OKRs and work are going and where help is wanted (F21 on the F20 team page; AC70, AC62, AC66, AC80–AC86). |
+| Header | Kicker: Teams · department · lead; title = team name; Period picker · Team check-in (primary) · Follow · Start planning session (in the More menu) |
+| Summary | Needs us card: team check-ins due (who) · asks and help requests to us · blocked tasks · decisions waiting. Then 3 answer tiles: Are we on track? (sparkline) · What moved? · What needs a look? |
+| Toolbar | On the key results box only: Search · Filter · Show (default Objectives · Key results) · count |
+| Content | Our key results grouped by objective (tree) · Who is on what (person, doing now, blocked, due this week, including helpers from other teams) |
+| Side panel | Help wanted: from us and to us (Accept, Decline, Offer help) · What changed since your last visit · Check-ins this week (who has, who has not) |
+| Components | NeedsYouCard, SignalCard, Sparkline, ContentBox, PageToolbar, ShowLevels, DataTable (tree), HelpRequestCard, FeedItem, PersonAvatar, StatusPill |
+| Notes | Template: Home (action first) — PageHeader → PageTabs → Needs you card → 3 answer tiles → main (two thirds) and side (one third). Same template on all three tabs. Home › My team opens this team page (AC70); this is the same page under both paths. |
 
 #### Home › Me
 
@@ -74,13 +76,14 @@ Layout: [`w-home-me`](../../../docs/screens/wireframes/w-home-me.html) · catalo
 
 | Region | Specification |
 | --- | --- |
-| Purpose | What I own and what waits on me; check in from here. |
-| Header | Period picker · Check in now (primary) |
-| Summary | Signal cards (4) for me |
-| Toolbar | None (dashboard) |
-| Content | My key results with Check in buttons |
-| Side panel | Waiting on me (asks to accept or decline) |
-| Components | SignalCard, ContentBox, DataTable, Button |
+| Purpose | What waits on me today, then my key results and my work for the week (F21; AC65, AC80–AC86). |
+| Header | Kicker · Period picker · Check in now (primary) |
+| Summary | Needs you card: check-ins due · asks and help requests to accept or decline · questions to answer · overdue tasks. Then 3 answer tiles: My key results on track (sparkline of my average confidence) · What moved? · What needs a look? |
+| Toolbar | On the key results box only: Search · Show (default Objectives · Key results) · count |
+| Content | My key results grouped by objective, with Check in in the row · My work: tasks I own or help on, grouped Overdue · Today · This week, tick to complete in place |
+| Side panel | Help I asked for and help I give (status) · What changed on my things since your last visit |
+| Components | NeedsYouCard, SignalCard, Sparkline, ContentBox, PageToolbar, ShowLevels, DataTable (tree), Button, HelpRequestCard, FeedItem, StatusPill |
+| Notes | Template: Home (action first) — PageHeader → PageTabs → Needs you card → 3 answer tiles → main (two thirds) and side (one third). Same template on all three tabs. My work (F19, AC65) is a box on this page, no longer a separate section. |
 
 ### Strategy
 
@@ -119,7 +122,7 @@ Layout: [`w-strategy-company-rows`](../../../docs/screens/wireframes/w-strategy-
 | Purpose | The company's objectives by strategic priority, with the teams behind them. |
 | Header | Period picker · Start review · New objective (primary) · ⋯ (Export) |
 | Summary | Summary strip: progress vs expected · on track/at risk/off track · average confidence · checked in this week |
-| Toolbar | Search · Filter · view switch Rows / Map · Display (group by priority, team, owner; fields) |
+| Toolbar | Search · Filter · Show (default Objectives · Key results) · count · view switch Rows / Map · Display (group by priority, team, owner; fields) |
 | Content | Rows: one box “Company OKRs” with a collapsible section per priority. Map: the same box with the MapCanvas; map tools in the box header |
 | Side panel | None |
 | Components | SummaryStrip, PageToolbar, ViewSwitch, ContentBox, GroupSection, DataTable, MapCanvas |
@@ -139,7 +142,7 @@ Layout: [`w-strategy-company-map`](../../../docs/screens/wireframes/w-strategy-c
 | Purpose | The company's objectives by strategic priority, with the teams behind them. |
 | Header | Period picker · Start review · New objective (primary) · ⋯ (Export) |
 | Summary | Summary strip: progress vs expected · on track/at risk/off track · average confidence · checked in this week |
-| Toolbar | Search · Filter · view switch Rows / Map · Display (group by priority, team, owner; fields) |
+| Toolbar | Search · Filter · Show (default Objectives · Key results) · count · view switch Rows / Map · Display (group by priority, team, owner; fields) |
 | Content | Same page as Rows: only the content box body changes to the MapCanvas. Map tools (pointer, hand, zoom, fit, layers, minimap) sit in the box header; the gap notice sits inside the box. |
 | Side panel | None |
 | Components | SummaryStrip, PageToolbar, ViewSwitch, ContentBox, MapCanvas |
@@ -179,7 +182,7 @@ Layout: [`w-strategy-initiatives`](../../../docs/screens/wireframes/w-strategy-i
 | Purpose | The work behind the key results: status, tasks, hours, next milestone and each person's load. |
 | Header | Period picker · New initiative (primary) |
 | Summary | None |
-| Toolbar | Search · Filter · view switch Table / Kanban / Workload · Display |
+| Toolbar | Search · Filter · Show (default Initiatives) · count · view switch Table / Kanban / Workload · Display |
 | Content | Initiatives table grouped by priority |
 | Side panel | None |
 | Components | PageToolbar, ContentBox, GroupSection, DataTable |
@@ -221,7 +224,7 @@ Layout: [`w-execution`](../../../docs/screens/wireframes/w-execution.html) · ca
 | Purpose | Every objective and key result, in the view that suits the task. |
 | Header | Period picker · Team picker · Share view · New objective (primary) · ⋯ (Export) |
 | Summary | None |
-| Toolbar | Search · Filter · view switch Table / Cards / Kanban / Timeline / Columns / Heat map / Map · Display |
+| Toolbar | Search · Filter · Show (default Objectives · Key results) · count · view switch Table / Cards / Kanban / Timeline / Columns · Display |
 | Content | One box “All OKRs”; Table groups by priority (Display). Selecting rows shows the selection bar with Bulk edit. |
 | Side panel | None |
 | Components | PageToolbar, ViewSwitch, ContentBox, GroupSection, DataTable, CardGrid, KanbanBoard, Timeline, ColumnBrowser, HeatMatrix, MapCanvas |
@@ -261,7 +264,7 @@ Layout: [`w-cycle-planning`](../../../docs/screens/wireframes/w-cycle-planning.h
 | Purpose | The next period's board: drafts go to review, are approved or sent back, and admins publish. |
 | Header | Period picker · Team picker · Publish approved (primary) |
 | Summary | None |
-| Toolbar | Section switch Planning / Session / Close / Library / Trash (left) · Search · Filter |
+| Toolbar | Section switch Planning / Session / Close / Library / Trash (left) · Search · Filter · Show (default Objectives · Key results) · count |
 | Content | Board with columns Draft · In review · Approved · Published; one card per team objective |
 | Side panel | None |
 | Components | PageToolbar (section switch), ContentBox, KanbanBoard |
@@ -301,7 +304,7 @@ Layout: [`w-cycle-close`](../../../docs/screens/wireframes/w-cycle-close.html) �
 | Purpose | Each objective gets its final score, a decision and what we learned. |
 | Header | Period picker · Team picker · Publish close (primary) |
 | Summary | None |
-| Toolbar | Section switch Planning / Session / Close / Library / Trash (left) · Search · Filter |
+| Toolbar | Section switch Planning / Session / Close / Library / Trash (left) · Search · Filter · Show (default Objectives · Key results) · count |
 | Content | Close table: objective, final score, decision (Done · Carry over · Drop), what we learned |
 | Side panel | None |
 | Components | PageToolbar (section switch), ContentBox, DataTable |
@@ -360,11 +363,11 @@ Layout: [`w-follow-me`](../../../docs/screens/wireframes/w-follow-me.html) · ca
 
 | Region | Specification |
 | --- | --- |
-| Purpose | My actions, asks to my teams and asks I sent; overdue first. |
-| Header | Period picker · Team picker · New action (primary) |
+| Purpose | My tasks, and help requests to me, to my teams and sent by me; overdue first. |
+| Header | Period picker · Team picker · New task (primary) |
 | Summary | None |
-| Toolbar | Search · Filter · view switch Table / Kanban · Display (group by) |
-| Content | One box “Actions and asks”, grouped: My actions · Asks to my teams · Asks I sent |
+| Toolbar | Search · Filter · Show (default Tasks; help requests are always listed beside them) · count · view switch Table / Kanban · Display (group by) |
+| Content | One box “Tasks and help requests”, grouped: My tasks · Help requests to me and my teams · Help requests I sent; tasks show To do, Doing, Blocked, Done; help requests show Open, Accepted, Done |
 | Side panel | None |
 | Components | PageToolbar, ContentBox, GroupSection, DataTable, StatusPill |
 
@@ -380,10 +383,10 @@ Layout: [`w-follow-all`](../../../docs/screens/wireframes/w-follow-all.html) · 
 
 | Region | Specification |
 | --- | --- |
-| Purpose | Everyone's actions and asks. |
-| Header | Period picker · Team picker · New action (primary) |
+| Purpose | Everyone's tasks and help requests. |
+| Header | Period picker · Team picker · New task (primary) |
 | Summary | None |
-| Toolbar | Search · Filter · view switch Table / Kanban · Display (group by) |
+| Toolbar | Search · Filter · Show (default Tasks; help requests are always listed beside them) · count · view switch Table / Kanban · Display (group by) |
 | Content | The same box grouped by team |
 | Side panel | None |
 | Components | PageToolbar, ContentBox, GroupSection, DataTable, StatusPill |
@@ -402,7 +405,7 @@ Layout: [`w-inbox`](../../../docs/screens/wireframes/w-inbox.html) · catalogue:
 
 | Region | Specification |
 | --- | --- |
-| Purpose | What needs me: check-ins, status changes, confidence drops and asks. |
+| Purpose | What needs me: check-ins, status changes, confidence drops, help requests and task updates. |
 | Header | Mark all read |
 | Summary | None |
 | Toolbar | Search · Filter (unread, type) |
@@ -666,7 +669,7 @@ Layout: [`w-settings-periods`](../../../docs/screens/wireframes/w-settings-perio
 
 | Region | Specification |
 | --- | --- |
-| Purpose | The quarters OKRs run in; admins start the next one. |
+| Purpose | The cycles OKRs run in; admins start the next one. |
 | Header | Start next period (primary) |
 | Summary | None |
 | Toolbar | Section switch Structure / Departments / Teams / Users / Periods (left) · Search · Filter |
@@ -918,26 +921,6 @@ Layout: [`w-form-change`](../../../docs/screens/wireframes/w-form-change.html) �
 | Side panel | The form opens in the side window (600 px) or, for short confirmations, a 600 px modal |
 | Components | Modal, Field, PersonPicker |
 
-#### Form: Help request to another team
-
-ID: `w-form-dependency`
-
-![Form: Help request to another team](../../../public/specs/okr/pages/w-form-dependency.png)
-
-Layout: [`w-form-dependency`](../../../docs/screens/wireframes/w-form-dependency.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
-
-[Full size](https://altely.com/specs/okr/pages/w-form-dependency.png) · Canvas board [PW-form-dependency](https://claude.ai/artifact/4d4Z6okkG6HTGQKDdU6G2u)
-
-| Region | Specification |
-| --- | --- |
-| Purpose | Ask another team for something a key result depends on; they accept or decline. |
-| Header | Form header: context line and title; close button |
-| Summary | None |
-| Toolbar | None; the page behind keeps its toolbar |
-| Content | Side window: team, what is needed, by when, linked key result; the receiving team sees it in Follow-up › For me |
-| Side panel | The form opens in the side window (600 px) or, for short confirmations, a 600 px modal |
-| Components | SideWindow, Field, TeamPicker |
-
 #### Form: Share
 
 ID: `w-form-share`
@@ -974,7 +957,7 @@ Layout: [`w-exec-cards`](../../../docs/screens/wireframes/w-exec-cards.html) · 
 | Header | Same as Execution |
 | Summary | None |
 | Toolbar | Same toolbar; Cards active in the view switch |
-| Content | Inside the same “All OKRs” box: one card per objective, grouped by priority, with progress, status and key result count |
+| Content | Inside the same “All OKRs” box: one card per key result (the lowest level shown), grouped by objective, with owner, status, progress and confidence |
 | Side panel | None |
 | Components | CardGrid, GroupSection, ContentBox |
 
@@ -994,7 +977,7 @@ Layout: [`w-exec-kanban`](../../../docs/screens/wireframes/w-exec-kanban.html) �
 | Header | Same as Execution |
 | Summary | None |
 | Toolbar | Same toolbar; Kanban active in the view switch |
-| Content | Inside the same box: columns by status (Not started, On track, At risk, Off track, Done); drag a card to override its status (asks for a reason) |
+| Content | Inside the same box: key result cards (the lowest level shown) in columns by status (Not started, On track, At risk, Off track, Done); drag a card to override its status (asks for a reason). With Tasks shown, columns are To do, Doing, Blocked, Done |
 | Side panel | None |
 | Components | KanbanBoard, ContentBox |
 
@@ -1014,7 +997,7 @@ Layout: [`w-exec-timeline`](../../../docs/screens/wireframes/w-exec-timeline.htm
 | Header | Same as Execution |
 | Summary | None |
 | Toolbar | Same toolbar; Timeline active in the view switch |
-| Content | Inside the same box: objectives as bars across the period's 13 weeks, with today and the mid-cycle review marked |
+| Content | Inside the same box: key results (the lowest level shown) as bars across the cycle's 13 weeks, grouped by objective, with today and the mid-cycle review marked |
 | Side panel | None |
 | Components | Timeline, ContentBox |
 
@@ -1038,11 +1021,11 @@ Layout: [`w-exec-states`](../../../docs/screens/wireframes/w-exec-states.html) �
 | Side panel | None |
 | Components | ContentBox, EmptyState, Skeleton, ErrorState |
 
-#### Home › My team · Team check-in mode
+#### Team page · Team check-in
 
 ID: `w-team-checkin`
 
-![Home › My team · Team check-in mode](../../../public/specs/okr/pages/w-team-checkin.png)
+![Team page · Team check-in](../../../public/specs/okr/pages/w-team-checkin.png)
 
 Layout: [`w-team-checkin`](../../../docs/screens/wireframes/w-team-checkin.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
 
@@ -1050,13 +1033,13 @@ Layout: [`w-team-checkin`](../../../docs/screens/wireframes/w-team-checkin.html)
 
 | Region | Specification |
 | --- | --- |
-| Purpose | Run the weekly team meeting from Altely, one key result at a time. |
-| Header | Period picker · End check-in (primary) |
+| Purpose | Run the weekly team meeting from Altely, one key result at a time, with its blocked tasks (F6, F20, AC60, AC71). |
+| Header | Opened from the team page: title Team check-in; Period picker · End check-in (primary) |
 | Summary | None |
-| Toolbar | Step through key results: previous, 2 of 4, next |
-| Content | The current key result large: value, status, confidence by person, latest note, decision and follow-up input |
-| Side panel | Agenda: all key results with their state |
-| Components | ContentBox, ConfidenceBars, SidePanel, FollowUpInput |
+| Toolbar | None; the step controls (previous, 2 of 4, next) sit in the box header |
+| Content | The current key result large: value, status, confidence by person, latest note, blocked tasks on it with who can unblock and the open help request, and a decision or next-step input that creates a task on the key result |
+| Side panel | Agenda: all key results with their state and blocked-task count |
+| Components | ContentBox, ConfidenceBars, SidePanel, TaskList, HelpRequestCard, QuickAdd |
 
 #### Strategy › Initiatives · Workload view
 
@@ -1073,7 +1056,7 @@ Layout: [`w-init-workload`](../../../docs/screens/wireframes/w-init-workload.htm
 | Purpose | Planned hours per person against their capacity, week by week. |
 | Header | Period picker · New initiative (primary) |
 | Summary | None |
-| Toolbar | Search · Filter · view switch Table / Kanban / Workload (Workload active) · Display |
+| Toolbar | Search · Filter · Show (Initiatives; kept when switching views) · count · view switch Table / Kanban / Workload (Workload active) · Display |
 | Content | One row per person: weekly bars of planned hours against capacity; over capacity in red |
 | Side panel | None |
 | Components | PageToolbar, ContentBox, WorkloadBars |
@@ -1138,46 +1121,6 @@ Layout: [`w-form-help`](../../../docs/screens/wireframes/w-form-help.html) · ca
 | Side panel | 600 px modal over the page |
 | Components | Modal, Field, PersonOrTeamPicker, TextArea, DateField, Checkbox, Button |
 
-#### Home › My team · Work and Help wanted
-
-ID: `w-home-team-work`
-
-![Home › My team · Work and Help wanted](../../../public/specs/okr/pages/w-home-team-work.png)
-
-Layout: [`w-home-team-work`](../../../docs/screens/wireframes/w-home-team-work.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
-
-[Full size](https://altely.com/specs/okr/pages/w-home-team-work.png) · F19 Tasks and collaboration (v21)
-
-| Region | Specification |
-| --- | --- |
-| Purpose | Who in the team is on what, what is blocked, and where help is wanted, from and to the team (F19, AC62, AC66). |
-| Header | Period picker · Start planning session (primary) |
-| Summary | Signal cards (4): on track · blocked tasks · help wanted · what moved |
-| Toolbar | None (dashboard) |
-| Content | Who is on what: one row per person with doing now, blocked, due this week · Initiative updates (working out loud) |
-| Side panel | Help wanted: open requests from the team and to the team, with who asked, for what and since when; Offer help, Accept, Decline |
-| Components | SignalCard, ContentBox, DataTable, PersonAvatar, StatusPill, HelpRequestCard, FeedItem |
-
-#### Home › Me · My work
-
-ID: `w-home-me-work`
-
-![Home › Me · My work](../../../public/specs/okr/pages/w-home-me-work.png)
-
-Layout: [`w-home-me-work`](../../../docs/screens/wireframes/w-home-me-work.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
-
-[Full size](https://altely.com/specs/okr/pages/w-home-me-work.png) · F19 Tasks and collaboration (v21)
-
-| Region | Specification |
-| --- | --- |
-| Purpose | Everything I have to do this week in one list: check-ins due and tasks I own or help on (F19, AC65). |
-| Header | Period picker · Check in now (primary) |
-| Summary | Signal cards (4) for me |
-| Toolbar | None (dashboard) |
-| Content | My work: grouped Overdue · Today · This week; each row is a check-in or a task with where it belongs; Check in or tick to complete in place |
-| Side panel | Waiting on me: help requests and asks to accept or decline, questions to answer |
-| Components | SignalCard, ContentBox, DataTable, Button, StatusPill, HelpRequestCard |
-
 #### Teams › All teams
 
 ID: `w-teams-all`
@@ -1193,7 +1136,7 @@ Layout: [`w-teams-all`](../../../docs/screens/wireframes/w-teams-all.html) · ca
 | Purpose | Every team in one list: who leads it, how its OKRs are doing, what is blocked and where it needs or gives help (F20, AC69). |
 | Header | Period picker · New team (admins) |
 | Summary | None |
-| Toolbar | Search · Filter (department, lead, needs attention) · Show is not used here · count · view switch Table · Cards |
+| Toolbar | Search · Filter (department, lead, needs attention) · Show is not used here · count · view switch Table · Cards (Cards reuses the shared CardGrid). Empty state: "No teams yet" with Add team for admins |
 | Content | One row per team: name and department, lead, members, on track (share of key results), checked in this week, blocked tasks, help wanted (from · to), contributing to (initiatives of other teams). My teams first. A row opens the team page |
 | Side panel | None |
 | Components | PageToolbar, ContentBox, DataTable, PersonAvatar, StatusPill |
@@ -1210,13 +1153,14 @@ Layout: [`w-team-overview`](../../../docs/screens/wireframes/w-team-overview.htm
 
 | Region | Specification |
 | --- | --- |
-| Purpose | A team's week in one place: how its OKRs are doing, who is on what, what is blocked, and help between teams (F20, AC70, AC71). Home › My team opens this page for your own team. |
-| Header | Kicker: Teams · department · lead; title = team name; period picker · Team check-in (primary) · Follow |
-| Summary | Signal cards (4): on track · blocked tasks · help wanted · what moved |
-| Toolbar | None (dashboard) |
-| Content | Our key results (compact) · Who is on what · Initiative updates, including initiatives we contribute to |
-| Side panel | Help wanted: from us and to us, with Accept, Decline, Offer help |
-| Components | SignalCard, ContentBox, DataTable, PersonAvatar, StatusPill, HelpRequestCard, FeedItem |
+| Purpose | A team's week in one place, action first: what the team owes today, then how its OKRs and work are going and where help is wanted (F20 AC70, AC71; F21 AC80–AC86). Home › My team opens this page for your own team. |
+| Header | Kicker: Teams · department · lead; title = team name; Period picker · Team check-in (primary) · Follow |
+| Summary | Needs us card: team check-ins due · asks and help requests to us · blocked tasks · decisions waiting. Then 3 answer tiles: Are we on track? (sparkline) · What moved? · What needs a look? |
+| Toolbar | On the key results box only: Search · Filter · Show (default Objectives · Key results) · count |
+| Content | Our key results grouped by objective (tree) · Who is on what, including helpers from other teams · Initiative updates, including initiatives we contribute to |
+| Side panel | Help wanted: from us and to us (Accept, Decline, Offer help) · What changed since your last visit · Check-ins this week |
+| Components | NeedsYouCard, SignalCard, Sparkline, ContentBox, PageToolbar, ShowLevels, DataTable (tree), HelpRequestCard, FeedItem, PersonAvatar, StatusPill |
+| Notes | Same layout and content as Home › My team (one page, two paths). Uses the Home (action first) template. |
 
 #### Team page · Work
 
@@ -1230,13 +1174,53 @@ Layout: [`w-team-work`](../../../docs/screens/wireframes/w-team-work.html) · ca
 
 | Region | Specification |
 | --- | --- |
-| Purpose | All work the team owns or does: its initiatives, initiatives of other teams it contributes to, and tasks its members do, each tied to an outcome (F20, AC72, AC73). |
-| Header | As the team page |
+| Purpose | All work the team owns or does: its initiatives, initiatives of other teams it contributes to, and tasks its members do, each tied to an outcome (F20, AC73, AC77). |
+| Header | As the team page: kicker Teams · department · lead; Period picker · Follow · Team check-in (primary) |
 | Summary | None |
-| Toolbar | Search · Filter (person, status) · Show (default Initiatives · Tasks) · Ours · Contributing · All · count · view switch Table · Kanban · Timeline |
+| Toolbar | Search · Filter (person, status) · Show (default Initiatives · Tasks) · Ours · Contributing · All · count of tasks · view switch Table · Kanban · Timeline |
 | Content | Tree: initiative (owning team, contributing teams, counts) › tasks. Initiatives we contribute to are marked 'Contributing' with what we deliver. Tasks done by our members on other teams' initiatives show here too |
 | Side panel | None; rows open the initiative or task side window |
 | Components | PageToolbar, ContentBox, DataTable (tree), StatusPill, PersonAvatar, TeamChip |
+
+#### Team page · OKRs
+
+ID: `w-team-okrs`
+
+![Team page · OKRs](../../../public/specs/okr/pages/w-team-okrs.png)
+
+Layout: [`w-team-okrs`](../../../docs/screens/wireframes/w-team-okrs.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
+
+[Full size](https://altely.com/specs/okr/pages/w-team-okrs.png) · F20 Teams
+
+| Region | Specification |
+| --- | --- |
+| Purpose | The team's objectives and key results, and key results other teams share with us (F20, AC72). |
+| Header | As the team page: kicker Teams · department · lead; Period picker · Follow · Team check-in (primary) |
+| Summary | None |
+| Toolbar | Search · Filter (owner, status) · Show (default Objectives · Key results) · count · view switch Table · Cards · Kanban · Timeline · Display |
+| Content | The Execution list scoped to the team: our objectives › key results; a group "Shared with us" lists other teams' key results we contribute to, with our share |
+| Side panel | None; rows open the objective or key result side window |
+| Components | PageToolbar, ShowLevels, ContentBox, DataTable (tree), StatusPill, PersonAvatar, TeamChip |
+
+#### Team page · Help wanted
+
+ID: `w-team-help`
+
+![Team page · Help wanted](../../../public/specs/okr/pages/w-team-help.png)
+
+Layout: [`w-team-help`](../../../docs/screens/wireframes/w-team-help.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
+
+[Full size](https://altely.com/specs/okr/pages/w-team-help.png) · F20 Teams
+
+| Region | Specification |
+| --- | --- |
+| Purpose | Help requests from and to the team, with who asked, for what and since when; anyone can offer help (F19, F20, AC79, AC92). |
+| Header | As the team page: kicker Teams · department · lead; Period picker · Follow · Team check-in (primary) |
+| Summary | None |
+| Toolbar | Search · Filter (status, person) · From us · To us · All · count |
+| Content | Two groups. To us: Open requests first (overdue after 3 working days marked), with Accept, Decline and Offer help; Accepted ones with who took them. From us: Open, Accepted and Done, with Withdraw, Remind and Mark done |
+| Side panel | None; a row opens the request with its thread |
+| Components | PageToolbar, ContentBox, GroupSection, HelpRequestCard, StatusPill, PersonAvatar |
 
 #### Team page · Members
 

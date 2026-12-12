@@ -45,8 +45,8 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </style></head><body>
 <nav class="rail"><a class="brand" href="/specs/hub/index.html">Altely<small>Spec hub</small></a>
 <input id="navfilter" type="search" placeholder="Find a file" aria-label="Find a file"><div class="grp">Start</div><a class="item" href="/specs/hub/index.html">Overview</a><a class="item" href="/specs/hub/CLAUDE.html">Agent instructions (CLAUDE.md)</a><div class="grp">Platform</div><a class="item" href="/specs/hub/platform/index.html">Platform foundation</a><a class="item" href="/specs/hub/platform/design-system/navigation.html">Navigation</a><a class="item" href="/specs/hub/platform/design-system/anatomy.html">Page anatomy</a><a class="item" href="/specs/hub/platform/design-system/components.html">Components</a><a class="item" href="/specs/hub/platform/design-system/visual-style.html">Visual style</a><a class="item" href="/specs/hub/platform/collaboration.html">Collaboration model</a><div class="grp">Feature · OKRs</div><a class="item" href="/specs/hub/features/okr/index.html">OKR feature</a><a class="item" href="/specs/hub/features/okr/requirements.html">Requirements</a><a class="item" href="/specs/hub/features/okr/screens.html">Screens</a><a class="item" href="/specs/hub/features/okr/design.html">Design</a><a class="item active" href="/specs/hub/features/okr/tasks.html">Tasks</a><a class="item" href="/specs/hub/features/okr/research.html">Research</a><a class="item" href="/specs/hub/features/okr/changelog.html">Changelog</a><div class="grp">Screens</div><a class="item" href="/specs/hub/screens/gallery.html">Screen catalogue</a><a class="item" href="/specs/hub/screens/index.html">Catalogue (table)</a><div class="grp">Build log</div><a class="item" href="/specs/hub/shipped.html">Shipped features</a><div class="grp">Elsewhere</div><a class="item ext" href="/specs/okr-feature-spec.html">Published OKR spec (one page)</a><a class="item ext" href="https://claude.ai/artifact/4d4Z6okkG6HTGQKDdU6G2u" target="_blank" rel="noopener">Design canvas</a><a class="item ext" href="https://github.com/torlambrechts-sketch/altely.com" target="_blank" rel="noopener">Repository</a></nav>
-<main><div class="meta"><span>File: <code>docs/features/okr/tasks.md</code></span><a href="https://github.com/torlambrechts-sketch/altely.com/blob/main/docs/features/okr/tasks.md" target="_blank" rel="noopener">View on GitHub</a></div><div class="doc"><h1 id="okr-feature-tasks-build-plan-f1f20">OKR feature: tasks (build plan, F1–F20)</h1>
-<p>Each slice names the acceptance criteria (OKR-AC-nn) it satisfies; each e2e test names the ID it proves.</p>
+<main><div class="meta"><span>File: <code>docs/features/okr/tasks.md</code></span><a href="https://github.com/torlambrechts-sketch/altely.com/blob/main/docs/features/okr/tasks.md" target="_blank" rel="noopener">View on GitHub</a></div><div class="doc"><h1 id="okr-feature-tasks-build-plan-f1f21">OKR feature: tasks (build plan, F1–F21)</h1>
+<p>Each slice names the acceptance criteria it owns (OKR-AC-nn, PLAT-AC-nn); each AC has one owning slice, and a later slice that touches it again lists it as "re-verified". Each e2e test names the ID it proves. A ✅ means the slice is logged in <code>docs/shipped.md</code>; an AC listed as <em>partial</em> still has a gap, named in the row.</p>
 <p>Goal set by Tor on 2026-12-10: complete the features in <code>docs/features/okr/requirements.md</code> (published as <code>public/specs/okr-feature-spec.html</code>). We build in the order below, one slice per PR. Tor said not to ask about each change, so every slice follows this plan as its approved spec. Each slice ships the same way:</p>
 <ol>
 <li>Build it.</li>
@@ -55,7 +55,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li>Migrate live if the schema changed, merge, and check live.</li>
 </ol>
 <p>Every slice is the smallest version that meets the spec's acceptance criteria (ACs).</p>
-<h2 id="already-shipped-features-017">Already shipped (features 0–17)</h2>
+<h2 id="already-shipped-before-slice-18">Already shipped before slice 18</h2>
 <ul>
 <li><strong>Cycles (F1):</strong> quarters, start next period, history, carry-over.</li>
 <li><strong>Objectives and key results (F2/F3):</strong> create and edit, owners, contributors, supports link.</li>
@@ -66,6 +66,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li><strong>Strategy views (F5/F11, part):</strong> Home overview, Strategy, Outline, Kanban.</li>
 </ul>
 <h2 id="slices-in-build-order">Slices, in build order</h2>
+<p>Numbers 38–42 were folded into slice 43 and are not used. Next build order: <strong>67 → 61 → 62 → 63 → 65 (PR #97) → 66 → 68</strong>.</p>
 <table>
 <thead>
 <tr>
@@ -73,163 +74,186 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <th>Slice</th>
 <th>Spec</th>
 <th>Data</th>
-<th>Acceptance</th>
+<th>Acceptance (owned; re-verified)</th>
+<th>Depends on</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>18</td>
-<td><strong>Check-in v2</strong>: confidence 1–10, "No change", skip with reason, previous value and expected value shown while typing, "Confidence drop" flag (3+ points)</td>
+<td>✅ <strong>Check-in v2</strong>: confidence 1–10, "No change", skip with reason, previous value and expected value shown while typing, "Confidence drop" flag (3+ points)</td>
 <td>F6, F7</td>
 <td><code>check_ins.confidence</code>, <code>skipped</code>, <code>skip_reason</code></td>
 <td>OKR-AC-09 (flag)</td>
+<td>—</td>
 </tr>
 <tr>
 <td>19</td>
-<td><strong>Key result rules</strong>: direction (increase / decrease), weight 1–3, baseline locked after the first check-in, objective type Committed / Aspirational, progress formula per direction, weighted objective progress</td>
+<td>✅ <strong>Key result rules</strong>: direction (increase / decrease), weight 1–3, baseline locked after the first check-in, objective type Committed / Aspirational, progress formula per direction, weighted objective progress</td>
 <td>F2, F3, F7</td>
 <td><code>key_results.direction</code>, <code>weight</code>; <code>objectives.kind</code></td>
 <td>OKR-AC-04</td>
+<td>—</td>
 </tr>
 <tr>
 <td>20</td>
-<td><strong>Calculated status and override</strong>: status from progress vs the expected line (on / risk / off thresholds); the owner may override with a reason; the override clears at the next check-in</td>
+<td>✅ <strong>Calculated status and override</strong>: status from progress vs the expected line (on / risk / off thresholds); the owner may override with a reason; the override clears at the next check-in</td>
 <td>F7</td>
 <td><code>key_results.override_status</code>, <code>override_reason</code></td>
 <td>OKR-AC-07, OKR-AC-08</td>
+<td>—</td>
 </tr>
 <tr>
 <td>21</td>
-<td><strong>Notifications inbox and reminders</strong>: in-app inbox in the top bar (unread count, read / unread); Friday check-in-due and Monday missing reminders by email (cron, weekdays only), team lead told after 2 misses; triggers: confidence drop, status turned risk / off, ask requested / declined, mention; mute per trigger in Settings › Notifications</td>
+<td>✅ <strong>Notifications inbox and reminders</strong>: in-app inbox in the top bar (unread count, read / unread); Friday check-in-due and Monday missing reminders by email (cron, weekdays only), team lead told after 2 misses; triggers: confidence drop, status turned risk / off, ask requested / declined, mention; mute per trigger in Settings › Notifications</td>
 <td>F12</td>
 <td><code>notifications</code>, prefs</td>
 <td>OKR-AC-18</td>
+<td>—</td>
 </tr>
 <tr>
 <td>22</td>
-<td><strong>Discussion and kudos</strong>: a thread on objectives, key results and check-ins (Discussion tab), @mentions notify, resolve / reopen, reactions on check-ins, kudos on done key results; team feed on the team view</td>
+<td>✅ <strong>Discussion and kudos</strong>: a thread on objectives, key results and check-ins (Discussion tab), @mentions notify, resolve / reopen, reactions on check-ins, kudos on done key results; team feed on the team view</td>
 <td>F18</td>
 <td><code>comments</code>, <code>reactions</code></td>
+<td>none (supporting work)</td>
 <td>—</td>
 </tr>
 <tr>
 <td>23</td>
-<td><strong>History tab and Compare</strong>: timeline of events per objective and key result, with type filters; Reports › Compare two dates (values, statuses, changes with before / after, actor, time; dates in the link)</td>
+<td>✅ <strong>History tab and Compare</strong>: timeline of events per objective and key result, with type filters; Reports › Compare two dates (values, statuses, changes with before / after, actor, time; dates in the link)</td>
 <td>F14</td>
 <td>events (exists)</td>
 <td>OKR-AC-14</td>
+<td>—</td>
 </tr>
 <tr>
 <td>24</td>
-<td><strong>Reports</strong>: Reports page with Cycle overview, By priority, By team (check-in rate), Trend, Check-in discipline (heat map), Cycle comparison; CSV export</td>
+<td>✅ <strong>Reports</strong>: Reports page with Cycle overview, By priority, By team (check-in rate), Trend, Check-in discipline (heat map), Cycle comparison; CSV export</td>
 <td>F11</td>
 <td>—</td>
+<td>none (supporting work)</td>
 <td>—</td>
 </tr>
 <tr>
 <td>25</td>
-<td><strong>Quality checker</strong>: rule hints while typing (title length, task verbs, no target, target = baseline, limits, no supports link) and an A–D score on objectives</td>
+<td>✅ <strong>Quality checker</strong>: rule hints while typing (title length, task verbs, no target, target = baseline, limits, no supports link) and an A–D score on objectives</td>
 <td>F8 (wave 1)</td>
 <td>—</td>
 <td>OKR-AC-11</td>
+<td>—</td>
 </tr>
 <tr>
 <td>26</td>
-<td><strong>Planning and approval</strong>: approval state per objective (Draft → In review → Approved → Published); Send to review is blocked without a supports link; approve / request changes with a comment; Planning board per unit in the next period; Publish period</td>
+<td>✅ <strong>Planning and approval</strong>: approval state per objective (Draft → In review → Approved → Published); Send to review is blocked without a supports link; approve / request changes with a comment; Planning board per unit in the next period; Publish period</td>
 <td>F9, F1</td>
 <td><code>objectives.approval</code>, <code>review_note</code></td>
 <td>OKR-AC-02, OKR-AC-03, OKR-AC-01</td>
+<td>—</td>
 </tr>
 <tr>
 <td>27</td>
-<td><strong>Dependencies v2 and alignment</strong>: decline an ask with a reason, which raises the requesting key result's risk flag; Strategy › Alignment matrix (teams × pillars) with coverage ("No OKRs support this")</td>
+<td>✅ <strong>Dependencies v2 and alignment</strong>: decline an ask with a reason, which raises the requesting key result's risk flag; Strategy › Alignment matrix (teams × pillars) with coverage ("No OKRs support this")</td>
 <td>F5</td>
 <td><code>follow_ups.status</code> + <code>declined</code>, <code>decline_reason</code></td>
 <td>OKR-AC-10</td>
+<td>—</td>
 </tr>
 <tr>
 <td>28</td>
-<td><strong>Mid-cycle review and change requests</strong>: Reviews tab with an auto-drafted mid-cycle page (progress vs expected, at-risk, stale &gt; 14 days, declined asks, confidence trend); target change requests with a reason, approved by the unit lead; markers on the chart</td>
+<td>✅ <strong>Mid-cycle review and change requests</strong>: Reviews tab with an auto-drafted mid-cycle page (progress vs expected, at-risk, stale &gt; 14 days, declined asks, confidence trend); target change requests with a reason, approved by the unit lead; markers on the chart</td>
 <td>F10</td>
 <td><code>change_requests</code></td>
 <td>OKR-AC-12</td>
+<td>—</td>
 </tr>
 <tr>
 <td>29</td>
-<td><strong>Team retrospective and confidence accuracy</strong>: three questions per team at close, plus mid-cycle confidence vs final score</td>
+<td>✅ <strong>Team retrospective and confidence accuracy</strong>: three questions per team at close, plus mid-cycle confidence vs final score</td>
 <td>F10</td>
 <td><code>retros</code></td>
 <td>OKR-AC-13 (close completeness)</td>
+<td>—</td>
 </tr>
 <tr>
 <td>30</td>
-<td><strong>Visibility and roles</strong>: private objectives with a reason (owner, unit lead, admins); board viewer role sees only company OKRs; trash for 30 days with restore</td>
+<td>✅ <strong>Visibility and roles</strong>: private objectives with a reason (owner, unit lead, admins); board viewer role sees only company OKRs; trash for 30 days with restore</td>
 <td>F13, F2</td>
 <td><code>objectives.visibility</code>, <code>deleted_at</code></td>
 <td>OKR-AC-15, OKR-AC-16, OKR-AC-24</td>
+<td>—</td>
 </tr>
 <tr>
 <td>31</td>
-<td><strong>Suggested edits</strong>: people without edit rights suggest a new title; the owner accepts or declines; the decision is logged</td>
+<td>✅ <strong>Suggested edits</strong>: people without edit rights suggest a new title; the owner accepts or declines; the decision is logged</td>
 <td>F2</td>
 <td><code>suggestions</code></td>
 <td>OKR-AC-21</td>
+<td>—</td>
 </tr>
 <tr>
 <td>32</td>
-<td><strong>Health metrics</strong>: up to 8 per unit with green / amber / red thresholds, checked in on Friday, 4-week trend, a red-for-2-weeks hint</td>
+<td>✅ <strong>Health metrics</strong>: up to 8 per unit with green / amber / red thresholds, checked in on Friday, 4-week trend, a red-for-2-weeks hint</td>
 <td>F16</td>
 <td><code>health_metrics</code>, <code>health_checkins</code></td>
+<td>OKR-AC-90</td>
 <td>—</td>
 </tr>
 <tr>
 <td>33</td>
-<td><strong>OKR library</strong>: templates by function and priority type, "Start from template" in New objective</td>
+<td>✅ <strong>OKR library</strong>: templates by function and priority type, "Start from template" in New objective</td>
 <td>F17</td>
 <td><code>templates</code> (seeded)</td>
+<td>OKR-AC-91</td>
 <td>—</td>
 </tr>
 <tr>
 <td>34</td>
-<td><strong>OKR import</strong>: CSV with column mapping, preview with errors per row, import as drafts</td>
+<td>✅ <strong>OKR import</strong>: CSV with column mapping, preview with errors per row, import as drafts</td>
 <td>F15 (wave 1)</td>
 <td>—</td>
 <td>OKR-AC-17</td>
+<td>—</td>
 </tr>
 <tr>
 <td>35</td>
-<td><strong>Cycle settings</strong>: check-in day, custom length (4–26 weeks), "added late" flag, .ics calendar download</td>
+<td>✅ <strong>Cycle settings</strong>: check-in day, custom length (4–26 weeks), "added late" flag, .ics calendar download</td>
 <td>F1</td>
 <td>org settings</td>
+<td>none (supporting work)</td>
 <td>—</td>
 </tr>
 <tr>
 <td>36</td>
-<td><strong>Team planning session</strong>: look back, ideas, dot voting (3 each), top ideas to drafts, confidence poll</td>
+<td>✅ <strong>Team planning session</strong>: look back, ideas, dot voting (3 each), top ideas to drafts, confidence poll</td>
 <td>F9 (P14, UF11)</td>
 <td>session tables</td>
+<td>none (supporting work)</td>
 <td>—</td>
 </tr>
 <tr>
 <td>37</td>
-<td><strong>Board pack</strong>: company OKRs review laid out to print or save as PDF</td>
+<td>✅ <strong>Board pack</strong>: company OKRs review laid out to print or save as PDF</td>
 <td>F11 (UF9)</td>
 <td>—</td>
+<td>none (supporting work)</td>
 <td>—</td>
 </tr>
 <tr>
 <td>43</td>
-<td><strong>Initiatives</strong>: Strategy › Initiatives (status, tasks, hours, next milestone, linked key results), workload per person, team capacity; a key result's Work with Link work / New initiative, "Work done, outcome not moving", blocked count; Send to review blocked when nothing links the objective to strategy or work; "Linked initiatives" as a progress source</td>
+<td>✅ <strong>Initiatives</strong>: Strategy › Initiatives (status, tasks, hours, next milestone, linked key results), workload per person, team capacity; a key result's Work with Link work / New initiative, "Work done, outcome not moving", blocked count; Send to review blocked when nothing links the objective to strategy or work; "Linked initiatives" as a progress source</td>
 <td>F4</td>
 <td><code>initiatives</code>, <code>kr_initiatives</code>, <code>units.capacity_hours</code></td>
-<td>OKR-AC-03</td>
+<td>OKR-AC-03 (re-verified)</td>
+<td>—</td>
 </tr>
 <tr>
 <td>44</td>
-<td><strong>Fast check-ins</strong>: "Check in on all" on Home › Me with one Submit all and one Undo; back-dated check-ins up to 14 days with effective date and entry time</td>
+<td>✅ <strong>Fast check-ins</strong>: "Check in on all" on Home › Me with one Submit all and one Undo; back-dated check-ins up to 14 days with effective date and entry time</td>
 <td>F6 (P4, UF4)</td>
 <td><code>check_ins.effective_on</code></td>
 <td>OKR-AC-05, OKR-AC-06</td>
+<td>—</td>
 </tr>
 <tr>
 <td>45</td>
@@ -237,13 +261,15 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <td>F2</td>
 <td>user prefs</td>
 <td>OKR-AC-26, OKR-AC-28–30</td>
+<td>—</td>
 </tr>
 <tr>
 <td>46</td>
 <td>✅ <strong>Map canvas</strong>: objectives and key results as a pan/zoom tree with supports links, filters and focus</td>
 <td>F5</td>
 <td>—</td>
-<td>OKR-AC-31–38</td>
+<td>OKR-AC-31–33, PLAT-AC-34–38</td>
+<td>—</td>
 </tr>
 <tr>
 <td>47</td>
@@ -251,6 +277,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <td>F2, F3</td>
 <td><code>objectives.description</code>, <code>co_owners</code>, <code>tags</code>; <code>key_results.due_on</code>, <code>cadence</code></td>
 <td>OKR-AC-20</td>
+<td>—</td>
 </tr>
 <tr>
 <td>48</td>
@@ -258,6 +285,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <td>F1, F5, F7, F10</td>
 <td>status/state enums</td>
 <td>OKR-AC-27</td>
+<td>—</td>
 </tr>
 <tr>
 <td>49</td>
@@ -265,19 +293,22 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <td>F3, F18, F13</td>
 <td><code>kr_shares</code>, <code>feedback</code></td>
 <td>OKR-AC-22–24</td>
+<td>—</td>
 </tr>
 <tr>
 <td>50</td>
 <td>✅ <strong>Reports v2</strong>: filters, saved and shared reports, weekly digest email, follow an objective</td>
 <td>F11, F12</td>
 <td><code>saved_reports</code>, <code>follows</code></td>
+<td>none (supporting work)</td>
 <td>—</td>
 </tr>
 <tr>
 <td>51</td>
 <td>✅ <strong>Org settings v2</strong>: terminology (Objective/Goal…), status thresholds, templates save and publish</td>
-<td>F17, F19</td>
+<td>F17, org settings</td>
 <td>org settings</td>
+<td>none (supporting work)</td>
 <td>—</td>
 </tr>
 <tr>
@@ -285,6 +316,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <td>✅ <strong>More integrations</strong>: Excel import, Google Sheets, HubSpot, Salesforce sources, Slack inline check-ins, write API, SSO</td>
 <td>F15, F13</td>
 <td>—</td>
+<td>none (supporting work)</td>
 <td>—</td>
 </tr>
 <tr>
@@ -292,48 +324,55 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <td>✅ <strong>List and alignment views</strong> (spec P2, P3): Outline first among the OKR views, group by team / owner / status, Cards view, CSV export, bulk owner edit; Alignment Tree and Chart views beside the Matrix; Foundation discussion</td>
 <td>P2, P3, F5</td>
 <td>—</td>
+<td>none (supporting work)</td>
 <td>—</td>
 </tr>
 <tr>
 <td>54</td>
 <td>✅ <strong>Page anatomy</strong> (spec v15): page tabs are pages, one toolbar view switch, Display (group by strategic priority / team / owner / status, sort, fields), Export in ⋯, selection bar with Bulk edit, no section sidebar; spec listener Action</td>
-<td>OKR-AC-39–OKR-AC-42, P2</td>
+<td>P2</td>
 <td>—</td>
+<td>PLAT-AC-39–42</td>
 <td>—</td>
 </tr>
 <tr>
 <td>55</td>
 <td>✅ <strong>Ask Altely + one toolbar</strong>: Ask Altely (search and questions, Ctrl+K), inbox in the top bar, page toolbar on Follow-up, Inbox, Reports, Initiatives, Cycle stages; Off track between check-ins, publish activates the cycle, key-result overwrite guard</td>
-<td>OKR-AC-01, OKR-AC-07, OKR-AC-20, OKR-AC-39, OKR-AC-40</td>
+<td>see slice</td>
 <td>—</td>
+<td>OKR-AC-01 (re-verified), OKR-AC-07 (re-verified), OKR-AC-20 (re-verified), PLAT-AC-39, PLAT-AC-40</td>
 <td>—</td>
 </tr>
 <tr>
 <td>56</td>
 <td>✅ <strong>Spec audit, second pass</strong>: target change effective date and approver inbox, close needs every decision, Compare actors and check-ins, reminders at 09:00 local, live Timeline</td>
-<td>OKR-AC-12, OKR-AC-13, OKR-AC-14, OKR-AC-18, OKR-AC-28</td>
+<td>see slice</td>
 <td>0033</td>
+<td>OKR-AC-12 (re-verified), OKR-AC-13 (re-verified), OKR-AC-14 (re-verified), OKR-AC-18 (re-verified), OKR-AC-28</td>
 <td>—</td>
 </tr>
 <tr>
 <td>57</td>
 <td>✅ <strong>Reviews and sessions</strong>: published quarterly review for board viewers, planning session Submit with approver inbox, Map search and status filter, team check-in mode</td>
-<td>OKR-AC-24, OKR-AC-25, OKR-AC-31, F6</td>
+<td>F6</td>
 <td>0034</td>
+<td>OKR-AC-24 (re-verified), OKR-AC-25, OKR-AC-31</td>
 <td>—</td>
 </tr>
 <tr>
 <td>58</td>
 <td>✅ <strong>Side windows to v17</strong> (w-side-objective, w-side-kr, w-side-history, w-form-discussion): 600 px floating side window and modal, ‹ › ⤢ ✕, status line, key result tabs Overview · Check-ins · Work · History · Discussion, footer Edit target / Check in and Share / Follow / Add key result, History by day with Since and Compare, suggested target edits</td>
-<td>OKR-AC-04, OKR-AC-08, OKR-AC-12, OKR-AC-14, OKR-AC-19, OKR-AC-21</td>
+<td>see slice</td>
 <td>—</td>
+<td>OKR-AC-04 (re-verified), OKR-AC-08 (re-verified), OKR-AC-12 (re-verified), OKR-AC-14 (re-verified), OKR-AC-19, OKR-AC-21 (re-verified)</td>
 <td>—</td>
 </tr>
 <tr>
 <td>58b</td>
 <td>✅ <strong>Forms in the side window</strong> (w-form-objective, w-form-kr, w-form-checkin, w-form-dependency): new / edit objective with a live quality box (grade A–D, ✓ checks, ! hints), new / edit key result with a metric switch and a live preview line, weekly check-in for all due key results with a 1–10 confidence scale, ask another team with a "What they will see" preview; actions pinned in the footer</td>
-<td>OKR-AC-05, OKR-AC-11</td>
+<td>see slice</td>
 <td>—</td>
+<td>OKR-AC-05 (re-verified), OKR-AC-11 (re-verified)</td>
 <td>—</td>
 </tr>
 <tr>
@@ -341,7 +380,8 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <td>✅ <strong>Cycle wave 1: history, snapshots, fixes</strong> (cycle evaluation, spec v18): log cycle settings changes and automatic steps (auto-Closing, trash purge) with actor "system"; Settings › OKRs › Cycle › History; start and close snapshots of each period; Session looks back at the current period; "Start planning session" button text on Home › My team; unlinked count on the coverage strip; Start next period warns and lists ungraded objectives instead of blocking</td>
 <td>F1, F9, F10</td>
 <td><code>period_snapshots</code>; events actor "system"</td>
-<td>OKR-AC-13, OKR-AC-46–OKR-AC-52</td>
+<td>OKR-AC-13 (re-verified), OKR-AC-46–OKR-AC-52</td>
+<td>—</td>
 </tr>
 <tr>
 <td>60</td>
@@ -349,48 +389,71 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <td>F1, F9, F10</td>
 <td>—</td>
 <td>OKR-AC-53–OKR-AC-56</td>
-</tr>
-<tr>
-<td>61</td>
-<td><strong>Tasks: the object and one tree</strong> (F19, spec v20): <code>tasks</code> table (one parent: initiative or key result; owner, collaborators, due date, status To do · Doing · Blocked · Done, blocked reason, order) through <code>writeWithEvents</code> with Undo; initiative side window › Tasks tab (list, quick add, tick to complete); key result Work tab lists its initiatives' counts and its own tasks; the shared Show switch (<code>ShowLevels</code> in the FilterBar; see docs/platform Show switch) on every list page with its page defaults, so Execution can show the chain down to tasks; Kanban by task status; initiative open, done and blocked counts calculated from tasks and used by "Work done, outcome not moving"; migrate Follow-up actions to tasks; tasks never move key result progress unless its source is initiatives</td>
-<td>F19, F4</td>
 <td>—</td>
-<td>OKR-AC-57, OKR-AC-58, OKR-AC-59, OKR-AC-67, OKR-AC-68</td>
-</tr>
-<tr>
-<td>62</td>
-<td><strong>Tasks: working together</strong> (F19): ask for help on a task, initiative or key result to a person or a team (asks extended), accept joins the task, decline needs a reason; Blocked asks "Who can unblock this?" and creates the request; blocked tasks on the key result and in the team check-in; join a task as collaborator; discussion threads (F18) on tasks and initiatives</td>
-<td>F19, F18</td>
-<td>61</td>
-<td>OKR-AC-60, OKR-AC-61, OKR-AC-63, OKR-AC-64</td>
-</tr>
-<tr>
-<td>63</td>
-<td><strong>Tasks: my work and the team</strong> (F19): Home › Me › My work (check-ins due and tasks due this week, overdue first, complete in place); Home › My team › Help wanted (open requests from and to the team; anyone can offer help); initiative updates to the initiative, the team feed and the weekly digest</td>
-<td>F19, F12, F16</td>
-<td>62</td>
-<td>OKR-AC-62, OKR-AC-65, OKR-AC-66</td>
 </tr>
 <tr>
 <td>64</td>
 <td>✅ <strong>Correctness fixes from the v22 review</strong>: edits saved per field, so a field someone else changed meanwhile survives and only the same field changed by both is refused (OKR-AC-20); confidence ≤ 4 makes a key result at risk (design.md); expected progress runs to the key result's due date; the missed-reminder week follows the check-in day; publishing the whole cycle tells everyone (F9); board viewers cannot comment, react or resolve; deleting a person is logged with Undo; tree groups and History sections remember open or closed (PLAT-AC-45); texts moved to <code>lib/strings.ts</code></td>
 <td>F7, F9, F12, F18</td>
 <td>—</td>
-<td>OKR-AC-20, PLAT-AC-45</td>
+<td>OKR-AC-20 (re-verified), PLAT-AC-45</td>
+<td>—</td>
+</tr>
+<tr>
+<td>67</td>
+<td><strong>Fixes from the v23 spec review (code)</strong>: check-in rights as F13 (admin, CEO and unit lead may check in; <code>canCheckIn</code>); a key result owner edits and deletes their own key result; Undo of a check-in logs a "removed" event with source "undo", and <code>undo()</code> logs inserts and deletes; objectives, key results and initiatives go to Trash for 30 days, tasks, comments, updates and help requests delete after ConfirmDelete with Undo; the 30-day purge and auto-Closing run from the daily cron with actor "system" and source "job"; tracked writes in <code>lib/db/actions.ts</code> go through <code>writeWithEvents</code> with <code>org_id</code> filters; every <code>can*</code> rule is exported from <code>permissions.ts</code>; <code>canSee</code> on an initiative parent; route <code>loading</code>, <code>error</code> and <code>not-found</code> files; one focus ring and keyboard paths for Kanban and Timeline drag; tokens <code>--size-drawer</code> 600, <code>--size-modal</code> 560, <code>--kicker</code>; navy overview tokens removed; e2e titles use PLAT-AC for 34–45; missing tests for OKR-AC-01 (whole-cycle publish), 03 (blocker), 04, 08 (clearing), 09, 14 (actor, time), 18 (Monday reminder and lead), 19 (presence in a side window), 21 (decline), 47, 48, 52, and PLAT-AC-43, 44, 45</td>
+<td>Data model and rules; F13; Shared components</td>
+<td>migration for trash on initiatives</td>
+<td>PLAT-AC-43, PLAT-AC-44; re-verified: OKR-AC-01, 03, 04, 08, 09, 14, 18, 19, 21, 47, 48, 52, PLAT-AC-45</td>
+<td>—</td>
+</tr>
+<tr>
+<td>61</td>
+<td><strong>Tasks: the object and one tree</strong> (F19): <code>tasks</code> and <code>task_collaborators</code> through <code>writeWithEvents</code> with Undo, a database check for exactly one parent (initiative or key result), the typed initiative count columns dropped; initiative side window › Tasks tab (quick add, tick to complete, Join); key result Work tab with its initiatives' counts and its own tasks, completion shown beside the key result and never in its progress; the shared ShowLevels control on every list page with page defaults; views follow the lowest level shown; the task migration (Follow-up actions to tasks, asks to help requests). PR #97 builds part of this as 61a: OKR-AC-57 stays partial there until My work (68)</td>
+<td>F19, F4, Shared components</td>
+<td><code>tasks</code>, <code>task_collaborators</code>, <code>help_requests</code> (migration from <code>follow_ups</code>)</td>
+<td>OKR-AC-57 (partial until 68), OKR-AC-58, OKR-AC-59, OKR-AC-67, OKR-AC-68, OKR-AC-88, OKR-AC-89</td>
+<td>67</td>
+</tr>
+<tr>
+<td>62</td>
+<td><strong>Help requests and working together</strong> (F19): one help request model (Open, Accepted, Done, Declined, Withdrawn) to a person or a team about a key result, initiative or task; for a team any member who is not read-only answers and the first accept takes it, with the Actor passed to the domain rule; accept on a task joins it; decline needs a reason and flags the key result; withdraw and mark done; lead reminder after 3 working days; Blocked asks "Who can unblock this?" and creates the request; blocked tasks on the key result and in the team check-in (Team page · Team check-in); join and leave a task; discussion on tasks and initiatives; F12 triggers for tasks and help requests; one Ask for help form (w-form-help) replaces the old ask form</td>
+<td>F19, F5, F12, F13, F18</td>
+<td><code>help_requests</code></td>
+<td>OKR-AC-60, OKR-AC-61, OKR-AC-63, OKR-AC-64, OKR-AC-92; re-verified: OKR-AC-10</td>
+<td>61</td>
+</tr>
+<tr>
+<td>63</td>
+<td><strong>Team collaboration lists</strong> (F19, F20): team page › Help wanted tab (w-team-help) with Accept, Decline, Offer help, Remind, Withdraw; initiative updates (post, edit, delete) on the initiative, in What changed and in the weekly digest; Follow-up lists tasks and help requests (w-follow-me, w-follow-all)</td>
+<td>F19, F20, F12</td>
+<td><code>initiative_updates</code></td>
+<td>OKR-AC-66, OKR-AC-79</td>
+<td>62</td>
 </tr>
 <tr>
 <td>65</td>
-<td><strong>Teams: the team page</strong> (F20, spec v23): Teams in the rail; All teams list; team page with Overview (reuses Home › My team), OKRs (the Execution list scoped to the team, Show default Objectives · Key results), Work (initiatives and tasks, Show default Initiatives · Tasks, Ours · Contributing · All), Help wanted (F19 list) and Members (read only; editing stays in Settings); Home › My team opens your team's page</td>
-<td>F20, F19</td>
+<td><strong>Teams: the team page</strong> (F20, PR #97): Teams in the rail; All teams; team page with Overview, OKRs (with "Shared with us"), Work, Help wanted and Members; Home › My team opens the home team's page, with a team picker for people in several teams. In PR #97, OKR-AC-73 and OKR-AC-79 are partial: contributing teams come in 66 and the Help wanted list in 63</td>
+<td>F20</td>
+<td>—</td>
+<td>OKR-AC-69, OKR-AC-70, OKR-AC-71, OKR-AC-72, OKR-AC-76</td>
 <td>61</td>
-<td>OKR-AC-69, OKR-AC-70, OKR-AC-71, OKR-AC-72, OKR-AC-73, OKR-AC-76, OKR-AC-79</td>
 </tr>
 <tr>
 <td>66</td>
-<td><strong>Teams: contributing teams</strong> (F20): <code>initiative_teams</code> (team, contact, what they deliver) through <code>writeWithEvents</code> with Undo; initiative side window Overview shows owning and contributing teams; contributing members add, take and complete tasks and comment, status and close stay with the owning team; a task shows for the owning team and the doer's team; no task without a parent</td>
-<td>F20, F4, F19</td>
-<td>65</td>
-<td>OKR-AC-74, OKR-AC-75, OKR-AC-77, OKR-AC-78</td>
+<td><strong>Teams: contributing teams</strong> (F20): <code>initiative_teams</code> (team, contact, what they deliver) through <code>writeWithEvents</code> with Undo; added and removed by the initiative owner or the owning team's lead; initiative side window Overview shows owning and contributing teams with tasks done and open; contributing members add, take (assign to me) and complete tasks, post updates and comment; status, closing and deleting stay with the owning team; others can only join; a task shows on the owning team's Work tab, the doer's home team Work tab and in My work</td>
+<td>F20, F4, F13</td>
+<td><code>initiative_teams</code></td>
+<td>OKR-AC-73, OKR-AC-74, OKR-AC-75, OKR-AC-77, OKR-AC-93</td>
+<td>65, 63</td>
+</tr>
+<tr>
+<td>68</td>
+<td><strong>Home: action first</strong> (F21): one Home template on Company, Me and the team page Overview: Needs you card (check-ins due, help requests, decisions, overdue or blocked work, each acting in place with Undo), three answer tiles with the confidence sparkline, key results grouped by objective with Show (no Unit column, no confidence chart, no donut), My work on Me, Who is on what and Initiative updates on the team, side column with Help wanted, What changed since your last visit (<code>home_visits</code>) and Teams or Check-ins this week. Layouts: w-home-company, w-home-team, w-home-me, w-team-overview</td>
+<td>F21, F19</td>
+<td><code>home_visits</code></td>
+<td>OKR-AC-80, OKR-AC-81, OKR-AC-82, OKR-AC-83, OKR-AC-84, OKR-AC-85, OKR-AC-86, OKR-AC-87, OKR-AC-65; completes OKR-AC-57</td>
+<td>63, 65</td>
 </tr>
 </tbody>
 </table>

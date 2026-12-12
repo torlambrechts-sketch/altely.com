@@ -60,7 +60,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li>Tokens in two layers (primitives → semantic). Tailwind is reset to our scales only: 6 type sizes, a 4 px spacing grid, 3 radii + full, 2 shadows, 2 animation durations.</li>
 <li>Every component snapped to the scales: 20 font sizes became 6, and leftover feature tokens were removed. Controls take variants only.</li>
 <li>Templates: ListPage, ListBox (table / board / cards + search, filters) and DetailDrawer. Settings › Organization uses them; people and units open in the drawer.</li>
-<li>Enforced by the <code>design/tokens</code> lint rule. A <code>/&lt;org&gt;/dev/ui</code> catalogue with a screenshot baseline.</li>
+<li>Enforced by the <code>design/tokens</code> lint rule. A <code>/&amp;lt;org&amp;gt;/dev/ui</code> catalogue with a screenshot baseline.</li>
 <li>Left out: FormPage and OverviewPage templates (built with the first feature that needs them), a restyle, Storybook and Figma, dark mode, mobile.</li>
 </ul>
 <h2 id="2-home-v1-company-my-team-me-2026-12-09">2. Home v1: Company, My team, Me (2026-12-09)</h2>
@@ -128,7 +128,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <h2 id="9-create-and-edit-okrs-v1-2026-12-09">9. Create and edit OKRs v1 (2026-12-09)</h2>
 <ul>
 <li>New objective (Outline header and Home › My team): team, title (max 120), owner, the key result it supports, and a pillar for company objectives. The new objective opens in its drawer.</li>
-<li>Objective drawer (<code>?open=obj:&lt;id&gt;</code>; objective rows in the Outline and My team open it): owner, what it supports (opens that key result), pillar, its key results; Edit, Add key result and Delete.</li>
+<li>Objective drawer (<code>?open=obj:&amp;lt;id&amp;gt;</code>; objective rows in the Outline and My team open it): owner, what it supports (opens that key result), pillar, its key results; Edit, Add key result and Delete.</li>
 <li>Key result form (Add key result, and Edit in the key result drawer): title, owner, contributors, format (number / € / % / minutes), start and target. Past check-ins stay when the target changes; progress follows.</li>
 <li>Delete asks first and says what goes with it ("1 key result and 7 check-ins"); Undo brings back the key results, check-ins, contributors, follow-ups and links from objectives that supported them.</li>
 <li>Rules in <code>lib/domain/okrEdit.ts</code> (unit-tested): admins and the team's leads create objectives in that team; they and the objective's owner edit and delete it and its key results. Server actions in <code>lib/db/okrEditActions.ts</code> check again, with Zod and <code>writeWithEvents</code>.</li>
@@ -181,7 +181,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </ul>
 <h2 id="16-carry-over-v1-2026-12-10">16. Carry-over v1 (2026-12-10)</h2>
 <ul>
-<li>People who can edit an objective in the current period see "Carry over to <next period>" in its drawer. After a confirm, the objective is copied into the next period with only its unfinished key results; each starts at its latest value with the same target, owner and contributors. The toast has Undo.</li>
+<li>People who can edit an objective in the current period see "Carry over to &lt;next period&gt;" in its drawer. After a confirm, the objective is copied into the next period with only its unfinished key results; each starts at its latest value with the same target, owner and contributors. The toast has Undo.</li>
 <li>The original stays as history and shows "Carried over to Q3 FY27". The copy shows "Carried over from Q2 FY27" (new column <code>objectives.carried_from_id</code>, migration <code>0005_carry_over</code>). An objective can be carried once.</li>
 <li><code>canCarry</code> / <code>carriedKrs</code> in <code>lib/domain/carryOver.ts</code> (unit-tested). e2e: carry, Undo, carry again, find the copy in the next period, delete it.</li>
 <li>Spec v7 (F1/F10) places carry-over in the quarter close as one decision (Done / Carry over / Drop). The close step can call the same action later.</li>
@@ -448,7 +448,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li>Settings › OKRs › Cycle (admins edit, others read): the current and next period with their dates;</li>
 <li>the check-in day (Monday–Friday, default Friday): "check-in due" reminders go out that day, and "missed" reminders on the next working day;</li>
 <li>the length of the next period (4–26 weeks); later periods follow it; Save shows a toast with Undo;</li>
-<li>"Download calendar (.ics)" (<code>/&lt;org&gt;/calendar.ics</code>): for every open period, the planning week (3 weeks before the start), the weekly check-in, the mid-cycle review and the close;</li>
+<li>"Download calendar (.ics)" (<code>/&amp;lt;org&amp;gt;/calendar.ics</code>): for every open period, the planning week (3 weeks before the start), the weekly check-in, the mid-cycle review and the close;</li>
 <li>objectives added 2 or more weeks into an active period show "Added late" in their side window (demo: Deliver bundles on time).</li>
 <li><strong>Data:</strong> <code>orgs.settings.checkInDay</code>; no migration. Demo objectives are now dated in the planning week before their period. Rules in <code>lib/domain/cycle.ts</code> (unit-tested).</li>
 <li><strong>Left out:</strong> a separate annual cycle, editing a period's dates, a Closing state with a grading window, cycle kickoff notes and announcements, countdown chips, team readiness on the cycle, and department champions.</li>
@@ -472,7 +472,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </ul>
 <h2 id="2026-12-10--integrations-slack-teams-webhooks-and-the-public-api-slice-38-spec-f15">2026-12-10 — Integrations: Slack, Teams, webhooks and the public API (slice 38, spec F15)</h2>
 <ul>
-<li><strong>What it does:</strong> Settings › Integrations (admins): add a Slack, Teams or generic webhook for check-ins and worsened status, send a test, see the last delivery status, remove with Undo; create an API key (shown once) and revoke it. API v1 with a Bearer key: <code>GET /api/v1/objectives</code>, <code>GET /api/v1/key-results</code>, <code>POST /api/v1/key-results/&lt;id&gt;/check-ins</code>.</li>
+<li><strong>What it does:</strong> Settings › Integrations (admins): add a Slack, Teams or generic webhook for check-ins and worsened status, send a test, see the last delivery status, remove with Undo; create an API key (shown once) and revoke it. API v1 with a Bearer key: <code>GET /api/v1/objectives</code>, <code>GET /api/v1/key-results</code>, <code>POST /api/v1/key-results/&amp;lt;id&amp;gt;/check-ins</code>.</li>
 <li><strong>Data:</strong> <code>api_keys</code> (only a SHA-256 hash is stored), <code>webhooks</code> (migration 0020); rules in <code>lib/domain/integrations.ts</code> (https only, private hosts blocked, Slack/Teams hosts checked; unit-tested). The demo org records deliveries without sending.</li>
 <li><strong>Left out:</strong> Jira/Linear sync, Slack slash commands and interactive check-ins, OAuth apps, per-key scopes and rate limits.</li>
 </ul>
@@ -556,7 +556,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </ul>
 <h2 id="2026-12-10--more-integrations-excel-sheets-hubspot-salesforce-slack-write-api-sso-slice-52-spec-f13-f15">2026-12-10 — More integrations: Excel, Sheets, HubSpot, Salesforce, Slack, write API, SSO (slice 52, spec F13, F15)</h2>
 <ul>
-<li><strong>What it does:</strong> Import OKRs and Invite people take an Excel file (.xlsx, first sheet) as well as CSV. Key results can sync from a Google Sheets cell (shared sheet, e.g. <code>B4</code>), a HubSpot deal measure (open pipeline, won deals or won amount) or a Salesforce report value, with HubSpot and Salesforce connections in Settings › Integrations. With a Slack connection (team ID), <code>/checkin</code> lists your key results and <code>/checkin &lt;key result&gt; &lt;value&gt; [note]</code> checks in. The API key can now create objectives (<code>POST /api/v1/objectives</code>) and key results (<code>POST /api/v1/objectives/{id}/key-results</code>), acting as the key's owner. With <code>OIDC_ISSUER</code>, <code>OIDC_CLIENT_ID</code> and <code>OIDC_CLIENT_SECRET</code> set, sign-in shows "Sign in with SSO" (OpenID Connect with PKCE; only people who already have a login get in).</li>
+<li><strong>What it does:</strong> Import OKRs and Invite people take an Excel file (.xlsx, first sheet) as well as CSV. Key results can sync from a Google Sheets cell (shared sheet, e.g. <code>B4</code>), a HubSpot deal measure (open pipeline, won deals or won amount) or a Salesforce report value, with HubSpot and Salesforce connections in Settings › Integrations. With a Slack connection (team ID), <code>/checkin</code> lists your key results and <code>/checkin &amp;lt;key result&amp;gt; &amp;lt;value&amp;gt; [note]</code> checks in. The API key can now create objectives (<code>POST /api/v1/objectives</code>) and key results (<code>POST /api/v1/objectives/{id}/key-results</code>), acting as the key's owner. With <code>OIDC_ISSUER</code>, <code>OIDC_CLIENT_ID</code> and <code>OIDC_CLIENT_SECRET</code> set, sign-in shows "Sign in with SSO" (OpenID Connect with PKCE; only people who already have a login get in).</li>
 <li><strong>Data:</strong> new source and connection kinds; parsers in <code>lib/domain/xlsx.ts</code>, <code>connectors.ts</code>, <code>slack.ts</code> and <code>lib/auth/oidc.ts</code> (unit-tested). New env: <code>SLACK_SIGNING_SECRET</code>, <code>OIDC_*</code>.</li>
 <li><strong>Left out:</strong> SAML, creating accounts on first SSO sign-in (SCIM), Slack interactive buttons and reminders, Salesforce OAuth (uses an access token), Excel sheets other than the first.</li>
 </ul>
@@ -586,7 +586,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </ul>
 <h2 id="2026-12-10--spec-listener-github-action">2026-12-10 — Spec listener (GitHub Action)</h2>
 <ul>
-<li><strong>What it does:</strong> <code>.github/workflows/spec-sync.yml</code> runs when a push to main changes <code>public/specs/**</code>, or when started by hand with a "since" commit. Claude Code reads the spec diff, changelog and changed mockups, updates the application on a <code>spec-sync/&lt;sha&gt;</code> branch following CLAUDE.md, adds tests, logs the change here and runs <code>npm run check</code>. The workflow then runs build + e2e and opens a pull request with Claude's summary and the e2e result. It never merges.</li>
+<li><strong>What it does:</strong> <code>.github/workflows/spec-sync.yml</code> runs when a push to main changes <code>public/specs/**</code>, or when started by hand with a "since" commit. Claude Code reads the spec diff, changelog and changed mockups, updates the application on a <code>spec-sync/&amp;lt;sha&amp;gt;</code> branch following CLAUDE.md, adds tests, logs the change here and runs <code>npm run check</code>. The workflow then runs build + e2e and opens a pull request with Claude's summary and the e2e result. It never merges.</li>
 <li><strong>Removed 11 Dec 2026:</strong> the workflow was dropped; spec changes are built by instructing Claude Code directly.</li>
 <li><strong>Setup:</strong> the repository secret <code>ANTHROPIC_API_KEY</code>. API usage is billed per run.</li>
 <li><strong>Left out:</strong> auto-merge, screenshots in the pull request.</li>
@@ -639,8 +639,8 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </ul>
 <h2 id="2026-12-11--ask-altely-drafts-an-objective-from-a-goal-or-a-priority-compare-shows-where-a-change-came-from-f8-f14-ac14">2026-12-11 — Ask Altely drafts an objective from a goal or a priority; Compare shows where a change came from (F8, F14, AC14)</h2>
 <ul>
-<li><strong>What it does:</strong> In <strong>Ask Altely</strong>, any text that is not one of the built-in questions also offers <strong>Draft an objective: <text></strong>. It opens Execution with the New objective form, and the objective with 3–4 key results is drafted from that goal straight away (Claude when a key is set, the rules otherwise; baselines start at 0). Nothing is created until the person presses Create, so Undo is the usual Undo of the create. In <strong>Reports › Compare</strong>, the "Changed by" column and the change list show where a check-in came from (Slack, the API or a connected source), as History does.</li>
-<li><strong>Data:</strong> no migration. The link is <code>/&lt;org&gt;/execution?draft=&lt;goal&gt;</code>; <code>NewObjectiveButton</code> opens the form from it and drops the parameter when the form closes. e2e in <code>e2e/drafts.spec.ts</code>.</li>
+<li><strong>What it does:</strong> In <strong>Ask Altely</strong>, any text that is not one of the built-in questions also offers <strong>Draft an objective: &lt;text&gt;</strong>. It opens Execution with the New objective form, and the objective with 3–4 key results is drafted from that goal straight away (Claude when a key is set, the rules otherwise; baselines start at 0). Nothing is created until the person presses Create, so Undo is the usual Undo of the create. In <strong>Reports › Compare</strong>, the "Changed by" column and the change list show where a check-in came from (Slack, the API or a connected source), as History does.</li>
+<li><strong>Data:</strong> no migration. The link is <code>/&amp;lt;org&amp;gt;/execution?draft=&amp;lt;goal&amp;gt;</code>; <code>NewObjectiveButton</code> opens the form from it and drops the parameter when the form closes. e2e in <code>e2e/drafts.spec.ts</code>.</li>
 <li><strong>Priorities:</strong> asking "priorities" lists the strategic priorities (with any other words narrowing the list); picking one drafts a company objective for it with the Pillar already set. <code>askIntent(...).priorities</code> in <code>lib/domain/ask.ts</code> (unit-tested).</li>
 <li><strong>Left out:</strong> nothing.</li>
 </ul>
@@ -755,7 +755,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li><strong>Image export (F5):</strong> "Save as image" asks for the whole picture or only the visible area (maps) and adds the status legend under it; the minimap is left out.</li>
 <li><strong>Live review (F10):</strong> the agenda timer is stored on the review and shared through its heartbeat, so every screen shows the same item and time; leads, admins or the scribe start it (Undo). The day before a scheduled review, leads and admins get a notification.</li>
 <li><strong>Charts and report emails (F11):</strong> a point on a key result's progress chart starts a comment on that week; the weekly saved-report email carries the headline numbers (also in the inbox) and attaches the key results as CSV.</li>
-<li><strong>Share links (F13):</strong> on Reports › Board, admins create an anonymous, read-only link to the board pack that works until a date (from tomorrow up to 90 days), see their links and revoke them (Undo). <code>/share/&lt;token&gt;</code> shows the company OKRs only, without signing in; an expired or revoked link says so. Only a hash of the token is stored, and the link is shown once.</li>
+<li><strong>Share links (F13):</strong> on Reports › Board, admins create an anonymous, read-only link to the board pack that works until a date (from tomorrow up to 90 days), see their links and revoke them (Undo). <code>/share/&amp;lt;token&amp;gt;</code> shows the company OKRs only, without signing in; an expired or revoked link says so. Only a hash of the token is stored, and the link is shown once.</li>
 <li><strong>Planning session (P14):</strong> leads, admins and the facilitator merge a duplicate idea into another; its votes move over (a person who voted on both gets that vote back); Undo restores both.</li>
 <li><strong>Data:</strong> migration 0043 (published_reviews timer columns, share_links table).</li>
 <li><strong>Left out:</strong> guests (external advisors) stay in wave 3 as the spec says; share links cover the board pack only.</li>

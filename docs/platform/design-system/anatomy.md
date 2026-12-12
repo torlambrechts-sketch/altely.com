@@ -4,7 +4,7 @@
 
 Every page in every module (Strategy, OKRs, Teams, Work, Meetings, Insights) is built from the same nine parts in the same order, so pages, views, filters and actions are always in the same place.
 
-1. **Icon rail:** Home · Strategy · Execution · Follow-up · Reports; Settings at the bottom. Modules only.
+1. **Icon rail:** Home · Strategy · Execution · Teams · Follow-up · Reports; Settings at the bottom. Modules only.
 2. **Top bar (72 px):** collapse, breadcrumb Altely / Module / Page, Ask Altely, organisation button, inbox bell, person menu.
 3. **Tab row (48 px):** always present, directly under the top bar, uppercase; the module's tabs (Home: Company · My team · Me). One row only, never views.
 4. **Page header:** kicker (organisation · period · week · days left) with help; title = the tab's name, or the section's name on pages with sections. No description line, no chips.

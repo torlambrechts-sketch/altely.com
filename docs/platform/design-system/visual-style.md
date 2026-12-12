@@ -24,7 +24,7 @@ The logo is the **peak mark**: an A drawn as a summit in one round-ended line, w
 | `--soft` | #edeff4 | Sub-tab track, skeletons, hover on icon buttons |
 | `--fg` / `--fg-2` / `--fg-muted` | #14142b / #2e2e45 / #46465a | Text, secondary text, labels and table headers |
 | `--line` / `--line-subtle` / `--line-input` | #e3e5ec / #edeff4 / #bfc3d1 | Box borders, row dividers, input borders |
-| `--on-accent-soft` | #d6dbff | Labels inside the navy overview box |
+| `--on-accent-soft` | #d6dbff | Retired: there are no navy boxes; remove from the tokens |
 | `--danger` | #dc2645 | Delete buttons, alert badges on the rail |
 | `--scrim` | rgb(11 16 53 / 0.45) | Behind drawers and modals |
 
@@ -34,7 +34,7 @@ The logo is the **peak mark**: an A drawn as a summit in one round-ended line, w
 | --- | --- | --- |
 | Status pill | `--st-on/risk/off/done/ns` (bg, text, dot) | Rounded-full pill, 8 px dot + semibold word; never colour alone |
 | On track / At risk / Off track | #e3f5ec·#0e5e39 / #fff3dc·#8a4b07 / #fde7ea·#9f1d33 | Same words and colours in lists, drawers, reports and digests |
-| Status on the navy box | `--ov-ok` #86efac, `--ov-warn` #facc15, `--ov-off` #f59e9e | Dots inside the overview box |
+| Status on the navy box | `--ov-ok` #86efac, `--ov-warn` #facc15, `--ov-off` #f59e9e | Retired with the navy box; remove from the tokens |
 | Unit tag | `--unit-company/department/team` | Uppercase 12 px 800 tag: amber company, navy department, green team |
 | Progress bar | `--track` + `--accent` | 6 px, fully rounded |
 | Charts | `--chart-bar` #a9cbf2, `--chart-bar-now` #0000a0, `--chart-ideal` #94a3b8, `--chart-axis` #e3e5ec | Expected line dashed in ideal grey; the current period in navy |
@@ -48,7 +48,7 @@ The logo is the **peak mark**: an A drawn as a summit in one round-ended line, w
 | lg | 20 / 28 | 700 | Side panel and modal titles |
 | base | 16 / 24 | 400 | Body, inputs |
 | sm | 14 / 20 | 400–700 | Tables, buttons, labels, page tabs (700, uppercase, letter-spaced) |
-| xs kicker | 12 / 16 | 800, uppercase | Kicker above titles, in blue #1F3FD1 (organisation · cycle · week) |
+| xs kicker | 12 / 16 | 800, uppercase | Kicker above titles, in the --kicker token (#1F3FD1; add it to the tokens) (organisation · cycle · week) |
 
 Font: Source Sans 3 (variable). English only, desktop only, minimum width 1280 px.
 
@@ -72,5 +72,5 @@ Font: Source Sans 3 (variable). English only, desktop only, minimum width 1280 p
 | Top bar | 72 px | Collapse button, breadcrumb “Altely / Module / Page”, Ask Altely and organisation buttons (navy outline, radius 10), person avatar. The cycle and team pickers sit in the page header |
 | Page tabs | under the top bar | Uppercase 14 px bold, about 24 px apart, 3 px navy underline on the active tab; one row per module (OKRs: Overview · List · Alignment · Check-ins · Planning · Reviews · Reports · Library) |
 | Content | Full width, with side room | Scales to fill the window right of the icon rail at every screen size, with room kept on both sides: 48 px side padding from 1440 px wide, 32 px from 1024 px, 16 px below. No fixed maximum width: tables, boards and timelines stretch with the window; running text (descriptions, comments) keeps a readable line of about 80 characters. Page background #F4F6FB. PageHeader: kicker in blue #1F3FD1 (organisation · cycle · week), title 28 px bold, help, actions; then content boxes. |
-| Side panel | 440 px | Floating card 12 px from the window edges, radius 16, shadow; context line and title; previous, next, expand and close buttons; footer actions |
+| Side panel | 600 px (--size-drawer) | Floating card 12 px from the window edges, radius 16, shadow; context line and title; previous, next, expand and close buttons; footer actions |
 | Modal | 560 px | 64 px from the top, radius 16, header and footer rules |
