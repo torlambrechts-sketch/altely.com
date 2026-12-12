@@ -31,7 +31,7 @@ async function context(ctx: Ctx, objId: string) {
   if (!o) return null;
   const [units, krs, [p]] = await Promise.all([
     getUnits(ctx.org.id),
-    db.select({ id: keyResults.id, startValue: keyResults.startValue, target: keyResults.target }).from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.objectiveId, o.id))),
+    db.select({ id: keyResults.id, startValue: keyResults.startValue, target: keyResults.target }).from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, ctx.org.id), eq(keyResults.objectiveId, o.id))),
     o.periodId ? db.select({ state: periods.state }).from(periods).where(and(eq(periods.orgId, ctx.org.id), eq(periods.id, o.periodId))) : Promise.resolve([] as { state: string }[]),
   ]);
   const linked = new Set((await db.select({ k: krInitiatives.keyResultId }).from(krInitiatives).where(eq(krInitiatives.orgId, ctx.org.id))).map((r) => r.k));
@@ -131,7 +131,7 @@ export async function publishApproved(slug: string, periodId: string): Promise<R
     ops.push(...(await writeWithEvents.update(ctx, "periods", plan.activate, { state: "current" }, { section: "periods" })));
     ops.push(await takeSnapshot(ctx.org.id, plan.activate, "start", ctx.me.id)); // AC52
   }
-  const krOwners = (await db.select({ ownerId: keyResults.ownerId }).from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), inArray(keyResults.objectiveId, rows.map((r) => r.id))))).map((k) => k.ownerId);
+  const krOwners = (await db.select({ ownerId: keyResults.ownerId }).from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, ctx.org.id), inArray(keyResults.objectiveId, rows.map((r) => r.id))))).map((k) => k.ownerId);
   const label = ps.find((p) => p.id === pid)?.label ?? "";
   // F9: publishing the whole cycle tells everyone; a partial publish tells the owners.
   const everyone = plan.whole ? (await db.select({ id: people.id }).from(people).where(eq(people.orgId, ctx.org.id))).map((p) => p.id) : [];

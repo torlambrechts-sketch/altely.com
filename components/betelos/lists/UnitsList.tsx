@@ -20,7 +20,7 @@ import type { TeamInfo, RosterRow } from "../home/types";
 /** A company key result a team supports; opens its drawer. */
 function KrLink({ id, title }: { id: string; title: string }) {
   const props = useItemProps()(`kr:${id}`);
-  return <span {...props} role="button" className="rounded-full bg-selected px-3 text-xs font-bold text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent">{title}</span>;
+  return <span {...props} role="button" className="rounded-full bg-selected px-3 text-xs font-bold text-accent outline-none hover:underline">{title}</span>;
 }
 
 /** One person on a team: who, their role here, what they own / help with, and their other units. */

@@ -44,7 +44,7 @@ const TREND = Array.from({ length: 13 }, (_, i) => {
 const WEEKS = [12, 20, 31, 25, -8, 14, 30, 38].map((v, i) => ({ label: `W${43 + i}`, value: v }));
 
 /** Semantic colour tokens shown as swatches (names only; values live in app/tokens.css). */
-const COLOURS = ["page", "surface", "soft", "selected", "fg", "fg-2", "fg-muted", "line", "line-subtle", "line-input", "accent", "accent-hover", "on-accent-muted", "on-accent-soft", "danger", "danger-fg", "danger-bg", "track", "chart-bar", "chart-bar-now", "chart-axis", "chart-ideal", "pillar-1", "pillar-2", "pillar-3", "pillar-4"];
+const COLOURS = ["page", "surface", "soft", "selected", "fg", "fg-2", "fg-muted", "line", "line-subtle", "line-input", "accent", "accent-hover", "on-accent-muted", "danger", "danger-fg", "danger-bg", "track", "chart-bar", "chart-bar-now", "chart-axis", "chart-ideal", "pillar-1", "pillar-2", "pillar-3", "pillar-4"];
 const TYPE = [["text-2xl", "40 / 48"], ["text-xl", "28 / 36"], ["text-lg", "20 / 28"], ["text-base", "16 / 24"], ["text-sm", "14 / 20"], ["text-xs", "12 / 16"]] as const;
 const SPACE = [["w-1", 4], ["w-2", 8], ["w-3", 12], ["w-4", 16], ["w-6", 24], ["w-8", 32], ["w-12", 48]] as const;
 const RADIUS = ["rounded-control", "rounded-box", "rounded-panel", "rounded-full"] as const;

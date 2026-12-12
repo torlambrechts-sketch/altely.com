@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import { objectives, keyResults } from "@/db/schema";
 import type { Ctx } from "./context";
@@ -8,7 +8,7 @@ import { canSeeObjective } from "@/lib/domain/visibility";
 
 /** Whether the viewer may see this objective (or the objective of this key result): private, trash and board-viewer rules (F13). */
 export async function canSee(ctx: Ctx, on: "objective" | "kr", id: string): Promise<boolean> {
-  const objId = on === "objective" ? id : (await db.select({ o: keyResults.objectiveId }).from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, id))))[0]?.o;
+  const objId = on === "objective" ? id : (await db.select({ o: keyResults.objectiveId }).from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, id))))[0]?.o;
   if (!objId) return false;
   const [o] = await db.select().from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.id, objId)));
   return !!o && canSeeObjective(ctx.actor, o, await getUnits(ctx.org.id));

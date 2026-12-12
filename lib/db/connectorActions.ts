@@ -1,6 +1,6 @@
 "use server";
 // Data connectors (F15): Jira/Linear connections (admins) and a key result's data source (whoever may edit the objective).
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
 import { connections, krSources, keyResults, objectives } from "@/db/schema";
@@ -41,7 +41,7 @@ export async function removeConnection(slug: string, kind: string): Promise<Resu
 }
 
 async function editable(ctx: Ctx, krId: string) {
-  const [k] = await db.select({ id: keyResults.id, objectiveId: keyResults.objectiveId }).from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
+  const [k] = await db.select({ id: keyResults.id, objectiveId: keyResults.objectiveId }).from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
   if (!k) return null;
   const [o] = await db.select({ unitId: objectives.unitId, ownerId: objectives.ownerId }).from(objectives).where(eq(objectives.id, k.objectiveId));
   return o && canEditObjective(ctx.actor, o) ? k : null;

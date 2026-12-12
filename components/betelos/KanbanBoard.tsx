@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useT } from "./Strings";
 import { cn } from "./cn";
 import { useItemProps } from "./drawer/useItem";
 
@@ -14,6 +15,27 @@ export function KanbanBoard<C>({ columns, cards, column, cardKey, renderCard, on
   const item = useItemProps();
   const [drag, setDrag] = useState<C | null>(null);
   const [over, setOver] = useState<string | null>(null);
+  // Keyboard drag (components.md "Keyboard and focus"): Space picks a card up, ← → choose the column, Space drops, Escape cancels.
+  const [held, setHeld] = useState<{ key: string; to: string } | null>(null);
+  const t = useT();
+  const colName = (v: string) => columns.find((x) => x.value === v)?.label ?? v;
+  const keys = (c: C) => (e: React.KeyboardEvent) => {
+    if (!onMove || e.target !== e.currentTarget) return;
+    const k = cardKey(c);
+    if (e.key === " ") {
+      e.preventDefault(); e.stopPropagation();
+      if (held?.key !== k) { setHeld({ key: k, to: column(c) }); return; }
+      const to = held.to; setHeld(null); setOver(null);
+      if (to !== column(c)) onMove(c, to);
+    } else if (held?.key === k && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
+      e.preventDefault(); e.stopPropagation();
+      const i = columns.findIndex((x) => x.value === held.to);
+      const to = columns[i + (e.key === "ArrowLeft" ? -1 : 1)];
+      if (to) { setHeld({ key: k, to: to.value }); setOver(to.value); }
+    } else if (held?.key === k && e.key === "Escape") {
+      e.preventDefault(); e.stopPropagation(); setHeld(null); setOver(null);
+    }
+  };
   return (
     <div className="grid gap-3 pt-2" style={{ gridTemplateColumns: `repeat(${columns.length}, minmax(0,1fr))` }} aria-label={label}>
       {columns.map((col) => {
@@ -31,15 +53,16 @@ export function KanbanBoard<C>({ columns, cards, column, cardKey, renderCard, on
             {col.badge && <div className="px-1">{col.badge}</div>}
             {list.map((c) => (
               <article key={cardKey(c)} draggable={!!onMove} onDragStart={() => setDrag(c)} {...item(itemKey?.(c))}
-                aria-keyshortcuts={onMove ? "Alt+ArrowLeft Alt+ArrowRight" : undefined}
-                // Keyboard moves: Alt+← / Alt+→ move the card to the column before or after, the same as a drop.
-                onKeyDownCapture={(e) => { if (!onMove || !e.altKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return; const i = columns.findIndex((x) => x.value === column(c)); const to = columns[i + (e.key === "ArrowLeft" ? -1 : 1)]; if (to) { e.preventDefault(); e.stopPropagation(); onMove(c, to.value); } }} className="cursor-grab rounded-control border border-line bg-surface p-3 shadow-box outline-none focus-visible:ring-2 focus-visible:ring-accent">
+                aria-keyshortcuts={onMove ? "Space ArrowLeft ArrowRight Escape" : undefined}
+                data-held={held?.key === cardKey(c) || undefined} onKeyDownCapture={keys(c)} onBlur={() => { if (held?.key === cardKey(c)) { setHeld(null); setOver(null); } }}
+                className={cn("cursor-grab rounded-control border bg-surface p-3 shadow-box outline-none", held?.key === cardKey(c) ? "border-accent" : "border-line")}>
                 {renderCard(c)}
               </article>
             ))}
           </section>
         );
       })}
+      <p className="sr-only" aria-live="polite">{held ? t("kanban.held", { column: colName(held.to) }) : ""}</p>
     </div>
   );
 }

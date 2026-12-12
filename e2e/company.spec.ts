@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
-test("Strategy › Company OKRs: company objectives by pillar, with support counts; rows open the drawer", async ({ page }) => {
+test("PLAT-AC-40: Strategy › Company OKRs: company objectives by pillar, with support counts; rows open the drawer", async ({ page }) => {
   await page.goto("/northwind/strategy");
   await page.getByRole("tab", { name: "Company OKRs" }).click();
   await expect(page).toHaveURL(/tab=company/);

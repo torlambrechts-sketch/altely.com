@@ -58,7 +58,7 @@ function Thread({ th, on, entityId }: { th: ThreadRow; on: CommentOn; entityId: 
   return (
     <li className="flex flex-col gap-2 border-b border-line-subtle pb-3 last:border-0" data-thread={th.resolved ? "resolved" : "open"}>
       {th.resolved && !show ? (
-        <button type="button" className="rounded-control text-left text-xs text-fg-muted outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent" onClick={() => setShow(true)}>
+        <button type="button" className="rounded-control text-left text-xs text-fg-muted outline-none hover:underline" onClick={() => setShow(true)}>
           {t("discuss.resolvedThread", { who: th.author?.name ?? "", n: th.replies.length })}
         </button>
       ) : <>
@@ -98,7 +98,7 @@ export function Reactions({ checkInId, reactions }: { checkInId: string; reactio
         const r = reactions.find((x) => x.emoji === e);
         return (
           <button key={e} type="button" aria-pressed={!!r?.mine} aria-label={t("discuss.react", { emoji: e, n: r?.n ?? 0 })}
-            className={`flex h-6 items-center gap-1 rounded-full border px-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-accent ${r?.mine ? "border-accent bg-selected text-accent" : "border-line bg-surface text-fg-2 hover:bg-page"}`}
+            className={`flex h-6 items-center gap-1 rounded-full border px-2 text-xs outline-none ${r?.mine ? "border-accent bg-selected text-accent" : "border-line bg-surface text-fg-2 hover:bg-page"}`}
             onClick={() => run(() => toggleReaction(slug, checkInId, e))}>
             <span aria-hidden>{e}</span>{r?.n ? r.n : null}
           </button>

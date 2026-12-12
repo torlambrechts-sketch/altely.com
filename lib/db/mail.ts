@@ -1,5 +1,5 @@
 import "server-only";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import { orgs, people, units, keyResults, followUps } from "@/db/schema";
 import { getStrings, type Ctx } from "./context";
@@ -46,7 +46,7 @@ export async function sendAskMail(ctx: Ctx, followUpId: string, event: AskEvent)
     if (!f || f.kind !== "ask" || !f.toUnitId) return { sent: false };
     const [[unit], [kr], ps] = await Promise.all([
       db.select().from(units).where(and(eq(units.orgId, org), eq(units.id, f.toUnitId))),
-      db.select().from(keyResults).where(and(eq(keyResults.orgId, org), eq(keyResults.id, f.keyResultId))),
+      db.select().from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, org), eq(keyResults.id, f.keyResultId))),
       db.select().from(people).where(eq(people.orgId, org)),
     ]);
     if (!unit || !kr) return { sent: false };

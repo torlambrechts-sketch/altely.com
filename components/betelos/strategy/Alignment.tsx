@@ -36,7 +36,7 @@ export function AlignmentMatrix({ cols, rows: all, q = "" }: { cols: AlignCol[];
               {r.cells.map((objs, i) => (
                 <td key={cols[i]!.id} className="rounded-control bg-page px-2 py-2 align-top">
                   <ul className="m-0 flex list-none flex-col gap-1 p-0">
-                    {objs.map((o) => <li key={o.id}><button type="button" data-item onClick={() => open(`obj:${o.id}`)} className="flex items-start gap-2 rounded-control text-left text-sm text-fg outline-none hover:text-accent focus-visible:ring-2 focus-visible:ring-accent">
+                    {objs.map((o) => <li key={o.id}><button type="button" data-item onClick={() => open(`obj:${o.id}`)} className="flex items-start gap-2 rounded-control text-left text-sm text-fg outline-none hover:text-accent">
                       <i aria-hidden className="mt-2 inline-block h-2 w-2 shrink-0 rounded-full" style={{ background: `var(--st-${tone(o.status)}-dot)` }} />{o.title}</button></li>)}
                   </ul>
                 </td>

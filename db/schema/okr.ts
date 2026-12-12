@@ -59,6 +59,8 @@ export const keyResults = sqliteTable("key_results", {
   objectiveId: text("objective_id").notNull().references(() => objectives.id, { onDelete: "cascade" }),
   unitId: text("unit_id").notNull().references(() => units.id, { onDelete: "cascade" }),
   title: text("title").notNull(),
+  /** Trash (design rule 5): set when deleted; restorable for 30 days, then purged by the daily job. */
+  deletedAt: integer("deleted_at", { mode: "timestamp_ms" }),
   ownerId: text("owner_id").references(() => people.id, { onDelete: "set null" }),
   format: text("format", { enum: KR_FORMATS }).notNull().default("count"),
   startValue: real("start_value").notNull().default(0),
@@ -279,6 +281,8 @@ export const initiatives = sqliteTable("initiatives", {
   spentHours: real("spent_hours").notNull().default(0),
   milestone: text("milestone").notNull().default(""),
   milestoneDate: text("milestone_date"),
+  /** Trash (design rule 5): set when deleted; restorable for 30 days, then purged by the daily job. */
+  deletedAt: integer("deleted_at", { mode: "timestamp_ms" }),
 }, (t) => [index("initiatives_unit").on(t.orgId, t.unitId)]);
 
 /** Which initiatives serve which key result (many to many), with a weight for the "initiatives" progress source. */

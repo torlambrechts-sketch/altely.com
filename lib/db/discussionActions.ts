@@ -1,5 +1,5 @@
 "use server";
-import { and, eq, desc } from "drizzle-orm";
+import { and, eq, desc, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { after } from "next/server";
 import { db } from "@/db/client";
@@ -32,12 +32,12 @@ async function target(ctx: Ctx, on: CommentOn, id: string) {
     return p ? { title: p.label, ownerId: null, unitId: null, link: "execution?tab=planning" } : null;
   }
   if (on === "initiative") {
-    const [i] = await db.select().from(initiatives).where(and(eq(initiatives.orgId, org), eq(initiatives.id, id)));
+    const [i] = await db.select().from(initiatives).where(and(isNull(initiatives.deletedAt), eq(initiatives.orgId, org), eq(initiatives.id, id)));
     return i ? { title: i.title, ownerId: i.ownerId, unitId: i.unitId, link: `strategy?tab=initiatives&open=init:${i.id}` } : null;
   }
   const krId = on === "kr" ? id : (await db.select({ k: checkIns.keyResultId }).from(checkIns).where(and(eq(checkIns.orgId, org), eq(checkIns.id, id))))[0]?.k;
   if (!krId) return null;
-  const [k] = await db.select().from(keyResults).where(and(eq(keyResults.orgId, org), eq(keyResults.id, krId)));
+  const [k] = await db.select().from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, org), eq(keyResults.id, krId)));
   if (!k || !(await canSee(ctx, "kr", k.id))) return null;
   const author = on === "check_in" ? (await db.select({ a: checkIns.authorId }).from(checkIns).where(and(eq(checkIns.orgId, org), eq(checkIns.id, id))))[0]?.a ?? null : null;
   return { title: k.title, ownerId: author ?? k.ownerId, unitId: k.unitId, link: `home?tab=team&open=kr:${k.id}`, kr: k };

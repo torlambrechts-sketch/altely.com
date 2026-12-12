@@ -1,4 +1,4 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
 import { keyResults, objectives, people } from "@/db/schema";
@@ -9,7 +9,6 @@ import { notify } from "./notify";
 import { objectivePeriod } from "./periods";
 import { canEditObjective, targetError } from "@/lib/domain/okrEdit";
 import { canApproveChange, needsApproval, changePatch } from "@/lib/domain/changes";
-import { supportLinks, krChildren } from "./krTree";
 import { limitsOf } from "@/lib/domain/limits";
 import { ancestors } from "@/lib/domain/approval";
 import { formatValue } from "@/lib/domain/okr";
@@ -18,7 +17,7 @@ import { fill } from "@/lib/domain/format";
 export const tr = (ctx: Ctx) => (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
 
 export async function krContext(ctx: Ctx, krId: string) {
-  const [k] = await db.select().from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
+  const [k] = await db.select().from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
   if (!k) return null;
   const [[o], units, per] = await Promise.all([
     db.select().from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.id, k.objectiveId))),
@@ -37,7 +36,8 @@ export const ChangeInput = z.object({
 
 /** Apply an approved change to its key result: set the field, or delete the key result (drop). Returns the undo ops. */
 export async function applyChange(ctx: Ctx, k: typeof keyResults.$inferSelect, cr: { kind: string; after: number; afterText: string }): Promise<UndoOp[]> {
-  if (cr.kind === "drop") return [...(await writeWithEvents.remove(ctx, "keyResults", k.id, await krChildren(ctx, [k.id]), { section: "change", unitId: k.unitId })), ...(await supportLinks(ctx, [k.id]))];
+  // Design rule 5: a dropped key result goes to the trash for 30 days, like any deleted key result.
+  if (cr.kind === "drop") return await writeWithEvents.update(ctx, "keyResults", k.id, { deletedAt: new Date() }, { section: "change", kind: "removed", unitId: k.unitId });
   const patch = changePatch(cr);
   return patch ? await writeWithEvents.update(ctx, "keyResults", k.id, patch, { section: "change", unitId: k.unitId }) : [];
 }

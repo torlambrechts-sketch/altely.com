@@ -39,9 +39,10 @@
   --line-input: var(--gray-300);
   --accent: var(--navy-700);
   --accent-hover: var(--navy-600);
+  /* Kicker above page titles (organisation · cycle · week). */
+  --kicker: var(--navy-500);
   --on-accent: var(--white);
   --on-accent-muted: var(--sky-300);
-  --on-accent-soft: var(--sky-100);
   --danger: var(--red-600);
   --danger-fg: var(--red-700);
   --danger-bg: var(--red-100);
@@ -55,8 +56,6 @@
   --st-off-bg: var(--red-100);    --st-off-tx: var(--red-700);    --st-off-dot: var(--red-600);
   --st-done-bg: #e6eeff;          --st-done-tx: var(--navy-900);  --st-done-dot: var(--navy-500);
   --st-ns-bg: var(--slate-100);   --st-ns-tx: var(--slate-700);   --st-ns-dot: var(--gray-400);
-  /* Status tones on the navy overview box. */
-  --ov-ok: #86efac; --ov-warn: #facc15; --ov-off: #f59e9e;
 
   /* ── Semantic: charts (WeekBars, HealthDonut, ConfidenceRing) ── */
   --chart-bar: var(--sky-300);
@@ -78,13 +77,13 @@
 
   /* ── Layout sizes (the fixed wireframe) ───── */
   --size-rail: 72px;
-  --size-sidebar: 224px;
+  --size-sidebar: 360px; /* Side panel column on the right (anatomy 9). */
   --size-topbar: 72px;
   --size-content: 1200px;
   --size-drawer: 600px;
   /* Expanded side window: the whole content area, 12 px from the rail and the window edge. */
   --size-drawer-wide: calc(100vw - var(--size-rail) - 1.5rem);
-  --size-modal: 600px;
+  --size-modal: 560px;
   --size-modal-max: calc(100vh - 8rem);
   --size-map: 640px;
   --size-minimap: 200px;

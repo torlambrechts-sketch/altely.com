@@ -42,13 +42,13 @@ export async function sessionData(ctx: Ctx, teamId?: string) {
 
   // 4. Confidence poll on the team's draft key results in the next period.
   const objs = await db.select({ id: objectives.id, title: objectives.title }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.periodId, next.id), eq(objectives.unitId, unit.id), isNull(objectives.deletedAt)));
-  const krs = objs.length ? await db.select().from(keyResults).where(inArray(keyResults.objectiveId, objs.map((o) => o.id))) : [];
+  const krs = objs.length ? await db.select().from(keyResults).where(and(isNull(keyResults.deletedAt), inArray(keyResults.objectiveId, objs.map((o) => o.id)))) : [];
   const polls = krs.length ? await db.select().from(confidenceVotes).where(inArray(confidenceVotes.keyResultId, krs.map((k) => k.id))) : [];
   const teamPeople = [...new Set(ms.filter((m) => m.unitId === unit.id).map((m) => m.personId).concat(unit.leadId ? [unit.leadId] : []))];
 
   // 5. Link work and capacity: planned hours of the initiatives linked to the team's draft key results, against the team's capacity.
   const links = krs.length ? await db.select({ id: krInitiatives.initiativeId }).from(krInitiatives).where(inArray(krInitiatives.keyResultId, krs.map((k) => k.id))) : [];
-  const work = links.length ? await db.select({ id: initiatives.id, title: initiatives.title, hours: initiatives.plannedHours }).from(initiatives).where(inArray(initiatives.id, [...new Set(links.map((l) => l.id))])) : [];
+  const work = links.length ? await db.select({ id: initiatives.id, title: initiatives.title, hours: initiatives.plannedHours }).from(initiatives).where(and(isNull(initiatives.deletedAt), eq(initiatives.orgId, ctx.org.id), inArray(initiatives.id, [...new Set(links.map((l) => l.id))]))) : [];
   const perWeek = limitsOf(ctx.org.settings).okrHours;
   const capacity = { ...capacityCheck(work.reduce((n, w) => n + w.hours, 0), teamPeople.length, next.weeks, perWeek), people: teamPeople.length, weeks: next.weeks, perWeek, work: work.map((w) => ({ id: w.id, title: w.title, hours: w.hours })) };
   const submitted = (await submittedSessions(ctx, next.id)).get(unit.id) ?? null;

@@ -76,7 +76,7 @@ export function HistoryTimeline({ on, id }: { on: "objective" | "kr"; id: string
             <ol className="m-0 flex list-none flex-col gap-3 p-0">{d.rows.map((r) => <TimelineItem key={`${r.type}-${r.id}`} r={r} />)}</ol>
           </div>
         ))}
-      <Link prefetch={false} href={href(slug, `reports?tab=compare&from=${from}&to=${new Date().toISOString().slice(0, 10)}`, null)} className="self-start rounded-control text-sm font-semibold text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent" data-history-compare>{t("history.compare")}</Link>
+      <Link prefetch={false} href={href(slug, `reports?tab=compare&from=${from}&to=${new Date().toISOString().slice(0, 10)}`, null)} className="self-start rounded-control text-sm font-semibold text-accent outline-none hover:underline" data-history-compare>{t("history.compare")}</Link>
     </section>
   );
 }

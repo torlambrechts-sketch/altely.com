@@ -31,7 +31,7 @@ export function CycleOverview({ data, toolbar, change }: { data: CycleOverviewDa
   if (!p) return <>{toolbar}<ContentBox boxKey="execution.overview" title={t("cycleOverview.title")}><EmptyState title={t("cycleOverview.none")} /></ContentBox></>;
   const c = data.counts ?? { added: 0, dropped: 0, retargeted: 0 };
   const fig = (kind: keyof typeof c, label: string) => (
-    <Link href={`?tab=overview&change=${kind}#cycle-scope`} className="rounded-control text-fg underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-selected" data-scope-figure={kind}>{t(label, { n: c[kind] })}</Link>
+    <Link href={`?tab=overview&change=${kind}#cycle-scope`} className="rounded-control text-fg underline-offset-4 hover:underline" data-scope-figure={kind}>{t(label, { n: c[kind] })}</Link>
   );
   return (
     <>

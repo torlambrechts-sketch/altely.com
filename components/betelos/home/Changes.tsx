@@ -92,7 +92,7 @@ export function PendingChanges({ krs }: { krs: KrRow[] }) {
       {rows.length ? <ul className="m-0 flex list-none flex-col p-0" data-pending-changes>
         {rows.map((c) => (
           <li key={c.id} className="flex items-center gap-4 border-b border-line-subtle py-3 last:border-0" data-pending-change={c.kr.title}>
-            <span {...open(`kr:${c.kr.id}`)} role="button" className="flex min-w-0 flex-1 flex-col gap-1 rounded-control px-2 outline-none hover:bg-page focus-visible:ring-2 focus-visible:ring-accent">
+            <span {...open(`kr:${c.kr.id}`)} role="button" className="flex min-w-0 flex-1 flex-col gap-1 rounded-control px-2 outline-none hover:bg-page">
               <b className="text-sm text-fg">{c.kr.title}</b>
               <span className="text-sm text-fg-2">{rowText(t, c)} · {c.reason}</span>
               <span className="text-xs text-fg-muted">{t("change.by", { name: c.by?.name ?? "—", date: c.atLabel })}</span>

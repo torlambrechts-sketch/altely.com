@@ -27,7 +27,7 @@ export function Supports({ obj }: { obj: ObjectiveRow }) {
   const t = useT();
   const props = useItemProps()(obj.supports ? `kr:${obj.supports.krId}` : null);
   if (!obj.supports) return null;
-  return <><span className="text-sm text-fg-muted">{t("home.team.supportsLabel")}</span><span {...props} role="button" title={obj.supports.unitName} className="rounded-full bg-selected px-3 text-xs font-bold text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent">{obj.supports.title}</span></>;
+  return <><span className="text-sm text-fg-muted">{t("home.team.supportsLabel")}</span><span {...props} role="button" title={obj.supports.unitName} className="rounded-full bg-selected px-3 text-xs font-bold text-accent outline-none hover:underline">{obj.supports.title}</span></>;
 }
 
 /**

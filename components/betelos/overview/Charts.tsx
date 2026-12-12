@@ -79,7 +79,7 @@ export function HealthDonut({ label, total, slices, size = 140 }: { label: strin
           const body = <><i aria-hidden className="h-3 w-3 rounded-full" style={{ background: dot(x.tone) }} /><span className="flex-1 text-fg-2">{x.label}</span><b className="text-fg">{x.value}</b></>;
           return (
             <li key={x.key}>
-              {x.route ? <Link prefetch={false} href={link(x.route)} className="flex min-w-40 items-center gap-2 rounded-control px-2 py-1 hover:bg-soft focus-visible:outline-2 focus-visible:outline-accent">{body}</Link>
+              {x.route ? <Link prefetch={false} href={link(x.route)} className="flex min-w-40 items-center gap-2 rounded-control px-2 py-1 hover:bg-soft">{body}</Link>
                 : <span className="flex min-w-40 items-center gap-2 px-2 py-1">{body}</span>}
             </li>
           );

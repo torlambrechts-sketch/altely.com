@@ -74,13 +74,21 @@ export const writeWithEvents = {
     return [{ op: "insert", table, rows: [before] }, ...cascade.filter((c) => c.rows.length).map((c) => ({ op: "insert" as const, table: c.table, rows: c.rows }))];
   },
 
-  /** Reverse a list of undo ops (in order), logging the reversal. */
+  /** Reverse a list of undo ops (in order). Every reversal is logged with source "undo" (design rule 6): rows put back as "added", rows taken away as "removed". */
   async undo(ctx: Ctx, ops: UndoOp[]) {
+    const u: Ctx = { ...ctx, source: "undo" };
     for (const o of ops) {
       const t = T(o.table);
-      if (o.op === "insert") await db.insert(t).values(o.rows.map((r) => ({ ...revive(r), orgId: ctx.org.id })));
-      if (o.op === "delete") await db.delete(t).where(and(eq(t.orgId, ctx.org.id), eq(t.id, o.id)));
-      if (o.op === "update") await writeWithEvents.update(ctx, o.table, o.id, revive(o.values), { section: "undo" });
+      if (o.op === "insert") {
+        await db.insert(t).values(o.rows.map((r) => ({ ...revive(r), orgId: ctx.org.id })));
+        await log(u, o.rows.map((r) => ({ orgId: ctx.org.id, entityType: ENTITY[o.table], entityId: r.id as string, unitId: (r.unitId as string) ?? null, actorId: ctx.me.id, kind: "added" as const, section: "undo", after: label(r), note: label(r) })));
+      }
+      if (o.op === "delete") {
+        const before = await getRow(ctx, o.table, o.id);
+        await db.delete(t).where(and(eq(t.orgId, ctx.org.id), eq(t.id, o.id)));
+        if (before) await log(u, [{ orgId: ctx.org.id, entityType: ENTITY[o.table], entityId: o.id, unitId: (before.unitId as string) ?? null, actorId: ctx.me.id, kind: "removed", section: "undo", before: label(before), note: label(before) }]);
+      }
+      if (o.op === "update") await writeWithEvents.update(u, o.table, o.id, revive(o.values), { section: "undo" });
     }
   },
 };

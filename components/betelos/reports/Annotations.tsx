@@ -5,6 +5,7 @@ import { useWrite } from "../useWrite";
 import { ContentBox } from "../ContentBox";
 import { Button } from "../Button";
 import { Field, Select, TextInput } from "../Field";
+import { ConfirmDelete } from "../Modal";
 import { addAnnotation, deleteAnnotation } from "@/lib/db/reportActions";
 import type { AnnotationRow } from "@/lib/db/reports";
 
@@ -14,6 +15,7 @@ export function AnnotationsBox({ rows, units, canAdd, canEverywhere = false }: {
   const { slug } = useApp();
   const { run } = useWrite();
   const [on, setOn] = useState(""); const [label, setLabel] = useState(""); const [unit, setUnit] = useState(canEverywhere ? "" : units[0]?.value ?? ""); const [error, setError] = useState<string | null>(null);
+  const [del, setDel] = useState<AnnotationRow | null>(null);
   const add = async (e: React.FormEvent) => {
     e.preventDefault();
     const r = await run(() => addAnnotation(slug, { on, label, unitId: unit || null }));
@@ -25,7 +27,7 @@ export function AnnotationsBox({ rows, units, canAdd, canEverywhere = false }: {
         {rows.length ? <ul className="m-0 flex flex-col gap-2 p-0">{rows.map((a) => (
           <li key={a.id} className="flex items-center gap-3 text-fg-2" data-annotation={a.label}>
             <span className="text-xs text-fg-muted">{a.on}</span><span className="flex-1">{a.label}</span><span className="text-xs text-fg-muted">{a.unit ?? t("annotate.everywhere")}</span>
-            {a.canDelete && <Button size="sm" variant="ghost" aria-label={`${t("common.delete")}: ${a.label}`} onClick={() => run(() => deleteAnnotation(slug, a.id))}>{t("common.delete")}</Button>}
+            {a.canDelete && <Button size="sm" variant="ghost" aria-label={`${t("common.delete")}: ${a.label}`} onClick={() => setDel(a)}>{t("common.delete")}</Button>}
           </li>))}</ul> : <p className="m-0 text-fg-muted">{t("annotate.empty")}</p>}
         {canAdd && <form onSubmit={add} className="flex flex-col gap-3" data-annotation-form>
           <Field label={t("annotate.on")}><TextInput type="date" value={on} onChange={(e) => setOn(e.target.value)} /></Field>
@@ -35,6 +37,7 @@ export function AnnotationsBox({ rows, units, canAdd, canEverywhere = false }: {
           <div><Button type="submit" variant="primary">{t("annotate.add")}</Button></div>
         </form>}
       </div>
+      {del && <ConfirmDelete open onOpenChange={(o) => !o && setDel(null)} title={t("annotate.deleteTitle", { label: del.label })} body={t("annotate.deleteBody")} onConfirm={() => { run(() => deleteAnnotation(slug, del.id)); setDel(null); }} />}
     </ContentBox>
   );
 }

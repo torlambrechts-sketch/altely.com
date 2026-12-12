@@ -112,9 +112,15 @@ test("dropping a Kanban card in another status column asks for a reason; Cancel 
   await expect(f).toBeVisible();
   await f.getByRole("button", { name: "Cancel" }).click();
   await expect(col("off_track").locator("[data-card='Hamburg partners signed']")).toBeVisible();
-  // F2: Alt+← / Alt+→ moves the focused card by keyboard, the same as a drop.
+  // Keyboard drag: Space picks the card up, ← chooses the column, Escape cancels; Space drops, the same as a drop.
   await card().focus();
-  await page.keyboard.press("Alt+ArrowLeft");
+  await page.keyboard.press("Space");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Escape");
+  await expect(f).toBeHidden();
+  await page.keyboard.press("Space");
+  await page.keyboard.press("ArrowLeft");
+  await page.keyboard.press("Space");
   await expect(f).toBeVisible();
   await f.getByRole("button", { name: "Cancel" }).click();
 

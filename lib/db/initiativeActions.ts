@@ -1,6 +1,6 @@
 "use server";
 // Initiatives (F4): create, edit, delete; link to and unlink from key results ("Add work"). Every write has Undo.
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
 import { initiatives, krInitiatives, keyResults, objectives, people } from "@/db/schema";
@@ -10,7 +10,7 @@ import { writeWithEvents } from "./writeWithEvents";
 import { initiativeRows, initiativeThreads, type InitiativeRow } from "./initiatives";
 import type { ThreadRow } from "@/components/betelos/home/types";
 import { canManageInitiative, workDone, workNotMoving, INITIATIVE_STATUSES } from "@/lib/domain/initiatives";
-import { canCreateObjective, canEditObjective } from "@/lib/domain/okrEdit";
+import { canCreateObjective, canEditKr } from "@/lib/domain/okrEdit";
 import { fill } from "@/lib/domain/format";
 import type { Result } from "./actions";
 
@@ -39,7 +39,7 @@ export async function createInitiative(slug: string, unitId: string, input: z.in
 }
 
 async function load(ctx: Ctx, id: string) {
-  const [i] = await db.select().from(initiatives).where(and(eq(initiatives.orgId, ctx.org.id), eq(initiatives.id, Id.parse(id))));
+  const [i] = await db.select().from(initiatives).where(and(isNull(initiatives.deletedAt), eq(initiatives.orgId, ctx.org.id), eq(initiatives.id, Id.parse(id))));
   return i && canManageInitiative(ctx.actor, i) ? i : null;
 }
 
@@ -55,23 +55,23 @@ export async function updateInitiative(slug: string, id: string, input: z.input<
 export async function deleteInitiative(slug: string, id: string): Promise<Result> {
   const ctx = await getCtx(slug); const t = tr(ctx);
   const i = await load(ctx, id); if (!i) return { ok: false, message: t("okrEdit.err.notAllowed") };
-  const links = await db.select().from(krInitiatives).where(and(eq(krInitiatives.orgId, ctx.org.id), eq(krInitiatives.initiativeId, i.id)));
-  const ops = await writeWithEvents.remove(ctx, "initiatives", i.id, links.length ? [{ table: "krInitiatives" as const, rows: links }] : [], { section: "initiatives", unitId: i.unitId });
+  // Design rule 5: an initiative goes to the trash for 30 days with its links; the daily job purges it.
+  const ops = await writeWithEvents.update(ctx, "initiatives", i.id, { deletedAt: new Date() }, { section: "initiatives", kind: "removed", unitId: i.unitId });
   return { ok: true, message: t("init.toast.deleted", { title: i.title }), undo: signUndo({ kind: "ops", ops }) };
 }
 
 async function krEditable(ctx: Ctx, krId: string) {
-  const [k] = await db.select({ id: keyResults.id, objectiveId: keyResults.objectiveId, unitId: keyResults.unitId }).from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
+  const [k] = await db.select({ id: keyResults.id, objectiveId: keyResults.objectiveId, unitId: keyResults.unitId, ownerId: keyResults.ownerId }).from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
   if (!k) return null;
-  const [o] = await db.select({ unitId: objectives.unitId, ownerId: objectives.ownerId }).from(objectives).where(eq(objectives.id, k.objectiveId));
-  return o && canEditObjective(ctx.actor, o) ? k : null;
+  const [o] = await db.select({ unitId: objectives.unitId, ownerId: objectives.ownerId, coOwnerIds: objectives.coOwnerIds, delegates: objectives.delegates }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.id, k.objectiveId)));
+  return o && canEditKr(ctx.actor, o, k) ? k : null;
 }
 
 /** "Add work" › link an existing initiative to a key result. */
 export async function linkInitiative(slug: string, krId: string, initiativeId: string): Promise<Result> {
   const ctx = await getCtx(slug); const t = tr(ctx);
   const k = await krEditable(ctx, krId); if (!k) return { ok: false, message: t("okrEdit.err.notAllowed") };
-  const [i] = await db.select().from(initiatives).where(and(eq(initiatives.orgId, ctx.org.id), eq(initiatives.id, Id.parse(initiativeId))));
+  const [i] = await db.select().from(initiatives).where(and(isNull(initiatives.deletedAt), eq(initiatives.orgId, ctx.org.id), eq(initiatives.id, Id.parse(initiativeId))));
   if (!i) return { ok: false, message: t("okrEdit.err.invalid") };
   const [dup] = await db.select().from(krInitiatives).where(and(eq(krInitiatives.keyResultId, krId), eq(krInitiatives.initiativeId, i.id)));
   if (dup) return { ok: false, message: t("init.err.linked") };

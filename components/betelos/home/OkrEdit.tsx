@@ -112,7 +112,7 @@ export function ObjectiveForm({ open, onOpenChange, options, obj, defaultUnitId,
         {coOwners.length < 2 && <Field label={t("okrEdit.coOwnersPick")}><Select value="" onChange={(v) => v && setCoOwners((c) => [...c, v])} placeholder={t("okrEdit.pickPerson")} options={people.filter((p) => p.id !== ownerId && !coOwners.includes(p.id)).map((p) => ({ value: p.id, label: p.name }))} /></Field>}
         {coOwners.length > 0 && <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label={t("okrEdit.coOwners")} data-co-owners>
           {coOwners.map((id) => <li key={id} className="flex items-center gap-1 rounded-full bg-soft py-1 pl-3 pr-1 text-sm text-fg">{people.find((p) => p.id === id)?.name ?? ""}
-            <button type="button" className="grid h-6 w-6 place-items-center rounded-full text-fg-muted outline-none hover:bg-line focus-visible:ring-2 focus-visible:ring-accent" aria-label={t("okrEdit.removeContributor", { name: people.find((p) => p.id === id)?.name ?? "" })} onClick={() => setCoOwners((c) => c.filter((x) => x !== id))}>×</button></li>)}
+            <button type="button" className="grid h-6 w-6 place-items-center rounded-full text-fg-muted outline-none hover:bg-line" aria-label={t("okrEdit.removeContributor", { name: people.find((p) => p.id === id)?.name ?? "" })} onClick={() => setCoOwners((c) => c.filter((x) => x !== id))}>×</button></li>)}
         </ul>}
         <Field label={t("okrEdit.tags")}><TextInput maxLength={160} placeholder={t("okrEdit.tagsHint")} value={tags} onChange={(e) => setTags(e.target.value)} /></Field>
         <Field label={t("okrEdit.supports")}><Select value={supportsKrId} onChange={setSupports} placeholder={t("common.none")} options={options.krs.filter((k) => !obj || !obj.krIds.includes(k.value))} /></Field>
@@ -181,7 +181,7 @@ export function KrForm({ open, onOpenChange, objectiveId, kr, objective }: { ope
           <Field label={t("okrEdit.addContributor")}><Select value="" onChange={(v) => v && setContributors((c) => [...c, v])} placeholder={t("okrEdit.pickPerson")} options={others.map((p) => ({ value: p.id, label: p.name }))} /></Field>
           {contributors.length > 0 && <ul className="m-0 flex list-none flex-wrap gap-2 p-0" aria-label={t("okr.with")}>
             {contributors.map((id) => <li key={id} className="flex items-center gap-1 rounded-full bg-soft py-1 pl-3 pr-1 text-sm text-fg">{name(id)}
-              <button type="button" className="grid h-6 w-6 place-items-center rounded-full text-fg-muted outline-none hover:bg-line focus-visible:ring-2 focus-visible:ring-accent" aria-label={t("okrEdit.removeContributor", { name: name(id) })} onClick={() => setContributors((c) => c.filter((x) => x !== id))}>×</button></li>)}
+              <button type="button" className="grid h-6 w-6 place-items-center rounded-full text-fg-muted outline-none hover:bg-line" aria-label={t("okrEdit.removeContributor", { name: name(id) })} onClick={() => setContributors((c) => c.filter((x) => x !== id))}>×</button></li>)}
           </ul>}
         </div>
         <div className="flex flex-col gap-1" data-kr-metric>
@@ -271,7 +271,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
   const toneLabel = (tone: string) => t(tone === "on" ? "okr.status.on_track" : tone === "risk" ? "okr.status.at_risk" : tone === "off" ? "okr.status.off_track" : "okr.status.none");
   // "supported by n team objectives": the objectives whose supports link points at one of this objective's key results.
   const supportedBy = obj ? obj.supportedBy ?? objectives.filter((o) => [o.supports, ...(o.alsoSupports ?? [])].some((x) => x && obj.krIds.includes(x.krId))).length : 0;
-  const link = "rounded-control text-left text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent";
+  const link = "rounded-control text-left text-accent outline-none hover:underline";
   return <>
     <DetailDrawer open={!!obj} onClose={onClose} item={obj ? {
       presence: `objective:${obj.id}`,
@@ -306,7 +306,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
           <h3 className="m-0 text-xs font-extrabold uppercase tracking-caps text-fg-muted">{t("obj.krsN", { n: mine.length })}</h3>
           {mine.length ? <ul className="m-0 flex list-none flex-col p-0">
             {mine.map((k) => <li key={k.id} className="border-b border-line-subtle last:border-0">
-              <button type="button" className="flex w-full items-center gap-3 rounded-control py-3 text-left outline-none hover:bg-page focus-visible:ring-2 focus-visible:ring-accent" onClick={() => open(`kr:${k.id}`)}>
+              <button type="button" className="flex w-full items-center gap-3 rounded-control py-3 text-left outline-none hover:bg-page" onClick={() => open(`kr:${k.id}`)}>
                 <StatusMark status={k.status} />
                 <span className="min-w-0 flex-1 truncate text-sm text-fg">{k.title}</span>
                 <ProgressBar value={k.progress} status={k.status ?? "not_started"} width={128} label={t("okr.progressOf", { n: k.progress })} />
@@ -345,7 +345,7 @@ export function ObjectiveDrawer({ objectives, krs, options }: { objectives: Obje
           <h3 className="m-0 text-base font-bold text-fg">{t("okrEdit.keyResults")}</h3>
           {mine.length ? <ul className="m-0 flex list-none flex-col p-0">
             {mine.map((k) => <li key={k.id} className="border-b border-line-subtle last:border-0">
-              <button type="button" className="flex w-full items-center gap-3 rounded-control px-2 py-3 text-left outline-none hover:bg-page focus-visible:ring-2 focus-visible:ring-accent" onClick={() => open(`kr:${k.id}`)}>
+              <button type="button" className="flex w-full items-center gap-3 rounded-control px-2 py-3 text-left outline-none hover:bg-page" onClick={() => open(`kr:${k.id}`)}>
                 <span className="min-w-0 flex-1 text-sm text-fg">{k.title}</span>
                 <span className="text-xs text-fg-muted">{k.valueShort ?? k.valueText}</span>
                 <KrStatus status={k.status} override={k.override} progress={k.progress} />

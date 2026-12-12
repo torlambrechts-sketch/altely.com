@@ -46,7 +46,7 @@ export function Hero({ t, demo }: { t: T; demo: React.ReactNode }) {
         <div>
           <p className="kicker !text-on-accent">{tx(t, "landing.kicker")}</p>
           <h1 className="m-0 mt-3 text-2xl font-bold">{tx(t, "landing.title")}</h1>
-          <p className="m-0 mt-5 max-w-135 text-lg leading-relaxed text-on-accent-soft">{tx(t, "landing.lead")}</p>
+          <p className="m-0 mt-5 max-w-135 text-lg leading-relaxed text-on-accent-muted">{tx(t, "landing.lead")}</p>
           <div className="mt-8 flex items-center gap-3">
             <Link href="/sign-up" className={`${btn} bg-surface text-accent hover:bg-selected`}>{tx(t, "landing.getStarted")}</Link>
             {demo}
@@ -57,7 +57,7 @@ export function Hero({ t, demo }: { t: T; demo: React.ReactNode }) {
           <div className="flex items-center justify-between"><span className="kicker">{tx(t, "landing.preview.kicker")}</span><span className="rounded-control px-2 py-0.5 text-xs font-semibold" style={{ background: "var(--st-on-bg)", color: "var(--st-on-tx)" }}>{tx(t, "landing.preview.chip")}</span></div>
           <b className="mt-1 block text-lg">{tx(t, "landing.preview.title")}</b>
           <div className="mt-4 grid grid-cols-3 gap-3 rounded-box bg-accent p-4 text-on-accent">
-            {(["a", "b", "c"] as const).map((k) => <div key={k}><div className="text-xl font-bold">{tx(t, `landing.preview.v${k}`)}</div><div className="text-xs text-on-accent-soft">{tx(t, `landing.preview.l${k}`)}</div></div>)}
+            {(["a", "b", "c"] as const).map((k) => <div key={k}><div className="text-xl font-bold">{tx(t, `landing.preview.v${k}`)}</div><div className="text-xs text-on-accent-muted">{tx(t, `landing.preview.l${k}`)}</div></div>)}
           </div>
           <ul className="m-0 mt-3 list-none p-0">
             {rows.map(([k, tone, p, s]) => (
@@ -118,7 +118,7 @@ export function CtaBand({ t, demo }: { t: T; demo: React.ReactNode }) {
   return (
     <section className="mx-auto max-w-(--size-content) px-8 py-20">
       <div className="flex items-center justify-between gap-8 rounded-panel bg-accent px-10 py-12 text-on-accent">
-        <div><h2 className="m-0 text-xl font-bold">{tx(t, "landing.cta.title")}</h2><p className="m-0 mt-2 text-base text-on-accent-soft">{tx(t, "landing.cta.body")}</p></div>
+        <div><h2 className="m-0 text-xl font-bold">{tx(t, "landing.cta.title")}</h2><p className="m-0 mt-2 text-base text-on-accent-muted">{tx(t, "landing.cta.body")}</p></div>
         <div className="flex shrink-0 gap-3"><Link href="/sign-up" className={`${btn} bg-surface text-accent hover:bg-selected`}>{tx(t, "landing.getStarted")}</Link>{demo}</div>
       </div>
     </section>

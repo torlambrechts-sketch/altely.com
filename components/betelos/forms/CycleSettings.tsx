@@ -24,7 +24,7 @@ export function CycleSettings({ checkInDay, timeZone = DEFAULT_TIME_ZONE, curren
   const [error, setError] = useState("");
   const save = async () => { const r = await run(() => saveCycle(slug, { checkInDay: Number(day), weeks: next ? Number(weeks) : null, timeZone: tz, startOn: next ? start : undefined })); setError(r.ok ? "" : r.message); };
   const dirty = day !== String(checkInDay) || tz !== timeZone || (next !== null && (weeks !== String(next.weeks) || start !== (next.startOn ?? "")));
-  const link = "rounded-control border border-accent px-3 py-1 text-sm font-semibold text-accent outline-none hover:bg-selected focus-visible:ring-2 focus-visible:ring-accent";
+  const link = "rounded-control border border-accent px-3 py-1 text-sm font-semibold text-accent outline-none hover:bg-selected";
   const sub = feedUrl ? subscribeLinks(feedUrl, t("cycle.calName")) : null;
   const calendar = <span className="flex flex-wrap gap-2" data-calendar>
     {sub && <a href={sub.google} target="_blank" rel="noreferrer" className={link} data-subscribe="google">{t("cycle.google")}</a>}

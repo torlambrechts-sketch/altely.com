@@ -4,7 +4,7 @@ import { cache } from "react";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
-import { and, eq, or, asc } from "drizzle-orm";
+import { and, eq, or, asc, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import { orgs, people, roles, members, units } from "@/db/schema";
 import { UI } from "@/lib/strings";
@@ -15,7 +15,7 @@ import { accessEnded } from "@/lib/domain/permissions";
 
 export const PERSON_COOKIE = "bt_person";
 
-export type EventSource = "web" | "slack" | "api" | "ai" | "sync" | "correction";
+export type EventSource = "web" | "slack" | "api" | "ai" | "sync" | "correction" | "job" | "undo";
 export type Ctx = { org: typeof orgs.$inferSelect; me: typeof people.$inferSelect; actor: Actor; t: Record<string, string>; /** Where writes come from (F14 History); web when unset. */ source?: EventSource };
 
 const apiStore = new AsyncLocalStorage<Ctx>();
@@ -57,7 +57,11 @@ async function buildCtx(org: typeof orgs.$inferSelect, pick: Pick): Promise<Ctx>
   const ledUnits = await db.select({ unitId: units.id }).from(units).where(and(eq(units.orgId, org.id), eq(units.leadId, pick.p.id)));
   const memberOf = await db.select({ unitId: members.unitId }).from(members).where(and(eq(members.orgId, org.id), eq(members.personId, pick.p.id)));
   const t = applyTerms(await getStrings(), org.settings?.terms);
-  return { org, me: pick.p, actor: { personId: pick.p.id, isAdmin: !!pick.admin, leadOf: [...new Set([...lead, ...ledUnits].map((l) => l.unitId))], viewer: !pick.admin && pick.perms?.okrs === "company", commenter: !pick.admin && pick.perms?.okrs === "comment", memberOf: [...new Set([...memberOf, ...ledUnits].map((l) => l.unitId))], membersCreate: rulesOf(org.settings).membersCreate }, t };
+  const leadOf = [...new Set([...lead, ...ledUnits].map((l) => l.unitId))];
+  // F13 "CEO / strategy lead": the lead of the top unit (the same person approval routes to as "the CEO").
+  const roots = (await db.select({ id: units.id }).from(units).where(and(eq(units.orgId, org.id), isNull(units.parentId)))).map((u) => u.id);
+  const ceo = leadOf.some((id) => roots.includes(id)) && pick.perms?.okrs !== "company" && pick.perms?.okrs !== "comment";
+  return { org, me: pick.p, actor: { personId: pick.p.id, isAdmin: !!pick.admin, ceo, leadOf, viewer: !pick.admin && pick.perms?.okrs === "company", commenter: !pick.admin && pick.perms?.okrs === "comment", memberOf: [...new Set([...memberOf, ...ledUnits].map((l) => l.unitId))], membersCreate: rulesOf(org.settings).membersCreate }, t };
 }
 
 /** Context for one person of an org without a browser session (public API keys). */
