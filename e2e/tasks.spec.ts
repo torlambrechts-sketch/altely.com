@@ -13,6 +13,10 @@ async function savedShow(key: string, value: string[]) {
 }
 const undo = (page: Page, text: string) => page.locator("[data-toasts] > *", { hasText: text }).getByRole("button", { name: "Undo" }).click();
 
+
+// A Show choice left behind by a failed test would change every later page for Tor L.; clear it after each test.
+test.afterEach(async () => { await sql("delete from user_prefs where key like 'show:%' and person_id = (select id from people where name = 'Tor L.')"); });
+
 test("OKR-AC-57: the database refuses a task with no parent, or with two", async ({ page }) => {
   const [org] = await sql<{ id: string }>("select id from orgs where slug = 'northwind'");
   const [kr] = await sql<{ id: string }>("select id from key_results where org_id = ? limit 1", [org!.id]);

@@ -18,6 +18,10 @@ async function savedShow(key: string, value: string[]) {
 }
 const undo = (page: Page, text: string) => page.locator("[data-toasts] > *", { hasText: text }).getByRole("button", { name: "Undo" }).click();
 
+
+// A Show choice left behind by a failed test would change every later page for Tor L.; clear it after each test.
+test.afterEach(async () => { await sql("delete from user_prefs where key like 'show:%' and person_id = (select id from people where name = 'Tor L.')"); });
+
 test("Strategy › Initiatives lists the work, workload and capacity; an admin adds an initiative, then Undo (F4)", async ({ page }) => {
   await page.goto("/northwind/strategy?tab=initiatives");
   await expect(page.getByRole("heading", { name: "Initiatives", level: 1 })).toBeVisible();
