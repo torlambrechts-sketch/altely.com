@@ -204,6 +204,7 @@ test("PLAT-AC-43, PLAT-AC-44, PLAT-AC-45: page anatomy v16: same edges and heigh
   await page.goto("/northwind/strategy?tab=company");
   await expect(page.locator("[data-summary-strip]")).toBeVisible();
   await expect(page.locator("[data-box='strategy.company'] > header").getByRole("button", { name: /Collapse|Expand/ })).toHaveCount(0);
+  await noSeriousA11y(page);
   // AC44: switching to Map keeps the header, strip and toolbar; the map's tools are in the box header.
   // The view is remembered per person (map.spec leaves Map on): start from Rows.
   await page.locator("[data-view-switch]").getByRole("tab", { name: "Rows" }).click();

@@ -5,22 +5,6 @@ import { Button } from "./Button";
 
 const box = "rounded-box border border-line bg-surface shadow-box";
 
-/** Route `loading` file: skeleton rows in a box, never a page spinner (components.md "States"). */
-export function RouteLoading() {
-  const t = useT();
-  return (
-    <div className="flex flex-col gap-4" role="status" aria-busy="true" aria-label={t("common.loading")} data-route-state="loading">
-      <div className="h-8 w-1/3 rounded-control bg-track" />
-      <section className={box}>
-        <div className="flex min-h-14 items-center border-b border-line-subtle px-6"><div className="h-4 w-1/4 rounded-control bg-track" /></div>
-        <div className="flex flex-col gap-3 p-6">
-          {[0, 1, 2, 3, 4].map((i) => <div key={i} className="h-6 rounded-control bg-track motion-safe:animate-pulse" />)}
-        </div>
-      </section>
-    </div>
-  );
-}
-
 /** Route `error` file: one line saying what failed and Try again, keeping the page (shell) around it. */
 export function RouteError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
   const t = useT();

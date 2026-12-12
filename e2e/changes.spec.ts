@@ -29,7 +29,8 @@ test("an owner asks to change a committed target with a reason and a date; the a
   await expect(d.locator("[data-drawer-meta]")).toContainText("Target change waiting");
   await drawerTab(d, "history");
   await expect(d.locator("[data-change='pending']")).toContainText("HanseNet moved to next quarter.");
-  await expect(d.getByRole("button", { name: "Edit target" })).toHaveCount(0);
+  // While the request waits, the owner can't send another one; "Edit target" now opens their own key result's form (F13: owners edit their own key result).
+  await expect(d.locator("[data-kr-edit]").or(d.getByRole("button", { name: "Edit target" }))).toHaveCount(1);
   await expect(d.getByRole("button", { name: "Approve" })).toHaveCount(0);
   // The approver (Germany's lead) gets the request in the inbox.
   const lead = await (await browser.newContext()).newPage();

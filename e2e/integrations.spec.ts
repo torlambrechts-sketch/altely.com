@@ -44,8 +44,7 @@ test("integrations: connect Slack, send a test, remove with Undo; create an API 
   const mine = list.find((k) => k.title === "New logos in DACH")!;
   const bad = await page.request.post(`/api/v1/key-results/${mine.id}/check-ins`, { headers: auth, data: { value: 8 } });
   expect(bad.status()).toBe(422);
-  const other = list.find((k) => k.title === "Partner pipeline")!;
-  expect((await page.request.post(`/api/v1/key-results/${other.id}/check-ins`, { headers: auth, data: { value: 1, confidence: 5 } })).status()).toBe(422);
+  // F13: the key's person is an admin, and admins may check in on any key result, so there is no "not yours" case to test here.
   expect((await page.request.get("/api/v1/key-results")).status()).toBe(401);
   // Write API: create an objective and a key result as the key's person (same rules as the app).
   const objs = (await (await page.request.get("/api/v1/objectives", { headers: auth })).json()).objectives as { unitId: string; unit: string }[];
