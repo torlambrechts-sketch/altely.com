@@ -1,5 +1,7 @@
 import { levelsOf } from "@/lib/domain/tasks";
-import { OverviewPage, ListPage, ContentBox, EmptyState, StrategyStatement, PillarGrid, HowWeWork, StrategyPeriod, FoundationDiscussion, FoundationEditButton, ShareLinkButton, KrDrawer, ObjectiveDrawer, OutlineTree, NewObjectiveButton, PeriodPicker, ClosedNote, PeriodHistory, Initiatives, CompanyMap, AlignmentViews, PageViewSwitch, LinkButton } from "@/components/betelos";
+import { pickView, levelsFromLink, displayOf } from "@/lib/domain/companyViews";
+import { initiativeThreads, outlineWork } from "@/lib/db/initiatives";
+import { OverviewPage, ListPage, ContentBox, EmptyState, StrategyStatement, PillarGrid, HowWeWork, StrategyPeriod, FoundationDiscussion, FoundationEditButton, ShareLinkButton, KrDrawer, ObjectiveDrawer, OutlineTree, CompanyOverview, NewObjectiveButton, PeriodPicker, ClosedNote, PeriodHistory, Initiatives, CompanyMap, AlignmentViews, PageViewSwitch, LinkButton } from "@/components/betelos";
 import { getPrefs } from "@/lib/db/queries";
 import { initiativesPage } from "@/lib/db/initiatives";
 import { getCtx } from "@/lib/db/context";
@@ -12,7 +14,7 @@ import { fill } from "@/lib/domain/format";
  * Strategy › Company OKRs: the top unit's objectives by pillar, with how many team objectives support each (?period=).
  * Strategy › History: how each closed period ended.
  */
-export default async function Strategy({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ tab?: string; period?: string; view?: string }> }) {
+export default async function Strategy({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ tab?: string; period?: string; view?: string; show?: string; group?: string; sort?: string; fields?: string; expand?: string }> }) {
   const { org } = await params;
   const sp = await searchParams;
   const ctx = await getCtx(org);
@@ -52,26 +54,34 @@ export default async function Strategy({ params, searchParams }: { params: Promi
   }
   if (company) {
     const c = await companyOkrs(ctx, sp.period);
-    const pref = (await getPrefs(ctx))["view:strategy.company"];
-    const view = sp.view === "map" || sp.view === "rows" ? sp.view : pref === "map" ? "map" : "rows";
+    const [prefs, work, notes] = await Promise.all([getPrefs(ctx), outlineWork(ctx, c.krs), c.map.periodId ? initiativeThreads(ctx, [c.map.periodId], "map") : Promise.resolve({} as Record<string, never[]>)]);
+    // F22 (AC94): Overview the first time, the person's last view after that; a link opens the view, Show and Display it was shared with.
+    const view = pickView(sp.view, prefs["view:strategy.company"]);
+    const levels = levelsFromLink(sp.show) ?? levelsOf(prefs["show:strategy.company"], "strategy.company");
+    const display = displayOf(prefs["display:strategy.company"], { group: sp.group, sort: sp.sort, fields: sp.fields, expand: sp.expand });
     const o = c.overview;
-    const switcher = <PageViewSwitch value={view} fallback="rows" prefKey="view:strategy.company" options={[{ value: "rows", label: t("map.rows") }, { value: "map", label: t("map.map") }]} />;
+    const switcher = <PageViewSwitch value={view} fallback="overview" prefKey="view:strategy.company" drop={["start", "path", "mapview", "depth", "colour", "layers"]}
+      options={(["overview", "rows", "cards", "columns", "map"] as const).map((v) => ({ value: v, label: t(`company.view.${v}`) }))} />;
+    const pillarOf = Object.fromEntries(c.groups.flatMap((g, i) => g.objectives.map((x) => [x.id, { key: g.id, label: g.title, order: i }])));
+    // Columns and Map need the height: no summary strip there (F22 screens).
+    const strip = view !== "columns" && view !== "map";
     return (
       <ListPage kicker={c.kicker} title={info.tab?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")}
         actions={<><PeriodPicker period={c.period} /><LinkButton href={`/${org}/reports?tab=review`}>{t("overview.startReview")}</LinkButton><NewObjectiveButton options={c.edit} /></>}
         countdown={c.period?.countdown}
-        summary={c.objectives.length ? { label: t("overview.company"), items: [
+        summary={strip && c.objectives.length ? { label: t("overview.company"), items: [
             { value: `${o.progress}%`, label: t("overview.progress"), sub: o.expected != null ? t("overview.expected", { n: o.expected }) : undefined, tone: o.expected == null ? undefined : o.progress >= o.expected ? "ok" : o.progress >= o.expected - 15 ? "risk" : "off" },
             { value: `${o.health.on} · ${o.health.risk} · ${o.health.off}`, label: t("overview.split"), sub: t("overview.splitSub", { n: o.health.none }) },
             { value: o.confidence ?? "—", label: t("overview.confidence"), sub: o.confidenceChange != null ? t("overview.change", { n: `${o.confidenceChange > 0 ? "+" : ""}${o.confidenceChange}` }) : undefined, tone: o.confidenceChange != null && o.confidenceChange < 0 ? "risk" : undefined },
             { value: o.checkInRate != null ? `${o.checkInRate}%` : "—", label: t("overview.rate") },
           ] } : undefined}>
         <ClosedNote period={c.period} />
-        {c.objectives.length ? (view === "map"
-          ? <CompanyMap map={c.map} objectives={c.objectives} krs={c.krs} switcher={switcher} />
+        {!c.objectives.length ? <ContentBox boxKey="strategy.company" title={info.tab?.label ?? ""}><EmptyState title={t("company.empty")} /></ContentBox>
+          : view === "overview" ? <CompanyOverview objectives={c.objectives} krs={c.krs} work={work} expected={o.expected} switcher={switcher} />
+          : view === "map" ? <CompanyMap map={c.map} objectives={c.objectives} krs={c.krs} switcher={switcher} notes={c.map.periodId ? notes[c.map.periodId] ?? [] : []} />
           : <OutlineTree boxKey="strategy.company" title={info.tab?.label ?? ""} objectives={c.objectives} krs={c.krs} switcher={switcher} linkable group="pillar" groups={["pillar"]}
-              pillars={Object.fromEntries(c.groups.flatMap((g, i) => g.objectives.map((o) => [o.id, { key: g.id, label: g.title, order: i }])))} />)
-          : <ContentBox boxKey="strategy.company" title={info.tab?.label ?? ""}><EmptyState title={t("company.empty")} /></ContentBox>}
+              view={view === "rows" ? "table" : view} levels={levels} work={work} display={display} options={c.edit} pillars={pillarOf}
+              columnsView={{ krs: c.krs, work, pillars: c.groups.map((g) => ({ id: g.id, title: g.title, objectives: g.objectives })), teams: c.map.teams, options: c.edit }} />}
         <KrDrawer krs={c.krs} />
         <ObjectiveDrawer objectives={c.objectives} krs={c.krs} options={c.edit} />
       </ListPage>

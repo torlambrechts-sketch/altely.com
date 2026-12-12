@@ -63,6 +63,7 @@ export { StrategyStatement, PillarCard, PillarGrid, HowWeWork, StrategyPeriod, F
 export { FoundationEditButton, type FoundationText } from "./strategy/FoundationEdit";
 export { OkrHeatMap } from "./strategy/HeatMapView";
 export { OutlineTree } from "./strategy/Outline";
+export { CompanyOverview } from "./strategy/CompanyOverview";
 export { PeriodPicker, ClosedNote, NoAccessNote, PeriodHistory, PeriodsList, StartNextPeriodButton, CycleButtons, type PeriodPick, type HistoryPeriod, type PeriodLine } from "./strategy/Periods";
 export { KrKanban } from "./strategy/Kanban";
 export { PlanningBoard, PublishApprovedButton, CoverageStrip, KickoffThread } from "./strategy/Planning";

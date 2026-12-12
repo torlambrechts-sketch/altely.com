@@ -137,7 +137,24 @@ export async function companyOkrs(ctx: Ctx, periodId?: string) {
     const ks = d.krs.filter((k) => k.objectiveId === o.id);
     return { id: o.id, title: o.title, unitId: o.unitId, unitName: d.units.find((u) => u.id === o.unitId)?.name ?? "", owner: d.p(o.ownerId), progress: avgProgress(ks, d.ci, d.week), supportsKrId: linkOf(o) };
   };
+  // AC95/AC101: progress and confidence by week of the period, for cards and side panels.
+  const weeksSoFar = d.period ? periodWeek(d.period, d.week) : 1;
+  const weekly = (ks: typeof d.krs) => {
+    const ws = Array.from({ length: weeksSoFar }, (_, i) => addWeeks(d.week, i - weeksSoFar + 1));
+    return { progress: ws.map((w) => avgProgress(ks, d.ci, w)), confidence: ws.map((w) => avgConfidence(ks, d.ciRaw, w)) };
+  };
+  const krsOf = (objIds: string[]) => d.krs.filter((k) => objIds.includes(k.objectiveId));
+  const teamUnits = [...new Set(teamObjs.filter((o) => linksOf(o).some((k) => ids.has(k))).map((o) => o.unitId))].map((uid) => {
+    const os = teamObjs.filter((o) => o.unitId === uid);
+    const ks = krsOf(os.map((o) => o.id));
+    return { id: uid, name: d.units.find((u) => u.id === uid)?.name ?? "", objectives: os.length, krs: ks.length, shared: ks.filter((k) => ids.has(k.id)).length,
+      status: health(ks, d.ci, d.week), weekly: weekly(ks) };
+  });
   const map = {
+    /** AC101: weekly series for the company card and each company objective, and the teams for the Teams switch. */
+    weekly: { company: weekly(d.krs.filter((k) => ids.has(k.id))), ...Object.fromEntries([...own, ...teamObjs.filter((o) => linksOf(o).some((k) => ids.has(k)))].map((o) => [o.id, weekly(krsOf([o.id]))])) } as Record<string, { progress: number[]; confidence: (number | null)[] }>,
+    units: teamUnits,
+    periodId: d.per?.id ?? null,
     company: { name: top?.name ?? "", period: periodText(d) },
     pillars: ps.map((p) => ({ id: p.id, title: p.title })),
     teams: teamObjs.filter((o) => linksOf(o).some((k) => ids.has(k))).map(teamRow),

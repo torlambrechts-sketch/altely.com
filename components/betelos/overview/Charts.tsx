@@ -7,6 +7,15 @@ import type { Tone } from "@/lib/domain/okr";
 const dot = (tone: Tone) => `var(--st-${tone}-dot)`;
 const signedNum = (v: number) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v)}`;
 
+/** A small trend line (F22 map cards and side panels): the values left to right, nulls skipped; decorative, its numbers are shown next to it. */
+export function Sparkline({ values, width = 72, height = 24 }: { values: (number | null)[]; width?: number; height?: number }) {
+  const pts = values.map((v, i) => [i, v] as const).filter((p): p is readonly [number, number] => p[1] != null);
+  if (pts.length < 2) return null;
+  const lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1])), span = hi - lo || 1, n = Math.max(1, values.length - 1);
+  const d = pts.map(([i, v], k) => `${k ? "L" : "M"}${((i / n) * (width - 4) + 2).toFixed(1)},${(height - 2 - ((v - lo) / span) * (height - 4)).toFixed(1)}`).join(" ");
+  return <svg aria-hidden data-sparkline width={width} height={height} className="shrink-0"><path d={d} fill="none" stroke="var(--accent)" strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" /></svg>;
+}
+
 /**
  * Weekly bars around a zero line (e.g. net confidence, −100 to 100). The last bar is the current week, highlighted and labelled.
  * Each bar shows its value on hover; a hidden table carries the same numbers for screen readers.

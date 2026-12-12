@@ -4,33 +4,52 @@ export const ZOOM = { min: 0.25, max: 2 } as const;
 
 export type MapObjective = { id: string; pillarId: string | null; krIds: string[]; teams: string[] };
 export type MapLayers = { krs: boolean; teams: boolean; gapsOnly: boolean };
-export type Placed = { id: string; kind: "company" | "pillar" | "objective" | "kr" | "team" | "gap"; x: number; y: number; w: number; h: number; parent: string | null };
+/** F22 (AC31, AC101): Depth 3 leaves out strategic priorities (4 adds them); `h` is the card height; expanded objectives list their key results inside the card. */
+export type MapOptions = MapLayers & { depth?: 3 | 4; h?: number; expanded?: ReadonlySet<string> };
+export type Placed = { id: string; kind: "company" | "pillar" | "objective" | "kr" | "team" | "gap" | "unit"; x: number; y: number; w: number; h: number; parent: string | null };
+/** One key result line inside an expanded card. */
+export const KR_LINE = 24;
 
 /** Place every card. Each objective takes as many columns as it has team cards (at least one); a priority spans its objectives, the company spans all. */
-export function mapLayout(pillars: { id: string }[], objectives: MapObjective[], layers: MapLayers): Placed[] {
+export function mapLayout(pillars: { id: string }[], objectives: MapObjective[], layers: MapOptions): Placed[] {
   const objs = layers.gapsOnly ? objectives.filter((o) => !o.teams.length) : objectives;
-  const groups = [...pillars.map((p) => ({ id: p.id, objs: objs.filter((o) => o.pillarId === p.id) })), { id: "none", objs: objs.filter((o) => !o.pillarId || !pillars.some((p) => p.id === o.pillarId)) }].filter((g) => g.objs.length);
+  const withPillars = (layers.depth ?? 4) === 4;
+  const H = layers.h ?? CARD.h;
+  const extra = (o: MapObjective) => (layers.expanded?.has(o.id) ? o.krIds.length * KR_LINE + 8 : 0);
+  const groups = withPillars
+    ? [...pillars.map((p) => ({ id: p.id, objs: objs.filter((o) => o.pillarId === p.id) })), { id: "none", objs: objs.filter((o) => !o.pillarId || !pillars.some((p) => p.id === o.pillarId)) }].filter((g) => g.objs.length)
+    : [{ id: "company", objs }];
   const colW = CARD.w + CARD.gapX;
   const cols = (o: MapObjective) => (layers.teams ? Math.max(1, o.teams.length) : 1);
-  const yPillar = CARD.h + CARD.gapY, yObj = yPillar + CARD.h + CARD.gapY;
+  const yPillar = H + CARD.gapY, yObj = withPillars ? yPillar + H + CARD.gapY : yPillar;
+  const objH = H + Math.max(0, ...objs.map(extra));
   const krRows = layers.krs ? Math.max(0, ...objs.map((o) => o.krIds.length)) : 0;
-  const yTeam = yObj + CARD.h + CARD.gapY + (krRows ? krRows * (CARD.krH + 8) + CARD.gapY / 2 : 0);
+  const yTeam = yObj + objH + CARD.gapY + (krRows ? krRows * (CARD.krH + 8) + CARD.gapY / 2 : 0);
   const out: Placed[] = [];
   let x = 0;
   for (const g of groups) {
     const start = x;
     for (const o of g.objs) {
       const w = cols(o) * colW - CARD.gapX;
-      out.push({ id: o.id, kind: "objective", x: x + (w - CARD.w) / 2, y: yObj, w: CARD.w, h: CARD.h, parent: g.id });
-      if (layers.krs) o.krIds.forEach((k, i) => out.push({ id: `kr:${k}`, kind: "kr", x: x + (w - CARD.w) / 2, y: yObj + CARD.h + CARD.gapY / 2 + i * (CARD.krH + 8), w: CARD.w, h: CARD.krH, parent: o.id }));
-      if (layers.teams) (o.teams.length ? o.teams : [`gap:${o.id}`]).forEach((t, i) => out.push({ id: o.teams.length ? `team:${o.id}:${t}` : t, kind: o.teams.length ? "team" : "gap", x: x + i * colW, y: yTeam, w: CARD.w, h: CARD.h, parent: o.id }));
+      out.push({ id: o.id, kind: "objective", x: x + (w - CARD.w) / 2, y: yObj, w: CARD.w, h: H + extra(o), parent: g.id });
+      if (layers.krs) o.krIds.forEach((k, i) => out.push({ id: `kr:${k}`, kind: "kr", x: x + (w - CARD.w) / 2, y: yObj + objH + CARD.gapY / 2 + i * (CARD.krH + 8), w: CARD.w, h: CARD.krH, parent: o.id }));
+      if (layers.teams) (o.teams.length ? o.teams : [`gap:${o.id}`]).forEach((t, i) => out.push({ id: o.teams.length ? `team:${o.id}:${t}` : t, kind: o.teams.length ? "team" : "gap", x: x + i * colW, y: yTeam, w: CARD.w, h: H, parent: o.id }));
       x += w + CARD.gapX;
     }
     const w = x - CARD.gapX - start;
-    out.push({ id: g.id, kind: "pillar", x: start + (w - CARD.w) / 2, y: yPillar, w: CARD.w, h: CARD.h, parent: "company" });
+    if (withPillars) out.push({ id: g.id, kind: "pillar", x: start + (w - CARD.w) / 2, y: yPillar, w: CARD.w, h: H, parent: "company" });
   }
   const total = Math.max(x - CARD.gapX, CARD.w);
-  out.push({ id: "company", kind: "company", x: (total - CARD.w) / 2, y: 0, w: CARD.w, h: CARD.h, parent: null });
+  out.push({ id: "company", kind: "company", x: (total - CARD.w) / 2, y: 0, w: CARD.w, h: H + extra({ id: "company", pillarId: null, krIds: [], teams: [] }), parent: null });
+  return out;
+}
+
+/** The Teams switch (AC101): the company on top, one card per team with OKRs behind the company's key results under it. */
+export function teamsLayout(units: { id: string }[], h: number = CARD.h): Placed[] {
+  const colW = CARD.w + CARD.gapX;
+  const out: Placed[] = units.map((u, i) => ({ id: `unit:${u.id}`, kind: "unit", x: i * colW, y: h + CARD.gapY, w: CARD.w, h, parent: "company" }));
+  const total = Math.max(units.length * colW - CARD.gapX, CARD.w);
+  out.push({ id: "company", kind: "company", x: (total - CARD.w) / 2, y: 0, w: CARD.w, h, parent: null });
   return out;
 }
 

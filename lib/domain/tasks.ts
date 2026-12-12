@@ -43,7 +43,7 @@ export const canJoinTask = (a: Actor) => !a.viewer && !a.commenter;
 /** Levels of the Show switch (F19, AC59) and each page's default. */
 export const LEVELS = ["objectives", "krs", "initiatives", "tasks"] as const;
 export type Level = (typeof LEVELS)[number];
-export const PAGE_LEVELS: Record<string, Level[]> = { execution: ["objectives", "krs"], "strategy.initiatives": ["initiatives"], planning: ["objectives", "krs"], close: ["objectives", "krs"] };
+export const PAGE_LEVELS: Record<string, Level[]> = { execution: ["objectives", "krs"], "strategy.company": ["objectives", "krs"], "strategy.initiatives": ["initiatives"], planning: ["objectives", "krs"], close: ["objectives", "krs"] };
 /** Levels a page offers in its Show switch (pages keep their purpose); every level unless listed. */
 export const PAGE_OFFERS: Record<string, Level[]> = { "strategy.initiatives": ["initiatives", "tasks"] };
 

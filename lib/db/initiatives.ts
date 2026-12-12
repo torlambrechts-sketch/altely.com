@@ -62,7 +62,7 @@ export async function workloadRows(ctx: Ctx, rows: InitiativeRow[]) {
 }
 
 /** The initiative threads (F4: shown in the initiative and in the key result side window). */
-export async function initiativeThreads(ctx: Ctx, ids: string[], on: "initiative" | "period" | "task" = "initiative"): Promise<Record<string, ThreadRow[]>> {
+export async function initiativeThreads(ctx: Ctx, ids: string[], on: "initiative" | "period" | "task" | "map" = "initiative"): Promise<Record<string, ThreadRow[]>> {
   if (!ids.length) return {};
   const [cms, people] = await Promise.all([db.select().from(comments).where(and(eq(comments.orgId, ctx.org.id), eq(comments.on, on), inArray(comments.entityId, ids))), getPeople(ctx.org.id)]);
   const p = (id: string | null) => { const x = people.find((y) => y.id === id); return x ? { id: x.id, name: x.name, initials: x.initials, color: x.color } : null; };

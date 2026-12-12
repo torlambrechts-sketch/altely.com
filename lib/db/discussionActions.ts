@@ -26,6 +26,11 @@ async function target(ctx: Ctx, on: CommentOn, id: string): Promise<{ title: str
     if (!o || !(await canSee(ctx, "objective", o.id))) return null;
     return o ? { title: o.title, ownerId: o.ownerId, unitId: o.unitId, link: `execution?open=obj:${o.id}` } : null;
   }
+  if (on === "map") {
+    // F22 (AC101): notes on the cycle's company map, open to everyone in the organisation.
+    const [p] = await db.select().from(periods).where(and(eq(periods.orgId, org), eq(periods.id, id)));
+    return p ? { title: p.label, ownerId: null, unitId: null, link: "strategy?tab=company&view=map" } : null;
+  }
   if (on === "period") {
     // F1: the cycle's kickoff thread, open to everyone in the organisation (viewers only read).
     const [p] = await db.select().from(periods).where(and(eq(periods.orgId, org), eq(periods.id, id)));

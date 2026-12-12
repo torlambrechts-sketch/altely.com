@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { mapLayout, zoomAt, fitView, gapCount, CARD } from "./map";
+import { mapLayout, teamsLayout, zoomAt, fitView, gapCount, CARD, KR_LINE } from "./map";
 
 const objs = [
   { id: "o1", pillarId: "p1", krIds: ["k1", "k2"], teams: ["t1", "t2"] },
@@ -41,5 +41,26 @@ describe("org chart layout", () => {
     expect(at("a").x).toBe((at("b").x + at("c").x) / 2);
     expect(at("b").y).toBeGreaterThan(at("a").y);
     expect(at("c").parent).toBe("a");
+  });
+});
+
+describe("F22 map options (AC31, AC101)", () => {
+  const two = [{ id: "o1", pillarId: "p1", krIds: ["k1", "k2"], teams: ["t1"] }, { id: "o2", pillarId: "p1", krIds: ["k3"], teams: [] }];
+  it("Depth 3 leaves out priorities; objectives hang off the company", () => {
+    const p = mapLayout([{ id: "p1" }], two, { krs: false, teams: true, gapsOnly: false, depth: 3 });
+    expect(p.some((n) => n.kind === "pillar")).toBe(false);
+    expect(p.find((n) => n.id === "o1")!.parent).toBe("company");
+    expect(mapLayout([{ id: "p1" }], two, { krs: false, teams: true, gapsOnly: false, depth: 4 }).some((n) => n.kind === "pillar")).toBe(true);
+  });
+  it("an expanded objective grows by its key results and pushes the teams down", () => {
+    const base = mapLayout([], two, { krs: false, teams: true, gapsOnly: false, depth: 3, h: 160 });
+    const open = mapLayout([], two, { krs: false, teams: true, gapsOnly: false, depth: 3, h: 160, expanded: new Set(["o1"]) });
+    expect(open.find((n) => n.id === "o1")!.h).toBe(160 + 2 * KR_LINE + 8);
+    expect(open.find((n) => n.kind === "team")!.y - base.find((n) => n.kind === "team")!.y).toBe(2 * KR_LINE + 8);
+  });
+  it("Teams: one card per team under the company", () => {
+    const p = teamsLayout([{ id: "u1" }, { id: "u2" }]);
+    expect(p.filter((n) => n.kind === "unit").map((n) => n.parent)).toEqual(["company", "company"]);
+    expect(p.find((n) => n.id === "company")!.x).toBe((CARD.w + CARD.gapX) / 2);
   });
 });

@@ -1,5 +1,5 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { setPref } from "@/lib/db/actions";
 import { cn } from "./cn";
 import { useApp, useT } from "./Strings";
@@ -20,7 +20,7 @@ export type Column<R> = {
 export function DataTable<R>({ columns, rows, rowKey, groupPill, indent, tree, label, itemKey, onRowClick, memoryKey }: {
   columns: Column<R>[]; rows: R[]; rowKey: (r: R) => string; groupPill?: (r: R) => React.ReactNode; indent?: (r: R) => number; label: string;
   /** Tree rows (given in tree order): each row's parent key. Rows with children get a toggle (click, or ← → on the row); sorting is off. */
-  tree?: { parent: (r: R) => string | null; collapseLabel: string; expandLabel: string };
+  tree?: { parent: (r: R) => string | null; collapseLabel: string; expandLabel: string; /** F22 Open levels: these rows start closed (replaces the remembered state whenever the list changes). */ closed?: string[] };
   /** When set, clicking a row opens that item in the drawer and highlights it. */
   itemKey?: (r: R) => string | null;
   /** Otherwise, a row can go somewhere (another dashboard, a person): click or Enter. */
@@ -37,6 +37,8 @@ export function DataTable<R>({ columns, rows, rowKey, groupPill, indent, tree, l
     const saved = prefKey ? prefs[prefKey] : null;
     return new Set(Array.isArray(saved) ? saved.filter((x): x is string => typeof x === "string") : []);
   });
+  const closedKey = tree?.closed?.join(",");
+  useEffect(() => { if (closedKey !== undefined) setCollapsed(new Set(closedKey ? closedKey.split(",") : [])); }, [closedKey]);
   const info = useMemo(() => (tree ? treeInfo(rows, rowKey, tree.parent, collapsed) : null), [rows, rowKey, tree, collapsed]);
   const toggle = (k: string, open?: boolean) => {
     const n = new Set(collapsed);
