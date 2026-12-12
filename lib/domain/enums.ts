@@ -48,7 +48,7 @@ export type NotifyKind = (typeof NOTIFY_KINDS)[number];
 export const COMMENT_KINDS = ["comment", "kudos", "reaction"] as const;
 export type CommentKind = (typeof COMMENT_KINDS)[number];
 /** "period": the cycle's kickoff thread (F1). */
-export const COMMENT_ON = ["objective", "kr", "check_in", "initiative", "period", "task"] as const;
+export const COMMENT_ON = ["objective", "kr", "check_in", "initiative", "period", "task", "map"] as const;
 export type CommentOn = (typeof COMMENT_ON)[number];
 export const REACTIONS = ["👍", "🎉", "👀"] as const;
 export const DECISIONS = ["done", "carry", "drop"] as const;

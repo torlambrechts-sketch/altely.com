@@ -169,6 +169,9 @@ test("OKR-AC-59: Execution › Show adds initiatives and tasks to the tree; lowe
   await page.locator('[data-outline-task="Call the three biggest resellers"]').click();
   await expect(page.getByRole("complementary", { name: "Partner pipeline" })).toBeVisible();
   await page.keyboard.press("Escape");
+  // Let the side window finish closing (a navigation) before the next save.
+  await expect(page).not.toHaveURL(/open=/);
+  await page.waitForLoadState("networkidle");
   await show.click();
   await page.locator("[data-show-menu]").getByRole("button", { name: "Reset" }).click();
   await expect(show).toContainText("Objectives · Key results");

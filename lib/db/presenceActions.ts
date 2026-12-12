@@ -21,9 +21,10 @@ export async function heartbeat(slug: string, target: string, leave = false): Pr
   const ctx = await getCtx(slug);
   const none: Here = { people: [], timer: null, version: "" };
   if (!TARGET_RE.test(target)) return none;
-  const [kind, id] = target.split(":") as ["objective" | "kr" | "session" | "review", string];
+  const [kind, id] = target.split(":") as ["objective" | "kr" | "session" | "review" | "map", string];
   // F10 live review: everyone but board viewers.
-  if (kind === "review" ? ctx.actor.viewer : kind !== "session" && !(await canSee(ctx, kind, id))) return none;
+  // F22: the company map of a cycle is open to everyone in the organisation.
+  if (kind === "review" ? ctx.actor.viewer : kind !== "session" && kind !== "map" && !(await canSee(ctx, kind, id))) return none;
   const now = new Date();
   if (leave) { await db.delete(presence).where(and(eq(presence.personId, ctx.me.id), eq(presence.target, target))); return none; }
   await db.insert(presence).values({ orgId: ctx.org.id, personId: ctx.me.id, target, seenAt: now })
@@ -41,7 +42,7 @@ export async function heartbeat(slug: string, target: string, leave = false): Pr
     const [r] = await db.select({ item: publishedReviews.timerItem, endsAt: publishedReviews.timerEndsAt }).from(publishedReviews).where(and(eq(publishedReviews.orgId, ctx.org.id), eq(publishedReviews.id, id)));
     timer = r && r.item !== null && r.endsAt ? { step: r.item, endsAt: r.endsAt.getTime() } : null;
   }
-  return { people: ps, timer, version: await versionOf(ctx.org.id, kind, id) };
+  return { people: ps, timer, version: kind === "map" ? "" : await versionOf(ctx.org.id, kind, id) };
 }
 
 /** The facilitator (a lead or admin) starts a session step; the timer runs for that step's minutes for everyone. */
