@@ -246,7 +246,8 @@ export function OutlineTree({ objectives, krs, boxKey = "execution.outline", tit
           </span>} />;
           // Views follow the lowest level shown (platform › Show switch): cards of that level, grouped under what they belong to.
           const low = levels.at(-1)!;
-          if (low !== "objectives") return <LevelCards rows={shown} kind={low === "krs" ? "kr" : low === "initiatives" ? "init" : "task"} openOf={openOf} />;
+          // With objectives and key results (the default), cards stay objective cards with their key results.
+          if (low !== "objectives" && !(low === "krs" && levels.includes("objectives"))) return <LevelCards rows={shown} kind={low === "krs" ? "kr" : low === "initiatives" ? "init" : "task"} openOf={openOf} />;
           if (!shown.some((r) => r.kind === "group")) return grid(objs(shown), t("view.cards"));
           const sections: { key: string; label: string; os: ObjectiveRow[] }[] = [];
           for (const r of shown) { if (r.kind === "group") sections.push({ key: r.key, label: r.label, os: [] }); else if (r.kind === "obj") sections.at(-1)?.os.push(r.obj); }
