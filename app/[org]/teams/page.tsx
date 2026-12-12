@@ -1,4 +1,4 @@
-import { NudgeButton, LinkButton, TeamCheckInButton, OverviewPage, ListPage, UnitPicker, ContentBox, EmptyState, AnswerTile, KrDrawer, TeamHeader, TeamTree, AsksToUs, NewObjectiveButton, ObjectiveDrawer, FeedItem, PeriodPicker, ClosedNote, HealthPanel, OutlineTree, TeamsList, TeamWork, TeamMembers, WhoIsOnWhat } from "@/components/betelos";
+import { TeamCheckInStep, TeamCheckInAgenda, TeamFollowButton, NudgeButton, LinkButton, TeamCheckInButton, OverviewPage, ListPage, UnitPicker, ContentBox, EmptyState, AnswerTile, KrDrawer, TeamHeader, TeamTree, AsksToUs, NewObjectiveButton, ObjectiveDrawer, FeedItem, PeriodPicker, ClosedNote, HealthPanel, OutlineTree, TeamsList, TeamWork, TeamMembers, WhoIsOnWhat } from "@/components/betelos";
 import { getCtx } from "@/lib/db/context";
 import { pageInfo } from "@/lib/db/views";
 import { getPrefs } from "@/lib/db/queries";
@@ -6,25 +6,27 @@ import { teamHome } from "@/lib/db/home";
 import { healthPanel } from "@/lib/db/health";
 import { outline } from "@/lib/db/strategy";
 import { outlineWork } from "@/lib/db/initiatives";
-import { allTeams, teamPage } from "@/lib/db/teams";
+import { allTeams, teamPage, teamCheckIn } from "@/lib/db/teams";
 import { levelsOf } from "@/lib/domain/tasks";
 import { canEditUnit } from "@/lib/domain/permissions";
 import { fill } from "@/lib/domain/format";
+import { isoWeek, weekOf } from "@/lib/domain/okr";
 import type { Tile } from "@/components/betelos";
 
-const TABS = ["overview", "okrs", "work", "help", "members"] as const;
+const TABS = ["overview", "okrs", "work", "help", "members", "checkin"] as const;
 
 /**
  * Teams (F20): with no team chosen, All teams (AC69); with ?unit=<team>, the team page and its tabs
  * Overview (AC71, the former Home › My team), OKRs (AC72), Work (AC73), Help wanted (AC79) and Members (AC76).
  */
-export default async function Teams({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ unit?: string; tab?: string; period?: string; view?: string }> }) {
+export default async function Teams({ params, searchParams }: { params: Promise<{ org: string }>; searchParams: Promise<{ unit?: string; tab?: string; period?: string; view?: string; step?: string }> }) {
   const { org } = await params;
   const sp = await searchParams;
   const ctx = await getCtx(org);
   const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
   const tab = (TABS as readonly string[]).includes(sp.tab ?? "") ? (sp.tab as (typeof TABS)[number]) : "overview";
-  const info = await pageInfo(ctx, "teams", { tab: sp.unit ? tab : undefined });
+  // The team check-in opens from the Overview tab, which stays selected (w-team-checkin).
+  const info = await pageInfo(ctx, "teams", { tab: sp.unit ? (tab === "checkin" ? "overview" : tab) : undefined });
   const help = { help: info.page?.help, helpLabel: t("app.help") };
 
   if (!sp.unit) {
@@ -42,8 +44,23 @@ export default async function Teams({ params, searchParams }: { params: Promise<
   const picker = d.teams.length > 1 && d.teams.some((u) => u.id === p.unit.id)
     ? <UnitPicker label={t("team.pickMine")} options={d.teams.map((u) => ({ value: u.id, label: u.name }))} value={p.unit.id} param="unit" /> : null;
   const q = (x: string) => `teams?tab=${x}&unit=${p.unit.id}`;
+  const teamKrs = d.krs.filter((k) => d.teamKrIds.includes(k.id));
   // The team page header is the same on every tab: period, team picker, Team check-in (primary).
-  const head = <><PeriodPicker period={d.period} />{picker}<TeamCheckInButton krs={d.krs.filter((k) => d.teamKrIds.includes(k.id))} /></>;
+  const head = <><PeriodPicker period={d.period} />{picker}<TeamFollowButton unitId={p.unit.id} periodId={d.period?.value} /><TeamCheckInButton krs={teamKrs} unitId={p.unit.id} /></>;
+
+  if (tab === "checkin") {
+    // Team page · Team check-in (w-team-checkin, AC71): one key result at a time with its blocked tasks; End check-in returns to Overview.
+    const items = await teamCheckIn(ctx, p.unit.id, teamKrs);
+    const step = Math.max(1, Number(sp.step) || 1);
+    return (
+      <OverviewPage {...shell} title={t("teamCheckIn.pageTitle")}
+        actions={<><PeriodPicker period={d.period} /><LinkButton variant="primary" href={`/${org}/${q("overview")}`}>{t("teamCheckIn.end")}</LinkButton></>}
+        main={<TeamCheckInStep unitId={p.unit.id} team={p.unit.name} week={t("teamCheckIn.week", { n: isoWeek(weekOf(new Date())) })} krs={teamKrs} items={items} step={step} />}
+        side={<TeamCheckInAgenda unitId={p.unit.id} krs={teamKrs} items={items} step={step} />}>
+        <KrDrawer krs={d.krs} />
+      </OverviewPage>
+    );
+  }
 
   if (tab === "overview") {
     const tl = p.tiles;

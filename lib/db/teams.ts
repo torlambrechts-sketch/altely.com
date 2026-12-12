@@ -7,8 +7,9 @@ import { load, myTeams } from "./home";
 import { getMembers } from "./queries";
 import { initiativeRows, initiativeThreads, type InitiativeRow } from "./initiatives";
 import { allTasks, taskRows, type TaskRow } from "./tasks";
-import { roster, isTeam, teamOrder, onTrack, workRelation, helpersOf } from "@/lib/domain/teams";
+import { checkInAgenda, tasksOnKr, roster, isTeam, teamOrder, onTrack, workRelation, helpersOf } from "@/lib/domain/teams";
 import { descendantIds } from "@/lib/domain/units";
+import { canEditUnit } from "@/lib/domain/permissions";
 import { formatValue } from "@/lib/domain/okr";
 import type { TeamInfo } from "@/components/betelos/home/types";
 
@@ -137,4 +138,22 @@ export async function teamPage(ctx: Ctx, teamId: string) {
     },
     asksFrom: d.asksFrom([teamId]),
   };
+}
+
+/** Team check-in (F20, w-team-checkin): the team's key results in walk order, each with the tasks on it (its own and its initiatives'), blocked first. */
+export async function teamCheckIn<K extends { id: string; ownerId?: string | null; owner?: { id: string } | null }>(ctx: Ctx, teamId: string, krs: K[]) {
+  const { inits, raw } = await teamData(ctx);
+  const initKrs = new Map(inits.map((i) => [i.id, i.krs.map((k) => k.id)]));
+  const managed = new Set(inits.filter((i) => i.canManage).map((i) => i.id));
+  const lead = canEditUnit(ctx.actor, teamId);
+  const owns = new Set(krs.filter((k) => lead || k.owner?.id === ctx.me.id).map((k) => k.id));
+  const agenda = checkInAgenda(krs, raw, initKrs);
+  const open = raw.filter((x) => x.status !== "done" && krs.some((k) => tasksOnKr(k.id, [x], initKrs).length));
+  const rows = await taskRows(ctx, open, (x) => (x.keyResultId ? owns.has(x.keyResultId) : managed.has(x.initiativeId ?? "")));
+  const byId = new Map(rows.map((r) => [r.id, r]));
+  const order = { blocked: 0, doing: 1, todo: 2, done: 3 } as const;
+  return agenda.map((k) => ({
+    id: k.id, blocked: k.blocked, canAdd: owns.has(k.id),
+    tasks: tasksOnKr(k.id, open, initKrs).map((x) => byId.get(x.id)!).filter(Boolean).sort((a, b) => order[a.status] - order[b.status]),
+  }));
 }

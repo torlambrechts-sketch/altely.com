@@ -57,3 +57,20 @@ export function helpersOf(tasks: { title: string; owner: { id: string } | null }
   for (const x of tasks) if (x.owner && !memberIds.has(x.owner.id)) by.set(x.owner.id, [...(by.get(x.owner.id) ?? []), x.title]);
   return [...by].map(([personId, titles]) => ({ personId, titles }));
 }
+
+/** Follow on a team page (F20, decided with Tor): following a team follows every objective it has in the period.
+ *  It reads as followed only when all of them are; pressing it then unfollows them all, else it follows the missing ones. */
+export function teamFollowPlan(objectiveIds: string[], followed: Iterable<string>): { on: boolean; add: string[]; remove: string[] } {
+  const f = new Set(followed);
+  const on = objectiveIds.length > 0 && objectiveIds.every((id) => f.has(id));
+  return { on, add: on ? [] : objectiveIds.filter((id) => !f.has(id)), remove: on ? objectiveIds : [] };
+}
+
+/** Team check-in (F20, w-team-checkin): the tasks that sit on a key result, its own or on an initiative linked to it. */
+export function tasksOnKr<T extends { keyResultId: string | null; initiativeId: string | null }>(krId: string, tasks: T[], initKrs: Map<string, string[]>): T[] {
+  return tasks.filter((x) => x.keyResultId === krId || (!!x.initiativeId && (initKrs.get(x.initiativeId) ?? []).includes(krId)));
+}
+/** Agenda of a team check-in: each key result in walk order with how many of its tasks are blocked. */
+export function checkInAgenda<K extends { id: string }, T extends { status: string; keyResultId: string | null; initiativeId: string | null }>(krs: K[], tasks: T[], initKrs: Map<string, string[]>): (K & { blocked: number })[] {
+  return krs.map((k) => ({ ...k, blocked: tasksOnKr(k.id, tasks, initKrs).filter((x) => x.status === "blocked").length }));
+}

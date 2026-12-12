@@ -48,3 +48,27 @@ describe("teams (F20)", () => {
     expect(helpersOf(tasks, new Set(["p1"]))).toEqual([{ personId: "p2", titles: ["B", "C"] }]);
   });
 });
+
+describe("teamFollowPlan", () => {
+  it("follows the missing objectives until all are followed, then unfollows them all", async () => {
+    const { teamFollowPlan } = await import("./teams");
+    expect(teamFollowPlan(["a", "b"], ["a"])).toEqual({ on: false, add: ["b"], remove: [] });
+    expect(teamFollowPlan(["a", "b"], ["a", "b", "x"])).toEqual({ on: true, add: [], remove: ["a", "b"] });
+    expect(teamFollowPlan([], [])).toEqual({ on: false, add: [], remove: [] });
+  });
+});
+
+describe("team check-in agenda", () => {
+  it("counts blocked tasks on the key result and on initiatives linked to it", async () => {
+    const { checkInAgenda, tasksOnKr } = await import("./teams");
+    const tasks = [
+      { id: "1", status: "blocked", keyResultId: "k1", initiativeId: null },
+      { id: "2", status: "blocked", keyResultId: null, initiativeId: "i1" },
+      { id: "3", status: "doing", keyResultId: null, initiativeId: "i1" },
+      { id: "4", status: "blocked", keyResultId: null, initiativeId: "i2" },
+    ];
+    const links = new Map([["i1", ["k1", "k2"]], ["i2", ["k3"]]]);
+    expect(checkInAgenda([{ id: "k1" }, { id: "k2" }, { id: "k9" }], tasks, links).map((k) => k.blocked)).toEqual([2, 1, 0]);
+    expect(tasksOnKr("k2", tasks, links).map((x) => x.id)).toEqual(["2", "3"]);
+  });
+});

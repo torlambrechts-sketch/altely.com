@@ -915,3 +915,31 @@ Spec v28, slice 62 (F19, F5, F12, F13, F18). ACs: OKR-AC-60, 61, 63, 64, 92; OKR
   - In Columns, the Team chain goes through team objectives, and + Link opens the objective's side window (OKR-AC-99 partial).
   - Sticky notes placed on the map canvas: notes are in a panel (OKR-AC-101 partial).
   - PLAT-AC-44 conflict: the Map has no summary strip (screens.md), so the strip is now compared between Rows and Cards.
+
+## 65. Teams: the team page (2026-12-12)
+PR #97 rebuilt on main: only its Teams commit was kept. The old 61a commits it carried were replaced by slice 61.
+- **Teams in the rail** (OKR-AC-69): All teams lists every team with lead, members, on track, checked in this week, blocked tasks, help from · to and what it contributes to. Your teams come first, and a row opens the team page.
+- **Team page** (`/teams?unit=<id>`): tabs Overview · OKRs · Work · Help wanted · Members.
+  - Every tab has the same header: Period picker · team picker (for people in several teams, OKR-AC-70) · Follow · Team check-in (primary).
+  - Home › My team opens your team's page.
+- **Follow** (decided with Tor): following a team follows each of its objectives in the period (`follows`, through `writeWithEvents`, one Undo). It shows as Following only when all of them are followed. Objectives added later are not followed automatically.
+- **Overview** (OKR-AC-71): tiles for on track, blocked, help and what moved; the team tree; Who is on what, including helpers from other teams; help to and from the team; health; this week.
+- **Team check-in** (`tab=checkin`, w-team-checkin, OKR-AC-71): a page replaces the old modal.
+  - It shows one key result at a time: value, previous value, confidence by person, the latest note and "Blocked tasks · n".
+  - The tasks on the key result (its own and its initiatives', blocked first, with their help requests) use the shared `TaskList`.
+  - The add field turns a decision or next step into a task on the key result, with Undo.
+  - Previous and Next live in the link (`step`). An agenda in the side panel shows every key result with its state and blocked count. End check-in returns to Overview.
+- **OKRs** (OKR-AC-72): the Execution list scoped to the team, with Show defaulting to Objectives · Key results.
+  - Our key results that are shared name the other teams.
+  - A **Shared with us** box lists other teams' key results shared with this team, with "Our share x of y · owned by …".
+- **Work** (OKR-AC-73, partial), **Members** (OKR-AC-76) and **Help wanted** (OKR-AC-79, partial) are as in PR #97. Help wanted now reads the slice 62 help requests.
+- **Tests:**
+  - Unit tests: `teamFollowPlan`, `tasksOnKr` and `checkInAgenda`.
+  - `e2e/teams.spec.ts` names each AC and runs axe, with new tests for the header on every tab, Follow with Undo, the check-in walk and Shared with us.
+  - The team check-in spec now uses the page.
+- **Left out:**
+  - Contributing teams (`initiative_teams`, slice 66).
+  - Offer help, Remind and Withdraw on Help wanted (slice 63).
+  - The Home action-first layout of Overview (slice 68).
+  - Start planning session in a More menu: it stays a button on Overview.
+  - Kanban and Timeline on Work.
