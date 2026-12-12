@@ -110,6 +110,8 @@ export function MoreMenu({ items }: { items: { label: string; href: string; down
   );
 }
 
+let showSaves: Promise<unknown> = Promise.resolve();
+
 /**
  * The Show switch (platform › Show switch, AC59): one dropdown "Show: …" with a checkbox per level. Levels next to each other nest as a tree;
  * lower levels alone list flat. Each person's choice is kept per page (pref `show:<page>`); Reset returns to the page default.
@@ -118,7 +120,8 @@ export function MoreMenu({ items }: { items: { label: string; href: string; down
 export function ShowLevels({ page, levels, defaults, onChange, offers = LEVELS }: { page: string; levels: readonly Level[]; defaults: readonly Level[]; onChange: (next: Level[]) => void; offers?: readonly Level[] }) {
   const t = useT();
   const { slug } = useApp();
-  const save = (next: Level[]) => { onChange(next); void setPref(slug, `show:${page}`, next); };
+  // Saves go one after another, so the last choice (e.g. Reset) is the one kept.
+  const save = (next: Level[]) => { onChange(next); showSaves = showSaves.then(() => setPref(slug, `show:${page}`, next)).catch(() => undefined); };
   const toggle = (l: Level) => { const next = offers.filter((x) => (x === l ? !levels.includes(x) : levels.includes(x))); if (next.length) save(next); };
   const name = (ls: readonly Level[]) => ls.map((l) => t(`show.level.${l}`)).join(" · ");
   const summary = levels.length === offers.length && offers.length === LEVELS.length ? t("show.all") : name(levels);

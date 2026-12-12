@@ -7,6 +7,10 @@ async function noSeriousA11y(page: Page) {
   const r = await new AxeBuilder({ page: page as never }).analyze();
   expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
 }
+/** Wait until the Show choice is saved for Tor L. (saves run in the background). */
+async function savedShow(key: string, value: string[]) {
+  await expect.poll(async () => (await sql<{ value: string }>("select u.value from user_prefs u join people p on p.id = u.person_id where p.name = 'Tor L.' and u.key = ?", [key]))[0]?.value ?? null, { timeout: 10000 }).toBe(JSON.stringify(value));
+}
 const undo = (page: Page, text: string) => page.locator("[data-toasts] > *", { hasText: text }).getByRole("button", { name: "Undo" }).click();
 
 test("OKR-AC-57: the database refuses a task with no parent, or with two", async ({ page }) => {
@@ -81,6 +85,7 @@ test("OKR-AC-59: Strategy › Initiatives shows initiatives by default; adding T
   await menu.getByLabel("Initiatives").uncheck();
   await expect(page.locator('[data-init-task="MDR price list from Security Operations"]').first()).toContainText("MDR partner offer");
   await page.keyboard.press("Escape");
+  await savedShow("show:strategy.initiatives", ["tasks"]);
   await page.reload();
   await expect(show).toContainText("Tasks");
   // Execution keeps its own default.
@@ -90,8 +95,7 @@ test("OKR-AC-59: Strategy › Initiatives shows initiatives by default; adding T
   await show.click();
   await page.locator("[data-show-menu]").getByRole("button", { name: "Reset" }).click();
   await expect(show).toContainText("Initiatives");
-  await page.reload();
-  await expect(show).not.toContainText("Tasks");
+  await savedShow("show:strategy.initiatives", ["initiatives"]);
 });
 
 test("OKR-AC-59: Cards and Kanban follow the lowest level shown; Kanban shows tasks by status and moving a card changes it, with Undo", async ({ page }) => {
@@ -100,6 +104,7 @@ test("OKR-AC-59: Cards and Kanban follow the lowest level shown; Kanban shows ta
   await show.click();
   await page.locator("[data-show-menu]").getByLabel("Tasks").check();
   await page.keyboard.press("Escape");
+  await savedShow("show:execution.outline", ["objectives", "krs", "tasks"]);
   await expect(page.locator("[data-level-cards='task']")).toBeVisible();
   await expect(page.locator('[data-level-card="Call the three biggest resellers"]')).toBeVisible();
   await noSeriousA11y(page);
@@ -123,6 +128,5 @@ test("OKR-AC-59: Cards and Kanban follow the lowest level shown; Kanban shows ta
   await show.click();
   await page.locator("[data-show-menu]").getByRole("button", { name: "Reset" }).click();
   await expect(show).toContainText("Objectives · Key results");
-  await page.reload();
-  await expect(show).toContainText("Objectives · Key results");
+  await savedShow("show:execution.outline", ["objectives", "krs"]);
 });

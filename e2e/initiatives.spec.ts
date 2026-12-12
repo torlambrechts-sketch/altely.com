@@ -1,5 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
 import { drawerTab } from "./drawer";
+import { sql } from "./db";
 import AxeBuilder from "@axe-core/playwright";
 
 async function noSeriousA11y(page: Page) {
@@ -10,6 +11,10 @@ async function be(page: Page, who: RegExp) {
   await page.getByRole("button", { name: /signed in as/i }).click();
   await page.getByRole("menuitem", { name: who }).click();
   await expect(page.getByRole("button", { name: new RegExp(`signed in as ${who.source}`, "i") })).toBeVisible();
+}
+/** Wait until the Show choice is saved for Tor L. (saves run in the background). */
+async function savedShow(key: string, value: string[]) {
+  await expect.poll(async () => (await sql<{ value: string }>("select u.value from user_prefs u join people p on p.id = u.person_id where p.name = 'Tor L.' and u.key = ?", [key]))[0]?.value ?? null, { timeout: 10000 }).toBe(JSON.stringify(value));
 }
 const undo = (page: Page, text: string) => page.locator("[data-toasts] > *", { hasText: text }).getByRole("button", { name: "Undo" }).click();
 
@@ -150,6 +155,7 @@ test("OKR-AC-59: Execution › Show adds initiatives and tasks to the tree; lowe
   await expect(page.locator('[data-outline-task="Call the three biggest resellers"]')).toContainText("Partner pipeline");
   await page.keyboard.press("Escape");
   // Remembered per person and page.
+  await savedShow("show:execution.outline", ["initiatives", "tasks"]);
   await page.reload();
   await expect(show).toContainText("Initiatives · Tasks");
   // A task row opens its parent's side window.
@@ -161,6 +167,7 @@ test("OKR-AC-59: Execution › Show adds initiatives and tasks to the tree; lowe
   await expect(show).toContainText("Objectives · Key results");
   await expect(page.locator("[data-outline-init]")).toHaveCount(0);
   // The reset is saved for this person (other tests rely on the page default).
+  await savedShow("show:execution.outline", ["objectives", "krs"]);
   await page.reload();
   await expect(show).toContainText("Objectives · Key results");
 });
