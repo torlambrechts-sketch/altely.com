@@ -19,7 +19,7 @@ export type ListFilter<R> = { key: string; label: string; options: Option[]; tes
  * The one list section: ContentBox + FilterBar (search, filters, count, view switch) + table / board / cards, and the item's DetailDrawer.
  * Give it rows, columns and how to search and filter; give it `detail` and rows open in the drawer (?open=<kind>:<id>).
  */
-export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, filters = [], initialFilters, kind, opens, openKey, detail, indent, tree, board, cards, views: extra = [], linkable = false, action, tools, toolbar, pageBar = false, bare = false, selection, children, view: startView = "table", only = false }: {
+export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, filters = [], initialFilters, kind, opens, openKey, detail, indent, tree, board, cards, views: extra = [], linkable = false, action, tools, toolbar, pageBar = false, bare = false, selection, children, view: startView = "table", only = false, onRowClick }: {
   boxKey: string; title: string; sub?: string;
   rows: R[]; columns: Column<R>[]; rowKey: (r: R) => string;
   search: { placeholder: string; text: (r: R) => string };
@@ -60,6 +60,8 @@ export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, 
   selection?: React.ReactNode;
   /** Extra content under the table, e.g. a confirm dialog. */
   children?: React.ReactNode;
+  /** Rows that go to a page instead of a side window (e.g. All teams opens the team page). */
+  onRowClick?: (r: R) => void;
 }) {
   const t = useT();
   const { slug, prefs } = useApp();
@@ -110,7 +112,7 @@ export function ListBox<R>({ boxKey, title, sub, rows, columns, rowKey, search, 
     action={toolbar ? <>{action}{toolbar}</> : <>{views.length > 1 && !only && <ViewSwitch label={t("view.label")} options={views} value={view} onChange={setView} />}{action}</>} />;
   const content = (<>
       {tools && <div className="flex flex-wrap items-center justify-end gap-2 border-b border-line-subtle px-6 py-2" data-list-tools>{tools}</div>}
-      {view === "table" && <DataTable label={title} columns={columns} rows={shown} rowKey={rowKey} itemKey={itemKey} indent={filtered ? undefined : indent}
+      {view === "table" && <DataTable label={title} columns={columns} rows={shown} rowKey={rowKey} itemKey={itemKey} onRowClick={onRowClick} indent={filtered ? undefined : indent}
         tree={tree ? { parent: tree.parent, closed: tree.closed, collapseLabel: t("common.collapse"), expandLabel: t("common.expand") } : undefined} memoryKey={tree ? boxKey : undefined} />}
       {view === "board" && board && <KanbanBoard label={title} columns={board.columns} cards={shown} column={board.column} cardKey={rowKey} renderCard={board.card} onMove={board.onMove} itemKey={itemKey} />}
       {view === "cards" && cards && <CardGrid label={title} cards={shown} cardKey={rowKey} renderCard={cards} itemKey={itemKey} />}

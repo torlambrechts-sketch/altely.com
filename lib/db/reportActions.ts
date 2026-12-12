@@ -5,6 +5,8 @@ import { z } from "zod";
 import { db } from "@/db/client";
 import { follows, savedReports, objectives, annotations, units } from "@/db/schema";
 import { annotationError } from "@/lib/domain/reports";
+import { teamFollowPlan } from "@/lib/domain/teams";
+import { load } from "./home";
 import { getCtx, type Ctx } from "./context";
 import { signUndo } from "./undoToken";
 import { writeWithEvents } from "./writeWithEvents";
@@ -27,6 +29,34 @@ export async function toggleFollow(slug: string, objId: string): Promise<Result>
   const [f] = await db.select().from(follows).where(and(eq(follows.orgId, ctx.org.id), eq(follows.personId, ctx.me.id), eq(follows.objectiveId, objId)));
   const ops = f ? await writeWithEvents.remove(ctx, "follows", f.id, [], { section: "okrs" }) : (await writeWithEvents.insert(ctx, "follows", { personId: ctx.me.id, objectiveId: objId }, { section: "okrs" })).undo;
   return { ok: true, message: t(f ? "follow.toast.off" : "follow.toast.on", { title: o.title }), undo: signUndo({ kind: "ops", ops }) };
+}
+
+/** A team's objectives in the period (those I can see) and which of them I follow. */
+async function teamFollows(ctx: Ctx, unitId: string, periodId?: string | null) {
+  const d = await load(ctx, periodId);
+  const ids = d.objs.filter((o) => o.unitId === unitId).map((o) => o.id);
+  const mine = await db.select().from(follows).where(and(eq(follows.orgId, ctx.org.id), eq(follows.personId, ctx.me.id)));
+  return { ids, mine, name: d.unitById.get(unitId)?.name ?? "" };
+}
+
+/** Whether I follow this team: every one of its objectives in the period. */
+export async function teamFollowState(slug: string, unitId: string, periodId?: string | null): Promise<boolean> {
+  const ctx = await getCtx(slug);
+  const { ids, mine } = await teamFollows(ctx, unitId, periodId);
+  return teamFollowPlan(ids, mine.map((f) => f.objectiveId)).on;
+}
+
+/** Follow or stop following a team (F20): follows or unfollows all its objectives in the period, with one Undo. */
+export async function toggleTeamFollow(slug: string, unitId: string, periodId?: string | null): Promise<Result> {
+  const ctx = await getCtx(slug); const t = tr(ctx);
+  const { ids, mine, name } = await teamFollows(ctx, unitId, periodId);
+  if (!name) return { ok: false, message: t("checkin.err.notFound") };
+  if (!ids.length) return { ok: false, message: t("follow.teamNone") };
+  const plan = teamFollowPlan(ids, mine.map((f) => f.objectiveId));
+  const ops = [];
+  for (const id of plan.add) ops.push(...(await writeWithEvents.insert(ctx, "follows", { personId: ctx.me.id, objectiveId: id }, { section: "okrs" })).undo);
+  for (const id of plan.remove) { const f = mine.find((x) => x.objectiveId === id); if (f) ops.push(...(await writeWithEvents.remove(ctx, "follows", f.id, [], { section: "okrs" }))); }
+  return { ok: true, message: t(plan.on ? "follow.toast.teamOff" : "follow.toast.teamOn", { team: name, n: ids.length }), undo: signUndo({ kind: "ops", ops }) };
 }
 
 const SaveInput = z.object({ name: z.string().trim().min(1).max(80), query: z.string().max(400).regex(/^[a-z0-9=&_.:-]*$/i), shared: z.boolean().default(false) });

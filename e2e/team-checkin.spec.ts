@@ -6,17 +6,16 @@ async function noSeriousA11y(page: Page) {
   expect(r.violations.filter((v) => v.impact === "serious" || v.impact === "critical").map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(" | ")}`)).toEqual([]);
 }
 
-test("team check-in mode steps through the team's key results, missing ones first; Check in opens one (F6)", async ({ page }) => {
+test("team check-in steps through the team's key results, missing ones first; Previous and Next move; Check in opens one (F6, w-team-checkin)", async ({ page }) => {
   await page.goto("/northwind/home?tab=team");
-  await page.getByRole("button", { name: "Team check-in" }).click();
-  const dlg = page.getByRole("dialog", { name: /Team check-in · 1 of \d+/ });
-  await expect(dlg).toBeVisible();
+  await page.getByRole("link", { name: "Team check-in" }).click();
+  await expect(page.locator("[data-step]")).toContainText(/^1 of \d+$/);
   await noSeriousA11y(page);
-  const first = await dlg.locator("[data-team-checkin]").getAttribute("data-team-checkin");
-  await dlg.getByRole("button", { name: "Next" }).click();
-  await expect(page.getByRole("dialog", { name: /Team check-in · 2 of/ })).toBeVisible();
-  await page.getByRole("dialog").getByRole("button", { name: "Previous" }).click();
-  await expect(page.getByRole("dialog").locator("[data-team-checkin]")).toHaveAttribute("data-team-checkin", first!);
-  await page.getByRole("dialog").getByRole("button", { name: "Check in" }).click();
+  const first = await page.locator("[data-team-checkin]").getAttribute("data-team-checkin");
+  await page.getByRole("link", { name: "Next" }).click();
+  await expect(page.locator("[data-step]")).toContainText(/^2 of/);
+  await page.getByRole("link", { name: "Previous" }).click();
+  await expect(page.locator("[data-team-checkin]")).toHaveAttribute("data-team-checkin", first!);
+  await page.locator("[data-team-checkin]").getByRole("button", { name: "Check in" }).click();
   await expect(page.getByRole("complementary", { name: first! })).toBeVisible();
 });

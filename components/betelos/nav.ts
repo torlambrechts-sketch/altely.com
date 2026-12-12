@@ -1,5 +1,6 @@
 // Pure helpers for matching the current URL against navigation rows from the database.
-export type NavItem = { id: string; key: string; kind: string; label: string; route: string | null; icon: string | null; help: string | null; badge: string | null; children: NavItem[] };
+export type NavItem = { id: string; key: string; kind: string; label: string; route: string | null; icon: string | null; help: string | null; badge: string | null; children: NavItem[];
+  /** "unit": a tab shown only when a unit is chosen (?unit=), e.g. the team page tabs under Teams (F20). */ scope?: "unit" };
 
 const split = (route: string) => {
   const [path = "", qs = ""] = route.split("?");

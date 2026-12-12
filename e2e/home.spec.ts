@@ -53,8 +53,9 @@ test.describe.serial("Home: company, my team, me", () => {
     await page.goto("/northwind/home?tab=team");
     await page.getByRole("button", { name: /signed in as/i }).click();
     await page.getByRole("menuitem", { name: /Paul W\./ }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("My team");
-    await expect(page.locator(".kicker").first()).toContainText("Paul W.");
+    // AC70: My team is Paul's team page.
+    await page.goto("/northwind/home?tab=team");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Northwind Germany GmbH");
     await expect(page.locator("[data-team-header]")).toContainText("Northwind Germany GmbH");
     await expect(page.getByText("Win our first German partners")).toBeVisible();
     await expect(page.locator("[data-box='home.team.okrs']")).toContainText("1 objective · 3 key results · 4 people");
@@ -71,7 +72,7 @@ test.describe.serial("Home: company, my team, me", () => {
     await shot(page, "home-team");
     await noSeriousA11y(page);
     // Group by members: Emma's key results sit under her row and open in the drawer.
-    await page.getByRole("tab", { name: "Members" }).click();
+    await page.locator("main").getByRole("tab", { name: "Members" }).click();
     const byPerson = page.getByRole("treegrid", { name: "Members" });
     await expect(byPerson.locator("tr[aria-level='1']", { hasText: "Emma B." })).toBeVisible();
     await byPerson.getByRole("row", { name: /Partner pipeline owner/ }).click();
