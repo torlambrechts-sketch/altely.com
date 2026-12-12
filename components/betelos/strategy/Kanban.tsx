@@ -159,7 +159,7 @@ function TaskKanban({ work, krIds, toolbar }: { work: OutlineWork; krIds: string
     void run(() => setTaskStatus(slug, r.x.id, to));
   };
   return (<>
-    <ListBox<{ x: TaskRow; under: string }> boxKey="execution.kanban.tasks" title={t("kanban.title")} sub={t("show.count", { n: rows.length, level: t("show.level.tasks").toLowerCase() })}
+    <ListBox<{ x: TaskRow; under: string }> boxKey="execution.kanban.tasks" title={t("kanban.tasksTitle")} sub={t("show.count", { n: rows.length, level: t("show.level.tasks").toLowerCase() })}
       rows={rows} rowKey={(r) => r.x.id} columns={[]} kind="task" view="board" only toolbar={toolbar}
       search={{ placeholder: t("outline.search"), text: (r) => `${r.x.title} ${r.under}` }} filters={[]}
       openKey={(r) => (r.x.initiativeId ? `init:${r.x.initiativeId}` : `kr:${r.x.keyResultId}`)}
@@ -191,7 +191,7 @@ function InitiativeKanban({ work, krIds, toolbar }: { work: OutlineWork; krIds: 
   const ids = new Set(krIds);
   const rows = work.initiatives.filter((i) => i.krs.some((k) => ids.has(k.id)));
   return (
-    <ListBox<InitiativeRow> boxKey="execution.kanban.initiatives" title={t("kanban.title")} sub={t("show.count", { n: rows.length, level: t("show.level.initiatives").toLowerCase() })}
+    <ListBox<InitiativeRow> boxKey="execution.kanban.initiatives" title={t("kanban.initsTitle")} sub={t("show.count", { n: rows.length, level: t("show.level.initiatives").toLowerCase() })}
       rows={rows} rowKey={(i) => i.id} columns={[]} kind="initiative" view="board" only toolbar={toolbar}
       search={{ placeholder: t("outline.search"), text: (i) => i.title }} filters={[]} openKey={(i) => `init:${i.id}`}
       board={{

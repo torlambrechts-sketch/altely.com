@@ -566,6 +566,8 @@ export const UI: Record<string, string> = {
   "email.askDone.body2": "Key result: {kr}.",
   "email.askDone.button": "Open the key result",
   "kanban.title": "Key results by status",
+  "kanban.tasksTitle": "Tasks by status",
+  "kanban.initsTitle": "Initiatives by status",
   "kanban.held": "Card picked up, over {column}. Arrow keys choose a column, Space drops, Escape cancels.",
   "kanban.search": "Search key results",
   "kanban.team": "Team",

@@ -819,3 +819,34 @@ Slice 27 of `docs/features/okr/tasks.md` (spec F5; AC10).
   - route `loading` files (see above): they need a different way to open side windows first;
   - `canSee` on an initiative parent: it moves to slice 61 with tasks;
   - Undo of a unit delete does not bring back the unit's OKRs: it never did.
+
+## 2026-12-12 — Tasks: the object and one tree (slice 61: OKR-AC-57 partial, OKR-AC-58, OKR-AC-59 partial, OKR-AC-67, OKR-AC-68, OKR-AC-88, OKR-AC-89)
+- **Brought in the 61a work** (from the unmerged PR #97 branch): `tasks`, the initiative Tasks tab, the key result Work tab and the Show switch on Execution › Table.
+- **Database** (migration `0046_tasks`):
+  - `tasks` has a check that it has exactly one parent, an initiative or a key result; the database refuses anything else (OKR-AC-57).
+  - New `task_collaborators` and `help_requests` tables. Each help request goes to exactly one person or team and is about exactly one key result, initiative or task.
+  - The typed task count columns on `initiatives` are dropped; counts come from tasks (OKR-AC-58).
+- **The task migration:**
+  - Every Follow-up action is now a task on the same key result, with the same owner, due date and status (OKR-AC-67).
+  - Every ask is copied into `help_requests` with the same key result, asker, team, due date, status and decline reason (OKR-AC-88). The copy keeps each ask's id.
+  - Until slices 62 and 63:
+    - Follow-up reads actions from key result tasks; "Add action" creates a task.
+    - Asks stay in `follow_ups`. Slice 62 refreshes the copies, then drops `follow_ups`.
+- **Rights:**
+  - Adding a task checks the parent is visible and not in the trash. `canSee` now covers initiatives: an initiative is visible unless all the key results it serves are hidden from the person (moved here from slice 67).
+  - Who manages a key result's tasks follows `canEditKr`.
+- **Work together:** Join and Leave on every task, each with Undo. A task shows who joined ("With …").
+- **Show switch** (OKR-AC-59):
+  - **Execution › Cards and Kanban** follow the lowest level shown. Cards show that level grouped under its parents. Kanban shows tasks by status (To do, Doing, Blocked, Done); moving a card changes its status with Undo, and Blocked asks why. Initiatives show by their own status.
+  - **Strategy › Initiatives** has its own Show switch: Initiatives by default; add Tasks to see them under each initiative, or tick Tasks alone for a flat list. The page offers only these two levels.
+  - Each page keeps its own default and each person's choice.
+- **Tests:**
+  - Unit tests: page defaults and offers, joining.
+  - New `e2e/tasks.spec.ts` covers OKR-AC-57 (the database check, Join), 59 (Initiatives, Cards, Kanban), 67 and 88.
+  - The existing tests now carry AC IDs: OKR-AC-57/58, 59, 68 and 89.
+- **Left out:**
+  - My work (68), so OKR-AC-57 stays partial.
+  - Show on Timeline, Columns, Planning, Close, Follow-up, the team pages, Company OKRs and Home (slices 63, 65, 66, 68, 69).
+  - Help request behaviour and the Ask for help form (62).
+  - Handing a task over with a note.
+  - Discussion on tasks.
