@@ -30,7 +30,7 @@ One shared control decides which levels a list shows: Objectives, Key results, I
 | Page | Default | Notes |
 | --- | --- | --- |
 | Execution (all views) | Objectives · Key results | Any combination, down to tasks |
-| Strategy › Company OKRs (Rows, Map) | Objectives · Key results | Map draws a node per level shown |
+| Strategy › Company OKRs (all views) | Objectives · Key results | Columns skips unticked levels; Map draws a card per level shown |
 | Strategy › Initiatives | Initiatives | Add Tasks to see the work behind each initiative |
 | Execution › Cycle › Planning | Objectives · Key results | Drafts for the next period |
 | Execution › Cycle › Close | Objectives · Key results | Add Tasks to see open work before grading |

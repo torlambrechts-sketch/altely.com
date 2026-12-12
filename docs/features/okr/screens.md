@@ -107,6 +107,26 @@ Layout: [`w-strategy-foundation`](../../../docs/screens/wireframes/w-strategy-fo
 | Side panel | Values |
 | Components | ContentBox, PriorityCard, ProgressBar |
 
+#### Strategy › Company OKRs · Overview
+
+ID: `w-strategy-company-overview`
+
+![Strategy › Company OKRs · Overview](../../../public/specs/okr/pages/w-strategy-company-overview.png)
+
+Layout: [`w-strategy-company-overview`](../../../docs/screens/wireframes/w-strategy-company-overview.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
+
+[Full size](https://altely.com/specs/okr/pages/w-strategy-company-overview.png) · F22 Company OKR views
+
+| Region | Specification |
+| --- | --- |
+| Purpose | How the company's objectives are doing against the expected line, and why; the default view (F22, AC94, AC95). |
+| Header | Kicker · Period picker · Start review · New objective (primary) · ⋯ (Export) |
+| Summary | Summary strip: progress, on track · at risk · off track, average confidence, checked in this week |
+| Toolbar | Search · Filter · Show (default Objectives · Key results) · count · view switch Overview · Rows · Cards · Columns · Map · Display; the Overview box has its own switch Brief · Objectives · Decisions |
+| Content | Objectives as expandable rows: progress against expected (bar with the expected mark), status, Open objective. An open objective lists its key results (value, points against expected, status, Quick view); a selected key result lists the initiatives moving it with progress and task counts. Brief: a written summary of the week; Decisions: change requests and help requests waiting for a decision |
+| Side panel | The selected objective or key result: value now, expected by now, against expected, confidence, Why it reads this way (latest check-in note), Progress by week, Open |
+| Components | SummaryStrip, PageToolbar, ShowLevels, ContentBox, GroupSection, StatusPill, ProgressBar, SidePanel, Sparkline |
+
 #### Strategy › Company OKRs · Rows
 
 ID: `w-strategy-company-rows`
@@ -119,13 +139,73 @@ Layout: [`w-strategy-company-rows`](../../../docs/screens/wireframes/w-strategy-
 
 | Region | Specification |
 | --- | --- |
-| Purpose | The company's objectives by strategic priority, with the teams behind them. |
-| Header | Period picker · Start review · New objective (primary) · ⋯ (Export) |
-| Summary | Summary strip: progress vs expected · on track/at risk/off track · average confidence · checked in this week |
-| Toolbar | Search · Filter · Show (default Objectives · Key results) · count · view switch Rows / Map · Display (group by priority, team, owner; fields) |
-| Content | Rows: one box “Company OKRs” with a collapsible section per priority. Map: the same box with the MapCanvas; map tools in the box header |
+| Purpose | Every level of the company's OKRs in one tree, from strategic priority to task (F22, AC96). |
+| Header | Kicker · Period picker · Start review · New objective (primary) · ⋯ (Export) |
+| Summary | Summary strip |
+| Toolbar | Search · Filter · Show (default Objectives · Key results) · count · view switch Overview · Rows · Cards · Columns · Map · Display; shown here with Show open and all four levels ticked |
+| Content | Grouped by strategic priority: objective › key result › initiative › task, with a key result's own tasks directly under it. Each row has a level label (Obj, KR, Init, Task). Columns adapt to the level: progress (key results and objectives), tasks done and blocked (initiatives), status (task statuses for tasks), confidence (key results), people, due or last update, Help (open help requests). Closed rows say what they hold ("2 initiatives · 7 tasks") |
+| Side panel | None; rows open the side window of their level |
+| Components | SummaryStrip, PageToolbar, ShowLevels, ContentBox, DataTable (tree), StatusPill, ProgressBar, PersonAvatar |
+
+#### Strategy › Company OKRs · Display
+
+ID: `w-strategy-company-display`
+
+![Strategy › Company OKRs · Display](../../../public/specs/okr/pages/w-strategy-company-display.png)
+
+Layout: [`w-strategy-company-display`](../../../docs/screens/wireframes/w-strategy-company-display.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
+
+[Full size](https://altely.com/specs/okr/pages/w-strategy-company-display.png) · F22 Company OKR views
+
+| Region | Specification |
+| --- | --- |
+| Purpose | How the list looks: group, sort, fields and how many levels open (F22, AC97). |
+| Header | Kicker · Period picker · Start review · New objective (primary) · ⋯ (Export) |
+| Summary | Summary strip |
+| Toolbar | Search · Filter · Show (default Objectives · Key results) · count · view switch Overview · Rows · Cards · Columns · Map · Display; Display open |
+| Content | Display popover: Group by Strategic priority, Team, Owner, Status or None; Sort Status, Progress, Due or Title; Fields Progress, Status, Confidence, People, Due · last update, Help requests, Team, Tags; Open levels All, Objectives only, Down to key results; saved per person; Reset. Show decides the levels, Display how they look |
 | Side panel | None |
-| Components | SummaryStrip, PageToolbar, ViewSwitch, ContentBox, GroupSection, DataTable, MapCanvas |
+| Components | PageToolbar, Display (popover), Checkbox, SegmentedControl |
+
+#### Strategy › Company OKRs · Cards
+
+ID: `w-strategy-company-cards`
+
+![Strategy › Company OKRs · Cards](../../../public/specs/okr/pages/w-strategy-company-cards.png)
+
+Layout: [`w-strategy-company-cards`](../../../docs/screens/wireframes/w-strategy-company-cards.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
+
+[Full size](https://altely.com/specs/okr/pages/w-strategy-company-cards.png) · F22 Company OKR views
+
+| Region | Specification |
+| --- | --- |
+| Purpose | One card per item at the lowest level shown, grouped by its parents (F22, AC98). |
+| Header | Kicker · Period picker · Start review · New objective (primary) · ⋯ (Export) |
+| Summary | Summary strip |
+| Toolbar | Search · Filter · Show (default Objectives · Key results) · count · view switch Overview · Rows · Cards · Columns · Map · Display |
+| Content | With Show Objectives · Key results · Initiatives: initiative cards grouped by objective › key result, with status, help, people, owning and contributing teams, due date, progress and task counts. With Objectives · Key results: key result cards grouped by objective (as on Execution) |
+| Side panel | None; a card opens its side window |
+| Components | PageToolbar, ShowLevels, CardGrid, GroupSection, StatusPill, ProgressBar |
+
+#### Strategy › Company OKRs · Columns
+
+ID: `w-strategy-company-columns`
+
+![Strategy › Company OKRs · Columns](../../../public/specs/okr/pages/w-strategy-company-columns.png)
+
+Layout: [`w-strategy-company-columns`](../../../docs/screens/wireframes/w-strategy-company-columns.html) · catalogue: [`docs/screens`](../../../docs/screens/README.md)
+
+[Full size](https://altely.com/specs/okr/pages/w-strategy-company-columns.png) · F22 Company OKR views
+
+| Region | Specification |
+| --- | --- |
+| Purpose | Drill down from a chosen start: the first column is your choice and every next column follows from the selected card (F22, AC99, AC100). |
+| Header | Kicker · Period picker · Start review · New objective (primary) · ⋯ (Export) |
+| Summary | None (the box needs the height) |
+| Toolbar | Search · Filter · Show (default Objectives · Key results) · count · view switch Overview · Rows · Cards · Columns · Map · Display; shortcuts row in the box: Click drill into · N new in column · ↵ save · ⌥L link · ← → move between columns |
+| Content | Column browser: first column header is a dropdown "Start the view with" (Strategic priority, Objective, Team, Key result, Initiative, Owner, each showing its chain); columns Objectives › Key results › Initiatives (with "On the key result" tasks) › Tasks; the selected card is navy with an arrow; + or N adds in place with Owner, Due and Supports; levels unticked in Show are skipped. Under the columns: how the selected item connects (supports, help requests, contributing teams, shared key results) with + Link |
+| Side panel | None |
+| Components | ColumnBrowser, PageToolbar, ShowLevels, Card, QuickAdd, LinkCard |
 
 #### Strategy › Company OKRs · Map
 
@@ -139,13 +219,13 @@ Layout: [`w-strategy-company-map`](../../../docs/screens/wireframes/w-strategy-c
 
 | Region | Specification |
 | --- | --- |
-| Purpose | The company's objectives by strategic priority, with the teams behind them. |
-| Header | Period picker · Start review · New objective (primary) · ⋯ (Export) |
-| Summary | Summary strip: progress vs expected · on track/at risk/off track · average confidence · checked in this week |
-| Toolbar | Search · Filter · Show (default Objectives · Key results) · count · view switch Rows / Map · Display (group by priority, team, owner; fields) |
-| Content | Same page as Rows: only the content box body changes to the MapCanvas. Map tools (pointer, hand, zoom, fit, layers, minimap) sit in the box header; the gap notice sits inside the box. |
+| Purpose | The company's OKRs as a map: company on top, company objectives under it, the teams behind each objective under those (F22, AC31–AC33, AC101). |
+| Header | Kicker · Period picker · Start review · New objective (primary) · ⋯ (Export) |
+| Summary | None (the canvas needs the height) |
+| Toolbar | Search · Filter · Show (default Objectives · Key results) · count · view switch Overview · Rows · Cards · Columns · Map · Display; in the box: Objectives · Teams, Depth (3; 4 adds strategic priorities), Colour (status or confidence) |
+| Content | MapCanvas: cards with a status colour bar, key results progress and confidence (1–10) with change and trend lines, counts and Expand to list key results; one card expanded; viewers, notes, list, layout, full screen, export and link buttons; zoom and lock at the bottom right |
 | Side panel | None |
-| Components | SummaryStrip, PageToolbar, ViewSwitch, ContentBox, MapCanvas |
+| Components | MapCanvas, MapCard, Sparkline, StickyNote, PersonAvatar |
 
 #### Strategy › Alignment
 
