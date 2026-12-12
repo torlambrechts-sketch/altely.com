@@ -19,6 +19,9 @@ test("OKR-AC-31, OKR-AC-32: the company map shows priorities, objectives, teams 
   const map = await openMap(page);
   await expect(map.locator("[data-map-card='company']")).toBeVisible();
   await expect(page.locator("[data-gap-banner]")).toContainText(/\d+ of \d+ company key results have no team/);
+  // F22: priorities show at Depth 4 (the default Depth 3 starts at objectives).
+  await expect(map.locator("[data-kind='pillar']")).toHaveCount(0);
+  await page.goto("/northwind/strategy?tab=company&view=map&depth=4");
   await expect(map.locator("[data-kind='pillar']").first()).toBeVisible();
   await expect(map.locator("[data-kind='objective']").first()).toBeVisible();
   await expect(map.locator("[data-kind='team']").first()).toBeVisible();

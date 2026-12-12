@@ -192,7 +192,7 @@ test("PLAT-AC-43, PLAT-AC-44, PLAT-AC-45: page anatomy v16: same edges and heigh
       return { tabs: r("[data-tab-row]"), h1: r("main h1"), crumb: document.querySelector("[data-breadcrumb]")?.textContent?.replace(/\s+/g, " ").trim() };
     });
   };
-  const a = await at("/northwind/strategy?tab=company");
+  const a = await at("/northwind/strategy?tab=company&view=rows");
   const b = await at("/northwind/settings/organization?tab=users");
   // AC43: the tab row sits directly under the top bar, and the tabs and header start on the same edge at the same heights.
   expect(a.tabs).toEqual(b.tabs);
@@ -201,19 +201,20 @@ test("PLAT-AC-43, PLAT-AC-44, PLAT-AC-45: page anatomy v16: same edges and heigh
   expect(a.crumb).toBe("Altely / Strategy / Company OKRs");
   expect(b.crumb).toBe("Altely / Settings / Organization / Users");
   // AC45: main boxes have no collapse button; the summary strip is white, no navy box.
-  await page.goto("/northwind/strategy?tab=company");
+  await page.goto("/northwind/strategy?tab=company&view=rows");
   await expect(page.locator("[data-summary-strip]")).toBeVisible();
   await expect(page.locator("[data-box='strategy.company'] > header").getByRole("button", { name: /Collapse|Expand/ })).toHaveCount(0);
   await noSeriousA11y(page);
-  // AC44: switching to Map keeps the header, strip and toolbar; the map's tools are in the box header.
-  // The view is remembered per person (map.spec leaves Map on): start from Rows.
-  await page.locator("[data-view-switch]").getByRole("tab", { name: "Rows" }).click();
+  // AC44: switching views keeps the header, strip and toolbar; the map's tools are in the box header.
+  // (Since F22 the Map view has no summary strip, per screens.md, so the strip is compared Rows → Cards.)
   await expect(page.locator("[data-view-switch]").getByRole("tab", { name: "Rows" })).toHaveAttribute("aria-selected", "true");
   const strip = await page.locator("[data-summary-strip]").boundingBox();
+  await page.locator("[data-view-switch]").getByRole("tab", { name: "Cards" }).click();
+  await expect(page).toHaveURL(/view=cards/);
+  expect(await page.locator("[data-summary-strip]").boundingBox()).toEqual(strip);
   await page.locator("[data-view-switch]").getByRole("tab", { name: "Map" }).click();
   await expect(page).toHaveURL(/view=map/);
   await expect(page.locator("[data-box-tools]").getByRole("button", { name: "Pointer" })).toBeVisible();
-  expect(await page.locator("[data-summary-strip]").boundingBox()).toEqual(strip);
   await page.locator("[data-view-switch]").getByRole("tab", { name: "Rows" }).click();
   await expect(page).not.toHaveURL(/view=map/);
 });

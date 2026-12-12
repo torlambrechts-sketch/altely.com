@@ -881,3 +881,37 @@ Spec v28, slice 62 (F19, F5, F12, F13, F18). ACs: OKR-AC-60, 61, 63, 64, 92; OKR
   - My work (slice 68), so "sees it in My work" in OKR-AC-63 is partial.
   - Requests about tasks and initiatives are not listed on the Follow-up page; slice 63 rebuilds that page.
   - Reactions and kudos on tasks: the shared Discussion offers reactions only on check-ins and kudos only on key results that hit target, so OKR-AC-64 is partial.
+
+## 69. Company OKR views (2026-12-12)
+- **Strategy › Company OKRs** has the view switch Overview (default) · Rows · Cards · Columns · Map. The page opens in the person's last view. The link carries the view, Show, Display (`group`, `sort`, `fields`, `expand`), the Columns `start` and `path`, and the Map's `mapview`, `depth` and `colour`.
+- **Shared controls:** Show (`show:strategy.company`) and Display (Group, Sort, Fields, Open levels, Reset to default) are saved per person on this page and change the list in place.
+- **Overview** (OKR-AC-94, 95):
+  - objectives against the expected line (a mark on the progress bar, "x% of y% expected");
+  - key results with points against expected;
+  - the selected key result lists its initiatives;
+  - a side panel shows value now, expected by now, gap, confidence, the latest check-in note and progress by week;
+  - Brief (this week in sentences) and Decisions (pending changes, open asks, help requests).
+- **Rows** (OKR-AC-96, 97): every level from priority to task, with level chips, holds ("1 initiative · 8 tasks"), Help, Team and Tags columns. Open levels decides which rows start closed.
+- **Cards** (OKR-AC-98): one card per item at the lowest level shown, grouped under parent paths. Initiative cards show progress, team, milestone and help.
+- **Columns** (OKR-AC-99, 100):
+  - built on the shared ColumnBrowser, which gains a header slot, an inline slot, N to add, ↑↓ within a column and ←→ between columns;
+  - "Start the view with" sits in the first column header;
+  - unticked levels are skipped;
+  - add in place (title, Owner, Due, Supports): Enter saves with Undo, Esc cancels, and permissions are checked on the server;
+  - a "how it connects" links box sits under the columns.
+- **Map** (OKR-AC-101), built on the shared MapCanvas:
+  - cards have a status bar, progress and confidence with change and trend lines, and Expand to list key results;
+  - Depth 3/4, Colour by status or confidence, Objectives · Teams;
+  - viewers (presence on `map:<period>`) and notes (a discussion on the cycle's map).
+- **Data:** `companyOkrs` adds weekly progress and confidence for the company, its objectives and linked team objectives. `COMMENT_ON` and presence accept `map`. There is no migration.
+- **Accessibility fixes:** map cards are focusable groups (not buttons) so Expand and Assign inside them are valid. Overview key result rows select through a real button.
+- **Tests:**
+  - Unit tests: `lib/domain/companyViews.test.ts` and new map layout tests.
+  - `e2e/company-okrs.spec.ts` covers OKR-AC-94 to 101.
+  - The company, map and page-anatomy specs were updated for the Overview default and Depth.
+  - The OKR-AC-59 test now waits for the side window to close before Reset. Before this, it failed on main too.
+- **Left out:**
+  - Show and Display on Overview (OKR-AC-95 partial).
+  - In Columns, the Team chain goes through team objectives, and + Link opens the objective's side window (OKR-AC-99 partial).
+  - Sticky notes placed on the map canvas: notes are in a panel (OKR-AC-101 partial).
+  - PLAT-AC-44 conflict: the Map has no summary strip (screens.md), so the strip is now compared between Rows and Cards.

@@ -125,7 +125,7 @@ export function MapCanvas({ label, nodes, lines = true, canDrag, canDrop, onDrop
             const valid = active ? n.id !== active && canDrop(active, n.id) : false;
             const chosen = (drag?.moved && drag.over === n.id && valid) || (move && moveTargets[move.i] === n.id);
             return (
-              <div key={n.id} data-map-card={n.id} data-kind={n.kind} role="button" tabIndex={0} data-valid={active ? valid : undefined}
+              <div key={n.id} data-map-card={n.id} data-kind={n.kind} role="group" aria-label={n.label} tabIndex={0} data-valid={active ? valid : undefined}
                 onKeyDown={(e) => onKey(e, n.id)}
                 className={cn("absolute flex flex-col overflow-hidden rounded-box border bg-surface p-3 text-left shadow-box outline-none",
                   n.dashed ? "border-dashed border-line-input" : "border-line",
