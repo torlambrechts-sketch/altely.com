@@ -2,7 +2,7 @@ import "server-only";
 import type { CheckinStatus } from "@/lib/domain/enums";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
-import { objectives, keyResults, krContributors, checkIns, strategies, followUps, pillars, comments, changeRequests, suggestions, krInitiatives, follows, accessRequests, events, annotations } from "@/db/schema";
+import { objectives, keyResults, krContributors, checkIns, strategies, pillars, comments, changeRequests, suggestions, krInitiatives, follows, accessRequests, events, annotations } from "@/db/schema";
 import { threads, reactionCounts, canKudos } from "@/lib/domain/discussion";
 import { krHints, objectiveHints, grade } from "@/lib/domain/quality";
 import { sendBlockers, canReview, reviewerUnits } from "@/lib/domain/approval";
@@ -14,6 +14,7 @@ import { weekCompletion, nudgeTargets, annotationsFor } from "@/lib/domain/repor
 import { limitsOf } from "@/lib/domain/limits";
 import { canSuggest, canDecide } from "@/lib/domain/suggestions";
 import type { Ctx } from "./context";
+import { followUpItems } from "./followUpSource";
 import { getPeople, getUnits, getMembers, getMemberships } from "./queries";
 import { getPeriods } from "./periods";
 import { pickPeriod, evalWeek, isOpen, takesCheckIns, countdown } from "@/lib/domain/periods";
@@ -52,7 +53,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
     db.select().from(checkIns).where(and(eq(checkIns.orgId, org))),
     getPeople(org), getUnits(org),
     db.select().from(strategies).where(eq(strategies.orgId, org)).limit(1),
-    db.select().from(followUps).where(eq(followUps.orgId, org)).orderBy(asc(followUps.dueOn)),
+    followUpItems(org),
     getMemberships(org, ctx.me.id),
     getPeriods(org),
     db.select().from(comments).where(eq(comments.orgId, org)),

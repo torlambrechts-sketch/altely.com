@@ -1,3 +1,4 @@
+import { levelsOf } from "@/lib/domain/tasks";
 import { OverviewPage, ListPage, ContentBox, EmptyState, StrategyStatement, PillarGrid, HowWeWork, StrategyPeriod, FoundationDiscussion, FoundationEditButton, ShareLinkButton, KrDrawer, ObjectiveDrawer, OutlineTree, NewObjectiveButton, PeriodPicker, ClosedNote, PeriodHistory, Initiatives, CompanyMap, AlignmentViews, PageViewSwitch, LinkButton } from "@/components/betelos";
 import { getPrefs } from "@/lib/db/queries";
 import { initiativesPage } from "@/lib/db/initiatives";
@@ -34,7 +35,7 @@ export default async function Strategy({ params, searchParams }: { params: Promi
     const w = await initiativesPage(ctx);
     return (
       <ListPage kicker={ctx.org.name} title={info.tab?.label ?? ""} help={info.page?.help} helpLabel={t("app.help")}>
-        <Initiatives rows={w.rows} work={w.work} threads={w.threads} units={w.units} capacity={w.capacity} />
+        <Initiatives rows={w.rows} work={w.work} threads={w.threads} units={w.units} capacity={w.capacity} levels={levelsOf((await getPrefs(ctx))["show:strategy.initiatives"], "strategy.initiatives")} />
       </ListPage>
     );
   }

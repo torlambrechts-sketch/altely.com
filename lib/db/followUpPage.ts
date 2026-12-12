@@ -1,7 +1,5 @@
 import "server-only";
-import { and, eq, ne, lt } from "drizzle-orm";
-import { db } from "@/db/client";
-import { followUps } from "@/db/schema";
+import { followUpItems } from "./followUpSource";
 import type { Ctx } from "./context";
 import { load, periodPick } from "./home";
 import { getMemberships } from "./queries";
@@ -25,7 +23,7 @@ export async function followUpList(ctx: Ctx, mine: boolean) {
 export async function overdueForMe(ctx: Ctx) {
   const today = new Date().toISOString().slice(0, 10);
   const [late, ms] = await Promise.all([
-    db.select().from(followUps).where(and(eq(followUps.orgId, ctx.org.id), ne(followUps.status, "done"), lt(followUps.dueOn, today))),
+    followUpItems(ctx.org.id).then((xs) => xs.filter((f) => f.status !== "done" && f.dueOn < today)),
     getMemberships(ctx.org.id, ctx.me.id),
   ]);
   const units = [...new Set([...ms.map((m) => m.unitId), ...ctx.actor.leadOf])];

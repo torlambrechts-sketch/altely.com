@@ -21,18 +21,31 @@ import { ConfirmMove } from "./KanbanMove";
 import { HandOverForm, ObjectiveSummary } from "../home/OkrEdit";
 import { KANBAN_BY, kanbanBy, objectiveColumns, type KanbanBy } from "@/lib/domain/okr";
 import type { ObjectiveRow } from "../home/types";
+import { ShowLevels } from "../PageToolbar";
+import { PAGE_LEVELS, TASK_STATUSES, type Level } from "@/lib/domain/tasks";
+import type { OutlineWork, InitiativeRow } from "@/lib/db/initiatives";
+import type { TaskRow } from "@/lib/db/tasks";
+import { StatusPill } from "../StatusPill";
+import { PersonAvatar } from "../PersonAvatar";
+import { BlockedReason } from "../TaskList";
+import { INIT_PILL, taskSummary, InitiativeDrawer } from "./Initiatives";
+import { setTaskStatus } from "@/lib/db/taskActions";
 
 const STATUSES = ["on_track", "at_risk", "off_track", "none"] as const;
 
 /** Execution › Kanban: the key results in scope by status. Cards open the key result drawer; search and team filter above. */
-export function KrKanban({ krs: all, only, switcher, objectives = [] }: { krs: KrRow[]; only: string[]; switcher?: React.ReactNode; objectives?: ObjectiveRow[] }) {
+export function KrKanban({ krs: all, only, switcher, objectives = [], levels: start, work }: { krs: KrRow[]; only: string[]; switcher?: React.ReactNode; objectives?: ObjectiveRow[]; levels?: Level[]; work?: OutlineWork }) {
   const t = useT();
   const sp = useSearchParams();
   // F2: columns by Status (key result cards) or by Team / Owner (objective cards); kept in the link (?by=).
   const [by, setByState] = useState<KanbanBy>(() => kanbanBy(sp.get("by")));
   const setBy = (v: string) => { const b = kanbanBy(v); setByState(b); const u = new URL(window.location.href); if (b === "status") u.searchParams.delete("by"); else u.searchParams.set("by", b); window.history.replaceState(window.history.state, "", u.href); };
   const picker = <label className="flex items-center gap-2 text-sm text-fg-2">{t("kanban.by")}<Select width="sm" value={by} onChange={setBy} options={KANBAN_BY.map((b) => ({ value: b, label: t(`kanban.by.${b}`) }))} data-kanban-by /></label>;
-  const bar = <>{picker}{switcher}</>;
+  // The Show switch (AC59): Kanban follows the lowest level shown; tasks show by their status (To do, Doing, Blocked, Done).
+  const [levels, setLevels] = useState<Level[] | undefined>(start);
+  const low = levels?.at(-1);
+  const show = levels && <ShowLevels page="execution.outline" levels={levels} defaults={PAGE_LEVELS.execution!} onChange={setLevels} />;
+  const bar = <>{show}{low === "tasks" || low === "initiatives" ? null : picker}{switcher}</>;
   const krs = useMemo(() => all.filter((k) => only.includes(k.id)), [all, only]);
   const { owners, teams } = useMemo(() => filterOptions(krs), [krs]);
   // AC26/AC41: the same search and Status, Owner and Team filters as Table (same keys), so switching views keeps them.
@@ -42,6 +55,8 @@ export function KrKanban({ krs: all, only, switcher, objectives = [] }: { krs: K
     { key: "team", label: t("kanban.team"), options: teams, test: (k, v) => k.unitId === v },
   ];
   const [move, setMove] = useState<{ kr: KrRow; to: CheckinStatus } | null>(null);
+  if (work && low === "tasks") return <TaskKanban work={work} krIds={only} toolbar={bar} />;
+  if (work && low === "initiatives") return <InitiativeKanban work={work} krIds={only} toolbar={bar} />;
   if (by !== "status") return <ObjectiveKanban by={by} objectives={objectives} krs={all} toolbar={bar} />;
   return (<>
     <ListBox<KrRow> boxKey="execution.kanban" title={t("kanban.title")} sub={t(krs.length === 1 ? "home.tree.kr1" : "home.tree.krN", { n: krs.length })}
@@ -121,4 +136,79 @@ function ObjectiveKanban({ by, objectives, krs, toolbar }: { by: "team" | "owner
     {move && by === "team" && <ConfirmMove obj={move.obj} unitId={move.to} unitName={cols.find((c) => c.value === move.to)?.label ?? ""} onClose={() => setMove(null)} />}
     {move && by === "owner" && <HandOverForm obj={move.obj} initialTo={move.to} onDone={() => setMove(null)} />}
   </>);
+}
+
+const TASK_TONE = { todo: "ns", doing: "on", blocked: "off", done: "done" } as const;
+
+/** Kanban with Tasks as the lowest level shown: columns are the task statuses; dropping a card changes its status (Blocked asks why), with Undo. */
+function TaskKanban({ work, krIds, toolbar }: { work: OutlineWork; krIds: string[]; toolbar: React.ReactNode }) {
+  const t = useT();
+  const { slug } = useApp();
+  const { run } = useWrite();
+  const [blocking, setBlocking] = useState<TaskRow | null>(null);
+  const ids = new Set(krIds);
+  const rows = useMemo(() => {
+    const inits = work.initiatives.filter((i) => i.krs.some((k) => ids.has(k.id)));
+    const seen = new Set<string>();
+    return [...inits.flatMap((i) => i.tasks.map((x) => ({ x, under: i.title }))), ...work.krTasks.filter((x) => ids.has(x.keyResultId ?? "")).map((x) => ({ x, under: "" }))]
+      .filter((r) => (seen.has(r.x.id) ? false : (seen.add(r.x.id), true)));
+  }, [work, krIds]); // eslint-disable-line react-hooks/exhaustive-deps
+  const move = (r: { x: TaskRow }, to: string) => {
+    if (!r.x.canEdit) return;
+    if (to === "blocked") { setBlocking(r.x); return; }
+    void run(() => setTaskStatus(slug, r.x.id, to));
+  };
+  return (<>
+    <ListBox<{ x: TaskRow; under: string }> boxKey="execution.kanban.tasks" title={t("kanban.title")} sub={t("show.count", { n: rows.length, level: t("show.level.tasks").toLowerCase() })}
+      rows={rows} rowKey={(r) => r.x.id} columns={[]} kind="task" view="board" only toolbar={toolbar}
+      search={{ placeholder: t("outline.search"), text: (r) => `${r.x.title} ${r.under}` }} filters={[]}
+      openKey={(r) => (r.x.initiativeId ? `init:${r.x.initiativeId}` : `kr:${r.x.keyResultId}`)}
+      board={{
+        columns: TASK_STATUSES.map((s) => ({ value: s, tone: TASK_TONE[s], label: t(`task.status.${s}`) })),
+        column: (r) => r.x.status, onMove: move,
+        card: (r) => (
+          <div className="flex flex-col gap-2" data-task-card={r.x.title}>
+            {r.under && <span className="text-xs text-fg-muted">{r.under}</span>}
+            <b className="text-sm font-semibold text-fg">{r.x.title}</b>
+            <span className="flex items-center justify-between gap-2">
+              {r.x.owner ? <PersonAvatar initials={r.x.owner.initials} color={r.x.owner.color} size={24} /> : <span />}
+              <span className={r.x.overdue ? "text-xs font-semibold text-danger-fg" : "text-xs text-fg-muted"}>{r.x.dueLabel}</span>
+            </span>
+          </div>
+        ),
+      }}>
+      <InitiativeDrawer rows={work.initiatives} threads={work.threads} />
+    </ListBox>
+    {blocking && <BlockedReason task={blocking} onDone={() => setBlocking(null)} />}
+  </>);
+}
+
+const INIT_TONE = { not_started: "ns", in_progress: "on", blocked: "off", done: "done" } as const;
+
+/** Kanban with Initiatives as the lowest level shown: columns are the initiative statuses; cards show their task counts. */
+function InitiativeKanban({ work, krIds, toolbar }: { work: OutlineWork; krIds: string[]; toolbar: React.ReactNode }) {
+  const t = useT();
+  const ids = new Set(krIds);
+  const rows = work.initiatives.filter((i) => i.krs.some((k) => ids.has(k.id)));
+  return (
+    <ListBox<InitiativeRow> boxKey="execution.kanban.initiatives" title={t("kanban.title")} sub={t("show.count", { n: rows.length, level: t("show.level.initiatives").toLowerCase() })}
+      rows={rows} rowKey={(i) => i.id} columns={[]} kind="initiative" view="board" only toolbar={toolbar}
+      search={{ placeholder: t("outline.search"), text: (i) => i.title }} filters={[]} openKey={(i) => `init:${i.id}`}
+      board={{
+        columns: (Object.keys(INIT_TONE) as (keyof typeof INIT_TONE)[]).map((s) => ({ value: s, tone: INIT_TONE[s], label: t(`init.status.${s}`) })),
+        column: (i) => i.status,
+        card: (i) => (
+          <div className="flex flex-col gap-2" data-init-card={i.title}>
+            <b className="text-sm font-semibold text-fg">{i.title}</b>
+            <span className="text-xs text-fg-muted">{taskSummary(t, i)}</span>
+            <span className="flex items-center justify-between gap-2">
+              {i.owner ? <PersonAvatar initials={i.owner.initials} color={i.owner.color} size={24} /> : <span />}
+              <StatusPill status={INIT_PILL[i.status]} label={t(`init.status.${i.status}`)} />
+            </span>
+          </div>
+        ),
+      }}>
+      <InitiativeDrawer rows={work.initiatives} threads={work.threads} />
+    </ListBox>
+  );
 }
