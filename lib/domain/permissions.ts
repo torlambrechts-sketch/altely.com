@@ -36,3 +36,4 @@ export { canApproveChange } from "./changes";
 export { canFacilitate, canWriteNotes } from "./presence";
 export { canAddFollowUp, canAccept, canDecline, canFinish } from "./followUps";
 export { canReview } from "./approval";
+export { canEditTask, canAddTask, canJoinTask } from "./tasks";

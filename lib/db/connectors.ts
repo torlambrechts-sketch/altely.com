@@ -5,11 +5,12 @@ import { UI } from "@/lib/strings";
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
-import { connections, krSources, keyResults, checkIns, orgs, initiatives, krInitiatives } from "@/db/schema";
+import { connections, krSources, keyResults, checkIns, orgs, initiatives, krInitiatives, tasks } from "@/db/schema";
 import { ctxForPerson, type Ctx } from "./context";
 import { checkInWith } from "./checkInCore";
 import { readValue, issueValue, parseLinear, demoNext, valueFromWork, sheetsCsvUrl, cellValue, parseHubspot, salesforceValue } from "@/lib/domain/connectors";
 import { workDone } from "@/lib/domain/initiatives";
+import { taskCounts } from "@/lib/domain/tasks";
 import { fill } from "@/lib/domain/format";
 
 const KEY = () => createHash("sha256").update(`${process.env.UNDO_SECRET ?? "dev-secret"}:connections`).digest();
@@ -52,9 +53,12 @@ async function linearIssues(c: typeof connections.$inferSelect, filter: Record<s
 /** Fetch the current value of a source. Throws a short message on failure. */
 export async function fetchValue(orgId: string, isDemo: boolean, s: Source, target: number, last: number, start = 0): Promise<number> {
   if (s.kind === "initiatives") {
-    const ws = await db.select({ status: initiatives.status, tasksOpen: initiatives.tasksOpen, tasksDone: initiatives.tasksDone, weight: krInitiatives.weight }).from(krInitiatives)
+    // AC68: only this source lets tasks move a key result; the counts come from the initiatives' tasks (F19).
+    const linked = await db.select({ id: initiatives.id, status: initiatives.status, weight: krInitiatives.weight }).from(krInitiatives)
       .innerJoin(initiatives, eq(initiatives.id, krInitiatives.initiativeId)).where(and(eq(krInitiatives.orgId, orgId), eq(krInitiatives.keyResultId, s.keyResultId)));
-    const done = workDone(ws); if (done === null) throw new Error("No linked initiatives");
+    const ts = await db.select({ initiativeId: tasks.initiativeId, status: tasks.status }).from(tasks).where(eq(tasks.orgId, orgId));
+    const ws = linked.map((w) => { const c = taskCounts(ts.filter((x) => x.initiativeId === w.id)); return { status: w.status, weight: w.weight, tasksOpen: c.open, tasksDone: c.done }; });
+    const done = workDone(ws); if (done === null) throw new Error(UI["connectors.err.noInitiatives"] ?? "");
     return valueFromWork(start, target, done);
   }
   if (isDemo) return demoNext(last, target);

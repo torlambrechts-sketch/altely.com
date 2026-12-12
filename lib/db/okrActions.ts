@@ -4,6 +4,7 @@ import { z } from "zod";
 import { db } from "@/db/client";
 import { keyResults, krContributors, followUps, units } from "@/db/schema";
 import { getMemberships } from "./queries";
+import { followUpItems } from "./followUpSource";
 import { canAddFollowUp, canAccept, canFinish, canDecline } from "@/lib/domain/followUps";
 import { after } from "next/server";
 import { getCtx } from "./context";
@@ -81,7 +82,10 @@ export async function addFollowUp(slug: string, krId: string, input: z.input<typ
     const [u] = await db.select({ id: units.id }).from(units).where(and(eq(units.orgId, ctx.org.id), eq(units.id, v.data.toUnitId)));
     if (!u) return { ok: false, message: t("follow.err.team") };
   }
-  const { id: newId, undo } = await writeWithEvents.insert(ctx, "followUps", { keyResultId: krId, kind: v.data.kind, text: v.data.text, ownerId: ctx.me.id, toUnitId: v.data.kind === "ask" ? v.data.toUnitId : null, dueOn: v.data.dueOn, status: "open" }, { section: "follow-up", unitId: kr.unitId });
+  // AC67: an action is a task on the key result now; asks stay follow-ups until help requests (slice 62).
+  const { id: newId, undo } = v.data.kind === "action"
+    ? await writeWithEvents.insert(ctx, "tasks", { keyResultId: krId, title: v.data.text, ownerId: ctx.me.id, dueOn: v.data.dueOn, status: "todo" }, { section: "tasks", unitId: kr.unitId })
+    : await writeWithEvents.insert(ctx, "followUps", { keyResultId: krId, kind: "ask", text: v.data.text, ownerId: ctx.me.id, toUnitId: v.data.toUnitId, dueOn: v.data.dueOn, status: "open" }, { section: "follow-up", unitId: kr.unitId });
   if (v.data.kind === "ask") {
     after(() => sendAskMail(ctx, newId, "sent"));
     const toUnit = v.data.toUnitId;
@@ -98,14 +102,16 @@ export async function setFollowUpStatus(slug: string, id: string, status: "accep
   const ctx = await getCtx(slug);
   const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
   if (status !== "accepted" && status !== "done") return { ok: false, message: t("follow.err.notAllowed") };
-  const [f] = await db.select().from(followUps).where(and(eq(followUps.orgId, ctx.org.id), eq(followUps.id, id)));
+  const [f] = (await followUpItems(ctx.org.id)).filter((x) => x.id === id);
   if (!f) return { ok: false, message: t("checkin.err.notFound") };
   const kr = await krPeople(ctx, f.keyResultId);
   const mine = [...new Set([...(await getMemberships(ctx.org.id, ctx.me.id)).map((m) => m.unitId), ...ctx.actor.leadOf])];
   const ok = status === "accepted" ? canAccept(f, mine) : !!kr && canFinish(ctx.actor, f, kr, mine);
   if (!ok) return { ok: false, message: t("follow.err.notAllowed") };
   if (!isOpen(await krPeriod(ctx, f.keyResultId))) return { ok: false, message: t("period.err.closed") };
-  const ops = await writeWithEvents.update(ctx, "followUps", id, { status }, { section: "follow-up", unitId: kr?.unitId ?? null });
+  const ops = f.kind === "action"
+    ? await writeWithEvents.update(ctx, "tasks", id, { status: "done" }, { section: "tasks", unitId: kr?.unitId ?? null })
+    : await writeWithEvents.update(ctx, "followUps", id, { status }, { section: "follow-up", unitId: kr?.unitId ?? null });
   if (f.kind === "ask") after(() => sendAskMail(ctx, id, status));
   return { ok: true, message: t(status === "accepted" ? "follow.toast.accepted" : "follow.toast.done", { text: f.text }), undo: signUndo({ kind: "ops", ops }) };
 }

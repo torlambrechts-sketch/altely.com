@@ -1,4 +1,5 @@
-import { sqliteTable, text, real, integer, index, uniqueIndex, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, real, integer, index, uniqueIndex, check, type AnySQLiteColumn } from "drizzle-orm/sqlite-core";
+import { sql } from "drizzle-orm";
 import { base, units, people } from "./app";
 import { pillars, periods } from "./strategy";
 import { CHECKIN_STATUSES, KR_FORMATS, FOLLOW_UP_KINDS, FOLLOW_UP_STATUSES, DECISIONS, KR_DIRECTIONS, OBJECTIVE_KINDS, COMMENT_KINDS, COMMENT_ON, APPROVAL_STATES, CHANGE_STATES, CHANGE_KINDS, VISIBILITIES, CADENCES, ACCESS_STATES } from "../../lib/domain/enums";
@@ -266,7 +267,7 @@ export const krSources = sqliteTable("kr_sources", {
 }, (t) => [uniqueIndex("kr_sources_kr").on(t.keyResultId)]);
 
 /** An initiative (F4): the work that should move one or more key results. Keeps its own status; never sets a key result's progress
- *  unless that key result's source is "initiatives". Tasks and hours are entered on the initiative (no task module in the MVP). */
+ *  unless that key result's source is "initiatives". Task counts are calculated from `tasks` (F19); the typed count columns are no longer used. */
 export const initiatives = sqliteTable("initiatives", {
   ...base(),
   unitId: text("unit_id").notNull().references(() => units.id, { onDelete: "cascade" }),
@@ -274,9 +275,6 @@ export const initiatives = sqliteTable("initiatives", {
   brief: text("brief").notNull().default(""),
   ownerId: text("owner_id").references(() => people.id, { onDelete: "set null" }),
   status: text("status", { enum: ["not_started", "in_progress", "blocked", "done"] }).notNull().default("not_started"),
-  tasksOpen: integer("tasks_open").notNull().default(0),
-  tasksDone: integer("tasks_done").notNull().default(0),
-  tasksBlocked: integer("tasks_blocked").notNull().default(0),
   plannedHours: real("planned_hours").notNull().default(0),
   spentHours: real("spent_hours").notNull().default(0),
   milestone: text("milestone").notNull().default(""),
@@ -284,6 +282,49 @@ export const initiatives = sqliteTable("initiatives", {
   /** Trash (design rule 5): set when deleted; restorable for 30 days, then purged by the daily job. */
   deletedAt: integer("deleted_at", { mode: "timestamp_ms" }),
 }, (t) => [index("initiatives_unit").on(t.orgId, t.unitId)]);
+
+/** A task (F19): light work with exactly one parent, an initiative or a key result (small actions). Counts on initiatives are calculated from these. */
+export const tasks = sqliteTable("tasks", {
+  ...base(),
+  initiativeId: text("initiative_id").references(() => initiatives.id, { onDelete: "cascade" }),
+  keyResultId: text("key_result_id").references(() => keyResults.id, { onDelete: "cascade" }),
+  title: text("title").notNull(),
+  ownerId: text("owner_id").references(() => people.id, { onDelete: "set null" }),
+  dueOn: text("due_on"),
+  status: text("status", { enum: ["todo", "doing", "blocked", "done"] }).notNull().default("todo"),
+  blockedReason: text("blocked_reason").notNull().default(""),
+  sort: integer("sort").notNull().default(0),
+}, (t) => [index("tasks_initiative").on(t.orgId, t.initiativeId), index("tasks_kr").on(t.orgId, t.keyResultId),
+  // AC57: exactly one parent, an initiative or a key result; the database refuses anything else.
+  check("tasks_one_parent", sql`(${t.initiativeId} IS NULL) <> (${t.keyResultId} IS NULL)`)]);
+
+/** People who joined a task (F19 "Work together"). Tracked. */
+export const taskCollaborators = sqliteTable("task_collaborators", {
+  ...base(),
+  taskId: text("task_id").notNull().references(() => tasks.id, { onDelete: "cascade" }),
+  personId: text("person_id").notNull().references(() => people.id, { onDelete: "cascade" }),
+}, (t) => [uniqueIndex("task_collaborators_pair").on(t.taskId, t.personId)]);
+
+/**
+ * A help request (F19): the one way to ask for help, to a person or a team, about a key result, initiative or task.
+ * Replaces Follow-up asks and F5 dependencies. Open → Accepted → Done, or Declined (reason) or Withdrawn (by the asker).
+ */
+export const helpRequests = sqliteTable("help_requests", {
+  ...base(),
+  fromPersonId: text("from_person_id").references(() => people.id, { onDelete: "set null" }),
+  toPersonId: text("to_person_id").references(() => people.id, { onDelete: "cascade" }),
+  toUnitId: text("to_unit_id").references(() => units.id, { onDelete: "cascade" }),
+  keyResultId: text("key_result_id").references(() => keyResults.id, { onDelete: "cascade" }),
+  initiativeId: text("initiative_id").references(() => initiatives.id, { onDelete: "cascade" }),
+  taskId: text("task_id").references(() => tasks.id, { onDelete: "cascade" }),
+  text: text("text").notNull(),
+  dueOn: text("due_on"),
+  status: text("status", { enum: ["open", "accepted", "done", "declined", "withdrawn"] }).notNull().default("open"),
+  acceptedById: text("accepted_by_id").references(() => people.id, { onDelete: "set null" }),
+  declineReason: text("decline_reason").notNull().default(""),
+}, (t) => [index("help_requests_to_unit").on(t.orgId, t.toUnitId), index("help_requests_to_person").on(t.orgId, t.toPersonId),
+  check("help_requests_one_to", sql`(${t.toPersonId} IS NULL) <> (${t.toUnitId} IS NULL)`),
+  check("help_requests_one_about", sql`((${t.keyResultId} IS NOT NULL) + (${t.initiativeId} IS NOT NULL) + (${t.taskId} IS NOT NULL)) = 1`)]);
 
 /** Which initiatives serve which key result (many to many), with a weight for the "initiatives" progress source. */
 export const krInitiatives = sqliteTable("kr_initiatives", {
