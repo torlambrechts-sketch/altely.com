@@ -14,7 +14,7 @@ test("Foundation has the discussion box and a Share link", async ({ page }) => {
   await noSeriousA11y(page);
 });
 
-test("page anatomy: tabs are pages, views only in the toolbar, groups in one box; changing the view keeps the rest (AC39–AC41)", async ({ page }) => {
+test("PLAT-AC-39, PLAT-AC-40, PLAT-AC-41: page anatomy: tabs are pages, views only in the toolbar, groups in one box; changing the view keeps the rest", async ({ page }) => {
   await page.goto("/northwind/execution?scope=all");
   // Page tabs are the module's pages; the breadcrumb does not repeat a word; there is no section sidebar.
   await expect(page.locator("[role=tablist] a[role=tab]")).toHaveText(["Execution", "Cycle"]);
@@ -77,7 +77,7 @@ test("page anatomy: tabs are pages, views only in the toolbar, groups in one box
   await expect(page).not.toHaveURL(/view=/);
 });
 
-test("Table: selecting key results shows the selection bar with Bulk edit, Esc clears; Display sorts cards; Export is in ⋯ (AC42, P2)", async ({ page }) => {
+test("PLAT-AC-42: Table: selecting key results shows the selection bar with Bulk edit, Esc clears; Display sorts cards; Export is in ⋯", async ({ page }) => {
   await page.goto("/northwind/execution?scope=all&view=table");
   const box = page.locator("[data-box='execution.outline']");
   await page.locator("[data-display]").click();
@@ -159,7 +159,7 @@ test("Alignment › Cascade lists priorities, company objectives and the team ob
   expect((await import("node:fs")).statSync((await map.path())!).size).toBeGreaterThan(1000);
 });
 
-test("Alignment keeps its search when the view changes; only the content changes (AC41)", async ({ page }) => {
+test("PLAT-AC-41: Alignment keeps its search when the view changes; only the content changes", async ({ page }) => {
   await page.goto("/northwind/strategy?tab=alignment&view=chart");
   await page.getByPlaceholder("Search teams and objectives").fill("Security");
   await expect(page.locator("[data-org-unit='Security Operations']")).toBeVisible();
@@ -184,7 +184,7 @@ test("below 1024 px the view switch is one View menu that changes the view (spec
   await expect(page.getByRole("button", { name: "View: Table" })).toBeVisible();
 });
 
-test("page anatomy v16: same edges and heights on every page, no collapse on main boxes, view tools in the box header (AC43–AC45)", async ({ page }) => {
+test("PLAT-AC-43, PLAT-AC-44, PLAT-AC-45: page anatomy v16: same edges and heights on every page, no collapse on main boxes, view tools in the box header", async ({ page }) => {
   const at = async (url: string) => {
     await page.goto(url);
     return page.evaluate(() => {
@@ -204,6 +204,7 @@ test("page anatomy v16: same edges and heights on every page, no collapse on mai
   await page.goto("/northwind/strategy?tab=company");
   await expect(page.locator("[data-summary-strip]")).toBeVisible();
   await expect(page.locator("[data-box='strategy.company'] > header").getByRole("button", { name: /Collapse|Expand/ })).toHaveCount(0);
+  await noSeriousA11y(page);
   // AC44: switching to Map keeps the header, strip and toolbar; the map's tools are in the box header.
   // The view is remembered per person (map.spec leaves Map on): start from Rows.
   await page.locator("[data-view-switch]").getByRole("tab", { name: "Rows" }).click();

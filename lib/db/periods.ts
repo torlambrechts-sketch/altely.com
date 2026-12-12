@@ -22,7 +22,7 @@ export const objectiveOpen = async (ctx: Ctx, objectiveId: string) => isOpen(awa
 
 /** The period of a key result (through its objective). */
 export async function krPeriod(ctx: Ctx, krId: string) {
-  const [k] = await db.select({ objectiveId: keyResults.objectiveId }).from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
+  const [k] = await db.select({ objectiveId: keyResults.objectiveId }).from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
   return k ? objectivePeriod(ctx, k.objectiveId) : null;
 }
 

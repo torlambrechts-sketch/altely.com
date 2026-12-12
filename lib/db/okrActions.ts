@@ -1,5 +1,5 @@
 "use server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
 import { keyResults, krContributors, followUps, units } from "@/db/schema";
@@ -54,7 +54,7 @@ export async function checkInAll(slug: string, rows: z.input<typeof AllInput>, h
 }
 
 async function krPeople(ctx: Ctx, krId: string) {
-  const [kr] = await db.select().from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
+  const [kr] = await db.select().from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
   if (!kr) return null;
   const contributorIds = (await db.select({ id: krContributors.personId }).from(krContributors).where(and(eq(krContributors.orgId, ctx.org.id), eq(krContributors.keyResultId, krId)))).map((c) => c.id);
   return { ...kr, contributorIds };

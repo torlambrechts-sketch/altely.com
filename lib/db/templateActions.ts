@@ -1,6 +1,6 @@
 "use server";
 // The organisation's own OKR templates (F17): save an objective as a template (draft), admins publish it to the library.
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import { objectives, keyResults, orgTemplates } from "@/db/schema";
 import { getCtx, type Ctx } from "./context";
@@ -19,7 +19,7 @@ export async function saveAsTemplate(slug: string, objId: string): Promise<Resul
   const [o] = await db.select().from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.id, objId)));
   if (!o) return { ok: false, message: t("checkin.err.notFound") };
   if (!canEditObjective(ctx.actor, o)) return { ok: false, message: t("okrEdit.err.notAllowed") };
-  const ks = await db.select().from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.objectiveId, o.id)));
+  const ks = await db.select().from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, ctx.org.id), eq(keyResults.objectiveId, o.id)));
   if (!ks.length) return { ok: false, message: t("library.err.krs") };
   const krs = ks.sort((a, b) => a.sort - b.sort).slice(0, 6).map((k) => ({ title: k.title, format: k.format, target: k.target, start: k.direction === "between" || k.direction === "decrease" ? k.startValue : 0, direction: k.direction }));
   const r = await writeWithEvents.insert(ctx, "orgTemplates", { ownerId: ctx.me.id, title: o.title, krs }, { section: "okrs" });

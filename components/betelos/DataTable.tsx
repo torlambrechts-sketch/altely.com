@@ -85,7 +85,7 @@ export function DataTable<R>({ columns, rows, rowKey, groupPill, indent, tree, l
           } : {};
           const indentPx = ti ? 10 + ti.depth * 24 : indent && !sort ? 10 + indent(r) * 22 : undefined;
           return (
-            <tr key={k} data-row={k} {...rowProps} {...nav} {...treeKeys} className="border-b border-line-subtle last:border-0 outline-none hover:bg-page focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent">
+            <tr key={k} data-row={k} {...rowProps} {...nav} {...treeKeys} className="border-b border-line-subtle last:border-0 outline-none hover:bg-page">
               {columns.map((c, i) => (
                 <td key={c.key} className={cn("px-3 py-3 align-middle text-fg", c.align === "right" && "text-right", c.align === "center" && "text-center")} style={i === 0 && indentPx !== undefined ? { paddingLeft: indentPx } : undefined}>
                   {i === 0 && tree ? (

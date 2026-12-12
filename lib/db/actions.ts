@@ -8,7 +8,7 @@ import { units, people, members, userPrefs, roles, orgs } from "@/db/schema";
 import { parseCsv, validateImport } from "@/lib/domain/csvImport";
 import { getCtx, PERSON_COOKIE } from "./context";
 import { getUnits } from "./queries";
-import { writeWithEvents, logSettings } from "./writeWithEvents";
+import { writeWithEvents, logSettings, type UndoOp } from "./writeWithEvents";
 import { sendInvite } from "./mail";
 import { canManageOrg } from "@/lib/domain/permissions";
 import { descendantIds } from "@/lib/domain/units";
@@ -35,42 +35,49 @@ export async function addUnit(slug: string, input: z.input<typeof UnitInput>): P
   const ctx = await admin(slug);
   const v = UnitInput.safeParse(input);
   if (!v.success) return { ok: false, message: ctx.t["org.err.nameRequired"] ?? "" };
-  const [row] = await db.insert(units).values({ ...v.data, orgId: ctx.org.id, createdBy: ctx.me.id, sort: 999 }).returning();
-  return { ok: true, message: fill(ctx.t["org.toast.unitAdded"] ?? "", { name: v.data.name }), undo: signUndo({ kind: "unit-add", id: row!.id }) };
+  const r = await writeWithEvents.insert(ctx, "units", { ...v.data, sort: 999 }, { section: "units" });
+  return { ok: true, message: fill(ctx.t["org.toast.unitAdded"] ?? "", { name: v.data.name }), undo: signUndo({ kind: "ops", ops: r.undo }) };
 }
 
 export async function deleteUnit(slug: string, id: string): Promise<Result> {
   const ctx = await admin(slug);
   const all = await getUnits(ctx.org.id);
   const ids = descendantIds(all, id);
-  const snapUnits = await db.select().from(units).where(and(eq(units.orgId, ctx.org.id)));
-  const snapMembers = await db.select().from(members).where(eq(members.orgId, ctx.org.id));
-  const keepUnits = snapUnits.filter((u) => ids.includes(u.id));
-  const keepMembers = snapMembers.filter((m) => ids.includes(m.unitId));
-  await db.delete(units).where(and(eq(units.orgId, ctx.org.id), eq(units.id, id)));
-  const name = keepUnits.find((u) => u.id === id)?.name ?? "";
-  return { ok: true, message: fill(ctx.t["org.toast.unitDeleted"] ?? "", { name }), undo: signUndo({ kind: "unit-restore", units: keepUnits, members: keepMembers }) };
+  const unit = all.find((u) => u.id === id);
+  if (!unit) return { ok: false, message: "" };
+  // Sub-units and memberships go with the unit (the database cascades); Undo puts them back, parents before children.
+  const below = (await db.select().from(units).where(eq(units.orgId, ctx.org.id))).filter((u) => u.id !== id && ids.includes(u.id));
+  const depth = (u: { parentId: string | null }): number => { const p = below.find((x) => x.id === u.parentId); return p ? 1 + depth(p) : 0; };
+  below.sort((a, b) => depth(a) - depth(b));
+  const mem = (await db.select().from(members).where(eq(members.orgId, ctx.org.id))).filter((m) => ids.includes(m.unitId));
+  const ops = await writeWithEvents.remove(ctx, "units", id, [...below.map((u) => ({ table: "units" as const, rows: [u] })), { table: "members", rows: mem }], { section: "units" });
+  return { ok: true, message: fill(ctx.t["org.toast.unitDeleted"] ?? "", { name: unit.name }), undo: signUndo({ kind: "ops", ops }) };
 }
 
 export async function setPersonRole(slug: string, personId: string, roleId: string): Promise<Result> {
   const ctx = await admin(slug);
   const [before] = await db.select().from(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, personId)));
   if (!before) return { ok: false, message: "" };
-  await db.update(people).set({ roleId, updatedAt: new Date() }).where(and(eq(people.orgId, ctx.org.id), eq(people.id, personId)));
-  const role = (await db.query.roles.findFirst({ where: (r, { eq }) => eq(r.id, roleId) }))?.name ?? "";
-  return { ok: true, message: fill(ctx.t["org.toast.roleChanged"] ?? "", { name: before.name, role }), undo: signUndo({ kind: "person-role", id: personId, roleId: before.roleId }) };
+  const [r] = await db.select({ name: roles.name }).from(roles).where(and(eq(roles.orgId, ctx.org.id), eq(roles.id, String(roleId ?? ""))));
+  if (!r) return { ok: false, message: "" };
+  const ops = await writeWithEvents.update(ctx, "people", personId, { roleId }, { section: "people" });
+  return { ok: true, message: fill(ctx.t["org.toast.roleChanged"] ?? "", { name: before.name, role: r.name }), undo: signUndo({ kind: "ops", ops }) };
 }
 
 export async function setPersonHomeUnit(slug: string, personId: string, unitId: string): Promise<Result> {
   const ctx = await admin(slug);
   const [p] = await db.select().from(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, personId)));
   if (!p) return { ok: false, message: "" };
-  const prev = await db.select().from(members).where(and(eq(members.personId, personId), eq(members.isPrimary, true)));
-  await db.update(members).set({ isPrimary: false }).where(eq(members.personId, personId));
-  await db.insert(members).values({ orgId: ctx.org.id, personId, unitId, isPrimary: true })
-    .onConflictDoUpdate({ target: [members.personId, members.unitId], set: { isPrimary: true } });
-  const unit = (await db.query.units.findFirst({ where: (u, { eq }) => eq(u.id, unitId) }))?.name ?? "";
-  return { ok: true, message: fill(ctx.t["org.toast.unitChanged"] ?? "", { name: p.name, unit }), undo: signUndo({ kind: "person-unit", id: personId, unitId: prev[0]?.unitId ?? null }) };
+  const [u] = await db.select({ name: units.name }).from(units).where(and(eq(units.orgId, ctx.org.id), eq(units.id, String(unitId ?? ""))));
+  if (!u) return { ok: false, message: "" };
+  const mine = await db.select().from(members).where(and(eq(members.orgId, ctx.org.id), eq(members.personId, personId)));
+  const meta = { section: "people", unitId };
+  const ops: UndoOp[] = [];
+  for (const m of mine.filter((m) => m.isPrimary && m.unitId !== unitId)) ops.push(...(await writeWithEvents.update(ctx, "members", m.id, { isPrimary: false }, meta)));
+  const there = mine.find((m) => m.unitId === unitId);
+  if (there) { if (!there.isPrimary) ops.push(...(await writeWithEvents.update(ctx, "members", there.id, { isPrimary: true }, meta))); }
+  else ops.push(...(await writeWithEvents.insert(ctx, "members", { personId, unitId, isPrimary: true }, meta)).undo);
+  return { ok: true, message: fill(ctx.t["org.toast.unitChanged"] ?? "", { name: p.name, unit: u.name }), undo: signUndo({ kind: "ops", ops: ops.reverse() }) };
 }
 
 const InviteInput = z.object({ name: z.string().trim().min(1), email: z.string().trim().email(), title: z.string().trim().default(""), roleId: z.string().nullable(), unitId: z.string().nullable() });
@@ -79,8 +86,8 @@ export async function invitePerson(slug: string, input: z.input<typeof InviteInp
   const ctx = await admin(slug);
   const v = InviteInput.safeParse(input);
   if (!v.success) return { ok: false, message: ctx.t[v.error.issues[0]?.path[0] === "email" ? "org.err.emailInvalid" : "org.err.nameRequired"] ?? "" };
-  const id = await createInvited(ctx, v.data);
-  return { ok: true, message: fill(ctx.t["org.toast.invited"] ?? "", { name: v.data.name }), undo: signUndo({ kind: "person-delete", id }) };
+  const r = await createInvited(ctx, v.data);
+  return { ok: true, message: fill(ctx.t["org.toast.invited"] ?? "", { name: v.data.name }), undo: signUndo({ kind: "ops", ops: r.undo }) };
 }
 
 /** Create an invited person (with home unit) and send the invitation. */
@@ -89,10 +96,12 @@ async function createInvited(ctx: Awaited<ReturnType<typeof admin>>, p: { name: 
   // Avatar colour comes from the org's existing palette of people (data), cycling.
   const existing = await db.select({ color: people.color }).from(people).where(eq(people.orgId, ctx.org.id));
   const color = existing[existing.length % Math.max(existing.length, 1)]?.color ?? existing[0]?.color ?? "";
-  const [row] = await db.insert(people).values({ orgId: ctx.org.id, name: p.name, email: p.email, title: p.title, roleId: p.roleId, initials, color, status: "invited", createdBy: ctx.me.id }).returning();
-  if (p.unitId) await db.insert(members).values({ orgId: ctx.org.id, personId: row!.id, unitId: p.unitId, isPrimary: true, status: "invited" });
-  await sendInvite(row!.id, ctx.me.name);
-  return row!.id;
+  const meta = { section: "people", unitId: p.unitId };
+  const row = await writeWithEvents.insert(ctx, "people", { name: p.name, email: p.email, title: p.title, roleId: p.roleId, initials, color, status: "invited" }, meta);
+  const undo = [...row.undo];
+  if (p.unitId) undo.unshift(...(await writeWithEvents.insert(ctx, "members", { personId: row.id, unitId: p.unitId, isPrimary: true, status: "invited" }, meta)).undo);
+  await sendInvite(row.id, ctx.me.name);
+  return { id: row.id, undo };
 }
 
 export type ImportResult = Result & { created?: { line: number; name: string }[]; errors?: { line: number; text: string }[] };
@@ -107,11 +116,11 @@ export async function importPeopleCsv(slug: string, csv: string): Promise<Import
     db.select({ email: people.email }).from(people).where(eq(people.orgId, ctx.org.id)),
   ]);
   const { ok, errors } = validateImport(parseCsv(csv), { roles: rs, units: us.map((u) => ({ id: u.id, name: u.name })), emails: ps.map((p) => p.email ?? "").filter(Boolean) });
-  const ids: string[] = [];
-  for (const r of ok) ids.push(await createInvited(ctx, r));
+  const ops: UndoOp[] = [];
+  for (const r of ok) ops.unshift(...(await createInvited(ctx, r)).undo);
   return {
     ok: true, message: fill(ctx.t["csv.toast"] ?? "", { n: ok.length, e: errors.length }),
-    undo: ids.length ? signUndo({ kind: "people-delete", ids }) : undefined,
+    undo: ops.length ? signUndo({ kind: "ops", ops }) : undefined,
     created: ok.map((r) => ({ line: r.line, name: r.name })),
     errors: errors.map((e) => ({ line: e.line, text: fill(ctx.t[`csv.err.${e.code}`] ?? e.code, { name: e.name, value: e.value ?? "" }) })),
   };
@@ -146,37 +155,13 @@ export async function undo(slug: string, token: string): Promise<boolean> {
     return true;
   }
   const ctx = await admin(slug);
-  const revive = <T extends Record<string, unknown>>(r: T) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, /At$/.test(k) && v ? new Date(v as string) : v])) as T;
   switch (u.kind) {
-    case "unit-add": await db.delete(units).where(and(eq(units.orgId, ctx.org.id), eq(units.id, u.id))); break;
-    case "unit-restore": {
-      const list = u.units as (typeof units.$inferSelect)[];
-      const ordered = [...list].sort((a, b) => (list.some((x) => x.id === a.parentId) ? 1 : 0) - (list.some((x) => x.id === b.parentId) ? 1 : 0));
-      // insert parents before children
-      const done2 = new Set<string>();
-      while (done2.size < ordered.length) for (const x of ordered) if (!done2.has(x.id) && (!x.parentId || done2.has(x.parentId) || !list.some((y) => y.id === x.parentId))) { await db.insert(units).values(revive(x)); done2.add(x.id); }
-      if (u.members.length) await db.insert(members).values(u.members.map(revive));
-      break;
-    }
-    case "person-role": await db.update(people).set({ roleId: u.roleId }).where(and(eq(people.orgId, ctx.org.id), eq(people.id, u.id))); break;
-    case "person-unit":
-      await db.update(members).set({ isPrimary: false }).where(eq(members.personId, u.id));
-      if (u.unitId) await db.update(members).set({ isPrimary: true }).where(and(eq(members.personId, u.id), eq(members.unitId, u.unitId)));
-      break;
-    case "person-delete": await db.delete(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, u.id))); break;
-    case "org-name": await db.update(orgs).set({ name: u.name }).where(eq(orgs.id, ctx.org.id)); break;
     case "cycle": {
       const [o] = await db.select({ settings: orgs.settings }).from(orgs).where(eq(orgs.id, ctx.org.id));
       await db.update(orgs).set({ settings: u.settings }).where(eq(orgs.id, ctx.org.id));
       await logSettings(ctx, (o?.settings ?? {}) as Record<string, unknown>, u.settings as Record<string, unknown>, "undo"); // AC46: the undo is history too
       await writeWithEvents.undo(ctx, u.ops); break;
     }
-    case "people-delete": for (const id of u.ids as string[]) await db.delete(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, id))); break;
-    case "person-restore":
-      await db.insert(people).values(revive(u.person));
-      if (u.members.length) await db.insert(members).values(u.members.map(revive));
-      for (const id of u.led) await db.update(units).set({ leadId: u.person.id }).where(eq(units.id, id));
-      break;
   }
   return true;
 }

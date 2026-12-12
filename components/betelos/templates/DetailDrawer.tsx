@@ -69,7 +69,7 @@ export function DetailDrawer({ open, onClose, loading = false, item }: { open: b
 
   if (!open) return null;
   const copy = async () => { await navigator.clipboard?.writeText(window.location.href).catch(() => {}); toast({ text: t("share.itemCopied") }); };
-  const btn = "grid h-9 w-9 shrink-0 place-items-center rounded-control border border-line-input bg-surface text-fg-2 outline-none hover:bg-soft hover:text-accent focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40 disabled:hover:bg-surface";
+  const btn = "grid h-9 w-9 shrink-0 place-items-center rounded-control border border-line-input bg-surface text-fg-2 outline-none hover:bg-soft hover:text-accent disabled:opacity-40 disabled:hover:bg-surface";
   return (
     <>
       {/* The dimmed page: rail, top bar and tabs stay visible; clicks still reach the rows behind. */}
@@ -101,7 +101,7 @@ export function DetailDrawer({ open, onClose, loading = false, item }: { open: b
             <div role="tablist" aria-label={item?.title} className="-mb-px flex gap-4 overflow-x-auto" data-drawer-tabs>
               {tabs.map((x) => (
                 <button key={x.id} type="button" role="tab" aria-selected={x.id === cur?.id} onClick={() => setTab(x.id)} data-tab={x.id}
-                  className={cn("shrink-0 border-b-4 pb-3 text-xs font-extrabold uppercase tracking-caps outline-none focus-visible:ring-2 focus-visible:ring-accent", x.id === cur?.id ? "border-accent text-accent" : "border-transparent text-fg-2 hover:text-accent")}>
+                  className={cn("shrink-0 border-b-4 pb-3 text-xs font-extrabold uppercase tracking-caps outline-none", x.id === cur?.id ? "border-accent text-accent" : "border-transparent text-fg-2 hover:text-accent")}>
                   {x.label}
                 </button>
               ))}
@@ -110,7 +110,7 @@ export function DetailDrawer({ open, onClose, loading = false, item }: { open: b
           {!tabs.length && <span aria-hidden />}
         </header>
         {/* Focusable so keyboard users can scroll long content (axe: scrollable-region-focusable). */}
-        <div tabIndex={0} role={tabs.length ? "tabpanel" : undefined} aria-label={cur?.label} className="flex-1 overflow-y-auto px-6 py-6 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent">
+        <div tabIndex={0} role={tabs.length ? "tabpanel" : undefined} aria-label={cur?.label} className="flex-1 overflow-y-auto px-6 py-6 outline-none">
           {loading ? <Skeleton /> : !item ? <EmptyState title={t("drawer.empty")} /> : (
             <div className="flex flex-col gap-6">
               {item.fields && !tabs.length && <Fields fields={item.fields} />}

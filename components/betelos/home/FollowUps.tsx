@@ -153,7 +153,7 @@ export function AsksToUs({ asks, boxKey = "home.team.asks", title }: { asks: Fol
 }
 function KrOpen({ f }: { f: FollowUpRow }) {
   const { open } = useItem();
-  return <button type="button" className="rounded-control font-semibold text-fg-2 underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent" onClick={() => open(`kr:${f.krId}`)}>{f.krTitle}</button>;
+  return <button type="button" className="rounded-control font-semibold text-fg-2 underline-offset-2 outline-none hover:underline" onClick={() => open(`kr:${f.krId}`)}>{f.krTitle}</button>;
 }
 
 /** Outline column: "2 asks · 1 action", red when something is overdue. */

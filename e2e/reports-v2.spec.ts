@@ -92,10 +92,13 @@ test("an event on a date shows as a marker on the progress charts of its scope; 
   await page.keyboard.press("Escape");
   await page.goto("/northwind/reports");
   await box.getByRole("button", { name: "Delete: Price change" }).click();
+  // Every delete asks first (components.md).
+  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
   await expect(box.locator("[data-annotation='Price change']")).toHaveCount(0);
   await undo(page, "Price change");
   await expect(box.locator("[data-annotation='Price change']")).toBeVisible();
   await box.getByRole("button", { name: "Delete: Price change" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Delete" }).click();
   await expect(box.locator("[data-annotation='Price change']")).toHaveCount(0);
 });
 

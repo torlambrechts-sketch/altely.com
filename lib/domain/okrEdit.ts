@@ -6,7 +6,11 @@ export const canCreateObjective = (a: Actor, unitId: string) => !a.commenter && 
 /** Edit or delete an objective and add, edit or delete its key results: admins, the unit's leads and the objective's owner. */
 /** Admins, leads of the unit and above, the owner, the co-owners (F2) and people the owner delegated edit rights to (F13). */
 export const canEditObjective = (a: Actor, o: { unitId: string; ownerId: string | null; coOwnerIds?: string[] | null; delegates?: string[] | null }) =>
-  !a.viewer && !a.commenter && (a.isAdmin || a.leadOf.includes(o.unitId) || (!!o.ownerId && o.ownerId === a.personId) || (!!a.personId && [...(o.coOwnerIds ?? []), ...(o.delegates ?? [])].includes(a.personId)));
+  !a.viewer && !a.commenter && (a.isAdmin || !!a.ceo || a.leadOf.includes(o.unitId) || (!!o.ownerId && o.ownerId === a.personId) || (!!a.personId && [...(o.coOwnerIds ?? []), ...(o.delegates ?? [])].includes(a.personId)));
+
+/** F13 "Edit objective / KR" and "Delete": whoever may edit the objective, and the key result's owner for their own key result. */
+export const canEditKr = (a: Actor, o: Parameters<typeof canEditObjective>[1], kr: { ownerId: string | null }) =>
+  canEditObjective(a, o) || (!a.viewer && !a.commenter && !!kr.ownerId && kr.ownerId === a.personId);
 
 /** F13: the owner, the unit's leads and admins share an objective with people and delegate edit rights (not co-owners or delegates). */
 export const canShareObjective = (a: Actor, o: { unitId: string; ownerId: string | null }) => !a.viewer && !a.commenter && (a.isAdmin || a.leadOf.includes(o.unitId) || (!!o.ownerId && o.ownerId === a.personId));

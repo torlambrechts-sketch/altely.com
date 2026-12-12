@@ -792,3 +792,30 @@ Slice 27 of `docs/features/okr/tasks.md` (spec F5; AC10).
   - archiving a cycle (F1);
   - the screen gaps against the v17 wireframes;
   - F19 tasks (slices 61–63).
+
+## 2026-12-12 — Fixes from the v23 spec review (slice 67: PLAT-AC-43, PLAT-AC-44; re-verified OKR-AC-01, 03, 04, 08, 09, 14, 18, 19, 21, 47, 48, 52, PLAT-AC-45)
+- **Rights as in F13:**
+  - admins, the CEO (lead of the top unit) and the unit's lead check in, alongside owners and contributors;
+  - a key result's owner edits and deletes their own key result;
+  - the CEO edits objectives and initiatives; read-only people never manage initiatives;
+  - every `can*` rule is exported from `lib/domain/permissions.ts` (a unit test checks it).
+- **Undo:** undoing an insert or a delete logs "added" or "removed" with source "undo"; undoing a check-in logs "removed".
+- **Trash:** key results (also when dropped through a change request) and initiatives go to Trash for 30 days, like objectives (migration `0045_trash_krs_initiatives`). The daily job (`/api/cron/sync`) purges objectives, key results and initiatives after 30 days and logs each with actor Altely and source "job". Auto-Closing already ran there.
+- **`lib/db/actions.ts`:** adding and deleting units, changing a role or home unit, and invites (one or by CSV) go through `writeWithEvents` with `org_id` filters and Undo.
+- **Every route** has `error` and `not-found` files (one line with Try again; "This item was deleted or you can't see it" with a link back), from `RouteError` and `RouteNotFound`. Route `loading` files were built and taken out again: with them, opening a side window (`?open=…`) fetched the page but the navigation never landed, so rows and cards stopped opening. Boxes keep their own skeleton loading state.
+- **Keyboard and focus:** one focus ring everywhere (2 px accent outline, 2 px offset). Kanban: Space picks a card up, arrows choose the column, Space drops, Escape cancels. Timeline already moved a focused bar with the arrows (Shift for a week).
+- **Tokens:**
+  - added: `--kicker` (#1F3FD1);
+  - changed: `--size-modal` 560 and `--size-sidebar` 360;
+  - removed: `--on-accent-soft` and `--ov-*`.
+- **Delete confirms:** deleting a report annotation now asks first.
+- **Tests:**
+  - e2e titles use PLAT-AC-34 to 45;
+  - `e2e/ac-coverage.spec.ts` proves OKR-AC-01, 03, 04, 08, 09, 14, 18, 19, 21, 47, 48 and 52;
+  - the page-anatomy test (PLAT-AC-43 to 45) now runs axe.
+- **Left out (spec unclear, reported to Tor):**
+  - where deleted key results and initiatives are listed and restored: the Trash screen (`w-cycle-trash`) shows objectives only, so they come back through Undo;
+  - deleting comments: F13 does not say who may;
+  - route `loading` files (see above): they need a different way to open side windows first;
+  - `canSee` on an initiative parent: it moves to slice 61 with tasks;
+  - Undo of a unit delete does not bring back the unit's OKRs: it never did.

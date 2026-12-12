@@ -22,6 +22,6 @@ function Line({ item }: { item: Item }) {
   const { slug } = useApp();
   const props = useItemProps()(item.open ?? "");
   const body = <><span className="truncate text-sm font-semibold text-fg">{item.title}</span><span className="truncate text-xs text-fg-muted">{item.why}</span></>;
-  const cls = "flex min-w-0 flex-col gap-1 border-b border-line-subtle px-2 py-3 outline-none last:border-0 hover:bg-page focus-visible:ring-2 focus-visible:ring-accent";
+  const cls = "flex min-w-0 flex-col gap-1 border-b border-line-subtle px-2 py-3 outline-none last:border-0 hover:bg-page";
   return <li data-waiting={item.id}>{item.open ? <div {...props} role="button" className={cls}>{body}</div> : <a href={`/${slug}/${item.href}`} className={cls}>{body}</a>}</li>;
 }

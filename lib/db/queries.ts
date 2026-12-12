@@ -81,6 +81,6 @@ export async function orgTemplatesFor(ctx: Ctx): Promise<OkrTemplate[]> {
 /** F17: times used and the average final score per library template. */
 export async function templateUsageFor(ctx: Ctx) {
   const objs = await db.select({ id: objectives.id, templateId: objectives.templateId, decision: objectives.decision }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), isNotNull(objectives.templateId), isNull(objectives.deletedAt)));
-  const krs = objs.length ? await db.select({ objectiveId: keyResults.objectiveId, score: keyResults.score }).from(keyResults).where(inArray(keyResults.objectiveId, objs.map((o) => o.id))) : [];
+  const krs = objs.length ? await db.select({ objectiveId: keyResults.objectiveId, score: keyResults.score }).from(keyResults).where(and(isNull(keyResults.deletedAt), inArray(keyResults.objectiveId, objs.map((o) => o.id)))) : [];
   return templateUsage(objs, krs);
 }

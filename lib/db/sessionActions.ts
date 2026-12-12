@@ -1,5 +1,5 @@
 "use server";
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
 import { sessionIdeas, sessionVotes, confidenceVotes, members, keyResults, objectives, people, sessionTimers } from "@/db/schema";
@@ -92,7 +92,7 @@ export async function voteConfidence(slug: string, krId: string, value: number):
   const ctx = await getCtx(slug); const t = tr(ctx);
   const v = z.number().int().min(1).max(10).safeParse(value);
   if (!v.success) return { ok: false, message: t("session.err.poll") };
-  const [k] = await db.select({ id: keyResults.id, unitId: keyResults.unitId, title: keyResults.title, periodId: objectives.periodId }).from(keyResults).innerJoin(objectives, eq(objectives.id, keyResults.objectiveId)).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
+  const [k] = await db.select({ id: keyResults.id, unitId: keyResults.unitId, title: keyResults.title, periodId: objectives.periodId }).from(keyResults).innerJoin(objectives, eq(objectives.id, keyResults.objectiveId)).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
   const next = await nextPeriod(ctx);
   if (!k || !next || k.periodId !== next.id || !(await joins(ctx, k.unitId))) return { ok: false, message: t("okrEdit.err.notAllowed") };
   const [old] = await db.select().from(confidenceVotes).where(and(eq(confidenceVotes.keyResultId, krId), eq(confidenceVotes.personId, ctx.me.id)));

@@ -18,7 +18,7 @@ export function CardGrid<C>({ cards, cardKey, renderCard, label, cols = 3, dataA
         const key = itemKey?.(c);
         return (
           <article role="listitem" key={cardKey(c)} data-card={dataAttr?.(c)} {...(key ? item(key, frame) : { style: frame })}
-            className={cn("flex flex-col gap-2 rounded-box border border-line bg-surface p-4 outline-none focus-visible:ring-2 focus-visible:ring-accent", accent && "border-t-4")}>
+            className={cn("flex flex-col gap-2 rounded-box border border-line bg-surface p-4 outline-none", accent && "border-t-4")}>
             {renderCard(c)}
           </article>
         );

@@ -35,7 +35,7 @@ export function FilterBar({ filterSetId, placeholder, q, onQ, filters = [], inli
         <label key={f.key} className="flex items-center gap-2 whitespace-nowrap text-sm font-semibold text-fg-muted">
           {f.label}
           <select value={values[f.key] ?? ""} onChange={(e) => onValues({ ...values, [f.key]: e.target.value })}
-            className="h-9 max-w-60 rounded-control border border-line-input bg-surface px-3 text-sm font-normal text-fg outline-none focus:border-accent focus:ring-2 focus:ring-selected">
+            className="h-9 max-w-60 rounded-control border border-line-input bg-surface px-3 text-sm font-normal text-fg outline-none focus:border-accent">
             {f.all !== undefined && <option value="">{f.all}</option>}
             {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
           </select>
@@ -59,7 +59,7 @@ function InlineMenu({ f, value, onChange }: { f: InlineFilter; value: string; on
   const cur = choices.find((o) => o.value === value) ?? choices[0];
   return (
     <Popover.Root>
-      <Popover.Trigger data-menu={f.key} className="flex h-9 max-w-65 items-center gap-2 whitespace-nowrap rounded-control border border-line-input bg-surface px-3 text-sm font-semibold text-fg outline-none hover:border-accent focus-visible:ring-2 focus-visible:ring-selected">
+      <Popover.Trigger data-menu={f.key} className="flex h-9 max-w-65 items-center gap-2 whitespace-nowrap rounded-control border border-line-input bg-surface px-3 text-sm font-semibold text-fg outline-none hover:border-accent">
         {f.icon && <span className="text-accent"><Icon name={f.icon} size={15} /></span>}
         <span className={cn(f.compact && !value ? "text-fg" : "font-normal text-fg-2")}>{f.label}</span>{!(f.compact && !value) && <span className="truncate">{cur?.label}</span>}<Icon name="chevron-down" size={15} />
       </Popover.Trigger>

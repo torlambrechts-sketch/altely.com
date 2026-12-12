@@ -22,7 +22,7 @@ function PillarKr({ kr }: { kr: KrRow }) {
   const props = useItemProps()(`kr:${kr.id}`);
   return (
     <li>
-      <div {...props} role="button" title={`${kr.title} · ${kr.valueText}`} className="flex items-center gap-2 rounded-control px-2 py-1 text-sm outline-none hover:bg-page focus-visible:ring-2 focus-visible:ring-accent">
+      <div {...props} role="button" title={`${kr.title} · ${kr.valueText}`} className="flex items-center gap-2 rounded-control px-2 py-1 text-sm outline-none hover:bg-page">
         <StatusMark status={kr.status} />
         <span className="min-w-0 flex-1 truncate text-fg-2">{kr.title}</span>
         <span className="shrink-0 whitespace-nowrap text-xs font-semibold" style={{ color: `var(--st-${kr.tone}-tx)` }}>{kr.valueShort ?? kr.valueText}</span>
@@ -123,7 +123,7 @@ export function FoundationDiscussion({ threads }: { threads: FoundationThread[] 
         <ul className="m-0 flex list-none flex-col p-0" data-discussion>
           {threads.slice(0, 4).map((th) => (
             <li key={th.id} className="border-b border-line-subtle py-3 first:pt-0 last:border-0 last:pb-0">
-              <div {...item(th.item)} role="button" className="flex items-start gap-3 rounded-control outline-none focus-visible:ring-2 focus-visible:ring-accent">
+              <div {...item(th.item)} role="button" className="flex items-start gap-3 rounded-control outline-none">
                 {th.author && <PersonAvatar initials={th.author.initials} color={th.author.color} size={24} />}
                 <span className="flex min-w-0 flex-col gap-1 text-sm">
                   <span className="text-fg-2"><b className="font-semibold text-fg">{th.author?.name}</b> {t("strategy.on")} <b className="font-semibold text-fg">{th.on}</b></span>

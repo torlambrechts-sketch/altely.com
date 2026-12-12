@@ -19,16 +19,16 @@ export function ColumnBrowser({ label, columns }: { label: string; columns: Brow
               <li key={i.key} role="option" aria-selected={i.key === c.selected} tabIndex={0}
                 onClick={() => c.onSelect(i.key)} aria-keyshortcuts={c.onLink ? "Alt+L" : undefined}
                 onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); c.onSelect(i.key); } else if (c.onLink && e.altKey && e.code === "KeyL") { e.preventDefault(); c.onLink(i.key); } }}
-                className={cn("flex cursor-pointer items-center gap-2 rounded-control px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-accent", i.key === c.selected ? "bg-selected text-fg" : "text-fg-2 hover:bg-page")}>
+                className={cn("flex cursor-pointer items-center gap-2 rounded-control px-3 py-2 text-sm", i.key === c.selected ? "bg-selected text-fg" : "text-fg-2 hover:bg-page")}>
                 <span className="flex min-w-0 flex-1 flex-col"><span className="truncate">{i.label}</span>{i.sub && <span className="truncate text-xs text-fg-muted">{i.sub}</span>}</span>
                 {i.count !== undefined && <span className="text-xs text-fg-muted">{i.count}</span>}
               </li>
             ))}
           </ul> : <p className="m-0 px-4 py-3 text-sm text-fg-muted">{c.empty}</p>}
           {c.add && <div className="px-2 pb-2"><button type="button" onClick={c.add.onAdd} data-column-add
-            className="flex w-full items-center gap-2 rounded-control px-3 py-2 text-left text-sm font-semibold text-accent hover:bg-page focus-visible:outline-2 focus-visible:outline-accent">+ {c.add.label}</button></div>}
+            className="flex w-full items-center gap-2 rounded-control px-3 py-2 text-left text-sm font-semibold text-accent hover:bg-page">+ {c.add.label}</button></div>}
           {c.action && <div className="px-2 pb-2"><button type="button" onClick={c.action.onClick} data-column-action
-            className="flex w-full items-center gap-2 rounded-control px-3 py-2 text-left text-sm font-semibold text-accent hover:bg-page focus-visible:outline-2 focus-visible:outline-accent">{c.action.label}</button></div>}
+            className="flex w-full items-center gap-2 rounded-control px-3 py-2 text-left text-sm font-semibold text-accent hover:bg-page">{c.action.label}</button></div>}
         </section>
       ))}
     </div>

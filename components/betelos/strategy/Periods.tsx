@@ -58,7 +58,7 @@ function HistoryObjective({ o }: { o: ObjectiveRow }) {
   const p = o.progress ?? 0;
   return (
     <li>
-      <div {...props} role="button" className="flex items-center gap-4 rounded-control px-2 py-2 outline-none hover:bg-page focus-visible:ring-2 focus-visible:ring-accent">
+      <div {...props} role="button" className="flex items-center gap-4 rounded-control px-2 py-2 outline-none hover:bg-page">
         <span className="min-w-0 flex-1 text-sm font-semibold text-fg">{o.title}</span>
         {o.owner && <PersonAvatar initials={o.owner.initials} color={o.owner.color} size={24} />}
         <span className="w-24 shrink-0 text-xs text-fg-muted">{o.supportedBy ? t("history.supported", { n: o.supportedBy }) : ""}</span>
@@ -95,12 +95,12 @@ function HistorySection({ p }: { p: HistoryPeriod }) {
   return (
     <section className="flex flex-col gap-3 py-3" data-history-section={p.label}>
       <header className="flex items-center gap-3">
-        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex flex-1 items-baseline gap-3 rounded-control text-left outline-none focus-visible:ring-2 focus-visible:ring-accent">
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="flex flex-1 items-baseline gap-3 rounded-control text-left outline-none">
           <Icon name={open ? "chevron-down" : "chevron-right"} size={16} />
           <h3 className="m-0 text-base font-bold text-fg">{p.label}</h3>
           <span className="text-sm text-fg-muted">{p.dates}</span>
         </button>
-        <Link href={`/${slug}/execution?period=${p.id}&scope=all`} className="rounded-control text-sm font-semibold text-accent outline-none hover:underline focus-visible:ring-2 focus-visible:ring-accent">{t("history.openOutline")}</Link>
+        <Link href={`/${slug}/execution?period=${p.id}&scope=all`} className="rounded-control text-sm font-semibold text-accent outline-none hover:underline">{t("history.openOutline")}</Link>
       </header>
       {open && <div className="flex flex-col gap-4 pl-6" data-history-period={p.label}>
         <div className="flex flex-wrap items-center gap-6 text-sm text-fg-2">

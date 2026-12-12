@@ -77,7 +77,7 @@ export function AnswerTile({ tile }: { tile: Tile }) {
       {tile.action && <span className="flex items-center gap-1 text-sm font-semibold text-accent">{tile.action}<Icon name="arrow-right" size={14} /></span>}
     </>
   );
-  const cls = "flex min-h-40 flex-col gap-2 rounded-box border border-line border-t-4 bg-surface p-4 text-left shadow-box outline-none hover:shadow-pop focus-visible:ring-2 focus-visible:ring-accent";
+  const cls = "flex min-h-40 flex-col gap-2 rounded-box border border-line border-t-4 bg-surface p-4 text-left shadow-box outline-none hover:shadow-pop";
   const edge = { borderTopColor: `var(--st-${tile.tone}-dot)` };
   if (tile.href) return <Link prefetch={false} data-tile={tile.id} href={href(slug, tile.href.split("#")[0] ?? "", null) + (tile.href.includes("#") ? `#${tile.href.split("#")[1]}` : "")} className={cls} style={edge}>{body}</Link>;
   if (tile.openKr) return <div data-tile={tile.id} role="button" {...props} className={cls} style={{ ...props.style, ...edge }}>{body}</div>;
@@ -89,7 +89,7 @@ export function KrLine({ kr }: { kr: KrRow }) {
   const t = useT();
   const props = useItemProps()(`kr:${kr.id}`);
   return (
-    <div {...props} role="button" className="grid grid-cols-12 items-center gap-3 border-b border-line-subtle px-2 py-3 outline-none last:border-0 hover:bg-page focus-visible:ring-2 focus-visible:ring-accent">
+    <div {...props} role="button" className="grid grid-cols-12 items-center gap-3 border-b border-line-subtle px-2 py-3 outline-none last:border-0 hover:bg-page">
       <span className="col-span-6 flex min-w-0 items-center gap-3"><StatusMark status={kr.status} /><span className="truncate text-sm font-semibold text-fg">{kr.title}</span></span>
       <span className="col-span-3 flex flex-col gap-1">
         <span className="text-xs font-bold" style={{ color: `var(--st-${kr.tone}-tx)` }}>{kr.valueText}</span>
@@ -108,7 +108,7 @@ export function FeedItem({ item }: { item: FeedRow }) {
   const t = useT();
   const props = useItemProps()(`kr:${item.krId}`);
   return (
-    <div {...props} role="button" className="flex gap-3 border-b border-line-subtle py-3 outline-none last:border-0 hover:bg-page focus-visible:ring-2 focus-visible:ring-accent" data-feed={item.id}>
+    <div {...props} role="button" className="flex gap-3 border-b border-line-subtle py-3 outline-none last:border-0 hover:bg-page" data-feed={item.id}>
       {item.author && <PersonAvatar initials={item.author.initials} color={item.author.color} size={32} />}
       <div className="min-w-0 flex-1 text-sm">
         <div className="text-fg-2"><b className="text-fg">{item.author?.name}</b> {t(item.kudos ? "discuss.kudosFeed" : item.statusFrom ? "feed.statusChanged" : "home.checkedInFeed")} <b className="text-fg">{item.krTitle}</b> · {item.atLabel}</div>

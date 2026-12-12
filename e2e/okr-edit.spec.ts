@@ -99,16 +99,23 @@ test("deleting a key result takes its check-ins, and Undo brings them back", asy
   await expect(kd.locator("[data-followups]")).toContainText("Two SOC engineers");
 });
 
-test("people who don't lead the team or own the objective can't edit it", async ({ page }) => {
+test("people who don't lead the team or own the objective can't edit it; a key result's owner edits their own key result (F13)", async ({ page }) => {
   await page.goto("/northwind/execution");
   await be(page, /Emma B\./);
   await page.getByRole("button", { name: "New objective" }).click();
   await expect(page.locator("[data-side-form]:has([data-objective-form])").getByLabel("Team").locator("option")).toHaveText(["Partner channel"]);
   await page.getByRole("button", { name: "Cancel" }).click();
   await page.goto("/northwind/execution?scope=all");
+  // Emma owns "Partner pipeline": she may edit and delete it (F13 "Own KR").
   await page.getByRole("row", { name: /Partner pipeline/ }).click();
-  const kd = page.getByRole("complementary", { name: "Partner pipeline" });
-  await expect(kd.getByRole("button", { name: /Check in|check-in/ })).toBeVisible();
+  const own = page.getByRole("complementary", { name: "Partner pipeline" });
+  await expect(own.getByRole("button", { name: /Check in|check-in/ })).toBeVisible();
+  await drawerMore(own);
+  await expect(own.getByRole("button", { name: "Edit", exact: true })).toHaveCount(1);
+  await page.keyboard.press("Escape");
+  // She does not own "German-speaking engineers in place" or its objective: no Edit, no Delete.
+  await page.getByRole("row", { name: /German-speaking engineers in place/ }).click();
+  const kd = page.getByRole("complementary", { name: "German-speaking engineers in place" });
   await drawerMore(kd);
   await expect(kd.getByRole("button", { name: "Edit", exact: true })).toHaveCount(0);
   await expect(kd.getByRole("button", { name: "Delete" })).toHaveCount(0);

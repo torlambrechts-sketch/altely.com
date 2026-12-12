@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { after } from "next/server";
 import { db } from "@/db/client";
@@ -43,15 +43,15 @@ export async function checkInWith(ctx: Ctx, krId: string, input: z.input<typeof 
   const t = (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
   const v = CheckInInput.safeParse(input);
   if (!v.success) return { ok: false, message: t("checkin.err.invalid") };
-  const [kr] = await db.select().from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
+  const [kr] = await db.select().from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
   if (!kr) return { ok: false, message: t("checkin.err.notFound") };
   const contributorIds = (await db.select({ id: krContributors.personId }).from(krContributors).where(and(eq(krContributors.orgId, ctx.org.id), eq(krContributors.keyResultId, krId)))).map((c) => c.id);
   // A shared key result's roll-up is written for the team that checked in its share (permission checked on the share).
-  if (!opts.rollUp && !canCheckIn(ctx.actor, { ownerId: kr.ownerId, contributorIds })) return { ok: false, message: t("checkin.err.notAllowed") };
+  const [obj] = await db.select({ unitId: objectives.unitId }).from(objectives).where(eq(objectives.id, kr.objectiveId));
+  if (!opts.rollUp && !canCheckIn(ctx.actor, { ownerId: kr.ownerId, contributorIds, unitId: obj?.unitId ?? kr.unitId })) return { ok: false, message: t("checkin.err.notAllowed") };
   const per = await krPeriod(ctx, krId);
   if (!takesCheckIns(per)) return { ok: false, message: t("period.err.checkIn") };
   if (v.data.override && v.data.overrideReason.length < 3) return { ok: false, message: t("checkin.err.overrideReason") };
-  const [obj] = await db.select({ unitId: objectives.unitId }).from(objectives).where(eq(objectives.id, kr.objectiveId));
   const today = new Date();
   const back = v.data.effectiveOn && v.data.effectiveOn !== today.toISOString().slice(0, 10) ? v.data.effectiveOn : null;
   if (back) { const e = backdateError(back, today); if (e) return { ok: false, message: t(e) }; }

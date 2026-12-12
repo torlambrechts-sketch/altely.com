@@ -15,7 +15,7 @@ const openMap = async (page: Page) => {
 };
 const center = async (page: Page, sel: ReturnType<Page["locator"]>) => { const b = (await sel.boundingBox())!; return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
 
-test("the company map shows priorities, objectives, teams and gaps (AC31, AC32)", async ({ page }) => {
+test("OKR-AC-31, OKR-AC-32: the company map shows priorities, objectives, teams and gaps", async ({ page }) => {
   const map = await openMap(page);
   await expect(map.locator("[data-map-card='company']")).toBeVisible();
   await expect(page.locator("[data-gap-banner]")).toContainText(/\d+ of \d+ company key results have no team/);
@@ -33,7 +33,7 @@ test("the company map shows priorities, objectives, teams and gaps (AC31, AC32)"
   await page.getByRole("tab", { name: "Rows" }).click();
 });
 
-test("Ctrl + scroll zooms around the cursor; the Hand tool pans without opening cards (AC34, AC35)", async ({ page }) => {
+test("PLAT-AC-34, PLAT-AC-35: Ctrl + scroll zooms around the cursor; the Hand tool pans without opening cards", async ({ page }) => {
   const map = await openMap(page);
   const z0 = Number(await map.getAttribute("data-zoom"));
   const c = await center(page, map);
@@ -53,7 +53,7 @@ test("Ctrl + scroll zooms around the cursor; the Hand tool pans without opening 
   await expect(page.locator("[data-link-form]")).toHaveCount(0);
 });
 
-test("the Key results layer is kept on the next visit and in the link (AC36)", async ({ page }) => {
+test("PLAT-AC-36: the Key results layer is kept on the next visit and in the link", async ({ page }) => {
   const map = await openMap(page);
   await expect(map.locator("[data-map-card^='kr:']")).toHaveCount(0);
   await page.locator("[data-layers]").getByLabel("Key results").check();
@@ -66,7 +66,7 @@ test("the Key results layer is kept on the next visit and in the link (AC36)", a
   await page.getByRole("tab", { name: "Rows" }).click();
 });
 
-test("a team dropped on an invalid target changes nothing; on an objective it opens the link form, with Undo (AC33, AC37)", async ({ page }) => {
+test("PLAT-AC-37, OKR-AC-33: a team dropped on an invalid target changes nothing; on an objective it opens the link form, with Undo", async ({ page }) => {
   const map = await openMap(page);
   await page.getByRole("button", { name: "Fit" }).click();
   const team = map.locator("[data-map-card^='team:']").first();
@@ -95,7 +95,7 @@ test("a team dropped on an invalid target changes nothing; on an objective it op
   await expect(d.locator("[data-timeline-list]")).toContainText("edited supports");
 });
 
-test("a card is moved with the keyboard: M, arrows, Enter opens the same form (AC38)", async ({ page }) => {
+test("PLAT-AC-38: a card is moved with the keyboard: M, arrows, Enter opens the same form", async ({ page }) => {
   const map = await openMap(page);
   const team = map.locator("[data-map-card^='team:']").first();
   await team.focus();
@@ -108,7 +108,7 @@ test("a card is moved with the keyboard: M, arrows, Enter opens the same form (A
   await expect(page.locator("[data-link-form]")).toHaveCount(0);
 });
 
-test("holding Space with the pointer over the map pans it, even on a card (AC35)", async ({ page }) => {
+test("PLAT-AC-35: holding Space with the pointer over the map pans it, even on a card", async ({ page }) => {
   const map = await openMap(page);
   const team = map.locator("[data-map-card^='team:']").first();
   const a = await center(page, team);

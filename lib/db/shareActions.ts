@@ -1,6 +1,6 @@
 "use server";
 // Shared key results (F3, AC22): teams' shares, their check-ins, and the roll-up into the key result's own check-in.
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
 import { keyResults, objectives, krShares, shareCheckIns, units } from "@/db/schema";
@@ -19,7 +19,7 @@ import type { Result } from "./actions";
 const tr = (ctx: Ctx) => (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
 
 async function krOf(ctx: Ctx, krId: string) {
-  const [k] = await db.select().from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
+  const [k] = await db.select().from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
   if (!k) return null;
   const [o] = await db.select({ unitId: objectives.unitId, ownerId: objectives.ownerId }).from(objectives).where(eq(objectives.id, k.objectiveId));
   return { kr: k, canEdit: !!o && canEditObjective(ctx.actor, o) };

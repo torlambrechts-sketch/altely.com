@@ -33,7 +33,7 @@ test("Close: grade an objective (adjusted score needs a reason), then Undo", asy
   await expect(row).toContainText("Not graded");
 });
 
-test("History shows final scores and decisions of the closed quarter", async ({ page }) => {
+test("PLAT-AC-40, PLAT-AC-45: History shows final scores and decisions of the closed quarter", async ({ page }) => {
   await page.goto("/northwind/strategy?tab=history");
   const q1 = page.locator("[data-history-period='Q1 FY27']");
   await expect(q1.locator("[data-period-score]")).toContainText("Score");

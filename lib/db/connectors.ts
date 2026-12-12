@@ -3,7 +3,7 @@ import { UI } from "@/lib/strings";
 // Data connectors (F15): fetch a key result's value from a URL, Jira or Linear and record it as this week's check-in
 // by the key result's owner. Tokens are AES-256-GCM encrypted with a key derived from UNDO_SECRET. The demo org never calls out.
 import { createCipheriv, createDecipheriv, createHash, randomBytes } from "node:crypto";
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import { connections, krSources, keyResults, checkIns, orgs, initiatives, krInitiatives } from "@/db/schema";
 import { ctxForPerson, type Ctx } from "./context";
@@ -93,7 +93,7 @@ export async function fetchValue(orgId: string, isDemo: boolean, s: Source, targ
 
 /** Sync one key result: fetch, then check in as the key result's owner (confidence carried from the last check-in). */
 export async function syncSource(s: Source): Promise<{ ok: boolean; message: string; undo?: string }> {
-  const [kr] = await db.select().from(keyResults).where(eq(keyResults.id, s.keyResultId));
+  const [kr] = await db.select().from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.id, s.keyResultId)));
   const [org] = await db.select().from(orgs).where(eq(orgs.id, s.orgId));
   if (!kr || !org) return { ok: false, message: "" };
   const [last] = await db.select().from(checkIns).where(eq(checkIns.keyResultId, kr.id)).orderBy(desc(checkIns.week)).limit(1);

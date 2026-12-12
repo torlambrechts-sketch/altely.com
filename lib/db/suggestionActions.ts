@@ -1,5 +1,5 @@
 "use server";
-import { and, eq } from "drizzle-orm";
+import { and, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
 import { suggestions, objectives, keyResults, people } from "@/db/schema";
@@ -21,11 +21,11 @@ const tr = (ctx: Ctx) => (k: string, v?: Record<string, string | number>) => fil
 const On = z.enum(["objective", "kr"]);
 const Id = z.string().min(1).max(64);
 const Field = z.enum(["title", "target"]).default("title");
-const krRow = async (ctx: Ctx, id: string) => (await db.select().from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, id))))[0];
+const krRow = async (ctx: Ctx, id: string) => (await db.select().from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, id))))[0];
 
 /** The item (objective or key result) with its title, owner, whether the viewer sees and may edit it, and where it opens. */
 async function item(ctx: Ctx, on: "objective" | "kr", id: string) {
-  const k = on === "kr" ? (await db.select().from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, id))))[0] : undefined;
+  const k = on === "kr" ? (await db.select().from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, id))))[0] : undefined;
   const objId = on === "kr" ? k?.objectiveId : id;
   if (!objId) return null;
   const [o] = await db.select().from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.id, objId)));

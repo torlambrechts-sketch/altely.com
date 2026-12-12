@@ -1,6 +1,6 @@
 import "server-only";
 import type { CheckinStatus } from "@/lib/domain/enums";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import { objectives, keyResults, krContributors, checkIns, strategies, followUps, pillars, comments, changeRequests, suggestions, krInitiatives, follows, accessRequests, events, annotations } from "@/db/schema";
 import { threads, reactionCounts, canKudos } from "@/lib/domain/discussion";
@@ -23,7 +23,7 @@ import { calcScore, effectiveScore, objectiveScore, canGrade } from "@/lib/domai
 import { trend, periodWeek, idealAt, krPeriod, krExpectedPct, type Period } from "@/lib/domain/strategy";
 import { canCheckIn, canEditUnit } from "@/lib/domain/permissions";
 import { periodEnd } from "@/lib/domain/timeline";
-import { canEditObjective, canShareObjective, creatableUnits } from "@/lib/domain/okrEdit";
+import { canEditObjective, canEditKr, canShareObjective, creatableUnits } from "@/lib/domain/okrEdit";
 import { treeOrder, descendantIds } from "@/lib/domain/units";
 import { canAddFollowUp, canAccept, canFinish, canDecline, riskFlag, isOverdue, followUpSummary, whyMine, followOrder } from "@/lib/domain/followUps";
 import { fill } from "@/lib/domain/format";
@@ -47,7 +47,7 @@ export async function load(ctx: Ctx, periodId?: string | null) {
   const linkedKrs = new Set((await db.select({ k: krInitiatives.keyResultId }).from(krInitiatives).where(eq(krInitiatives.orgId, org))).map((r) => r.k));
   const [allObjs, krRows, contribs, cis, people, units, [strategy], fus, mine, ps, cms, chs, sgs, ars, ownerEvs, anns] = await Promise.all([
     db.select().from(objectives).where(eq(objectives.orgId, org)).orderBy(asc(objectives.sort)),
-    db.select().from(keyResults).where(eq(keyResults.orgId, org)).orderBy(asc(keyResults.sort)),
+    db.select().from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, org))).orderBy(asc(keyResults.sort)),
     db.select().from(krContributors).where(eq(krContributors.orgId, org)),
     db.select().from(checkIns).where(and(eq(checkIns.orgId, org))),
     getPeople(org), getUnits(org),
@@ -174,8 +174,8 @@ export async function load(ctx: Ctx, periodId?: string | null) {
       status: s.status, tone: statusTone(s.status), valueText: valueText(k, s.value), progress: s.progress,
       score: effectiveScore({ score: krScore.get(k.id)?.score ?? null, progress: s.progress }), scoreCalc: calcScore(s.progress),
       scoreReason: krScore.get(k.id)?.reason ?? "", adjusted: krScore.get(k.id)?.score != null,
-      lastCheckIn: s.lastCheckIn ? day(s.lastCheckIn.createdAt) : null, checkedInThisWeek: s.checkedInThisWeek, history: hist, trend: trendOf(k), canCheckIn: takesCheckIns(per) && canCheckIn(ctx.actor, k), value: s.value, targetText: formatValue(k.target, k.format), valueShort: `${formatValue(s.value, k.format)} / ${formatValue(k.target, k.format)}`, valueNow: formatValue(s.value, k.format), followUps: followOf(k).map(followRow), follow: followUpSummary(followOf(k), today), canAddFollowUp: open && canAddFollowUp(ctx.actor, k),
-      canEdit: open && objById.has(k.objectiveId) && canEditObjective(ctx.actor, objById.get(k.objectiveId)!),
+      lastCheckIn: s.lastCheckIn ? day(s.lastCheckIn.createdAt) : null, checkedInThisWeek: s.checkedInThisWeek, history: hist, trend: trendOf(k), canCheckIn: takesCheckIns(per) && canCheckIn(ctx.actor, { ...k, unitId: objById.get(k.objectiveId)?.unitId ?? k.unitId }), value: s.value, targetText: formatValue(k.target, k.format), valueShort: `${formatValue(s.value, k.format)} / ${formatValue(k.target, k.format)}`, valueNow: formatValue(s.value, k.format), followUps: followOf(k).map(followRow), follow: followUpSummary(followOf(k), today), canAddFollowUp: open && canAddFollowUp(ctx.actor, k),
+      canEdit: open && objById.has(k.objectiveId) && canEditKr(ctx.actor, objById.get(k.objectiveId)!, k),
       suggestions: suggestionsOf(k.id, canDecide(objById.has(k.objectiveId) && canEditObjective(ctx.actor, objById.get(k.objectiveId)!), k.ownerId === ctx.me.id), k),
       canSuggest: open && objById.has(k.objectiveId) && canSuggest(ctx.actor, canEditObjective(ctx.actor, objById.get(k.objectiveId)!), k.ownerId === ctx.me.id),
       edit: { objectiveId: k.objectiveId, ownerId: k.ownerId, contributorIds: k.contributorIds, format: k.format, startValue: k.startValue, target: k.target, direction: k.direction ?? "increase", weight: k.weight ?? 1, dueOn: k.dueOn ?? null, cadence: k.cadence ?? "weekly", baselineLockedOn: hist.length ? hist[hist.length - 1]!.atLabel : null },

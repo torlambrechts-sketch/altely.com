@@ -19,7 +19,7 @@ export function Modal({ open, onOpenChange, title, children, actions, side, cont
               {context && <span className="kicker" data-side-form-context>{context}</span>}
               <Dialog.Title className="m-0 text-xl font-bold text-fg">{title}</Dialog.Title>
             </div>
-            <Dialog.Close className="grid h-9 w-9 shrink-0 place-items-center rounded-control border border-line text-fg-2 outline-none hover:bg-soft focus-visible:ring-2 focus-visible:ring-accent" aria-label={t("common.close")}>×</Dialog.Close>
+            <Dialog.Close className="grid h-9 w-9 shrink-0 place-items-center rounded-control border border-line text-fg-2 outline-none hover:bg-soft" aria-label={t("common.close")}>×</Dialog.Close>
           </div>
           <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 py-5 text-base text-fg-2">{children}</div>
           {(actions || footerStart) && <div className="flex items-center gap-2 border-t border-line px-6 py-4"><span className="mr-auto flex gap-2">{footerStart}</span>{actions}</div>}

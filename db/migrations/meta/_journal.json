@@ -316,6 +316,13 @@
       "when": 1796997901479,
       "tag": "0044_period_snapshots",
       "breakpoints": true
+    },
+    {
+      "idx": 45,
+      "version": "6",
+      "when": 1797062994786,
+      "tag": "0045_trash_krs_initiatives",
+      "breakpoints": true
     }
   ]
 }

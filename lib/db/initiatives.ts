@@ -1,6 +1,6 @@
 import "server-only";
 // Initiatives (F4): Strategy › Initiatives list and workload, and the "Work" a key result links to.
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import { initiatives, krInitiatives, keyResults, objectives, comments } from "@/db/schema";
 import { canSeeObjective } from "@/lib/domain/visibility";
@@ -18,10 +18,10 @@ export type InitiativeRow = {
 
 export async function initiativeRows(ctx: Ctx, ids?: string[]): Promise<InitiativeRow[]> {
   const [rows, links, units, people, krs] = await Promise.all([
-    db.select().from(initiatives).where(ids ? and(eq(initiatives.orgId, ctx.org.id), inArray(initiatives.id, ids.length ? ids : ["-"])) : eq(initiatives.orgId, ctx.org.id)),
+    db.select().from(initiatives).where(and(isNull(initiatives.deletedAt), eq(initiatives.orgId, ctx.org.id), ids ? inArray(initiatives.id, ids.length ? ids : ["-"]) : undefined)),
     db.select().from(krInitiatives).where(eq(krInitiatives.orgId, ctx.org.id)),
     getUnits(ctx.org.id), getPeople(ctx.org.id),
-    db.select({ id: keyResults.id, title: keyResults.title, unitId: keyResults.unitId, objectiveId: keyResults.objectiveId }).from(keyResults).where(eq(keyResults.orgId, ctx.org.id)),
+    db.select({ id: keyResults.id, title: keyResults.title, unitId: keyResults.unitId, objectiveId: keyResults.objectiveId }).from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, ctx.org.id))),
   ]);
   // AC15: key results of objectives the viewer cannot see (private ones) are left out of the linked list.
   const objs = await db.select().from(objectives).where(eq(objectives.orgId, ctx.org.id));

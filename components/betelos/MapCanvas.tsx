@@ -127,7 +127,7 @@ export function MapCanvas({ label, nodes, lines = true, canDrag, canDrop, onDrop
             return (
               <div key={n.id} data-map-card={n.id} data-kind={n.kind} role="button" tabIndex={0} data-valid={active ? valid : undefined}
                 onKeyDown={(e) => onKey(e, n.id)}
-                className={cn("absolute flex flex-col overflow-hidden rounded-box border bg-surface p-3 text-left shadow-box outline-none focus-visible:ring-2 focus-visible:ring-accent",
+                className={cn("absolute flex flex-col overflow-hidden rounded-box border bg-surface p-3 text-left shadow-box outline-none",
                   n.dashed ? "border-dashed border-line-input" : "border-line",
                   active && n.id !== active && !valid && "opacity-40", chosen && "ring-2 ring-accent", n.id === active && "ring-2 ring-fg")}
                 style={{ left: n.x, top: n.y, width: n.w, height: n.h }}>

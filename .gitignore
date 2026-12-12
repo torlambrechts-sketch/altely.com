@@ -11,3 +11,5 @@ e2e.db*
 e2e-outbox.jsonl
 backups/
 shots-*/
+e2e2.db*
+e2e2-outbox.jsonl

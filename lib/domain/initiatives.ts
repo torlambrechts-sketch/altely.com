@@ -26,8 +26,8 @@ export const capacityOf = (u: { capacityHours: number; headcount: number }, week
 /** Planned hours against capacity: on (≤ 90%), risk (≤ 100%), off (over). */
 export const capacityTone = (planned: number, capacity: number): "on" | "risk" | "off" | "ns" => (!capacity ? "ns" : planned <= capacity * 0.9 ? "on" : planned <= capacity ? "risk" : "off");
 
-/** Initiatives are managed by admins, the lead of their unit and their owner. */
-export const canManageInitiative = (a: Actor, i: { unitId: string; ownerId: string | null }) => a.isAdmin || a.leadOf.includes(i.unitId) || (!!i.ownerId && i.ownerId === a.personId);
+/** F13 "Edit, close or delete initiative": admins, the CEO, the lead of the owning unit and the initiative's owner; never read-only people. */
+export const canManageInitiative = (a: Actor, i: { unitId: string; ownerId: string | null }) => !a.viewer && !a.commenter && (a.isAdmin || !!a.ceo || a.leadOf.includes(i.unitId) || (!!i.ownerId && i.ownerId === a.personId));
 
 /** Workload: each person's open linked work across initiatives (planned hours left), most loaded first. */
 export function workload(rows: { ownerId: string | null; status: InitiativeStatus; plannedHours: number; spentHours: number; krs: number }[]) {

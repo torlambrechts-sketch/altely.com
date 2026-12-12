@@ -6,8 +6,7 @@ import { objectives, keyResults, krContributors, checkIns, units, people, pillar
 import { getCtx, type Ctx } from "./context";
 import { signUndo } from "./undoToken";
 import { writeWithEvents, type UndoOp } from "./writeWithEvents";
-import { supportLinks, krChildren } from "./krTree";
-import { canCreateObjective, canEditObjective, cleanContributors, contributorDiff, targetError, baselineLocked, mergeFields } from "@/lib/domain/okrEdit";
+import { canCreateObjective, canEditObjective, canEditKr, cleanContributors, contributorDiff, targetError, baselineLocked, mergeFields } from "@/lib/domain/okrEdit";
 import { KR_FORMATS, DECISIONS, KR_DIRECTIONS, OBJECTIVE_KINDS, CADENCES } from "@/lib/domain/enums";
 import { fill } from "@/lib/domain/format";
 import { ownerInUnit } from "@/lib/domain/okr";
@@ -47,7 +46,7 @@ const allInOrg = async (ctx: Ctx, ids: string[]) => { for (const x of ids) if (!
 const inOrg = async <T extends typeof units | typeof people | typeof pillars | typeof keyResults>(ctx: Ctx, table: T, rowId: string | null) =>
   !rowId || (await db.select({ id: table.id }).from(table as typeof units).where(and(eq((table as typeof units).orgId, ctx.org.id), eq((table as typeof units).id, rowId)))).length > 0;
 const getObjective = async (ctx: Ctx, objId: string) => (await db.select().from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.id, objId))))[0];
-const getKr = async (ctx: Ctx, krId: string) => (await db.select().from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId))))[0];
+const getKr = async (ctx: Ctx, krId: string) => (await db.select().from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId))))[0];
 
 /** Objectives that support these key results lose the link when they go (set null); undo puts it back. */
 /** The error message when tags are not on the org's locked tag list (F2), else null. */
@@ -150,7 +149,7 @@ export async function linkSupports(slug: string, objId: string, krId: string): P
   if (!o || o.deletedAt) return { ok: false, message: t("checkin.err.notFound") };
   if (!canEditObjective(ctx.actor, o)) return { ok: false, message: t("okrEdit.err.notAllowed") };
   if (!(await objectiveOpen(ctx, o.id))) return { ok: false, message: t("period.err.closed") };
-  const [k] = await db.select({ id: keyResults.id, title: keyResults.title, objectiveId: keyResults.objectiveId }).from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
+  const [k] = await db.select({ id: keyResults.id, title: keyResults.title, objectiveId: keyResults.objectiveId }).from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, krId)));
   if (!k || k.objectiveId === o.id) return { ok: false, message: t("okrEdit.err.invalid") };
   if (o.supportsKrId === k.id) return { ok: false, message: t("map.err.already") };
   const ops = await writeWithEvents.update(ctx, "objectives", objId, { supportsKrId: k.id }, { section: "okrs" });
@@ -204,7 +203,7 @@ export async function createKr(slug: string, objId: string, input: z.input<typeo
   if (!(await objectiveOpen(ctx, o.id))) return { ok: false, message: t("period.err.closed") };
   const contributors = cleanContributors(v.data.contributorIds, v.data.ownerId);
   for (const pid of [v.data.ownerId, ...contributors]) if (!(await inOrg(ctx, people, pid))) return { ok: false, message: t("okrEdit.err.invalid") };
-  const [m] = await db.select({ n: max(keyResults.sort) }).from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.objectiveId, objId)));
+  const [m] = await db.select({ n: max(keyResults.sort) }).from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, ctx.org.id), eq(keyResults.objectiveId, objId)));
   const { title, ownerId, format, startValue, target, direction, weight, dueOn, cadence } = v.data;
   const kr = { title, ownerId, format, startValue, target, direction, weight, dueOn, cadence };
   const r = await writeWithEvents.insert(ctx, "keyResults", { ...kr, objectiveId: objId, unitId: o.unitId, sort: (m?.n ?? 0) + 1 }, { section: "okrs", unitId: o.unitId });
@@ -238,7 +237,7 @@ export async function updateKr(slug: string, krId: string, input: z.input<typeof
   const cis = await db.select({ id: checkIns.id }).from(checkIns).where(and(eq(checkIns.orgId, ctx.org.id), eq(checkIns.keyResultId, krId)));
   if (baselineLocked(cis.length) && d.startValue !== k.startValue) return { ok: false, message: t("okrEdit.err.baselineLocked") };
   const o = await getObjective(ctx, k.objectiveId);
-  if (!o || !canEditObjective(ctx.actor, o)) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  if (!o || !canEditKr(ctx.actor, o, k)) return { ok: false, message: t("okrEdit.err.notAllowed") };
   if (!(await objectiveOpen(ctx, o.id))) return { ok: false, message: t("period.err.closed") };
   // A committed key result's target, due date, owner and weight change mid-period through a change request, unless the editor can approve it (F10, AC12).
   if (d.target !== k.target || guardedChanges({ dueOn: k.dueOn ?? null, ownerId: k.ownerId, weight: k.weight ?? 1 }, { dueOn: d.dueOn ?? null, ownerId: d.ownerId ?? null, weight: d.weight }).length) {
@@ -258,17 +257,16 @@ export async function updateKr(slug: string, krId: string, input: z.input<typeof
   return { ok: true, message: t("okrEdit.toast.saved", { title: patch.title }), undo: signUndo({ kind: "ops", ops }) };
 }
 
-/** Delete a key result with its check-ins, contributors and follow-ups. Undo brings all of it back. */
+/** Delete a key result: it moves to the trash for 30 days with its check-ins, contributors and asks (design rule 5); Undo brings it back. KR owners delete their own (F13). */
 export async function deleteKr(slug: string, krId: string): Promise<Result> {
   const ctx = await getCtx(slug); const t = tr(ctx);
   const k = await getKr(ctx, krId);
   if (!k) return { ok: false, message: t("checkin.err.notFound") };
   const o = await getObjective(ctx, k.objectiveId);
-  if (!o || !canEditObjective(ctx.actor, o)) return { ok: false, message: t("okrEdit.err.notAllowed") };
+  if (!o || !canEditKr(ctx.actor, o, k)) return { ok: false, message: t("okrEdit.err.notAllowed") };
   if (!(await objectiveOpen(ctx, o.id))) return { ok: false, message: t("period.err.closed") };
-  const links = await supportLinks(ctx, [krId]);
-  const ops = await writeWithEvents.remove(ctx, "keyResults", krId, await krChildren(ctx, [krId]), { section: "okrs" });
-  return { ok: true, message: t("okrEdit.toast.deleted", { title: k.title }), undo: signUndo({ kind: "ops", ops: [...ops, ...links] }) };
+  const ops = await writeWithEvents.update(ctx, "keyResults", krId, { deletedAt: new Date() }, { section: "okrs", kind: "removed", unitId: k.unitId });
+  return { ok: true, message: t("okrEdit.toast.deleted", { title: k.title }), undo: signUndo({ kind: "ops", ops }) };
 }
 
 /** Copy an objective into the next period with its unfinished key results. Returns the undo ops, or an error string key. */
@@ -279,7 +277,7 @@ async function carryInto(ctx: Ctx, o: typeof objectives.$inferSelect): Promise<{
   ]);
   const next = ps.find((p) => p.state === "next");
   if (!canCarry({ periodState: per?.state ?? "current", hasNext: !!next, carried: already.length > 0, canEdit: true })) return { error: already.length ? "carry.err.done" : "carry.err.notNow" };
-  const ks = await db.select().from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.objectiveId, o.id)));
+  const ks = await db.select().from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, ctx.org.id), eq(keyResults.objectiveId, o.id)));
   const ids = ks.map((k) => k.id);
   const [cs, cis] = ids.length ? await Promise.all([
     db.select().from(krContributors).where(and(eq(krContributors.orgId, ctx.org.id), inArray(krContributors.keyResultId, ids))),
@@ -327,7 +325,7 @@ export async function gradeObjective(slug: string, objId: string, input: z.input
   const o = await getObjective(ctx, objId);
   if (!o) return { ok: false, message: t("checkin.err.notFound") };
   if (!canGrade(ctx.actor, o, (await objectivePeriod(ctx, objId))?.state ?? null)) return { ok: false, message: t("grade.err.notAllowed") };
-  const ks = await db.select().from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), eq(keyResults.objectiveId, objId)));
+  const ks = await db.select().from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, ctx.org.id), eq(keyResults.objectiveId, objId)));
   const cis = ks.length ? await db.select().from(checkIns).where(and(eq(checkIns.orgId, ctx.org.id), inArray(checkIns.keyResultId, ks.map((k) => k.id)))) : [];
   const week = weekOf(new Date());
   const meta = { section: "close", unitId: o.unitId };
@@ -365,7 +363,7 @@ export async function bulkUpdateKrs(slug: string, krIds: string[], change: { own
     const [owner] = await db.select({ id: people.id }).from(people).where(and(eq(people.orgId, ctx.org.id), eq(people.id, c.data.ownerId)));
     if (!owner) return { ok: false, message: t("checkin.err.notFound") };
   }
-  const krs = await db.select().from(keyResults).where(and(eq(keyResults.orgId, ctx.org.id), inArray(keyResults.id, ids.data)));
+  const krs = await db.select().from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, ctx.org.id), inArray(keyResults.id, ids.data)));
   if (krs.length !== ids.data.length) return { ok: false, message: t("checkin.err.notFound") };
   for (const k of krs) {
     const o = await getObjective(ctx, k.objectiveId);

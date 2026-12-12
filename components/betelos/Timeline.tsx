@@ -46,7 +46,7 @@ function Row<R>({ r, item, b, name, range, today, todayLabel, onMove, handleLabe
         {inside && <span aria-hidden title={todayLabel} className="absolute -top-1 -bottom-1 w-0.5 bg-accent" style={{ left: `${span(range.start, range.end, today).width}%` }} />}
         <span className="absolute inset-y-0 left-0 rounded-control" style={{ width: `${w}%`, background: `var(--st-${b.tone}-dot)` }} data-bar-due={shown} />
         {b.canMove && <button type="button" role="slider" aria-label={handleLabel(r, shown)} aria-valuetext={shown} aria-valuenow={w} aria-valuemin={0} aria-valuemax={100}
-          className="absolute inset-y-0 -ml-2 w-4 cursor-ew-resize rounded-control border-2 border-surface bg-fg focus-visible:outline-2 focus-visible:outline-accent" style={{ left: `${w}%` }}
+          className="absolute inset-y-0 -ml-2 w-4 cursor-ew-resize rounded-control border-2 border-surface bg-fg" style={{ left: `${w}%` }}
           onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); setDue(at(e.clientX)); }}
           onPointerMove={(e) => { if (e.currentTarget.hasPointerCapture(e.pointerId)) setDue(at(e.clientX)); }}
           onPointerUp={commit}
