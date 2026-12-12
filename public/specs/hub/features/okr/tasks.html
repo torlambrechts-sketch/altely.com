@@ -401,34 +401,34 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </tr>
 <tr>
 <td>67</td>
-<td><strong>Fixes from the v23 spec review (code)</strong>: check-in rights as F13 (admin, CEO and unit lead may check in; <code>canCheckIn</code>); a key result owner edits and deletes their own key result; Undo of a check-in logs a "removed" event with source "undo", and <code>undo()</code> logs inserts and deletes; objectives, key results and initiatives go to Trash for 30 days, tasks, comments, updates and help requests delete after ConfirmDelete with Undo; the 30-day purge and auto-Closing run from the daily cron with actor "system" and source "job"; tracked writes in <code>lib/db/actions.ts</code> go through <code>writeWithEvents</code> with <code>org_id</code> filters; every <code>can*</code> rule is exported from <code>permissions.ts</code>; <code>canSee</code> on an initiative parent; route <code>loading</code>, <code>error</code> and <code>not-found</code> files; one focus ring and keyboard paths for Kanban and Timeline drag; tokens <code>--size-drawer</code> 600, <code>--size-modal</code> 560, <code>--kicker</code>; navy overview tokens removed; e2e titles use PLAT-AC for 34–45; missing tests for OKR-AC-01 (whole-cycle publish), 03 (blocker), 04, 08 (clearing), 09, 14 (actor, time), 18 (Monday reminder and lead), 19 (presence in a side window), 21 (decline), 47, 48, 52, and PLAT-AC-43, 44, 45</td>
+<td>✅ <strong>Fixes from the v23 spec review (code)</strong>: check-in rights as F13 (admin, CEO and unit lead may check in; <code>canCheckIn</code>); a key result owner edits and deletes their own key result; Undo of a check-in logs a "removed" event with source "undo", and <code>undo()</code> logs inserts and deletes; objectives, key results and initiatives go to Trash for 30 days, tasks, comments, updates and help requests delete after ConfirmDelete with Undo; the 30-day purge and auto-Closing run from the daily cron with actor "system" and source "job"; tracked writes in <code>lib/db/actions.ts</code> go through <code>writeWithEvents</code> with <code>org_id</code> filters; every <code>can*</code> rule is exported from <code>permissions.ts</code>; <code>canSee</code> on an initiative parent; route <code>loading</code>, <code>error</code> and <code>not-found</code> files; one focus ring and keyboard paths for Kanban and Timeline drag; tokens <code>--size-drawer</code> 600, <code>--size-modal</code> 560, <code>--kicker</code>; navy overview tokens removed; e2e titles use PLAT-AC for 34–45; missing tests for OKR-AC-01 (whole-cycle publish), 03 (blocker), 04, 08 (clearing), 09, 14 (actor, time), 18 (Monday reminder and lead), 19 (presence in a side window), 21 (decline), 47, 48, 52, and PLAT-AC-43, 44, 45</td>
 <td>Data model and rules; F13; Shared components</td>
 <td>migration for trash on initiatives</td>
 <td>PLAT-AC-43, PLAT-AC-44; re-verified: OKR-AC-01, 03, 04, 08, 09, 14, 18, 19, 21, 47, 48, 52, PLAT-AC-45</td>
 <td>—</td>
 </tr>
 <tr>
-<td>61</td>
+<td>61 ✅</td>
 <td><strong>Tasks: the object and one tree</strong> (F19): <code>tasks</code> and <code>task_collaborators</code> through <code>writeWithEvents</code> with Undo, a database check for exactly one parent (initiative or key result), the typed initiative count columns dropped; initiative side window › Tasks tab (quick add, tick to complete, Join); key result Work tab with its initiatives' counts and its own tasks, completion shown beside the key result and never in its progress; the shared ShowLevels control on every list page with page defaults; views follow the lowest level shown; the task migration (Follow-up actions to tasks, asks to help requests). PR #97 builds part of this as 61a: OKR-AC-57 stays partial there until My work (68)</td>
 <td>F19, F4, Shared components</td>
 <td><code>tasks</code>, <code>task_collaborators</code>, <code>help_requests</code> (migration from <code>follow_ups</code>)</td>
-<td>OKR-AC-57 (partial until 68), OKR-AC-58, OKR-AC-59, OKR-AC-67, OKR-AC-68, OKR-AC-88, OKR-AC-89</td>
+<td>OKR-AC-57 (partial: My work comes in 68), OKR-AC-58, OKR-AC-59 (partial: Show is on Execution Table, Cards and Kanban and on Strategy › Initiatives; Timeline and Columns still list objectives, and Planning, Close, Follow-up, the team pages, Company OKRs and Home get it in 63, 65, 66, 68 and 69), OKR-AC-67, OKR-AC-68, OKR-AC-88, OKR-AC-89</td>
 <td>67</td>
 </tr>
 <tr>
-<td>62</td>
+<td>62 ✅</td>
 <td><strong>Help requests and working together</strong> (F19): one help request model (Open, Accepted, Done, Declined, Withdrawn) to a person or a team about a key result, initiative or task; for a team any member who is not read-only answers and the first accept takes it, with the Actor passed to the domain rule; accept on a task joins it; decline needs a reason and flags the key result; withdraw and mark done; lead reminder after 3 working days; Blocked asks "Who can unblock this?" and creates the request; blocked tasks on the key result and in the team check-in (Team page · Team check-in); join and leave a task; discussion on tasks and initiatives; F12 triggers for tasks and help requests; one Ask for help form (w-form-help) replaces the old ask form</td>
 <td>F19, F5, F12, F13, F18</td>
 <td><code>help_requests</code></td>
-<td>OKR-AC-60, OKR-AC-61, OKR-AC-63, OKR-AC-64, OKR-AC-92; re-verified: OKR-AC-10</td>
+<td>OKR-AC-60 (partial: the team check-in comes with Teams, slice 65), OKR-AC-61, OKR-AC-63 (partial: My work comes in slice 68), OKR-AC-64 (partial: reactions and kudos stay on check-ins and key results), OKR-AC-92 (partial: overdue on the Help wanted tab comes with Teams, slice 65); re-verified: OKR-AC-10</td>
 <td>61</td>
 </tr>
 <tr>
 <td>63</td>
-<td><strong>Team collaboration lists</strong> (F19, F20): team page › Help wanted tab (w-team-help) with Accept, Decline, Offer help, Remind, Withdraw; initiative updates (post, edit, delete) on the initiative, in What changed and in the weekly digest; Follow-up lists tasks and help requests (w-follow-me, w-follow-all)</td>
+<td><strong>Team collaboration lists</strong> (F19, F20): team page › Help wanted tab (w-team-help) with Accept, Decline, Offer help, Remind, Withdraw; initiative updates (post, edit, delete) on the initiative, in What changed and in the weekly digest; Follow-up lists tasks and help requests (w-follow-me, w-follow-all); also from slice 69: Company OKRs shows the summary strip on Columns and Map, and the PLAT-AC-44 test compares all five views again</td>
 <td>F19, F20, F12</td>
 <td><code>initiative_updates</code></td>
-<td>OKR-AC-66, OKR-AC-79</td>
+<td>OKR-AC-66, OKR-AC-79; re-verified: PLAT-AC-44</td>
 <td>62</td>
 </tr>
 <tr>
@@ -456,11 +456,11 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <td>63, 65</td>
 </tr>
 <tr>
-<td>69</td>
+<td>69 ✅</td>
 <td><strong>Company OKR views</strong> (F22): Strategy › Company OKRs with the view switch Overview (default) · Rows · Cards · Columns · Map, the shared Show and Display controls, per-person view memory and views in the link. Overview: objectives against the expected line, key results with points against expected, initiatives under a selected key result, the why-panel (value now, expected, gap, confidence, latest check-in note, progress by week), Brief and Decisions. Rows: every level from priority to task with level labels and level-specific columns, Help column. Cards: lowest level shown, grouped by parents. Columns: Start the view with (priority, objective, team, key result, initiative, owner), drill down, add in place with Undo, keyboard, links under the columns. Map: company, objectives, teams with status bar, progress and confidence trends, Expand, Depth, Colour, Objectives | Teams, notes and viewers. Layouts: w-strategy-company-overview, -rows, -display, -cards, -columns, -map</td>
 <td>F22, Shared components</td>
 <td>—</td>
-<td>OKR-AC-94, OKR-AC-95, OKR-AC-96, OKR-AC-97, OKR-AC-98, OKR-AC-99, OKR-AC-100, OKR-AC-101; re-verified: OKR-AC-31, OKR-AC-32, OKR-AC-33</td>
+<td>OKR-AC-94, OKR-AC-95 (partial: Overview has no Show or Display controls of its own), OKR-AC-96, OKR-AC-97, OKR-AC-98, OKR-AC-99 (partial: the Team start goes team → team objective → the company key result it supports; + Link opens the objective's side window), OKR-AC-100, OKR-AC-101 (partial: map notes sit in a Notes panel next to the map, not as sticky notes placed on the canvas; the earlier layers stay next to Depth); re-verified: OKR-AC-31 (priorities now show at Depth 4), OKR-AC-32, OKR-AC-33</td>
 <td>61, 62</td>
 </tr>
 </tbody>

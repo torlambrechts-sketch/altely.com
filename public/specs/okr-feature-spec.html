@@ -85,7 +85,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <article class="doc">
 <h1>Altely OKR feature specification</h1>
 
-<p>Version 28 · 12 December 2026 · Tor</p>
+<p>Version 29 · 12 December 2026 · Tor</p>
 <p>Web version: <a href="https://altely.com/specs/okr-feature-spec.html">altely.com/specs/okr-feature-spec.html</a></p>
 <section class="part" id="sec-changelog"><h2 id="changelog">Changelog</h2>
 <p>Newest first. Each change to this document gets a line here; references point to the section changed and the commit of the web version.</p>
@@ -99,6 +99,12 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </tr>
 </thead>
 <tbody>
+<tr>
+<td>29</td>
+<td>12 Dec 2026</td>
+<td>Company OKRs keeps the summary strip on every view, Columns and Map included, so switching views never moves the page (PLAT-AC-44 stays as written); the two screens are redrawn</td>
+<td>F22; PLAT-AC-44; w-strategy-company-columns, w-strategy-company-map</td>
+</tr>
 <tr>
 <td>28</td>
 <td>12 Dec 2026</td>
@@ -1664,7 +1670,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </tbody>
 </table></div>
 <h4 id="strategy-company-okrs-columns">Strategy › Company OKRs · Columns</h4>
-<figure><a href="okr/pages/w-strategy-company-columns.png"><img src="okr/pages/w-strategy-company-columns.png" width="1440" height="1193" style="height:auto" alt="Strategy › Company OKRs · Columns" loading="lazy"></a><figcaption>Strategy › Company OKRs · Columns</figcaption></figure>
+<figure><a href="okr/pages/w-strategy-company-columns.png"><img src="okr/pages/w-strategy-company-columns.png" width="1440" height="1316" style="height:auto" alt="Strategy › Company OKRs · Columns" loading="lazy"></a><figcaption>Strategy › Company OKRs · Columns</figcaption></figure>
 
 <p><a href="https://altely.com/specs/okr/pages/w-strategy-company-columns.png">Full size</a> · F22 Company OKR views</p>
 <div class="tbl"><table>
@@ -1685,7 +1691,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </tr>
 <tr>
 <td>Summary</td>
-<td>None (the box needs the height)</td>
+<td>Summary strip (stays when the view changes, PLAT-AC-44)</td>
 </tr>
 <tr>
 <td>Toolbar</td>
@@ -1706,7 +1712,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </tbody>
 </table></div>
 <h4 id="strategy-company-okrs-map">Strategy › Company OKRs · Map</h4>
-<figure><a href="okr/pages/w-strategy-company-map.png"><img src="okr/pages/w-strategy-company-map.png" width="1440" height="1508" style="height:auto" alt="Strategy › Company OKRs · Map" loading="lazy"></a><figcaption>Strategy › Company OKRs · Map</figcaption></figure>
+<figure><a href="okr/pages/w-strategy-company-map.png"><img src="okr/pages/w-strategy-company-map.png" width="1440" height="1631" style="height:auto" alt="Strategy › Company OKRs · Map" loading="lazy"></a><figcaption>Strategy › Company OKRs · Map</figcaption></figure>
 
 <p><a href="https://altely.com/specs/okr/pages/w-strategy-company-map.png">Full size</a> · Canvas board <a href="https://claude.ai/artifact/4d4Z6okkG6HTGQKDdU6G2u">PW-strategy-company-map</a></p>
 <div class="tbl"><table>
@@ -1727,7 +1733,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </tr>
 <tr>
 <td>Summary</td>
-<td>None (the canvas needs the height)</td>
+<td>Summary strip (stays when the view changes, PLAT-AC-44)</td>
 </tr>
 <tr>
 <td>Toolbar</td>
@@ -4573,7 +4579,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 <li>Only cards in view are rendered, so maps stay smooth at 500 cards.</li>
 <li>Acceptance criteria: AC34–AC38.</li>
 </ul>
-<figure><a href="okr/pages/w-strategy-company-map.png"><img src="okr/pages/w-strategy-company-map.png" width="1440" height="1508" style="height:auto" alt="Strategy › Company OKRs · Map" loading="lazy"></a><figcaption>Strategy › Company OKRs · Map</figcaption></figure>
+<figure><a href="okr/pages/w-strategy-company-map.png"><img src="okr/pages/w-strategy-company-map.png" width="1440" height="1631" style="height:auto" alt="Strategy › Company OKRs · Map" loading="lazy"></a><figcaption>Strategy › Company OKRs · Map</figcaption></figure>
 
 <h3 id="empty-loading-and-error-states">Empty, loading and error states</h3>
 <p>Every list and page handles these three states the same way.</p>
@@ -4605,7 +4611,7 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 </ul>
 <h4 id="not-now">Not now</h4>
 <p>Kanban and Timeline on this page, editing values on the map, and custom map layouts.</p>
-<figure><a href="okr/pages/w-strategy-company-map.png"><img src="okr/pages/w-strategy-company-map.png" width="1440" height="1508" style="height:auto" alt="Strategy › Company OKRs · Map" loading="lazy"></a><figcaption>Strategy › Company OKRs · Map</figcaption></figure>
+<figure><a href="okr/pages/w-strategy-company-map.png"><img src="okr/pages/w-strategy-company-map.png" width="1440" height="1631" style="height:auto" alt="Strategy › Company OKRs · Map" loading="lazy"></a><figcaption>Strategy › Company OKRs · Map</figcaption></figure>
 
 <h4 id="screens">Screens</h4>
 <figure><a href="okr/pages/w-strategy-company-overview.png"><img src="okr/pages/w-strategy-company-overview.png" width="1440" height="1154" style="height:auto" alt="Strategy › Company OKRs · Overview" loading="lazy"></a><figcaption>Strategy › Company OKRs · Overview</figcaption></figure>
@@ -4616,9 +4622,9 @@ h4 { font-size: 15px; margin: 20px 0 6px; scroll-margin-top: 64px; color: var(--
 
 <figure><a href="okr/pages/w-strategy-company-cards.png"><img src="okr/pages/w-strategy-company-cards.png" width="1440" height="991" style="height:auto" alt="Strategy › Company OKRs · Cards" loading="lazy"></a><figcaption>Strategy › Company OKRs · Cards</figcaption></figure>
 
-<figure><a href="okr/pages/w-strategy-company-columns.png"><img src="okr/pages/w-strategy-company-columns.png" width="1440" height="1193" style="height:auto" alt="Strategy › Company OKRs · Columns" loading="lazy"></a><figcaption>Strategy › Company OKRs · Columns</figcaption></figure>
+<figure><a href="okr/pages/w-strategy-company-columns.png"><img src="okr/pages/w-strategy-company-columns.png" width="1440" height="1316" style="height:auto" alt="Strategy › Company OKRs · Columns" loading="lazy"></a><figcaption>Strategy › Company OKRs · Columns</figcaption></figure>
 
-<figure><a href="okr/pages/w-strategy-company-map.png"><img src="okr/pages/w-strategy-company-map.png" width="1440" height="1508" style="height:auto" alt="Strategy › Company OKRs · Map" loading="lazy"></a><figcaption>Strategy › Company OKRs · Map</figcaption></figure>
+<figure><a href="okr/pages/w-strategy-company-map.png"><img src="okr/pages/w-strategy-company-map.png" width="1440" height="1631" style="height:auto" alt="Strategy › Company OKRs · Map" loading="lazy"></a><figcaption>Strategy › Company OKRs · Map</figcaption></figure>
 
 <h4 id="acceptance-criteria">Acceptance criteria</h4>
 <div class="tbl"><table>
