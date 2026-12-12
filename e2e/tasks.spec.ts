@@ -90,6 +90,8 @@ test("OKR-AC-59: Strategy › Initiatives shows initiatives by default; adding T
   await show.click();
   await page.locator("[data-show-menu]").getByRole("button", { name: "Reset" }).click();
   await expect(show).toContainText("Initiatives");
+  await page.reload();
+  await expect(show).not.toContainText("Tasks");
 });
 
 test("OKR-AC-59: Cards and Kanban follow the lowest level shown; Kanban shows tasks by status and moving a card changes it, with Undo", async ({ page }) => {
@@ -120,4 +122,7 @@ test("OKR-AC-59: Cards and Kanban follow the lowest level shown; Kanban shows ta
   // Back to the page default.
   await show.click();
   await page.locator("[data-show-menu]").getByRole("button", { name: "Reset" }).click();
+  await expect(show).toContainText("Objectives · Key results");
+  await page.reload();
+  await expect(show).toContainText("Objectives · Key results");
 });

@@ -160,4 +160,7 @@ test("OKR-AC-59: Execution › Show adds initiatives and tasks to the tree; lowe
   await page.locator("[data-show-menu]").getByRole("button", { name: "Reset" }).click();
   await expect(show).toContainText("Objectives · Key results");
   await expect(page.locator("[data-outline-init]")).toHaveCount(0);
+  // The reset is saved for this person (other tests rely on the page default).
+  await page.reload();
+  await expect(show).toContainText("Objectives · Key results");
 });
