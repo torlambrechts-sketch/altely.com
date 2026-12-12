@@ -1591,7 +1591,6 @@ export const UI: Record<string, string> = {
   "help.err.taken": "Someone already took this request.",
   "help.toast.sent": "Help request sent",
   "help.toast.sentBlocked": "Help request sent; the task is blocked until someone helps",
-  "help.toast.accepted": "You are helping with {title}",
   "help.toast.acceptedTask": "You are helping with {title} and joined the task",
   "help.toast.withdrawn": "Request withdrawn: {text}",
   "help.n.asked": "{who} asks for help on {title}",

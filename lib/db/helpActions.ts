@@ -125,7 +125,7 @@ export async function acceptHelp(slug: string, id: string): Promise<Result> {
     await notify(ctx.org.id, [x.h.fromPersonId], "ask", { title: t("help.n.accepted", { who: ctx.me.name, title: x.a.title }), body: x.h.text, link: x.a.link }, ctx.me.id);
     if (x.a.kind === "kr") await sendAskMail(ctx, x.h.id, "accepted");
   });
-  return { ok: true, message: t(x.a.task ? "help.toast.acceptedTask" : "help.toast.accepted", { title: x.a.title }), undo: signUndo({ kind: "ops", ops }) };
+  return { ok: true, message: x.a.task ? t("help.toast.acceptedTask", { title: x.a.title }) : t("follow.toast.accepted", { text: x.h.text }), undo: signUndo({ kind: "ops", ops }) };
 }
 
 /** AC10 / AC61: decline with a reason; the asker is told, and a key result asking for help shows a risk flag. */

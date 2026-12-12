@@ -48,7 +48,7 @@ test("the asked team accepts an ask from My team, and the owner ticks an action 
   await expect(ask).toBeVisible();
   await noSeriousA11y(page);
   await ask.getByRole("button", { name: "Accept" }).click();
-  await expect(page.getByText("You are helping with Hamburg partners signed")).toBeVisible();
+  await expect(page.getByText("Accepted: MDR partner offer we can show HanseNet")).toBeVisible();
   // F19: the helper who accepted (or the asker) marks it done.
   await ask.getByRole("button", { name: "Mark done: MDR partner offer we can show HanseNet" }).click();
   const doneToast = page.locator("[data-toasts] > *", { hasText: "Done: MDR partner offer" });

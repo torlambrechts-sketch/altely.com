@@ -32,7 +32,7 @@ test("Follow-up: the asked team accepts from the list, and Undo puts it back; Al
   await expect(row).toContainText("→ Security Operations");
   await row.getByRole("button", { name: "Accept: MDR partner offer we can show HanseNet" }).click();
   await expect(page.getByText("Accepted: MDR partner offer we can show HanseNet")).toBeVisible();
-  await expect(row.getByRole("button", { name: "Mark delivered: MDR partner offer we can show HanseNet" })).toBeVisible();
+  await expect(row.getByRole("button", { name: "Mark done: MDR partner offer we can show HanseNet" })).toBeVisible();
   await page.getByRole("button", { name: "Undo" }).last().click();
   await expect(row.getByRole("button", { name: "Accept: MDR partner offer we can show HanseNet" })).toBeVisible();
 
