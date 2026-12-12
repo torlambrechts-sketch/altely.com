@@ -40,7 +40,7 @@ The Altely OKR feature turns the company strategy into team-owned objectives and
 
 ## Features
 
-Twenty-one features (F1–F21) make up the OKR module. Each spec gives the purpose, the behaviour, the rules, the edge cases and how a team collaborates on it (status, sharing, working together and team planning); the calculations are in *Data model and rules* and the testable statements in *Acceptance criteria*.
+Twenty-two features (F1–F22) make up the OKR module. Each spec gives the purpose, the behaviour, the rules, the edge cases and how a team collaborates on it (status, sharing, working together and team planning); the calculations are in *Data model and rules* and the testable statements in *Acceptance criteria*.
 
 **Terms used everywhere in this spec and in the app:** *cycle* is the OKR period people see (the table is `periods`; user text never says period or quarter for it); *team* is a unit of type team, and *unit* means any level of the organisation (company, department, team); *help request* is the one word for asking another person or team for help (no dependencies or asks); *collaborator* is a person who joined a task; *contributor* is a person or team sharing a key result; *contributing team* is a team helping on another team's initiative; *key result* is written out in text, KR only in tight tables; *organisation* in prose, Organization only as the Settings tab name.
 
@@ -68,7 +68,7 @@ Twenty-one features (F1–F21) make up the OKR module. Each spec gives the purpo
 
 A view offered in a view switch without its own wireframe (for example Kanban on Initiatives or Follow-up, Table on Library, Cards on All teams, Kanban and Timeline on a team's Work) is the shared view component showing that page's items and toolbar.
 
-The features follow the app menu: each main section below is a page tab in OKRs (or the place outside OKRs where the feature lives), and each feature sits under the page where it lives. Feature numbers F1–F21 stay the same, so references elsewhere in this document still hold.
+The features follow the app menu: each main section below is a page tab in OKRs (or the place outside OKRs where the feature lives), and each feature sits under the page where it lives. Feature numbers F1–F22 stay the same, so references elsewhere in this document still hold.
 
 Collaboration on every feature follows [the collaboration model](../../platform/collaboration.md).
 
@@ -76,26 +76,33 @@ Collaboration on every feature follows [the collaboration model](../../platform/
 
 The landing page of the OKRs module (P1): the summary strip, then company objectives as expandable rows. Features: F7.
 
-#### Company OKR views: Rows and Map
+#### F22 Company OKR views
 
-The Company OKRs box on the Overview has a **Rows | Map** switch. Rows is today's list of company objectives as expandable rows. **Map** shows the same objectives as a tree, laid out like the plan map: the company on top, the strategic priorities under it, the company objectives under each priority, and the teams that have committed to them at the bottom. It uses the same cycle, search and filters as Rows; the choice is kept per person.
+##### Purpose and behaviour
 
-| Level | Card shows |
-| --- | --- |
-| Company | Name and cycle, colour bar of all key results by confidence, key result progress and net confidence (NCS) with their change since last week, counts of objectives, key results and priorities |
-| Strategic priority | Name; groups the objectives that support it |
-| Company objective | Title, colour bar of its key results by confidence, progress, and how many of its key results have a team (red when none do) |
-| Team | Team name and owner, NCS, the team objective or the company key results it moves, and its key results with progress |
-| No team yet | Dashed card under an objective no team supports, with Assign a team |
+**Purpose:** let leaders read, explore and plan the company's OKRs at every level from one page, choosing the view that fits the question. Decided 12 Dec 2026 from the planner, Plan map (WS15) and Executive brief (WB01) designs.
 
-**Rules**
+- **Views:** Overview (default), Rows, Cards, Columns and Map, in the toolbar's view switch. The toolbar is the shared one: Search · Filter · Show · count · view switch · Display. Kanban and Timeline stay on Execution. Each person's last view is kept, and a shared link opens the view, Show levels, Display and Columns path it was shared with.
+- **Show and Display:** Show decides which levels are listed (objectives, key results, initiatives, tasks); Display decides how they look (group by, sort, fields, how many levels open). Both are saved per person on this page; Reset returns to the default (Objectives · Key results).
+- **Overview:** company objectives as expandable rows with progress against the expected line and status; an open objective lists its key results with points against expected; a selected key result lists the initiatives moving it. A side panel answers "why" for the selected item: value now, expected by now, the gap, confidence, the latest check-in note and progress by week. A switch in the box offers Brief (a written week summary) and Decisions (change requests and help requests waiting).
+- **Rows:** one tree from strategic priority down to task, with a key result's own tasks directly under it, a level label on every row, columns that adapt to the level, a Help column for open help requests, and closed rows that say what they hold.
+- **Cards:** one card per item at the lowest level shown, grouped under its parents.
+- **Columns:** the first column is your choice (strategic priority, objective, team, key result, initiative or owner) and each next column lists the children of the selected card; unticked levels are skipped. Add in place with + or N; keyboard moves between columns. Under the columns, the selected item's links: what it supports, help requests, contributing teams and shared key results.
+- **Map:** the company on top, company objectives under it and the teams behind each objective under those (Depth 4 adds strategic priorities). Each card has a status colour bar, key result progress and confidence with change and trend lines, and Expand to list its key results. Objectives | Teams switches the tree; Colour shows status or confidence; viewers and notes are shown on the map.
 
-- A banner counts company key results with no team ("10 of 14 company key results have no team supporting them yet"); Show gaps only hides objectives that are fully covered.
-- A team that supports two objectives of the same priority spans both cards; across priorities it shows under each, with a link marker.
-- Clicking a card opens its side window (objective P7, key result P8, team P9); dragging a team onto an objective, or Assign a team, opens the link form with the key results to move, and the link shows in the objective's History tab.
-- Layers on the map set the levels, card details and lines; Colour switches the bars between confidence and status; Team filters to one team and the objectives it supports.
-- Built on the standard map component, MapCanvas (shared rules): pointer and hand tools, zoom and fit, layers, minimap, drag and drop; it follows the full-width layout rule.
-- Acceptance criteria: AC31–AC33.
+##### Data
+
+- No new tables. View, Show, Display and the Columns path are per-person preferences and part of the link. Map notes are comments on the cycle's company map. Overview numbers come from check-ins and the expected-progress line (*Data model and rules*).
+
+##### Where it lives, screens and flows
+
+- **Navigation:** Strategy › Company OKRs (opens in Overview).
+- **Screens:** Overview (w-strategy-company-overview), Rows (w-strategy-company-rows), Display (w-strategy-company-display), Cards (w-strategy-company-cards), Columns (w-strategy-company-columns), Map (w-strategy-company-map).
+- **Acceptance criteria:** AC31–AC33, AC94–AC101
+
+##### Not now
+
+Kanban and Timeline on this page, editing values on the map, and custom map layouts.
 
 ![Strategy › Company OKRs · Map](../../../public/specs/okr/pages/w-strategy-company-map.png)
 
@@ -1157,7 +1164,7 @@ One testable line per criterion, in EARS form. Every task in [tasks.md](tasks.md
 | OKR-AC-28 | AC28 | F2 | WHEN a Timeline bar's end is dragged, THE SYSTEM SHALL ensure that the objective's due date changes, shows in its History tab, and other viewers see it in the same session. |
 | OKR-AC-29 | AC29 | F2 | WHEN Columns starts with Team and Sales is selected, THE SYSTEM SHALL ensure that the next column lists only Sales objectives, and the one after lists the selected objective's key results. |
 | OKR-AC-30 | AC30 | F2 | WHEN a shared link to the List is opened, THE SYSTEM SHALL ensure that it opens in the view, grouping and filters it was shared with. |
-| OKR-AC-31 | AC31 | Company OKR views | WHEN Map is chosen in the Company OKRs box on the Overview, THE SYSTEM SHALL ensure that the company, its strategic priorities, company objectives and supporting teams show as a tree, with the same cycle and filters as Rows. |
+| OKR-AC-31 | AC31 | Company OKR views | WHEN Map is chosen in the Company OKRs box on the Overview, THE SYSTEM SHALL ensure that the company, company objectives and the teams behind them show as a tree (Depth 4 adds strategic priorities), with the same cycle and filters as Rows. |
 | OKR-AC-32 | AC32 | Company OKR views | WHEN a company objective has no key result with a team, THE SYSTEM SHALL ensure that its card shows the count in red, a dashed No team yet card sits under it, and the gap banner counts its key results. |
 | OKR-AC-33 | AC33 | Company OKR views | WHEN a team is dragged onto an objective, or Assign a team is used, THE SYSTEM SHALL ensure that the link form opens; once saved, the team card shows under the objective and the link appears in the objective's History tab. |
 | OKR-AC-46 | AC46 | F1 | WHEN an admin saves the check-in day, time zone, wording, status thresholds, limits or rules, THE SYSTEM SHALL ensure that one event per changed setting is stored with the admin, time, value before and value after, and shows in Settings › OKRs › Cycle › History in the same session. |
@@ -1206,6 +1213,14 @@ One testable line per criterion, in EARS form. Every task in [tasks.md](tasks.md
 | OKR-AC-91 | AC91 | F17 | WHEN someone starts an objective from a template, THE SYSTEM SHALL ensure that the form opens filled with the template's objective, key results with metrics and blank baselines, and suggested initiatives; nothing is saved until they save, and the template's times-used count goes up by one. |
 | OKR-AC-92 | AC92 | F19 | WHEN a help request to a team is still Open after 3 working days, THE SYSTEM SHALL ensure that the team lead gets a reminder in the Inbox once, and the request shows as overdue on the team's Help wanted tab. |
 | OKR-AC-93 | AC93 | F13 | WHEN someone who is not in the owning or a contributing team opens a task on an initiative, THE SYSTEM SHALL ensure that they can join it as a collaborator and comment, but cannot add, edit, take or delete tasks there; the server refuses those actions with a message naming who can. |
+| OKR-AC-94 | AC94 | F22 | WHEN someone opens Strategy › Company OKRs, THE SYSTEM SHALL ensure that it opens in Overview the first time and in the person's last view after that; a shared link opens the view, Show levels, Display and Columns path it was shared with. |
+| OKR-AC-95 | AC95 | F22 | WHEN a key result is selected in Overview, THE SYSTEM SHALL ensure that the side panel shows value now, expected by now, points against expected, confidence with its change, the latest check-in note under Why it reads this way, and progress by week; its initiatives show under the row; Open key result opens its side window. |
+| OKR-AC-96 | AC96 | F22 | WHEN all four levels are ticked in Show in Rows, THE SYSTEM SHALL ensure that the tree shows objective › key result › initiative › task, with a key result's own tasks directly under it; each row has its level label and the columns for its level; a closed row shows what it holds, for example "2 initiatives · 7 tasks"; the count names the lowest level shown. |
+| OKR-AC-97 | AC97 | F22 | WHEN someone changes Group by, Sort, Fields or Open levels in Display, THE SYSTEM SHALL ensure that the list changes in place without reloading, the choice is saved for that person on this page, Reset returns to the page default, and Display never changes which levels are listed. |
+| OKR-AC-98 | AC98 | F22 | WHEN Cards is chosen, THE SYSTEM SHALL ensure that there is one card per item at the lowest level ticked in Show, grouped under its parents, and a card opens its side window. |
+| OKR-AC-99 | AC99 | F22 | WHEN someone picks a start in Start the view with, then clicks a card, THE SYSTEM SHALL ensure that the first column lists the chosen items; each click opens the next column with the selected card's children along the chain shown in the menu; levels unticked in Show are skipped; the path is in the link; arrow keys move between and within columns. |
+| OKR-AC-100 | AC100 | F22 | WHEN someone adds an item with + or N in a column, THE SYSTEM SHALL ensure that an inline card opens with Owner, Due and Supports; Enter saves it under the selected parent with a toast and Undo; Escape cancels; the server refuses it if the person may not create that level (F13). |
+| OKR-AC-101 | AC101 | F22 | WHEN Map is open, THE SYSTEM SHALL ensure that each card shows a status colour bar, key result progress and confidence with their change since last week and trend lines; Expand lists its key results in the card; Depth, Colour and the Objectives · Teams switch change the map in place; notes and viewers show on the map. |
 
 ## Non-functional requirements
 

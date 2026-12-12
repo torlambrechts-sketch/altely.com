@@ -45,7 +45,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 </style></head><body>
 <nav class="rail"><a class="brand" href="/specs/hub/index.html">Altely<small>Spec hub</small></a>
 <input id="navfilter" type="search" placeholder="Find a file" aria-label="Find a file"><div class="grp">Start</div><a class="item" href="/specs/hub/index.html">Overview</a><a class="item" href="/specs/hub/CLAUDE.html">Agent instructions (CLAUDE.md)</a><div class="grp">Platform</div><a class="item" href="/specs/hub/platform/index.html">Platform foundation</a><a class="item" href="/specs/hub/platform/design-system/navigation.html">Navigation</a><a class="item" href="/specs/hub/platform/design-system/anatomy.html">Page anatomy</a><a class="item" href="/specs/hub/platform/design-system/components.html">Components</a><a class="item" href="/specs/hub/platform/design-system/visual-style.html">Visual style</a><a class="item" href="/specs/hub/platform/collaboration.html">Collaboration model</a><div class="grp">Feature · OKRs</div><a class="item" href="/specs/hub/features/okr/index.html">OKR feature</a><a class="item" href="/specs/hub/features/okr/requirements.html">Requirements</a><a class="item" href="/specs/hub/features/okr/screens.html">Screens</a><a class="item" href="/specs/hub/features/okr/design.html">Design</a><a class="item active" href="/specs/hub/features/okr/tasks.html">Tasks</a><a class="item" href="/specs/hub/features/okr/research.html">Research</a><a class="item" href="/specs/hub/features/okr/changelog.html">Changelog</a><div class="grp">Screens</div><a class="item" href="/specs/hub/screens/gallery.html">Screen catalogue</a><a class="item" href="/specs/hub/screens/index.html">Catalogue (table)</a><div class="grp">Build log</div><a class="item" href="/specs/hub/shipped.html">Shipped features</a><div class="grp">Elsewhere</div><a class="item ext" href="/specs/okr-feature-spec.html">Published OKR spec (one page)</a><a class="item ext" href="https://claude.ai/artifact/4d4Z6okkG6HTGQKDdU6G2u" target="_blank" rel="noopener">Design canvas</a><a class="item ext" href="https://github.com/torlambrechts-sketch/altely.com" target="_blank" rel="noopener">Repository</a></nav>
-<main><div class="meta"><span>File: <code>docs/features/okr/tasks.md</code></span><a href="https://github.com/torlambrechts-sketch/altely.com/blob/main/docs/features/okr/tasks.md" target="_blank" rel="noopener">View on GitHub</a></div><div class="doc"><h1 id="okr-feature-tasks-build-plan-f1f21">OKR feature: tasks (build plan, F1–F21)</h1>
+<main><div class="meta"><span>File: <code>docs/features/okr/tasks.md</code></span><a href="https://github.com/torlambrechts-sketch/altely.com/blob/main/docs/features/okr/tasks.md" target="_blank" rel="noopener">View on GitHub</a></div><div class="doc"><h1 id="okr-feature-tasks-build-plan-f1f22">OKR feature: tasks (build plan, F1–F22)</h1>
 <p>Each slice names the acceptance criteria it owns (OKR-AC-nn, PLAT-AC-nn); each AC has one owning slice, and a later slice that touches it again lists it as "re-verified". Each e2e test names the ID it proves. A ✅ means the slice is logged in <code>docs/shipped.md</code>; an AC listed as <em>partial</em> still has a gap, named in the row.</p>
 <p>Goal set by Tor on 2026-12-10: complete the features in <code>docs/features/okr/requirements.md</code> (published as <code>public/specs/okr-feature-spec.html</code>). We build in the order below, one slice per PR. Tor said not to ask about each change, so every slice follows this plan as its approved spec. Each slice ships the same way:</p>
 <ol>
@@ -66,7 +66,7 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li><strong>Strategy views (F5/F11, part):</strong> Home overview, Strategy, Outline, Kanban.</li>
 </ul>
 <h2 id="slices-in-build-order">Slices, in build order</h2>
-<p>Numbers 38–42 were folded into slice 43 and are not used. Next build order: <strong>67 → 61 → 62 → 63 → 65 (PR #97) → 66 → 68</strong>.</p>
+<p>Numbers 38–42 were folded into slice 43 and are not used. Next build order: <strong>67 → 61 → 62 → 63 → 65 (PR #97) → 66 → 68 → 69</strong>.</p>
 <table>
 <thead>
 <tr>
@@ -454,6 +454,14 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <td><code>home_visits</code></td>
 <td>OKR-AC-80, OKR-AC-81, OKR-AC-82, OKR-AC-83, OKR-AC-84, OKR-AC-85, OKR-AC-86, OKR-AC-87, OKR-AC-65; completes OKR-AC-57</td>
 <td>63, 65</td>
+</tr>
+<tr>
+<td>69</td>
+<td><strong>Company OKR views</strong> (F22): Strategy › Company OKRs with the view switch Overview (default) · Rows · Cards · Columns · Map, the shared Show and Display controls, per-person view memory and views in the link. Overview: objectives against the expected line, key results with points against expected, initiatives under a selected key result, the why-panel (value now, expected, gap, confidence, latest check-in note, progress by week), Brief and Decisions. Rows: every level from priority to task with level labels and level-specific columns, Help column. Cards: lowest level shown, grouped by parents. Columns: Start the view with (priority, objective, team, key result, initiative, owner), drill down, add in place with Undo, keyboard, links under the columns. Map: company, objectives, teams with status bar, progress and confidence trends, Expand, Depth, Colour, Objectives | Teams, notes and viewers. Layouts: w-strategy-company-overview, -rows, -display, -cards, -columns, -map</td>
+<td>F22, Shared components</td>
+<td>—</td>
+<td>OKR-AC-94, OKR-AC-95, OKR-AC-96, OKR-AC-97, OKR-AC-98, OKR-AC-99, OKR-AC-100, OKR-AC-101; re-verified: OKR-AC-31, OKR-AC-32, OKR-AC-33</td>
+<td>61, 62</td>
 </tr>
 </tbody>
 </table>

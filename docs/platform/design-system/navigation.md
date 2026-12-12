@@ -48,6 +48,7 @@ OKR work is spread over the app's modules: Home, Strategy, Execution, Teams, Fol
 | F19 Tasks and collaboration | Show switch on every list; initiative side window › Tasks | Home › Me (My work); team page › Help wanted; Follow-up |
 | F20 Teams | Teams (All teams, team page) | Home › My team; initiative side window |
 | F21 Home: action first | Home (Company, My team, Me) | Team page › Overview |
+| F22 Company OKR views | Strategy › Company OKRs (Overview, Rows, Cards, Columns, Map) | Reports › Board pack |
 
 ### Pages
 
@@ -57,7 +58,7 @@ OKR work is spread over the app's modules: Home, Strategy, Execution, Teams, Fol
 | Home › My team | `/[org]/home?tab=team` | Opens my home team's page (Teams › team › Overview), the same page under both paths. | Period picker · Start planning session |
 | Home › Me | `/[org]/home?tab=me` | What waits on me today, then my key results and my work for the week (F21). | Period picker · Check in now (primary) |
 | Strategy › Foundation | `/[org]/strategy?tab=foundation` | Why we exist, where we are going and the priorities the company objectives sit under. | Period picker · Edit foundation |
-| Strategy › Company OKRs · Rows | `/[org]/strategy?tab=company` | The company's objectives by strategic priority, with the teams behind them. | Period picker · Start review · New objective (primary) · ⋯ (Export) |
+| Strategy › Company OKRs · Rows | `/[org]/strategy?tab=company` | Without a view the page opens in Overview (or the person's last view); views Overview, Rows, Cards, Columns and Map are set with &view= (F22). | Period picker · Start review · New objective (primary) · ⋯ (Export) |
 | Strategy › Company OKRs · Map | `/[org]/strategy?tab=company&view=map` | The same page with the Map view in the content box. | Period picker · Start review · New objective (primary) · ⋯ (Export) |
 | Strategy › Alignment | `/[org]/strategy?tab=alignment` | Which objectives serve which priority, which priority has no OKRs, and what is not linked. | Period picker |
 | Strategy › Initiatives | `/[org]/strategy?tab=initiatives` | The work behind the key results: status, tasks, hours, next milestone and each person's load. | Period picker · New initiative (primary) |
