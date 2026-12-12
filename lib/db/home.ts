@@ -26,7 +26,8 @@ import { canCheckIn, canEditUnit } from "@/lib/domain/permissions";
 import { periodEnd } from "@/lib/domain/timeline";
 import { canEditObjective, canEditKr, canShareObjective, creatableUnits } from "@/lib/domain/okrEdit";
 import { treeOrder, descendantIds } from "@/lib/domain/units";
-import { canAddFollowUp, canAccept, canFinish, canDecline, riskFlag, isOverdue, followUpSummary, whyMine, followOrder } from "@/lib/domain/followUps";
+import { canAcceptHelp, canDeclineHelp, canFinishHelp, canWithdrawHelp } from "@/lib/domain/helpRequests";
+import { canAddFollowUp, canFinish, riskFlag, isOverdue, followUpSummary, whyMine, followOrder } from "@/lib/domain/followUps";
 import { fill } from "@/lib/domain/format";
 import {
   type Kr, type CheckIn, weekOf, lastWeeks, isoWeek, krState, health, confidenceOf, avgProgress, confidenceSeries,
@@ -116,13 +117,18 @@ export async function load(ctx: Ctx, periodId?: string | null) {
   const today = new Date().toISOString().slice(0, 10);
   const myUnits = [...new Set([...mine.map((m) => m.unitId), ...ctx.actor.leadOf])];
   const dueLabel = (iso: string) => new Date(`${iso}T00:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
+  const help = (f: (typeof fus)[number]) => ({ status: f.status, fromPersonId: f.ownerId, toPersonId: f.toPersonId, toUnitId: f.toUnitId, acceptedById: f.acceptedById });
   const followRow = (f: (typeof fus)[number]): FollowUpRow => {
     const k = krById.get(f.keyResultId)!;
     return {
-      id: f.id, kind: f.kind, text: f.text, owner: p(f.ownerId), toUnit: f.toUnitId ? unitById.get(f.toUnitId)?.name ?? null : null,
+      id: f.id, kind: f.kind, text: f.text, owner: p(f.ownerId),
       dueLabel: dueLabel(f.dueOn), overdue: isOverdue(f, today), status: f.status, krId: k.id, krTitle: k.title,
       dueOn: f.dueOn, fromUnit: unitById.get(k.unitId)?.name ?? "", why: whyMine(f, ctx.me.id, myUnits),
-      canAccept: open && canAccept(f, myUnits), canFinish: open && canFinish(ctx.actor, f, k, myUnits), canDecline: open && canDecline(f, myUnits), declineReason: f.declineReason,
+      // F19: asks are help requests; their rules live in lib/domain/helpRequests.
+      ...(f.kind === "ask"
+        ? { canAccept: open && canAcceptHelp(ctx.actor, help(f), myUnits), canFinish: open && canFinishHelp(ctx.actor, help(f)), canDecline: open && canDeclineHelp(ctx.actor, help(f), myUnits), canWithdraw: open && canWithdrawHelp(ctx.actor, help(f)) }
+        : { canAccept: false, canFinish: open && canFinish(ctx.actor, f, k, myUnits), canDecline: false }),
+      declineReason: f.declineReason, toUnit: f.toUnitId ? unitById.get(f.toUnitId)?.name ?? null : f.toPersonId ? p(f.toPersonId)?.name ?? null : null,
     };
   };
   const followOf = (k: Kr) => fus.filter((f) => f.keyResultId === k.id);

@@ -26,13 +26,13 @@ test("the KR owner asks another team for help, and Undo takes it back", async ({
   await expect(section.locator("[data-follow='MDR partner offer we can show HanseNet']")).toContainText("Overdue");
 
   await section.getByRole("button", { name: "Ask for help" }).click();
-  const form = page.locator("[data-side-form]:has([data-follow-form=ask])");
-  await form.getByLabel("What do you need").fill("A reference call with a Hamburg customer");
-  await form.getByLabel("Ask team").selectOption({ label: "Security Operations" });
+  const form = page.getByRole("dialog", { name: "Ask for help" });
+  await form.getByLabel("What do you need?").fill("A reference call with a Hamburg customer");
+  await form.getByLabel("Pick a team").selectOption({ label: "Security Operations" });
   await noSeriousA11y(page);
-  await form.getByRole("button", { name: "Send ask" }).click();
+  await form.getByRole("button", { name: "Send request" }).click();
 
-  await expect(page.getByText("Ask sent")).toBeVisible();
+  await expect(page.getByText("Help request sent")).toBeVisible();
   const added = section.locator("[data-follow='A reference call with a Hamburg customer']");
   await expect(added).toContainText("To Security Operations");
   await page.getByRole("button", { name: "Undo" }).last().click();
@@ -49,12 +49,12 @@ test("the asked team accepts an ask from My team, and the owner ticks an action 
   await noSeriousA11y(page);
   await ask.getByRole("button", { name: "Accept" }).click();
   await expect(page.getByText("Accepted: MDR partner offer we can show HanseNet")).toBeVisible();
-  // Asks end as Delivered (F5).
-  await ask.getByRole("button", { name: "Mark delivered" }).click();
+  // F19: the helper who accepted (or the asker) marks it done.
+  await ask.getByRole("button", { name: "Mark done: MDR partner offer we can show HanseNet" }).click();
   const doneToast = page.locator("[data-toasts] > *", { hasText: "Done: MDR partner offer" });
   await expect(doneToast).toBeVisible();
   await Promise.all([page.waitForResponse((r) => r.request().method() === "POST"), doneToast.getByRole("button", { name: "Undo" }).click()]);
-  await expect.poll(async () => { await page.reload(); return ask.getByRole("button", { name: "Mark delivered" }).count(); }).toBe(1);
+  await expect.poll(async () => { await page.reload(); return ask.getByRole("button", { name: "Mark done: MDR partner offer we can show HanseNet" }).count(); }).toBe(1);
 
   await page.goto("/northwind/home?tab=me");
   await be(page, /Paul W\./);

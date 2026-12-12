@@ -3,7 +3,7 @@ import { and, eq, desc, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { after } from "next/server";
 import { db } from "@/db/client";
-import { comments, objectives, keyResults, checkIns, people, initiatives, periods } from "@/db/schema";
+import { comments, objectives, keyResults, checkIns, people, initiatives, periods, tasks, taskCollaborators } from "@/db/schema";
 import { getCtx, type Ctx } from "./context";
 import { signUndo } from "./undoToken";
 import { writeWithEvents } from "./writeWithEvents";
@@ -19,7 +19,7 @@ import { canDiscuss } from "@/lib/domain/permissions";
 const tr = (ctx: Ctx) => (k: string, v?: Record<string, string | number>) => fill(ctx.t[k] ?? k, v);
 
 /** The commented thing: its title, owner, unit and where to open it. Null when it is not in this org. */
-async function target(ctx: Ctx, on: CommentOn, id: string) {
+async function target(ctx: Ctx, on: CommentOn, id: string): Promise<{ title: string; ownerId: string | null; unitId: string | null; link: string; kr?: typeof keyResults.$inferSelect; watchers?: string[] } | null> {
   const org = ctx.org.id;
   if (on === "objective") {
     const [o] = await db.select().from(objectives).where(and(eq(objectives.orgId, org), eq(objectives.id, id)));
@@ -33,7 +33,16 @@ async function target(ctx: Ctx, on: CommentOn, id: string) {
   }
   if (on === "initiative") {
     const [i] = await db.select().from(initiatives).where(and(isNull(initiatives.deletedAt), eq(initiatives.orgId, org), eq(initiatives.id, id)));
-    return i ? { title: i.title, ownerId: i.ownerId, unitId: i.unitId, link: `strategy?tab=initiatives&open=init:${i.id}` } : null;
+    return i && (await canSee(ctx, "initiative", i.id)) ? { title: i.title, ownerId: i.ownerId, unitId: i.unitId, link: `strategy?tab=initiatives&open=init:${i.id}` } : null;
+  }
+  if (on === "task") {
+    // F19 (AC63, AC64): a task's thread lives with its parent; its owner and collaborators hear about comments.
+    const [x] = await db.select().from(tasks).where(and(eq(tasks.orgId, org), eq(tasks.id, id)));
+    if (!x) return null;
+    const parent = await target(ctx, x.initiativeId ? "initiative" : "kr", (x.initiativeId ?? x.keyResultId)!);
+    if (!parent) return null;
+    const cs = await db.select({ p: taskCollaborators.personId }).from(taskCollaborators).where(and(eq(taskCollaborators.orgId, org), eq(taskCollaborators.taskId, x.id)));
+    return { title: x.title, ownerId: x.ownerId, unitId: parent.unitId, link: parent.link, watchers: cs.map((c) => c.p) };
   }
   const krId = on === "kr" ? id : (await db.select({ k: checkIns.keyResultId }).from(checkIns).where(and(eq(checkIns.orgId, org), eq(checkIns.id, id))))[0]?.k;
   if (!krId) return null;
@@ -62,7 +71,7 @@ export async function postComment(slug: string, input: z.input<typeof PostInput>
     const ps = await db.select({ id: people.id, name: people.name }).from(people).where(eq(people.orgId, ctx.org.id));
     const named = mentions(v.data.body, ps);
     await notify(ctx.org.id, named, "mention", { title: t("notify.mention", { who: ctx.me.name, title: tg.title }), body: v.data.body, link: tg.link }, ctx.me.id);
-    await notify(ctx.org.id, [tg.ownerId].filter((x) => x && !named.includes(x)), "mention", { title: t("notify.comment", { who: ctx.me.name, title: tg.title }), body: v.data.body, link: tg.link }, ctx.me.id);
+    await notify(ctx.org.id, [tg.ownerId, ...(tg.watchers ?? [])].filter((x) => x && !named.includes(x)), v.data.on === "task" ? "task" : "mention", { title: t("notify.comment", { who: ctx.me.name, title: tg.title }), body: v.data.body, link: tg.link }, ctx.me.id);
   });
   return { ok: true, message: t(v.data.parentId ? "discuss.toast.replied" : "discuss.toast.posted"), undo: signUndo({ kind: "ops", ops: r.undo }) };
 }
@@ -102,6 +111,7 @@ export async function giveKudos(slug: string, krId: string, body: string): Promi
   const [last] = await db.select().from(checkIns).where(and(eq(checkIns.orgId, ctx.org.id), eq(checkIns.keyResultId, krId))).orderBy(desc(checkIns.week), desc(checkIns.createdAt)).limit(1);
   if (!canKudos(progress(tg.kr, last?.value ?? tg.kr.startValue))) return { ok: false, message: t("discuss.err.kudos") };
   const r = await writeWithEvents.insert(ctx, "comments", { on: "kr", entityId: krId, kind: "kudos", authorId: ctx.me.id, body: text.data }, { section: "discussion", unitId: tg.unitId });
-  after(() => notify(ctx.org.id, [tg.kr.ownerId], "mention", { title: t("notify.kudos", { who: ctx.me.name, title: tg.title }), body: text.data, link: tg.link }, ctx.me.id));
+  const krOwner = tg.kr.ownerId;
+  after(() => notify(ctx.org.id, [krOwner], "mention", { title: t("notify.kudos", { who: ctx.me.name, title: tg.title }), body: text.data, link: tg.link }, ctx.me.id));
   return { ok: true, message: t("discuss.toast.kudos", { title: tg.title }), undo: signUndo({ kind: "ops", ops: r.undo }) };
 }

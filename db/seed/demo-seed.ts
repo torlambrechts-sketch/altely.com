@@ -1,9 +1,7 @@
 // The demo seed, shared by `npm run db:seed` and the weekly re-seed job (app/api/cron/reseed-demo).
 import { and, eq, inArray } from "drizzle-orm";
 import { db } from "../client";
-import { sql } from "drizzle-orm";
-import { FOLLOW_UPS_TO_TASKS } from "../followUpsToTasks";
-import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, followUps, periods, notifications, comments, events, changeRequests, retros, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes, krSources, initiatives, krInitiatives, krShares, shareCheckIns, savedReports, follows, periodSnapshots, tasks } from "../schema";
+import { orgs, roles, people, units, members, objectives, keyResults, krContributors, checkIns, strategies, pillars, helpRequests, periods, notifications, comments, events, changeRequests, retros, healthMetrics, healthCheckIns, sessionIdeas, sessionVotes, confidenceVotes, krSources, initiatives, krInitiatives, krShares, shareCheckIns, savedReports, follows, periodSnapshots, tasks } from "../schema";
 import { DEMO_STRATEGY, DEMO_PILLARS } from "./demo-strategy";
 import { DEMO_ORG, DEMO_ROLES, DEMO_PEOPLE, DEMO_UNITS, DEMO_HOME_UNIT } from "./demo";
 import { DEMO_OKRS, DEMO_FOLLOW_UPS, DEMO_HISTORY, type DemoObjective } from "./demo-okr";
@@ -275,6 +273,10 @@ async function seedInitiatives(orgId: string, person: Record<string, string>, kr
     { orgId, keyResultId: krIds["de-pipe"]!, title: "Update the partner pipeline sheet", ownerId: person["MO"]!, status: "todo" as const, dueOn: day(-1), sort: 2 },
   ]);
   const [mdr] = await db.select({ id: initiatives.id }).from(initiatives).where(and(eq(initiatives.orgId, orgId), eq(initiatives.title, "MDR partner offer")));
+  // AC60 / AC92: the blocked price list asks Finance for help; it has been open for a week.
+  const [price] = await db.select({ id: tasks.id }).from(tasks).where(and(eq(tasks.orgId, orgId), eq(tasks.title, "MDR price list from Security Operations")));
+  const [fin] = await db.select({ id: units.id }).from(units).where(and(eq(units.orgId, orgId), eq(units.name, "Finance")));
+  if (price && fin) await db.insert(helpRequests).values({ orgId, taskId: price.id, fromPersonId: person["SO"]!, toUnitId: fin.id, text: "Agree the MDR partner pricing with us", dueOn: day(3), status: "open", createdBy: person["SO"]!, createdAt: new Date(Date.now() - 7 * DAY) });
   await db.insert(comments).values({ orgId, on: "initiative", entityId: mdr!.id, authorId: person["PW"]!, body: "@Samuel O. can we have the MDR price list by Friday?", createdAt: new Date(Date.now() - 6 * 3_600_000) });
 }
 
@@ -298,11 +300,15 @@ const WORK: Record<string, string> = { u7: "MDR partner offer", u2: "German refe
 
 async function seedFollowUps(orgId: string, person: Record<string, string>, unit: Record<string, string>, krIds: Record<string, string>) {
   const today = Date.now();
-  await db.insert(followUps).values(DEMO_FOLLOW_UPS.map((f) => ({
-    orgId, keyResultId: krIds[f.kr]!, kind: f.kind, text: f.text, ownerId: person[f.owner]!, toUnitId: f.to ? unit[f.to]! : null,
-    dueOn: new Date(today + f.dueIn * DAY).toISOString().slice(0, 10), status: f.status, createdBy: person[f.owner]!,
+  const due = (n: number) => new Date(today + n * DAY).toISOString().slice(0, 10);
+  // F19: follow-up actions are tasks on the key result, asks are help requests to a team.
+  const actions = DEMO_FOLLOW_UPS.filter((f) => f.kind === "action");
+  await db.insert(tasks).values(actions.map((f, n) => ({
+    orgId, keyResultId: krIds[f.kr]!, title: f.text, ownerId: person[f.owner]!, dueOn: due(f.dueIn), status: f.status === "done" ? "done" as const : "todo" as const, sort: 10 + n, createdBy: person[f.owner]!,
   })));
-  // The task migration (AC67, AC88), as migration 0046 runs it on existing data.
-  for (const q of FOLLOW_UPS_TO_TASKS) await db.run(sql.raw(q));
+  await db.insert(helpRequests).values(DEMO_FOLLOW_UPS.filter((f) => f.kind === "ask").map((f) => ({
+    orgId, keyResultId: krIds[f.kr]!, fromPersonId: person[f.owner]!, toUnitId: unit[f.to!]!, text: f.text, dueOn: due(f.dueIn), status: f.status,
+    acceptedById: f.status === "accepted" ? person["MO"]! : null, createdBy: person[f.owner]!,
+  })));
 }
 

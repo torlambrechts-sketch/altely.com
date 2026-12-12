@@ -1,14 +1,16 @@
 "use client";
-import { useId, useState } from "react";
+import { useState } from "react";
 import { useApp, useT } from "../Strings";
 import { useWrite } from "../useWrite";
-import { Field, Select, TextInput, TextArea } from "../Field";
+import { Field, TextInput, TextArea } from "../Field";
 import { Button } from "../Button";
 import { ContentBox } from "../ContentBox";
 import { EmptyState } from "../EmptyState";
 import { PersonAvatar } from "../PersonAvatar";
 import { useItem } from "../drawer/useItem";
 import { addFollowUp, setFollowUpStatus, declineAsk } from "@/lib/db/okrActions";
+import { withdrawHelp } from "@/lib/db/helpActions";
+import { HelpForm } from "../HelpRequests";
 import { Modal } from "../Modal";
 import type { FollowUpRow, KrRow } from "./types";
 
@@ -65,50 +67,30 @@ export function FollowUpItem({ f, showKr = false }: { f: FollowUpRow; showKr?: b
         {f.kind === "ask" && <StatusChip f={f} />}
         {f.kind === "action" && f.overdue && <StatusChip f={f} />}
         {f.canAccept && <Button size="sm" variant="outline" onClick={() => set("accepted")}>{t("follow.accept")}</Button>}
-        {f.kind === "ask" && f.canFinish && f.status === "accepted" && <Button size="sm" variant="outline" onClick={() => set("done")}>{t("follow.deliver")}</Button>}
+        {f.kind === "ask" && f.canFinish && <Button size="sm" variant="outline" onClick={() => set("done")} aria-label={`${t("help.markDone")}: ${f.text}`}>{t("help.markDone")}</Button>}
+        {f.canWithdraw && <Button size="sm" variant="ghost" onClick={() => void run(() => withdrawHelp(slug, f.id))} aria-label={`${t("help.withdraw")}: ${f.text}`}>{t("help.withdraw")}</Button>}
         <DeclineButton f={f} />
       </span>
     </li>
   );
 }
 
-function AddForm({ kr, kind, onDone }: { kr: KrRow; kind: "action" | "ask"; onDone: () => void }) {
+function AddForm({ kr, kind, onDone }: { kr: KrRow; kind: "action"; onDone: () => void }) {
   const t = useT();
-  const { slug, units = [] } = useApp();
+  const { slug } = useApp();
   const { run } = useWrite();
-  const formId = useId();
   const [text, setText] = useState("");
-  const [team, setTeam] = useState("");
-  const [due, setDue] = useState(plusDays(kind === "ask" ? 7 : 3));
+  const [due, setDue] = useState(plusDays(3));
   const [error, setError] = useState<string | null>(null);
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!text.trim()) { setError(t("follow.err.text")); return; }
-    if (kind === "ask" && !team) { setError(t("follow.err.team")); return; }
-    const r = await run(() => addFollowUp(slug, kr.id, { kind, text, toUnitId: kind === "ask" ? team : null, dueOn: due }));
+    const r = await run(() => addFollowUp(slug, kr.id, { kind, text, toUnitId: null, dueOn: due }));
     if (r.ok) onDone(); else setError(r.message);
   };
-  const textField = <Field label={t(kind === "ask" ? "follow.askText" : "follow.actionText")}><TextInput maxLength={200} value={text} onChange={(e) => { setText(e.target.value); setError(null); }} /></Field>;
+  const textField = <Field label={t("follow.actionText")}><TextInput maxLength={200} value={text} onChange={(e) => { setText(e.target.value); setError(null); }} /></Field>;
   const dueField = <Field label={t("follow.dueOn")}><TextInput type="date" value={due} onChange={(e) => setDue(e.target.value)} /></Field>;
   const err = error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>;
-  // Slice 58b (w-form-dependency): an ask to another team opens in the side window with a preview of what they will see.
-  if (kind === "ask") return (
-    <Modal side open onOpenChange={(o) => { if (!o) onDone(); }} title={t("form.ask.title")} context={t("form.ask.ctx", { title: kr.title })}
-      actions={<><Button type="button" onClick={onDone}>{t("common.cancel")}</Button><Button type="submit" form={formId} variant="primary">{t("follow.sendAsk")}</Button></>}>
-      <form id={formId} onSubmit={save} className="flex flex-col gap-4" data-follow-form={kind}>
-        <Field label={t("follow.team")}><Select value={team} onChange={(v) => { setTeam(v); setError(null); }} placeholder={t("follow.pickTeam")} options={units.filter((u) => u.id !== kr.unitId).map((u) => ({ value: u.id, label: u.name }))} /></Field>
-        {textField}
-        {dueField}
-        <dl className="m-0 flex flex-col gap-1"><dt className="text-sm font-semibold text-fg-muted">{t("follow.forKr")}</dt><dd className="m-0 text-base text-fg">{kr.title}</dd></dl>
-        <div className="flex flex-col gap-1 rounded-box bg-soft p-4 text-sm" data-ask-preview>
-          <span className="kicker">{t("form.ask.preview")}</span>
-          <strong className="text-fg">{t("form.ask.from", { team: kr.unitName })}</strong>
-          <span className="text-fg-2">{[text.trim() || "…", due ? t("form.ask.due", { date: new Date(`${due}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) }) : ""].filter(Boolean).join(" · ")}</span>
-        </div>
-        {err}
-      </form>
-    </Modal>
-  );
   return (
     <form onSubmit={save} className="flex flex-col gap-3 rounded-box border border-line bg-page p-4" data-follow-form={kind}>
       {textField}
@@ -136,7 +118,8 @@ export function FollowUpSection({ kr }: { kr: KrRow }) {
           <Button size="sm" variant="ghost" onClick={() => setForm("ask")}>{t("follow.askForHelp")}</Button>
         </span>}
       </div>
-      {form && <AddForm key={form} kr={kr} kind={form} onDone={() => setForm(null)} />}
+      {form === "action" && <AddForm kr={kr} kind="action" onDone={() => setForm(null)} />}
+      {form === "ask" && <HelpForm about={{ kind: "kr", id: kr.id, title: kr.title }} onDone={() => setForm(null)} />}
       {items.length ? <ul className="m-0 list-none p-0">{items.map((f) => <FollowUpItem key={f.id} f={f} />)}</ul> : !form && <p className="m-0 text-sm text-fg-muted">{t("follow.none")}</p>}
     </section>
   );

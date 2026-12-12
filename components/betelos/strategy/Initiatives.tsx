@@ -15,6 +15,7 @@ import { ListBox } from "../templates/ListBox";
 import { DetailDrawer } from "../templates/DetailDrawer";
 import { useItem } from "../drawer/useItem";
 import { Discussion } from "../home/Discussion";
+import { HelpList, AskHelpButton } from "../HelpRequests";
 import type { Column } from "../DataTable";
 import type { ThreadRow } from "../home/types";
 import type { InitiativeRow } from "@/lib/db/initiatives";
@@ -168,7 +169,7 @@ export function InitiativeDrawer({ rows, threads }: { rows: InitiativeRow[]; thr
             {r.krs.length ? <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm">{r.krs.map((k) => <li key={k.id}><Link prefetch={false} href={href(slug, `home?tab=team&team=${k.unitId}&open=kr:${k.id}`, null)} className="text-fg underline-offset-2 hover:underline">{k.title}</Link></li>)}</ul> : <p className="m-0 text-sm text-fg-muted">{t("init.noKrs")}</p>}
           </section>
         </div> },
-        { id: "tasks", label: `${t("init.tab.tasks")} · ${r.tasks.length}`, content: <TaskList parent={{ initiativeId: r.id }} tasks={r.tasks} canAdd={r.canAddTask} /> },
+        { id: "tasks", label: `${t("init.tab.tasks")} · ${r.tasks.length}`, content: <div className="flex flex-col gap-4"><span className="flex items-center justify-between gap-2"><HelpList items={r.help} /><AskHelpButton about={{ kind: "initiative", id: r.id, title: r.title }} /></span><TaskList parent={{ initiativeId: r.id }} tasks={r.tasks} canAdd={r.canAddTask} /></div> },
         { id: "discussion", label: t("init.tab.discussion"), content: <Discussion key={`i-${r.id}`} on="initiative" entityId={r.id} threads={threads[r.id] ?? []} /> },
       ],
     } : null} />

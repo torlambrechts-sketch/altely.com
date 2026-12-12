@@ -18,6 +18,10 @@ async function savedShow(key: string, value: string[]) {
 }
 const undo = (page: Page, text: string) => page.locator("[data-toasts] > *", { hasText: text }).getByRole("button", { name: "Undo" }).click();
 
+
+// A Show choice left behind by a failed test would change every later page for Tor L.; clear it after each test.
+test.afterEach(async () => { await sql("delete from user_prefs where key like 'show:%' and person_id = (select id from people where name = 'Tor L.')"); });
+
 test("Strategy › Initiatives lists the work, workload and capacity; an admin adds an initiative, then Undo (F4)", async ({ page }) => {
   await page.goto("/northwind/strategy?tab=initiatives");
   await expect(page.getByRole("heading", { name: "Initiatives", level: 1 })).toBeVisible();
@@ -99,11 +103,14 @@ test("OKR-AC-57, OKR-AC-58: tasks on an initiative: quick add, tick to complete,
   await expect(page.getByRole("row", { name: /MDR partner offer/ })).toContainText("1 of 6 done · 2 blocked");
 
   await list.getByLabel("Status of Partner FAQ").selectOption("blocked");
-  const b = page.locator("[data-blocked-form]");
-  await b.getByRole("button", { name: "Mark blocked" }).click();
-  await expect(b.getByRole("alert")).toContainText("Say what blocks it");
-  await b.getByLabel("Why is it blocked?").fill("Waiting for legal");
-  await b.getByRole("button", { name: "Mark blocked" }).click();
+  // AC60: Blocked asks who can unblock it and sends the help request in the same step.
+  const b = page.getByRole("dialog", { name: "Ask for help" });
+  await expect(b.locator("[data-help-block]")).toBeChecked();
+  await b.getByRole("button", { name: "Send request" }).click();
+  await expect(b.getByRole("alert")).toContainText("Pick a person or a team");
+  await b.getByLabel("Pick a team").selectOption({ label: "Finance" });
+  await b.getByLabel("What do you need?").fill("Waiting for legal");
+  await b.getByRole("button", { name: "Send request" }).click();
   await expect(list.locator("[data-task-group='blocked']")).toContainText("Blocked: Waiting for legal");
   await expect(page.getByRole("row", { name: /MDR partner offer/ })).toContainText("1 of 6 done · 3 blocked");
 

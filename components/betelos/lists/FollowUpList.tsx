@@ -28,7 +28,7 @@ function Actions({ f }: { f: FollowUpRow }) {
     <span className="flex justify-end gap-2">
       {f.canAccept && <Button size="sm" variant="outline" onClick={() => set("accepted")} aria-label={`${t("follow.accept")}: ${f.text}`}>{t("follow.accept")}</Button>}
       <DeclineButton f={f} />
-      {f.canFinish && (f.kind === "action" || f.status === "accepted") && <Button size="sm" variant="outline" onClick={() => set("done")} aria-label={`${t(f.kind === "ask" ? "follow.deliver" : "follow.done")}: ${f.text}`}>{t(f.kind === "ask" ? "follow.deliver" : "follow.done")}</Button>}
+      {f.canFinish && <Button size="sm" variant="outline" onClick={() => set("done")} aria-label={`${t(f.kind === "ask" ? "help.markDone" : "follow.done")}: ${f.text}`}>{t(f.kind === "ask" ? "help.markDone" : "follow.done")}</Button>}
     </span>
   );
 }
