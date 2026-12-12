@@ -201,7 +201,7 @@ Layout: [`w-strategy-company-columns`](../../../docs/screens/wireframes/w-strate
 | --- | --- |
 | Purpose | Drill down from a chosen start: the first column is your choice and every next column follows from the selected card (F22, AC99, AC100). |
 | Header | Kicker · Period picker · Start review · New objective (primary) · ⋯ (Export) |
-| Summary | None (the box needs the height) |
+| Summary | Summary strip (stays when the view changes, PLAT-AC-44) |
 | Toolbar | Search · Filter · Show (default Objectives · Key results) · count · view switch Overview · Rows · Cards · Columns · Map · Display; shortcuts row in the box: Click drill into · N new in column · ↵ save · ⌥L link · ← → move between columns |
 | Content | Column browser: first column header is a dropdown "Start the view with" (Strategic priority, Objective, Team, Key result, Initiative, Owner, each showing its chain); columns Objectives › Key results › Initiatives (with "On the key result" tasks) › Tasks; the selected card is navy with an arrow; + or N adds in place with Owner, Due and Supports; levels unticked in Show are skipped. Under the columns: how the selected item connects (supports, help requests, contributing teams, shared key results) with + Link |
 | Side panel | None |
@@ -221,7 +221,7 @@ Layout: [`w-strategy-company-map`](../../../docs/screens/wireframes/w-strategy-c
 | --- | --- |
 | Purpose | The company's OKRs as a map: company on top, company objectives under it, the teams behind each objective under those (F22, AC31–AC33, AC101). |
 | Header | Kicker · Period picker · Start review · New objective (primary) · ⋯ (Export) |
-| Summary | None (the canvas needs the height) |
+| Summary | Summary strip (stays when the view changes, PLAT-AC-44) |
 | Toolbar | Search · Filter · Show (default Objectives · Key results) · count · view switch Overview · Rows · Cards · Columns · Map · Display; in the box: Objectives · Teams, Depth (3; 4 adds strategic priorities), Colour (status or confidence) |
 | Content | MapCanvas: cards with a status colour bar, key results progress and confidence (1–10) with change and trend lines, counts and Expand to list key results; one card expanded; viewers, notes, list, layout, full screen, export and link buttons; zoom and lock at the bottom right |
 | Side panel | None |

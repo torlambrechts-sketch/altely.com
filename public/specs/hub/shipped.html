@@ -904,6 +904,133 @@ h1.page{font-size:28px;margin:0 0 6px}p.lead{color:var(--fg-2);margin:0 0 8px;ma
 <li>archiving a cycle (F1);</li>
 <li>the screen gaps against the v17 wireframes;</li>
 <li>F19 tasks (slices 61–63).</li>
+</ul>
+<h2 id="2026-12-12--fixes-from-the-v23-spec-review-slice-67-plat-ac-43-plat-ac-44-re-verified-okr-ac-01-03-04-08-09-14-18-19-21-47-48-52-plat-ac-45">2026-12-12 — Fixes from the v23 spec review (slice 67: PLAT-AC-43, PLAT-AC-44; re-verified OKR-AC-01, 03, 04, 08, 09, 14, 18, 19, 21, 47, 48, 52, PLAT-AC-45)</h2>
+<ul>
+<li><strong>Rights as in F13:</strong></li>
+<li>admins, the CEO (lead of the top unit) and the unit's lead check in, alongside owners and contributors;</li>
+<li>a key result's owner edits and deletes their own key result;</li>
+<li>the CEO edits objectives and initiatives; read-only people never manage initiatives;</li>
+<li>every <code>can*</code> rule is exported from <code>lib/domain/permissions.ts</code> (a unit test checks it).</li>
+<li><strong>Undo:</strong> undoing an insert or a delete logs "added" or "removed" with source "undo"; undoing a check-in logs "removed".</li>
+<li><strong>Trash:</strong> key results (also when dropped through a change request) and initiatives go to Trash for 30 days, like objectives (migration <code>0045_trash_krs_initiatives</code>). The daily job (<code>/api/cron/sync</code>) purges objectives, key results and initiatives after 30 days and logs each with actor Altely and source "job". Auto-Closing already ran there.</li>
+<li><strong><code>lib/db/actions.ts</code>:</strong> adding and deleting units, changing a role or home unit, and invites (one or by CSV) go through <code>writeWithEvents</code> with <code>org_id</code> filters and Undo.</li>
+<li><strong>Every route</strong> has <code>error</code> and <code>not-found</code> files (one line with Try again; "This item was deleted or you can't see it" with a link back), from <code>RouteError</code> and <code>RouteNotFound</code>. Route <code>loading</code> files were built and taken out again: with them, opening a side window (<code>?open=…</code>) fetched the page but the navigation never landed, so rows and cards stopped opening. Boxes keep their own skeleton loading state.</li>
+<li><strong>Keyboard and focus:</strong> one focus ring everywhere (2 px accent outline, 2 px offset). Kanban: Space picks a card up, arrows choose the column, Space drops, Escape cancels. Timeline already moved a focused bar with the arrows (Shift for a week).</li>
+<li><strong>Tokens:</strong></li>
+<li>added: <code>--kicker</code> (#1F3FD1);</li>
+<li>changed: <code>--size-modal</code> 560 and <code>--size-sidebar</code> 360;</li>
+<li>removed: <code>--on-accent-soft</code> and <code>--ov-*</code>.</li>
+<li><strong>Delete confirms:</strong> deleting a report annotation now asks first.</li>
+<li><strong>Tests:</strong></li>
+<li>e2e titles use PLAT-AC-34 to 45;</li>
+<li><code>e2e/ac-coverage.spec.ts</code> proves OKR-AC-01, 03, 04, 08, 09, 14, 18, 19, 21, 47, 48 and 52;</li>
+<li>the page-anatomy test (PLAT-AC-43 to 45) now runs axe.</li>
+<li><strong>Left out (spec unclear, reported to Tor):</strong></li>
+<li>where deleted key results and initiatives are listed and restored: the Trash screen (<code>w-cycle-trash</code>) shows objectives only, so they come back through Undo;</li>
+<li>deleting comments: F13 does not say who may;</li>
+<li>route <code>loading</code> files (see above): they need a different way to open side windows first;</li>
+<li><code>canSee</code> on an initiative parent: it moves to slice 61 with tasks;</li>
+<li>Undo of a unit delete does not bring back the unit's OKRs: it never did.</li>
+</ul>
+<h2 id="2026-12-12--tasks-the-object-and-one-tree-slice-61-okr-ac-57-partial-okr-ac-58-okr-ac-59-partial-okr-ac-67-okr-ac-68-okr-ac-88-okr-ac-89">2026-12-12 — Tasks: the object and one tree (slice 61: OKR-AC-57 partial, OKR-AC-58, OKR-AC-59 partial, OKR-AC-67, OKR-AC-68, OKR-AC-88, OKR-AC-89)</h2>
+<ul>
+<li><strong>Brought in the 61a work</strong> (from the unmerged PR #97 branch): <code>tasks</code>, the initiative Tasks tab, the key result Work tab and the Show switch on Execution › Table.</li>
+<li><strong>Database</strong> (migration <code>0046_tasks</code>):</li>
+<li><code>tasks</code> has a check that it has exactly one parent, an initiative or a key result; the database refuses anything else (OKR-AC-57).</li>
+<li>New <code>task_collaborators</code> and <code>help_requests</code> tables. Each help request goes to exactly one person or team and is about exactly one key result, initiative or task.</li>
+<li>The typed task count columns on <code>initiatives</code> are dropped; counts come from tasks (OKR-AC-58).</li>
+<li><strong>The task migration:</strong></li>
+<li>Every Follow-up action is now a task on the same key result, with the same owner, due date and status (OKR-AC-67).</li>
+<li>Every ask is copied into <code>help_requests</code> with the same key result, asker, team, due date, status and decline reason (OKR-AC-88). The copy keeps each ask's id.</li>
+<li>Until slices 62 and 63:<ul>
+<li>Follow-up reads actions from key result tasks; "Add action" creates a task.</li>
+<li>Asks stay in <code>follow_ups</code>. Slice 62 refreshes the copies, then drops <code>follow_ups</code>.</li>
+</ul>
+</li>
+<li><strong>Rights:</strong></li>
+<li>Adding a task checks the parent is visible and not in the trash. <code>canSee</code> now covers initiatives: an initiative is visible unless all the key results it serves are hidden from the person (moved here from slice 67).</li>
+<li>Who manages a key result's tasks follows <code>canEditKr</code>.</li>
+<li><strong>Work together:</strong> Join and Leave on every task, each with Undo. A task shows who joined ("With …").</li>
+<li><strong>Show switch</strong> (OKR-AC-59):</li>
+<li><strong>Execution › Cards and Kanban</strong> follow the lowest level shown. Cards show that level grouped under its parents. Kanban shows tasks by status (To do, Doing, Blocked, Done); moving a card changes its status with Undo, and Blocked asks why. Initiatives show by their own status.</li>
+<li><strong>Strategy › Initiatives</strong> has its own Show switch: Initiatives by default; add Tasks to see them under each initiative, or tick Tasks alone for a flat list. The page offers only these two levels.</li>
+<li>Each page keeps its own default and each person's choice.</li>
+<li><strong>Tests:</strong></li>
+<li>Unit tests: page defaults and offers, joining.</li>
+<li>New <code>e2e/tasks.spec.ts</code> covers OKR-AC-57 (the database check, Join), 59 (Initiatives, Cards, Kanban), 67 and 88.</li>
+<li>The existing tests now carry AC IDs: OKR-AC-57/58, 59, 68 and 89.</li>
+<li><strong>Left out:</strong></li>
+<li>My work (68), so OKR-AC-57 stays partial.</li>
+<li>Show on Timeline, Columns, Planning, Close, Follow-up, the team pages, Company OKRs and Home (slices 63, 65, 66, 68, 69).</li>
+<li>Help request behaviour and the Ask for help form (62).</li>
+<li>Handing a task over with a note.</li>
+<li>Discussion on tasks.</li>
+</ul>
+<h2 id="62-help-requests-and-working-together-2026-12-12">62. Help requests and working together (2026-12-12)</h2>
+<p>Spec v28, slice 62 (F19, F5, F12, F13, F18). ACs: OKR-AC-60, 61, 63, 64, 92; OKR-AC-10 re-verified.
+- <strong>One help request model</strong> (<code>help_requests</code>): Open, Accepted, Done, Declined, Withdrawn; to a person or a team; about a key result, an initiative or a task. Rules are pure functions in <code>lib/domain/helpRequests.ts</code>, exported from <code>permissions.ts</code>.
+  - <strong>Accept</strong> (OKR-AC-61): the person asked, or any member of the asked team who is not read-only. The first accept takes it. Accepting a request about a task joins the helper to the task; otherwise they are named as the helper.
+  - <strong>Decline</strong> needs a reason and notifies the asker. A declined request about a key result shows its risk flag (OKR-AC-10).
+  - The asker can <strong>withdraw</strong> it or <strong>mark it Done</strong>; the helper who accepted may mark it Done too.
+  - Every write goes through <code>writeWithEvents</code> with Undo.
+- <strong>One Ask for help form</strong> (w-form-help, a 600 px modal): On · Ask a person or a team · What do you need? · By when · "Mark the task Blocked until someone helps" · what happens next. It replaces the old ask form on the key result's Follow-up.
+  - It opens from Ask for help on a task, an initiative's Tasks tab and a key result's Follow-up.
+  - <strong>Blocked</strong> opens it with the Blocked box ticked; sending creates the request and blocks the task in one step, with one Undo (OKR-AC-60). The request text becomes the Blocked reason.
+- <strong>Where requests show:</strong> under each task, at the top of an initiative's Tasks tab, and (about key results) on Follow-up, My team › Asks to us and the key result's Work tab. Withdrawn requests drop out.
+- <strong>Inbox (F12):</strong>
+  - A new request reaches the person asked, or every member and the lead of the asked team.
+  - Accept, decline and done go back to the asker. Requests about key results still email as asks did.
+  - New notification kind "task": a task's owner and collaborators hear about its status changes and comments (OKR-AC-63).
+- <strong>Lead reminder</strong> (OKR-AC-92): the daily job reminds a team's lead once about a request still Open after 3 working days, and the request shows Overdue.
+- <strong>Discussion on tasks</strong> (OKR-AC-64): every task has a Discussion (comment, mention, reply, resolve, with Undo), using the same component as objectives, key results and initiatives. Discussion on initiatives now checks that the initiative is visible.
+- <strong>Migration 0047:</strong>
+  - Refreshes each ask's copy in <code>help_requests</code> (same id) and copies any action added since slice 61 as a task.
+  - Then drops <code>follow_ups</code>; Follow-up now reads its asks from <code>help_requests</code>.
+  - The demo seed writes tasks and help requests directly, plus one blocked task waiting a week on Finance.
+- <strong>Tests:</strong>
+  - Unit tests: who may accept, decline, withdraw and finish; working days; the reminder rule.
+  - New <code>e2e/help.spec.ts</code> covers OKR-AC-60, 61 (two tests), 63, 64 and 92.
+  - The AC10 test now carries its AC ID. The follow-up, email, initiative and task specs use the new form.
+- <strong>Left out:</strong>
+  - The team check-in and the team's Help wanted tab, including Overdue there: slice 65 (Teams) is not merged yet. OKR-AC-60 and OKR-AC-92 are partial.
+  - My work (slice 68), so "sees it in My work" in OKR-AC-63 is partial.
+  - Requests about tasks and initiatives are not listed on the Follow-up page; slice 63 rebuilds that page.
+  - Reactions and kudos on tasks: the shared Discussion offers reactions only on check-ins and kudos only on key results that hit target, so OKR-AC-64 is partial.</p>
+<h2 id="69-company-okr-views-2026-12-12">69. Company OKR views (2026-12-12)</h2>
+<ul>
+<li><strong>Strategy › Company OKRs</strong> has the view switch Overview (default) · Rows · Cards · Columns · Map. The page opens in the person's last view. The link carries the view, Show, Display (<code>group</code>, <code>sort</code>, <code>fields</code>, <code>expand</code>), the Columns <code>start</code> and <code>path</code>, and the Map's <code>mapview</code>, <code>depth</code> and <code>colour</code>.</li>
+<li><strong>Shared controls:</strong> Show (<code>show:strategy.company</code>) and Display (Group, Sort, Fields, Open levels, Reset to default) are saved per person on this page and change the list in place.</li>
+<li><strong>Overview</strong> (OKR-AC-94, 95):</li>
+<li>objectives against the expected line (a mark on the progress bar, "x% of y% expected");</li>
+<li>key results with points against expected;</li>
+<li>the selected key result lists its initiatives;</li>
+<li>a side panel shows value now, expected by now, gap, confidence, the latest check-in note and progress by week;</li>
+<li>Brief (this week in sentences) and Decisions (pending changes, open asks, help requests).</li>
+<li><strong>Rows</strong> (OKR-AC-96, 97): every level from priority to task, with level chips, holds ("1 initiative · 8 tasks"), Help, Team and Tags columns. Open levels decides which rows start closed.</li>
+<li><strong>Cards</strong> (OKR-AC-98): one card per item at the lowest level shown, grouped under parent paths. Initiative cards show progress, team, milestone and help.</li>
+<li><strong>Columns</strong> (OKR-AC-99, 100):</li>
+<li>built on the shared ColumnBrowser, which gains a header slot, an inline slot, N to add, ↑↓ within a column and ←→ between columns;</li>
+<li>"Start the view with" sits in the first column header;</li>
+<li>unticked levels are skipped;</li>
+<li>add in place (title, Owner, Due, Supports): Enter saves with Undo, Esc cancels, and permissions are checked on the server;</li>
+<li>a "how it connects" links box sits under the columns.</li>
+<li><strong>Map</strong> (OKR-AC-101), built on the shared MapCanvas:</li>
+<li>cards have a status bar, progress and confidence with change and trend lines, and Expand to list key results;</li>
+<li>Depth 3/4, Colour by status or confidence, Objectives · Teams;</li>
+<li>viewers (presence on <code>map:&amp;lt;period&amp;gt;</code>) and notes (a discussion on the cycle's map).</li>
+<li><strong>Data:</strong> <code>companyOkrs</code> adds weekly progress and confidence for the company, its objectives and linked team objectives. <code>COMMENT_ON</code> and presence accept <code>map</code>. There is no migration.</li>
+<li><strong>Accessibility fixes:</strong> map cards are focusable groups (not buttons) so Expand and Assign inside them are valid. Overview key result rows select through a real button.</li>
+<li><strong>Tests:</strong></li>
+<li>Unit tests: <code>lib/domain/companyViews.test.ts</code> and new map layout tests.</li>
+<li><code>e2e/company-okrs.spec.ts</code> covers OKR-AC-94 to 101.</li>
+<li>The company, map and page-anatomy specs were updated for the Overview default and Depth.</li>
+<li>The OKR-AC-59 test now waits for the side window to close before Reset. Before this, it failed on main too.</li>
+<li><strong>Left out:</strong></li>
+<li>Show and Display on Overview (OKR-AC-95 partial).</li>
+<li>In Columns, the Team chain goes through team objectives, and + Link opens the objective's side window (OKR-AC-99 partial).</li>
+<li>Sticky notes placed on the map canvas: notes are in a panel (OKR-AC-101 partial).</li>
+<li>PLAT-AC-44 conflict: the Map has no summary strip (screens.md), so the strip is now compared between Rows and Cards.</li>
 </ul></div></main><script>
 const f=document.getElementById('navfilter');f&&f.addEventListener('input',()=>{const q=f.value.toLowerCase();
 document.querySelectorAll('.rail a.item').forEach(a=>{a.style.display=a.textContent.toLowerCase().includes(q)?'':'none'});});
