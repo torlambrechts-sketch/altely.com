@@ -7,7 +7,7 @@ import { useT } from "./Strings";
  * The one modal. `side` opens it as a side-window form (spec v17: 600 px, 12 px from the edges, the page dimmed):
  * a context line over the title, a body that scrolls and the actions pinned at the bottom.
  */
-export function Modal({ open, onOpenChange, title, children, actions, side, context, footerStart }: { open: boolean; onOpenChange: (o: boolean) => void; title: string; children?: React.ReactNode; actions?: React.ReactNode; /** Open as a side-window form. */ side?: boolean; /** Side form: the line above the title, e.g. "New key result · Grow in DACH". */ context?: string; /** Side form: left of the footer (e.g. "Skip one with a reason"). */ footerStart?: React.ReactNode }) {
+export function Modal({ open, onOpenChange, title, children, actions, side, context, footerStart, wide }: { open: boolean; onOpenChange: (o: boolean) => void; title: string; children?: React.ReactNode; actions?: React.ReactNode; /** Open as a side-window form. */ side?: boolean; /** Side form: the line above the title, e.g. "New key result · Grow in DACH". */ context?: string; /** Side form: left of the footer (e.g. "Skip one with a reason"). */ footerStart?: React.ReactNode; /** Centred form at the side-window width (600 px), e.g. Ask for help (w-form-help). */ wide?: boolean }) {
   const t = useT();
   if (side) return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -31,7 +31,7 @@ export function Modal({ open, onOpenChange, title, children, actions, side, cont
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-60 bg-scrim" />
-        <Dialog.Content className="fixed left-1/2 top-1/2 z-61 flex max-h-(--size-modal-max) w-(--size-modal) -translate-x-1/2 -translate-y-1/2 flex-col rounded-panel bg-surface shadow-pop" aria-describedby={undefined}>
+        <Dialog.Content className={`fixed left-1/2 top-1/2 z-61 flex max-h-(--size-modal-max) ${wide ? "w-(--size-drawer)" : "w-(--size-modal)"} -translate-x-1/2 -translate-y-1/2 flex-col rounded-panel bg-surface shadow-pop`} aria-describedby={undefined}>
           <div className="flex items-center justify-between border-b border-line px-6 py-4">
             <Dialog.Title className="text-lg font-bold text-fg">{title}</Dialog.Title>
             <Dialog.Close className="grid h-8 w-8 place-items-center rounded-control text-fg-muted hover:bg-soft" aria-label={t("common.close")}>×</Dialog.Close>

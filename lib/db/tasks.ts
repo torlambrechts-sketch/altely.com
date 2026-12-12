@@ -5,6 +5,9 @@ import { db } from "@/db/client";
 import { tasks, taskCollaborators } from "@/db/schema";
 import type { Ctx } from "./context";
 import { getPeople } from "./queries";
+import { helpRowsFor, type HelpRow } from "./helpRequests";
+import { initiativeThreads } from "./initiatives";
+import type { ThreadRow } from "@/components/betelos/home/types";
 import { canEditTask, canJoinTask, taskCounts, taskOverdue, type TaskStatus } from "@/lib/domain/tasks";
 
 export type TaskRow = {
@@ -12,6 +15,8 @@ export type TaskRow = {
   owner: { id: string; name: string; initials: string; color: string } | null; initiativeId: string | null; keyResultId: string | null; canEdit: boolean;
   /** F19 Work together: people who joined, whether I did, and whether I may. */
   collaborators: string[]; joined: boolean; canJoin: boolean;
+  /** F19: help requests about the task, and its discussion thread (AC64). */
+  help: HelpRow[]; threads: ThreadRow[];
 };
 export type TaskCount = { open: number; done: number; blocked: number; total: number };
 
@@ -28,7 +33,9 @@ export function countsByInitiative(raw: Raw[]): Map<string, TaskCount> {
 
 /** Rows for display. `manages(task)` says whether the actor manages the task's parent (initiative managers, key result editors). */
 export async function taskRows(ctx: Ctx, raw: Raw[], manages: (x: Raw) => boolean): Promise<TaskRow[]> {
-  const [people, collabs] = await Promise.all([getPeople(ctx.org.id), raw.length ? db.select().from(taskCollaborators).where(and(eq(taskCollaborators.orgId, ctx.org.id), inArray(taskCollaborators.taskId, raw.map((x) => x.id)))) : []]);
+  const ids = raw.map((x) => x.id);
+  const [people, collabs, help, threads] = await Promise.all([getPeople(ctx.org.id), raw.length ? db.select().from(taskCollaborators).where(and(eq(taskCollaborators.orgId, ctx.org.id), inArray(taskCollaborators.taskId, ids))) : [],
+    helpRowsFor(ctx, { taskIds: ids }), initiativeThreads(ctx, ids, "task")]);
   const today = new Date().toISOString().slice(0, 10);
   const day = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" });
   return raw.map((x) => {
@@ -39,6 +46,7 @@ export async function taskRows(ctx: Ctx, raw: Raw[], manages: (x: Raw) => boolea
       canEdit: canEditTask(ctx.actor, x, manages(x)),
       collaborators: collabs.filter((c) => c.taskId === x.id).map((c) => people.find((y) => y.id === c.personId)?.name ?? "").filter(Boolean),
       joined: collabs.some((c) => c.taskId === x.id && c.personId === ctx.me.id), canJoin: canJoinTask(ctx.actor) && x.ownerId !== ctx.me.id,
+      help: help.get(x.id) ?? [], threads: threads[x.id] ?? [],
     };
   });
 }

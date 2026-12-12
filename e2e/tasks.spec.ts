@@ -25,7 +25,8 @@ test("OKR-AC-57: the database refuses a task with no parent, or with two", async
 });
 
 test("OKR-AC-67: each Follow-up action became a task on the same key result with the same owner, due date and status", async ({ page }) => {
-  expect(await sql("select id from follow_ups where kind = 'action'")).toEqual([]);
+  // Slice 62 dropped follow_ups once every action was a task and every ask a help request.
+  expect(await sql("select name from sqlite_master where type = 'table' and name = 'follow_ups'")).toEqual([]);
   const rows = await sql<{ title: string; status: string; kr: string; owner: string }>(
     "select t.title, t.status, k.title as kr, p.name as owner from tasks t join key_results k on k.id = t.key_result_id join people p on p.id = t.owner_id where t.title in ('Partner deck in German', 'Book partner days in Munich and Hamburg')");
   expect(rows.map((r) => `${r.title} · ${r.kr} · ${r.status}`).sort()).toEqual(["Book partner days in Munich and Hamburg · Partner pipeline · todo", "Partner deck in German · Partner pipeline · done"]);
@@ -41,15 +42,12 @@ test("OKR-AC-67: each Follow-up action became a task on the same key result with
 });
 
 test("OKR-AC-88: each ask became a help request about the same key result, from the same person to the same team, nothing lost", async ({ page }) => {
-  const asks = await sql<{ id: string; text: string; status: string; owner_id: string; to_unit_id: string; key_result_id: string; due_on: string }>("select * from follow_ups where kind = 'ask'");
-  const reqs = await sql<{ id: string; text: string; status: string; from_person_id: string; to_unit_id: string; key_result_id: string; due_on: string }>("select * from help_requests");
-  expect(asks.length).toBeGreaterThan(0);
-  for (const a of asks) {
-    const r = reqs.find((x) => x.id === a.id);
-    expect(r, a.text).toBeTruthy();
-    expect([r!.text, r!.status, r!.from_person_id, r!.to_unit_id, r!.key_result_id, r!.due_on]).toEqual([a.text, a.status, a.owner_id, a.to_unit_id, a.key_result_id, a.due_on]);
-  }
-  expect(reqs.map((r) => r.status).sort()).toContain("accepted");
+  const reqs = await sql<{ text: string; status: string; from: string; team: string; kr: string }>(
+    "select h.text, h.status, p.name as 'from', u.name as team, k.title as kr from help_requests h join people p on p.id = h.from_person_id join units u on u.id = h.to_unit_id join key_results k on k.id = h.key_result_id");
+  expect(reqs.map((r) => `${r.text} · ${r.from} → ${r.team} · ${r.kr}`)).toEqual(expect.arrayContaining([
+    "MDR partner offer we can show HanseNet · Paul W. → Security Operations · Hamburg partners signed",
+    "A bundle customer in Germany willing to be named · Emma B. → Operations & Delivery · German customer references",
+  ]));
   await page.goto("/northwind/follow-up?tab=all");
   await expect(page.getByText("MDR partner offer we can show HanseNet").first()).toBeVisible();
 });

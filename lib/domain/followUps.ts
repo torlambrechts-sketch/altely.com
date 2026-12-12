@@ -2,7 +2,7 @@
 import type { Actor } from "./permissions";
 import type { FollowUpKind, FollowUpStatus } from "./enums";
 
-export type FollowUp = { kind: FollowUpKind; status: FollowUpStatus; ownerId: string | null; toUnitId: string | null; dueOn: string };
+export type FollowUp = { kind: FollowUpKind; status: FollowUpStatus; ownerId: string | null; toUnitId: string | null; dueOn: string; /** F19: an ask to one person. */ toPersonId?: string | null };
 type KrPeople = { ownerId: string | null; contributorIds: string[] };
 
 /** The key result's owner and contributors add actions and asks. */
@@ -41,7 +41,7 @@ export function whyMine(f: FollowUp, me: string, myUnitIds: string[]): "action" 
   if (f.status === "done") return null;
   if (f.status === "declined") return f.ownerId === me ? "sent" : null;
   if (f.kind === "action") return f.ownerId === me ? "action" : null;
-  if (f.toUnitId && myUnitIds.includes(f.toUnitId)) return "toUs";
+  if ((f.toUnitId && myUnitIds.includes(f.toUnitId)) || (!!f.toPersonId && f.toPersonId === me)) return "toUs";
   return f.ownerId === me ? "sent" : null;
 }
 

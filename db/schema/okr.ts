@@ -2,7 +2,7 @@ import { sqliteTable, text, real, integer, index, uniqueIndex, check, type AnySQ
 import { sql } from "drizzle-orm";
 import { base, units, people } from "./app";
 import { pillars, periods } from "./strategy";
-import { CHECKIN_STATUSES, KR_FORMATS, FOLLOW_UP_KINDS, FOLLOW_UP_STATUSES, DECISIONS, KR_DIRECTIONS, OBJECTIVE_KINDS, COMMENT_KINDS, COMMENT_ON, APPROVAL_STATES, CHANGE_STATES, CHANGE_KINDS, VISIBILITIES, CADENCES, ACCESS_STATES } from "../../lib/domain/enums";
+import { CHECKIN_STATUSES, KR_FORMATS, DECISIONS, KR_DIRECTIONS, OBJECTIVE_KINDS, COMMENT_KINDS, COMMENT_ON, APPROVAL_STATES, CHANGE_STATES, CHANGE_KINDS, VISIBILITIES, CADENCES, ACCESS_STATES } from "../../lib/domain/enums";
 
 /** An objective of one unit. A team objective can support a company (or parent unit) key result. */
 export const objectives = sqliteTable("objectives", {
@@ -103,22 +103,6 @@ export const checkIns = sqliteTable("check_ins", {
   /** Back-dated check-in (AC6): the day it counts for (YYYY-MM-DD); null = the day it was entered (created_at). */
   effectiveOn: text("effective_on"),
 }, (t) => [index("check_ins_kr_week").on(t.keyResultId, t.week)]);
-
-/** Follow-up on a key result: an action we do ourselves, or an ask to another team. `due_on` is YYYY-MM-DD. */
-export const followUps = sqliteTable("follow_ups", {
-  ...base(),
-  keyResultId: text("key_result_id").notNull().references(() => keyResults.id, { onDelete: "cascade" }),
-  kind: text("kind", { enum: FOLLOW_UP_KINDS }).notNull(),
-  text: text("text").notNull(),
-  /** Who does it (action) or who asked (ask). */
-  ownerId: text("owner_id").references(() => people.id, { onDelete: "set null" }),
-  /** The team asked (asks only). */
-  toUnitId: text("to_unit_id").references(() => units.id, { onDelete: "cascade" }),
-  dueOn: text("due_on").notNull(),
-  status: text("status", { enum: FOLLOW_UP_STATUSES }).notNull().default("open"),
-  /** Why the asked team declined (required when declined); a declined ask flags the asking key result at risk. */
-  declineReason: text("decline_reason").notNull().default(""),
-}, (t) => [index("follow_ups_kr").on(t.keyResultId), index("follow_ups_to_unit").on(t.toUnitId)]);
 
 /** Discussion (F18): comments and kudos on objectives, key results and check-ins, and reactions on check-ins. A reply has a parent; resolving closes a thread. */
 export const comments = sqliteTable("comments", {
@@ -322,6 +306,8 @@ export const helpRequests = sqliteTable("help_requests", {
   status: text("status", { enum: ["open", "accepted", "done", "declined", "withdrawn"] }).notNull().default("open"),
   acceptedById: text("accepted_by_id").references(() => people.id, { onDelete: "set null" }),
   declineReason: text("decline_reason").notNull().default(""),
+  /** AC92: when the receiving team's lead was reminded (once), after 3 working days open. */
+  remindedAt: integer("reminded_at", { mode: "timestamp_ms" }),
 }, (t) => [index("help_requests_to_unit").on(t.orgId, t.toUnitId), index("help_requests_to_person").on(t.orgId, t.toPersonId),
   check("help_requests_one_to", sql`(${t.toPersonId} IS NULL) <> (${t.toUnitId} IS NULL)`),
   check("help_requests_one_about", sql`((${t.keyResultId} IS NOT NULL) + (${t.initiativeId} IS NOT NULL) + (${t.taskId} IS NOT NULL)) = 1`)]);

@@ -97,11 +97,11 @@ test.describe.serial("email: verify, invite, ask notifications, reset, rate limi
     const kd = page.getByRole("complementary", { name: "On-time deliveries" });
     await drawerTab(kd, "work");
     await kd.getByRole("button", { name: "Ask for help" }).click();
-    const af = page.locator("[data-side-form]:has([data-follow-form=ask])");
-    await af.getByLabel("What do you need").fill("Two extra drivers on Fridays");
-    await af.getByLabel("Ask team").selectOption({ label: "Fleet Operations" });
-    await af.getByRole("button", { name: "Send ask" }).click();
-    await expect(page.getByText("Ask sent")).toBeVisible();
+    const af = page.getByRole("dialog", { name: "Ask for help" });
+    await af.getByLabel("What do you need?").fill("Two extra drivers on Fridays");
+    await af.getByLabel("Pick a team").selectOption({ label: "Fleet Operations" });
+    await af.getByRole("button", { name: "Send request" }).click();
+    await expect(page.getByText("Help request sent")).toBeVisible();
 
     const sent = await lastMailTo(invitee, /asks Fleet Operations for help/);
     expect(sent.subject).toBe("Ingrid Fjord asks Fleet Operations for help");

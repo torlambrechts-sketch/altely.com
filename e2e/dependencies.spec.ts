@@ -11,7 +11,7 @@ async function be(page: Page, who: RegExp) {
   await expect(page.getByRole("button", { name: new RegExp(`signed in as ${who.source}`, "i") })).toBeVisible();
 }
 
-test("decline an ask with a reason (AC10): the asking key result shows a risk flag; Undo", async ({ page }) => {
+test("OKR-AC-10: decline an ask with a reason: the asking key result shows a risk flag; Undo", async ({ page }) => {
   await page.goto("/northwind/home?tab=team");
   await be(page, /Samuel O\./);
   await page.goto("/northwind/home?tab=team&team=u3");

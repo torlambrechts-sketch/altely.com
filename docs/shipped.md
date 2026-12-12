@@ -850,3 +850,34 @@ Slice 27 of `docs/features/okr/tasks.md` (spec F5; AC10).
   - Help request behaviour and the Ask for help form (62).
   - Handing a task over with a note.
   - Discussion on tasks.
+
+## 62. Help requests and working together (2026-12-12)
+Spec v28, slice 62 (F19, F5, F12, F13, F18). ACs: OKR-AC-60, 61, 63, 64, 92; OKR-AC-10 re-verified.
+- **One help request model** (`help_requests`): Open, Accepted, Done, Declined, Withdrawn; to a person or a team; about a key result, an initiative or a task. Rules are pure functions in `lib/domain/helpRequests.ts`, exported from `permissions.ts`.
+  - **Accept** (OKR-AC-61): the person asked, or any member of the asked team who is not read-only. The first accept takes it. Accepting a request about a task joins the helper to the task; otherwise they are named as the helper.
+  - **Decline** needs a reason and notifies the asker. A declined request about a key result shows its risk flag (OKR-AC-10).
+  - The asker can **withdraw** it or **mark it Done**; the helper who accepted may mark it Done too.
+  - Every write goes through `writeWithEvents` with Undo.
+- **One Ask for help form** (w-form-help, a 600 px modal): On · Ask a person or a team · What do you need? · By when · "Mark the task Blocked until someone helps" · what happens next. It replaces the old ask form on the key result's Follow-up.
+  - It opens from Ask for help on a task, an initiative's Tasks tab and a key result's Follow-up.
+  - **Blocked** opens it with the Blocked box ticked; sending creates the request and blocks the task in one step, with one Undo (OKR-AC-60). The request text becomes the Blocked reason.
+- **Where requests show:** under each task, at the top of an initiative's Tasks tab, and (about key results) on Follow-up, My team › Asks to us and the key result's Work tab. Withdrawn requests drop out.
+- **Inbox (F12):**
+  - A new request reaches the person asked, or every member and the lead of the asked team.
+  - Accept, decline and done go back to the asker. Requests about key results still email as asks did.
+  - New notification kind "task": a task's owner and collaborators hear about its status changes and comments (OKR-AC-63).
+- **Lead reminder** (OKR-AC-92): the daily job reminds a team's lead once about a request still Open after 3 working days, and the request shows Overdue.
+- **Discussion on tasks** (OKR-AC-64): every task has a Discussion (comment, mention, reply, resolve, with Undo), using the same component as objectives, key results and initiatives. Discussion on initiatives now checks that the initiative is visible.
+- **Migration 0047:**
+  - Refreshes each ask's copy in `help_requests` (same id) and copies any action added since slice 61 as a task.
+  - Then drops `follow_ups`; Follow-up now reads its asks from `help_requests`.
+  - The demo seed writes tasks and help requests directly, plus one blocked task waiting a week on Finance.
+- **Tests:**
+  - Unit tests: who may accept, decline, withdraw and finish; working days; the reminder rule.
+  - New `e2e/help.spec.ts` covers OKR-AC-60, 61 (two tests), 63, 64 and 92.
+  - The AC10 test now carries its AC ID. The follow-up, email, initiative and task specs use the new form.
+- **Left out:**
+  - The team check-in and the team's Help wanted tab, including Overdue there: slice 65 (Teams) is not merged yet. OKR-AC-60 and OKR-AC-92 are partial.
+  - My work (slice 68), so "sees it in My work" in OKR-AC-63 is partial.
+  - Requests about tasks and initiatives are not listed on the Follow-up page; slice 63 rebuilds that page.
+  - Reactions and kudos on tasks: the shared Discussion offers reactions only on check-ins and kudos only on key results that hit target, so OKR-AC-64 is partial.

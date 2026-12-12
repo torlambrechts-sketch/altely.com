@@ -2,6 +2,8 @@
 // Tasks (F19, slice 61a): add, change status (Blocked needs a reason), rename, delete. Every write goes through the event log with Undo.
 import { and, eq, max, isNull } from "drizzle-orm";
 import { z } from "zod";
+import { after } from "next/server";
+import { notify } from "./notify";
 import { db } from "@/db/client";
 import { tasks, taskCollaborators, initiatives, keyResults, objectives, people } from "@/db/schema";
 import { getCtx, type Ctx } from "./context";
@@ -23,12 +25,12 @@ const AddInput = z.object({ title: z.string().trim().min(1).max(200), ownerId: I
 async function parentOf(ctx: Ctx, p: { initiativeId: string | null; keyResultId: string | null }) {
   if (p.initiativeId) {
     const [i] = await db.select().from(initiatives).where(and(isNull(initiatives.deletedAt), eq(initiatives.orgId, ctx.org.id), eq(initiatives.id, p.initiativeId)));
-    return i && (await canSee(ctx, "initiative", i.id)) ? { unitId: i.unitId, manages: canManageInitiative(ctx.actor, i) } : null;
+    return i && (await canSee(ctx, "initiative", i.id)) ? { unitId: i.unitId, manages: canManageInitiative(ctx.actor, i), link: `strategy?tab=initiatives&open=init:${i.id}` } : null;
   }
   const [k] = await db.select().from(keyResults).where(and(isNull(keyResults.deletedAt), eq(keyResults.orgId, ctx.org.id), eq(keyResults.id, p.keyResultId!)));
   if (!k || !(await canSee(ctx, "kr", k.id))) return null;
   const [o] = await db.select({ unitId: objectives.unitId, ownerId: objectives.ownerId, coOwnerIds: objectives.coOwnerIds, delegates: objectives.delegates }).from(objectives).where(and(eq(objectives.orgId, ctx.org.id), eq(objectives.id, k.objectiveId)));
-  return { unitId: k.unitId, manages: !!o && canEditKr(ctx.actor, o, k) };
+  return { unitId: k.unitId, manages: !!o && canEditKr(ctx.actor, o, k), link: `home?tab=team&open=kr:${k.id}` };
 }
 
 async function load(ctx: Ctx, id: string) {
@@ -56,7 +58,8 @@ export async function addTask(slug: string, parent: z.input<typeof Parent>, inpu
   return { ok: true, id: r.id, message: t("task.toast.added", { title: v.data.title }), undo: signUndo({ kind: "ops", ops: r.undo }) };
 }
 
-/** Change a task's status; Blocked needs a reason (AC60's help request comes in slice 62). Tick to complete is status Done. */
+/** Change a task's status; Blocked needs a reason (the Blocked form also sends a help request, AC60). Tick to complete is status Done.
+ *  Its owner and collaborators hear about it (AC63). */
 export async function setTaskStatus(slug: string, id: string, status: string, reason = ""): Promise<Result> {
   const ctx = await getCtx(slug); const t = tr(ctx);
   const s = z.enum(TASK_STATUSES).safeParse(status); const why = z.string().max(300).safeParse(reason);
@@ -67,6 +70,10 @@ export async function setTaskStatus(slug: string, id: string, status: string, re
   const e = taskStatusError(s.data, why.data); if (e) return { ok: false, message: t(e) };
   if (x.task.status === s.data && s.data !== "blocked") return { ok: true, message: t("task.toast.same") };
   const ops = await writeWithEvents.update(ctx, "tasks", x.task.id, { status: s.data, blockedReason: s.data === "blocked" ? why.data.trim() : "" }, { section: "tasks", unitId: x.parent.unitId });
+  after(async () => {
+    const cs = await db.select({ p: taskCollaborators.personId }).from(taskCollaborators).where(and(eq(taskCollaborators.orgId, ctx.org.id), eq(taskCollaborators.taskId, x.task.id)));
+    await notify(ctx.org.id, [x.task.ownerId, ...cs.map((c) => c.p)], "task", { title: t("task.n.status", { who: ctx.me.name, title: x.task.title, status: t(`task.status.${s.data}`) }), body: why.data.trim(), link: x.parent.link }, ctx.me.id);
+  });
   return { ok: true, message: t(`task.toast.${s.data}`, { title: x.task.title }), undo: signUndo({ kind: "ops", ops }) };
 }
 

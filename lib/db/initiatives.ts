@@ -10,6 +10,7 @@ import { completion, canManageInitiative, workload, capacityOf, capacityTone } f
 import { threads } from "@/lib/domain/discussion";
 import { canAddTask } from "@/lib/domain/tasks";
 import { allTasks, countsByInitiative, taskRows, type TaskRow } from "./tasks";
+import { helpRowsFor, type HelpRow } from "./helpRequests";
 import type { ThreadRow } from "@/components/betelos/home/types";
 
 export type InitiativeRow = {
@@ -18,6 +19,8 @@ export type InitiativeRow = {
   milestone: string; milestoneDate: string | null; done: number; krs: { id: string; title: string; unitId: string }[]; canManage: boolean;
   /** F19: its tasks, in list order (counts above are calculated from them). */
   tasks: TaskRow[]; canAddTask: boolean;
+  /** F19: help requests about the initiative itself (requests about a task sit on the task). */
+  help: HelpRow[];
 };
 
 export async function initiativeRows(ctx: Ctx, ids?: string[]): Promise<InitiativeRow[]> {
@@ -32,7 +35,7 @@ export async function initiativeRows(ctx: Ctx, ids?: string[]): Promise<Initiati
   const counts = countsByInitiative(raw);
   const mine = raw.filter((x) => x.initiativeId && rows.some((r) => r.id === x.initiativeId));
   const managed = new Set(rows.filter((r) => canManageInitiative(ctx.actor, r)).map((r) => r.id));
-  const trows = await taskRows(ctx, mine, (x) => managed.has(x.initiativeId!));
+  const [trows, help] = await Promise.all([taskRows(ctx, mine, (x) => managed.has(x.initiativeId!)), helpRowsFor(ctx, { initiativeIds: rows.map((r) => r.id) })]);
   // AC15: key results of objectives the viewer cannot see (private ones) are left out of the linked list.
   const objs = await db.select().from(objectives).where(eq(objectives.orgId, ctx.org.id));
   const seen = new Set(objs.filter((o) => canSeeObjective(ctx.actor, o, units)).map((o) => o.id));
@@ -46,7 +49,7 @@ export async function initiativeRows(ctx: Ctx, ids?: string[]): Promise<Initiati
     milestone: i.milestone, milestoneDate: i.milestoneDate, done: Math.round(completion({ status: i.status, tasksOpen: c.open, tasksDone: c.done }) * 100),
     krs: links.filter((l) => l.initiativeId === i.id).map((l) => visible.find((k) => k.id === l.keyResultId)).filter((k) => !!k).map((k) => ({ id: k.id, title: k.title, unitId: k.unitId })),
     canManage: !ctx.actor.viewer && canManageInitiative(ctx.actor, i), canAddTask: canAddTask(ctx.actor),
-    tasks: trows.filter((x) => x.initiativeId === i.id),
+    tasks: trows.filter((x) => x.initiativeId === i.id), help: help.get(i.id) ?? [],
   };
   });
 }
@@ -59,7 +62,7 @@ export async function workloadRows(ctx: Ctx, rows: InitiativeRow[]) {
 }
 
 /** The initiative threads (F4: shown in the initiative and in the key result side window). */
-export async function initiativeThreads(ctx: Ctx, ids: string[], on: "initiative" | "period" = "initiative"): Promise<Record<string, ThreadRow[]>> {
+export async function initiativeThreads(ctx: Ctx, ids: string[], on: "initiative" | "period" | "task" = "initiative"): Promise<Record<string, ThreadRow[]>> {
   if (!ids.length) return {};
   const [cms, people] = await Promise.all([db.select().from(comments).where(and(eq(comments.orgId, ctx.org.id), eq(comments.on, on), inArray(comments.entityId, ids))), getPeople(ctx.org.id)]);
   const p = (id: string | null) => { const x = people.find((y) => y.id === id); return x ? { id: x.id, name: x.name, initials: x.initials, color: x.color } : null; };

@@ -1,11 +1,13 @@
 "use client";
 // Tasks (F19, w-side-initiative-tasks): quick add, tasks grouped Blocked · Doing · To do · Done, tick to complete,
-// change status (Blocked asks why), delete with a confirm. Used in the initiative side window and the key result Work tab.
+// change status (Blocked asks who can unblock it and sends a help request, AC60), help requests and a discussion per task (AC61, AC64), delete with a confirm. Used in the initiative side window and the key result Work tab.
 import { useEffect, useState } from "react";
 import { useApp, useT } from "./Strings";
 import { useWrite } from "./useWrite";
-import { Select, TextInput, Field } from "./Field";
-import { Modal, ConfirmDelete } from "./Modal";
+import { Select, TextInput } from "./Field";
+import { ConfirmDelete } from "./Modal";
+import { HelpForm, HelpList, AskHelpButton } from "./HelpRequests";
+import { Discussion } from "./home/Discussion";
 import { Button } from "./Button";
 import { IconButton } from "./IconButton";
 import { Icon } from "./Icon";
@@ -77,6 +79,7 @@ function Group({ status, rows, onStatus, onDelete }: { status: TaskStatus; rows:
 function Row({ x, onStatus, onDelete }: { x: TaskRow; onStatus: (x: TaskRow, s: TaskStatus) => void; onDelete: (x: TaskRow) => void }) {
   const t = useT();
   const done = x.status === "done";
+  const [talk, setTalk] = useState(false);
   return (
     <li className="flex items-start gap-3 py-2" data-task={x.title}>
       <input type="checkbox" className="mt-1 h-4 w-4 shrink-0 accent-accent" checked={done} disabled={!x.canEdit} aria-label={t("task.tick", { title: x.title })}
@@ -85,6 +88,12 @@ function Row({ x, onStatus, onDelete }: { x: TaskRow; onStatus: (x: TaskRow, s: 
         <span className={cn("text-sm text-fg", done && "text-fg-muted line-through")}>{x.title}</span>
         {x.status === "blocked" && x.blockedReason && <span className="text-sm text-danger-fg" data-blocked-reason>{t("task.blockedBy", { reason: x.blockedReason })}</span>}
         {x.collaborators.length > 0 && <span className="text-xs text-fg-muted" data-task-with>{t("task.with", { names: x.collaborators.join(", ") })}</span>}
+        <HelpList items={x.help} />
+        <span className="flex flex-wrap items-center gap-2">
+          <AskHelpButton about={{ kind: "task", id: x.id, title: x.title }} canBlock={x.canEdit} />
+          <Button size="sm" variant="ghost" aria-expanded={talk} onClick={() => setTalk(!talk)} aria-label={`${t("task.discussion", { n: x.threads.length })}: ${x.title}`}>{t("task.discussion", { n: x.threads.length })}</Button>
+        </span>
+        {talk && <Discussion key={`t-${x.id}`} on="task" entityId={x.id} threads={x.threads} title={false} />}
       </div>
       {x.canJoin && <JoinButton x={x} />}
       {x.owner && <span title={x.owner.name} data-task-owner><PersonAvatar initials={x.owner.initials} color={x.owner.color} size={24} /></span>}
@@ -97,27 +106,9 @@ function Row({ x, onStatus, onDelete }: { x: TaskRow; onStatus: (x: TaskRow, s: 
   );
 }
 
-/** Blocked asks why (slice 62 adds "Who can unblock this?" and the help request). */
+/** AC60: Blocked asks who can unblock the task and sends them a help request in the same step (the task turns Blocked with it). */
 export function BlockedReason({ task, onDone }: { task: TaskRow; onDone: () => void }) {
-  const t = useT();
-  const { slug } = useApp();
-  const { run } = useWrite();
-  const [reason, setReason] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const save = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const r = await run(() => setTaskStatus(slug, task.id, "blocked", reason));
-    if (r.ok) onDone(); else setError(r.message);
-  };
-  return (
-    <Modal open onOpenChange={(o) => !o && onDone()} title={t("task.blockedTitle", { title: task.title })}>
-      <form onSubmit={save} className="flex flex-col gap-4" data-blocked-form>
-        <Field label={t("task.blockedWhy")}><TextInput maxLength={300} value={reason} onChange={(e) => { setReason(e.target.value); setError(null); }} /></Field>
-        {error && <p role="alert" className="m-0 text-sm text-danger-fg">{error}</p>}
-        <div className="flex justify-end gap-2"><Button type="button" onClick={onDone}>{t("common.cancel")}</Button><Button type="submit" variant="primary">{t("task.markBlocked")}</Button></div>
-      </form>
-    </Modal>
-  );
+  return <HelpForm about={{ kind: "task", id: task.id, title: task.title }} blocked canBlock onDone={onDone} />;
 }
 
 /** F19 Work together: join a task as a collaborator, or leave it; the toast offers Undo. */

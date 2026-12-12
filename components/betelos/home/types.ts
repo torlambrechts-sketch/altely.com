@@ -75,6 +75,7 @@ export type FollowUpRow = {
   id: string; kind: "action" | "ask"; text: string; owner: P | null; toUnit: string | null; dueLabel: string; overdue: boolean;
   status: "open" | "accepted" | "done" | "declined"; canAccept: boolean; canFinish: boolean; krId: string; krTitle: string;
   /** Declined asks (AC10): whether the viewer may decline, and the reason given. */ canDecline?: boolean; declineReason?: string;
+  /** F19: the asker may withdraw an ask nobody has finished. */ canWithdraw?: boolean;
   /** Due day (YYYY-MM-DD), the key result's team, and why it is on my list (null = not mine). */
   dueOn?: string; fromUnit?: string; why?: "action" | "toUs" | "sent" | null;
 };
